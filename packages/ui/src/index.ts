@@ -167,6 +167,12 @@ export {
   type ElTreeSize,
   type ElTreeVisibleRow,
 } from './lib/tree/tree';
+export { ElTimeline } from './lib/timeline/timeline';
+export {
+  ElTimelineItem,
+  ElTimelineMarker,
+  type ElTimelineItemTone,
+} from './lib/timeline/timeline-item';
 export {
   ElInfiniteScroll,
   type ElInfiniteScrollRoot,

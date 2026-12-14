@@ -508,6 +508,26 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'timeline',
+    kind: 'component',
+    title: 'Timeline',
+    description:
+      'Vertical list of dated events (order history, audit log, releases) with dot, icon, or custom markers and a connecting line.',
+    keywords: ['timeline', 'history', 'activity', 'audit log', 'events', 'feed', 'changelog'],
+    selectors: ['el-timeline', 'el-timeline-item'],
+    classNames: ['ElTimeline', 'ElTimelineItem', 'ElTimelineMarker'],
+    usage: `<el-timeline ariaLabel="Order history">
+  <el-timeline-item title="Order placed" time="12 Dec, 14:05" datetime="2026-12-12T14:05">
+    Paid with Visa ending 4242.
+  </el-timeline-item>
+  <el-timeline-item title="Shipped" time="13 Dec, 16:22" icon="truck" tone="success" />
+</el-timeline>`,
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/timeline',
+    category: 'components',
+  },
+  {
     name: 'infinite-scroll',
     kind: 'directive',
     title: 'Infinite Scroll',

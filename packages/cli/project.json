@@ -315,6 +315,16 @@
             "output": "registry/tree"
           },
           {
+            "glob": "timeline.{ts,scss}",
+            "input": "packages/ui/src/lib/timeline",
+            "output": "registry/timeline"
+          },
+          {
+            "glob": "timeline-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/timeline",
+            "output": "registry/timeline"
+          },
+          {
             "glob": "infinite-scroll.ts",
             "input": "packages/ui/src/lib/infinite-scroll",
             "output": "registry/infinite-scroll"
