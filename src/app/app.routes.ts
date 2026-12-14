@@ -151,6 +151,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/aspect-ratio-doc').then((m) => m.AspectRatioDocPage),
       },
       {
+        path: 'components/image',
+        loadComponent: () =>
+          import('./docs/pages/image-doc').then((m) => m.ImageDocPage),
+      },
+      {
         path: 'components/scroll-area',
         loadComponent: () =>
           import('./docs/pages/scroll-area-doc').then((m) => m.ScrollAreaDocPage),

@@ -133,6 +133,14 @@ export {
 export { ElGrid, type ElGridGap } from './lib/grid/grid';
 export { ElAspectRatio } from './lib/aspect-ratio/aspect-ratio';
 export {
+  ElImage,
+  resolveImageSource,
+  type ElImageFit,
+  type ElImageLoading,
+  type ElImageRadius,
+  type ElImageStatus,
+} from './lib/image/image';
+export {
   ElScrollArea,
   type ElScrollAreaOrientation,
 } from './lib/scroll-area/scroll-area';

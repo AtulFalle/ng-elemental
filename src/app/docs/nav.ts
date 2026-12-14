@@ -58,6 +58,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Slider', path: '/docs/components/slider' },
       { label: 'Carousel', path: '/docs/components/carousel' },
       { label: 'Avatar', path: '/docs/components/avatar' },
+      { label: 'Image', path: '/docs/components/image' },
       { label: 'Card', path: '/docs/components/card' },
       { label: 'List', path: '/docs/components/list' },
       { label: 'Tree', path: '/docs/components/tree' },
