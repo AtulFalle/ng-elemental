@@ -10,9 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `ElHoverCard` (`[elHoverCard]`) — preview card that opens after a hover delay or on keyboard focus, stays open while the pointer is over it, closes on Escape, and reuses the popover placement and flip logic
-
-### Added
-
 - `ElTextarea` — multi-line text field with `autosize` (between `rows` and `maxRows`), `maxLength` with `showCount` counter, `resize`, sizes, and error/disabled/read-only states
 
 ## [1.1.0] - 2026-09-16
