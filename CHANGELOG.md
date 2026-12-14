@@ -10,9 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `ElTimeline` / `ElTimelineItem` — vertical event list with `title`, `time` rendered as `<time datetime>`, dot or icon markers in five tones, and an `[elTimelineMarker]` slot for avatars
-
-### Added
-
 - `ElTextarea` — multi-line text field with `autosize` (between `rows` and `maxRows`), `maxLength` with `showCount` counter, `resize`, sizes, and error/disabled/read-only states
 
 ## [1.1.0] - 2026-09-16
