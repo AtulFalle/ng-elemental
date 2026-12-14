@@ -65,6 +65,11 @@
             "output": "registry/input"
           },
           {
+            "glob": "textarea.{ts,html,scss}",
+            "input": "packages/ui/src/lib/textarea",
+            "output": "registry/textarea"
+          },
+          {
             "glob": "checkbox.{ts,html,scss}",
             "input": "packages/ui/src/lib/checkbox",
             "output": "registry/checkbox"

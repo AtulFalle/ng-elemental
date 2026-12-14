@@ -52,6 +52,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/input-doc').then((m) => m.InputDocPage),
       },
       {
+        path: 'components/textarea',
+        loadComponent: () =>
+          import('./docs/pages/textarea-doc').then((m) => m.TextareaDocPage),
+      },
+      {
         path: 'components/checkbox',
         loadComponent: () =>
           import('./docs/pages/checkbox-doc').then((m) => m.CheckboxDocPage),

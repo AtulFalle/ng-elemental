@@ -1,0 +1,29 @@
+<textarea
+  #textarea
+  class="el-textarea__control"
+  [id]="controlId()"
+  [name]="name() || null"
+  [rows]="rows()"
+  [placeholder]="placeholder() || null"
+  [disabled]="disabled()"
+  [readOnly]="readOnly()"
+  [required]="required()"
+  [attr.maxlength]="maxLength() > 0 ? maxLength() : null"
+  [attr.autocomplete]="autocomplete() || null"
+  [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null"
+  [attr.aria-labelledby]="ariaLabelledby() || null"
+  [attr.aria-describedby]="describedBy()"
+  [attr.aria-invalid]="error() ? true : null"
+  [style.resize]="resizeMode()"
+  (input)="onInput($event)"
+></textarea>
+
+@if (showCount()) {
+<div
+  class="el-textarea__count"
+  [class.el-textarea__count--limit]="atLimit()"
+  [id]="counterId()"
+>
+  <span class="el-textarea__count-sr">Characters: </span>{{ counterText() }}
+</div>
+}

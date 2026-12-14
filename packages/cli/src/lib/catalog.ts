@@ -112,6 +112,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'textarea',
+    kind: 'component',
+    title: 'Textarea',
+    description:
+      'Multi-line text field with autosize between min/max rows, character counter, and error state.',
+    keywords: ['textarea', 'multiline', 'text area', 'comment', 'message', 'notes', 'autosize'],
+    selectors: ['el-textarea'],
+    classNames: ['ElTextarea'],
+    usage:
+      '<el-textarea [(value)]="notes" inputId="notes" autosize rows="3" maxRows="8" maxLength="500" showCount />',
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/textarea',
+    category: 'components',
+  },
+  {
     name: 'checkbox',
     kind: 'component',
     title: 'Checkbox',
