@@ -1,0 +1,112 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-1);
+  width: 100%;
+
+  --el-textarea-padding: 0.5rem 0.75rem;
+  --el-textarea-font-size: 0.875rem;
+}
+
+.el-textarea {
+  &__control {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: var(--el-textarea-padding);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    font-family: var(--el-font-sans);
+    font-size: var(--el-textarea-font-size);
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--el-color-on-surface);
+  }
+
+  &__control:hover {
+    border-color: var(--el-color-outline);
+  }
+
+  &__control:focus {
+    outline: none;
+  }
+
+  &__control:focus-visible {
+    border-color: var(--el-color-outline);
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+
+  &__control::placeholder {
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__count {
+    align-self: flex-end;
+    font-family: var(--el-font-sans);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__count--limit {
+    color: var(--el-color-error);
+  }
+
+  &__count-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+:host(.el-textarea--sm) {
+  --el-textarea-padding: 0.25rem 0.625rem;
+  --el-textarea-font-size: 0.75rem;
+}
+
+:host(.el-textarea--md) {
+  --el-textarea-padding: 0.5rem 0.75rem;
+  --el-textarea-font-size: 0.875rem;
+}
+
+:host(.el-textarea--lg) {
+  --el-textarea-padding: 0.75rem 1rem;
+  --el-textarea-font-size: 1rem;
+}
+
+:host(.el-textarea--autosize) .el-textarea__control {
+  overflow-y: hidden;
+}
+
+/* stylelint-disable no-descending-specificity -- error and disabled hosts are mutually exclusive */
+:host(.el-textarea--error) .el-textarea__control {
+  border-color: var(--el-color-error);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--el-color-error);
+  }
+
+  &:focus-visible {
+    outline-color: var(--el-color-error);
+  }
+}
+
+:host(.el-textarea--disabled) .el-textarea__control {
+  color: var(--el-color-disabled);
+  cursor: not-allowed;
+  opacity: 0.6;
+
+  &:hover {
+    border-color: var(--el-color-outline-variant);
+  }
+}
+/* stylelint-enable no-descending-specificity */

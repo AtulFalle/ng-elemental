@@ -1,0 +1,226 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Textarea</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Multi-line text field for notes, messages, and descriptions. It can grow
+      with its content between a minimum and maximum row count and show a
+      character counter against <code>maxLength</code>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-field-demo">
+      <el-label htmlFor="notes-preview">Delivery notes</el-label>
+      <el-textarea
+        [(value)]="notes"
+        inputId="notes-preview"
+        placeholder="Gate code, floor, or where to leave the parcel"
+      />
+    </div>
+    <ng-template #standards>
+      <p>
+        A native <code>textarea</code> labelled through <code>inputId</code>.
+        Enter inserts a new line; Tab moves focus out of the field.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Bind the text with <code>[(value)]</code> and connect a label with
+      <code>inputId</code> / <code>htmlFor</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="character-count">Character count</h2>
+    <app-docs-example [code]="countCode">
+      <div class="docs-stack docs-field-demo">
+        <el-label htmlFor="summary-demo">Commit summary</el-label>
+        <el-textarea
+          [(value)]="summary"
+          inputId="summary-demo"
+          maxLength="72"
+          showCount
+          rows="2"
+        />
+      </div>
+      <ng-template #standards>
+        <p>
+          The counter is linked with <code>aria-describedby</code>, so screen
+          readers read it with the field instead of on every keystroke. It turns
+          the error colour at the limit; the native <code>maxlength</code> stops
+          further input.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="autosize">Autosize</h2>
+    <app-docs-example [code]="autosizeCode">
+      <div class="docs-stack docs-field-demo">
+        <el-label htmlFor="message-demo">Message</el-label>
+        <el-textarea
+          [(value)]="message"
+          inputId="message-demo"
+          autosize
+          rows="2"
+          maxRows="8"
+          placeholder="Starts at 2 rows and stops growing at 8"
+        />
+      </div>
+      <ng-template #standards>
+        <p>
+          Height follows the content between <code>rows</code> and
+          <code>maxRows</code>, then the field scrolls. The resize handle is
+          hidden while autosize is on.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="sizes">Sizes</h2>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-stack docs-field-demo">
+        <el-textarea
+          [(value)]="sm"
+          size="sm"
+          rows="2"
+          placeholder="Small"
+          ariaLabel="Small"
+        />
+        <el-textarea
+          [(value)]="md"
+          size="md"
+          rows="2"
+          placeholder="Medium"
+          ariaLabel="Medium"
+        />
+        <el-textarea
+          [(value)]="lg"
+          size="lg"
+          rows="2"
+          placeholder="Large"
+          ariaLabel="Large"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="states">States</h2>
+    <app-docs-example [code]="statesCode">
+      <div class="docs-stack docs-field-demo">
+        <el-textarea
+          value="Shipped on 12 Dec."
+          readOnly
+          rows="2"
+          ariaLabel="Read only"
+        />
+        <el-textarea
+          value="Locked after submission"
+          disabled
+          rows="2"
+          ariaLabel="Disabled"
+        />
+      </div>
+      <ng-template #standards>
+        <p>
+          Read-only text can still be focused and copied. Disabled uses the
+          native attribute and is skipped by Tab.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="validation-message">Validation message</h2>
+    <app-docs-example [code]="validationCode">
+      <div class="docs-stack docs-field-demo">
+        <el-label htmlFor="reason-demo" required>Reason for refund</el-label>
+        <el-textarea
+          inputId="reason-demo"
+          [(value)]="reason"
+          required
+          [error]="reasonInvalid()"
+          ariaDescribedby="reason-demo-err"
+        />
+        @if (reasonInvalid()) {
+        <el-form-error id="reason-demo-err"
+          >Tell us what went wrong</el-form-error
+        >
+        }
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Native <code>textarea</code> semantics, labelled via
+        <code>inputId</code> or <code>ariaLabel</code>.
+      </li>
+      <li>Visible <code>:focus-visible</code> ring on keyboard focus.</li>
+      <li>
+        <code>aria-invalid</code>, <code>required</code>, and
+        <code>aria-describedby</code> for errors and the counter.
+      </li>
+      <li>No animation; full width down to 320 px.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Uses the same surface, outline, and error tokens as
+      <code>el-input</code>. Override them on a wrapper, or see
+      <a routerLink="/docs/theming">Theming</a> for the full list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

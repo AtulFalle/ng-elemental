@@ -86,6 +86,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `label` | `el-label` | `ElLabel` |
 | `form-error` | `el-form-error` | `ElFormError` |
 | `input` | `el-input` | `ElInput` |
+| `textarea` | `el-textarea` | `ElTextarea` |
 | `checkbox` | `el-checkbox` | `ElCheckbox` |
 | `slide-toggle` | `el-slide-toggle` | `ElSlideToggle` |
 | `radio` | `el-radio-group`, `el-radio` | `ElRadioGroup`, `ElRadio` |

@@ -19,6 +19,12 @@ export {
   type ElInputType,
 } from './lib/input/input';
 export {
+  ElTextarea,
+  clampTextareaHeight,
+  type ElTextareaResize,
+  type ElTextareaSize,
+} from './lib/textarea/textarea';
+export {
   ElAutocomplete,
   ElAutocompleteEmpty,
   ElAutocompleteItem,

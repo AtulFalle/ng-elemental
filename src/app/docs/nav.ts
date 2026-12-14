@@ -44,6 +44,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Label', path: '/docs/components/label' },
       { label: 'Form Error', path: '/docs/components/form-error' },
       { label: 'Input', path: '/docs/components/input' },
+      { label: 'Textarea', path: '/docs/components/textarea' },
       { label: 'Checkbox', path: '/docs/components/checkbox' },
       { label: 'Slide Toggle', path: '/docs/components/slide-toggle' },
       { label: 'Radio', path: '/docs/components/radio' },
