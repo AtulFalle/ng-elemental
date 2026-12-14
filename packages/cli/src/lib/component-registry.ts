@@ -159,6 +159,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['card'],
   },
   {
+    name: 'stat',
+    assetGlobs: ['stat.{ts,html,scss}'],
+    requiredBasenames: ['stat'],
+  },
+  {
     name: 'container',
     assetGlobs: ['container.{ts,html,scss}'],
     requiredBasenames: ['container'],

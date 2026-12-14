@@ -122,6 +122,13 @@ export {
 } from './lib/carousel/carousel';
 export { ElAvatar, type ElAvatarSize } from './lib/avatar/avatar';
 export { ElCard, type ElCardAppearance, type ElCardSize } from './lib/card/card';
+export {
+  ElStat,
+  statTrendFromDelta,
+  type ElStatAppearance,
+  type ElStatSize,
+  type ElStatTrend,
+} from './lib/stat/stat';
 export { ElContainer, type ElContainerSize } from './lib/container/container';
 export {
   ElStack,

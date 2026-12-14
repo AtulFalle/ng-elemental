@@ -1,0 +1,31 @@
+<div class="el-stat__header">
+  <div class="el-stat__label" [id]="labelId">{{ label() }}</div>
+  <ng-content select="[elStatAction]" />
+</div>
+@if (loading()) {
+<div class="el-stat__placeholder el-stat__placeholder--value"></div>
+<div class="el-stat__placeholder el-stat__placeholder--delta"></div>
+<span class="el-stat__sr-only">Loading</span>
+} @else {
+<div class="el-stat__value">{{ value() }}</div>
+@if (delta()) {
+<div
+  class="el-stat__delta"
+  [class.el-stat__delta--good]="tone() === 'good'"
+  [class.el-stat__delta--bad]="tone() === 'bad'"
+  [class.el-stat__delta--neutral]="tone() === 'neutral'"
+>
+  <span class="el-stat__trend">
+    <el-icon [name]="trendIcon()" size="sm" />
+    <span class="el-stat__sr-only">{{ trendText() }}</span>
+    {{ delta() }}
+  </span>
+  @if (deltaLabel()) {
+  <span class="el-stat__delta-label">{{ deltaLabel() }}</span>
+  }
+</div>
+} }
+<div class="el-stat__chart">
+  <ng-content select="[elStatChart]" />
+</div>
+<ng-content />
