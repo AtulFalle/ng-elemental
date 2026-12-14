@@ -81,6 +81,8 @@ export class ElTable implements ElTableContext {
   readonly overscan = input(5, { transform: numberAttribute });
   readonly caption = input('');
   readonly ariaLabel = input<string>();
+  /** Column names to leave out of the header and rows (see `el-column-selector`). */
+  readonly hiddenColumns = input<readonly string[]>([]);
 
   readonly sort = model<ElTableSort>(null);
   readonly expanded = model<ElTableExpanded>('');
@@ -97,7 +99,14 @@ export class ElTable implements ElTableContext {
   private resizeObserver: ResizeObserver | null = null;
   private watchedViewport: HTMLElement | null = null;
 
-  protected readonly columns = computed(() => this.columnsQuery());
+  protected readonly columns = computed(() => {
+    const hidden = this.hiddenColumns();
+    const all = this.columnsQuery();
+    if (hidden.length === 0) {
+      return all;
+    }
+    return all.filter((column) => !hidden.includes(column.name()));
+  });
   protected readonly expandTemplate = computed(
     () => this.expandDef()?.template,
   );

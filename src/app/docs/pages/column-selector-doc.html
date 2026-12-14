@@ -1,0 +1,173 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Column Selector</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A "Columns" button that opens a checklist of table columns. It writes the
+      names of unchecked columns to <code>[(hidden)]</code>; pass that list to
+      <a routerLink="/docs/components/table"><code>el-table</code></a>
+      <code>[hiddenColumns]</code> and the table drops those columns.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack" style="width: 100%">
+      <div class="docs-row" style="justify-content: flex-end">
+        <el-column-selector [columns]="columns" [(hidden)]="hidden" />
+      </div>
+      <el-table [data]="orders" [hiddenColumns]="hidden()" ariaLabel="Orders">
+        <el-table-column name="id" label="Order" />
+        <el-table-column name="customer" label="Customer" />
+        <el-table-column name="status" label="Status" />
+        <el-table-column name="total" label="Total" align="end" />
+        <el-table-column name="placed" label="Placed" />
+        <el-table-column name="owner" label="Account owner" />
+      </el-table>
+    </div>
+    <ng-template #standards>
+      <p>
+        The trigger is a native <code>button</code> with
+        <code>aria-expanded</code> and an accessible name that includes the
+        count ("Columns, 4 of 6 shown"). The panel is a labelled dialog holding
+        a <code>fieldset</code> of checkboxes. Escape closes it and returns
+        focus to the trigger.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>
+                It imports popover, checkbox, and icon from sibling folders.
+                Copy those too if you have not added them yet.
+              </p>
+              <app-code-block [code]="dependenciesNote" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Describe the columns once, keep the hidden names in a signal, and bind it
+      to both the selector and the table. Each <code>name</code> must match an
+      <code>el-table-column</code> <code>name</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-code-block [code]="componentCode" language="typescript" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="locked-columns">Locked columns</h2>
+    <p>
+      Set <code>locked: true</code> on columns that identify the row, such as an
+      order number. Their checkbox stays checked and disabled. When only one
+      column is left visible, its checkbox is disabled as well, so the table
+      never ends up with no columns.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="remember-the-choice">Remember the choice</h2>
+    <p>
+      The selector does not store anything. Save <code>hidden</code> wherever
+      you keep user preferences; for a single browser, an
+      <code>effect</code> writing to <code>localStorage</code> is enough.
+    </p>
+    <app-code-block [code]="persistCode" language="typescript" />
+  </section>
+
+  <section>
+    <h2 id="compact">Compact toolbar</h2>
+    <app-docs-example [code]="compactCode">
+      <div class="docs-row" style="min-height: 18rem; align-items: flex-start">
+        <el-column-selector
+          [columns]="columns"
+          [(hidden)]="compactHidden"
+          size="sm"
+          label="View"
+          legend="Visible fields"
+          position="end"
+        />
+      </div>
+      <ng-template #standards>
+        <p>
+          The visible label changes to "View"; the accessible name follows it
+          ("View, 6 of 6 shown"), so voice-control users can say what they see.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Native <code>button</code> trigger with <code>aria-expanded</code>,
+        <code>aria-haspopup="dialog"</code>, and <code>aria-controls</code>.
+      </li>
+      <li>
+        Checkboxes grouped in a <code>fieldset</code> with a
+        <code>legend</code>; Space toggles, Tab moves between them.
+      </li>
+      <li>
+        Escape and outside click close the panel; focus returns to the trigger.
+      </li>
+      <li>
+        Visible <code>:focus-visible</code> ring on the trigger and "Show all".
+        The hover transition is turned off under
+        <code>prefers-reduced-motion</code>.
+      </li>
+      <li>
+        Long lists scroll inside the panel (16rem). The panel flips sides to
+        stay on screen at 320 px.
+      </li>
+      <li>Column order and drag-to-reorder are not part of this component.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      The trigger uses the outline and hover tokens of the outline button; the
+      panel uses the popover surface. Override them on a wrapper, or see
+      <a routerLink="/docs/theming">Theming</a> for the full list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

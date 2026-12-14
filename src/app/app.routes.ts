@@ -213,6 +213,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/table-doc').then((m) => m.TableDocPage),
       },
       {
+        path: 'components/column-selector',
+        loadComponent: () =>
+          import('./docs/pages/column-selector-doc').then(
+            (m) => m.ColumnSelectorDocPage,
+          ),
+      },
+      {
         path: 'components/pagination',
         loadComponent: () =>
           import('./docs/pages/pagination-doc').then((m) => m.PaginationDocPage),
