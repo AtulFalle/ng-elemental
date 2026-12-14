@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElCommand` — searchable command list for Ctrl/Cmd+K palettes: `el-command-group` headings, `el-command-item` with `keywords` and `[elCommandShortcut]`, multi-term filtering (or `filter=false` for server-side search), arrow/Page keys with wrap, loading and empty states, and a result-count live region. The docs site search now uses it.
 - `ElTextarea` — multi-line text field with `autosize` (between `rows` and `maxRows`), `maxLength` with `showCount` counter, `resize`, sizes, and error/disabled/read-only states
 
 ## [1.1.0] - 2026-09-16

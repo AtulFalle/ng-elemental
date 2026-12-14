@@ -244,6 +244,17 @@ export {
 } from './lib/menu/menu';
 export { ElMenubar, type ElMenubarSize } from './lib/menubar/menubar';
 export {
+  ElCommand,
+  ElCommandEmpty,
+  ElCommandGroup,
+  ElCommandItem,
+  ElCommandShortcut,
+  commandMatches,
+  EL_COMMAND,
+  type ElCommandContext,
+  type ElCommandOption,
+} from './lib/command/command';
+export {
   ElPopover,
   ElPopoverTrigger,
   ElPopoverPanel,

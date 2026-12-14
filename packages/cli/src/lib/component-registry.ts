@@ -350,6 +350,25 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['menubar'],
   },
   {
+    name: 'command',
+    assetGlobs: [
+      'command.{ts,html,scss}',
+      'command-item.{ts,html,scss}',
+      'command-group.{ts,html,scss}',
+      'command-empty.ts',
+      'command-shortcut.ts',
+      'command.token.ts',
+    ],
+    requiredBasenames: [
+      'command',
+      'command-item',
+      'command-group',
+      'command-empty',
+      'command-shortcut',
+      'command.token',
+    ],
+  },
+  {
     name: 'popover',
     assetGlobs: [
       'popover.{ts,html,scss}',

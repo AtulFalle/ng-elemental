@@ -75,6 +75,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Tooltip', path: '/docs/components/tooltip' },
       { label: 'Menu', path: '/docs/components/menu' },
       { label: 'Menubar', path: '/docs/components/menubar' },
+      { label: 'Command', path: '/docs/components/command' },
       { label: 'Popover', path: '/docs/components/popover' },
       { label: 'Dialog', path: '/docs/components/dialog' },
       { label: 'Sheet', path: '/docs/components/sheet' },
