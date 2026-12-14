@@ -767,6 +767,25 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'hover-card',
+    kind: 'directive',
+    title: 'Hover Card',
+    description:
+      'Preview card that opens after the pointer rests on a link or keyboard focus reaches it, and stays open while the pointer is over the card.',
+    keywords: ['hover card', 'hovercard', 'preview', 'profile card', 'link preview', 'peek'],
+    selectors: ['[elHoverCard]'],
+    classNames: ['ElHoverCard', 'ElHoverCardPanel'],
+    usage: `<a href="/u/priya" [elHoverCard]="profile">@priya</a>
+<ng-template #profile>
+  <strong>Priya Shah</strong>
+  <p>Platform team · Leeds</p>
+</ng-template>`,
+    registryDependencies: ['popover'],
+    npmDependencies: [],
+    docsPath: '/components/hover-card',
+    category: 'components',
+  },
+  {
     name: 'dialog',
     kind: 'component',
     title: 'Dialog',

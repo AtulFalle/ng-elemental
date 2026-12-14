@@ -1,0 +1,183 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Hover Card</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A preview of what a link points to (a person, a pull request, a document),
+      shown when the pointer rests on the link or keyboard focus reaches it. Use
+      it for extra context only: the link itself must still lead to the full
+      page.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <p class="docs-field-demo">
+      Reviewed by
+      <a href="#priya" [elHoverCard]="profile">&#64;priya</a>
+      on 12 Dec.
+    </p>
+    <ng-template #profile>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: auto 1fr;
+          gap: 0.75rem;
+          align-items: start;
+        "
+      >
+        <el-avatar initials="PS" />
+        <div>
+          <strong>Priya Shah</strong>
+          <div style="color: var(--el-color-on-surface-variant)">
+            &#64;priya · Platform team
+          </div>
+          <p style="margin: 0.5rem 0 0">
+            Maintains the deploy pipeline and the design tokens. Based in Leeds.
+          </p>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template #standards>
+      <p>
+        Opens after 500 ms of hover or on focus, and closes on Escape or when
+        the pointer leaves both link and card. While open, the link's
+        <code>aria-describedby</code> points at the card, so screen readers read
+        its text.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project. The card reuses the
+                popover's placement logic.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put the directive on a link and pass an <code>ng-template</code>. The
+      template is created only while the card is open.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="link-preview">Link preview</h2>
+    <app-docs-example [code]="linkCode">
+      <p class="docs-field-demo" style="padding-top: 6rem">
+        Fixed in
+        <a href="#pr-205" [elHoverCard]="pr" elHoverCardPlacement="top">#205</a
+        >.
+      </p>
+      <ng-template #pr>
+        <strong>feat(textarea): add ElTextarea</strong>
+        <p
+          style="margin: 0.25rem 0 0; color: var(--el-color-on-surface-variant)"
+        >
+          Merged on 14 Dec · 16 files changed · +1,022 −1
+        </p>
+      </ng-template>
+      <ng-template #standards>
+        <p>
+          <code>top</code> flips to <code>bottom</code> when the card would
+          leave the viewport, and the card is clamped 8 px inside the edges.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="timing-and-control">Timing and control</h2>
+    <app-code-block [code]="timingCode" language="html" />
+  </section>
+
+  <section>
+    <h2 id="when-not-to-use">When not to use it</h2>
+    <ul>
+      <li>
+        Short labels for icon buttons: use
+        <a routerLink="/docs/components/tooltip">Tooltip</a>.
+      </li>
+      <li>
+        Anything users must act on (forms, confirm buttons): use
+        <a routerLink="/docs/components/popover">Popover</a>, which opens on
+        click and moves focus into the panel.
+      </li>
+      <li>
+        Touch-only interfaces: there is no hover, so the card never opens. The
+        link still works.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Opens on <code>focusin</code> as well as hover, and Escape closes it
+        without moving focus.
+      </li>
+      <li>
+        <code>aria-describedby</code> links the trigger to the card only while
+        it is open.
+      </li>
+      <li>
+        The card is not in the Tab order (it is appended to
+        <code>body</code>), so links inside it are a shortcut for pointer users
+        only. Keep them out of the card or repeat them on the target page.
+      </li>
+      <li>The fade-in is removed with <code>prefers-reduced-motion</code>.</li>
+      <li>
+        Max width is 20rem or the viewport minus 1rem, whichever is smaller.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      The card uses <code>--el-color-surface</code>,
+      <code>--el-color-outline-variant</code>, <code>--el-radius-md</code>, and
+      <code>--el-shadow-3</code>. See
+      <a routerLink="/docs/theming">Theming</a> for the full list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

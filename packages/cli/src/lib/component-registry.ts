@@ -369,6 +369,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'hover-card',
+    assetGlobs: ['hover-card.ts', 'hover-card-panel.{ts,scss}'],
+    requiredBasenames: ['hover-card', 'hover-card-panel'],
+  },
+  {
     name: 'dialog',
     assetGlobs: [
       'dialog.{ts,html,scss}',

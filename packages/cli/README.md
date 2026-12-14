@@ -125,6 +125,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `menu` | `el-menu`, `el-menu-panel`, `el-menu-item` | `ElMenu`, `ElMenuPanel`, `ElMenuItem`, `ElMenuTrigger` |
 | `menubar` | `el-menubar` | `ElMenubar` |
 | `popover` | `el-popover`, `el-popover-panel` | `ElPopover`, `ElPopoverPanel`, `ElPopoverTrigger` |
+| `hover-card` | `[elHoverCard]` | `ElHoverCard` |
 | `dialog` | `el-dialog` | `ElDialog`, `ElDialogClose`, `ElDialogService` |
 | `sheet` | `el-sheet` | `ElSheet`, `ElSheetClose`, `ElSheetService` |
 | `drawer` | `el-drawer` | `ElDrawer`, `ElDrawerClose`, `ElDrawerService` |

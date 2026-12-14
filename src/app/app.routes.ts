@@ -253,6 +253,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/popover-doc').then((m) => m.PopoverDocPage),
       },
       {
+        path: 'components/hover-card',
+        loadComponent: () =>
+          import('./docs/pages/hover-card-doc').then((m) => m.HoverCardDocPage),
+      },
+      {
         path: 'components/dialog',
         loadComponent: () =>
           import('./docs/pages/dialog-doc').then((m) => m.DialogDocPage),
