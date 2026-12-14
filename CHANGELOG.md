@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElFilterBar` — projects your filter controls and shows applied filters as removable chips with Clear all, a `summary` live region, and focus kept in the bar after removal; `setFilter` / `toggleFilter` / `removeFilter` helpers for wiring selects
 - `ElTextarea` — multi-line text field with `autosize` (between `rows` and `maxRows`), `maxLength` with `showCount` counter, `resize`, sizes, and error/disabled/read-only states
 
 ## [1.1.0] - 2026-09-16

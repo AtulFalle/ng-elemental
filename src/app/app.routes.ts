@@ -101,6 +101,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/chip-doc').then((m) => m.ChipDocPage),
       },
       {
+        path: 'components/filter-bar',
+        loadComponent: () =>
+          import('./docs/pages/filter-bar-doc').then((m) => m.FilterBarDocPage),
+      },
+      {
         path: 'components/badge',
         loadComponent: () =>
           import('./docs/pages/badge-doc').then((m) => m.BadgeDocPage),

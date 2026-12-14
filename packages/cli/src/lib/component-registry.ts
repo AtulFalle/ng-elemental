@@ -115,6 +115,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['chip'],
   },
   {
+    name: 'filter-bar',
+    assetGlobs: ['filter-bar.{ts,html,scss}'],
+    requiredBasenames: ['filter-bar'],
+  },
+  {
     name: 'badge',
     assetGlobs: ['badge.{ts,html,scss}'],
     requiredBasenames: ['badge'],
