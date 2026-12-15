@@ -106,6 +106,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `container` | `el-container` | `ElContainer` |
 | `stack` | `el-stack` | `ElStack` |
 | `grid` | `el-grid` | `ElGrid` |
+| `masonry` | `el-masonry` | `ElMasonry` |
 | `aspect-ratio` | `el-aspect-ratio` | `ElAspectRatio` |
 | `scroll-area` | `el-scroll-area` | `ElScrollArea` |
 | `separator` | `el-separator` | `ElSeparator` |

@@ -189,6 +189,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['grid'],
   },
   {
+    name: 'masonry',
+    assetGlobs: ['masonry.{ts,html,scss}'],
+    requiredBasenames: ['masonry'],
+  },
+  {
     name: 'aspect-ratio',
     assetGlobs: ['aspect-ratio.{ts,html,scss}'],
     requiredBasenames: ['aspect-ratio'],

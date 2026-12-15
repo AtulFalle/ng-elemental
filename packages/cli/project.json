@@ -245,6 +245,11 @@
             "output": "registry/grid"
           },
           {
+            "glob": "masonry.{ts,html,scss}",
+            "input": "packages/ui/src/lib/masonry",
+            "output": "registry/masonry"
+          },
+          {
             "glob": "aspect-ratio.{ts,html,scss}",
             "input": "packages/ui/src/lib/aspect-ratio",
             "output": "registry/aspect-ratio"

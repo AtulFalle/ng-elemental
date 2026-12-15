@@ -453,6 +453,25 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'layout',
   },
   {
+    name: 'masonry',
+    kind: 'component',
+    title: 'Masonry',
+    description:
+      'Columns of uneven-height items packed without gaps (cards, notes, image tiles). Keeps DOM order, re-packs when items resize, fixed columns or minColumnWidth.',
+    keywords: ['masonry', 'pinterest', 'waterfall', 'layout', 'columns', 'cards', 'tiles', 'gallery'],
+    selectors: ['el-masonry'],
+    classNames: ['ElMasonry'],
+    usage: `<el-masonry minColumnWidth="16rem" gap="4">
+  @for (note of notes; track note.id) {
+    <el-card>{{ note.text }}</el-card>
+  }
+</el-masonry>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/masonry',
+    category: 'layout',
+  },
+  {
     name: 'aspect-ratio',
     kind: 'component',
     title: 'Aspect Ratio',

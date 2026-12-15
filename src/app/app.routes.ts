@@ -168,6 +168,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/grid-doc').then((m) => m.GridDocPage),
       },
       {
+        path: 'components/masonry',
+        loadComponent: () =>
+          import('./docs/pages/masonry-doc').then((m) => m.MasonryDocPage),
+      },
+      {
         path: 'components/aspect-ratio',
         loadComponent: () =>
           import('./docs/pages/aspect-ratio-doc').then((m) => m.AspectRatioDocPage),

@@ -30,6 +30,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Container', path: '/docs/components/container' },
       { label: 'Stack', path: '/docs/components/stack' },
       { label: 'Grid', path: '/docs/components/grid' },
+      { label: 'Masonry', path: '/docs/components/masonry' },
       { label: 'Aspect Ratio', path: '/docs/components/aspect-ratio' },
       { label: 'Scroll Area', path: '/docs/components/scroll-area' },
       { label: 'Separator', path: '/docs/components/separator' },
