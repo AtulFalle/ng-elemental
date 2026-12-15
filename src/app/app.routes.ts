@@ -126,9 +126,19 @@ export const appRoutes: Route[] = [
           import('./docs/pages/avatar-doc').then((m) => m.AvatarDocPage),
       },
       {
+        path: 'components/key-value',
+        loadComponent: () =>
+          import('./docs/pages/key-value-doc').then((m) => m.KeyValueDocPage),
+      },
+      {
         path: 'components/card',
         loadComponent: () =>
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
+      },
+      {
+        path: 'components/stat',
+        loadComponent: () =>
+          import('./docs/pages/stat-doc').then((m) => m.StatDocPage),
       },
       {
         path: 'components/container',
@@ -179,6 +189,11 @@ export const appRoutes: Route[] = [
         path: 'components/tree',
         loadComponent: () =>
           import('./docs/pages/tree-doc').then((m) => m.TreeDocPage),
+      },
+      {
+        path: 'components/timeline',
+        loadComponent: () =>
+          import('./docs/pages/timeline-doc').then((m) => m.TimelineDocPage),
       },
       {
         path: 'components/infinite-scroll',

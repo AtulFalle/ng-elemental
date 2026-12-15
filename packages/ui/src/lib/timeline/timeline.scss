@@ -1,0 +1,9 @@
+:host(.el-timeline) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}

@@ -1,0 +1,23 @@
+<div class="el-timeline-item__rail" aria-hidden="true">
+  <span class="el-timeline-item__marker">
+    <ng-content select="[elTimelineMarker]" />
+    @if (icon() && !customMarker()) {
+    <el-icon [name]="icon()" size="sm" />
+    }
+  </span>
+  <span class="el-timeline-item__line"></span>
+</div>
+<div class="el-timeline-item__body">
+  @if (title() || time()) {
+  <div class="el-timeline-item__header">
+    @if (title()) {
+    <span class="el-timeline-item__title">{{ title() }}</span>
+    } @if (time()) {
+    <time class="el-timeline-item__time" [attr.datetime]="datetime() || null"
+      >{{ time() }}</time
+    >
+    }
+  </div>
+  }
+  <div class="el-timeline-item__content"><ng-content /></div>
+</div>

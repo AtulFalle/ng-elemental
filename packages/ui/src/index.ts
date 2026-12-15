@@ -121,7 +121,23 @@ export {
   type ElCarouselSize,
 } from './lib/carousel/carousel';
 export { ElAvatar, type ElAvatarSize } from './lib/avatar/avatar';
+export {
+  ElKeyValue,
+  type ElKeyValueLayout,
+  type ElKeyValueSize,
+} from './lib/key-value/key-value';
+export {
+  ElKeyValueItem,
+  EL_KEY_VALUE_COPIED_MS,
+} from './lib/key-value/key-value-item';
 export { ElCard, type ElCardAppearance, type ElCardSize } from './lib/card/card';
+export {
+  ElStat,
+  statTrendFromDelta,
+  type ElStatAppearance,
+  type ElStatSize,
+  type ElStatTrend,
+} from './lib/stat/stat';
 export { ElContainer, type ElContainerSize } from './lib/container/container';
 export {
   ElStack,
@@ -175,6 +191,12 @@ export {
   type ElTreeSize,
   type ElTreeVisibleRow,
 } from './lib/tree/tree';
+export { ElTimeline } from './lib/timeline/timeline';
+export {
+  ElTimelineItem,
+  ElTimelineMarker,
+  type ElTimelineItemTone,
+} from './lib/timeline/timeline-item';
 export {
   ElInfiniteScroll,
   type ElInfiniteScrollRoot,
