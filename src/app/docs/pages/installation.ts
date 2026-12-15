@@ -18,7 +18,7 @@ npx @ng-elemental/cli init --skip-theme`;
   protected readonly themeAddCode = `npx @ng-elemental/cli add theme`;
 
   protected readonly addComponentsCode = `npx @ng-elemental/cli add button
-npx @ng-elemental/cli add <component>`;
+npx @ng-elemental/cli add input select checkbox`;
 
   protected readonly mcpInitCode = `npx @ng-elemental/mcp init --client cursor`;
 

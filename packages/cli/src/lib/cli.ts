@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { addCommand } from './add';
+import { addComponents } from './add';
 import { formatCatalogList, listCatalog, type ComponentKind } from './catalog';
 import { initCommand } from './init';
 
@@ -24,15 +24,8 @@ export async function run(argv: string[]): Promise<void> {
   }
 
   if (command === 'add') {
-    const name = rest.find((arg) => !arg.startsWith('-'));
-    if (!name) {
-      throw new Error('Usage: ng-elemental add <component>');
-    }
-    addCommand({
-      cwd: process.cwd(),
-      name,
-      force: rest.includes('--force'),
-    });
+    const flags = parseAddArgv(rest);
+    addComponents({ cwd: process.cwd(), names: flags.names, force: flags.force });
     return;
   }
 
@@ -71,6 +64,24 @@ export function parseInitArgv(args: string[]): {
   };
 }
 
+export function parseAddArgv(args: string[]): { names: string[]; force: boolean } {
+  const { values, positionals } = parseArgs({
+    args,
+    options: {
+      force: { type: 'boolean', default: false },
+    },
+    strict: true,
+    allowPositionals: true,
+  });
+
+  // Accept "add button,input" as well as "add button input".
+  const names = positionals.flatMap((arg) => arg.split(',')).map((name) => name.trim()).filter(Boolean);
+  if (names.length === 0) {
+    throw new Error('Usage: ng-elemental add <component> [more components…] [--force]');
+  }
+  return { names, force: Boolean(values.force) };
+}
+
 const CATALOG_KINDS = ['component', 'directive', 'service', 'theme'] as const;
 
 export function parseListArgv(args: string[]): { kind?: ComponentKind } {
@@ -98,12 +109,14 @@ function printUsage(): void {
 
 Usage:
   npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]
-  npx @ng-elemental/cli add <component> [--force]
+  npx @ng-elemental/cli add <component> [more components…] [--force]
   npx @ng-elemental/cli list [--kind component|directive|service|theme]
 
 Commands:
   init          Create elemental.json, prompt for the components path, and install theme tokens
   list          List copy-paste components (optional --kind filter)
+  add           Copy one or more components, e.g. \`add button input select\`.
+                Missing dependencies (such as icon) are copied too.
   add theme             Copy design tokens (installed automatically by init)
   add icon              Copy the Icon component into your project
   add button            Copy the Button component into your project
