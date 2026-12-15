@@ -538,8 +538,8 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     name: 'resizable',
     kind: 'component',
     title: 'Resizable',
-    description: 'Draggable accessible split panels.',
-    keywords: ['resizable', 'split', 'pane', 'layout', 'handle'],
+    description: 'Draggable accessible split panels. Nest groups for split-pane layouts (sidebar | editor / terminal).',
+    keywords: ['resizable', 'split', 'pane', 'split pane', 'splitter', 'split view', 'layout', 'handle'],
     selectors: ['el-resizable', 'el-resizable-panel', 'el-resizable-handle'],
     classNames: ['ElResizable', 'ElResizablePanel', 'ElResizableHandle'],
     usage: `<el-resizable>
