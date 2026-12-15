@@ -7,8 +7,7 @@
   padding: 0 0.5rem;
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  line-height: 1rem;
   color: var(--docs-muted);
 }
 
@@ -32,6 +31,11 @@
   font-size: 0.8125rem;
   line-height: 1.4;
   text-decoration: none;
+}
+
+.docs-toc__link:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: -2px;
 }
 
 .docs-toc__link:hover {

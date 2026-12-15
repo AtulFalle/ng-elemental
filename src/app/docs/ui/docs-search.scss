@@ -150,7 +150,8 @@
     padding-inline: var(--el-space-3);
   }
 
-  .docs-search__trigger-label {
+  .docs-search__trigger-label,
+  .docs-search__trigger-kbd {
     display: none;
   }
 }

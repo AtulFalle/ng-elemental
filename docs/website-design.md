@@ -80,8 +80,9 @@ A 4 px base, using the library's `--el-space-*` tokens only:
 - Between a heading and its content: `--el-space-3`.
 - Between paragraphs, or between a paragraph and an example: `--el-space-4`.
 - Between sections: `--el-space-12` (3rem). Never more; a bigger gap reads as the end of the page.
-- Page gutters: 1rem below 40rem, 2rem above. The content column is 46rem, with a 15rem sidebar and a 13rem TOC at
-  1280 px and above. Below 1280 px the TOC folds into an "On this page" disclosure under the title.
+- Page gutters: 1rem below 48rem, 2rem above. The content column is 46rem, with a 15rem sidebar from 768 px and a
+  13rem TOC from 1100 px. Below 1100 px the TOC is hidden for now; folding it into an "On this page" disclosure under
+  the title belongs to the W4 page template, which owns what sits under the title.
 
 ## 5. Colour
 
@@ -106,11 +107,17 @@ A 4 px base, using the library's `--el-space-*` tokens only:
 - Sidebar follows issue #150: Getting started, Tooling (CLI, MCP), Foundations (theming, tokens, dark mode,
   typography, theme generator), Components grouped by kind (Layout, Forms, Data display, Navigation, Overlays,
   Feedback, Utility), Reference (changelog, roadmap, contributing). Items keep authored order; only the component
-  groups are alphabetical. The groups are generated from `catalog.ts` categories, so new components appear without
-  a second list to maintain.
+  groups are alphabetical. Each component page is one row in `COMPONENT_PAGES` (`src/app/docs/nav.ts`) with its
+  group; the sidebar, search and pager are built from that list. (`catalog.ts` categories are only `layout`,
+  `components` and `theming`, and importing the CLI catalog would put every usage string in the site bundle.)
+- Until the CLI, tokens, dark mode, typography and theme generator pages exist, the sidebar lists only pages that
+  do, and Reference links to the files on GitHub. The header keeps the theme generator button until W9 gives it a
+  route.
 - Mobile: the sidebar opens as an `el-drawer` from a "Menu" button. It closes on navigation and returns focus to
   the button.
-- The TOC lists `h2` only. The active item follows the section whose top is nearest the top of the viewport.
+- Sidebar rows are links (`href`), so they open in a new tab; a plain click navigates in the app.
+- The TOC lists `h2` only. The active item is the last `h2` whose top has passed the line under the header; at the
+  bottom of the page it is the last one.
 
 ### 6.2 Landing page (W3)
 

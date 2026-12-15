@@ -15,6 +15,9 @@ export interface DocsTocItem {
   label: string;
 }
 
+/** Sticky header (56px) plus a little room, in px from the top of the viewport. */
+const READING_LINE_PX = 96;
+
 function slugify(text: string): string {
   return text
     .trim()
@@ -50,8 +53,8 @@ export class DocsToc {
   protected readonly items = signal<DocsTocItem[]>([]);
   protected readonly activeId = signal('');
 
-  private observer: IntersectionObserver | null = null;
-  private visible = new Map<string, number>();
+  private headings: HTMLElement[] = [];
+  private frame = 0;
   private harvestTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -59,9 +62,19 @@ export class DocsToc {
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe(() => this.scheduleHarvest());
 
+    const onScroll = () => this.scheduleUpdate();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+    }
+
     this.destroyRef.onDestroy(() => {
       sub.unsubscribe();
-      this.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (this.frame) {
+        cancelAnimationFrame(this.frame);
+      }
       if (this.harvestTimer) {
         clearTimeout(this.harvestTimer);
       }
@@ -78,8 +91,7 @@ export class DocsToc {
   }
 
   private harvest(): void {
-    this.disconnect();
-    this.visible.clear();
+    this.headings = [];
 
     const root = this.host.nativeElement
       .closest('.docs-shell')
@@ -93,6 +105,7 @@ export class DocsToc {
     const headings = Array.from(root.querySelectorAll('h2'));
     const used = new Set<string>();
     const next: DocsTocItem[] = [];
+    const found: HTMLElement[] = [];
 
     for (const heading of headings) {
       if (!(heading instanceof HTMLHeadingElement)) {
@@ -108,64 +121,52 @@ export class DocsToc {
         heading.id = id;
       }
       next.push({ id, label });
+      found.push(heading);
     }
 
     this.items.set(next);
-    this.activeId.set(next[0]?.id ?? '');
+    this.headings = found;
+    this.updateActive();
+  }
 
-    if (next.length === 0) {
+  private scheduleUpdate(): void {
+    if (this.frame || this.headings.length === 0) {
       return;
     }
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.updateActive();
+    });
+  }
 
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.id;
-          if (!id) {
-            continue;
-          }
-          if (entry.isIntersecting) {
-            this.visible.set(id, entry.intersectionRatio);
-          } else {
-            this.visible.delete(id);
-          }
+  /**
+   * The active item is the last heading whose top has passed the line just under the
+   * sticky header. Reading position, not visibility, so a fast scroll or a long section
+   * can't leave an earlier heading highlighted. At the bottom of the page the last
+   * heading wins, since it may never reach the line.
+   */
+  private updateActive(): void {
+    const headings = this.headings;
+    if (headings.length === 0) {
+      this.activeId.set('');
+      return;
+    }
+    const doc = document.documentElement;
+    const atBottom =
+      window.scrollY > 0 &&
+      window.innerHeight + window.scrollY >= doc.scrollHeight - 2;
+    let active = headings[0];
+    if (atBottom) {
+      active = headings[headings.length - 1];
+    } else {
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= READING_LINE_PX) {
+          active = heading;
+        } else {
+          break;
         }
-        this.updateActive(next);
-      },
-      {
-        rootMargin: '-20% 0px -60% 0px',
-        threshold: [0, 0.25, 0.5, 1],
-      },
-    );
-
-    for (const item of next) {
-      const el = root.querySelector(`#${CSS.escape(item.id)}`);
-      if (el) {
-        this.observer.observe(el);
       }
     }
-  }
-
-  private updateActive(items: DocsTocItem[]): void {
-    if (this.visible.size === 0) {
-      return;
-    }
-    let bestId = '';
-    let bestRatio = -1;
-    for (const item of items) {
-      const ratio = this.visible.get(item.id);
-      if (ratio !== undefined && ratio >= bestRatio) {
-        bestRatio = ratio;
-        bestId = item.id;
-      }
-    }
-    if (bestId) {
-      this.activeId.set(bestId);
-    }
-  }
-
-  private disconnect(): void {
-    this.observer?.disconnect();
-    this.observer = null;
+    this.activeId.set(active.id);
   }
 }
