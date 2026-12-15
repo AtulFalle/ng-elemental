@@ -1,10 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  ElAlert,
   ElButton,
-  ElSegmentedButton,
-  ElSegmentedButtonItem,
   ElTab,
   ElTabContent,
   ElTabs,
@@ -22,10 +19,7 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
-    ElAlert,
-    ElButton,
-    ElSegmentedButton,
-    ElSegmentedButtonItem,
+      ElButton,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -41,14 +35,9 @@ import { PropsTable } from '../ui/props-table';
 })
 export class ButtonDocPage {
   protected readonly installTab = signal('cli');
-  protected readonly viewMode = signal('list');
 
-  protected readonly heroCode = `<el-button variant="secondary">Button</el-button>
-<el-button
-  variant="icon"
-  iconStart="arrow-up"
-  ariaLabel="Submit"
-></el-button>`;
+  protected readonly heroCode = `<el-button variant="primary">Save invoice</el-button>
+<el-button variant="secondary">Preview</el-button>`;
 
   protected readonly addCode = `npx @ng-elemental/cli add button`;
 
@@ -60,94 +49,55 @@ ui/button/button.scss`;
 
   protected readonly manualImportCode = `import { ElButton } from './ui/button/button';`;
 
-  protected readonly importSnippet = `import { ElButton } from './ui/button/button'`;
+  protected readonly importSnippet = `import { ElButton } from './ui/button/button';`;
 
-  protected readonly usageSnippet = `<el-button variant="secondary">Button</el-button>`;
+  protected readonly usageSnippet = `<el-button (click)="save()">Save</el-button>`;
 
-  protected readonly sizeCode = `<div class="docs-page__size-demo">
-  <div class="docs-page__size-row">
-    <el-button size="sm" variant="secondary">Small</el-button>
-    <el-button
-      size="sm"
-      variant="icon"
-      iconStart="arrow-up-right-from-square"
-      ariaLabel="Submit"
-    ></el-button>
-  </div>
-  <div class="docs-page__size-row">
-    <el-button size="md" variant="secondary">Medium</el-button>
-    <el-button
-      size="md"
-      variant="icon"
-      iconStart="arrow-up-right-from-square"
-      ariaLabel="Submit"
-    ></el-button>
-  </div>
-  <div class="docs-page__size-row">
-    <el-button size="lg" variant="secondary">Large</el-button>
-    <el-button
-      size="lg"
-      variant="icon"
-      iconStart="arrow-up-right-from-square"
-      ariaLabel="Submit"
-    ></el-button>
-  </div>
-</div>`;
+  protected readonly sizeCode = `<el-button size="sm" variant="secondary">Small</el-button>
+<el-button size="md" variant="secondary">Medium</el-button>
+<el-button size="lg" variant="secondary">Large</el-button>
+<el-button size="sm" variant="icon" iconStart="pen" ariaLabel="Edit"></el-button>
+<el-button size="md" variant="icon" iconStart="pen" ariaLabel="Edit"></el-button>
+<el-button size="lg" variant="icon" iconStart="pen" ariaLabel="Edit"></el-button>`;
 
-  protected readonly primaryCode = `<el-button variant="primary">Button</el-button>`;
+  protected readonly variantsCode = `<el-button variant="primary">Send invoice</el-button>
+<el-button variant="secondary">Save draft</el-button>
+<el-button variant="outline">Export PDF</el-button>
+<el-button variant="ghost">Cancel</el-button>
+<el-button variant="destructive">Delete invoice</el-button>`;
 
-  protected readonly secondaryCode = `<el-button variant="secondary">Secondary</el-button>`;
 
-  protected readonly outlineCode = `<el-button variant="outline">Outline</el-button>`;
 
-  protected readonly ghostCode = `<el-button variant="ghost">Ghost</el-button>`;
 
-  protected readonly destructiveCode = `<el-button variant="destructive">Delete</el-button>`;
 
-  protected readonly iconCode = `<el-button
-  variant="icon"
-  iconStart="arrow-up"
-  ariaLabel="Submit"
-></el-button>`;
+  protected readonly iconCode = `<el-button variant="icon" iconStart="pen" ariaLabel="Edit invoice"></el-button>
+<el-button variant="icon" iconStart="copy" ariaLabel="Duplicate invoice"></el-button>
+<el-button variant="icon" iconStart="trash" ariaLabel="Delete invoice"></el-button>`;
 
-  protected readonly withIconCode = `<el-button variant="secondary" iconStart="code-branch">
-  New Branch
-</el-button>
-<el-button variant="secondary" iconEnd="code-fork">
-  Fork
+  protected readonly withIconCode = `<el-button variant="secondary" iconStart="code-branch">New branch</el-button>
+<el-button variant="secondary" iconEnd="arrow-up-right-from-square">
+  Open in GitHub
 </el-button>`;
 
-  protected readonly roundedCode = `<div class="docs-page__rounded">
-  <el-button variant="primary">Get Started</el-button>
+  protected readonly roundedCode = `<div class="pill">
+  <el-button variant="primary">Start free trial</el-button>
 </div>
-<div class="docs-page__rounded">
-  <el-button
-    variant="icon"
-    iconStart="arrow-up"
-    ariaLabel="Submit"
-  ></el-button>
-</div>`;
+<div class="pill">
+  <el-button variant="icon" iconStart="plus" ariaLabel="Add item"></el-button>
+</div>
 
-  protected readonly loadingCode = `<el-button variant="primary" [loading]="true" loadingLabel="Generating">
-  Generating
+/* styles */
+.pill .el-button {
+  border-radius: var(--el-radius-full);
+}`;
+
+  protected readonly loadingCode = `<el-button variant="primary" [loading]="saving()" loadingLabel="Saving…">
+  Save invoice
 </el-button>
-<el-button
-  variant="secondary"
-  [loading]="true"
-  loadingLabel="Downloading"
->
-  Downloading
+<el-button variant="secondary" [loading]="exporting()" loadingLabel="Exporting…">
+  Export PDF
 </el-button>`;
 
-  protected readonly segmentedCode = `<el-segmented-button
-  [value]="viewMode"
-  (valueChange)="viewMode.set($event)"
-  ariaLabel="View mode"
->
-  <el-segmented-button-item value="list">List</el-segmented-button-item>
-  <el-segmented-button-item value="grid">Grid</el-segmented-button-item>
-  <el-segmented-button-item value="board">Board</el-segmented-button-item>
-</el-segmented-button>`;
 
   protected readonly rtlCode = `<div dir="rtl" class="docs-row">
   <el-button variant="secondary">زر</el-button>
