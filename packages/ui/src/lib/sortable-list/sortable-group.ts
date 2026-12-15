@@ -42,6 +42,12 @@ export class ElSortableGroup {
 
   private readonly members: ElSortableGroupMember[] = [];
 
+  /**
+   * List that holds a keyboard-grabbed row. Keys pressed on another list's
+   * handle before focus has caught up are forwarded to it. @internal
+   */
+  holder: ElSortableGroupMember | null = null;
+
   /** @internal */
   register(member: ElSortableGroupMember): void {
     if (!this.members.includes(member)) {
@@ -54,6 +60,9 @@ export class ElSortableGroup {
     const index = this.members.indexOf(member);
     if (index >= 0) {
       this.members.splice(index, 1);
+    }
+    if (this.holder === member) {
+      this.holder = null;
     }
   }
 

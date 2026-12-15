@@ -410,3 +410,27 @@ export const ConnectedPointerToEmptyList: Story = {
     );
   },
 };
+
+export const ConnectedFastKeys: Story = {
+  render: boardRender(['Refund partial orders']),
+  play: async ({ canvas }) => {
+    const sprint = canvas.getByRole('list', { name: 'This sprint' });
+    canvas.getByRole('button', { name: 'Move Show VAT on receipts' }).focus();
+    // Dispatched synchronously, so no render happens between keys and focus
+    // is still on the old handle. Those keys go to the list holding the row.
+    for (const key of ['Enter', 'ArrowRight', 'ArrowUp', 'Enter']) {
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      );
+    }
+    await waitFor(() =>
+      expect(rowNames(sprint)).toEqual([
+        'Show VAT on receipts',
+        'Refund partial orders',
+      ]),
+    );
+    await expect(canvas.getByTestId('last-transfer')).toHaveTextContent(
+      'Show VAT on receipts: backlog[1] → sprint[0]',
+    );
+  },
+};

@@ -247,6 +247,15 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
     }
 
     const grab = this.grabbed();
+    const holder = this.group?.holder as ElSortableList<T> | null | undefined;
+    if (!grab && holder && holder !== this) {
+      // Focus has not reached the row's new list yet (fast key presses).
+      const held = holder.grabbed();
+      if (held) {
+        holder.onKeydown(event, held.index);
+      }
+      return;
+    }
     const last = this.view().length - 1;
 
     switch (event.key) {
@@ -455,6 +464,7 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
     }
     this.preview.set([...items]);
     this.grabbed.set({ from: index, index, origin: null });
+    this.setHolder(this);
     this.announce(
       `Picked up ${this.label(items[index], index)}. Position ${index + 1} of ${items.length}.`,
     );
@@ -505,6 +515,7 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
       origin === this ? items.filter((_, i) => i !== from) : [...items];
     const at = Math.max(0, Math.min(index, base.length));
     base.splice(at, 0, item);
+    this.setHolder(this);
     this.preview.set(base);
     this.grabbed.set({
       from,
@@ -522,6 +533,7 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
     if (!grab) {
       return;
     }
+    this.setHolder(null);
     if (!grab.origin) {
       this.preview.set(null);
       this.grabbed.set(null);
@@ -555,6 +567,7 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
     if (!grab) {
       return;
     }
+    this.setHolder(null);
     this.preview.set(null);
     this.grabbed.set(null);
     const home = grab.origin ?? this;
@@ -604,6 +617,12 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
     target.announce(
       `${target.label(item, at)} dropped in ${target.listName()} at position ${at + 1} of ${moved.target.length}.`,
     );
+  }
+
+  private setHolder(list: ElSortableList<T> | null): void {
+    if (this.group) {
+      this.group.holder = list;
+    }
   }
 
   private announce(message: string): void {
