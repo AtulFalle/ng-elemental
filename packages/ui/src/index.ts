@@ -212,13 +212,24 @@ export {
 export {
   ElSortableList,
   ElSortableItem,
+  ElSortableGroup,
   moveSortableItem,
+  sortableInsertIndex,
   sortableShift,
   sortableTargetIndex,
+  transferSortableItem,
   type ElSortableItemContext,
   type ElSortableListReorder,
   type ElSortableRect,
+  type ElSortableTransfer,
 } from './lib/sortable-list/sortable-list';
+export {
+  ElKanban,
+  ElKanbanCard,
+  type ElKanbanCardContext,
+  type ElKanbanCardMove,
+  type ElKanbanColumn,
+} from './lib/kanban/kanban';
 export {
   ElInfiniteScroll,
   type ElInfiniteScrollRoot,

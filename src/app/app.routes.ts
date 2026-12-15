@@ -215,6 +215,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/kanban',
+        loadComponent: () =>
+          import('./docs/pages/kanban-doc').then((m) => m.KanbanDocPage),
+      },
+      {
         path: 'components/timeline',
         loadComponent: () =>
           import('./docs/pages/timeline-doc').then((m) => m.TimelineDocPage),

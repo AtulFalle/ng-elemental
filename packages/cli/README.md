@@ -113,7 +113,8 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `resizable` | `el-resizable`, `el-resizable-panel`, `el-resizable-handle` | `ElResizable`, `ElResizablePanel`, `ElResizableHandle` |
 | `list` | `el-list`, `el-list-item` | `ElList`, `ElListItem`, `ElListItemDef` |
 | `tree` | `el-tree`, `el-tree-item` | `ElTree`, `ElTreeItem`, `ElTreeNodeDef` |
-| `sortable-list` | `el-sortable-list` | `ElSortableList`, `ElSortableItem` |
+| `sortable-list` | `el-sortable-list`, `[elSortableGroup]` | `ElSortableList`, `ElSortableItem`, `ElSortableGroup` |
+| `kanban` | `el-kanban` | `ElKanban`, `ElKanbanCard` |
 | `timeline` | `el-timeline`, `el-timeline-item` | `ElTimeline`, `ElTimelineItem`, `ElTimelineMarker` |
 | `infinite-scroll` | `[elInfiniteScroll]` | `ElInfiniteScroll` |
 | `attachment` | `el-attachment` (+ parts) | `ElAttachment`, … |

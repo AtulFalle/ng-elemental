@@ -598,16 +598,33 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     name: 'sortable-list',
     kind: 'component',
     title: 'Sortable List',
-    description: 'Reorderable list with a drag handle per row: pointer drag, keyboard pick-up/move/drop, and screen reader announcements.',
-    keywords: ['sortable', 'drag and drop', 'drag', 'drop', 'reorder', 'dnd', 'priority', 'order'],
-    selectors: ['el-sortable-list'],
-    classNames: ['ElSortableList', 'ElSortableItem'],
+    description: 'Reorderable list with a drag handle per row: pointer drag, keyboard pick-up/move/drop, and screen reader announcements. Wrap lists in [elSortableGroup] to move rows between them.',
+    keywords: ['sortable', 'drag and drop', 'drag', 'drop', 'reorder', 'dnd', 'priority', 'order', 'connected lists', 'transfer'],
+    selectors: ['el-sortable-list', '[elSortableGroup]'],
+    classNames: ['ElSortableList', 'ElSortableItem', 'ElSortableGroup'],
     usage: `<el-sortable-list [(items)]="steps" ariaLabel="Release checklist" (reorder)="save($event)">
   <ng-template elSortableItem let-step>{{ step.label }}</ng-template>
 </el-sortable-list>`,
     registryDependencies: [],
     npmDependencies: [],
     docsPath: '/components/sortable-list',
+    category: 'components',
+  },
+  {
+    name: 'kanban',
+    kind: 'component',
+    title: 'Kanban',
+    description:
+      'Board of columns whose cards move within and between columns by pointer drag or keyboard (Space, arrows, Left/Right), with WIP limits, locked columns, and an empty state. Built on sortable-list.',
+    keywords: ['kanban', 'board', 'columns', 'cards', 'drag and drop', 'task board', 'workflow', 'wip limit'],
+    selectors: ['el-kanban'],
+    classNames: ['ElKanban', 'ElKanbanCard'],
+    usage: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" (cardMove)="save($event)">
+  <ng-template elKanbanCard let-card>{{ card.title }}</ng-template>
+</el-kanban>`,
+    registryDependencies: ['sortable-list'],
+    npmDependencies: [],
+    docsPath: '/components/kanban',
     category: 'components',
   },
   {
