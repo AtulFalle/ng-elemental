@@ -131,6 +131,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/key-value-doc').then((m) => m.KeyValueDocPage),
       },
       {
+        path: 'components/user-profile',
+        loadComponent: () =>
+          import('./docs/pages/user-profile-doc').then(
+            (m) => m.UserProfileDocPage,
+          ),
+      },
+      {
         path: 'components/card',
         loadComponent: () =>
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
