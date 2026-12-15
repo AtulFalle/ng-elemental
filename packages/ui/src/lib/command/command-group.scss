@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  padding-block: var(--el-space-1);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.el-command-group {
+  &__heading {
+    padding: var(--el-space-2) var(--el-space-3) var(--el-space-1);
+    color: var(--el-color-on-surface-variant);
+    font-family: var(--el-font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+  }
+}

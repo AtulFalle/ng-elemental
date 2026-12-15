@@ -1,0 +1,216 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Timeline</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Events in the order they happened: an order's progress, a deploy log,
+      ticket activity. Each item has a title, a time, an optional description,
+      and a marker on a connecting line.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-field-demo" style="max-width: 32rem">
+      <el-timeline ariaLabel="Order #10482 history">
+        <el-timeline-item
+          title="Order placed"
+          time="12 Dec, 14:05"
+          datetime="2026-12-12T14:05"
+          >Paid with Visa ending 4242.</el-timeline-item
+        >
+        <el-timeline-item
+          title="Packed"
+          time="13 Dec, 09:40"
+          datetime="2026-12-13T09:40"
+          >2 items from the Leeds warehouse.</el-timeline-item
+        >
+        <el-timeline-item
+          title="Shipped"
+          time="13 Dec, 16:22"
+          datetime="2026-12-13T16:22"
+          >Royal Mail Tracked 48.</el-timeline-item
+        >
+      </el-timeline>
+    </div>
+    <ng-template #standards>
+      <p>
+        A list of list items. Times are <code>&lt;time&gt;</code> elements with
+        a machine-readable <code>datetime</code>. Markers and the line are
+        hidden from assistive tech.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, along with
+                <code>icon</code> for icon markers.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import paths to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Items render in source order, so sort your data first. Content inside an
+      item becomes its description.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="icons-and-tones">Icons and tones</h2>
+    <app-docs-example [code]="iconsCode">
+      <div class="docs-field-demo" style="max-width: 32rem">
+        <el-timeline ariaLabel="Deployment log">
+          <el-timeline-item
+            icon="code-branch"
+            title="Build started"
+            time="09:12"
+            >Commit a41c9e2 on main.</el-timeline-item
+          >
+          <el-timeline-item
+            icon="check"
+            tone="success"
+            title="Tests passed"
+            time="09:15"
+            >412 tests in 2m 48s.</el-timeline-item
+          >
+          <el-timeline-item
+            icon="triangle-exclamation"
+            tone="warning"
+            title="Bundle over budget"
+            time="09:16"
+            >Initial bundle is 812 kB against a 500 kB budget.</el-timeline-item
+          >
+          <el-timeline-item
+            icon="xmark"
+            tone="error"
+            title="Deploy failed"
+            time="09:18"
+            >Health check on /api/status timed out after 30 s.</el-timeline-item
+          >
+          <el-timeline-item
+            icon="rotate-left"
+            tone="primary"
+            title="Rolled back to v1.1.0"
+            time="09:19"
+          />
+        </el-timeline>
+      </div>
+      <ng-template #standards>
+        <p>
+          Tone and icon are visual only. Write the outcome in the title ("Deploy
+          failed"), not just in the marker colour.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="custom-marker">Custom marker</h2>
+    <app-docs-example [code]="avatarCode">
+      <div class="docs-field-demo" style="max-width: 32rem">
+        <el-timeline ariaLabel="Ticket activity">
+          <el-timeline-item title="Priya Shah opened the ticket" time="2 h ago">
+            <el-avatar elTimelineMarker initials="PS" size="sm" />
+            Checkout fails on Safari 17 with a blank payment form.
+          </el-timeline-item>
+          <el-timeline-item
+            title="Tom Weber changed priority to High"
+            time="1 h ago"
+          >
+            <el-avatar elTimelineMarker initials="TW" size="sm" />
+          </el-timeline-item>
+          <el-timeline-item
+            title="Status set to Resolved"
+            time="12 min ago"
+            icon="check"
+            tone="success"
+          />
+        </el-timeline>
+      </div>
+      <ng-template #standards>
+        <p>
+          Anything with <code>elTimelineMarker</code> replaces the dot. The
+          marker is hidden from screen readers, so keep the person's name in the
+          title.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="from-data">From data</h2>
+    <p class="docs-page__section-lead">
+      Pass the raw timestamp to <code>datetime</code> and a formatted one to
+      <code>time</code>.
+    </p>
+    <app-code-block [code]="loopCode" language="html" />
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <h3>el-timeline</h3>
+    <app-props-table [props]="timelineProps" />
+    <h3>el-timeline-item</h3>
+    <app-props-table [props]="itemProps" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        <code>role="list"</code> and <code>listitem</code>, so screen readers
+        announce the number of events.
+      </li>
+      <li>
+        <code>&lt;time datetime&gt;</code> for each timestamp when
+        <code>datetime</code> is set.
+      </li>
+      <li>Markers and the connecting line are <code>aria-hidden</code>.</li>
+      <li>Not interactive; links inside descriptions keep their own focus.</li>
+      <li>No animation. Titles and times wrap at 320 px.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      The line uses <code>--el-color-outline-variant</code>; time and
+      description use <code>--el-color-on-surface-variant</code>; markers use
+      the primary, success, warning, and error colours. See
+      <a routerLink="/docs/theming">Theming</a> for the full list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>
