@@ -401,3 +401,27 @@
     border-block-start: 1px solid var(--docs-border);
   }
 }
+
+.docs-page__not-supported {
+  margin-top: var(--el-space-4);
+  color: var(--el-color-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.docs-page__keys {
+  width: 100%;
+  margin-top: var(--el-space-4);
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+
+  th,
+  td {
+    padding: var(--el-space-2) var(--el-space-3);
+    border-bottom: 1px solid var(--el-color-outline-variant);
+    text-align: start;
+  }
+
+  kbd {
+    font-family: var(--el-font-mono);
+  }
+}

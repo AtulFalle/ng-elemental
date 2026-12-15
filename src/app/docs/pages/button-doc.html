@@ -7,19 +7,15 @@
       </div>
     </div>
     <p class="docs-lead">
-      Displays a button or a component that looks like a button.
+      Runs an action on the current page: save a form, open a dialog, delete a row. To go
+      to another page, use a link; <code>el-button</code> always renders a
+      <code>&lt;button&gt;</code>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-button variant="primary">Button</el-button>
-    <el-button variant="icon" iconStart="arrow-up" ariaLabel="Submit" />
-    <ng-template #standards>
-      <p>
-        Hero shows the default secondary action and an icon-only control. Icon-only
-        buttons require <code>ariaLabel</code> so assistive technology has a name.
-      </p>
-    </ng-template>
+    <el-button variant="primary">Save invoice</el-button>
+    <el-button variant="secondary">Preview</el-button>
   </app-docs-example>
 
   <section>
@@ -31,25 +27,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code> when you use icon props.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code> for <code>iconStart</code>, <code>iconEnd</code>, the
+            icon variant and the loading spinner. The CLI adds it.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency if you need icons on buttons.</p>
+              <p>Add the icon component, which buttons use for icons and the spinner.</p>
               <app-docs-snippet [code]="manualIconCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="manualImportCode" />
             </li>
           </ol>
@@ -65,334 +62,217 @@
   </section>
 
   <section>
-    <h2 id="size">Size</h2>
+    <h2 id="choose-the-emphasis">Choose the emphasis</h2>
     <p class="docs-page__section-lead">
-      Use the <code>size</code> prop to change the size of the button. Icons stay
-      <code>sm</code> through <code>md</code> and step up to <code>md</code> on
-      <code>lg</code>.
+      Use one <code>primary</code> per view, for the action the page is for.
+      <code>secondary</code> and <code>outline</code> sit next to it, <code>ghost</code>
+      is for the least important action, and <code>destructive</code> is for actions
+      that delete something or can't be undone.
+    </p>
+    <app-docs-example [code]="variantsCode">
+      <el-button variant="primary">Send invoice</el-button>
+      <el-button variant="secondary">Save draft</el-button>
+      <el-button variant="outline">Export PDF</el-button>
+      <el-button variant="ghost">Cancel</el-button>
+      <el-button variant="destructive">Delete invoice</el-button>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="match-the-surrounding-controls">Match the surrounding controls</h2>
+    <p class="docs-page__section-lead">
+      <code>sm</code> fits table rows and toolbars, <code>md</code> (the default) fits
+      forms, and <code>lg</code> is for a single action on an empty page. Icons are
+      <code>sm</code> on <code>sm</code> and <code>md</code> buttons and <code>md</code>
+      on <code>lg</code>.
     </p>
     <app-docs-example [code]="sizeCode">
-      <div class="docs-page__size-demo">
-        <div class="docs-page__size-row">
-          <el-button size="sm" variant="primary">Small</el-button>
-          <el-button
-            size="sm"
-            variant="icon"
-            iconStart="arrow-up-right-from-square"
-            ariaLabel="Submit"
-          />
-        </div>
-        <div class="docs-page__size-row">
-          <el-button size="md" variant="primary">Medium</el-button>
-          <el-button
-            size="md"
-            variant="icon"
-            iconStart="arrow-up-right-from-square"
-            ariaLabel="Submit"
-          />
-        </div>
-        <div class="docs-page__size-row">
-          <el-button size="lg" variant="primary">Large</el-button>
-          <el-button
-            size="lg"
-            variant="icon"
-            iconStart="arrow-up-right-from-square"
-            ariaLabel="Submit"
-          />
-        </div>
-      </div>
-      <ng-template #standards>
-        <p>
-          Sizes keep spacing and readability consistent while preserving minimum
-          touch target expectations for interactive controls.
-        </p>
-      </ng-template>
+      <el-button size="sm" variant="secondary">Small</el-button>
+      <el-button size="md" variant="secondary">Medium</el-button>
+      <el-button size="lg" variant="secondary">Large</el-button>
+      <el-button size="sm" variant="icon" iconStart="pen" ariaLabel="Edit" />
+      <el-button size="md" variant="icon" iconStart="pen" ariaLabel="Edit" />
+      <el-button size="lg" variant="icon" iconStart="pen" ariaLabel="Edit" />
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="primary">Primary</h2>
-    <app-docs-example [code]="primaryCode">
-      <el-button variant="primary">Button</el-button>
-      <ng-template #standards>
-        <p>
-          Primary is the highest-emphasis action. Prefer one primary action per
-          view so hierarchy stays clear.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="secondary">Secondary</h2>
-    <app-docs-example [code]="secondaryCode">
-      <el-button variant="secondary">Secondary</el-button>
-      <ng-template #standards>
-        <p>
-          Secondary is the default bordered look for supporting actions beside a
-          primary control.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="outline">Outline</h2>
-    <app-docs-example [code]="outlineCode">
-      <el-button variant="outline">Outline</el-button>
-      <ng-template #standards>
-        <p>
-          Outline keeps a visible border on a transparent fill. Use it when the
-          action needs a control shape without competing with primary.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="ghost">Ghost</h2>
-    <app-docs-example [code]="ghostCode">
-      <el-button variant="ghost">Ghost</el-button>
-      <ng-template #standards>
-        <p>
-          Ghost keeps low visual weight for tertiary actions without looking
-          disabled.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="destructive">Destructive</h2>
-    <app-docs-example [code]="destructiveCode">
-      <el-button variant="destructive">Delete</el-button>
-      <ng-template #standards>
-        <p>
-          Destructive is for irreversible actions. Pair the error color with a
-          clear label such as Delete so color is not the only cue.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="icon">Icon</h2>
-    <app-docs-example [code]="iconCode">
-      <el-button variant="icon" iconStart="arrow-up" ariaLabel="Submit" />
-      <ng-template #standards>
-        <p>
-          Icon-only controls require an accessible name via <code>ariaLabel</code>.
-          The icon variant keeps a consistent square target. Glyphs stay
-          <code>sm</code> through <code>md</code> buttons and use <code>md</code>
-          on <code>lg</code>.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="with-icon">With Icon</h2>
+    <h2 id="add-an-icon-to-the-label">Add an icon to the label</h2>
     <p class="docs-page__section-lead">
-      Use <code>iconStart</code> or <code>iconEnd</code> for icon spacing before or
-      after the label.
+      <code>iconStart</code> and <code>iconEnd</code> take a Font Awesome name. They are
+      logical sides, so they swap in right-to-left layouts.
     </p>
     <app-docs-example [code]="withIconCode">
-      <el-button variant="secondary" iconStart="code-branch">New Branch</el-button>
-      <el-button variant="secondary" iconEnd="code-fork">Fork</el-button>
-      <ng-template #standards>
-        <p>
-          Start and end icons keep label and icon spacing predictable without
-          custom CSS.
-        </p>
-      </ng-template>
+      <el-button variant="secondary" iconStart="code-branch">New branch</el-button>
+      <el-button variant="secondary" iconEnd="arrow-up-right-from-square">
+        Open in GitHub
+      </el-button>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="rounded">Rounded</h2>
+    <h2 id="icon-only-buttons">Icon-only buttons</h2>
     <p class="docs-page__section-lead">
-      Override <code>border-radius</code> on a wrapper to make the button fully
-      rounded.
+      <code>variant="icon"</code> draws a square button with no label. Give each one an
+      <code>ariaLabel</code>; it is the only name a screen reader gets.
+    </p>
+    <app-docs-example [code]="iconCode">
+      <el-button variant="icon" iconStart="pen" ariaLabel="Edit invoice" />
+      <el-button variant="icon" iconStart="copy" ariaLabel="Duplicate invoice" />
+      <el-button variant="icon" iconStart="trash" ariaLabel="Delete invoice" />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="show-progress-while-saving">Show progress while saving</h2>
+    <p class="docs-page__section-lead">
+      <code>loading</code> swaps the icon for a spinner, shows
+      <code>loadingLabel</code> in place of the label, sets
+      <code>aria-busy="true"</code> and disables the button so a second click can't
+      send the request twice.
+    </p>
+    <app-docs-example [code]="loadingCode">
+      <el-button variant="primary" [loading]="true" loadingLabel="Saving…">
+        Save invoice
+      </el-button>
+      <el-button variant="secondary" [loading]="true" loadingLabel="Exporting…">
+        Export PDF
+      </el-button>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="pill-shaped-buttons">Pill-shaped buttons</h2>
+    <p class="docs-page__section-lead">
+      There is no rounded variant. Set <code>border-radius</code> on
+      <code>.el-button</code> from a wrapper class.
     </p>
     <app-docs-example [code]="roundedCode">
       <div class="docs-page__rounded">
-        <el-button variant="primary">Get Started</el-button>
+        <el-button variant="primary">Start free trial</el-button>
       </div>
       <div class="docs-page__rounded">
-        <el-button variant="icon" iconStart="arrow-up" ariaLabel="Submit" />
+        <el-button variant="icon" iconStart="plus" ariaLabel="Add item" />
       </div>
-      <ng-template #standards>
-        <p>
-          Rounding is composition via CSS, not a separate variant, so token-based
-          corners stay the default.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="loading">Loading</h2>
+    <h2 id="right-to-left-layouts">Right-to-left layouts</h2>
     <p class="docs-page__section-lead">
-      Set <code>loading</code> to show a spinner and mark the control busy. Use
-      <code>loadingLabel</code> for the announced text.
-    </p>
-    <app-docs-example [code]="loadingCode">
-      <el-button variant="primary" [loading]="true" loadingLabel="Generating">
-        Generating
-      </el-button>
-      <el-button
-        variant="secondary"
-        [loading]="true"
-        loadingLabel="Downloading"
-      >
-        Downloading
-      </el-button>
-      <ng-template #standards>
-        <p>
-          Loading marks the action busy and prevents repeated activation while
-          work is in progress.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="segmented-button">Segmented Button</h2>
-    <p class="docs-page__section-lead">
-      For exclusive choices styled as a connected group, use
-      <a routerLink="/docs/components/segmented-button">Segmented Button</a>. It
-      is a radiogroup, not a cluster of independent actions.
-    </p>
-    <app-docs-example [code]="segmentedCode">
-      <el-segmented-button
-        [value]="viewMode()"
-        (valueChange)="viewMode.set($event)"
-        ariaLabel="View mode"
-      >
-        <el-segmented-button-item value="list">List</el-segmented-button-item>
-        <el-segmented-button-item value="grid">Grid</el-segmented-button-item>
-        <el-segmented-button-item value="board">Board</el-segmented-button-item>
-      </el-segmented-button>
-      <ng-template #standards>
-        <p>
-          Segmented Button uses <code>role="radiogroup"</code> with arrow-key
-          selection. Prefer a future Button Group for independent actions.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="as-a-link">As a link</h2>
-    <el-alert color="warning" title="Do not render el-button as a link">
-      <code>el-button</code> always renders a native <code>&lt;button&gt;</code>.
-      To style a link like a button, put button classes on a plain
-      <code>&lt;a&gt;</code> (or wait for an as-link helper). Do not force
-      <code>role="button"</code> onto anchors.
-    </el-alert>
-  </section>
-
-  <section>
-    <h2 id="rtl">RTL</h2>
-    <p class="docs-page__section-lead">
-      Wrap controls in a <code>dir="rtl"</code> container to mirror layout.
+      Inside <code>dir="rtl"</code> the row order and icon sides flip. No extra input
+      is needed.
     </p>
     <app-docs-example [code]="rtlCode">
       <div dir="rtl" class="docs-row">
         <el-button variant="secondary">زر</el-button>
         <el-button variant="primary" iconEnd="arrow-right">إرسال</el-button>
         <el-button variant="icon" iconStart="plus" ariaLabel="Add" />
-        <el-button
-          variant="secondary"
-          [loading]="true"
-          loadingLabel="جاري التحميل"
-        >
+        <el-button variant="secondary" [loading]="true" loadingLabel="جاري التحميل">
           جاري التحميل
         </el-button>
       </div>
-      <ng-template #standards>
-        <p>
-          Logical start/end icon props keep icon placement correct when direction
-          flips.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="animation-recipes">Animation recipes</h2>
+    <h2 id="animate-a-status-change">Animate a status change</h2>
     <p class="docs-page__section-lead">
-      Motion patterns you can compose on <code>el-button</code>. They are not part
-      of the Button API or the design system — copy the idea into your app.
+      Recipes built on <code>el-button</code>, not part of its API. Copy the one you need
+      into your app. Each keeps the button's width while the label changes and turns
+      off under <code>prefers-reduced-motion</code>.
     </p>
     <app-docs-example [code]="recipesCode">
       <app-docs-button-recipes />
-      <ng-template #standards>
-        <p>
-          Recipes keep native button semantics and a stable control size while
-          status changes. The running outline is decorative hover motion and
-          honors <code>prefers-reduced-motion</code>.
-        </p>
-      </ng-template>
     </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: rendering as an <code>&lt;a&gt;</code> (style a link with your own
+      class instead, and don't add <code>role="button"</code> to it), and a button group
+      for independent actions. For one-of-many choices use
+      <a routerLink="/docs/components/segmented-button">Segmented Button</a>.
+    </p>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <p class="docs-page__section-lead">
-      The <code>ElButton</code> component wraps a native
-      <code>&lt;button&gt;</code> with variants, sizes, icons, and loading state.
-    </p>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
     <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      None. Bind the native <code>(click)</code> on <code>el-button</code>; it doesn't
+      fire while the button is <code>disabled</code> or <code>loading</code>.
+    </p>
+    <h3>Content</h3>
+    <p>The label. Ignored when <code>variant="icon"</code> or while loading.</p>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Button behavior prioritizes native semantics and WCAG 2.2 AA outcomes for
-      keyboard, focus, motion, contrast, and touch accessibility.
-    </p>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>APG Button pattern with native Enter/Space activation.</li>
-      <li>Visible <code>:focus-visible</code> indication for keyboard navigation.</li>
-      <li>Distinct default, hover, active, disabled, and loading states.</li>
-      <li>Outline and destructive variants with labels so color is not the only cue.</li>
-      <li>Accessible naming requirement for icon-only actions.</li>
-      <li>Reduced-motion support for non-essential animation.</li>
+      <li>
+        Renders a native <code>&lt;button&gt;</code> with <code>type="button"</code> by
+        default, so it doesn't submit a surrounding form unless you set
+        <code>type="submit"</code>.
+      </li>
+      <li>
+        <code>disabled</code> and <code>loading</code> set the native
+        <code>disabled</code> attribute, which removes the button from the tab order.
+      </li>
+      <li>
+        <code>ariaLabel</code> becomes <code>aria-label</code>. Icon-only buttons have no
+        other name.
+      </li>
+      <li>
+        While loading, the button has <code>aria-busy="true"</code> and its text is
+        <code>loadingLabel</code>.
+      </li>
+      <li>Focus shows a 2 px <code>--el-color-primary</code> ring on <code>:focus-visible</code>.</li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd></td>
+          <td>Activates the button.</td>
+        </tr>
+        <tr>
+          <td><kbd>Space</kbd></td>
+          <td>Activates the button on key release.</td>
+        </tr>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves focus to the next control; skips disabled and loading buttons.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>Primary: <code>--el-color-primary</code>, <code>--el-color-on-primary</code></li>
+      <li>
+        Secondary, outline, ghost: <code>--el-color-outline</code>,
+        <code>--el-color-on-surface</code>
+      </li>
+      <li>Destructive: <code>--el-color-error</code>, <code>--el-color-on-error</code></li>
+      <li>
+        Disabled: <code>--el-color-disabled</code>,
+        <code>--el-color-disabled-container</code>
+      </li>
+      <li>
+        Shape and spacing: <code>--el-radius-xs</code>, <code>--el-space-1</code> to
+        <code>--el-space-5</code>, <code>--el-border-width</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a
-        href="https://www.w3.org/WAI/ARIA/apg/patterns/button/"
-        target="_blank"
-        rel="noreferrer"
-        >APG Button</a
-      >,
-      <a
-        href="https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"
-        target="_blank"
-        rel="noreferrer"
-        >APG Keyboard Interface</a
-      >,
-      <a
-        href="https://www.a11yproject.com/checklist"
-        target="_blank"
-        rel="noreferrer"
-        >A11Y Project Checklist</a
-      >,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer"
-        >WCAG 2.2</a
-      >.
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Colors come from generic theme tokens. Open <code>tokens.scss</code> and
-      edit the BRAND block, or override <code>--el-color-primary</code> on a
-      wrapper. See <a routerLink="/docs/theming">Theming</a> for the full token
-      list.
+      Override a token on a wrapper to change every button inside it. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

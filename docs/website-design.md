@@ -9,7 +9,7 @@ components, say exactly what they do, and remove everything that is only there t
 
 ## 1. Audit (December 2026, master at 404b27b)
 
-Pages captured in 1440 × 900 and 375 × 812 viewports, light and dark: landing (`/`), Introduction (`/docs`), Installation, MCP,
+Pages captured at 1440 px and 375 px, light and dark: landing (`/`), Introduction (`/docs`), Installation, MCP,
 Theming, and two component pages (Button, Table). The screenshots are attached to the W1 pull request.
 
 ### Patterns that read as generated, not designed
