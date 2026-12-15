@@ -32,17 +32,17 @@ Rules for the automated sessions:
 | ID  | Item                                                                                      | Issue    | Depends | Status       | PR  |
 | --- | ----------------------------------------------------------------------------------------- | -------- | ------- | ------------ | --- |
 | C1  | Textarea (`el-textarea`): autosize, rows, maxlength counter, error state                  | #20      |         | done         | #205 |
-| C2  | Key-Value (`el-key-value` / `el-key-value-item`): horizontal/stacked, copyable value slot | #81      |         | todo         |     |
-| C3  | Stats / Metric (`el-stat`): label, value, delta (up/down), sparkline slot                 | #80      |         | todo         |     |
-| C4  | Timeline (`el-timeline` / `el-timeline-item`): vertical, icon/marker slot, time           | #73      |         | todo         |     |
-| C5  | Image (`el-image`): lazy, aspect ratio, fallback, skeleton while loading                  | #78      |         | todo         |     |
-| C6  | Hover Card (`[elHoverCard]`): delayed open, reuse popover positioning                     | #84      |         | todo         |     |
+| C2  | Key-Value (`el-key-value` / `el-key-value-item`): horizontal/stacked, copyable value slot | #81      |         | done         | #208 |
+| C3  | Stats / Metric (`el-stat`): label, value, delta (up/down), sparkline slot                 | #80      |         | done         | #209 |
+| C4  | Timeline (`el-timeline` / `el-timeline-item`): vertical, icon/marker slot, time           | #73      |         | done         | #210 |
+| C5  | Image (`el-image`): lazy, aspect ratio, fallback, skeleton while loading                  | #78      |         | done         | #211 |
+| C6  | Hover Card (`[elHoverCard]`): delayed open, reuse popover positioning                     | #84      |         | done         | #212 |
 | C7  | Sidebar app-shell layout (`el-sidebar`): collapsible, works with `el-nav`                 | #52      | M2      | todo         |     |
-| C8  | Command Menu (`el-command`): extract docs Ctrl/Cmd+K palette into a component             | #56, #91 |         | todo         |     |
-| C9  | User Profile — card/list recipe built from avatar + key-value                             | #79      | C2      | todo         |     |
-| C10 | Filter Bar (`el-filter-bar`): chips + select/autocomplete filters                         | #92      |         | todo         |     |
-| C11 | Column Selector for `el-table`                                                            | #94      |         | todo         |     |
-| C12 | Drag & Drop List (`el-sortable-list`): keyboard reorder + pointer                         | #96      |         | todo (2 PRs) |     |
+| C8  | Command Menu (`el-command`): extract docs Ctrl/Cmd+K palette into a component             | #56, #91 |         | done         | #213 |
+| C9  | User Profile — card/list recipe built from avatar + key-value                             | #79      | C2      | done         | #214 |
+| C10 | Filter Bar (`el-filter-bar`): chips + select/autocomplete filters                         | #92      |         | done         | #215 |
+| C11 | Column Selector for `el-table`                                                            | #94      |         | done         | #216 |
+| C12 | Drag & Drop List (`el-sortable-list`): keyboard reorder + pointer                         | #96      |         | todo (part 2 of 2) | #218 (part 1) |
 | C13 | Kanban (`el-kanban`): columns built on C12                                                | #87      | C12     | todo (2 PRs) |     |
 | C14 | Masonry (`el-masonry`)                                                                    | #99      |         | todo         |     |
 | C15 | Split Pane — close in favor of `resizable`, add recipe to resizable docs                  | #100     |         | todo         |     |
