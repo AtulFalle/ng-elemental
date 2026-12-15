@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   ElFormError,
@@ -44,22 +49,32 @@ import { PropsTable } from '../ui/props-table';
 export class InputDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly email = signal('');
-  protected readonly search = signal('');
-  protected readonly amount = signal('');
+  protected readonly billingEmail = signal('');
+  protected readonly workEmail = signal('ana.ruiz@northfield.co');
+  protected readonly phoneRaw = signal('+44 20 7946 0958');
+  protected readonly website = signal('https://northfield.co');
+  protected readonly password = signal('copper-lantern-42');
+  protected readonly seats = signal('12');
+  protected readonly brandColour = signal('#2563eb');
+  protected readonly refund = signal('49.00');
+  protected readonly customerSearch = signal('');
   protected readonly phone = signal('');
-  protected readonly password = signal('');
-  protected readonly quantity = signal('');
-  protected readonly swatch = signal('#2563eb');
-  protected readonly sm = signal('');
-  protected readonly md = signal('');
-  protected readonly lg = signal('');
-  protected readonly invalidEmail = signal('');
+  protected readonly vat = signal('DE12345');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add input`;
+  protected readonly vatInvalid = computed(
+    () => !/^[A-Z]{2}\d{8,12}$/.test(this.vat().trim()),
+  );
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
+  protected readonly heroCode = `<el-label htmlFor="billing-email">Billing email</el-label>
+<el-input
+  [(value)]="billingEmail"
+  type="email"
+  autocomplete="email"
+  placeholder="accounts@northfield.co"
+  inputId="billing-email"
+/>`;
+
+  protected readonly addCode = `npx @ng-elemental/cli add input`;
 
   protected readonly manualFilesCode = `ui/input/input.ts
 ui/input/input.html
@@ -67,44 +82,80 @@ ui/input/input.scss`;
 
   protected readonly importSnippet = `import { ElInput } from './ui/input/input';`;
 
-  protected readonly usageSnippet = `<el-input [(value)]="email" type="email" placeholder="you@example.com" inputId="email" />`;
+  protected readonly usageSnippet = `<el-input [(value)]="companyName" inputId="company-name" ariaLabel="Company name" />`;
 
-  protected readonly heroCode = `<el-label htmlFor="email">Email</el-label>
-<el-input [(value)]="email" type="email" placeholder="you@example.com" inputId="email" />`;
+  protected readonly typesCode = `<el-label htmlFor="work-email">Work email</el-label>
+<el-input [(value)]="workEmail" type="email" autocomplete="email" inputId="work-email" />
 
-  protected readonly typesCode = `<el-input type="email" placeholder="Email" inputId="ex-email" />
-<el-input type="password" placeholder="Password" inputId="ex-password" />
-<el-input type="number" placeholder="Quantity" inputId="ex-number" />
-<el-input type="color" ariaLabel="Swatch" inputId="ex-color" />`;
+<el-label htmlFor="phone">Phone</el-label>
+<el-input [(value)]="phone" type="tel" autocomplete="tel" inputId="phone" />
 
-  protected readonly prefixCode = `<el-input type="search" placeholder="Search" inputId="ex-search">
-  <el-icon elInputPrefix name="magnifying-glass" size="sm" />
+<el-label htmlFor="website">Company website</el-label>
+<el-input [(value)]="website" type="url" autocomplete="url" inputId="website" />
+
+<el-label htmlFor="password">Password</el-label>
+<el-input [(value)]="password" type="password" autocomplete="new-password" inputId="password" />
+
+<el-label htmlFor="seats">Seats</el-label>
+<el-input [(value)]="seats" type="number" inputId="seats" />
+
+<el-label htmlFor="brand-colour">Brand colour</el-label>
+<el-input [(value)]="brandColour" type="color" inputId="brand-colour" />`;
+
+  protected readonly prefixCode = `<el-label htmlFor="refund">Refund amount (EUR)</el-label>
+<el-input [(value)]="refund" type="number" inputId="refund">
+  <span elInputPrefix aria-hidden="true">€</span>
+  <span elInputSuffix aria-hidden="true">EUR</span>
 </el-input>
-<el-input placeholder="Amount" inputId="ex-amount">
-  <span elInputPrefix>$</span>
-  <span elInputSuffix>USD</span>
+
+<el-input
+  [(value)]="query"
+  type="search"
+  placeholder="Name, email or invoice number"
+  ariaLabel="Search customers"
+>
+  <el-icon elInputPrefix name="magnifying-glass" size="sm" />
 </el-input>`;
 
-  protected readonly maskCode = `<el-input type="tel" mask="(000) 000-0000" placeholder="(555) 123-4567" inputId="ex-phone" />`;
-
-  protected readonly statesCode = `<el-input value="Read only" readOnly inputId="ex-readonly" />
-<el-input value="Cannot edit" disabled inputId="ex-disabled" />
-<el-input value="Invalid" error inputId="ex-error" />`;
-
-  protected readonly validationCode = `<el-label htmlFor="email" required>Email</el-label>
+  protected readonly maskCode = `<el-label htmlFor="phone">Phone for delivery updates</el-label>
 <el-input
-  inputId="email"
-  [(value)]="email"
-  [error]="invalid()"
-  ariaDescribedby="email-err"
-/>
-@if (invalid()) {
-  <el-form-error id="email-err">Email is required</el-form-error>
-}`;
+  [(value)]="phone"
+  type="tel"
+  mask="(000) 000-0000"
+  placeholder="(415) 555-0132"
+  inputId="phone"
+/>`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+  protected readonly validationCode = `<el-label htmlFor="vat" required>VAT number</el-label>
+<el-input
+  [(value)]="vat"
+  [error]="vatInvalid()"
+  [ariaDescribedby]="vatInvalid() ? 'vat-error' : ''"
+  placeholder="DE123456789"
+  inputId="vat"
+/>
+@if (vatInvalid()) {
+  <el-form-error id="vat-error">
+    Start with the 2-letter country code, then 8 to 12 digits.
+  </el-form-error>
+}
+
+// component
+vatInvalid = computed(() => !/^[A-Z]{2}\\d{8,12}$/.test(this.vat().trim()));`;
+
+  protected readonly statesCode = `<el-label htmlFor="invoice">Invoice number</el-label>
+<el-input value="INV-2026-0418" readOnly inputId="invoice" />
+
+<el-label htmlFor="currency">Currency (set by the workspace)</el-label>
+<el-input value="EUR" disabled inputId="currency" />`;
+
+  protected readonly sizesCode = `<el-input size="sm" placeholder="Small" ariaLabel="Small" />
+<el-input size="md" placeholder="Medium" ariaLabel="Medium" />
+<el-input size="lg" placeholder="Large" ariaLabel="Large" />`;
+
+  protected readonly scopedTokensCode = `.invoice-toolbar {
+  --el-input-min-height: 2.25rem;
+  --el-radius-xs: 0;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -112,80 +163,93 @@ ui/input/input.scss`;
       name: 'value',
       type: 'string',
       default: "''",
-      description: 'Display value via [(value)], including mask literals when a mask is set.',
+      description:
+        'The text in the field, including mask literals. Bind with [(value)].',
     },
     {
       name: 'type',
       type: "'text' | 'email' | 'password' | 'tel' | 'url' | 'search' | 'number' | 'color'",
       default: "'text'",
-      description: 'Native input type. Color renders as a compact swatch.',
+      description: 'Native input type. color renders a square swatch.',
     },
     {
       name: 'mask',
       type: 'string',
       default: "''",
       description:
-        'Optional pattern mask. 0 = digit, A = letter, * = alphanumeric. Other characters are literals. Ignored when type is number or color.',
+        '0 = digit, A = letter, * = either; other characters are literals. Ignored for number and color.',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Field size.',
+      description: 'Height 2, 2.5 or 3 rem, with matching text size.',
     },
     {
       name: 'placeholder',
       type: 'string',
       default: "''",
-      description: 'Native placeholder text.',
+      description: 'Native placeholder. Not a replacement for a label.',
     },
     {
       name: 'disabled',
       type: 'boolean',
       default: 'false',
-      description: 'Non-interactive field state.',
+      description: 'Sets native disabled: no focus, no edits, not submitted.',
     },
     {
       name: 'readOnly',
       type: 'boolean',
       default: 'false',
-      description: 'Native read-only state.',
+      description: 'Sets native readonly: focusable and selectable, no edits.',
     },
     {
       name: 'error',
       type: 'boolean',
       default: 'false',
-      description: 'Error border and aria-invalid. Pair with el-form-error for message text.',
+      description: 'Error border and aria-invalid="true".',
     },
     {
       name: 'inputId',
       type: 'string',
       default: "''",
-      description: 'Id applied to the native input.',
+      description: 'id of the native input, for <el-label htmlFor>.',
     },
     {
       name: 'name',
       type: 'string',
       default: "''",
-      description: 'Name attribute for form submission.',
+      description: 'name submitted with a native <form>.',
     },
     {
       name: 'autocomplete',
       type: 'string',
       default: "''",
-      description: 'Native autocomplete hint.',
+      description: 'Native autocomplete token, for example email or new-password.',
     },
     {
       name: 'ariaLabel',
       type: 'string',
       default: '—',
-      description: 'Accessible name when no visible label is present.',
+      description: 'Accessible name when there is no visible label.',
+    },
+    {
+      name: 'ariaLabelledby',
+      type: 'string',
+      default: "''",
+      description: 'Ids of elements that name the field. Wins over ariaLabel.',
     },
     {
       name: 'ariaDescribedby',
       type: 'string',
       default: "''",
-      description: 'Ids of helper or error elements linked via aria-describedby.',
+      description: 'Ids of help or error text read after the name.',
+    },
+    {
+      name: 'role, ariaExpanded, ariaControls, ariaActivedescendant, ariaAutocomplete, ariaBusy',
+      type: 'string | boolean | null',
+      default: '—',
+      description: 'Passed to the native input, for comboboxes built on it.',
     },
   ];
 }
