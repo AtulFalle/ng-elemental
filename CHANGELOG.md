@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElKanban` `enforceLimits` — a column at its `limit` refuses cards from other columns (pointer drops stay put, Left/Right skip it) while its own cards can still move out; `collapsible` adds a header button that folds a column into a strip (`collapsed` on the column, `columnToggle` output). `ElSortableList` gets the matching `acceptIncoming` input
 - `ElSortableGroup` (`[elSortableGroup]`) — connects the `el-sortable-list`s inside it so rows move between lists by pointer drag or Left/Right while picked up; emits `transfer` with `previousKey` / `currentKey` and both indexes. New `key` input on `ElSortableList`, plus `transferSortableItem` and `sortableInsertIndex` helpers
 
+### Fixed
+
+- `ElTextarea` with `autosize` now fits text it starts with; before, the field rendered at `rows` height and hid the rest until the user typed
+
 ## [1.2.0] - 2026-12-15
 
 ### Added

@@ -443,3 +443,37 @@
   display: flex;
   justify-content: space-between;
 }
+
+.docs-page__narrow {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.docs-page__field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--el-space-4);
+  width: 100%;
+}
+
+.docs-page__result {
+  margin: 0;
+  color: var(--el-color-on-surface-variant);
+  font-family: var(--el-font-mono);
+  font-size: 0.8125rem;
+}
+
+.docs-page__field-grid--center {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  align-items: center;
+}
+
+// Frames clip their content. While a select list is open, let it hang over
+// the content below instead of reserving empty room for it in every frame.
+:host ::ng-deep .docs-example:has(.el-select--open) {
+  overflow: visible;
+}
+
+.docs-page__tight {
+  gap: var(--el-space-2);
+}

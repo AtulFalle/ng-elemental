@@ -7,27 +7,25 @@
       </div>
     </div>
     <p class="docs-lead">
-      Combobox with an open panel slot. Use <code>el-select-item</code> for
-      selectable rows (custom content allowed), and optionally
-      <code>ng-template elSelectValue</code> for the closed trigger.
+      Picks one value, or several, from a short list you know up front. When people need to type to
+      find the option, use <a routerLink="/docs/components/autocomplete">Autocomplete</a>. For two
+      to four options that should all stay visible, use
+      <a routerLink="/docs/components/radio">Radio</a> or
+      <a routerLink="/docs/components/segmented-button">Segmented Button</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-select-demo">
-      <el-select [(value)]="city" placeholder="Choose a city" ariaLabel="City">
-        <el-select-item value="pune" label="Pune">Pune</el-select-item>
-        <el-select-item value="mumbai" label="Mumbai">Mumbai</el-select-item>
-        <el-select-item value="delhi" label="Delhi">Delhi</el-select-item>
+    <div class="docs-stack docs-page__narrow">
+      <el-label id="terms-label-preview">Payment terms</el-label>
+      <el-select [(value)]="terms" ariaLabelledby="terms-label-preview" ariaLabel="Payment terms">
+        @for (option of termOptions; track option.value) {
+          <el-select-item [value]="option.value" [label]="option.label">
+            {{ option.label }}
+          </el-select-item>
+        }
       </el-select>
     </div>
-    <ng-template #standards>
-      <p>
-        Trigger uses native <code>button</code> with <code>role="combobox"</code>,
-        <code>aria-expanded</code>, and <code>aria-controls</code> on the listbox.
-        Disabled uses the native <code>disabled</code> attribute.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -39,21 +37,23 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>theme</code> and <code>icon</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>Needs <code>icon</code> for the chevron and the check marks. The CLI adds it.</p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Add the icon component.</p>
+              <app-docs-snippet [code]="manualIconCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -64,87 +64,261 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Project <code>el-select-item</code> children into <code>el-select</code>.
-      Pair with <code>el-label</code> via <code>ariaLabelledby</code> or use
-      <code>ariaLabel</code> when no visible label exists.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="multiple-with-checkboxes">Multiple with checkboxes</h2>
-    <app-docs-example [code]="multipleExampleCode">
-      <div class="docs-select-demo">
-        <el-select multiple [(value)]="cities" placeholder="Choose cities" ariaLabel="Cities">
-          <el-select-item value="pune" label="Pune">Pune</el-select-item>
-          <el-select-item value="mumbai" label="Mumbai">Mumbai</el-select-item>
-          <el-select-item value="delhi" label="Delhi">Delhi</el-select-item>
+    <h2 id="pick-several-values">Pick several values</h2>
+    <p class="docs-page__section-lead">
+      <code>multiple</code> makes <code>value</code> a <code>string[]</code>, draws a check box on
+      each option and adds "Select all" and "Unselect all" above the list. The list stays open
+      while people pick; it closes on <kbd>Escape</kbd> or a click outside.
+    </p>
+    <app-docs-example [code]="multipleCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-label id="notify-label">Notify on</el-label>
+        <el-select
+          multiple
+          [(value)]="events"
+          placeholder="No notifications"
+          ariaLabelledby="notify-label" ariaLabel="Notify on"
+        >
+          <el-select-item value="paid" label="Invoice paid">Invoice paid</el-select-item>
+          <el-select-item value="overdue" label="Invoice overdue">Invoice overdue</el-select-item>
+          <el-select-item value="disputed" label="Payment disputed">
+            Payment disputed
+          </el-select-item>
+          <el-select-item value="refunded" label="Refund issued">Refund issued</el-select-item>
         </el-select>
+        <p class="docs-page__result">value: {{ events() | json }}</p>
       </div>
-      <ng-template #standards>
-        <p>
-          Multiple mode sets <code>aria-multiselectable</code> on the listbox.
-          Arrow keys move active option focus while the panel is open.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="trigger-value-template-chips">Trigger value template (chips)</h2>
+    <h2 id="group-long-lists">Group long lists</h2>
+    <p class="docs-page__section-lead">
+      Wrap options in <code>el-select-group</code> with a <code>label</code>. Groups render as
+      <code>role="group"</code> and the heading is not selectable. Options can be
+      <code>disabled</code> one by one.
+    </p>
+    <app-docs-example [code]="groupCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-label id="timezone-label">Send reports in</el-label>
+        <el-select [(value)]="timezone" ariaLabelledby="timezone-label" ariaLabel="Send reports in">
+          <el-select-group label="Europe">
+            <el-select-item value="Europe/London" label="London (GMT)">London (GMT)</el-select-item>
+            <el-select-item value="Europe/Berlin" label="Berlin (CET)">Berlin (CET)</el-select-item>
+          </el-select-group>
+          <el-select-group label="Americas">
+            <el-select-item value="America/New_York" label="New York (ET)">
+              New York (ET)
+            </el-select-item>
+            <el-select-item value="America/Los_Angeles" label="Los Angeles (PT)" disabled>
+              Los Angeles (PT), on the Team plan
+            </el-select-item>
+          </el-select-group>
+        </el-select>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="show-picks-as-chips">Show picks as chips</h2>
+    <p class="docs-page__section-lead">
+      An <code>ng-template elSelectValue</code> replaces the text in the trigger. It gets the picked
+      options as <code>{{ '{' }} value, label {{ '}' }}[]</code>. Removing a chip calls the
+      select's <code>toggle(value)</code>; stop the click so the list doesn't open.
+    </p>
     <app-docs-example [code]="valueTemplateCode">
-      <div class="docs-select-demo">
-        <el-select #tagSelect multiple [(value)]="tags" placeholder="Select tags" ariaLabel="Tags">
+      <div class="docs-stack docs-page__narrow">
+        <el-label id="labels-label">Ticket labels</el-label>
+        <el-select
+          #labelSelect
+          multiple
+          [(value)]="ticketLabels"
+          ariaLabelledby="labels-label" ariaLabel="Ticket labels"
+        >
           <ng-template elSelectValue let-selected>
             @if (selected.length === 0) {
-              <span>Select tags</span>
+              <span>No labels</span>
             } @else {
               @for (item of selected; track item.value) {
-                <el-chip type="suggestion" appearance="filled" [removable]="true"
-                  (click)="$event.stopPropagation()" (removed)="tagSelect.toggle(item.value)">
+                <el-chip
+                  type="suggestion"
+                  appearance="filled"
+                  [removable]="true"
+                  (click)="$event.stopPropagation()"
+                  (removed)="labelSelect.toggle(item.value)"
+                >
                   {{ item.label }}
                 </el-chip>
               }
             }
           </ng-template>
-          <el-select-item value="angular" label="Angular">Angular</el-select-item>
-          <el-select-item value="signals" label="Signals">Signals</el-select-item>
-          <el-select-item value="a11y" label="Accessibility">Accessibility</el-select-item>
+          <el-select-item value="billing" label="Billing">Billing</el-select-item>
+          <el-select-item value="bug" label="Bug">Bug</el-select-item>
+          <el-select-item value="refund" label="Refund">Refund</el-select-item>
+          <el-select-item value="vip" label="VIP customer">VIP customer</el-select-item>
         </el-select>
       </div>
-      <ng-template #standards>
-        <p>
-          Custom trigger content must not replace the combobox accessible name.
-          Keep <code>ariaLabel</code> or an external label via
-          <code>ariaLabelledby</code>.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-select</h3>
-    <app-props-table [props]="selectProps" />
-    <h3>el-select-item</h3>
-    <app-props-table [props]="itemProps" />
-    <h3>el-select-group</h3>
-    <app-props-table [props]="groupProps" />
-    <p>
-      <code>ng-template elSelectValue</code> receives
-      <code>let-selected</code> as an array of value/label pairs.
+    <h2 id="flag-a-missing-choice">Flag a missing choice</h2>
+    <p class="docs-page__section-lead">
+      <code>error</code> turns the border <code>--el-color-error</code> and sets
+      <code>aria-invalid</code> on the trigger. Link the message with
+      <code>ariaDescribedby</code>. <code>disabled</code> locks the trigger and every option.
+    </p>
+    <app-docs-example [code]="statesCode">
+      <div class="docs-page__field-grid">
+        <div class="docs-stack">
+          <el-label id="region-label" required>Data region</el-label>
+          <el-select
+            [(value)]="region"
+            [error]="!region()"
+            [ariaDescribedby]="region() ? '' : 'region-error'"
+            placeholder="Choose a region"
+            ariaLabelledby="region-label" ariaLabel="Data region"
+          >
+            <el-select-item value="eu" label="EU (Frankfurt)">EU (Frankfurt)</el-select-item>
+            <el-select-item value="us" label="US (Virginia)">US (Virginia)</el-select-item>
+          </el-select>
+          @if (!region()) {
+            <el-form-error id="region-error">Pick where customer data is stored.</el-form-error>
+          }
+        </div>
+        <div class="docs-stack">
+          <el-label id="plan-label">Plan (managed by your reseller)</el-label>
+          <el-select value="team" disabled ariaLabelledby="plan-label" ariaLabel="Plan">
+            <el-select-item value="team" label="Team">Team</el-select-item>
+          </el-select>
+        </div>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: Angular forms (bind <code>[(value)]</code> instead), typing a letter to
+      jump to an option, a search box inside the list, non-string values, and flipping the list
+      above the trigger near the bottom of the screen.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>el-select inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>el-select-item inputs</h3>
+    <app-props-table [props]="itemProps" />
+    <h3>el-select-group inputs</h3>
+    <app-props-table [props]="groupProps" />
+    <h3>Outputs</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>valueChange</code> (<code>string | string[]</code>) fires when an option is picked or
+      unpicked. It is the change half of <code>[(value)]</code>.
+    </p>
+    <h3>Content</h3>
+    <ul>
+      <li><code>el-select-item</code> and <code>el-select-group</code>: the options.</li>
+      <li>
+        <code>ng-template elSelectValue let-selected</code>: replaces the trigger text.
+        <code>selected</code> is <code>ElSelectOptionView[]</code>.
+      </li>
+    </ul>
+    <h3>Methods</h3>
+    <p>
+      <code>toggle(value)</code>, <code>selectAll()</code> and <code>unselectAll()</code> change the
+      picked values in <code>multiple</code> mode. Reach them with a template reference.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The trigger is a <code>&lt;button role="combobox"&gt;</code> with
+        <code>aria-haspopup="listbox"</code>, <code>aria-expanded</code> and
+        <code>aria-controls</code>. Name it with <code>ariaLabelledby</code> pointing at a visible
+        label, or with <code>ariaLabel</code>.
+      </li>
+      <li>
+        The list is <code>role="listbox"</code> (<code>aria-multiselectable</code> in
+        <code>multiple</code> mode). Options are <code>role="option"</code> with
+        <code>aria-selected</code>; disabled ones have <code>aria-disabled</code> and are skipped by
+        the arrow keys. The list is named by <code>ariaLabel</code> only, so set it as well when you
+        use <code>ariaLabelledby</code>.
+      </li>
+      <li>
+        Opening moves focus to the picked option, or the first enabled one. Focus moves between
+        options (roving <code>tabindex</code>), so screen readers read each option as it is reached.
+      </li>
+      <li>
+        After a pick or <kbd>Escape</kbd>, focus is not moved back to the trigger yet. Keyboard
+        users have to Tab back to the field.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>↓</kbd>, <kbd>↑</kbd></td>
+          <td>On the trigger: opens the list.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd> / <kbd>↑</kbd></td>
+          <td>Next or previous enabled option. Wraps at the ends.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>First or last enabled option.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>
+            On an option: picks it and closes the list. In <code>multiple</code> mode it toggles the
+            option and the list stays open.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the list without changing the value.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Trigger size: <code>--el-select-trigger-min-height</code>,
+        <code>--el-select-trigger-padding</code>, <code>--el-select-trigger-font-size</code> (set
+        per <code>size</code>)
+      </li>
+      <li>
+        Trigger and list: <code>--el-color-surface</code>, <code>--el-color-on-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-radius-xs</code>,
+        <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Options: <code>--el-color-hover</code>, <code>--el-color-primary-container</code>,
+        <code>--el-color-primary</code>, <code>--el-color-on-primary</code>
+      </li>
+      <li>
+        Error and disabled: <code>--el-color-error</code>, <code>--el-color-disabled</code>,
+        <code>--el-color-disabled-container</code>
+      </li>
+    </ul>
+    <p>
+      Override them on a wrapper to change every select inside it. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

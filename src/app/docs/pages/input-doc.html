@@ -7,24 +7,23 @@
       </div>
     </div>
     <p class="docs-lead">
-      Text field primitive with sizes, native types, prefix/suffix slots, and
-      error or disabled styling. Pair with <code>el-label</code> and
-      <code>el-form-error</code> for caption and message text. Mask is optional.
+      A one-line text field. Use <a routerLink="/docs/components/textarea">Textarea</a> when the
+      answer can run over a line, and <a routerLink="/docs/components/select">Select</a> when it is
+      one of a known list.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-stack docs-field-demo">
-      <el-label htmlFor="email-preview">Email</el-label>
-      <el-input [(value)]="email" type="email" placeholder="you@example.com" inputId="email-preview" />
+    <div class="docs-stack docs-field-demo docs-page__narrow">
+      <el-label htmlFor="billing-email-preview">Billing email</el-label>
+      <el-input
+        [(value)]="billingEmail"
+        type="email"
+        autocomplete="email"
+        placeholder="accounts@northfield.co"
+        inputId="billing-email-preview"
+      />
     </div>
-    <ng-template #standards>
-      <p>
-        Uses a native <code>input</code> with label association through
-        <code>inputId</code>. Focus rings appear on keyboard navigation only
-        via <code>:focus-visible</code>.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -36,25 +35,22 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Prefix or suffix icons also need <code>icon</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No dependencies. Add <code>icon</code> as well if you put an icon in the prefix, and
+            <code>label</code> and <code>form-error</code> for the text around the field.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency if you need icons.</p>
-              <app-docs-snippet [code]="manualIconCode" />
-            </li>
-            <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -65,130 +61,242 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Bind the display string with <code>[(value)]</code>. Leave
-      <code>mask</code> empty unless you need a pattern. Pair with
-      <code>el-label</code> via <code>inputId</code> / <code>htmlFor</code>.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="types">Types</h2>
+    <h2 id="get-the-right-keyboard">Get the right keyboard</h2>
+    <p class="docs-page__section-lead">
+      <code>type</code> is passed to the native input, so phones show the matching keyboard and
+      password managers find the field. Add <code>autocomplete</code> so the browser can fill it.
+    </p>
     <app-docs-example [code]="typesCode">
-      <div class="docs-stack docs-field-demo">
-        <el-input [(value)]="email" type="email" placeholder="Email" inputId="ex-email" />
-        <el-input [(value)]="password" type="password" placeholder="Password" inputId="ex-password" />
-        <el-input [(value)]="quantity" type="number" placeholder="Quantity" inputId="ex-number" />
-        <el-input [(value)]="swatch" type="color" ariaLabel="Swatch" inputId="ex-color" />
+      <div class="docs-page__field-grid">
+        <div class="docs-stack">
+          <el-label htmlFor="ex-email">Work email</el-label>
+          <el-input [(value)]="workEmail" type="email" autocomplete="email" inputId="ex-email" />
+        </div>
+        <div class="docs-stack">
+          <el-label htmlFor="ex-tel">Phone</el-label>
+          <el-input [(value)]="phoneRaw" type="tel" autocomplete="tel" inputId="ex-tel" />
+        </div>
+        <div class="docs-stack">
+          <el-label htmlFor="ex-url">Company website</el-label>
+          <el-input [(value)]="website" type="url" autocomplete="url" inputId="ex-url" />
+        </div>
+        <div class="docs-stack">
+          <el-label htmlFor="ex-password">Password</el-label>
+          <el-input
+            [(value)]="password"
+            type="password"
+            autocomplete="new-password"
+            inputId="ex-password"
+          />
+        </div>
+        <div class="docs-stack">
+          <el-label htmlFor="ex-seats">Seats</el-label>
+          <el-input [(value)]="seats" type="number" inputId="ex-seats" />
+        </div>
+        <div class="docs-stack">
+          <el-label htmlFor="ex-colour">Brand colour</el-label>
+          <el-input [(value)]="brandColour" type="color" inputId="ex-colour" />
+        </div>
       </div>
-      <ng-template #standards>
-        <p>
-          Native input types preserve platform keyboards and validation where
-          available. Prefer semantic types over generic text fields.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="prefix-and-suffix">Prefix and suffix</h2>
+    <h2 id="show-a-currency-or-unit">Show a currency or unit</h2>
+    <p class="docs-page__section-lead">
+      Put <code>elInputPrefix</code> or <code>elInputSuffix</code> on any element inside
+      <code>el-input</code>. It sits in the border, outside the native input, so it is not part of
+      the value. Screen readers don't read it with the field either: keep the unit in the label.
+    </p>
     <app-docs-example [code]="prefixCode">
-      <div class="docs-stack docs-field-demo">
-        <el-input [(value)]="search" type="search" placeholder="Search" inputId="ex-search">
+      <div class="docs-stack docs-field-demo docs-page__narrow">
+        <el-label htmlFor="ex-amount">Refund amount (EUR)</el-label>
+        <el-input [(value)]="refund" type="number" inputId="ex-amount">
+          <span elInputPrefix aria-hidden="true">€</span>
+          <span elInputSuffix aria-hidden="true">EUR</span>
+        </el-input>
+        <el-input
+          [(value)]="customerSearch"
+          type="search"
+          placeholder="Name, email or invoice number"
+          ariaLabel="Search customers"
+          inputId="ex-search"
+        >
           <el-icon elInputPrefix name="magnifying-glass" size="sm" />
         </el-input>
-        <el-input [(value)]="amount" placeholder="Amount" inputId="ex-amount">
-          <span elInputPrefix>$</span>
-          <span elInputSuffix>USD</span>
-        </el-input>
       </div>
-      <ng-template #standards>
-        <p>
-          Decorative prefix and suffix content stays outside the native input
-          so the control name comes from the label, not adornments.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="optional-mask">Optional mask</h2>
+    <h2 id="format-while-typing">Format while typing</h2>
+    <p class="docs-page__section-lead">
+      <code>mask</code> takes <code>0</code> for a digit, <code>A</code> for a letter and
+      <code>*</code> for either. Anything else is inserted as typed. The bound value keeps the
+      literals (<code>{{ phone() || '(415) 555-0132' }}</code>), and the mask doesn't validate: a
+      half-typed number is still a valid value.
+    </p>
     <app-docs-example [code]="maskCode">
-      <div class="docs-field-demo">
-        <el-input [(value)]="phone" type="tel" mask="(000) 000-0000" placeholder="(555) 123-4567" inputId="ex-phone" />
-      </div>
-      <ng-template #standards>
-        <p>
-          Masking is optional formatting only. The bound value includes literal
-          characters; do not rely on masks alone for validation.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="states">States</h2>
-    <app-docs-example [code]="statesCode">
-      <div class="docs-stack docs-field-demo">
-        <el-input value="Read only" readOnly placeholder="Readonly" inputId="ex-readonly" />
-        <el-input value="Cannot edit" disabled placeholder="Disabled" inputId="ex-disabled" />
-        <el-input value="Invalid" error placeholder="Error" inputId="ex-error" />
-      </div>
-      <ng-template #standards>
-        <p>
-          Disabled uses the native attribute. Error sets
-          <code>aria-invalid</code> and a distinct border — pair with
-          <code>el-form-error</code> for the message text.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="validation-message">Validation message</h2>
-    <app-docs-example [code]="validationCode">
-      <div class="docs-stack docs-field-demo">
-        <el-label htmlFor="invalid-email" required>Email</el-label>
+      <div class="docs-stack docs-field-demo docs-page__narrow">
+        <el-label htmlFor="ex-phone">Phone for delivery updates</el-label>
         <el-input
-          inputId="invalid-email"
-          [(value)]="invalidEmail"
-          error
-          ariaDescribedby="invalid-email-err"
+          [(value)]="phone"
+          type="tel"
+          mask="(000) 000-0000"
+          placeholder="(415) 555-0132"
+          inputId="ex-phone"
         />
-        <el-form-error id="invalid-email-err">Email is required</el-form-error>
       </div>
-      <ng-template #standards>
-        <p>
-          Wire <code>ariaDescribedby</code> on the input to the error element
-          id so assistive technology announces the message with the field.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
+    <h2 id="explain-what-is-wrong">Explain what is wrong</h2>
+    <p class="docs-page__section-lead">
+      <code>error</code> turns the border <code>--el-color-error</code> and sets
+      <code>aria-invalid</code>. The input has no message of its own: render an
+      <code>el-form-error</code> and point <code>ariaDescribedby</code> at its id so the message is
+      read with the field.
+    </p>
+    <app-docs-example [code]="validationCode">
+      <div class="docs-stack docs-field-demo docs-page__narrow">
+        <el-label htmlFor="ex-vat" required>VAT number</el-label>
+        <el-input
+          [(value)]="vat"
+          [error]="vatInvalid()"
+          [ariaDescribedby]="vatInvalid() ? 'ex-vat-error' : ''"
+          placeholder="DE123456789"
+          inputId="ex-vat"
+        />
+        @if (vatInvalid()) {
+          <el-form-error id="ex-vat-error">
+            Start with the 2-letter country code, then 8 to 12 digits.
+          </el-form-error>
+        }
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="lock-a-value">Lock a value</h2>
+    <p class="docs-page__section-lead">
+      <code>readOnly</code> keeps the field focusable and its text selectable, which suits values
+      people copy, like an invoice number. <code>disabled</code> removes it from the tab order and
+      from native form submission.
+    </p>
+    <app-docs-example [code]="statesCode">
+      <div class="docs-page__field-grid">
+        <div class="docs-stack">
+          <el-label htmlFor="ex-invoice">Invoice number</el-label>
+          <el-input value="INV-2026-0418" readOnly inputId="ex-invoice" />
+        </div>
+        <div class="docs-stack">
+          <el-label htmlFor="ex-currency">Currency (set by the workspace)</el-label>
+          <el-input value="EUR" disabled inputId="ex-currency" />
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="fit-a-dense-toolbar">Fit a dense toolbar</h2>
+    <p class="docs-page__section-lead">
+      <code>size</code> sets the height to 2, 2.5 or 3 rem and scales the text with it. Use
+      <code>sm</code> next to small buttons in a table toolbar.
+    </p>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-page__field-grid docs-page__field-grid--center">
+        <el-input size="sm" placeholder="Small" ariaLabel="Small" inputId="ex-size-sm" />
+        <el-input size="md" placeholder="Medium" ariaLabel="Medium" inputId="ex-size-md" />
+        <el-input size="lg" placeholder="Large" ariaLabel="Large" inputId="ex-size-lg" />
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: Angular forms (<code>formControl</code>, <code>ngModel</code>; bind
+      <code>[(value)]</code> instead), a <code>required</code> input, <code>min</code>,
+      <code>max</code> and <code>step</code> for <code>type="number"</code>, a clear button, and
+      date or time types (use <a routerLink="/docs/components/datepicker">Datepicker</a>).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
     <app-props-table [props]="props" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>Native text input semantics with label association via <code>inputId</code>.</li>
-      <li>Visible <code>:focus-visible</code> ring on keyboard focus only.</li>
-      <li><code>aria-invalid</code> and <code>aria-describedby</code> for errors.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h3>Outputs</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>valueChange</code> (<code>string</code>) fires on every keystroke with the masked text.
+      It is the change half of <code>[(value)]</code> and doesn't fire while
+      <code>disabled</code> or <code>readOnly</code>.
+    </p>
+    <h3>Content</h3>
+    <ul>
+      <li><code>[elInputPrefix]</code>: shown before the text, inside the border.</li>
+      <li><code>[elInputSuffix]</code>: shown after the text, inside the border.</li>
+    </ul>
+    <h3>Methods</h3>
+    <p><code>focus()</code> moves focus to the native input.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Renders a native <code>&lt;input&gt;</code>. Give it a name with an
+        <code>el-label</code> whose <code>htmlFor</code> matches <code>inputId</code>, or with
+        <code>ariaLabel</code> / <code>ariaLabelledby</code> when there is no visible label.
+      </li>
+      <li>
+        <code>error</code> sets <code>aria-invalid="true"</code>. <code>ariaDescribedby</code> links
+        the error or help text, which is read after the name.
+      </li>
+      <li>
+        Prefix and suffix content is outside the input and not part of its name. Mark decorative
+        text <code>aria-hidden="true"</code> and put the unit in the label.
+      </li>
+      <li>
+        <code>role</code>, <code>ariaExpanded</code>, <code>ariaControls</code>,
+        <code>ariaActivedescendant</code> and <code>ariaAutocomplete</code> are there for
+        comboboxes built on the input, like Autocomplete.
+      </li>
+      <li>
+        Clicking anywhere in the border focuses the input. Focus shows a 2 px
+        <code>--el-color-primary</code> outline on <code>:focus-visible</code>.
+      </li>
+    </ul>
+    <p>The input adds no keys of its own; typing, selection and Tab behave as in a native field.</p>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Size: <code>--el-input-min-height</code>, <code>--el-input-padding</code>,
+        <code>--el-input-font-size</code> (set per <code>size</code> on the host)
+      </li>
+      <li>
+        Field: <code>--el-color-surface</code>, <code>--el-color-on-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-radius-xs</code>,
+        <code>--el-border-width</code>
+      </li>
+      <li>
+        Hover and focus: <code>--el-color-outline</code>, <code>--el-color-primary</code>,
+        <code>--el-border-width-thick</code>
+      </li>
+      <li>
+        Placeholder, prefix and suffix: <code>--el-color-on-surface-variant</code>,
+        <code>--el-space-2</code>
+      </li>
+      <li>Error and disabled: <code>--el-color-error</code>, <code>--el-color-disabled</code></li>
+    </ul>
+    <p>
+      Override them on a wrapper to change every input inside it. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
