@@ -245,6 +245,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'timeline',
+    assetGlobs: ['timeline.{ts,scss}', 'timeline-item.{ts,html,scss}'],
+    requiredBasenames: ['timeline', 'timeline-item'],
+  },
+  {
     name: 'infinite-scroll',
     assetGlobs: ['infinite-scroll.ts'],
     requiredBasenames: ['infinite-scroll'],

@@ -186,6 +186,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/tree-doc').then((m) => m.TreeDocPage),
       },
       {
+        path: 'components/timeline',
+        loadComponent: () =>
+          import('./docs/pages/timeline-doc').then((m) => m.TimelineDocPage),
+      },
+      {
         path: 'components/infinite-scroll',
         loadComponent: () =>
           import('./docs/pages/infinite-scroll-doc').then(
