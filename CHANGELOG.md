@@ -19,8 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElImage` — image with native lazy loading, `ratio` + `fit`, a loading placeholder (static under reduced motion), `fallbackSrc`, an icon fallback when every source fails, and `loaded` / `failed` outputs
 - `ElTimeline` / `ElTimelineItem` — vertical event list with `title`, `time` rendered as `<time datetime>`, dot or icon markers in five tones, and an `[elTimelineMarker]` slot for avatars
 - `ElStat` — single metric with label, value, signed `delta` (trend read from the sign), `invertTrend` for lower-is-better metrics, `deltaLabel`, loading placeholders, `outlined` appearance, sizes, and `[elStatChart]` / `[elStatAction]` slots
-- `ElKeyValue` / `ElKeyValueItem` — read-only list of labelled values with `horizontal` or `stacked` layout, `divided` rules, sizes, monospace values, and a per-item copy button (`copyable`, `copyText`, `copied` output)
 - `ElTextarea` — multi-line text field with `autosize` (between `rows` and `maxRows`), `maxLength` with `showCount` counter, `resize`, sizes, and error/disabled/read-only states
+- `ElSortableList` — reorderable list with a drag handle per row: pointer drag, keyboard pick-up/move/drop (Space/Enter, arrows, Home/End, Escape to cancel), live-region announcements, `[(items)]` and a `reorder` event
 
 ## [1.1.0] - 2026-09-16
 

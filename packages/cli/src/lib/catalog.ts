@@ -576,6 +576,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'sortable-list',
+    kind: 'component',
+    title: 'Sortable List',
+    description: 'Reorderable list with a drag handle per row: pointer drag, keyboard pick-up/move/drop, and screen reader announcements.',
+    keywords: ['sortable', 'drag and drop', 'drag', 'drop', 'reorder', 'dnd', 'priority', 'order'],
+    selectors: ['el-sortable-list'],
+    classNames: ['ElSortableList', 'ElSortableItem'],
+    usage: `<el-sortable-list [(items)]="steps" ariaLabel="Release checklist" (reorder)="save($event)">
+  <ng-template elSortableItem let-step>{{ step.label }}</ng-template>
+</el-sortable-list>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/sortable-list',
+    category: 'components',
+  },
+  {
     name: 'timeline',
     kind: 'component',
     title: 'Timeline',

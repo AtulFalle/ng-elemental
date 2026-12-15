@@ -1,0 +1,191 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Sortable List</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A list the user can reorder. Each row has a drag handle that works with a
+      mouse, touch, or the keyboard, and every move is announced to screen
+      readers. The new order comes back through <code>[(items)]</code>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-field-demo">
+      <el-sortable-list [(items)]="steps" ariaLabel="Release checklist">
+        <ng-template elSortableItem let-step>
+          <div class="docs-sortable-demo__row">
+            <span>{{ step.label }}</span>
+            <span class="docs-sortable-demo__meta">{{ step.owner }}</span>
+          </div>
+        </ng-template>
+      </el-sortable-list>
+    </div>
+    <ng-template #standards>
+      <p>
+        Drag a row by its handle, or Tab to a handle and press Space to pick it
+        up, the arrow keys to move it, and Space again to drop it. Escape puts
+        it back where it started.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Bind an array with <code>[(items)]</code> and describe a row with an
+      <code>elSortableItem</code> template. The handle is added for you, so the
+      template only holds the row content.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="plain-strings">Plain strings</h2>
+    <p class="docs-page__section-lead">
+      An array of strings needs no template: each row shows the string and the
+      handle is named after it.
+    </p>
+    <app-docs-example [code]="stringsCode">
+      <div class="docs-field-demo">
+        <el-sortable-list [(items)]="columns" ariaLabel="Column order" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="saving-the-order">Saving the order</h2>
+    <p class="docs-page__section-lead">
+      <code>reorder</code> fires once per drop that changed the order, with the
+      moved item and both indexes. Use it to persist the move instead of
+      watching the whole array.
+    </p>
+    <app-docs-example [code]="saveCode">
+      <div class="docs-field-demo">
+        <el-sortable-list
+          [(items)]="tracks"
+          ariaLabel="Episode running order"
+          (reorder)="onTrackReorder($event)"
+        >
+          <ng-template elSortableItem let-track let-i="index">
+            <div class="docs-sortable-demo__row">
+              <span>{{ i + 1 }}. {{ track.label }}</span>
+              <span class="docs-sortable-demo__meta">{{ track.length }}</span>
+            </div>
+          </ng-template>
+        </el-sortable-list>
+        <p class="docs-sortable-demo__status">{{ lastMove() }}</p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="disabled">Disabled</h2>
+    <p class="docs-page__section-lead">
+      Set <code>disabled</code> while a save is in flight, or for users who can
+      view the order but not change it.
+    </p>
+    <app-docs-example [code]="disabledCode">
+      <div class="docs-field-demo">
+        <el-sortable-list
+          [items]="steps()"
+          disabled
+          ariaLabel="Release checklist, read only"
+        >
+          <ng-template elSortableItem let-step>{{ step.label }}</ng-template>
+        </el-sortable-list>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="keyboard">Keyboard</h2>
+    <p class="docs-page__section-lead">
+      Keys act on the focused handle. There is one Tab stop for the whole list.
+    </p>
+    <app-code-block [code]="keyboardCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <h3>el-sortable-list</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+    <h3>Slots</h3>
+    <app-props-table [props]="slots" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Rows are a native <code>ul</code>/<code>li</code> list. Each handle is a
+        <code>button</code> named "Move &lt;label&gt;", with
+        <code>aria-pressed</code> while its row is picked up.
+      </li>
+      <li>
+        Keyboard instructions are linked to every handle with
+        <code>aria-describedby</code>; pick-up, move, drop, and cancel are
+        announced in an assertive live region with the new position ("3 of 5").
+      </li>
+      <li>
+        Handles use a roving tabindex, so a long list is one Tab stop. Focus
+        follows the moved row.
+      </li>
+      <li>
+        Pointer drags start after 4 px of movement, so a click on the handle
+        does nothing. <code>touch-action: none</code> on the handle keeps touch
+        drags from scrolling the page.
+      </li>
+      <li>
+        Rows slide into place with a 150 ms transform; the transition is off
+        under <code>prefers-reduced-motion: reduce</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Rows use the surface and outline-variant tokens; the picked-up row and the
+      focus ring use <code>--el-color-primary</code>. Override them on a
+      wrapper, or see <a routerLink="/docs/theming">Theming</a> for the full
+      list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

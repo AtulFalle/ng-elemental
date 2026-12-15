@@ -1,0 +1,74 @@
+/** Vertical extent of one row, measured when a pointer drag starts. */
+export interface ElSortableRect {
+  top: number;
+  height: number;
+}
+
+/** Returns a copy of `items` with the entry at `from` moved to `to`. */
+export function moveSortableItem<T>(
+  items: readonly T[],
+  from: number,
+  to: number,
+): T[] {
+  const next = [...items];
+  if (
+    from === to ||
+    from < 0 ||
+    from >= next.length ||
+    to < 0 ||
+    to >= next.length
+  ) {
+    return next;
+  }
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
+}
+
+/**
+ * Index the dragged row would land on when its centre has moved `dy` pixels
+ * from where it started. A row is passed once the dragged centre crosses that
+ * row's midpoint.
+ */
+export function sortableTargetIndex(
+  rects: readonly ElSortableRect[],
+  from: number,
+  dy: number,
+): number {
+  const dragged = rects[from];
+  if (!dragged) {
+    return from;
+  }
+  const centre = dragged.top + dragged.height / 2 + dy;
+  let target = from;
+  for (let i = from + 1; i < rects.length; i++) {
+    if (centre > rects[i].top + rects[i].height / 2) {
+      target = i;
+    }
+  }
+  for (let i = from - 1; i >= 0; i--) {
+    if (centre < rects[i].top + rects[i].height / 2) {
+      target = i;
+    }
+  }
+  return target;
+}
+
+/**
+ * Vertical offset for row `index` while the row at `from` is dragged over
+ * `target`. Rows between the two make room by `step` pixels.
+ */
+export function sortableShift(
+  index: number,
+  from: number,
+  target: number,
+  step: number,
+): number {
+  if (index > from && index <= target) {
+    return -step;
+  }
+  if (index < from && index >= target) {
+    return step;
+  }
+  return 0;
+}

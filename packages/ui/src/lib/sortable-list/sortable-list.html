@@ -1,0 +1,61 @@
+<ul
+  class="el-sortable-list__list"
+  role="list"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-labelledby]="ariaLabelledby() || null"
+>
+  @for (item of view(); track rowId(item, $index); let i = $index) {
+  <li
+    class="el-sortable-list__item"
+    [class.el-sortable-list__item--grabbed]="grabbed()?.index === i"
+    [class.el-sortable-list__item--dragging]="drag()?.from === i"
+    [style.transform]="transforms()[i]"
+  >
+    <button
+      type="button"
+      class="el-sortable-list__handle"
+      [attr.tabindex]="i === tabStop() ? 0 : -1"
+      [disabled]="disabled()"
+      [attr.aria-label]="'Move ' + label(item, i)"
+      [attr.aria-describedby]="instructionsId"
+      [attr.aria-pressed]="grabbed()?.index === i"
+      (focus)="onFocus(i)"
+      (focusout)="onFocusout($event)"
+      (keydown)="onKeydown($event, i)"
+      (pointerdown)="onPointerDown($event, i)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp($event)"
+      (pointercancel)="onPointerCancel()"
+      (lostpointercapture)="onPointerCancel()"
+    >
+      <svg
+        class="el-sortable-list__grip"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="6" cy="3.5" r="1.25" />
+        <circle cx="10" cy="3.5" r="1.25" />
+        <circle cx="6" cy="8" r="1.25" />
+        <circle cx="10" cy="8" r="1.25" />
+        <circle cx="6" cy="12.5" r="1.25" />
+        <circle cx="10" cy="12.5" r="1.25" />
+      </svg>
+    </button>
+    <div class="el-sortable-list__content">
+      @if (itemTemplate(); as template) {
+      <ng-container
+        [ngTemplateOutlet]="template"
+        [ngTemplateOutletContext]="{ $implicit: item, index: i }"
+      />
+      } @else { {{ label(item, i) }} }
+    </div>
+  </li>
+  }
+</ul>
+<p class="el-sortable-list__sr-only" [id]="instructionsId">
+  {{ instructions() }}
+</p>
+<div class="el-sortable-list__sr-only" aria-live="assertive" aria-atomic="true">
+  {{ announcement() }}
+</div>

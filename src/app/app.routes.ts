@@ -203,6 +203,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/tree-doc').then((m) => m.TreeDocPage),
       },
       {
+        path: 'components/sortable-list',
+        loadComponent: () =>
+          import('./docs/pages/sortable-list-doc').then(
+            (m) => m.SortableListDocPage,
+          ),
+      },
+      {
         path: 'components/timeline',
         loadComponent: () =>
           import('./docs/pages/timeline-doc').then((m) => m.TimelineDocPage),
