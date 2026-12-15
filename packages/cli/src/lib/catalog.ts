@@ -1230,11 +1230,66 @@ const CATALOG_BY_NAME = new Map<AvailableComponent, CatalogEntry>(
 export function getCatalogEntry(name: string): CatalogEntry {
   const entry = CATALOG_BY_NAME.get(name as AvailableComponent);
   if (!entry) {
+    const suggestions = suggestCatalogNames(name);
+    const hint =
+      suggestions.length > 0
+        ? `Did you mean ${suggestions.map((s) => `"${s}"`).join(', ')}?\n`
+        : '';
     throw new Error(
-      `Unknown component "${name}". Available: ${AVAILABLE_COMPONENTS.join(', ')}`,
+      `${hint}Unknown component "${name}". Available: ${AVAILABLE_COMPONENTS.join(', ')}`,
     );
   }
   return entry;
+}
+
+function suggestCatalogNames(rawQuery: string, limit = 3): AvailableComponent[] {
+  const needle = rawQuery.trim().toLowerCase();
+  if (!needle) {
+    return [];
+  }
+
+  const maxDistance = Math.max(2, Math.floor(needle.length / 2));
+  const typoMatches = COMPONENT_CATALOG.map((entry) => ({
+    name: entry.name,
+    distance: levenshteinDistance(needle, entry.name.toLowerCase()),
+  }))
+    .filter((item) => item.distance <= maxDistance)
+    .sort((a, b) => a.distance - b.distance || a.name.localeCompare(b.name))
+    .map((item) => item.name);
+
+  const keywordMatches = searchCatalog(needle).map((entry) => entry.name);
+
+  const seen = new Set<AvailableComponent>();
+  const suggestions: AvailableComponent[] = [];
+  for (const candidate of [...typoMatches, ...keywordMatches]) {
+    if (!seen.has(candidate)) {
+      seen.add(candidate);
+      suggestions.push(candidate);
+      if (suggestions.length >= limit) {
+        break;
+      }
+    }
+  }
+  return suggestions;
+}
+
+function levenshteinDistance(a: string, b: string): number {
+  const rows = a.length + 1;
+  const cols = b.length + 1;
+  const dp: number[][] = Array.from({ length: rows }, (_, i) =>
+    Array.from({ length: cols }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
+  );
+  for (let i = 1; i < rows; i++) {
+    for (let j = 1; j < cols; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost,
+      );
+    }
+  }
+  return dp[a.length][b.length];
 }
 
 export function listCatalog(query: CatalogQuery = {}): CatalogEntry[] {
