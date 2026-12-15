@@ -325,6 +325,25 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'key-value',
+    kind: 'component',
+    title: 'Key-Value',
+    description:
+      'Read-only list of labelled values (order details, settings, resource metadata) with horizontal or stacked layout and an optional copy button per value.',
+    keywords: ['key value', 'description list', 'details', 'metadata', 'properties', 'dl', 'copy'],
+    selectors: ['el-key-value', 'el-key-value-item'],
+    classNames: ['ElKeyValue', 'ElKeyValueItem'],
+    usage: `<el-key-value ariaLabel="Order details" divided>
+  <el-key-value-item label="Order">#10482</el-key-value-item>
+  <el-key-value-item label="Placed">12 Dec 2026, 14:05</el-key-value-item>
+  <el-key-value-item label="Tracking number" copyable mono>1Z999AA10123456784</el-key-value-item>
+</el-key-value>`,
+    registryDependencies: ['button', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/key-value',
+    category: 'components',
+  },
+  {
     name: 'card',
     kind: 'component',
     title: 'Card',

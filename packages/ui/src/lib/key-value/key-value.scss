@@ -1,0 +1,18 @@
+:host(.el-key-value) {
+  container: el-key-value / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+:host(.el-key-value--stacked) {
+  gap: var(--el-space-4);
+}
+
+:host(.el-key-value--stacked.el-key-value--divided) {
+  gap: 0;
+}
