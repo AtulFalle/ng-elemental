@@ -47,18 +47,22 @@ import { PropsTable } from '../ui/props-table';
 })
 export class CardDocPage {
   protected readonly installTab = signal('cli');
-  protected readonly marketingEmails = signal(true);
-  protected readonly productUpdates = signal(false);
+  protected readonly paidEmails = signal(true);
+  protected readonly overdueSummary = signal(false);
 
-  protected readonly addCode = `npx @ng-elemental/cli add card
-# optional — for the recipe examples:
-npx @ng-elemental/cli add aspect-ratio
-npx @ng-elemental/cli add stack
-npx @ng-elemental/cli add grid
-npx @ng-elemental/cli add avatar
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add slide-toggle`;
+  protected readonly heroCode = `<el-card>
+  <div elCardHeader>
+    <div elCardTitle>Invoice INV-2041</div>
+    <div elCardDescription>Northwind Traders · due 15 January</div>
+  </div>
+  <div elCardContent>$4,280.00 for 3 line items. Sent 2 December, not yet viewed.</div>
+  <div elCardFooter>
+    <el-button size="sm" variant="secondary" iconStart="download">Download PDF</el-button>
+    <el-button size="sm">Send reminder</el-button>
+  </div>
+</el-card>`;
+
+  protected readonly addCode = `npx @ng-elemental/cli add card`;
 
   protected readonly manualFilesCode = `ui/card/card.ts
 ui/card/card.html
@@ -66,105 +70,106 @@ ui/card/card.scss`;
 
   protected readonly importSnippet = `import { ElCard } from './ui/card/card';`;
 
-  protected readonly usageSnippet = `<el-card appearance="outlined">
-  <div elCardHeader>
-    <div elCardTitle>Notifications</div>
-    <div elCardDescription>Choose what you want to hear about.</div>
-  </div>
-  <div elCardContent>…</div>
-  <div elCardFooter>
-    <el-button size="sm" variant="secondary">Cancel</el-button>
-    <el-button size="sm">Save</el-button>
-  </div>
+  protected readonly usageSnippet = `<el-card>
+  <div elCardHeader>Release 4.2 checklist</div>
+  <div elCardContent>6 of 9 steps done.</div>
 </el-card>`;
 
-  protected readonly heroCode = `<el-card style="max-width: 22rem">
+  protected readonly appearanceCode = `<el-grid minItemWidth="14rem" gap="4">
+  <el-card appearance="outlined">
+    <div elCardHeader>
+      <div elCardTitle>Release 4.2 checklist</div>
+      <div elCardDescription>Outlined</div>
+    </div>
+    <div elCardContent>6 of 9 steps done. Changelog review is next.</div>
+  </el-card>
+  <el-card appearance="elevated">
+    <div elCardHeader>
+      <div elCardTitle>Release 4.3 checklist</div>
+      <div elCardDescription>Elevated</div>
+    </div>
+    <div elCardContent>2 of 9 steps done. Feature freeze on 8 January.</div>
+  </el-card>
+</el-grid>`;
+
+  protected readonly mediaCode = `<el-card>
   <el-aspect-ratio elCardMedia ratio="16/9">
     <img
       style="width: 100%; height: 100%; object-fit: cover"
-      src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=640&q=80"
+      src="/images/offsite.jpg"
       alt=""
     />
   </el-aspect-ratio>
   <div elCardHeader>
-    <div elCardTitle>Trail overlook pack</div>
-    <div elCardDescription>
-      Daypack with weather shell for weekend hikes.
-    </div>
+    <div elCardTitle>Team offsite, Lake District</div>
+    <div elCardDescription>14–16 May · 22 attending</div>
   </div>
-  <div elCardContent>$128</div>
+  <div elCardContent>Travel requests close on 30 April.</div>
   <div elCardFooter>
-    <el-button size="sm" variant="secondary">View</el-button>
-    <el-button size="sm">Add to cart</el-button>
+    <el-button size="sm" variant="secondary">Agenda</el-button>
+    <el-button size="sm">Request travel</el-button>
   </div>
 </el-card>`;
 
-  protected readonly statsCode = `<el-grid minItemWidth="12rem" gap="4" style="width: 100%">
+  protected readonly gridCode = `<el-grid minItemWidth="12rem" gap="4">
   <el-card>
     <div elCardHeader>
-      <div elCardTitle>Revenue</div>
-      <div elCardDescription>Last 30 days</div>
+      <div elCardTitle>Outstanding</div>
+      <div elCardDescription>14 invoices</div>
     </div>
     <div elCardContent>
-      <div class="el-text-h3">$48.2k</div>
-      <div class="el-text-muted">+12.4% vs prior</div>
+      <div class="el-text-h3">$38,410</div>
     </div>
   </el-card>
   <el-card>
     <div elCardHeader>
-      <div elCardTitle>Active users</div>
-      <div elCardDescription>Last 30 days</div>
+      <div elCardTitle>Overdue</div>
+      <div elCardDescription>3 invoices, oldest 41 days</div>
     </div>
     <div elCardContent>
-      <div class="el-text-h3">3,842</div>
-      <div class="el-text-muted">+8.1% vs prior</div>
+      <div class="el-text-h3">$9,120</div>
     </div>
   </el-card>
   <el-card>
     <div elCardHeader>
-      <div elCardTitle>Churn</div>
-      <div elCardDescription>Last 30 days</div>
+      <div elCardTitle>Paid in December</div>
+      <div elCardDescription>22 invoices</div>
     </div>
     <div elCardContent>
-      <div class="el-text-h3">1.8%</div>
-      <div class="el-text-muted">−0.3 pts vs prior</div>
+      <div class="el-text-h3">$51,900</div>
     </div>
   </el-card>
 </el-grid>`;
 
-  protected readonly profileCode = `<el-card appearance="elevated" style="max-width: 22rem">
+  protected readonly personCode = `<el-card>
   <div elCardHeader>
     <el-stack direction="row" gap="3" align="center">
-      <el-avatar initials="AL" alt="" />
-      <el-stack gap="2" style="min-width: 0">
-        <div elCardTitle>Ada Lovelace</div>
-        <div elCardDescription>Mathematician · London</div>
+      <el-avatar initials="PN" alt="" />
+      <el-stack gap="1" style="min-width: 0">
+        <div elCardTitle>Priya Natarajan</div>
+        <div elCardDescription>Support lead · on call this week</div>
       </el-stack>
     </el-stack>
   </div>
-  <div elCardContent>
-    Working on analytical engines and early computing notes.
-  </div>
+  <div elCardContent>Handles escalated tickets for the EU region until 21 December.</div>
   <div elCardFooter>
     <el-button size="sm" variant="secondary">Message</el-button>
-    <el-button size="sm">Follow</el-button>
+    <el-button size="sm">Assign ticket</el-button>
   </div>
 </el-card>`;
 
-  protected readonly settingsCode = `<el-card style="width: 100%">
+  protected readonly settingsCode = `<el-card>
   <div elCardHeader>
-    <div elCardTitle>Email preferences</div>
-    <div elCardDescription>
-      Choose which product emails you want to receive.
-    </div>
+    <div elCardTitle>Invoice emails</div>
+    <div elCardDescription>Sent to billing@northwind.example</div>
   </div>
   <div elCardContent>
     <el-stack gap="4">
-      <el-slide-toggle [(checked)]="marketingEmails" inputId="card-marketing">
-        Marketing emails
+      <el-slide-toggle [(checked)]="paidEmails" inputId="paid-emails">
+        Email me when an invoice is paid
       </el-slide-toggle>
-      <el-slide-toggle [(checked)]="productUpdates" inputId="card-updates">
-        Product updates
+      <el-slide-toggle [(checked)]="overdueSummary" inputId="overdue-summary">
+        Weekly summary of overdue invoices
       </el-slide-toggle>
     </el-stack>
   </div>
@@ -174,41 +179,37 @@ ui/card/card.scss`;
   </div>
 </el-card>`;
 
-  protected readonly compactCode = `<div class="docs-stack" style="width: 100%; max-width: 28rem">
-  <el-card size="compact">
-    <el-icon elCardMedia name="file-lines" />
-    <div elCardHeader>report.pdf</div>
-    <div elCardContent>2.4 MB</div>
-    <div elCardFooter>
-      <el-button
-        variant="ghost"
-        size="sm"
-        iconStart="xmark"
-        ariaLabel="Remove report.pdf"
-      />
-    </div>
-  </el-card>
-  <el-card size="compact">
-    <el-icon elCardMedia name="image" />
-    <div elCardHeader>
-      quarterly-financial-summary-final-v12.png
-    </div>
-    <div elCardContent>840 KB</div>
-    <div elCardFooter>
-      <el-button size="sm" variant="ghost">Replace</el-button>
-      <el-button
-        variant="ghost"
-        size="sm"
-        iconStart="xmark"
-        ariaLabel="Remove quarterly-financial-summary-final-v12.png"
-      />
-    </div>
-  </el-card>
-</div>`;
+  protected readonly compactCode = `<el-card size="compact">
+  <el-icon elCardMedia name="file-lines" />
+  <div elCardHeader>INV-2041.pdf</div>
+  <div elCardContent>184 KB</div>
+  <div elCardFooter>
+    <el-button
+      variant="ghost"
+      size="sm"
+      iconStart="xmark"
+      ariaLabel="Remove INV-2041.pdf"
+    />
+  </div>
+</el-card>
+<el-card size="compact">
+  <el-icon elCardMedia name="file-lines" />
+  <div elCardHeader>northwind-traders-statement-q4-2026-signed.pdf</div>
+  <div elCardContent>2.4 MB</div>
+  <div elCardFooter>
+    <el-button size="sm" variant="ghost">Replace</el-button>
+    <el-button
+      variant="ghost"
+      size="sm"
+      iconStart="xmark"
+      ariaLabel="Remove northwind-traders-statement-q4-2026-signed.pdf"
+    />
+  </div>
+</el-card>`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+  protected readonly scopedTokensCode = `.billing-overview {
+  --el-color-outline: var(--el-color-outline-variant);
+  --el-radius-md: 0.75rem;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -216,14 +217,15 @@ ui/card/card.scss`;
       name: 'appearance',
       type: "'outlined' | 'elevated'",
       default: "'outlined'",
-      description: 'Outlined border or elevated shadow surface.',
+      description:
+        'outlined draws a border in --el-color-outline. elevated uses --el-shadow-1 and a transparent border.',
     },
     {
       name: 'size',
       type: "'default' | 'compact'",
       default: "'default'",
       description:
-        'Compact is a horizontal row (media | body | footer) for dense lists like file uploads.',
+        'default stacks media, body and footer. compact puts them in one row with single-line, truncated text.',
     },
   ];
 
@@ -233,37 +235,41 @@ ui/card/card.scss`;
       type: 'attribute',
       default: '—',
       description:
-        'Media region — full-bleed on top (default) or leading icon/thumb (compact). Compose with el-aspect-ratio for fixed ratios.',
+        'Full-width image above the body. In compact, a 2rem leading icon or thumbnail.',
     },
     {
       name: 'elCardHeader',
       type: 'attribute',
       default: '—',
-      description: 'Header region (title, avatar row, file name).',
+      description:
+        'Title area. Plain text gets title styling. A header with elCardTitle, el-avatar or el-stack inherits instead.',
     },
     {
       name: 'elCardTitle',
       type: 'attribute',
       default: '—',
-      description: 'Optional title text inside the header (semibold on-surface).',
+      description:
+        'Inside the header: semibold title text in --el-color-on-surface.',
     },
     {
       name: 'elCardDescription',
       type: 'attribute',
       default: '—',
-      description: 'Optional muted description under the title.',
+      description:
+        'Inside the header: muted text in --el-color-on-surface-variant under the title.',
     },
     {
       name: 'elCardContent',
       type: 'attribute',
       default: '—',
-      description: 'Body content (copy, KPIs, form rows, file size).',
+      description: 'Body text and controls, at 0.875rem.',
     },
     {
       name: 'elCardFooter',
       type: 'attribute',
       default: '—',
-      description: 'Footer actions or meta (end-aligned by default).',
+      description:
+        'Actions, aligned to the end. Pinned to the bottom when the card is taller than its content.',
     },
   ];
 }
