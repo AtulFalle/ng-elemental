@@ -233,6 +233,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'filter-bar',
+    kind: 'component',
+    title: 'Filter Bar',
+    description:
+      'Row of filter controls (select, autocomplete, input) with removable chips for applied filters, Clear all, and an announced result summary.',
+    keywords: ['filter', 'filter bar', 'facets', 'refine', 'active filters', 'chips', 'toolbar', 'search filters'],
+    selectors: ['el-filter-bar'],
+    classNames: ['ElFilterBar'],
+    usage: `<el-filter-bar ariaLabel="Order filters" [(filters)]="filters" summary="24 of 312 orders" (filterRemoved)="onRemoved($event)">
+  <el-select [(value)]="status" ariaLabel="Status">…</el-select>
+</el-filter-bar>`,
+    registryDependencies: ['icon', 'button'],
+    npmDependencies: [],
+    docsPath: '/components/filter-bar',
+    category: 'components',
+  },
+  {
     name: 'badge',
     kind: 'component',
     title: 'Badge',

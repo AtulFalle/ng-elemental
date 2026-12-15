@@ -150,6 +150,11 @@
             "output": "registry/chip"
           },
           {
+            "glob": "filter-bar.{ts,html,scss}",
+            "input": "packages/ui/src/lib/filter-bar",
+            "output": "registry/filter-bar"
+          },
+          {
             "glob": "badge.{ts,html,scss}",
             "input": "packages/ui/src/lib/badge",
             "output": "registry/badge"

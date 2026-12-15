@@ -55,6 +55,13 @@ export {
   type ElChipType,
 } from './lib/chip/chip';
 export {
+  ElFilterBar,
+  removeFilter,
+  setFilter,
+  toggleFilter,
+  type ElFilter,
+} from './lib/filter-bar/filter-bar';
+export {
   ElBadge,
   type ElBadgeColor,
   type ElBadgePlacement,
