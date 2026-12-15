@@ -7,30 +7,25 @@
       </div>
     </div>
     <p class="docs-lead">
-      Placeholder for an empty list, search, or page. Project an illustration,
-      extra copy, and actions. Requires the icon component; examples also use
-      button.
+      What a list, table or panel shows when it has nothing in it: what is
+      missing, why, and the action that fills it. For an error that stopped the
+      data from loading, use an
+      <a routerLink="/docs/components/alert">Alert</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
     <el-empty-state
-      style="width: 100%;"
-      icon="folder-open"
-      title="No projects"
-      description="Create a project to get started."
+      class="docs-page__full"
+      icon="file-invoice"
+      title="No invoices yet"
+      description="Invoices you create or import show up here, newest first."
     >
       <div elEmptyStateActions>
-        <el-button>Create project</el-button>
-        <el-button variant="ghost">Learn more</el-button>
+        <el-button>Create invoice</el-button>
+        <el-button variant="ghost">Import CSV</el-button>
       </div>
     </el-empty-state>
-    <ng-template #standards>
-      <p>
-        Actions are real buttons in the actions slot — keyboard, focus, and naming stay on
-        those controls. The empty state itself is not interactive.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -42,25 +37,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code>; examples also use <code>button</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code>, which the CLI adds. The buttons in the
+            examples are <code>el-button</code>, a separate add.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the icon component.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -71,84 +67,134 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Mark an illustration with <code>elEmptyStateMedia</code> and actions with
-      <code>elEmptyStateActions</code>. Default content lands under the
-      description. Empty slots collapse.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="icon-only">Icon only</h2>
-    <app-docs-example [code]="iconCode">
+    <h2 id="explain-an-empty-search">Explain an empty search</h2>
+    <p class="docs-page__section-lead">
+      Repeat the query in the title and say which filters are still on. Text
+      between the tags goes under the description; an element marked
+      <code>elEmptyStateActions</code> goes in the action row.
+    </p>
+    <app-docs-example [code]="searchCode">
       <el-empty-state
-        style="width: 100%;"
-        icon="inbox"
-        title="Inbox zero"
-        description="You are all caught up."
-      />
-      <ng-template #standards>
-        <p>
-          Title and description carry the message. The icon is decorative when text is present.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="extra-copy">Extra copy</h2>
-    <app-docs-example [code]="extraCode">
-      <el-empty-state
-        style="width: 100%;"
+        class="docs-page__full"
         icon="magnifying-glass"
-        title="No results"
-        description="Try a different search term."
+        [title]="'No invoices match “' + query() + '”'"
+        description="Search looks at invoice numbers, customer names and line items."
       >
-        Filters are still applied.
+        Filters still on: Status is Overdue, Issued in 2026.
         <div elEmptyStateActions>
           <el-button variant="secondary">Clear filters</el-button>
         </div>
       </el-empty-state>
-      <ng-template #standards>
-        <p>
-          Default slot content sits between description and actions. Use it for secondary
-          context such as active filter summaries.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
+    <h2 id="fit-it-inside-a-panel">Fit it inside a panel</h2>
+    <p class="docs-page__section-lead">
+      <code>size="sm"</code> cuts the padding and the type so the empty state
+      sits inside a card or a table body without taking over the page.
+      <code>lg</code> is for a whole page with nothing on it yet.
+    </p>
+    <app-docs-example [code]="smallCode">
+      <div class="docs-page__panel">
+        <h3 class="docs-page__panel-title">Payments</h3>
+        <el-empty-state
+          size="sm"
+          icon="money-bill-transfer"
+          title="No payments recorded"
+          description="Payments appear here once the customer pays or you mark the invoice paid."
+        />
+      </div>
+    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Empty state announces status without trapping focus.
+    <h2 id="say-when-there-is-nothing-to-do">
+      Say when there is nothing to do
+    </h2>
+    <p class="docs-page__section-lead">
+      An empty queue is often good news. Leave the actions out and tell the
+      reader when more work will arrive.
     </p>
+    <app-docs-example [code]="doneCode">
+      <el-empty-state
+        class="docs-page__full"
+        icon="circle-check"
+        title="Nothing to review"
+        description="All 14 expense claims from this week are approved. New claims arrive on Monday."
+      />
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a heading level for the title (it is styled text, so
+      add your own heading above it if the page outline needs one), and a
+      start-aligned layout. The block is centred and at most 24rem wide.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Content</h3>
     <ul>
-      <li>Host uses <code>role="status"</code> for the empty summary.</li>
-      <li>Heading and description provide the accessible message.</li>
-      <li>Primary next step is a native button in the actions slot.</li>
-      <li>Omitted slots collapse — no empty action rows.</li>
+      <li>
+        <code>[elEmptyStateMedia]</code>: your own image above the title, shown
+        with the icon if both are set. It is capped at 12rem by 8rem.
+      </li>
+      <li>Default slot: extra text under the description.</li>
+      <li>
+        <code>[elEmptyStateActions]</code>: buttons or links, centred in a
+        wrapping row.
+      </li>
+    </ul>
+    <p>Slots with nothing in them take no space.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host has <code>role="status"</code>. When it replaces a list after a
+        search or a delete, screen readers read its text at the next pause, so
+        the reader hears that the list is now empty.
+      </li>
+      <li>
+        The icon is decorative. The title and description carry the message, so
+        always set at least the title.
+      </li>
+      <li>
+        The title is not a heading. Screen-reader users who jump between
+        headings will not land on it.
+      </li>
+      <li>
+        It has no keyboard behaviour of its own. Buttons in the action row
+        follow in tab order after the content before it.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Text: <code>--el-color-on-surface</code> for the title,
+        <code>--el-color-on-surface-variant</code> for the icon, description and
+        body
+      </li>
+      <li>
+        Spacing and type: <code>--el-space-2</code> to
+        <code>--el-space-8</code>, <code>--el-font-sans</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (2.4.6, 4.1.3).
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Colors come from generic theme tokens. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      It has no background or border, so it takes the colour of the surface it
+      sits on. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
