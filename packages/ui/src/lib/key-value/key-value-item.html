@@ -1,0 +1,22 @@
+<div class="el-key-value-item__key" role="term" [id]="keyId">{{ label() }}</div>
+<div
+  class="el-key-value-item__value"
+  role="definition"
+  [attr.aria-labelledby]="keyId"
+>
+  <div #valueEl class="el-key-value-item__content"><ng-content /></div>
+  @if (copyable()) {
+  <el-button
+    class="el-key-value-item__copy"
+    variant="icon"
+    size="sm"
+    [iconStart]="justCopied() ? 'check' : 'copy'"
+    iconVariant="regular"
+    [ariaLabel]="copyAriaLabel()"
+    (click)="copy()"
+  />
+  }
+  <span class="el-key-value-item__status" aria-live="polite">
+    @if (justCopied()) { Copied }
+  </span>
+</div>
