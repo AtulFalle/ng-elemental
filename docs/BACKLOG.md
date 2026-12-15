@@ -31,7 +31,7 @@ Rules for the automated sessions:
 
 | ID  | Item                                                                                      | Issue    | Depends | Status       | PR  |
 | --- | ----------------------------------------------------------------------------------------- | -------- | ------- | ------------ | --- |
-| C1  | Textarea (`el-textarea`): autosize, rows, maxlength counter, error state                  | #20      |         | todo         |     |
+| C1  | Textarea (`el-textarea`): autosize, rows, maxlength counter, error state                  | #20      |         | done         | #205 |
 | C2  | Key-Value (`el-key-value` / `el-key-value-item`): horizontal/stacked, copyable value slot | #81      |         | todo         |     |
 | C3  | Stats / Metric (`el-stat`): label, value, delta (up/down), sparkline slot                 | #80      |         | todo         |     |
 | C4  | Timeline (`el-timeline` / `el-timeline-item`): vertical, icon/marker slot, time           | #73      |         | todo         |     |
