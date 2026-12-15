@@ -7,23 +7,25 @@
       </div>
     </div>
     <p class="docs-lead">
-      Horizontal or vertical rule. Distinct from the menu-only
-      <code>el-menu-separator</code>.
+      A one-line rule between groups of content or controls. Use it where a gap
+      alone doesn't show that two groups belong apart; inside a card or a list,
+      spacing is usually enough.
     </p>
   </header>
 
-  <app-docs-example [code]="horizontalCode">
-    <div style="width: 16rem">
-      <div>Above</div>
-      <el-separator style="margin-block: var(--el-space-3)" />
-      <div>Below</div>
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__totals">
+      <div class="docs-page__totals-row">
+        <span>Subtotal</span><span>€1,120.00</span>
+      </div>
+      <div class="docs-page__totals-row">
+        <span>VAT 19%</span><span>€212.80</span>
+      </div>
+      <el-separator />
+      <div class="docs-page__totals-row">
+        <strong>Total due</strong><strong>€1,332.80</strong>
+      </div>
     </div>
-    <ng-template #standards>
-      <p>
-        Decorative separators are hidden from assistive technology. Use them when
-        adjacent sections already have headings that explain the grouping.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -36,17 +38,18 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>Separator has no dependencies.</p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -57,61 +60,123 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Leave <code>decorative</code> on for visual dividers. Set
-      <code>[decorative]="false"</code> when the split is meaningful to AT.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="vertical">Vertical</h2>
+    <h2 id="group-buttons-in-a-toolbar">Group buttons in a toolbar</h2>
+    <p class="docs-page__section-lead">
+      <code>orientation="vertical"</code> draws a rule as tall as the flex row
+      it sits in, with a minimum of one line of text. Outside a flex or grid row
+      it has nothing to stretch to and stays 1em tall. It has no margin of its
+      own: the row's <code>gap</code> spaces it.
+    </p>
     <app-docs-example [code]="verticalCode">
-      <div style="display: flex; align-items: stretch; gap: var(--el-space-3); height: 2rem">
-        <span>Left</span>
+      <div class="docs-row docs-page__tight">
+        <el-button
+          variant="ghost"
+          size="sm"
+          iconStart="bold"
+          ariaLabel="Bold"
+        />
+        <el-button
+          variant="ghost"
+          size="sm"
+          iconStart="italic"
+          ariaLabel="Italic"
+        />
         <el-separator orientation="vertical" />
-        <span>Right</span>
+        <el-button
+          variant="ghost"
+          size="sm"
+          iconStart="list-ul"
+          ariaLabel="Bulleted list"
+        />
+        <el-button
+          variant="ghost"
+          size="sm"
+          iconStart="list-ol"
+          ariaLabel="Numbered list"
+        />
+        <el-separator orientation="vertical" />
+        <el-button
+          variant="ghost"
+          size="sm"
+          iconStart="link"
+          ariaLabel="Insert link"
+        />
       </div>
-      <ng-template #standards>
-        <p>
-          Vertical rules need a flex row parent with explicit height. Set
-          <code>[decorative]="false"</code> when the divider conveys structure, not just color.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
+    <h2 id="mark-a-real-boundary">Mark a real boundary</h2>
+    <p class="docs-page__section-lead">
+      By default the rule is decorative and screen readers skip it. Set
+      <code>[decorative]="false"</code> when it splits content that a listener
+      should hear as two parts, such as two addresses with no heading between
+      them in a narrow layout. Most separators should stay decorative.
+    </p>
+    <app-docs-example [code]="semanticCode">
+      <div class="docs-stack docs-page__narrow">
+        <div>
+          <h3 class="docs-page__subhead">Billing address</h3>
+          <p class="docs-page__plain">
+            Northpeak Logistics, Hafenstraße 12, 20457 Hamburg
+          </p>
+        </div>
+        <el-separator [decorative]="false" />
+        <div>
+          <h3 class="docs-page__subhead">Shipping address</h3>
+          <p class="docs-page__plain">
+            Warehouse 4, Am Sandtorkai 30, 20457 Hamburg
+          </p>
+        </div>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a label in the middle of the rule ("or"), dashed rules,
+      and built-in margins. Space it with the parent's
+      <code>gap</code> or with <code>margin-block</code> on the element.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
     <app-props-table [props]="props" />
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Separator follows the APG separator pattern when not decorative.
-    </p>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>Decorative default uses <code>aria-hidden="true"</code>.</li>
-      <li>Semantic splits expose <code>role="separator"</code> and <code>aria-orientation</code>.</li>
-      <li>Color alone is not the only cue — adjacent labels carry meaning.</li>
-      <li>Border color meets 3:1 against the surface.</li>
+      <li>
+        Decorative (the default): <code>aria-hidden="true"</code> and no role.
+      </li>
+      <li>
+        <code>[decorative]="false"</code>: <code>role="separator"</code> and
+        <code>aria-orientation</code> set to <code>orientation</code>. It is not
+        focusable.
+      </li>
+      <li>
+        The rule is a background colour on an empty element. In forced-colours
+        mode (Windows high contrast) the browser replaces backgrounds, so the
+        rule disappears. Don't rely on it as the only sign of a boundary.
+      </li>
     </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/separator/" target="_blank" rel="noreferrer">APG Separator</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (1.4.11).
-    </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>Colour: <code>--el-color-outline-variant</code></li>
+      <li>Thickness: <code>--el-border-width</code></li>
+    </ul>
     <p>
-      Color is <code>--el-color-outline-variant</code>. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Both are shared with borders across the library, so set them on a wrapper
+      to change only the rules inside it. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

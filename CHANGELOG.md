@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - CLI `add` takes several components in one command (`add button input select`, or comma-separated) and copies missing registry dependencies such as `icon`; dependencies that already exist are left untouched. Every name is checked first, so an unknown or already-installed component stops the run with nothing copied. Previously only the first name was added and the rest were ignored (#236)
+- `ElBreadcrumbItem` host now has `role="listitem"`, so the trail is read as an ordered list with a count of levels; before, the `<ol>` held unlabelled custom elements and screen readers reported no list items
 - `ElTooltip` now opens on keyboard focus when it sits on a component host such as `el-button` (listens for `focusin` / `focusout` instead of `focus` / `blur`, which don't bubble from the inner `<button>`)
 - `ElTextarea` with `autosize` now fits text it starts with; before, the field rendered at `rows` height and hid the rest until the user typed
 
