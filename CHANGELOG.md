@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElKanban` — board of columns bound with `[(columns)]`; cards move within and between columns by pointer or keyboard (Left/Right while picked up), `cardMove` reports both columns and indexes, per-column `limit` (WIP count turns red above it) and `locked`, an empty-column hint, and an `elKanbanCard` template
 - `ElSortableGroup` (`[elSortableGroup]`) — connects the `el-sortable-list`s inside it so rows move between lists by pointer drag or Left/Right while picked up; emits `transfer` with `previousKey` / `currentKey` and both indexes. New `key` input on `ElSortableList`, plus `transferSortableItem` and `sortableInsertIndex` helpers
 - `ElColumnSelector` — popover checklist bound to `[(hidden)]` for showing and hiding table columns, with locked columns, a "Show all" action, and the last visible column kept on
 - `ElTable` `hiddenColumns` input to leave columns out of the header and rows by name

@@ -280,7 +280,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `icon` · `button` · `label` · `form-error` · `input` · `textarea` · `checkbox` · `slide-toggle` · `radio` · `select` · `autocomplete` · `datepicker` · `segmented-button` · `filter-bar`
 
 **Data display**
-`chip` · `badge` · `avatar` · `card` · `key-value` · `stat` · `list` · `tree` · `sortable-list` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `attachment`
+`chip` · `badge` · `avatar` · `card` · `key-value` · `stat` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `attachment`
 
 **Layout**
 `container` · `stack` · `grid` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`

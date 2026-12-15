@@ -270,6 +270,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'kanban',
+    assetGlobs: ['kanban.{ts,html,scss}', 'kanban-card-def.ts'],
+    requiredBasenames: ['kanban', 'kanban-card-def'],
+  },
+  {
     name: 'timeline',
     assetGlobs: ['timeline.{ts,scss}', 'timeline-item.{ts,html,scss}'],
     requiredBasenames: ['timeline', 'timeline-item'],

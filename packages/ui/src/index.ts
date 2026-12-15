@@ -219,6 +219,13 @@ export {
   type ElSortableTransfer,
 } from './lib/sortable-list/sortable-list';
 export {
+  ElKanban,
+  ElKanbanCard,
+  type ElKanbanCardContext,
+  type ElKanbanCardMove,
+  type ElKanbanColumn,
+} from './lib/kanban/kanban';
+export {
   ElInfiniteScroll,
   type ElInfiniteScrollRoot,
 } from './lib/infinite-scroll/infinite-scroll';

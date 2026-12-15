@@ -592,6 +592,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'kanban',
+    kind: 'component',
+    title: 'Kanban',
+    description:
+      'Board of columns whose cards move within and between columns by pointer drag or keyboard (Space, arrows, Left/Right), with WIP limits, locked columns, and an empty state. Built on sortable-list.',
+    keywords: ['kanban', 'board', 'columns', 'cards', 'drag and drop', 'task board', 'workflow', 'wip limit'],
+    selectors: ['el-kanban'],
+    classNames: ['ElKanban', 'ElKanbanCard'],
+    usage: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" (cardMove)="save($event)">
+  <ng-template elKanbanCard let-card>{{ card.title }}</ng-template>
+</el-kanban>`,
+    registryDependencies: ['sortable-list'],
+    npmDependencies: [],
+    docsPath: '/components/kanban',
+    category: 'components',
+  },
+  {
     name: 'timeline',
     kind: 'component',
     title: 'Timeline',

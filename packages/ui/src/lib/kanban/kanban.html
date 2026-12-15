@@ -1,0 +1,60 @@
+<div
+  class="el-kanban__board"
+  role="region"
+  tabindex="0"
+  [attr.aria-label]="ariaLabel()"
+  elSortableGroup
+  (transfer)="onTransfer($event)"
+>
+  @for (column of columns(); track column.id) {
+  <section
+    class="el-kanban__column"
+    [class.el-kanban__column--over-limit]="isOverLimit(column)"
+    [class.el-kanban__column--locked]="column.locked"
+    [attr.aria-labelledby]="headingId(column)"
+  >
+    <div class="el-kanban__header">
+      <div
+        class="el-kanban__title"
+        role="heading"
+        [attr.aria-level]="headingLevel()"
+        [id]="headingId(column)"
+      >
+        {{ column.title }}
+      </div>
+      <span class="el-kanban__count">
+        <span aria-hidden="true">{{ countText(column) }}</span>
+        <span class="el-kanban__sr-only">{{ countLabel(column) }}</span>
+      </span>
+    </div>
+    <div class="el-kanban__body">
+      <el-sortable-list
+        [key]="column.id"
+        [items]="column.cards"
+        (itemsChange)="setCards(column.id, $event)"
+        (reorder)="onReorder(column.id, $event)"
+        [track]="track()"
+        [labelKey]="labelKey()"
+        [disabled]="!!column.locked"
+        [ariaLabelledby]="headingId(column)"
+      >
+        <ng-template elSortableItem let-card let-i="index">
+          @if (cardTemplate(); as template) {
+          <ng-container
+            [ngTemplateOutlet]="template"
+            [ngTemplateOutletContext]="{
+              $implicit: card,
+              index: i,
+              column: column.id
+            }"
+          />
+          } @else { {{ cardLabel(card) }} }
+        </ng-template>
+      </el-sortable-list>
+      @if (!column.cards.length) {
+      <p class="el-kanban__empty" aria-hidden="true">{{ emptyText() }}</p>
+      }
+    </div>
+  </section>
+  }
+</div>
