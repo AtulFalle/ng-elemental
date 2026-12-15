@@ -121,6 +121,15 @@ export {
   type ElCarouselSize,
 } from './lib/carousel/carousel';
 export { ElAvatar, type ElAvatarSize } from './lib/avatar/avatar';
+export {
+  ElKeyValue,
+  type ElKeyValueLayout,
+  type ElKeyValueSize,
+} from './lib/key-value/key-value';
+export {
+  ElKeyValueItem,
+  EL_KEY_VALUE_COPIED_MS,
+} from './lib/key-value/key-value-item';
 export { ElCard, type ElCardAppearance, type ElCardSize } from './lib/card/card';
 export {
   ElStat,
