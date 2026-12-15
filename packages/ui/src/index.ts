@@ -207,12 +207,16 @@ export {
 export {
   ElSortableList,
   ElSortableItem,
+  ElSortableGroup,
   moveSortableItem,
+  sortableInsertIndex,
   sortableShift,
   sortableTargetIndex,
+  transferSortableItem,
   type ElSortableItemContext,
   type ElSortableListReorder,
   type ElSortableRect,
+  type ElSortableTransfer,
 } from './lib/sortable-list/sortable-list';
 export {
   ElInfiniteScroll,

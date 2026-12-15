@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, waitFor } from 'storybook/test';
-import { ElSortableItem, ElSortableList } from './sortable-list';
+import {
+  ElSortableGroup,
+  ElSortableItem,
+  ElSortableList,
+  type ElSortableTransfer,
+} from './sortable-list';
 
 interface ReleaseStep {
   id: string;
@@ -259,5 +264,173 @@ export const Empty: Story = {
     const list = canvas.getByRole('list', { name: 'Nothing queued' });
     await expect(list.children).toHaveLength(0);
     await expect(canvas.queryAllByRole('button')).toHaveLength(0);
+  },
+};
+
+const boardRender = (sprint: string[]) => () => ({
+  props: {
+    backlog: [
+      'Retry failed card payments',
+      'Show VAT on receipts',
+      'Export payouts as CSV',
+    ],
+    sprint: [...sprint],
+    last: '',
+    onTransfer(this: { last: string }, e: ElSortableTransfer) {
+      this.last = `${e.item}: ${e.previousKey}[${e.previousIndex}] → ${e.currentKey}[${e.currentIndex}]`;
+    },
+  },
+  moduleMetadata: { imports: [ElSortableList, ElSortableGroup] },
+  template: `<div elSortableGroup (transfer)="onTransfer($event)"
+      style="display:grid;grid-template-columns:repeat(2, minmax(0, 16rem));gap:1.5rem">
+      <el-sortable-list key="backlog" [(items)]="backlog" ariaLabel="Backlog" />
+      <el-sortable-list key="sprint" [(items)]="sprint" ariaLabel="This sprint" />
+    </div>
+    <p data-testid="last-transfer" style="font-size:0.75rem">{{ last }}</p>`,
+});
+
+const rowNames = (list: HTMLElement) =>
+  Array.from(list.querySelectorAll('button')).map((b) =>
+    (b.getAttribute('aria-label') ?? '').replace(/^Move /, ''),
+  );
+
+export const ConnectedKeyboard: Story = {
+  render: boardRender(['Refund partial orders']),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const backlog = canvas.getByRole('list', { name: 'Backlog' });
+    const sprint = canvas.getByRole('list', { name: 'This sprint' });
+    canvas.getByRole('button', { name: 'Move Show VAT on receipts' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Move Show VAT on receipts' }),
+      ).toHaveFocus(),
+    );
+    // Previewed in the sprint list, not yet committed.
+    await expect(rowNames(sprint)).toEqual([
+      'Refund partial orders',
+      'Show VAT on receipts',
+    ]);
+    await expect(rowNames(backlog)).toEqual([
+      'Retry failed card payments',
+      'Export payouts as CSV',
+    ]);
+    await expect(
+      canvasElement.querySelectorAll('[aria-live="assertive"]')[1],
+    ).toHaveTextContent(
+      'Show VAT on receipts moved to This sprint, position 2 of 2.',
+    );
+    await userEvent.keyboard('{ArrowUp}');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(rowNames(sprint)).toEqual([
+        'Show VAT on receipts',
+        'Refund partial orders',
+      ]),
+    );
+    await expect(canvas.getByTestId('last-transfer')).toHaveTextContent(
+      'Show VAT on receipts: backlog[1] → sprint[0]',
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Move Show VAT on receipts' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+  },
+};
+
+export const ConnectedCancel: Story = {
+  render: boardRender(['Refund partial orders']),
+  play: async ({ canvas, userEvent }) => {
+    const backlog = canvas.getByRole('list', { name: 'Backlog' });
+    const sprint = canvas.getByRole('list', { name: 'This sprint' });
+    canvas
+      .getByRole('button', { name: 'Move Retry failed card payments' })
+      .focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => expect(rowNames(sprint)).toHaveLength(2));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Move Retry failed card payments' }),
+      ).toHaveFocus(),
+    );
+    await expect(rowNames(backlog)).toEqual([
+      'Retry failed card payments',
+      'Show VAT on receipts',
+      'Export payouts as CSV',
+    ]);
+    await expect(rowNames(sprint)).toEqual(['Refund partial orders']);
+    await expect(canvas.getByTestId('last-transfer')).toHaveTextContent('');
+  },
+};
+
+export const ConnectedPointerToEmptyList: Story = {
+  render: boardRender([]),
+  play: async ({ canvas, canvasElement }) => {
+    const sprint = canvas.getByRole('list', { name: 'This sprint' });
+    const handle = canvas.getByRole('button', {
+      name: 'Move Export payouts as CSV',
+    });
+    const start = handle.getBoundingClientRect();
+    const target = sprint.getBoundingClientRect();
+    const x = start.left + start.width / 2;
+    const y = start.top + start.height / 2;
+    const fire = (type: string, clientX: number, clientY: number) =>
+      handle.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          isPrimary: true,
+          clientX,
+          clientY,
+        }),
+      );
+    const tx = target.left + 20;
+    const ty = target.top + target.height / 2;
+    fire('pointerdown', x, y);
+    fire('pointermove', x + 10, y);
+    fire('pointermove', tx, ty);
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('el-sortable-list')[1]).toHaveClass(
+        'el-sortable-list--receiving',
+      ),
+    );
+    fire('pointerup', tx, ty);
+    await waitFor(() =>
+      expect(rowNames(sprint)).toEqual(['Export payouts as CSV']),
+    );
+    await expect(
+      rowNames(canvas.getByRole('list', { name: 'Backlog' })),
+    ).toEqual(['Retry failed card payments', 'Show VAT on receipts']);
+    await expect(canvas.getByTestId('last-transfer')).toHaveTextContent(
+      'Export payouts as CSV: backlog[2] → sprint[0]',
+    );
+  },
+};
+
+export const ConnectedFastKeys: Story = {
+  render: boardRender(['Refund partial orders']),
+  play: async ({ canvas }) => {
+    const sprint = canvas.getByRole('list', { name: 'This sprint' });
+    canvas.getByRole('button', { name: 'Move Show VAT on receipts' }).focus();
+    // Dispatched synchronously, so no render happens between keys and focus
+    // is still on the old handle. Those keys go to the list holding the row.
+    for (const key of ['Enter', 'ArrowRight', 'ArrowUp', 'Enter']) {
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      );
+    }
+    await waitFor(() =>
+      expect(rowNames(sprint)).toEqual([
+        'Show VAT on receipts',
+        'Refund partial orders',
+      ]),
+    );
+    await expect(canvas.getByTestId('last-transfer')).toHaveTextContent(
+      'Show VAT on receipts: backlog[1] → sprint[0]',
+    );
   },
 };

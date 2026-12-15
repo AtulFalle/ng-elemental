@@ -260,11 +260,13 @@ export const COMPONENT_REGISTRY = [
       'sortable-list.{ts,html,scss}',
       'sortable-item-def.ts',
       'sortable-list-utils.ts',
+      'sortable-group.ts',
     ],
     requiredBasenames: [
       'sortable-list',
       'sortable-item-def',
       'sortable-list-utils',
+      'sortable-group',
     ],
   },
   {

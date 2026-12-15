@@ -355,6 +355,11 @@
             "output": "registry/sortable-list"
           },
           {
+            "glob": "sortable-group.ts",
+            "input": "packages/ui/src/lib/sortable-list",
+            "output": "registry/sortable-list"
+          },
+          {
             "glob": "timeline.{ts,scss}",
             "input": "packages/ui/src/lib/timeline",
             "output": "registry/timeline"
