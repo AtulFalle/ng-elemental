@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `ElImage` — image with native lazy loading, `ratio` + `fit`, a loading placeholder (static under reduced motion), `fallbackSrc`, an icon fallback when every source fails, and `loaded` / `failed` outputs
+- `ElKeyValue` / `ElKeyValueItem` — read-only list of labelled values with `horizontal` or `stacked` layout, `divided` rules, sizes, monospace values, and a per-item copy button (`copyable`, `copyText`, `copied` output)
 - `ElTextarea` — multi-line text field with `autosize` (between `rows` and `maxRows`), `maxLength` with `showCount` counter, `resize`, sizes, and error/disabled/read-only states
 
 ## [1.1.0] - 2026-09-16
