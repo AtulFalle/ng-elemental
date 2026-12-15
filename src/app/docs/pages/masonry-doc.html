@@ -1,0 +1,164 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Masonry</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Columns of items with different heights, packed so there are no holes
+      under short items. Items stay in DOM order, so Tab and screen readers go
+      through them row by row, the way they appear.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-field-demo">
+      <el-masonry
+        minColumnWidth="14rem"
+        gap="3"
+        role="list"
+        aria-label="Customer feedback"
+      >
+        @for (note of notes; track note.id) {
+        <figure class="docs-masonry-demo__note" role="listitem">
+          <blockquote class="docs-masonry-demo__quote">
+            {{ note.text }}
+          </blockquote>
+          <figcaption class="docs-masonry-demo__author">
+            {{ note.author }}
+          </figcaption>
+        </figure>
+        }
+      </el-masonry>
+    </div>
+    <ng-template #standards>
+      <p>
+        Resize the window: the number of columns follows
+        <code>minColumnWidth</code> and the items re-pack.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put the items directly inside <code>el-masonry</code>. Each direct child
+      is one item; no wrapper component is needed.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="fixed-columns">Fixed columns</h2>
+    <p class="docs-page__section-lead">
+      <code>columns</code> sets an exact count, whatever the width. Use it for a
+      panel whose width you control; for anything that reaches phone widths,
+      <code>minColumnWidth</code> is safer. Each item goes into the first
+      column, in reading order, that has room.
+    </p>
+    <app-docs-example [code]="columnsCode">
+      <div class="docs-field-demo">
+        <el-masonry [columns]="2" gap="3">
+          @for (recipe of recipes(); track recipe.id) {
+          <article class="docs-masonry-demo__recipe">
+            <h3>{{ recipe.title }}</h3>
+            <span class="docs-masonry-demo__minutes"
+              >{{ recipe.minutes }} min</span
+            >
+            <ol>
+              @for (step of recipe.steps; track step) {
+              <li>{{ step }}</li>
+              }
+            </ol>
+          </article>
+          }
+        </el-masonry>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="changing-content">Changing content</h2>
+    <p class="docs-page__section-lead">
+      Every item is watched with a <code>ResizeObserver</code>, so images that
+      finish loading, text that wraps at a new width, and items added or removed
+      all re-pack without extra code. <code>relayout()</code> is there for the
+      one case the browser cannot see: a gap changed from outside the component.
+    </p>
+    <app-code-block [code]="relayoutCode" language="typescript" />
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <h3>el-masonry</h3>
+    <app-props-table [props]="props" />
+    <h3>Methods</h3>
+    <app-props-table [props]="methods" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Layout uses CSS grid with 1px rows; each item spans its height plus the
+        gap. Items are never absolutely positioned or reordered, so focus order
+        matches reading order (left to right, then down).
+      </li>
+      <li>
+        <code>el-masonry</code> adds no role. For a list of cards, put
+        <code>role="list"</code> and an <code>aria-label</code> on it and
+        <code>role="listitem"</code> on each item, as in the example above.
+      </li>
+      <li>
+        <code>minColumnWidth</code> is capped at the container width, so a
+        single column never overflows at 320 px.
+      </li>
+      <li>
+        Before the first measurement (and during server rendering) items show in
+        a plain grid, one row each, then pack after the first frame.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      <code>gap</code> maps to <code>--el-space-*</code>. Items bring their own
+      styles. Override spacing tokens on a wrapper, or see
+      <a routerLink="/docs/theming">Theming</a> for the full scale.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>
