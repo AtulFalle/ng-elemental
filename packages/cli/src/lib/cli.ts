@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { addComponents } from './add';
-import { formatCatalogList, listCatalog, type ComponentKind } from './catalog';
+import { formatCatalogJson, formatCatalogList, listCatalog, type ComponentKind } from './catalog';
 import { initCommand } from './init';
 
 export async function run(argv: string[]): Promise<void> {
@@ -31,7 +31,8 @@ export async function run(argv: string[]): Promise<void> {
 
   if (command === 'list') {
     const flags = parseListArgv(rest);
-    console.log(formatCatalogList(listCatalog({ kind: flags.kind })));
+    const entries = listCatalog({ kind: flags.kind });
+    console.log(flags.json ? formatCatalogJson(entries) : formatCatalogList(entries));
     return;
   }
 
@@ -84,24 +85,26 @@ export function parseAddArgv(args: string[]): { names: string[]; force: boolean 
 
 const CATALOG_KINDS = ['component', 'directive', 'service', 'theme'] as const;
 
-export function parseListArgv(args: string[]): { kind?: ComponentKind } {
+export function parseListArgv(args: string[]): { kind?: ComponentKind; json: boolean } {
   const { values } = parseArgs({
     args,
     options: {
       kind: { type: 'string' },
+      json: { type: 'boolean', default: false },
     },
     strict: true,
     allowPositionals: false,
   });
 
+  const json = Boolean(values.json);
   const kind = values.kind;
   if (kind !== undefined) {
     if (!CATALOG_KINDS.includes(kind as ComponentKind)) {
       throw new Error(`Unknown kind "${kind}". Use one of: ${CATALOG_KINDS.join(', ')}`);
     }
-    return { kind: kind as ComponentKind };
+    return { kind: kind as ComponentKind, json };
   }
-  return {};
+  return { json };
 }
 
 function printUsage(): void {
@@ -110,11 +113,11 @@ function printUsage(): void {
 Usage:
   npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]
   npx @ng-elemental/cli add <component> [more components…] [--force]
-  npx @ng-elemental/cli list [--kind component|directive|service|theme]
+  npx @ng-elemental/cli list [--kind component|directive|service|theme] [--json]
 
 Commands:
   init          Create elemental.json, prompt for the components path, and install theme tokens
-  list          List copy-paste components (optional --kind filter)
+  list          List copy-paste components (optional --kind filter, --json output)
   add           Copy one or more components, e.g. \`add button input select\`.
                 Missing dependencies (such as icon) are copied too.
   add theme             Copy design tokens (installed automatically by init)

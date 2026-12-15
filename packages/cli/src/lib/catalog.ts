@@ -1274,6 +1274,19 @@ export function formatCatalogList(entries: readonly CatalogEntry[]): string {
     .join('\n');
 }
 
+export function formatCatalogJson(entries: readonly CatalogEntry[]): string {
+  return JSON.stringify(
+    entries.map(({ name, kind, category, docsPath }) => ({
+      name,
+      kind,
+      category,
+      docsPath,
+    })),
+    null,
+    2,
+  );
+}
+
 function scoreCatalogEntry(entry: CatalogEntry, query: string): number {
   const name = entry.name.toLowerCase();
   const title = entry.title.toLowerCase();

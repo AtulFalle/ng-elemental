@@ -20,4 +20,30 @@ describe('list command', () => {
     expect(output).not.toContain('el-button');
     log.mockRestore();
   });
+
+  it('prints valid JSON with --json', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await run(['list', '--json']);
+    const parsed = JSON.parse(String(log.mock.calls[0][0])) as Array<Record<string, unknown>>;
+    expect(Array.isArray(parsed)).toBe(true);
+    expect(parsed.length).toBeGreaterThan(0);
+    const button = parsed.find((entry) => entry['name'] === 'button');
+    expect(button).toEqual({
+      name: 'button',
+      kind: 'component',
+      category: 'components',
+      docsPath: '/components/button',
+    });
+    log.mockRestore();
+  });
+
+  it('combines --json with --kind', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await run(['list', '--json', '--kind', 'directive']);
+    const parsed = JSON.parse(String(log.mock.calls[0][0])) as Array<Record<string, unknown>>;
+    expect(parsed.length).toBeGreaterThan(0);
+    expect(parsed.every((entry) => entry['kind'] === 'directive')).toBe(true);
+    expect(parsed.some((entry) => entry['name'] === 'tooltip')).toBe(true);
+    log.mockRestore();
+  });
 });
