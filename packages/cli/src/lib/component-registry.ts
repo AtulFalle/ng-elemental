@@ -189,6 +189,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['grid'],
   },
   {
+    name: 'masonry',
+    assetGlobs: ['masonry.{ts,html,scss}'],
+    requiredBasenames: ['masonry'],
+  },
+  {
     name: 'aspect-ratio',
     assetGlobs: ['aspect-ratio.{ts,html,scss}'],
     requiredBasenames: ['aspect-ratio'],
@@ -260,12 +265,19 @@ export const COMPONENT_REGISTRY = [
       'sortable-list.{ts,html,scss}',
       'sortable-item-def.ts',
       'sortable-list-utils.ts',
+      'sortable-group.ts',
     ],
     requiredBasenames: [
       'sortable-list',
       'sortable-item-def',
       'sortable-list-utils',
+      'sortable-group',
     ],
+  },
+  {
+    name: 'kanban',
+    assetGlobs: ['kanban.{ts,html,scss}', 'kanban-card-def.ts'],
+    requiredBasenames: ['kanban', 'kanban-card-def'],
   },
   {
     name: 'timeline',

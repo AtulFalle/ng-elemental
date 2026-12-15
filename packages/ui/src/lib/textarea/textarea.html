@@ -2,9 +2,9 @@
   #textarea
   class="el-textarea__control"
   [id]="controlId()"
-  [name]="name() || null"
+  [attr.name]="name() || null"
   [rows]="rows()"
-  [placeholder]="placeholder() || null"
+  [attr.placeholder]="placeholder() || null"
   [disabled]="disabled()"
   [readOnly]="readOnly()"
   [required]="required()"

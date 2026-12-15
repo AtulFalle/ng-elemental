@@ -168,6 +168,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/grid-doc').then((m) => m.GridDocPage),
       },
       {
+        path: 'components/masonry',
+        loadComponent: () =>
+          import('./docs/pages/masonry-doc').then((m) => m.MasonryDocPage),
+      },
+      {
         path: 'components/aspect-ratio',
         loadComponent: () =>
           import('./docs/pages/aspect-ratio-doc').then((m) => m.AspectRatioDocPage),
@@ -208,6 +213,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/sortable-list-doc').then(
             (m) => m.SortableListDocPage,
           ),
+      },
+      {
+        path: 'components/kanban',
+        loadComponent: () =>
+          import('./docs/pages/kanban-doc').then((m) => m.KanbanDocPage),
       },
       {
         path: 'components/timeline',

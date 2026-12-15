@@ -1,0 +1,281 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import {
+  ElKanban,
+  ElKanbanCard,
+  type ElKanbanCardMove,
+  type ElKanbanColumn,
+  ElTab,
+  ElTabContent,
+  ElTabs,
+} from '@ng-elemental/ui';
+import type { PropDefinition } from '../nav';
+import { CodeBlock } from '../ui/code-block';
+import { DocsExample } from '../ui/docs-example';
+import { DocsPager } from '../ui/docs-pager';
+import { DocsSnippet } from '../ui/docs-snippet';
+import { PropsTable } from '../ui/props-table';
+
+interface Ticket {
+  id: string;
+  title: string;
+  assignee: string;
+}
+
+const sprintBoard = (): ElKanbanColumn<Ticket>[] => [
+  {
+    id: 'backlog',
+    title: 'Backlog',
+    cards: [
+      { id: 'PAY-224', title: 'Export payouts as CSV', assignee: 'Lena' },
+      { id: 'PAY-219', title: 'Show VAT on receipts', assignee: 'Marco' },
+      { id: 'PAY-231', title: 'Fix rounding in FX quotes', assignee: 'Priya' },
+    ],
+  },
+  {
+    id: 'progress',
+    title: 'In progress',
+    limit: 2,
+    cards: [
+      { id: 'PAY-212', title: 'Retry failed card payments', assignee: 'Priya' },
+    ],
+  },
+  { id: 'review', title: 'In review', cards: [] },
+];
+
+@Component({
+  selector: 'app-kanban-doc-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    ElKanban,
+    ElKanbanCard,
+    ElTabs,
+    ElTab,
+    ElTabContent,
+    CodeBlock,
+    DocsExample,
+    DocsPager,
+    DocsSnippet,
+    PropsTable,
+  ],
+  templateUrl: './kanban-doc.html',
+  styleUrl: './page.scss',
+  styles: `
+    .docs-kanban-demo__card {
+      display: grid;
+      gap: 0.125rem;
+    }
+
+    .docs-kanban-demo__meta {
+      font-size: 0.75rem;
+      color: var(--el-color-on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .docs-kanban-demo__status {
+      min-height: 1.25rem;
+      margin: 0.75rem 0 0;
+      font-size: 0.8125rem;
+      color: var(--el-color-on-surface-variant);
+    }
+  `,
+})
+export class KanbanDocPage {
+  protected readonly installTab = signal('cli');
+
+  protected readonly board =
+    signal<readonly ElKanbanColumn<Ticket>[]>(sprintBoard());
+
+  protected readonly releaseBoard = signal<readonly ElKanbanColumn<Ticket>[]>([
+    {
+      id: 'ready',
+      title: 'Ready to ship',
+      cards: [
+        { id: 'WEB-88', title: 'New pricing page', assignee: 'Marco' },
+        { id: 'WEB-91', title: 'Cookie banner copy', assignee: 'Lena' },
+      ],
+    },
+    {
+      id: 'staging',
+      title: 'On staging',
+      limit: 1,
+      cards: [
+        { id: 'WEB-84', title: 'Checkout redesign', assignee: 'Priya' },
+        { id: 'WEB-86', title: 'Saved addresses', assignee: 'Marco' },
+      ],
+    },
+    {
+      id: 'live',
+      title: 'Live (frozen)',
+      locked: true,
+      cards: [{ id: 'WEB-80', title: 'Order tracking', assignee: 'Lena' }],
+    },
+  ]);
+
+  protected readonly lastMove = signal('');
+
+  protected onCardMove(event: ElKanbanCardMove<Ticket>): void {
+    const to = this.board().find((c) => c.id === event.currentColumn);
+    this.lastMove.set(
+      event.previousColumn === event.currentColumn
+        ? `Saved: ${event.card.id} moved to position ${event.currentIndex + 1} in ${to?.title}.`
+        : `Saved: ${event.card.id} moved to ${to?.title}, position ${event.currentIndex + 1}.`,
+    );
+  }
+
+  protected readonly addCode = `npx @ng-elemental/cli add theme
+npx @ng-elemental/cli add sortable-list
+npx @ng-elemental/cli add kanban`;
+
+  protected readonly manualFilesCode = `ui/kanban/kanban.ts
+ui/kanban/kanban.html
+ui/kanban/kanban.scss
+ui/kanban/kanban-card-def.ts
+
+# plus every file of sortable-list (Kanban imports it)
+ui/sortable-list/…`;
+
+  protected readonly importSnippet = `import { ElKanban, ElKanbanCard, type ElKanbanColumn } from './ui/kanban/kanban';`;
+
+  protected readonly usageSnippet = `columns = signal<ElKanbanColumn<Ticket>[]>([
+  { id: 'backlog', title: 'Backlog', cards: [...] },
+  { id: 'progress', title: 'In progress', limit: 2, cards: [...] },
+  { id: 'done', title: 'Done', cards: [] },
+]);
+
+<el-kanban [(columns)]="columns" ariaLabel="Payments sprint">
+  <ng-template elKanbanCard let-card>{{ card.title }}</ng-template>
+</el-kanban>`;
+
+  protected readonly heroCode = `<el-kanban [(columns)]="board" ariaLabel="Payments sprint" (cardMove)="save($event)">
+  <ng-template elKanbanCard let-card>
+    <div class="ticket">
+      <span>{{ card.title }}</span>
+      <span class="ticket__meta">{{ card.id }} · {{ card.assignee }}</span>
+    </div>
+  </ng-template>
+</el-kanban>
+
+save(event: ElKanbanCardMove<Ticket>) {
+  // columns are already updated; persist the single move
+  this.api.moveTicket(event.card.id, event.currentColumn, event.currentIndex);
+}`;
+
+  protected readonly limitsCode = `{ id: 'staging', title: 'On staging', limit: 1, cards: [...] },
+{ id: 'live', title: 'Live (frozen)', locked: true, cards: [...] },`;
+
+  protected readonly keyboardCode = `Tab              Move between the board and each column's handles
+Up / Down        Focus the previous / next card in a column
+Home / End       Focus the first / last card
+Space / Enter    Pick up the focused card
+
+While a card is picked up:
+Up / Down        Move it one position
+Home / End       Move it to the top / bottom of the column
+Left / Right     Move it to the previous / next column (locked columns are skipped)
+Space / Enter    Drop it
+Escape           Put it back where it started`;
+
+  protected readonly scopedTokensCode = `.sprint-board {
+  --el-color-surface-container-low: #f4f4f5;
+  --el-color-error: #b91c1c;
+  --el-radius-md: 0.5rem;
+}`;
+
+  protected readonly props: PropDefinition[] = [
+    {
+      name: 'columns',
+      type: 'readonly ElKanbanColumn<T>[]',
+      default: '[]',
+      description:
+        'Columns in display order, via [(columns)]. Each move replaces the affected columns with new objects and new cards arrays.',
+    },
+    {
+      name: 'ariaLabel',
+      type: 'string',
+      default: "'Board'",
+      description: 'Name of the scrollable board region.',
+    },
+    {
+      name: 'track',
+      type: 'string',
+      default: "'id'",
+      description: 'Card property that identifies a card.',
+    },
+    {
+      name: 'labelKey',
+      type: 'string',
+      default: "'title'",
+      description:
+        'Card property used for the handle name ("Move …") and announcements.',
+    },
+    {
+      name: 'headingLevel',
+      type: '2 | 3 | 4 | 5 | 6',
+      default: '3',
+      description:
+        'aria-level of the column headings. Match your page outline.',
+    },
+    {
+      name: 'emptyText',
+      type: 'string',
+      default: "'No cards'",
+      description: 'Hint shown inside an empty column.',
+    },
+  ];
+
+  protected readonly columnProps: PropDefinition[] = [
+    {
+      name: 'id',
+      type: 'string',
+      default: '—',
+      description: 'Stable id, reported in cardMove.',
+    },
+    {
+      name: 'title',
+      type: 'string',
+      default: '—',
+      description: 'Column heading and list name.',
+    },
+    {
+      name: 'cards',
+      type: 'readonly T[]',
+      default: '—',
+      description: 'Cards in display order.',
+    },
+    {
+      name: 'limit',
+      type: 'number',
+      default: '—',
+      description:
+        'Work-in-progress limit. Shown as "3 / 2" and in the error colour above the limit. Moves are not blocked.',
+    },
+    {
+      name: 'locked',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Cards stay visible but cannot be moved into, out of, or within the column.',
+    },
+  ];
+
+  protected readonly outputs: PropDefinition[] = [
+    {
+      name: 'cardMove',
+      type: 'ElKanbanCardMove<T>',
+      default: '—',
+      description:
+        '{ card, previousColumn, currentColumn, previousIndex, currentIndex } once per completed move, within a column or between two. Not emitted for cancelled moves.',
+    },
+  ];
+
+  protected readonly slots: PropDefinition[] = [
+    {
+      name: 'ng-template[elKanbanCard]',
+      type: '{ $implicit: T; index: number; column: string }',
+      default: 'labelKey text',
+      description: 'Card content next to the handle.',
+    },
+  ];
+}

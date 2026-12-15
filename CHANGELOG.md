@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Resizable docs: "Split pane layout" recipe (nested groups for a file list | diff / comments layout); `split pane`, `splitter` and `split view` now find `resizable` in CLI/MCP search. Replaces the planned `split-pane` component (#100)
+- `ElMasonry` — packs uneven-height children into columns on a 1px-row CSS grid, measured with `ResizeObserver` so images and wrapping text re-pack; `columns` or `minColumnWidth`, `--el-space-*` `gap`, DOM order kept for keyboard and screen readers, and a `masonrySpan` helper
+- `ElKanban` — board of columns bound with `[(columns)]`; cards move within and between columns by pointer or keyboard (Left/Right while picked up), `cardMove` reports both columns and indexes, per-column `limit` (WIP count turns red above it) and `locked`, an empty-column hint, and an `elKanbanCard` template
+- `ElSortableGroup` (`[elSortableGroup]`) — connects the `el-sortable-list`s inside it so rows move between lists by pointer drag or Left/Right while picked up; emits `transfer` with `previousKey` / `currentKey` and both indexes. New `key` input on `ElSortableList`, plus `transferSortableItem` and `sortableInsertIndex` helpers
+
 ## [1.2.0] - 2026-12-15
 
 ### Added
