@@ -33,9 +33,15 @@ function stripUrl(url: string): string {
   return url.split('?')[0]?.split('#')[0] ?? url;
 }
 
-/** Sidebar (and TOC) collapse below these widths, in px. */
-const SIDEBAR_MIN_WIDTH = 768;
-const TOC_MIN_WIDTH = 1100;
+/** The sidebar collapses into a drawer below 48rem; the TOC shows from 68.75rem. */
+const COMPACT_QUERY = '(max-width: 47.99rem)';
+const TOC_QUERY = '(min-width: 68.75rem)';
+
+function mediaSignal(query: string, fallback: boolean) {
+  return signal(
+    typeof window === 'undefined' ? fallback : window.matchMedia(query).matches,
+  );
+}
 
 @Component({
   selector: 'app-doc-layout',
@@ -60,9 +66,8 @@ const TOC_MIN_WIDTH = 1100;
 export class DocLayout {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly viewportWidth = signal(
-    typeof window === 'undefined' ? 1200 : window.innerWidth,
-  );
+  private readonly compactMatch = mediaSignal(COMPACT_QUERY, false);
+  private readonly tocMatch = mediaSignal(TOC_QUERY, true);
 
   protected readonly version = DOCS_VERSION;
   protected readonly docsTheme = inject(DocsThemeService);
@@ -73,12 +78,8 @@ export class DocLayout {
       : 'Customize theme',
   );
   protected readonly menuOpen = signal(false);
-  protected readonly compact = computed(
-    () => this.viewportWidth() < SIDEBAR_MIN_WIDTH,
-  );
-  protected readonly showToc = computed(
-    () => this.viewportWidth() >= TOC_MIN_WIDTH,
-  );
+  protected readonly compact = computed(() => this.compactMatch());
+  protected readonly showToc = computed(() => this.tocMatch());
   protected readonly bodyColumns = computed(() => {
     if (this.compact()) {
       return 'minmax(0, 1fr)';
@@ -112,10 +113,17 @@ export class DocLayout {
       .subscribe(() => this.menuOpen.set(false));
     this.destroyRef.onDestroy(() => navSub.unsubscribe());
 
-    const onResize = () => this.viewportWidth.set(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    this.destroyRef.onDestroy(() =>
-      window.removeEventListener('resize', onResize),
-    );
+    for (const [query, target] of [
+      [COMPACT_QUERY, this.compactMatch],
+      [TOC_QUERY, this.tocMatch],
+    ] as const) {
+      const list = window.matchMedia(query);
+      const onChange = (event: MediaQueryListEvent) =>
+        target.set(event.matches);
+      list.addEventListener('change', onChange);
+      this.destroyRef.onDestroy(() =>
+        list.removeEventListener('change', onChange),
+      );
+    }
   }
 }

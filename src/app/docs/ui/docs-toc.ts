@@ -16,11 +16,13 @@ export interface DocsTocItem {
 }
 
 /**
- * The reading line, in px from the top of the viewport: a quarter of the way down, and
- * never above the sticky header (56px) plus some room.
+ * The reading line, measured from the top of the viewport: a quarter of the way down,
+ * and never above the sticky header (3.5rem) plus 2.5rem of room.
  */
 function readingLine(): number {
-  return Math.max(96, window.innerHeight * 0.25);
+  const rem =
+    parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return Math.max(6 * rem, window.innerHeight * 0.25);
 }
 
 function slugify(text: string): string {

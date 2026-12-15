@@ -9,7 +9,7 @@ components, say exactly what they do, and remove everything that is only there t
 
 ## 1. Audit (December 2026, master at 404b27b)
 
-Pages captured at 1440 px and 375 px, light and dark: landing (`/`), Introduction (`/docs`), Installation, MCP,
+Pages captured in 1440 × 900 and 375 × 812 viewports, light and dark: landing (`/`), Introduction (`/docs`), Installation, MCP,
 Theming, and two component pages (Button, Table). The screenshots are attached to the W1 pull request.
 
 ### Patterns that read as generated, not designed
@@ -74,23 +74,33 @@ display face.
 
 ## 4. Spacing
 
-A 4 px base, using the library's `--el-space-*` tokens only:
+A 0.25rem base, using the library's `--el-space-*` tokens only:
 
 - Inside a component (padding, icon gaps): `--el-space-1` to `--el-space-3`.
 - Between a heading and its content: `--el-space-3`.
 - Between paragraphs, or between a paragraph and an example: `--el-space-4`.
 - Between sections: `--el-space-12` (3rem). Never more; a bigger gap reads as the end of the page.
-- Page gutters: 1rem below 48rem, 2rem above. The content column is 46rem, with a 15rem sidebar from 768 px and a
-  13rem TOC from 1100 px. Below 1100 px the TOC is hidden for now; folding it into an "On this page" disclosure under
+- Page gutters: 1rem below 48rem, 2rem above. The content column is 46rem, with a 15rem sidebar from 48rem and a
+  13rem TOC from 68.75rem. Below 68.75rem the TOC is hidden for now; folding it into an "On this page" disclosure under
   the title belongs to the W4 page template, which owns what sits under the title.
+
+### Units and building blocks
+
+- No `px` anywhere in styles, templates or inline styles. Sizes are `rem` (or `em` for type-relative values), spacing
+  is `--el-space-*`, borders are `--el-border-width` / `--el-border-width-thick`, radii are `--el-radius-*`. Media
+  queries use `rem` too, and so do `matchMedia` queries in TypeScript. Measurements read at runtime
+  (`getBoundingClientRect`, `innerHeight`) are the only pixel numbers, and any offset added to them is derived from rem.
+- Build the site from ng-elemental components (`el-button`, `el-nav`, `el-drawer`, `el-tabs`, `el-card` and the rest)
+  and the library's tokens and BEM conventions. Hand-rolled markup and one-off styles are allowed only where no
+  component fits, and the PR says why.
 
 ## 5. Colour
 
 - Surfaces: `--el-color-surface` for the page, `surface-container-low` for the sidebar and example frames,
   `surface-container` for code. Three steps at most on any screen.
-- Lines: `--el-color-outline-variant`, 1 px. A section never gets both a border and a background change.
+- Lines: `--el-color-outline-variant` at `--el-border-width`. A section never gets both a border and a background change.
 - Text: `on-surface` for body, `on-surface-variant` for leads, meta and captions.
-- Accent: `--el-color-primary` only for links, the active sidebar item (2 px start border plus text colour), focus
+- Accent: `--el-color-primary` only for links, the active sidebar item (`--el-border-width-thick` start border plus text colour), focus
   rings and the single primary button per view.
 - Status colours (`success`, `warning`, `error`) only for status: changelog tags, the "Not included" callouts,
   diff lines.
@@ -101,7 +111,7 @@ A 4 px base, using the library's `--el-space-*` tokens only:
 
 ### 6.1 Shell (W2)
 
-- Header, 56 px, solid `surface`, 1 px bottom line, no blur. Left: wordmark plus a plain version number in
+- Header, 3.5rem, solid `surface`, `--el-border-width` bottom line, no blur. Left: wordmark plus a plain version number in
   `on-surface-variant` (no pill). Centre-left: Docs, Components, GitHub. Right: search (`el-command`, Ctrl/Cmd+K),
   theme toggle. There is no "Get started" button in the header.
 - Sidebar follows issue #150: Getting started, Tooling (CLI, MCP), Foundations (theming, tokens, dark mode,
@@ -127,7 +137,7 @@ In order, nothing else:
    would search for).
 2. One sentence: what you get (TypeScript, HTML and SCSS files in `src/app/ui`, styled by CSS variables, no runtime
    dependency).
-3. Code, side by side at 1024 px and above, stacked below: the two commands (`init`, `add button`) and the markup,
+3. Code, side by side at 64rem and above, stacked below: the two commands (`init`, `add button`) and the markup,
    with the rendered result under the markup. These are real El* components.
 4. "What's in the box": a plain list of facts with a number or a name in each (for example: 60+ components;
    Angular 22, signals, OnPush; keyboard and screen reader support checked per component; MCP server for coding
@@ -153,7 +163,7 @@ Fixed order. Leave a section out when it doesn't apply, but never reorder:
 7. Accessibility: roles, keyboard table, what is announced. Written as facts, not promises.
 8. Tokens: which `--el-*` tokens the component reads, plus one scoped-override snippet.
 
-Example frames: `surface-container-low` background, 1 px `outline-variant` border, `--el-radius-md`, padding
+Example frames: `surface-container-low` background, `--el-border-width` `outline-variant` border, `--el-radius-md`, padding
 `--el-space-6`, and content left-aligned (not centred) unless the component is centred in real use. The frame's
 height is its content's height, with no minimum.
 
@@ -178,7 +188,7 @@ something does not do.
 Rules:
 
 - Lead with the fact. "Sizes reset on reload; the group does not persist them." Not "Note that, currently…".
-- Name the thing. Say `minColumnWidth` and "a 320 px screen", not "flexible configuration" or "small devices".
+- Name the thing. Say `minColumnWidth` and "a 20rem-wide screen", not "flexible configuration" or "small devices".
 - One idea per sentence. If a sentence has an em dash, split it into two sentences.
 - Use examples from real apps (invoices, release checklists, support tickets), not "Item 1", "Lorem" or invented
   SaaS brands.
@@ -203,13 +213,13 @@ Before and after, from the current site:
   `el-command` for search, `el-drawer` for the mobile nav, `el-button` for copy, and `el-separator`. Build a one-off
   only when no component fits, and note it in the PR.
 - No new global CSS for one page. Page styles live in that page's component.
-- Every page works at 320 px with no sideways scroll, and in both themes with no extra overrides.
+- Every page works at 20rem (a 320-pixel viewport) with no sideways scroll, and in both themes with no extra overrides.
 - Keyboard: every interactive element is reachable and has a visible `:focus-visible` ring using
   `--el-color-primary`.
 
 ## 9. What every W pull request shows
 
-- Before (master) and after (branch) screenshots of every page it touches: 1440 px and 375 px, light and dark, side
+- Before (master) and after (branch) screenshots of every page it touches: 1440 × 900 and 375 × 812 viewports, light and dark, side
   by side.
 - A line per rule above that the PR applies, and any rule it breaks, with the reason.
 - `nx run-many -t lint stylelint build` passes, and the initial bundle does not grow (W10 shrinks it).

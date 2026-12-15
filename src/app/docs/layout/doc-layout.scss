@@ -18,7 +18,7 @@
   gap: var(--el-space-6);
   height: 3.5rem;
   padding: 0 var(--el-space-6);
-  border-bottom: 1px solid var(--docs-border);
+  border-bottom: var(--el-border-width) solid var(--docs-border);
   background: var(--docs-surface);
 }
 
@@ -66,8 +66,8 @@
 }
 
 .docs-header__link:focus-visible {
-  outline: 2px solid var(--el-color-primary);
-  outline-offset: 2px;
+  outline: var(--el-border-width-thick) solid var(--el-color-primary);
+  outline-offset: 0.125rem;
 }
 
 .docs-header__link--current {
@@ -106,9 +106,9 @@
   right: 0.2rem;
   width: 0.45rem;
   height: 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--el-radius-full);
   background: var(--docs-accent);
-  box-shadow: 0 0 0 2px var(--docs-surface);
+  box-shadow: 0 0 0 var(--el-border-width-thick) var(--docs-surface);
   pointer-events: none;
 }
 
@@ -125,7 +125,7 @@
   height: calc(100vh - 3.5rem);
   overflow-y: auto;
   padding: var(--el-space-4) var(--el-space-3) var(--el-space-8);
-  border-right: 1px solid var(--docs-border);
+  border-right: var(--el-border-width) solid var(--docs-border);
   background: var(--docs-sidebar-bg);
 }
 
@@ -141,10 +141,10 @@
   align-self: start;
   height: calc(100vh - 3.5rem);
   overflow-y: auto;
-  border-left: 1px solid var(--docs-border);
+  border-left: var(--el-border-width) solid var(--docs-border);
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 47.99rem) {
   .docs-header {
     gap: var(--el-space-2);
     padding-inline: var(--el-space-4);
