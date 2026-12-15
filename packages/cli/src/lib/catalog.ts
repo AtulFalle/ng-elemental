@@ -701,6 +701,25 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'column-selector',
+    kind: 'component',
+    title: 'Column Selector',
+    description:
+      'Popover checklist that shows or hides el-table columns; locked columns stay visible.',
+    keywords: ['column selector', 'columns', 'column picker', 'show hide columns', 'table settings', 'visibility'],
+    selectors: ['el-column-selector'],
+    classNames: ['ElColumnSelector'],
+    usage: `<el-column-selector [columns]="columns" [(hidden)]="hidden" />
+<el-table [data]="orders" [hiddenColumns]="hidden()">
+  <el-table-column name="id" label="Order" />
+  <el-table-column name="customer" label="Customer" />
+</el-table>`,
+    registryDependencies: ['popover', 'checkbox', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/column-selector',
+    category: 'components',
+  },
+  {
     name: 'pagination',
     kind: 'component',
     title: 'Pagination',

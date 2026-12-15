@@ -74,6 +74,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Stepper', path: '/docs/components/stepper' },
       { label: 'Accordion', path: '/docs/components/accordion' },
       { label: 'Table', path: '/docs/components/table' },
+      { label: 'Column Selector', path: '/docs/components/column-selector' },
       { label: 'Pagination', path: '/docs/components/pagination' },
       { label: 'Skeleton', path: '/docs/components/skeleton' },
       { label: 'Breadcrumb', path: '/docs/components/breadcrumb' },

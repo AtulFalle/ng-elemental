@@ -445,6 +445,11 @@
             "output": "registry/table"
           },
           {
+            "glob": "column-selector.{ts,html,scss}",
+            "input": "packages/ui/src/lib/column-selector",
+            "output": "registry/column-selector"
+          },
+          {
             "glob": "pagination.{ts,html,scss}",
             "input": "packages/ui/src/lib/pagination",
             "output": "registry/pagination"

@@ -243,6 +243,12 @@ export {
   type ElTableSortDirection,
 } from './lib/table/table';
 export {
+  ElColumnSelector,
+  columnSelectorHidden,
+  type ElColumnOption,
+  type ElColumnSelectorSize,
+} from './lib/column-selector/column-selector';
+export {
   ElPagination,
   type ElPaginationSize,
 } from './lib/pagination/pagination';

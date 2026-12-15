@@ -333,6 +333,13 @@ ui/table/table.token.ts`;
       default: 'undefined',
       description: 'Accessible name when there is no caption.',
     },
+    {
+      name: 'hiddenColumns',
+      type: 'readonly string[]',
+      default: '[]',
+      description:
+        'Column names to leave out of the header and rows. Pair with el-column-selector.',
+    },
   ];
 
   protected readonly columnProps: PropDefinition[] = [

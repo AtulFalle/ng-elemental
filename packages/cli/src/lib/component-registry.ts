@@ -319,6 +319,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'column-selector',
+    assetGlobs: ['column-selector.{ts,html,scss}'],
+    requiredBasenames: ['column-selector'],
+  },
+  {
     name: 'pagination',
     assetGlobs: ['pagination.{ts,html,scss}', 'pagination-utils.ts'],
     requiredBasenames: ['pagination', 'pagination-utils'],
