@@ -818,6 +818,36 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'command',
+    kind: 'component',
+    title: 'Command',
+    description:
+      'Searchable command list (Ctrl/Cmd+K palette) with groups, shortcuts, and keyboard navigation. Place it inside ElDialog for a modal palette.',
+    keywords: [
+      'command',
+      'command menu',
+      'command palette',
+      'cmdk',
+      'ctrl k',
+      'quick open',
+      'spotlight',
+      'launcher',
+    ],
+    selectors: ['el-command', 'el-command-group', 'el-command-item'],
+    classNames: ['ElCommand', 'ElCommandGroup', 'ElCommandItem', 'ElCommandEmpty', 'ElCommandShortcut'],
+    usage: `<el-command ariaLabel="Commands" (selected)="run($event)">
+  <el-command-group heading="Project">
+    <el-command-item value="new-issue">New issue <span elCommandShortcut>C</span></el-command-item>
+    <el-command-item value="settings">Settings</el-command-item>
+  </el-command-group>
+  <p elCommandEmpty>No matching commands</p>
+</el-command>`,
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/command',
+    category: 'components',
+  },
+  {
     name: 'popover',
     kind: 'component',
     title: 'Popover',

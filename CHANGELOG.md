@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElCommand` — searchable command list for Ctrl/Cmd+K palettes: `el-command-group` headings, `el-command-item` with `keywords` and `[elCommandShortcut]`, multi-term filtering (or `filter=false` for server-side search), arrow/Page keys with wrap, loading and empty states, and a result-count live region. The docs site search now uses it.
 - `ElHoverCard` (`[elHoverCard]`) — preview card that opens after a hover delay or on keyboard focus, stays open while the pointer is over it, closes on Escape, and reuses the popover placement and flip logic
 - `ElImage` — image with native lazy loading, `ratio` + `fit`, a loading placeholder (static under reduced motion), `fallbackSrc`, an icon fallback when every source fails, and `loaded` / `failed` outputs
 - `ElTimeline` / `ElTimelineItem` — vertical event list with `title`, `time` rendered as `<time datetime>`, dot or icon markers in five tones, and an `[elTimelineMarker]` slot for avatars

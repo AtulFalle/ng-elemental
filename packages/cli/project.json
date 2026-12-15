@@ -530,6 +530,36 @@
             "output": "registry/menubar"
           },
           {
+            "glob": "command.{ts,html,scss}",
+            "input": "packages/ui/src/lib/command",
+            "output": "registry/command"
+          },
+          {
+            "glob": "command-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/command",
+            "output": "registry/command"
+          },
+          {
+            "glob": "command-group.{ts,html,scss}",
+            "input": "packages/ui/src/lib/command",
+            "output": "registry/command"
+          },
+          {
+            "glob": "command-empty.ts",
+            "input": "packages/ui/src/lib/command",
+            "output": "registry/command"
+          },
+          {
+            "glob": "command-shortcut.ts",
+            "input": "packages/ui/src/lib/command",
+            "output": "registry/command"
+          },
+          {
+            "glob": "command.token.ts",
+            "input": "packages/ui/src/lib/command",
+            "output": "registry/command"
+          },
+          {
             "glob": "popover.{ts,html,scss}",
             "input": "packages/ui/src/lib/popover",
             "output": "registry/popover"
