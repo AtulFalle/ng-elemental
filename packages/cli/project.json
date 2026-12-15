@@ -245,6 +245,11 @@
             "output": "registry/aspect-ratio"
           },
           {
+            "glob": "image.{ts,html,scss}",
+            "input": "packages/ui/src/lib/image",
+            "output": "registry/image"
+          },
+          {
             "glob": "scroll-area.{ts,html,scss}",
             "input": "packages/ui/src/lib/scroll-area",
             "output": "registry/scroll-area"

@@ -189,6 +189,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['aspect-ratio'],
   },
   {
+    name: 'image',
+    assetGlobs: ['image.{ts,html,scss}'],
+    requiredBasenames: ['image'],
+  },
+  {
     name: 'scroll-area',
     assetGlobs: ['scroll-area.{ts,html,scss}'],
     requiredBasenames: ['scroll-area'],

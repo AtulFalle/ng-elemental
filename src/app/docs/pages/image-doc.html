@@ -1,0 +1,208 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Image</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      An <code>img</code> that reserves its space, shows a placeholder until it
+      loads, and falls back to a second source or an icon when the URL is
+      broken. Offscreen images load lazily by default.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-field-demo" style="max-width: 28rem">
+      <el-image [src]="lake" alt="Lake with hills at sunrise" ratio="16/9" />
+    </div>
+    <ng-template #standards>
+      <p>
+        A native <code>img</code> with your <code>alt</code>. While it loads,
+        the box has <code>aria-busy="true"</code> and a placeholder that stops
+        animating under reduced motion.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, along with
+                <code>icon</code> for the error state.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      <code>alt</code> is required. Set <code>ratio</code> (or
+      <code>width</code> and <code>height</code>) so the layout does not shift
+      when the image arrives.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="ratio-and-fit">Ratio and fit</h2>
+    <app-docs-example [code]="ratioCode">
+      <div class="docs-row" style="align-items: flex-start; gap: 1rem">
+        <div style="width: 10rem">
+          <el-image [src]="lake" alt="Lake, cropped to a square" ratio="1" />
+        </div>
+        <div style="width: 10rem">
+          <el-image
+            [src]="lake"
+            alt="Lake, letterboxed in a square"
+            ratio="1"
+            fit="contain"
+          />
+        </div>
+        <div style="width: 8rem">
+          <el-image
+            [src]="lake"
+            alt="Lake, portrait crop"
+            ratio="4/5"
+            radius="lg"
+          />
+        </div>
+      </div>
+      <ng-template #standards>
+        <p>
+          <code>cover</code> crops to fill the box; <code>contain</code> fits
+          the whole image inside it. Once loaded, the box background is
+          transparent, so logos with transparency sit on your page colour.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="fallback">Fallback and error</h2>
+    <app-docs-example [code]="fallbackCode">
+      <div class="docs-row" style="align-items: flex-start; gap: 1rem">
+        <div style="width: 12rem">
+          <el-image
+            [src]="broken"
+            [fallbackSrc]="noPhoto"
+            alt="Product photo"
+            ratio="1"
+          />
+        </div>
+        <div style="width: 12rem">
+          <el-image [src]="broken" alt="Invoice scan, page 1" ratio="1" />
+        </div>
+      </div>
+      <ng-template #standards>
+        <p>
+          When nothing loads, the icon box takes <code>role="img"</code> and the
+          same <code>alt</code>, so screen reader users still know what was
+          meant to be there.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="loading-state">Loading state</h2>
+    <app-docs-example [code]="heroCode">
+      <div class="docs-stack" style="width: 100%; max-width: 20rem">
+        @for (key of [reloadKey()]; track key) {
+        <el-image
+          [src]="slowSrc() + '#' + key"
+          alt="Lake with hills at sunrise"
+          ratio="16/9"
+        />
+        }
+        <el-button variant="secondary" size="sm" (click)="reload()"
+          >Load again</el-button
+        >
+      </div>
+      <ng-template #standards>
+        <p>
+          Local images load almost instantly, so the placeholder only flashes
+          here. On a slow connection it stays until the image is decoded, then
+          the image fades in over 160 ms (no fade with reduced motion).
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="intrinsic-size">Intrinsic size and srcset</h2>
+    <app-docs-example [code]="intrinsicCode">
+      <div class="docs-field-demo" style="max-width: 20rem">
+        <el-image [src]="dusk" alt="Hills at dusk" width="800" height="500" />
+      </div>
+      <ng-template #standards>
+        <p>
+          Without <code>ratio</code>, the image keeps its own shape and scales
+          down to the container width.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Native <code>img</code> with required <code>alt</code>; empty alt marks
+        it decorative.
+      </li>
+      <li>
+        <code>aria-busy</code> while loading; the error icon box is named by
+        <code>alt</code>.
+      </li>
+      <li>
+        Placeholder shimmer and fade-in are disabled with
+        <code>prefers-reduced-motion</code>.
+      </li>
+      <li>Never wider than its container, down to 320 px.</li>
+      <li>Not focusable; wrap it in a link or button if it should act.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      The box behind a loading or failed image uses
+      <code>--el-color-surface-container</code>; the placeholder uses
+      <code>--el-color-surface-container-highest</code>; the error icon uses
+      <code>--el-color-on-surface-variant</code>. See
+      <a routerLink="/docs/theming">Theming</a> for the full list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

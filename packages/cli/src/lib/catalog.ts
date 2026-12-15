@@ -452,6 +452,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'layout',
   },
   {
+    name: 'image',
+    kind: 'component',
+    title: 'Image',
+    description:
+      'Image with lazy loading, fixed aspect ratio, a loading placeholder, and a fallback source or icon when loading fails.',
+    keywords: ['image', 'img', 'picture', 'photo', 'lazy', 'fallback', 'thumbnail'],
+    selectors: ['el-image'],
+    classNames: ['ElImage'],
+    usage: `<el-image src="/photos/lake.jpg" alt="Lake with hills at sunrise" ratio="16/9" />
+<el-image [src]="product.photo" fallbackSrc="/img/no-photo.svg" alt="Product photo" ratio="1" fit="contain" />`,
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/image',
+    category: 'components',
+  },
+  {
     name: 'scroll-area',
     kind: 'component',
     title: 'Scroll Area',
