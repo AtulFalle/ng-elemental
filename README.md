@@ -104,7 +104,7 @@ export class AppComponent {}
 ng serve
 ```
 
-That is the full loop. Add more components with `npx @ng-elemental/cli add <name>`.
+That is the full loop. Add more components with `npx @ng-elemental/cli add <name> [more names…]`, for example `add input select checkbox`.
 
 `init` flags:
 - `--yes` — skip prompts (default path `src/app/ui`, installs theme)
@@ -202,7 +202,7 @@ Change `componentsDir` during `init` (`--path` or the interactive prompt) if you
 | --- | --- |
 | `npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]` | Create config, prompt for the components path, and install theme tokens |
 | `npx @ng-elemental/cli list [--kind]` | Print the copy-paste catalog (name, title, kind) |
-| `npx @ng-elemental/cli add <name> [--force]` | Copy a component into your project |
+| `npx @ng-elemental/cli add <name> [more names…] [--force]` | Copy one or more components, plus missing dependencies, into your project |
 
 Use `--force` with `add` to overwrite an existing component folder.
 

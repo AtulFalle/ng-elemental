@@ -43,16 +43,18 @@ npx @ng-elemental/cli list
 npx @ng-elemental/cli list --kind directive
 ```
 
-### `add <component>`
+### `add <component> [more components…]`
 
-Copies component source files into `componentsDir`.
+Copies component source files into `componentsDir`. Pass several names to add them in one run. Missing dependencies are copied too (for example `icon` for `checkbox`); dependencies you already have are left as they are.
 
 ```sh
-npx @ng-elemental/cli add icon
 npx @ng-elemental/cli add button
-npx @ng-elemental/cli add <component>
-npx @ng-elemental/cli add button --force   # overwrite existing files
+npx @ng-elemental/cli add button input select checkbox
+npx @ng-elemental/cli add button,input,select          # commas work too
+npx @ng-elemental/cli add button --force               # overwrite existing files
 ```
+
+All names are checked first. If one is unknown, or one you asked for already exists and `--force` is not set, the command stops and nothing is copied.
 
 After adding a component, import it from the path shown in the CLI output:
 

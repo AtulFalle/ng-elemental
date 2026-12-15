@@ -49,19 +49,7 @@ export function addCommand(options: AddOptions): AddResult {
   const files = listCopiedFiles(join(cwd, destDir));
   const classNames = [...entry.classNames];
 
-  if (!quiet) {
-    console.log(`Added ${name} to ${destDir}`);
-    console.log('');
-    console.log('Import it in your component:');
-    console.log('');
-    console.log(`  import { ${classNames.join(', ')} } from '${importPath}';`);
-    console.log('');
-    console.log('Then use:');
-    console.log('');
-    console.log(`  ${entry.usage}`);
-  }
-
-  return {
+  const result: AddResult = {
     name,
     destDir,
     importPath,
@@ -70,6 +58,153 @@ export function addCommand(options: AddOptions): AddResult {
     files,
     warnings,
   };
+  if (!quiet) {
+    printAddedDetailed(result);
+  }
+  return result;
+}
+
+function printAddedDetailed(result: AddResult): void {
+  console.log(`Added ${result.name} to ${result.destDir}`);
+  console.log('');
+  console.log('Import it in your component:');
+  console.log('');
+  console.log(`  import { ${result.classNames.join(', ')} } from '${result.importPath}';`);
+  console.log('');
+  console.log('Then use:');
+  console.log('');
+  console.log(`  ${result.usage}`);
+}
+
+export interface AddManyOptions {
+  cwd: string;
+  /** Components to add, in the order given. Duplicates are ignored. */
+  names: string[];
+  force?: boolean;
+  quiet?: boolean;
+}
+
+export interface AddManyResult {
+  /** One result per requested component, in the order given. */
+  added: AddResult[];
+  /** Registry dependencies that were missing and copied as well. */
+  dependencies: string[];
+  warnings: string[];
+}
+
+/**
+ * Adds several components in one run. Every name is checked before anything
+ * is written: an unknown name, or a requested component that already exists
+ * without `force`, stops the run with nothing copied. Missing registry
+ * dependencies (for example `icon` for `checkbox`) are copied first; ones that
+ * already exist are left untouched, even with `force`.
+ */
+export function addComponents(options: AddManyOptions): AddManyResult {
+  const { cwd, force, quiet } = options;
+  const names = [...new Set(options.names.map((name) => name.trim()).filter(Boolean))];
+  if (names.length === 0) {
+    throw new Error('Usage: ng-elemental add <component> [more components…] [--force]');
+  }
+
+  const unknown = names.filter((name) => !isKnownComponent(name));
+  if (unknown.length > 0) {
+    getCatalogEntry(unknown[0]);
+  }
+
+  const config = readConfig(cwd);
+  if (!force) {
+    const existing = names.filter((name) => existsSync(join(cwd, config.componentsDir, name)));
+    if (existing.length > 0) {
+      const paths = existing.map((name) => `${config.componentsDir}/${name}`).join(', ');
+      throw new Error(
+        `${paths} already ${existing.length === 1 ? 'exists' : 'exist'}. Use --force to overwrite. Nothing was added.`,
+      );
+    }
+  }
+
+  const requested = new Set(names);
+  const dependencies = collectDependencies(names).filter(
+    (name) => !requested.has(name) && !existsSync(join(cwd, config.componentsDir, name)),
+  );
+
+  const warnings: string[] = [];
+  const themeInstalled =
+    requested.has('theme') || existsSync(join(cwd, config.componentsDir, 'theme'));
+  if (!themeInstalled) {
+    const warning =
+      'Warning: theme is not installed. Widgets will look unstyled. Run `npx @ng-elemental/cli add theme` or re-run init.';
+    warnings.push(warning);
+    if (!quiet) {
+      console.warn(warning);
+    }
+  }
+
+  for (const name of dependencies) {
+    copyRegistryComponent(cwd, name, { skipIfExists: true });
+    if (!quiet) {
+      console.log(`Added ${name} to ${config.componentsDir}/${name} (needed by ${dependents(name, names).join(', ')})`);
+    }
+  }
+
+  // Theme first, so later components never warn about it.
+  const ordered = [...names].sort((a, b) => Number(b === 'theme') - Number(a === 'theme'));
+  const byName = new Map<string, AddResult>();
+  for (const name of ordered) {
+    const result = addCommand({ cwd, name, force, quiet: true });
+    byName.set(name, { ...result, warnings: [] });
+    if (!quiet) {
+      printAdded(result, names.length === 1);
+    }
+  }
+
+  return {
+    added: names.map((name) => byName.get(name) as AddResult),
+    dependencies,
+    warnings,
+  };
+}
+
+function isKnownComponent(name: string): boolean {
+  try {
+    getCatalogEntry(name);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Registry dependencies of `names`, transitively, dependencies before dependents. */
+function collectDependencies(names: string[]): string[] {
+  const ordered: string[] = [];
+  const visit = (name: string, seen: Set<string>): void => {
+    for (const dep of getCatalogEntry(name).registryDependencies) {
+      if (seen.has(dep) || ordered.includes(dep)) {
+        continue;
+      }
+      visit(dep, new Set([...seen, dep]));
+      ordered.push(dep);
+    }
+  };
+  for (const name of names) {
+    visit(name, new Set([name]));
+  }
+  return ordered;
+}
+
+function dependents(dep: string, names: string[]): string[] {
+  const found = names.filter((name) => collectDependencies([name]).includes(dep));
+  return found.length > 0 ? found : names;
+}
+
+function printAdded(result: AddResult, detailed: boolean): void {
+  if (detailed) {
+    printAddedDetailed(result);
+    return;
+  }
+  console.log('');
+  console.log(`Added ${result.name} to ${result.destDir}`);
+  console.log(`  import { ${result.classNames.join(', ')} } from '${result.importPath}';`);
+  console.log(`  ${result.usage.split('\n').join('\n  ')}`);
 }
 
 export function copyRegistryComponent(
