@@ -1,148 +1,117 @@
 <div class="landing">
-
   <header class="landing-nav">
     <a routerLink="/" class="landing-nav__brand">
       <span class="landing-nav__logo">NgElemental</span>
-      <span class="landing-nav__version">v{{ version }}</span>
+      <span class="landing-nav__version">{{ version }}</span>
     </a>
     <nav class="landing-nav__links" aria-label="Site">
       <a routerLink="/docs" class="landing-nav__link">Docs</a>
-      <a routerLink="/docs/components/button" class="landing-nav__link">Components</a>
+      <a routerLink="/docs/components/button" class="landing-nav__link"
+        >Components</a
+      >
       <a
         href="https://github.com/AtulFalle/ng-elemental"
         target="_blank"
         rel="noopener"
         class="landing-nav__link"
-      >GitHub</a>
+        >GitHub</a
+      >
     </nav>
     <div class="landing-nav__actions">
       <app-docs-search />
-      <el-separator class="landing-nav__rule" orientation="vertical" />
-      <div class="landing-nav__tools">
-        <app-docs-theme-toggle />
-        <el-button variant="primary" size="sm" (click)="go('/docs')">
-          Get started
-        </el-button>
-      </div>
+      <app-docs-theme-toggle />
     </div>
   </header>
 
-  <section class="landing-hero" aria-labelledby="hero-heading">
-    <div class="landing-container">
+  <main class="landing-main">
+    <section class="landing-hero" aria-labelledby="hero-heading">
       <h1 id="hero-heading" class="landing-hero__heading">
-        Angular UI you own — copy-paste source, not a black box
+        Angular components you copy into your project.
       </h1>
       <p class="landing-hero__sub">
-        Composable, accessible components with thoughtful defaults. Install with
-        the CLI or let AI agents pull them in through MCP. You keep every line
-        of TypeScript, HTML, and SCSS.
+        The CLI writes each component as TypeScript, HTML and SCSS files into
+        <code>src/app/ui</code>. They are styled with CSS variables and have no
+        runtime package, so you can change any line.
       </p>
-      <div class="landing-hero__ctas">
-        <el-button variant="primary" size="lg" (click)="go('/docs')">
-          Get started
-        </el-button>
-        <el-button variant="secondary" size="lg" (click)="go('/docs/components/button')">
-          View components
-        </el-button>
-      </div>
-    </div>
-  </section>
 
-  <section class="landing-showcase-section" aria-label="Component showcase">
-    <div class="landing-showcase-bleed">
-      <app-landing-showcase />
-    </div>
-  </section>
-
-  <section class="landing-install" aria-labelledby="install-heading">
-    <div class="landing-container">
-      <div class="landing-install__frame">
-        <div class="landing-install__intro">
-          <h2 id="install-heading" class="landing-install__title">Install your way</h2>
-          <p class="landing-install__lead">
-            Use the CLI yourself, or point Cursor and Claude at the hosted MCP
-            server — both land the same source in your project.
+      <div class="landing-hero__demo">
+        <div class="landing-hero__step">
+          <h2 class="landing-hero__step-title">1. Add the files</h2>
+          <app-docs-snippet [code]="installCode" />
+          <p class="landing-hero__next">
+            <a routerLink="/docs/installation">Installation guide</a>
+            <a routerLink="/docs/mcp">Use it from a coding agent (MCP)</a>
           </p>
         </div>
-
-        <el-tabs
-          [value]="installTab()"
-          (valueChange)="installTab.set($event)"
-          ariaLabel="Install method"
-        >
-          <el-tab value="cli" label="CLI">
-            <ng-template elTabContent>
-              <div class="landing-install__panel">
-                <ol class="landing-install__steps">
-                  <li>
-                    <strong>init</strong> — creates <code>elemental.json</code> and theme tokens
-                  </li>
-                  <li>
-                    <strong>add</strong> — copies component TypeScript, HTML, and SCSS
-                  </li>
-                  <li>
-                    <strong>import</strong> — use the copied files like any local component
-                  </li>
-                </ol>
-                <app-code-block [code]="initCode" language="shell" />
-                <div class="landing-install__actions">
-                  <el-button variant="primary" size="md" (click)="go('/docs/installation')">
-                    CLI setup guide
-                  </el-button>
-                  <a
-                    href="https://www.npmjs.com/package/@ng-elemental/cli"
-                    target="_blank"
-                    rel="noopener"
-                    class="landing-install__link"
-                  >npm ↗</a>
-                </div>
+        <div class="landing-hero__step">
+          <h2 class="landing-hero__step-title">2. Use them</h2>
+          <app-docs-snippet [code]="usageCode" />
+          <div class="landing-hero__result" aria-label="Rendered result">
+            <form class="landing-invite" (submit)="$event.preventDefault()">
+              <el-label htmlFor="landing-invite-email">Work email</el-label>
+              <div class="landing-invite__row">
+                <el-input
+                  inputId="landing-invite-email"
+                  type="email"
+                  placeholder="maya@northwind.dev"
+                />
+                <el-button variant="primary" type="submit"
+                  >Send invite</el-button
+                >
               </div>
-            </ng-template>
-          </el-tab>
-          <el-tab value="mcp" label="MCP">
-            <ng-template elTabContent>
-              <div class="landing-install__panel">
-                <p class="landing-install__copy">
-                  Hosted at <code>https://ng-elemental.vercel.app/mcp</code> —
-                  no local install required. Agents can list, inspect, and
-                  install components for you.
-                </p>
-                <app-code-block [code]="mcpCode" language="json" />
-                <div class="landing-install__actions">
-                  <el-button variant="primary" size="md" (click)="go('/docs/mcp')">
-                    MCP setup guide
-                  </el-button>
-                  <a
-                    href="https://www.npmjs.com/package/@ng-elemental/mcp"
-                    target="_blank"
-                    rel="noopener"
-                    class="landing-install__link"
-                  >npm ↗</a>
-                </div>
-              </div>
-            </ng-template>
-          </el-tab>
-        </el-tabs>
+            </form>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="landing-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading" class="landing-section-title">What you get</h2>
+      <dl class="landing-facts__list">
+        @for (fact of facts; track fact.term) {
+        <div class="landing-facts__item">
+          <dt>{{ fact.term }}</dt>
+          <dd>{{ fact.detail }}</dd>
+        </div>
+        }
+      </dl>
+    </section>
+
+    <section class="landing-index" aria-labelledby="index-heading">
+      <h2 id="index-heading" class="landing-section-title">Component index</h2>
+      @for (group of groups; track group.title) {
+      <div class="landing-index__group">
+        <h3 class="landing-index__title">{{ group.title }}</h3>
+        <ul class="landing-index__list">
+          @for (item of group.items; track item.path) {
+          <li>
+            <a [routerLink]="item.path">{{ item.label }}</a>
+          </li>
+          }
+        </ul>
+      </div>
+      }
+    </section>
+  </main>
 
   <footer class="landing-footer">
-    <div class="landing-container">
-      <el-separator />
-      <div class="landing-footer__inner">
-        <span class="landing-footer__copy">
-          NgElemental v{{ version }} — MIT License. Free and open source.
-        </span>
-        <nav class="landing-footer__links" aria-label="Footer">
-          <a routerLink="/docs">Docs</a>
-          <a routerLink="/docs/components/button">Components</a>
-          <a href="https://github.com/AtulFalle/ng-elemental" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://www.npmjs.com/package/@ng-elemental/cli" target="_blank" rel="noopener">npm (cli)</a>
-          <a href="https://www.npmjs.com/package/@ng-elemental/mcp" target="_blank" rel="noopener">npm (mcp)</a>
-        </nav>
-      </div>
+    <div class="landing-footer__inner">
+      <span>MIT licence. Version {{ version }}.</span>
+      <nav class="landing-footer__links" aria-label="Footer">
+        <a
+          href="https://github.com/AtulFalle/ng-elemental"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+        <a
+          href="https://www.npmjs.com/package/@ng-elemental/cli"
+          target="_blank"
+          rel="noopener"
+          >npm</a
+        >
+        <a routerLink="/docs">Docs</a>
+      </nav>
     </div>
   </footer>
-
 </div>

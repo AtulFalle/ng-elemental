@@ -187,3 +187,19 @@ export const Error: Story = {
     );
   },
 };
+
+/** Unset placeholder and name are left off the native textarea instead of rendering as "null". */
+export const NoOptionalAttributes: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [ElTextarea] },
+    template: `<el-textarea ariaLabel="Delivery notes" />`,
+  }),
+  play: async ({ canvasElement }) => {
+    const native = canvasElement.querySelector(
+      'textarea',
+    ) as HTMLTextAreaElement;
+    await expect(native.placeholder).toBe('');
+    await expect(native.hasAttribute('placeholder')).toBe(false);
+    await expect(native.hasAttribute('name')).toBe(false);
+  },
+};
