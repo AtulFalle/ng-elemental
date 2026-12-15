@@ -1,0 +1,48 @@
+<div class="el-command__search">
+  <el-icon
+    name="magnifying-glass"
+    size="sm"
+    class="el-command__search-icon"
+    aria-hidden="true"
+  />
+  <input
+    #input
+    class="el-command__input"
+    type="text"
+    role="combobox"
+    aria-expanded="true"
+    aria-autocomplete="list"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    [id]="controlId()"
+    [value]="query()"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-controls]="listboxId"
+    [attr.aria-activedescendant]="activeId()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+  />
+</div>
+
+<div
+  class="el-command__list"
+  role="listbox"
+  [id]="listboxId"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-busy]="loading() || null"
+>
+  <ng-content />
+</div>
+
+@if (loading()) {
+<div class="el-command__status">{{ loadingText() }}</div>
+} @else if (!hasResults()) {
+<div class="el-command__status el-command__status--empty">
+  <ng-content select="[elCommandEmpty]">No results</ng-content>
+</div>
+}
+
+<div class="el-command__sr-only" role="status">{{ statusMessage() }}</div>

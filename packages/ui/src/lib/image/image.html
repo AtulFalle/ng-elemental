@@ -1,0 +1,26 @@
+@if (currentSrc(); as source) {
+<img
+  class="el-image__img"
+  [src]="source"
+  [attr.srcset]="currentSrcset()"
+  [attr.sizes]="currentSrcset() ? sizes() || null : null"
+  [alt]="alt()"
+  [attr.width]="width() ?? null"
+  [attr.height]="height() ?? null"
+  [attr.loading]="loading()"
+  decoding="async"
+  (load)="onLoad()"
+  (error)="onError()"
+/>
+@if (status() === 'loading') {
+<span class="el-image__placeholder" aria-hidden="true"></span>
+} } @else {
+<span
+  class="el-image__fallback"
+  [attr.role]="hasAlt() ? 'img' : null"
+  [attr.aria-label]="hasAlt() ? alt() : null"
+  [attr.aria-hidden]="hasAlt() ? null : 'true'"
+>
+  <el-icon name="image" variant="regular" size="lg" />
+</span>
+}

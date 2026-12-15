@@ -371,6 +371,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'stat',
+    kind: 'component',
+    title: 'Stat',
+    description:
+      'Single metric with label, value, signed delta coloured by whether the change is good, and slots for a sparkline and an action.',
+    keywords: ['stat', 'stats', 'metric', 'kpi', 'dashboard', 'delta', 'trend', 'sparkline'],
+    selectors: ['el-stat'],
+    classNames: ['ElStat'],
+    usage: `<el-stat label="Monthly revenue" value="$48,210" delta="+12.4%" deltaLabel="vs November" />
+<el-stat label="p95 latency" value="182 ms" delta="-38 ms" invertTrend appearance="outlined" />`,
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/stat',
+    category: 'components',
+  },
+  {
     name: 'container',
     kind: 'component',
     title: 'Container',
@@ -434,6 +450,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     npmDependencies: [],
     docsPath: '/components/aspect-ratio',
     category: 'layout',
+  },
+  {
+    name: 'image',
+    kind: 'component',
+    title: 'Image',
+    description:
+      'Image with lazy loading, fixed aspect ratio, a loading placeholder, and a fallback source or icon when loading fails.',
+    keywords: ['image', 'img', 'picture', 'photo', 'lazy', 'fallback', 'thumbnail'],
+    selectors: ['el-image'],
+    classNames: ['ElImage'],
+    usage: `<el-image src="/photos/lake.jpg" alt="Lake with hills at sunrise" ratio="16/9" />
+<el-image [src]="product.photo" fallbackSrc="/img/no-photo.svg" alt="Product photo" ratio="1" fit="contain" />`,
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/image',
+    category: 'components',
   },
   {
     name: 'scroll-area',
@@ -524,6 +556,26 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['icon', 'checkbox', 'button'],
     npmDependencies: [],
     docsPath: '/components/tree',
+    category: 'components',
+  },
+  {
+    name: 'timeline',
+    kind: 'component',
+    title: 'Timeline',
+    description:
+      'Vertical list of dated events (order history, audit log, releases) with dot, icon, or custom markers and a connecting line.',
+    keywords: ['timeline', 'history', 'activity', 'audit log', 'events', 'feed', 'changelog'],
+    selectors: ['el-timeline', 'el-timeline-item'],
+    classNames: ['ElTimeline', 'ElTimelineItem', 'ElTimelineMarker'],
+    usage: `<el-timeline ariaLabel="Order history">
+  <el-timeline-item title="Order placed" time="12 Dec, 14:05" datetime="2026-12-12T14:05">
+    Paid with Visa ending 4242.
+  </el-timeline-item>
+  <el-timeline-item title="Shipped" time="13 Dec, 16:22" icon="truck" tone="success" />
+</el-timeline>`,
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/timeline',
     category: 'components',
   },
   {
@@ -766,6 +818,36 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'command',
+    kind: 'component',
+    title: 'Command',
+    description:
+      'Searchable command list (Ctrl/Cmd+K palette) with groups, shortcuts, and keyboard navigation. Place it inside ElDialog for a modal palette.',
+    keywords: [
+      'command',
+      'command menu',
+      'command palette',
+      'cmdk',
+      'ctrl k',
+      'quick open',
+      'spotlight',
+      'launcher',
+    ],
+    selectors: ['el-command', 'el-command-group', 'el-command-item'],
+    classNames: ['ElCommand', 'ElCommandGroup', 'ElCommandItem', 'ElCommandEmpty', 'ElCommandShortcut'],
+    usage: `<el-command ariaLabel="Commands" (selected)="run($event)">
+  <el-command-group heading="Project">
+    <el-command-item value="new-issue">New issue <span elCommandShortcut>C</span></el-command-item>
+    <el-command-item value="settings">Settings</el-command-item>
+  </el-command-group>
+  <p elCommandEmpty>No matching commands</p>
+</el-command>`,
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/command',
+    category: 'components',
+  },
+  {
     name: 'popover',
     kind: 'component',
     title: 'Popover',
@@ -783,6 +865,25 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: [],
     npmDependencies: [],
     docsPath: '/components/popover',
+    category: 'components',
+  },
+  {
+    name: 'hover-card',
+    kind: 'directive',
+    title: 'Hover Card',
+    description:
+      'Preview card that opens after the pointer rests on a link or keyboard focus reaches it, and stays open while the pointer is over the card.',
+    keywords: ['hover card', 'hovercard', 'preview', 'profile card', 'link preview', 'peek'],
+    selectors: ['[elHoverCard]'],
+    classNames: ['ElHoverCard', 'ElHoverCardPanel'],
+    usage: `<a href="/u/priya" [elHoverCard]="profile">@priya</a>
+<ng-template #profile>
+  <strong>Priya Shah</strong>
+  <p>Platform team · Leeds</p>
+</ng-template>`,
+    registryDependencies: ['popover'],
+    npmDependencies: [],
+    docsPath: '/components/hover-card',
     category: 'components',
   },
   {

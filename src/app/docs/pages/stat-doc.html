@@ -1,0 +1,293 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Stat</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      One number with its label and how it changed. The change is coloured by
+      whether it is good or bad, not by its sign, so a drop in latency reads as
+      good.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-stat
+      label="Monthly revenue"
+      value="$48,210"
+      delta="+12.4%"
+      deltaLabel="vs November"
+    />
+    <ng-template #standards>
+      <p>
+        A <code>group</code> named by its label. The arrow icon is decorative;
+        the direction is spoken as text ("Up +12.4%"), so it does not rely on
+        colour.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, along with
+                <code>icon</code> for the trend arrow.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      <code>value</code> and <code>delta</code> are shown exactly as passed.
+      Format them with <code>Intl.NumberFormat</code> or a pipe first.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="trend">Trend</h2>
+    <app-docs-example [code]="trendCode">
+      <div class="docs-row" style="gap: 2.5rem">
+        <el-stat
+          label="Active users"
+          value="3,904"
+          delta="-4.1%"
+          deltaLabel="vs last week"
+        />
+        <el-stat
+          label="Open incidents"
+          value="2"
+          delta="0"
+          deltaLabel="vs yesterday"
+        />
+        <el-stat
+          label="Deploys"
+          value="27"
+          delta="5"
+          trend="up"
+          deltaLabel="this week"
+        />
+      </div>
+      <ng-template #standards>
+        <p>
+          A leading minus (<code>-</code>, <code>−</code> or <code>–</code>)
+          means down, zero means no change, anything else means up. Set
+          <code>trend</code> when the delta has no sign.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="lower-is-better">Lower is better</h2>
+    <app-docs-example [code]="invertCode">
+      <el-stat
+        label="p95 latency"
+        value="182 ms"
+        delta="-38 ms"
+        deltaLabel="since the cache change"
+        invertTrend
+      />
+      <ng-template #standards>
+        <p>
+          <code>invertTrend</code> swaps the colours only. The arrow and the
+          spoken text still say "Down".
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="dashboard-row">Dashboard row</h2>
+    <app-docs-example [code]="rowCode">
+      <div
+        class="docs-field-demo"
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+          gap: 1rem;
+        "
+      >
+        <el-stat
+          appearance="outlined"
+          label="Revenue"
+          value="$48,210"
+          delta="+12.4%"
+          deltaLabel="vs Nov"
+        />
+        <el-stat
+          appearance="outlined"
+          label="Refunds"
+          value="$1,930"
+          delta="+2.1%"
+          deltaLabel="vs Nov"
+          invertTrend
+        />
+        <el-stat
+          appearance="outlined"
+          label="Churn"
+          value="1.8%"
+          delta="-0.3 pp"
+          deltaLabel="vs Nov"
+          invertTrend
+        />
+        <el-stat
+          appearance="outlined"
+          label="NPS"
+          value="47"
+          delta="0"
+          deltaLabel="vs Nov"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="sparkline-and-action">Sparkline and action</h2>
+    <app-docs-example [code]="slotsCode">
+      <div style="width: 100%; max-width: 18rem">
+        <el-stat
+          label="Signups"
+          value="642"
+          delta="+18%"
+          deltaLabel="last 7 days"
+          appearance="outlined"
+        >
+          <el-button
+            elStatAction
+            variant="icon"
+            size="sm"
+            iconStart="ellipsis"
+            ariaLabel="Signups options"
+          />
+          <svg
+            elStatChart
+            viewBox="0 0 100 24"
+            width="100%"
+            height="32"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label="Daily signups, rising from 61 to 112"
+            style="display: block; color: var(--el-color-primary)"
+          >
+            <polyline
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              vector-effect="non-scaling-stroke"
+              points="0,20 16,18 33,19 50,14 66,12 83,8 100,4"
+            />
+          </svg>
+        </el-stat>
+      </div>
+      <ng-template #standards>
+        <p>
+          <code>[elStatChart]</code> goes under the delta and
+          <code>[elStatAction]</code> sits beside the label. Any chart works;
+          give it <code>role="img"</code> and a label that states the trend.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="loading">Loading</h2>
+    <app-docs-example [code]="loadingCode">
+      <div class="docs-stack" style="width: 100%; max-width: 18rem">
+        <el-stat
+          label="Monthly revenue"
+          value="$48,210"
+          delta="+12.4%"
+          appearance="outlined"
+          [loading]="loading()"
+        />
+        <el-button
+          variant="secondary"
+          size="sm"
+          (click)="loading.set(!loading())"
+          >{{ loading() ? 'Finish loading' : 'Show loading' }}</el-button
+        >
+      </div>
+      <ng-template #standards>
+        <p>
+          The label stays visible. The placeholders are static (no shimmer), and
+          the group gets <code>aria-busy="true"</code>.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="sizes">Sizes</h2>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-row" style="gap: 2.5rem">
+        <el-stat size="sm" label="Orders" value="318" delta="+6" />
+        <el-stat size="md" label="Orders" value="318" delta="+6" />
+        <el-stat size="lg" label="Orders" value="318" delta="+6" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        <code>role="group"</code> with <code>aria-labelledby</code> pointing at
+        the label.
+      </li>
+      <li>
+        Direction is announced as text ("Up", "Down", "No change"); colour is
+        never the only signal.
+      </li>
+      <li>
+        The delta uses container/on-container colour pairs, which meet 4.5:1
+        in both themes.
+      </li>
+      <li>Numbers use tabular figures so rows of stats line up.</li>
+      <li>No animation. Long values wrap at 320 px.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Good and bad changes use the <code>success-container</code> and
+      <code>error-container</code> colour pairs; the label and comparison text use
+      <code>--el-color-on-surface-variant</code>. See
+      <a routerLink="/docs/theming">Theming</a> for the full list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>
