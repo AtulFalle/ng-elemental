@@ -245,6 +245,11 @@
             "output": "registry/grid"
           },
           {
+            "glob": "masonry.{ts,html,scss}",
+            "input": "packages/ui/src/lib/masonry",
+            "output": "registry/masonry"
+          },
+          {
             "glob": "aspect-ratio.{ts,html,scss}",
             "input": "packages/ui/src/lib/aspect-ratio",
             "output": "registry/aspect-ratio"
@@ -353,6 +358,21 @@
             "glob": "sortable-list-utils.ts",
             "input": "packages/ui/src/lib/sortable-list",
             "output": "registry/sortable-list"
+          },
+          {
+            "glob": "sortable-group.ts",
+            "input": "packages/ui/src/lib/sortable-list",
+            "output": "registry/sortable-list"
+          },
+          {
+            "glob": "kanban.{ts,html,scss}",
+            "input": "packages/ui/src/lib/kanban",
+            "output": "registry/kanban"
+          },
+          {
+            "glob": "kanban-card-def.ts",
+            "input": "packages/ui/src/lib/kanban",
+            "output": "registry/kanban"
           },
           {
             "glob": "timeline.{ts,scss}",
