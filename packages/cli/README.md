@@ -94,12 +94,15 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `autocomplete` | `el-autocomplete`, `el-autocomplete-item` | `ElAutocomplete`, `ElAutocompleteItem` |
 | `datepicker` | `el-date-picker`, `el-date-range-picker` | `ElDatePicker`, `ElDateRangePicker` |
 | `chip` | `el-chip` | `ElChip` |
+| `filter-bar` | `el-filter-bar` | `ElFilterBar` |
 | `badge` | `el-badge` | `ElBadge` |
 | `progress` | `el-progress`, `el-progress-circle` | `ElProgress`, `ElProgressCircle` |
 | `slider` | `el-slider` | `ElSlider` |
 | `carousel` | `el-carousel`, `el-carousel-slide` | `ElCarousel`, `ElCarouselSlide` |
 | `avatar` | `el-avatar` | `ElAvatar` |
+| `key-value` | `el-key-value`, `el-key-value-item` | `ElKeyValue`, `ElKeyValueItem` |
 | `card` | `el-card` | `ElCard` |
+| `stat` | `el-stat` | `ElStat` |
 | `container` | `el-container` | `ElContainer` |
 | `stack` | `el-stack` | `ElStack` |
 | `grid` | `el-grid` | `ElGrid` |
@@ -109,8 +112,10 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `resizable` | `el-resizable`, `el-resizable-panel`, `el-resizable-handle` | `ElResizable`, `ElResizablePanel`, `ElResizableHandle` |
 | `list` | `el-list`, `el-list-item` | `ElList`, `ElListItem`, `ElListItemDef` |
 | `tree` | `el-tree`, `el-tree-item` | `ElTree`, `ElTreeItem`, `ElTreeNodeDef` |
+| `timeline` | `el-timeline`, `el-timeline-item` | `ElTimeline`, `ElTimelineItem`, `ElTimelineMarker` |
 | `infinite-scroll` | `[elInfiniteScroll]` | `ElInfiniteScroll` |
 | `attachment` | `el-attachment` (+ parts) | `ElAttachment`, … |
+| `image` | `el-image` | `ElImage` |
 | `file-upload` | `el-file-upload` | `ElFileUpload` |
 | `icon` | `el-icon` | `ElIcon` |
 | `tabs` | `el-tabs`, `el-tab` | `ElTabs`, `ElTab`, `ElTabContent`, `ElTabLabel` |
@@ -125,7 +130,9 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `tooltip` | `[elTooltip]` | `ElTooltip` |
 | `menu` | `el-menu`, `el-menu-panel`, `el-menu-item` | `ElMenu`, `ElMenuPanel`, `ElMenuItem`, `ElMenuTrigger` |
 | `menubar` | `el-menubar` | `ElMenubar` |
+| `command` | `el-command`, `el-command-group`, `el-command-item` | `ElCommand`, `ElCommandGroup`, `ElCommandItem` |
 | `popover` | `el-popover`, `el-popover-panel` | `ElPopover`, `ElPopoverPanel`, `ElPopoverTrigger` |
+| `hover-card` | `[elHoverCard]` | `ElHoverCard` |
 | `dialog` | `el-dialog` | `ElDialog`, `ElDialogClose`, `ElDialogService` |
 | `sheet` | `el-sheet` | `ElSheet`, `ElSheetClose`, `ElSheetService` |
 | `drawer` | `el-drawer` | `ElDrawer`, `ElDrawerClose`, `ElDrawerService` |

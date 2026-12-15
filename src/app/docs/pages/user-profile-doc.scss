@@ -1,0 +1,79 @@
+// Recipe styles. Mirrors the SCSS shown in the examples so the preview
+// matches what readers copy.
+.profile-card {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.profile-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--el-space-3);
+}
+
+.profile-card__lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--el-space-2);
+}
+
+.profile-card__name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.profile-card__role {
+  margin: 0;
+  color: var(--el-color-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.member-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-list__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 18rem);
+  align-items: center;
+  gap: var(--el-space-3);
+  padding-block: var(--el-space-3);
+  border-block-end: var(--el-border-width) solid var(--el-color-outline-variant);
+
+  &:last-child {
+    border-block-end: 0;
+  }
+}
+
+.member-list__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.member-list__name {
+  font-weight: 500;
+}
+
+.member-list__email {
+  overflow: hidden;
+  color: var(--el-color-on-surface-variant);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 36rem) {
+  .member-list__row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .member-list__meta {
+    grid-column: 2;
+  }
+}

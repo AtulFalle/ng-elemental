@@ -1,0 +1,40 @@
+<div
+  class="el-filter-bar__controls"
+  role="group"
+  [attr.aria-label]="ariaLabel()"
+>
+  <ng-content />
+</div>
+
+@if (hasFilters()) {
+<div class="el-filter-bar__active">
+  <ul class="el-filter-bar__list" [attr.aria-label]="activeLabel()">
+    @for (filter of filters(); track trackId(filter)) {
+    <li class="el-filter-bar__chip">
+      <span class="el-filter-bar__chip-text">
+        <span class="el-filter-bar__chip-key">{{ filter.label }}:</span>
+        {{ displayValue(filter) }}
+      </span>
+      <button
+        #removeButton
+        type="button"
+        class="el-filter-bar__remove"
+        [attr.aria-label]="removeLabel(filter)"
+        (click)="remove(filter, $index)"
+      >
+        <el-icon name="xmark" size="sm" />
+      </button>
+    </li>
+    }
+  </ul>
+  <el-button
+    class="el-filter-bar__clear"
+    variant="ghost"
+    size="sm"
+    (click)="clear()"
+    >{{ clearLabel() }}</el-button
+  >
+</div>
+}
+
+<p class="el-filter-bar__summary" role="status">{{ summary() }}</p>

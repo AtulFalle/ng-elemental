@@ -67,32 +67,10 @@
   padding-block: var(--el-space-1) 0;
 }
 
-.docs-search__field-wrap {
-  position: relative;
-}
-
-.docs-search__field-icon {
-  position: absolute;
-  top: 0;
-  left: var(--el-space-3);
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  height: 2.5rem;
-  color: var(--el-color-on-surface-variant);
-  pointer-events: none;
-}
-
-.docs-search__field {
-  width: 100%;
-}
-
-.docs-search__result {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--el-space-3);
-  width: 100%;
-  min-width: 0;
+.docs-search__command {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .docs-search__result-icon {
@@ -100,27 +78,9 @@
   color: var(--el-color-on-surface-variant);
 }
 
-.docs-search__result-copy {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
-}
-
 .docs-search__result-label {
   overflow: hidden;
-  color: var(--el-color-on-surface);
-  font-size: 0.875rem;
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.docs-search__result-section {
-  overflow: hidden;
-  color: var(--el-color-on-surface-variant);
-  font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -158,70 +118,28 @@
   line-height: 1;
 }
 
-/* Flat command-palette list inside ElDialog (nested input projection is broken through dialog). */
 :host ::ng-deep {
-  .el-dialog.el-dialog--md .el-dialog__content,
   .el-dialog .el-dialog__content {
     max-height: none;
     overflow: hidden;
     padding-bottom: var(--el-space-2);
   }
 
-  .el-dialog.el-dialog--md .el-dialog__footer,
   .el-dialog .el-dialog__footer {
     justify-content: flex-start;
     gap: var(--el-space-4);
     padding-block: var(--el-space-3) var(--el-space-4);
   }
 
-  .docs-search__field .el-input__control {
-    padding-inline-start: 2.5rem;
+  .docs-search__command .el-command__search {
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-sm);
   }
 
-  .docs-search__field .el-autocomplete__chevron {
-    display: none;
-  }
-
-  .docs-search__field .el-autocomplete__panel {
-    position: static;
-    inset: auto;
-    z-index: auto;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+  .docs-search__command .el-command__list {
     max-height: min(22rem, 52vh);
     margin-block-start: var(--el-space-2);
-    overflow: auto;
-    border: none;
-    border-radius: 0;
-    border-block-start: var(--el-border-width) solid var(--el-color-outline-variant);
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .docs-search__field .el-autocomplete__panel:has(.el-autocomplete__status) {
-    overflow: hidden;
-  }
-
-  .docs-search__field .el-autocomplete__panel:not(.el-autocomplete__panel--open) {
-    display: none;
-  }
-
-  .docs-search__field .el-autocomplete__status {
-    min-height: 8rem;
-    padding: var(--el-space-5) var(--el-space-3);
-    border-block-end: none;
-  }
-
-  .docs-search__field .el-autocomplete__list {
-    padding-block: var(--el-space-1);
-    padding-inline-end: var(--el-space-1);
-  }
-
-  .docs-search__field el-autocomplete-item {
-    min-height: 2.5rem;
-    padding-block: var(--el-space-2);
-    border-radius: var(--el-radius-xs);
+    padding-inline: 0;
   }
 }
 

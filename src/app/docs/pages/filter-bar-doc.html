@@ -1,0 +1,191 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Filter Bar</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Holds the controls that narrow a list (selects, an autocomplete, a search
+      field) and shows what is applied as chips. Each chip can be removed on its
+      own, Clear all removes the rest, and a one-line summary reports how many
+      results are left.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-select-demo">
+      <el-filter-bar
+        ariaLabel="Order filters"
+        [filters]="filters()"
+        [summary]="summary()"
+        (filterRemoved)="onRemoved($event)"
+        (cleared)="onCleared()"
+      >
+        <el-input
+          [(value)]="search"
+          ariaLabel="Customer"
+          placeholder="Customer name"
+        />
+        <el-select
+          [(value)]="status"
+          multiple
+          ariaLabel="Status"
+          placeholder="Status"
+        >
+          <el-select-item value="shipped" label="Shipped"
+            >Shipped</el-select-item
+          >
+          <el-select-item value="pending" label="Pending"
+            >Pending</el-select-item
+          >
+          <el-select-item value="returned" label="Returned"
+            >Returned</el-select-item
+          >
+        </el-select>
+        <el-select [(value)]="region" ariaLabel="Region" placeholder="Region">
+          <el-select-item value="eu" label="Europe">Europe</el-select-item>
+          <el-select-item value="na" label="North America"
+            >North America</el-select-item
+          >
+          <el-select-item value="apac" label="Asia Pacific"
+            >Asia Pacific</el-select-item
+          >
+        </el-select>
+      </el-filter-bar>
+      <ul class="docs-page__steps">
+        @for (order of results(); track order.id) {
+        <li>
+          <code>#{{ order.id }}</code> {{ order.customer }} · {{
+          statusLabel(order.status) }}
+        </li>
+        } @empty {
+        <li>No orders match these filters.</li>
+        }
+      </ul>
+    </div>
+    <ng-template #standards>
+      <p>
+        Controls sit in a labelled <code>group</code>; chips are a labelled
+        list. Each remove button is named in full ("Remove Status: Pending").
+        After a removal, focus moves to the next chip, or to the first control
+        when none are left, so keyboard users are not dropped to the top of the
+        page.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put your controls inside <code>el-filter-bar</code> and give it the
+      applied filters. The bar does not filter data; it shows and removes
+      filters.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="derived-filters">Chips derived from controls</h2>
+    <p class="docs-page__section-lead">
+      The example above keeps each control's value in its own signal and
+      computes the chips from them. Removing a chip resets the matching control
+      in <code>(filterRemoved)</code>; <code>(cleared)</code> resets them all.
+      The controls stay the single source of truth.
+    </p>
+    <app-code-block [code]="derivedCode" language="typescript" />
+  </section>
+
+  <section>
+    <h2 id="two-way">Filters as the state</h2>
+    <app-docs-example [code]="twoWayCode">
+      <div class="docs-field-demo">
+        <el-filter-bar ariaLabel="Issue filters" [(filters)]="tags" />
+      </div>
+      <ng-template #standards>
+        <p>
+          With <code>[(filters)]</code> the bar updates the list itself. This
+          suits saved views and URL query params, where there is no control per
+          field.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="helpers">Helpers</h2>
+    <p class="docs-page__section-lead">
+      Pure functions that return a new array, for building the list.
+    </p>
+    <app-code-block [code]="helpersCode" language="typescript" />
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <h3>el-filter-bar</h3>
+    <app-props-table [props]="props" />
+    <h3>ElFilter</h3>
+    <app-props-table [props]="filterShape" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Controls in <code>role="group"</code> named by <code>ariaLabel</code>;
+        chips in a <code>ul</code> named by <code>activeLabel</code>.
+      </li>
+      <li>One tab stop per chip: its remove button, with a full name.</li>
+      <li>
+        Focus moves to the next chip, the previous one, or the first control
+        after a removal or Clear all.
+      </li>
+      <li><code>summary</code> is a <code>role="status"</code> region.</li>
+      <li>
+        Controls wrap at about 12rem each, so the bar works at 320 px. No
+        animation.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Chips use the surface-container and outline-variant roles; the remove
+      button uses the hover and primary roles. Override them on a wrapper, or
+      see <a routerLink="/docs/theming">Theming</a> for the full list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>
