@@ -67,6 +67,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'List', path: '/docs/components/list' },
       { label: 'Tree', path: '/docs/components/tree' },
       { label: 'Sortable List', path: '/docs/components/sortable-list' },
+      { label: 'Kanban', path: '/docs/components/kanban' },
       { label: 'Timeline', path: '/docs/components/timeline' },
       { label: 'Infinite Scroll', path: '/docs/components/infinite-scroll' },
       { label: 'Attachment', path: '/docs/components/attachment' },
