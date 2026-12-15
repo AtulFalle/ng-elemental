@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
 ### Added
 
 - Resizable docs: "Split pane layout" recipe (nested groups for a file list | diff / comments layout); `split pane`, `splitter` and `split view` now find `resizable` in CLI/MCP search. Replaces the planned `split-pane` component (#100)
@@ -196,7 +198,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ElLabel` form-oriented label component (`ng-elemental add label`)
 
-[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.2.0
 [1.1.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.1.0
 [1.0.2]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.0.2
 [1.0.1]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.0.1
