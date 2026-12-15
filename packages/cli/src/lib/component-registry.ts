@@ -154,9 +154,19 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['avatar'],
   },
   {
+    name: 'key-value',
+    assetGlobs: ['key-value.{ts,scss}', 'key-value-item.{ts,html,scss}'],
+    requiredBasenames: ['key-value', 'key-value-item'],
+  },
+  {
     name: 'card',
     assetGlobs: ['card.{ts,html,scss}'],
     requiredBasenames: ['card'],
+  },
+  {
+    name: 'stat',
+    assetGlobs: ['stat.{ts,html,scss}'],
+    requiredBasenames: ['stat'],
   },
   {
     name: 'container',

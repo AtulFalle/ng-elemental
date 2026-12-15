@@ -325,6 +325,25 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'key-value',
+    kind: 'component',
+    title: 'Key-Value',
+    description:
+      'Read-only list of labelled values (order details, settings, resource metadata) with horizontal or stacked layout and an optional copy button per value.',
+    keywords: ['key value', 'description list', 'details', 'metadata', 'properties', 'dl', 'copy'],
+    selectors: ['el-key-value', 'el-key-value-item'],
+    classNames: ['ElKeyValue', 'ElKeyValueItem'],
+    usage: `<el-key-value ariaLabel="Order details" divided>
+  <el-key-value-item label="Order">#10482</el-key-value-item>
+  <el-key-value-item label="Placed">12 Dec 2026, 14:05</el-key-value-item>
+  <el-key-value-item label="Tracking number" copyable mono>1Z999AA10123456784</el-key-value-item>
+</el-key-value>`,
+    registryDependencies: ['button', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/key-value',
+    category: 'components',
+  },
+  {
     name: 'card',
     kind: 'component',
     title: 'Card',
@@ -349,6 +368,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: [],
     npmDependencies: [],
     docsPath: '/components/card',
+    category: 'components',
+  },
+  {
+    name: 'stat',
+    kind: 'component',
+    title: 'Stat',
+    description:
+      'Single metric with label, value, signed delta coloured by whether the change is good, and slots for a sparkline and an action.',
+    keywords: ['stat', 'stats', 'metric', 'kpi', 'dashboard', 'delta', 'trend', 'sparkline'],
+    selectors: ['el-stat'],
+    classNames: ['ElStat'],
+    usage: `<el-stat label="Monthly revenue" value="$48,210" delta="+12.4%" deltaLabel="vs November" />
+<el-stat label="p95 latency" value="182 ms" delta="-38 ms" invertTrend appearance="outlined" />`,
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/stat',
     category: 'components',
   },
   {
