@@ -205,9 +205,24 @@
             "output": "registry/avatar"
           },
           {
+            "glob": "key-value.{ts,scss}",
+            "input": "packages/ui/src/lib/key-value",
+            "output": "registry/key-value"
+          },
+          {
+            "glob": "key-value-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/key-value",
+            "output": "registry/key-value"
+          },
+          {
             "glob": "card.{ts,html,scss}",
             "input": "packages/ui/src/lib/card",
             "output": "registry/card"
+          },
+          {
+            "glob": "stat.{ts,html,scss}",
+            "input": "packages/ui/src/lib/stat",
+            "output": "registry/stat"
           },
           {
             "glob": "container.{ts,html,scss}",
@@ -228,6 +243,11 @@
             "glob": "aspect-ratio.{ts,html,scss}",
             "input": "packages/ui/src/lib/aspect-ratio",
             "output": "registry/aspect-ratio"
+          },
+          {
+            "glob": "image.{ts,html,scss}",
+            "input": "packages/ui/src/lib/image",
+            "output": "registry/image"
           },
           {
             "glob": "scroll-area.{ts,html,scss}",
@@ -313,6 +333,16 @@
             "glob": "tree-virtual.ts",
             "input": "packages/ui/src/lib/tree",
             "output": "registry/tree"
+          },
+          {
+            "glob": "timeline.{ts,scss}",
+            "input": "packages/ui/src/lib/timeline",
+            "output": "registry/timeline"
+          },
+          {
+            "glob": "timeline-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/timeline",
+            "output": "registry/timeline"
           },
           {
             "glob": "infinite-scroll.ts",
@@ -558,6 +588,16 @@
             "glob": "popover.token.ts",
             "input": "packages/ui/src/lib/popover",
             "output": "registry/popover"
+          },
+          {
+            "glob": "hover-card.ts",
+            "input": "packages/ui/src/lib/hover-card",
+            "output": "registry/hover-card"
+          },
+          {
+            "glob": "hover-card-panel.{ts,scss}",
+            "input": "packages/ui/src/lib/hover-card",
+            "output": "registry/hover-card"
           },
           {
             "glob": "dialog.{ts,html,scss}",
