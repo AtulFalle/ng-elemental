@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  ElSortableGroup,
   ElSortableItem,
   ElSortableList,
   type ElSortableListReorder,
+  type ElSortableTransfer,
   ElTab,
   ElTabContent,
   ElTabs,
@@ -21,6 +23,12 @@ interface ReleaseStep {
   owner: string;
 }
 
+interface Ticket {
+  id: string;
+  label: string;
+  points: number;
+}
+
 interface Track {
   id: number;
   label: string;
@@ -34,6 +42,7 @@ interface Track {
     RouterLink,
     ElSortableList,
     ElSortableItem,
+    ElSortableGroup,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -55,6 +64,19 @@ interface Track {
     .docs-sortable-demo__meta {
       color: var(--el-color-on-surface-variant);
       font-variant-numeric: tabular-nums;
+    }
+
+    .docs-sortable-demo__board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 1.5rem;
+    }
+
+    .docs-sortable-demo__column-title {
+      margin: 0 0 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--el-color-on-surface-variant);
     }
 
     .docs-sortable-demo__status {
@@ -91,6 +113,24 @@ export class SortableListDocPage {
   ]);
   protected readonly lastMove = signal('');
 
+  protected readonly backlog = signal<readonly Ticket[]>([
+    { id: 'PAY-212', label: 'Retry failed card payments', points: 5 },
+    { id: 'PAY-219', label: 'Show VAT on receipts', points: 2 },
+    { id: 'PAY-224', label: 'Export payouts as CSV', points: 3 },
+  ]);
+  protected readonly sprint = signal<readonly Ticket[]>([
+    { id: 'PAY-198', label: 'Refund partial orders', points: 8 },
+  ]);
+  protected readonly lastTransfer = signal('');
+
+  protected onTicketTransfer(event: ElSortableTransfer): void {
+    const ticket = event.item as Ticket;
+    const column = event.currentKey === 'sprint' ? 'This sprint' : 'Backlog';
+    this.lastTransfer.set(
+      `Saved: ${ticket.id} moved to ${column}, position ${event.currentIndex + 1}.`,
+    );
+  }
+
   protected onTrackReorder(event: ElSortableListReorder<Track>): void {
     this.lastMove.set(
       `Saved: "${event.item.label}" moved from ${event.previousIndex + 1} to ${event.currentIndex + 1}.`,
@@ -104,7 +144,8 @@ npx @ng-elemental/cli add sortable-list`;
 ui/sortable-list/sortable-list.html
 ui/sortable-list/sortable-list.scss
 ui/sortable-list/sortable-item-def.ts
-ui/sortable-list/sortable-list-utils.ts`;
+ui/sortable-list/sortable-list-utils.ts
+ui/sortable-list/sortable-group.ts`;
 
   protected readonly importSnippet = `import { ElSortableItem, ElSortableList } from './ui/sortable-list/sortable-list';`;
 
@@ -140,6 +181,27 @@ save(event: ElSortableListReorder<Track>) {
   this.api.moveTrack(event.item.id, event.currentIndex);
 }`;
 
+  protected readonly connectedCode = `<div class="board" elSortableGroup (transfer)="save($event)">
+  <section>
+    <h3 id="backlog-title">Backlog</h3>
+    <el-sortable-list key="backlog" [(items)]="backlog" ariaLabelledby="backlog-title">
+      <ng-template elSortableItem let-ticket>{{ ticket.id }} {{ ticket.label }}</ng-template>
+    </el-sortable-list>
+  </section>
+  <section>
+    <h3 id="sprint-title">This sprint</h3>
+    <el-sortable-list key="sprint" [(items)]="sprint" ariaLabelledby="sprint-title">
+      <ng-template elSortableItem let-ticket>{{ ticket.id }} {{ ticket.label }}</ng-template>
+    </el-sortable-list>
+  </section>
+</div>
+
+save(event: ElSortableTransfer) {
+  // Both arrays are already updated.
+  // event.previousKey 'backlog', event.currentKey 'sprint', plus both indexes
+  this.api.moveTicket(event.item.id, event.currentKey, event.currentIndex);
+}`;
+
   protected readonly disabledCode = `<el-sortable-list [(items)]="steps" [disabled]="saving()" ariaLabel="Release checklist">
   ...
 </el-sortable-list>`;
@@ -153,6 +215,7 @@ While a row is picked up:
 Up / Down        Move it one position
 Home / End       Move it to the top / bottom
 Space / Enter    Drop it
+Left / Right     Move it to the previous / next list (inside elSortableGroup)
 Escape           Put it back where it started (also cancels a pointer drag)`;
 
   protected readonly scopedTokensCode = `.release-board {
@@ -202,11 +265,28 @@ Escape           Put it back where it started (also cancels a pointer drag)`;
       description: 'Disables every handle. Rows stay visible and readable.',
     },
     {
+      name: 'key',
+      type: 'string',
+      default: "'el-sortable-list-N'",
+      description:
+        'Identifies the list in elSortableGroup transfer events (previousKey / currentKey).',
+    },
+    {
       name: 'instructions',
       type: 'string',
       default: 'English keyboard hint',
       description:
-        'Text linked to each handle with aria-describedby. Override it to translate.',
+        'Text linked to each handle with aria-describedby. Override it to translate. Inside a group the default also mentions Left / Right.',
+    },
+  ];
+
+  protected readonly groupOutputs: PropDefinition[] = [
+    {
+      name: 'transfer',
+      type: 'ElSortableTransfer',
+      default: '—',
+      description:
+        '{ item, previousKey, currentKey, previousIndex, currentIndex } after a row moves to another list. Both lists\' items are already updated; reorder is not emitted for these moves.',
     },
   ];
 

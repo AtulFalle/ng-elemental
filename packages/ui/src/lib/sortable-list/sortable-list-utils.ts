@@ -72,3 +72,41 @@ export function sortableShift(
   }
   return 0;
 }
+
+/**
+ * Index a row from another list would be inserted at when its centre sits at
+ * `centre` (a clientY value) over a list whose rows measure `rects`.
+ */
+export function sortableInsertIndex(
+  rects: readonly ElSortableRect[],
+  centre: number,
+): number {
+  let index = 0;
+  for (const rect of rects) {
+    if (centre > rect.top + rect.height / 2) {
+      index++;
+    }
+  }
+  return index;
+}
+
+/**
+ * Moves the entry at `from` in `source` to `to` in `target`. Returns new
+ * copies of both arrays; the inputs are left untouched. `to` is clamped to
+ * the end of the target.
+ */
+export function transferSortableItem<T>(
+  source: readonly T[],
+  target: readonly T[],
+  from: number,
+  to: number,
+): { source: T[]; target: T[] } {
+  const nextSource = [...source];
+  const nextTarget = [...target];
+  if (from < 0 || from >= nextSource.length) {
+    return { source: nextSource, target: nextTarget };
+  }
+  const [moved] = nextSource.splice(from, 1);
+  nextTarget.splice(Math.max(0, Math.min(to, nextTarget.length)), 0, moved);
+  return { source: nextSource, target: nextTarget };
+}

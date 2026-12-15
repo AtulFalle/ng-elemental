@@ -113,6 +113,63 @@
   </section>
 
   <section>
+    <h2 id="connected-lists">Connected lists</h2>
+    <p class="docs-page__section-lead">
+      Wrap lists in <code>elSortableGroup</code> to move rows between them.
+      Drag a row onto another list, or pick it up with Space and press Left or
+      Right. The group emits <code>transfer</code> with the <code>key</code> of
+      both lists, after both arrays have been updated.
+    </p>
+    <app-docs-example [code]="connectedCode">
+      <div
+        class="docs-sortable-demo__board"
+        elSortableGroup
+        (transfer)="onTicketTransfer($event)"
+      >
+        <div>
+          <h3 class="docs-sortable-demo__column-title" id="docs-backlog-title">
+            Backlog
+          </h3>
+          <el-sortable-list
+            key="backlog"
+            [(items)]="backlog"
+            ariaLabelledby="docs-backlog-title"
+          >
+            <ng-template elSortableItem let-ticket>
+              <div class="docs-sortable-demo__row">
+                <span>{{ ticket.label }}</span>
+                <span class="docs-sortable-demo__meta">{{ ticket.id }}</span>
+              </div>
+            </ng-template>
+          </el-sortable-list>
+        </div>
+        <div>
+          <h3 class="docs-sortable-demo__column-title" id="docs-sprint-title">
+            This sprint
+          </h3>
+          <el-sortable-list
+            key="sprint"
+            [(items)]="sprint"
+            ariaLabelledby="docs-sprint-title"
+          >
+            <ng-template elSortableItem let-ticket>
+              <div class="docs-sortable-demo__row">
+                <span>{{ ticket.label }}</span>
+                <span class="docs-sortable-demo__meta">{{ ticket.id }}</span>
+              </div>
+            </ng-template>
+          </el-sortable-list>
+        </div>
+      </div>
+      <p class="docs-sortable-demo__status">{{ lastTransfer() }}</p>
+    </app-docs-example>
+    <p>
+      An empty list in a group keeps a 44 px drop area. A disabled list is
+      skipped: rows cannot be dragged into it, and Left / Right jump over it.
+    </p>
+  </section>
+
+  <section>
     <h2 id="disabled">Disabled</h2>
     <p class="docs-page__section-lead">
       Set <code>disabled</code> while a save is in flight, or for users who can
@@ -145,6 +202,8 @@
     <app-props-table [props]="props" />
     <h3>Outputs</h3>
     <app-props-table [props]="outputs" />
+    <h3>[elSortableGroup] outputs</h3>
+    <app-props-table [props]="groupOutputs" />
     <h3>Slots</h3>
     <app-props-table [props]="slots" />
   </section>
@@ -161,6 +220,7 @@
         Keyboard instructions are linked to every handle with
         <code>aria-describedby</code>; pick-up, move, drop, and cancel are
         announced in an assertive live region with the new position ("3 of 5").
+        Moves between lists also name the list the row landed in.
       </li>
       <li>
         Handles use a roving tabindex, so a long list is one Tab stop. Focus
