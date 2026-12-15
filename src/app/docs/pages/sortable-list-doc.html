@@ -115,53 +115,58 @@
   <section>
     <h2 id="connected-lists">Connected lists</h2>
     <p class="docs-page__section-lead">
-      Wrap lists in <code>elSortableGroup</code> to move rows between them.
-      Drag a row onto another list, or pick it up with Space and press Left or
-      Right. The group emits <code>transfer</code> with the <code>key</code> of
-      both lists, after both arrays have been updated.
+      Wrap lists in <code>elSortableGroup</code> to move rows between them. Drag
+      a row onto another list, or pick it up with Space and press Left or Right.
+      The group emits <code>transfer</code> with the <code>key</code> of both
+      lists, after both arrays have been updated.
     </p>
     <app-docs-example [code]="connectedCode">
-      <div
-        class="docs-sortable-demo__board"
-        elSortableGroup
-        (transfer)="onTicketTransfer($event)"
-      >
-        <div>
-          <h3 class="docs-sortable-demo__column-title" id="docs-backlog-title">
-            Backlog
-          </h3>
-          <el-sortable-list
-            key="backlog"
-            [(items)]="backlog"
-            ariaLabelledby="docs-backlog-title"
-          >
-            <ng-template elSortableItem let-ticket>
-              <div class="docs-sortable-demo__row">
-                <span>{{ ticket.label }}</span>
-                <span class="docs-sortable-demo__meta">{{ ticket.id }}</span>
-              </div>
-            </ng-template>
-          </el-sortable-list>
+      <div class="docs-field-demo">
+        <div
+          class="docs-sortable-demo__board"
+          elSortableGroup
+          (transfer)="onTicketTransfer($event)"
+        >
+          <div>
+            <h3
+              class="docs-sortable-demo__column-title"
+              id="docs-backlog-title"
+            >
+              Backlog
+            </h3>
+            <el-sortable-list
+              key="backlog"
+              [(items)]="backlog"
+              ariaLabelledby="docs-backlog-title"
+            >
+              <ng-template elSortableItem let-ticket>
+                <div class="docs-sortable-demo__row">
+                  <span>{{ ticket.label }}</span>
+                  <span class="docs-sortable-demo__meta">{{ ticket.id }}</span>
+                </div>
+              </ng-template>
+            </el-sortable-list>
+          </div>
+          <div>
+            <h3 class="docs-sortable-demo__column-title" id="docs-sprint-title">
+              This sprint
+            </h3>
+            <el-sortable-list
+              key="sprint"
+              [(items)]="sprint"
+              ariaLabelledby="docs-sprint-title"
+            >
+              <ng-template elSortableItem let-ticket>
+                <div class="docs-sortable-demo__row">
+                  <span>{{ ticket.label }}</span>
+                  <span class="docs-sortable-demo__meta">{{ ticket.id }}</span>
+                </div>
+              </ng-template>
+            </el-sortable-list>
+          </div>
         </div>
-        <div>
-          <h3 class="docs-sortable-demo__column-title" id="docs-sprint-title">
-            This sprint
-          </h3>
-          <el-sortable-list
-            key="sprint"
-            [(items)]="sprint"
-            ariaLabelledby="docs-sprint-title"
-          >
-            <ng-template elSortableItem let-ticket>
-              <div class="docs-sortable-demo__row">
-                <span>{{ ticket.label }}</span>
-                <span class="docs-sortable-demo__meta">{{ ticket.id }}</span>
-              </div>
-            </ng-template>
-          </el-sortable-list>
-        </div>
+        <p class="docs-sortable-demo__status">{{ lastTransfer() }}</p>
       </div>
-      <p class="docs-sortable-demo__status">{{ lastTransfer() }}</p>
     </app-docs-example>
     <p>
       An empty list in a group keeps a 44 px drop area. A disabled list is

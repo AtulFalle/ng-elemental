@@ -64,6 +64,7 @@ interface Track {
     .docs-sortable-demo__meta {
       color: var(--el-color-on-surface-variant);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .docs-sortable-demo__board {
@@ -286,7 +287,7 @@ Escape           Put it back where it started (also cancels a pointer drag)`;
       type: 'ElSortableTransfer',
       default: '—',
       description:
-        '{ item, previousKey, currentKey, previousIndex, currentIndex } after a row moves to another list. Both lists\' items are already updated; reorder is not emitted for these moves.',
+        "{ item, previousKey, currentKey, previousIndex, currentIndex } after a row moves to another list. Both lists' items are already updated; reorder is not emitted for these moves.",
     },
   ];
 
