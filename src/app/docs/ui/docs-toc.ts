@@ -15,8 +15,13 @@ export interface DocsTocItem {
   label: string;
 }
 
-/** Sticky header (56px) plus a little room, in px from the top of the viewport. */
-const READING_LINE_PX = 96;
+/**
+ * The reading line, in px from the top of the viewport: a quarter of the way down, and
+ * never above the sticky header (56px) plus some room.
+ */
+function readingLine(): number {
+  return Math.max(96, window.innerHeight * 0.25);
+}
 
 function slugify(text: string): string {
   return text
@@ -140,8 +145,8 @@ export class DocsToc {
   }
 
   /**
-   * The active item is the last heading whose top has passed the line just under the
-   * sticky header. Reading position, not visibility, so a fast scroll or a long section
+   * The active item is the last heading whose top has passed the reading line.
+   * Reading position, not visibility, so a fast scroll or a long section
    * can't leave an earlier heading highlighted. At the bottom of the page the last
    * heading wins, since it may never reach the line.
    */
@@ -155,12 +160,13 @@ export class DocsToc {
     const atBottom =
       window.scrollY > 0 &&
       window.innerHeight + window.scrollY >= doc.scrollHeight - 2;
+    const line = readingLine();
     let active = headings[0];
     if (atBottom) {
       active = headings[headings.length - 1];
     } else {
       for (const heading of headings) {
-        if (heading.getBoundingClientRect().top <= READING_LINE_PX) {
+        if (heading.getBoundingClientRect().top <= line) {
           active = heading;
         } else {
           break;
