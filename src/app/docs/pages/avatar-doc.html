@@ -7,27 +7,22 @@
       </div>
     </div>
     <p class="docs-lead">
-      Circular user or entity mark. Content priority:
-      <code>src</code> → <code>initials</code> → <code>icon</code> (default
-      <code>user</code>). Image load errors fall through to the next option.
+      A round mark for a person or account that shows a photo, initials or an
+      icon, in that order. For a name and details next to the mark, build a
+      <a routerLink="/docs/components/user-profile">User Profile</a>; for
+      content pictures, use <a routerLink="/docs/components/image">Image</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div style="display: flex; align-items: center; gap: 1rem">
+    <div class="docs-row">
       <el-avatar
         src="https://i.pravatar.cc/150?u=ng-elemental-docs"
-        alt="Example user"
+        alt="Priya Raman"
       />
-      <el-avatar initials="JD" alt="Jane Doe" />
-      <el-avatar alt="Account" />
+      <el-avatar initials="TO" alt="Tomás Ortega" />
+      <el-avatar alt="Unassigned" />
     </div>
-    <ng-template #standards>
-      <p>
-        Every avatar needs an accessible name via <code>alt</code>. Images use native
-        <code>alt</code>; initials and icon fallbacks use <code>aria-label</code>.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -39,21 +34,23 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>Needs <code>icon</code> for the fallback mark. The CLI adds it.</p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Add the icon component, which draws the fallback mark.</p>
+              <app-docs-snippet [code]="manualIconCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -64,75 +61,145 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Pass a truncated <code>initials</code> string yourself. Requires
-      <code>npx @ng-elemental/cli add icon</code> for the icon fallback.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="sizes">Sizes</h2>
-    <app-docs-example [code]="sizesCode">
-      <div style="display: flex; align-items: center; gap: 1rem">
-        <el-avatar size="sm" initials="SM" alt="Small" />
-        <el-avatar size="md" initials="MD" alt="Medium" />
-        <el-avatar size="lg" initials="LG" alt="Large" />
-      </div>
-      <ng-template #standards>
-        <p>
-          Sizes scale the mark without changing naming. Failed image loads fall back to
-          initials or icon automatically.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="custom-icon">Custom icon</h2>
-    <app-docs-example [code]="iconCode">
-      <el-avatar icon="star" alt="Starred" />
-      <ng-template #standards>
-        <p>
-          Custom icons still require <code>alt</code> text. The icon is decorative inside the
-          named avatar shell.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Avatar is presentational identity — not a button unless wrapped by one.
+    <h2 id="fall-back-when-a-photo-fails">Fall back when a photo fails</h2>
+    <p class="docs-page__section-lead">
+      If the image fires <code>error</code>, the avatar shows
+      <code>initials</code>. With no initials it shows the
+      <code>user</code> icon. A new <code>src</code> value is tried again.
     </p>
+    <app-docs-example [code]="fallbackCode">
+      <div class="docs-row">
+        <el-avatar
+          src="/avatars/missing-photo.jpg"
+          initials="TO"
+          alt="Tomás Ortega"
+        />
+        <el-avatar src="/avatars/missing-photo.jpg" alt="Lena Fischer" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="match-the-size-to-the-row">Match the size to the row</h2>
+    <p class="docs-page__section-lead">
+      <code>sm</code> is 2rem for dense lists such as ticket assignees,
+      <code>md</code> is 2.5rem, and <code>lg</code> is 3rem for a profile
+      header. Initials and the icon scale with it.
+    </p>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-row">
+        <el-avatar size="sm" initials="LF" alt="Lena Fischer" />
+        <el-avatar size="md" initials="LF" alt="Lena Fischer" />
+        <el-avatar size="lg" initials="LF" alt="Lena Fischer" />
+        <el-avatar size="sm" alt="Unassigned" />
+        <el-avatar size="md" alt="Unassigned" />
+        <el-avatar size="lg" alt="Unassigned" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="mark-a-team-or-system-account">Mark a team or system account</h2>
+    <p class="docs-page__section-lead">
+      Set <code>icon</code> to a Font Awesome name, without the
+      <code>fa-</code> prefix, for accounts that are not a person. It only shows
+      when there is no photo and no initials.
+    </p>
+    <app-docs-example [code]="iconCode">
+      <div class="docs-row">
+        <el-avatar icon="robot" alt="Release bot" />
+        <el-avatar icon="users" alt="Billing team" />
+        <el-avatar icon="headset" alt="Support queue" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="hide-the-avatar-next-to-a-visible-name">
+      Hide the avatar next to a visible name
+    </h2>
+    <p class="docs-page__section-lead">
+      When the name is already printed beside it, pass <code>alt=""</code>.
+      Screen readers then read the name once. Initials and icon marks get
+      <code>aria-hidden</code>, and a photo gets an empty <code>alt</code>.
+    </p>
+    <app-docs-example [code]="decorativeCode">
+      <div class="docs-stack">
+        @for (reply of ticketReplies; track reply.name) {
+        <div class="docs-row">
+          <el-avatar size="sm" [initials]="reply.initials" alt="" />
+          <span>{{ reply.name }} replied to ticket #4821</span>
+        </div>
+        }
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: deriving initials from a name (pass one or two letters
+      yourself; the avatar shows the whole string), a group with a "+3" overflow
+      count, a status dot, a square shape, sizes other than <code>sm</code>,
+      <code>md</code> and <code>lg</code>, and <code>srcset</code> or
+      <code>loading="lazy"</code> on the image.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>None. A failed image load is handled inside the avatar.</p>
+    <h3>Content</h3>
+    <p>None. Projected content is not rendered.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>Images expose <code>alt</code>; fallbacks use <code>role="img"</code> and <code>aria-label</code>.</li>
-      <li>Broken images fall through to initials or icon without losing the name.</li>
-      <li>Initials contrast meets WCAG against the fallback fill.</li>
-      <li>Do not make the avatar itself clickable — wrap with a link or button when needed.</li>
+      <li>
+        A photo renders a native <code>&lt;img&gt;</code> with
+        <code>alt</code> as its text.
+      </li>
+      <li>
+        Initials and icon marks render a
+        <code>&lt;span role="img"&gt;</code> with <code>alt</code> as its
+        <code>aria-label</code>. The initials text and the icon are not read
+        separately.
+      </li>
+      <li>
+        With an empty <code>alt</code>, initials and icon marks get
+        <code>aria-hidden="true"</code>, and a photo gets <code>alt=""</code>.
+      </li>
+      <li>
+        The avatar is not focusable and has no click handler. To make it open a
+        profile, wrap it in a link or an <code>el-button</code> that carries the
+        name.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Initials and icon: <code>--el-color-primary</code>,
+        <code>--el-color-primary-container</code>,
+        <code>--el-color-outline</code>
+      </li>
+      <li>
+        Shape and type: <code>--el-radius-full</code>,
+        <code>--el-border-width</code>,
+        <code>--el-font-sans</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (1.1.1, 1.4.3).
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Override a token on a wrapper to change every avatar inside it. The full
+      list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
