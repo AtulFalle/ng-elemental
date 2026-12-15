@@ -7,21 +7,16 @@
       </div>
     </div>
     <p class="docs-lead">
-      Material Design 3 checkbox with label text, left/right label placement,
-      and indeterminate support.
+      A yes/no choice that takes effect when the form is saved, or one pick from a list where
+      several can be on. For a setting that applies the moment it is flipped, use
+      <a routerLink="/docs/components/slide-toggle">Slide Toggle</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-checkbox [(checked)]="accepted" inputId="terms-preview">
-      Accept terms and conditions
+    <el-checkbox [(checked)]="overdueReminder" inputId="overdue-reminder-preview">
+      Email me when an invoice is 7 days overdue
     </el-checkbox>
-    <ng-template #standards>
-      <p>
-        Uses a native checkbox with visible label text as the accessible name.
-        Focus ring appears on keyboard focus via <code>:focus-visible</code>.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -33,25 +28,23 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>Needs <code>icon</code> for the check mark. The CLI adds it.</p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency if you need icons.</p>
+              <p>Add the icon component, which draws the check mark.</p>
               <app-docs-snippet [code]="manualIconCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -62,58 +55,177 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Project label text as content and bind checked state with two-way binding:
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="checkbox-list">Checkbox list</h2>
-    <app-docs-example [code]="listCode">
+    <h2 id="select-all-with-a-mixed-state">Select all with a mixed state</h2>
+    <p class="docs-page__section-lead">
+      <code>indeterminate</code> draws a dash and sets <code>aria-checked="mixed"</code>. The
+      checkbox doesn't compute it: derive it from the children, and set every child from the
+      parent's <code>(checkedChange)</code>.
+    </p>
+    <app-docs-example [code]="selectAllCode">
       <div class="docs-stack">
-        <el-checkbox [(checked)]="notifications" inputId="cb-notifications">Notifications</el-checkbox>
-        <el-checkbox [(checked)]="marketing" inputId="cb-marketing">Marketing emails</el-checkbox>
-        <el-checkbox [indeterminate]="true" inputId="cb-select-all">Select all</el-checkbox>
+        <el-checkbox
+          [checked]="allColumns()"
+          [indeterminate]="someColumns()"
+          (checkedChange)="setAllColumns($event)"
+          inputId="export-all"
+        >
+          All columns
+        </el-checkbox>
+        <div class="docs-stack docs-page__nested">
+          @for (column of exportColumns(); track column.id) {
+            <el-checkbox
+              [checked]="column.checked"
+              (checkedChange)="setColumn(column.id, $event)"
+              [inputId]="'export-' + column.id"
+            >
+              {{ column.label }}
+            </el-checkbox>
+          }
+        </div>
       </div>
-      <ng-template #standards>
-        <p>
-          Indeterminate state exposes <code>aria-checked="mixed"</code> for
-          parent/select-all patterns.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="states">States</h2>
-    <app-docs-example [code]="statesCode">
+    <h2 id="lock-an-option">Lock an option</h2>
+    <p class="docs-page__section-lead">
+      <code>disabled</code> sets the native attribute, so the box keeps its state but can't be
+      focused or changed. Say why in the label; a disabled control has no tooltip.
+    </p>
+    <app-docs-example [code]="disabledCode">
       <div class="docs-stack">
-        <el-checkbox [checked]="true" inputId="cb-checked">Checked</el-checkbox>
-        <el-checkbox [disabled]="true" inputId="cb-disabled">Disabled</el-checkbox>
-        <el-checkbox [error]="true" inputId="cb-error">Error</el-checkbox>
+        <el-checkbox [checked]="true" [disabled]="true" inputId="export-number-locked">
+          Invoice number (always exported)
+        </el-checkbox>
+        <el-checkbox [disabled]="true" inputId="export-tax-locked">
+          Tax breakdown (needs a VAT number in Settings)
+        </el-checkbox>
       </div>
-      <ng-template #standards>
-        <p>
-          Disabled uses the native attribute. Error adds a border cue beyond color alone.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
+    <h2 id="mark-a-required-agreement">Mark a required agreement</h2>
+    <p class="docs-page__section-lead">
+      <code>error</code> draws the box in <code>--el-color-error</code> and sets
+      <code>aria-invalid</code>. The checkbox doesn't render a message: put an
+      <code>el-form-error</code> under it, which is announced as an alert.
+    </p>
+    <app-docs-example [code]="errorCode">
+      <div class="docs-stack">
+        <el-checkbox
+          [(checked)]="termsAccepted"
+          [error]="!termsAccepted()"
+          inputId="dpa-terms"
+        >
+          I agree to the data processing terms
+        </el-checkbox>
+        @if (!termsAccepted()) {
+          <el-form-error>Accept the terms to create the workspace.</el-form-error>
+        }
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="put-the-label-first">Put the label first</h2>
+    <p class="docs-page__section-lead">
+      <code>labelPosition="left"</code> places the box after the text, for settings rows that
+      read as a sentence first. The text and the box are one click target either way.
+    </p>
+    <app-docs-example [code]="labelLeftCode">
+      <div class="docs-stack">
+        <el-checkbox labelPosition="left" [(checked)]="attachPdf" inputId="attach-pdf">
+          Attach PDF to invoice emails
+        </el-checkbox>
+        <el-checkbox labelPosition="left" [(checked)]="ccOwner" inputId="cc-owner">
+          Copy the account owner
+        </el-checkbox>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: Angular forms (<code>formControl</code>, <code>ngModel</code>; bind
+      <code>[(checked)]</code> instead), a <code>required</code> input, linking a help or error
+      message with <code>aria-describedby</code>, and a group component for a list of checkboxes
+      with one label.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
     <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>checkedChange</code> (<code>boolean</code>) fires when the user toggles the box. It is
+      the change half of <code>[(checked)]</code> and doesn't fire while
+      <code>disabled</code>.
+    </p>
+    <h3>Content</h3>
+    <p>The label text. It sits inside the <code>&lt;label&gt;</code>, so clicking it toggles the box.</p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Renders a native <code>&lt;input type="checkbox"&gt;</code> inside a
+        <code>&lt;label&gt;</code>. The projected text is its accessible name.
+      </li>
+      <li>
+        <code>indeterminate</code> sets the native <code>indeterminate</code> property and
+        <code>aria-checked="mixed"</code>.
+      </li>
+      <li><code>error</code> sets <code>aria-invalid="true"</code>.</li>
+      <li>
+        <code>disabled</code> sets the native <code>disabled</code> attribute, which removes the
+        box from the tab order.
+      </li>
+      <li>
+        Focus shows a 2 px <code>--el-color-primary</code> ring around the box on
+        <code>:focus-visible</code>.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Space</kbd></td>
+          <td>Toggles the box.</td>
+        </tr>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves focus to the next control; skips disabled boxes.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>Checked and focus: <code>--el-color-primary</code>, <code>--el-color-on-primary</code></li>
+      <li>Unchecked box and label: <code>--el-color-outline</code>, <code>--el-color-on-surface</code></li>
+      <li>Error: <code>--el-color-error</code></li>
+      <li>
+        Disabled: <code>--el-color-disabled</code>, <code>--el-color-disabled-container</code>,
+        <code>--el-color-disabled-container-subtle</code>
+      </li>
+      <li>Spacing and type: <code>--el-space-2</code>, <code>--el-font-sans</code></li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Override a token on a wrapper to change every checkbox inside it. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

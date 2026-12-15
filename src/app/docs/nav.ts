@@ -1,5 +1,9 @@
-/** Site-facing release label (docs header / landing). */
-export const DOCS_VERSION = '1.1.0';
+// The site shows the CLI's published version; reading the JSON keeps the header in step with each release.
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import { version as CLI_VERSION } from '../../../packages/cli/package.json';
+
+/** Site-facing release label (docs header / landing), read from the CLI package at build time. */
+export const DOCS_VERSION: string = CLI_VERSION;
 
 export interface DocNavItem {
   label: string;
@@ -11,92 +15,161 @@ export interface DocNavSection {
   items: DocNavItem[];
 }
 
+export interface DocNavLink {
+  label: string;
+  href: string;
+}
+
+export type ComponentGroup =
+  | 'Layout'
+  | 'Forms'
+  | 'Data display'
+  | 'Navigation'
+  | 'Overlays'
+  | 'Feedback'
+  | 'Utility';
+
+/** Sidebar order of the component groups. */
+export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
+  'Layout',
+  'Forms',
+  'Data display',
+  'Navigation',
+  'Overlays',
+  'Feedback',
+  'Utility',
+];
+
+export interface ComponentPage extends DocNavItem {
+  group: ComponentGroup;
+}
+
+/**
+ * Every page under /docs/components. Add one row when you add a page; the sidebar,
+ * search and pager pick it up, sorted by label inside its group.
+ */
+export const COMPONENT_PAGES: readonly ComponentPage[] = [
+  { label: 'Accordion', path: '/docs/components/accordion', group: 'Layout' },
+  { label: 'Aspect Ratio', path: '/docs/components/aspect-ratio', group: 'Layout' },
+  { label: 'Container', path: '/docs/components/container', group: 'Layout' },
+  { label: 'Grid', path: '/docs/components/grid', group: 'Layout' },
+  { label: 'Masonry', path: '/docs/components/masonry', group: 'Layout' },
+  { label: 'Resizable', path: '/docs/components/resizable', group: 'Layout' },
+  { label: 'Scroll Area', path: '/docs/components/scroll-area', group: 'Layout' },
+  { label: 'Separator', path: '/docs/components/separator', group: 'Layout' },
+  { label: 'Stack', path: '/docs/components/stack', group: 'Layout' },
+
+  { label: 'Autocomplete', path: '/docs/components/autocomplete', group: 'Forms' },
+  { label: 'Button', path: '/docs/components/button', group: 'Forms' },
+  { label: 'Checkbox', path: '/docs/components/checkbox', group: 'Forms' },
+  { label: 'Chip', path: '/docs/components/chip', group: 'Forms' },
+  { label: 'Date Picker', path: '/docs/components/datepicker', group: 'Forms' },
+  { label: 'Date Range Picker', path: '/docs/components/date-range-picker', group: 'Forms' },
+  { label: 'File Upload', path: '/docs/components/file-upload', group: 'Forms' },
+  { label: 'Form Error', path: '/docs/components/form-error', group: 'Forms' },
+  { label: 'Input', path: '/docs/components/input', group: 'Forms' },
+  { label: 'Label', path: '/docs/components/label', group: 'Forms' },
+  { label: 'Radio', path: '/docs/components/radio', group: 'Forms' },
+  { label: 'Segmented Button', path: '/docs/components/segmented-button', group: 'Forms' },
+  { label: 'Select', path: '/docs/components/select', group: 'Forms' },
+  { label: 'Slide Toggle', path: '/docs/components/slide-toggle', group: 'Forms' },
+  { label: 'Slider', path: '/docs/components/slider', group: 'Forms' },
+  { label: 'Textarea', path: '/docs/components/textarea', group: 'Forms' },
+
+  { label: 'Attachment', path: '/docs/components/attachment', group: 'Data display' },
+  { label: 'Avatar', path: '/docs/components/avatar', group: 'Data display' },
+  { label: 'Badge', path: '/docs/components/badge', group: 'Data display' },
+  { label: 'Card', path: '/docs/components/card', group: 'Data display' },
+  { label: 'Carousel', path: '/docs/components/carousel', group: 'Data display' },
+  { label: 'Column Selector', path: '/docs/components/column-selector', group: 'Data display' },
+  { label: 'Filter Bar', path: '/docs/components/filter-bar', group: 'Data display' },
+  { label: 'Image', path: '/docs/components/image', group: 'Data display' },
+  { label: 'Kanban', path: '/docs/components/kanban', group: 'Data display' },
+  { label: 'Key-Value', path: '/docs/components/key-value', group: 'Data display' },
+  { label: 'List', path: '/docs/components/list', group: 'Data display' },
+  { label: 'Sortable List', path: '/docs/components/sortable-list', group: 'Data display' },
+  { label: 'Stat', path: '/docs/components/stat', group: 'Data display' },
+  { label: 'Table', path: '/docs/components/table', group: 'Data display' },
+  { label: 'Timeline', path: '/docs/components/timeline', group: 'Data display' },
+  { label: 'Tree', path: '/docs/components/tree', group: 'Data display' },
+  { label: 'User Profile', path: '/docs/components/user-profile', group: 'Data display' },
+
+  { label: 'Breadcrumb', path: '/docs/components/breadcrumb', group: 'Navigation' },
+  { label: 'Menubar', path: '/docs/components/menubar', group: 'Navigation' },
+  { label: 'Navigation', path: '/docs/components/navigation', group: 'Navigation' },
+  { label: 'Pagination', path: '/docs/components/pagination', group: 'Navigation' },
+  { label: 'Stepper', path: '/docs/components/stepper', group: 'Navigation' },
+  { label: 'Tabs', path: '/docs/components/tabs', group: 'Navigation' },
+
+  { label: 'Command', path: '/docs/components/command', group: 'Overlays' },
+  { label: 'Dialog', path: '/docs/components/dialog', group: 'Overlays' },
+  { label: 'Drawer', path: '/docs/components/drawer', group: 'Overlays' },
+  { label: 'Hover Card', path: '/docs/components/hover-card', group: 'Overlays' },
+  { label: 'Menu', path: '/docs/components/menu', group: 'Overlays' },
+  { label: 'Popover', path: '/docs/components/popover', group: 'Overlays' },
+  { label: 'Sheet', path: '/docs/components/sheet', group: 'Overlays' },
+  { label: 'Tooltip', path: '/docs/components/tooltip', group: 'Overlays' },
+
+  { label: 'Alert', path: '/docs/components/alert', group: 'Feedback' },
+  { label: 'Empty State', path: '/docs/components/empty-state', group: 'Feedback' },
+  { label: 'Progress', path: '/docs/components/progress', group: 'Feedback' },
+  { label: 'Skeleton', path: '/docs/components/skeleton', group: 'Feedback' },
+  { label: 'Snackbar', path: '/docs/components/snackbar', group: 'Feedback' },
+  { label: 'Toast', path: '/docs/components/toast', group: 'Feedback' },
+
+  { label: 'Icon', path: '/docs/components/icon', group: 'Utility' },
+  { label: 'Infinite Scroll', path: '/docs/components/infinite-scroll', group: 'Utility' },
+];
+
+function byLabel(a: DocNavItem, b: DocNavItem): number {
+  return a.label.localeCompare(b.label, undefined, { sensitivity: 'base' });
+}
+
+function componentSections(): DocNavSection[] {
+  return COMPONENT_GROUPS.map((group) => ({
+    title: group,
+    items: COMPONENT_PAGES.filter((page) => page.group === group)
+      .map(({ label, path }) => ({ label, path }))
+      .sort(byLabel),
+  })).filter((section) => section.items.length > 0);
+}
+
+/**
+ * Site pages in reading order. Guide sections keep the order written here; component
+ * groups are sorted by label. The sidebar, search and previous/next pager all read this.
+ */
 export const DOC_NAV: DocNavSection[] = [
   {
-    title: 'Getting Started',
+    title: 'Getting started',
     items: [
       { label: 'Introduction', path: '/docs' },
       { label: 'Installation', path: '/docs/installation' },
-      { label: 'MCP server', path: '/docs/mcp' },
     ],
   },
   {
-    title: 'Theming',
-    items: [{ label: 'Overview', path: '/docs/theming' }],
+    title: 'Tooling',
+    items: [{ label: 'MCP server', path: '/docs/mcp' }],
   },
   {
-    title: 'Layout',
-    items: [
-      { label: 'Container', path: '/docs/components/container' },
-      { label: 'Stack', path: '/docs/components/stack' },
-      { label: 'Grid', path: '/docs/components/grid' },
-      { label: 'Masonry', path: '/docs/components/masonry' },
-      { label: 'Aspect Ratio', path: '/docs/components/aspect-ratio' },
-      { label: 'Scroll Area', path: '/docs/components/scroll-area' },
-      { label: 'Separator', path: '/docs/components/separator' },
-      { label: 'Resizable', path: '/docs/components/resizable' },
-    ],
+    title: 'Foundations',
+    items: [{ label: 'Theming', path: '/docs/theming' }],
+  },
+  ...componentSections(),
+];
+
+/** Sidebar-only links to files kept in the repository. */
+export const DOC_REFERENCE_LINKS: readonly DocNavLink[] = [
+  {
+    label: 'Changelog',
+    href: 'https://github.com/AtulFalle/ng-elemental/blob/master/CHANGELOG.md',
   },
   {
-    title: 'Components',
-    items: [
-      { label: 'Button', path: '/docs/components/button' },
-      { label: 'Icon', path: '/docs/components/icon' },
-      { label: 'Label', path: '/docs/components/label' },
-      { label: 'Form Error', path: '/docs/components/form-error' },
-      { label: 'Input', path: '/docs/components/input' },
-      { label: 'Textarea', path: '/docs/components/textarea' },
-      { label: 'Checkbox', path: '/docs/components/checkbox' },
-      { label: 'Slide Toggle', path: '/docs/components/slide-toggle' },
-      { label: 'Radio', path: '/docs/components/radio' },
-      { label: 'Select', path: '/docs/components/select' },
-      { label: 'Autocomplete', path: '/docs/components/autocomplete' },
-      { label: 'Date Picker', path: '/docs/components/datepicker' },
-      { label: 'Date Range Picker', path: '/docs/components/date-range-picker' },
-      { label: 'Chip', path: '/docs/components/chip' },
-      { label: 'Filter Bar', path: '/docs/components/filter-bar' },
-      { label: 'Badge', path: '/docs/components/badge' },
-      { label: 'Progress', path: '/docs/components/progress' },
-      { label: 'Slider', path: '/docs/components/slider' },
-      { label: 'Carousel', path: '/docs/components/carousel' },
-      { label: 'Avatar', path: '/docs/components/avatar' },
-      { label: 'Key-Value', path: '/docs/components/key-value' },
-      { label: 'User Profile', path: '/docs/components/user-profile' },
-      { label: 'Image', path: '/docs/components/image' },
-      { label: 'Card', path: '/docs/components/card' },
-      { label: 'Stat', path: '/docs/components/stat' },
-      { label: 'List', path: '/docs/components/list' },
-      { label: 'Tree', path: '/docs/components/tree' },
-      { label: 'Sortable List', path: '/docs/components/sortable-list' },
-      { label: 'Kanban', path: '/docs/components/kanban' },
-      { label: 'Timeline', path: '/docs/components/timeline' },
-      { label: 'Infinite Scroll', path: '/docs/components/infinite-scroll' },
-      { label: 'Attachment', path: '/docs/components/attachment' },
-      { label: 'File Upload', path: '/docs/components/file-upload' },
-      { label: 'Tabs', path: '/docs/components/tabs' },
-      { label: 'Stepper', path: '/docs/components/stepper' },
-      { label: 'Accordion', path: '/docs/components/accordion' },
-      { label: 'Table', path: '/docs/components/table' },
-      { label: 'Column Selector', path: '/docs/components/column-selector' },
-      { label: 'Pagination', path: '/docs/components/pagination' },
-      { label: 'Skeleton', path: '/docs/components/skeleton' },
-      { label: 'Breadcrumb', path: '/docs/components/breadcrumb' },
-      { label: 'Navigation', path: '/docs/components/navigation' },
-      { label: 'Tooltip', path: '/docs/components/tooltip' },
-      { label: 'Menu', path: '/docs/components/menu' },
-      { label: 'Menubar', path: '/docs/components/menubar' },
-      { label: 'Command', path: '/docs/components/command' },
-      { label: 'Popover', path: '/docs/components/popover' },
-      { label: 'Hover Card', path: '/docs/components/hover-card' },
-      { label: 'Dialog', path: '/docs/components/dialog' },
-      { label: 'Sheet', path: '/docs/components/sheet' },
-      { label: 'Drawer', path: '/docs/components/drawer' },
-      { label: 'Alert', path: '/docs/components/alert' },
-      { label: 'Toast', path: '/docs/components/toast' },
-      { label: 'Snackbar', path: '/docs/components/snackbar' },
-      { label: 'Empty State', path: '/docs/components/empty-state' },
-      { label: 'Segmented Button', path: '/docs/components/segmented-button' },
-    ],
+    label: 'Roadmap',
+    href: 'https://github.com/AtulFalle/ng-elemental/blob/master/ROADMAP.md',
+  },
+  {
+    label: 'Contributing',
+    href: 'https://github.com/AtulFalle/ng-elemental/blob/master/CONTRIBUTING.md',
   },
 ];
 

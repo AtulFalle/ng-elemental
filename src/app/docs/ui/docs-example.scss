@@ -1,9 +1,9 @@
 .docs-example {
   position: relative;
-  margin-top: 1rem;
-  border: 1px solid var(--docs-border);
-  border-radius: 0.75rem;
-  background: var(--docs-surface);
+  margin-top: var(--el-space-4);
+  border: 1px solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-md);
+  background: var(--el-color-surface-container-low);
   overflow: hidden;
 }
 
@@ -24,10 +24,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  min-height: 10rem;
-  padding: 3rem 1.5rem 2rem;
+  justify-content: flex-start;
+  gap: var(--el-space-3);
+  padding: calc(var(--el-space-8) + var(--el-space-4)) var(--el-space-6)
+    var(--el-space-6);
 }
 
 .docs-example__code {

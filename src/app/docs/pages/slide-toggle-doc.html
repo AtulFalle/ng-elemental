@@ -7,21 +7,16 @@
       </div>
     </div>
     <p class="docs-lead">
-      On/off switch with size variants, left/right inline text, and optional
-      track or thumb icon slots.
+      An on/off switch for a setting that applies as soon as it is flipped, with no Save button.
+      For a choice that waits for a form to be submitted, use
+      <a routerLink="/docs/components/checkbox">Checkbox</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-slide-toggle [(checked)]="notifications" inputId="notifications-preview">
-      Notifications
+    <el-slide-toggle [(checked)]="autoReceipts" inputId="auto-receipts-preview">
+      Email a receipt when a payment arrives
     </el-slide-toggle>
-    <ng-template #standards>
-      <p>
-        Uses <code>role="switch"</code> with visible label text as the name.
-        Space toggles while focused.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -33,25 +28,22 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Custom on/off icons also need <code>icon</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No other components needed. Add <code>icon</code> too if you put icons on the track
+            or thumb.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency if you need icons.</p>
-              <app-docs-snippet [code]="manualIconCode" />
-            </li>
-            <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -62,58 +54,179 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Project inline text as content and bind on/off state with two-way binding.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="track-icons">Track icons</h2>
-    <app-docs-example [code]="iconsCode">
-      <el-slide-toggle [(checked)]="wifi" inputId="st-wifi">
-        <el-icon elSlideToggleTrackOnIcon name="check" size="sm" />
-        <el-icon elSlideToggleTrackOffIcon name="xmark" size="sm" />
-        Wi-Fi
-      </el-slide-toggle>
-      <ng-template #standards>
-        <p>
-          Decorative track icons are marked <code>aria-hidden</code> so the
-          inline label remains the accessible name.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="states">States</h2>
-    <app-docs-example [code]="statesCode">
-      <div class="docs-stack">
-        <el-slide-toggle [checked]="true" inputId="st-on">On</el-slide-toggle>
-        <el-slide-toggle [disabled]="true" inputId="st-disabled">Disabled</el-slide-toggle>
+    <h2 id="match-the-surrounding-text">Match the surrounding text</h2>
+    <p class="docs-page__section-lead">
+      <code>size</code> scales the track, the thumb and the label together. <code>sm</code>
+      fits table rows, <code>md</code> (the default) fits forms and settings pages, and
+      <code>lg</code> is for a single setting that has the page to itself.
+    </p>
+    <app-docs-example [code]="sizeCode">
+      <div class="docs-row docs-page__gap-6">
+        <el-slide-toggle size="sm" [checked]="true" inputId="size-sm">Small</el-slide-toggle>
+        <el-slide-toggle size="md" [checked]="true" inputId="size-md">Medium</el-slide-toggle>
+        <el-slide-toggle size="lg" [checked]="true" inputId="size-lg">Large</el-slide-toggle>
       </div>
-      <ng-template #standards>
-        <p>
-          Disabled uses native <code>disabled</code> on the switch input.
-          Checked state is exposed to assistive technology.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
+    <h2 id="show-the-state-without-colour">Show the state without colour</h2>
+    <p class="docs-page__section-lead">
+      Project an <code>el-icon</code> with <code>elSlideToggleTrackOnIcon</code> /
+      <code>elSlideToggleTrackOffIcon</code> to draw it on the track, or with
+      <code>elSlideToggleThumbOnIcon</code> / <code>elSlideToggleThumbOffIcon</code> to draw it
+      inside the thumb. The icons are hidden from screen readers.
+    </p>
+    <app-docs-example [code]="iconsCode">
+      <div class="docs-stack">
+        <el-slide-toggle [(checked)]="lateFees" inputId="late-fees">
+          <el-icon elSlideToggleTrackOnIcon name="check" size="sm" />
+          <el-icon elSlideToggleTrackOffIcon name="xmark" size="sm" />
+          Add a late fee after 30 days
+        </el-slide-toggle>
+        <el-slide-toggle [(checked)]="portalAccess" inputId="portal-access">
+          <el-icon elSlideToggleThumbOnIcon name="check" size="sm" />
+          <el-icon elSlideToggleThumbOffIcon name="xmark" size="sm" />
+          Let customers download past invoices
+        </el-slide-toggle>
+      </div>
+    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="build-a-settings-list">Build a settings list</h2>
+    <p class="docs-page__section-lead">
+      <code>labelPosition="left"</code> puts the switch after the text. Give the list a
+      <code>max-width</code> and the rows <code>justify-content: space-between</code> so the switches line up on the
+      right.
+    </p>
+    <app-docs-example [code]="settingsCode">
+      <div class="docs-stack docs-page__settings">
+        <el-slide-toggle labelPosition="left" [(checked)]="weeklySummary" inputId="weekly-summary">
+          Weekly revenue summary
+        </el-slide-toggle>
+        <el-slide-toggle labelPosition="left" [(checked)]="failedPayments" inputId="failed-payments">
+          Failed payment alerts
+        </el-slide-toggle>
+        <el-slide-toggle labelPosition="left" [checked]="true" [disabled]="true" inputId="security-alerts">
+          Security alerts (always on)
+        </el-slide-toggle>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: Angular forms (<code>formControl</code>, <code>ngModel</code>; bind
+      <code>[(checked)]</code> instead), a busy state while the new value saves, and linking a
+      help line with <code>aria-describedby</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>checkedChange</code> (<code>boolean</code>) fires when the user flips the switch. It
+      is the change half of <code>[(checked)]</code> and doesn't fire while
+      <code>disabled</code>.
+    </p>
+    <h3>Content</h3>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Slot</th>
+          <th scope="col">Shows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>default</td>
+          <td>The label text.</td>
+        </tr>
+        <tr>
+          <td><code>[elSlideToggleTrackOnIcon]</code></td>
+          <td>On the track, while on.</td>
+        </tr>
+        <tr>
+          <td><code>[elSlideToggleTrackOffIcon]</code></td>
+          <td>On the track, while off.</td>
+        </tr>
+        <tr>
+          <td><code>[elSlideToggleThumbOnIcon]</code></td>
+          <td>Inside the thumb, while on.</td>
+        </tr>
+        <tr>
+          <td><code>[elSlideToggleThumbOffIcon]</code></td>
+          <td>Inside the thumb, while off.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Renders a native <code>&lt;input type="checkbox" role="switch"&gt;</code> inside a
+        <code>&lt;label&gt;</code>. Screen readers announce it as a switch, on or off, with the
+        projected text as its name.
+      </li>
+      <li>The track, thumb and icons are <code>aria-hidden</code>.</li>
+      <li>
+        <code>error</code> sets <code>aria-invalid="true"</code>; <code>disabled</code> sets the
+        native <code>disabled</code> attribute, which removes the switch from the tab order.
+      </li>
+      <li>
+        Focus shows a 2 px <code>--el-color-primary</code> ring around the track on
+        <code>:focus-visible</code>.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Space</kbd></td>
+          <td>Flips the switch.</td>
+        </tr>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves focus to the next control; skips disabled switches.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>On and focus: <code>--el-color-primary</code>, <code>--el-color-on-primary</code></li>
+      <li>
+        Off: <code>--el-color-surface-container</code>, <code>--el-color-outline</code>,
+        <code>--el-color-on-surface</code>
+      </li>
+      <li>Error: <code>--el-color-error</code></li>
+      <li>
+        Disabled: <code>--el-color-disabled</code>, <code>--el-color-disabled-container</code>,
+        <code>--el-color-disabled-container-subtle</code>
+      </li>
+      <li>
+        Shape and spacing: <code>--el-radius-full</code>, <code>--el-border-width-thick</code>,
+        <code>--el-space-2</code>, <code>--el-font-sans</code>
+      </li>
+    </ul>
+    <p>
+      Override a token on a wrapper to change every switch inside it. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

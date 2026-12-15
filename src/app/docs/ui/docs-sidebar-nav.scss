@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+// Group titles in sentence case (docs/website-design.md, type: overline).
+:host ::ng-deep el-nav-heading .el-nav-heading {
+  padding-top: var(--el-space-5);
+  letter-spacing: 0;
+  text-transform: none;
+}

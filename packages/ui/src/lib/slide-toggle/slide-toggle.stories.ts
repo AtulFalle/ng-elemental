@@ -167,3 +167,16 @@ export const Interactions: Story = {
     });
   },
 };
+
+/** Unset inputId and name are left off the native input instead of rendering as "null". */
+export const NoOptionalAttributes: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [ElSlideToggle] },
+    template: `<el-slide-toggle>Dark mode</el-slide-toggle>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const native = canvasElement.querySelector('input') as HTMLInputElement;
+    await expect(native.hasAttribute('id')).toBe(false);
+    await expect(native.hasAttribute('name')).toBe(false);
+  },
+};

@@ -1,11 +1,12 @@
 <div class="docs-snippet">
   <pre class="docs-snippet__body"><code class="docs-snippet__text">{{ code() }}</code></pre>
-  <button
-    type="button"
+  <el-button
     class="docs-snippet__copy"
+    variant="icon"
+    size="sm"
+    [iconStart]="copied() ? 'check' : 'copy'"
+    [ariaLabel]="copied() ? 'Copied' : 'Copy'"
     (click)="copy()"
-    [attr.aria-label]="copied() ? 'Copied' : 'Copy code'"
-  >
-    {{ copied() ? 'Copied' : 'Copy' }}
-  </button>
+  />
+  <span class="docs-snippet__status" aria-live="polite">{{ copied() ? 'Copied' : '' }}</span>
 </div>

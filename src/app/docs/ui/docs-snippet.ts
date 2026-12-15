@@ -4,9 +4,11 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { ElButton } from '@ng-elemental/ui';
 
 @Component({
   selector: 'app-docs-snippet',
+  imports: [ElButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './docs-snippet.html',
   styleUrl: './docs-snippet.scss',

@@ -4,82 +4,86 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { ElButton } from '@ng-elemental/ui';
 
+/**
+ * Multi-line code with an icon-only copy button (docs/website-design.md 6.5): no header
+ * bar, no language label. The button shows on hover and keyboard focus, and always on
+ * touch screens.
+ */
 @Component({
   selector: 'app-code-block',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ElButton],
   template: `
     <div class="docs-code-block">
-      <div class="docs-code-block__header">
-        <span class="docs-code-block__lang">{{ language() }}</span>
-        <button
-          type="button"
-          class="docs-code-block__copy"
-          (click)="copy()"
-          [attr.aria-label]="copied() ? 'Copied' : 'Copy code'"
-        >
-          {{ copied() ? 'Copied' : 'Copy' }}
-        </button>
-      </div>
       <pre><code>{{ code() }}</code></pre>
+      <el-button
+        class="docs-code-block__copy"
+        variant="icon"
+        size="sm"
+        [iconStart]="copied() ? 'check' : 'copy'"
+        [ariaLabel]="copied() ? 'Copied' : 'Copy'"
+        (click)="copy()"
+      />
+      <span class="docs-code-block__status" aria-live="polite">{{
+        copied() ? 'Copied' : ''
+      }}</span>
     </div>
   `,
   styles: `
     .docs-code-block {
-      border: 1px solid var(--docs-border);
-      border-radius: 0.5rem;
-      overflow: hidden;
-      background: var(--docs-code-bg);
-    }
-
-    .docs-code-block__header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.5rem 0.75rem;
-      border-bottom: 1px solid var(--docs-border);
-      background: var(--docs-code-header-bg);
-    }
-
-    .docs-code-block__lang {
-      font-family: var(--el-font-mono);
-      font-size: 0.75rem;
-      color: var(--docs-muted);
-      text-transform: lowercase;
+      position: relative;
+      border-radius: var(--el-radius-md);
+      background: var(--el-color-surface-container);
     }
 
     .docs-code-block__copy {
-      border: 1px solid var(--docs-border);
-      border-radius: 0.25rem;
-      background: var(--docs-surface);
-      color: var(--docs-muted);
-      font-family: var(--el-font-sans);
-      font-size: 0.75rem;
-      padding: 0.125rem 0.5rem;
-      cursor: pointer;
+      position: absolute;
+      top: var(--el-space-2);
+      right: var(--el-space-2);
+      opacity: 0;
     }
 
-    .docs-code-block__copy:hover {
-      color: var(--docs-fg);
+    .docs-code-block:hover .docs-code-block__copy,
+    .docs-code-block__copy:focus-within {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      .docs-code-block__copy {
+        opacity: 1;
+      }
+    }
+
+    .docs-code-block__status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     pre {
       margin: 0;
-      padding: 1rem;
+      padding: var(--el-space-4) calc(var(--el-space-8) + var(--el-space-4))
+        var(--el-space-4) var(--el-space-4);
       overflow-x: auto;
     }
 
     code {
       font-family: var(--el-font-mono);
       font-size: 0.8125rem;
-      line-height: 1.6;
-      color: var(--docs-code-fg);
+      line-height: 1.375rem;
+      color: var(--el-color-on-surface);
       white-space: pre;
     }
   `,
 })
 export class CodeBlock {
   readonly code = input.required<string>();
+  /** Kept for callers; the language is not shown (the code shows what it is). */
   readonly language = input('typescript');
 
   protected readonly copied = signal(false);
