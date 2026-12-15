@@ -7,9 +7,9 @@
     #input
     class="el-input__control"
     [type]="type()"
-    [id]="inputId() || null"
-    [name]="name() || null"
-    [placeholder]="placeholder() || null"
+    [attr.id]="inputId() || null"
+    [attr.name]="name() || null"
+    [attr.placeholder]="placeholder() || null"
     [disabled]="disabled()"
     [readOnly]="readOnly()"
     [attr.role]="role() || null"
