@@ -274,25 +274,28 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 
 ## Component catalog
 
-50+ accessible, production-quality Angular components distributed as source. Full API docs and live examples are on the [documentation website](https://ng-elemental.vercel.app/docs).
+60+ accessible, production-quality Angular components distributed as source. Full API docs and live examples are on the [documentation website](https://ng-elemental.vercel.app/docs).
 
 **Form controls**
-`icon` · `button` · `label` · `form-error` · `input` · `textarea` · `checkbox` · `slide-toggle` · `radio` · `select` · `autocomplete` · `datepicker` · `segmented-button`
+`icon` · `button` · `label` · `form-error` · `input` · `textarea` · `checkbox` · `slide-toggle` · `radio` · `select` · `autocomplete` · `datepicker` · `segmented-button` · `filter-bar`
 
 **Data display**
-`chip` · `badge` · `avatar` · `card` · `list` · `tree` · `sortable-list` · `table` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `attachment`
+`chip` · `badge` · `avatar` · `card` · `key-value` · `stat` · `list` · `tree` · `sortable-list` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `attachment`
 
 **Layout**
 `container` · `stack` · `grid` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`
 
 **Navigation & overlays**
-`tabs` · `stepper` · `accordion` · `menu` · `menubar` · `popover` · `dialog` · `sheet` · `drawer` · `tooltip`
+`tabs` · `stepper` · `accordion` · `menu` · `menubar` · `command` · `popover` · `hover-card` · `dialog` · `sheet` · `drawer` · `tooltip`
 
 **Feedback**
 `alert` · `toast` · `snackbar` · `empty-state`
 
 **Utility**
 `theme` · `infinite-scroll` · `file-upload` · `pagination`
+
+**Recipes** (docs only, composed from the components above; nothing to install)
+[User Profile](https://ng-elemental.vercel.app/docs/components/user-profile): profile card and team list built from `card`, `avatar`, and `key-value`
 
 ## Components
 
@@ -348,7 +351,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 | `required` | `boolean` | `false` | Shows required indicator |
 | `disabled` | `boolean` | `false` | Muted, non-interactive label |
 
-See the [full component docs](https://ng-elemental.vercel.app/docs) for all 50+ components.
+See the [full component docs](https://ng-elemental.vercel.app/docs) for all 60+ components.
 
 ## Packages
 

@@ -1,0 +1,172 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>User Profile</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A recipe, not a component: a profile card and a team list built from
+      <a routerLink="/docs/components/card">Card</a>,
+      <a routerLink="/docs/components/avatar">Avatar</a>, and
+      <a routerLink="/docs/components/key-value">Key-Value</a>. Copy the markup
+      and the few lines of SCSS, then change the fields to match your data.
+    </p>
+  </header>
+
+  <app-docs-example [code]="cardCode">
+    <article class="profile-card" aria-labelledby="profile-mara">
+      <el-card>
+        <div elCardHeader class="profile-card__header">
+          <el-avatar size="lg" initials="MO" alt="" />
+          <div>
+            <h3 id="profile-mara" class="profile-card__name">Mara Okafor</h3>
+            <p class="profile-card__role">Engineering manager · Platform</p>
+          </div>
+        </div>
+        <div elCardContent>
+          <el-key-value ariaLabel="Contact details" keyWidth="7rem" size="sm">
+            <el-key-value-item
+              label="Email"
+              copyable
+              (copied)="lastCopied.set($event)"
+              >mara.okafor&#64;northwind.io</el-key-value-item
+            >
+            <el-key-value-item label="Location">Leeds, UK</el-key-value-item>
+            <el-key-value-item label="Local time"
+              >14:05 (GMT)</el-key-value-item
+            >
+            <el-key-value-item
+              label="Employee ID"
+              copyable
+              mono
+              (copied)="lastCopied.set($event)"
+              >EMP-20419</el-key-value-item
+            >
+            <el-key-value-item label="Reports to"
+              >Dana Whitfield</el-key-value-item
+            >
+          </el-key-value>
+        </div>
+        <div elCardFooter>
+          <el-button size="sm" variant="secondary">View full profile</el-button>
+          <el-button size="sm">Message</el-button>
+        </div>
+      </el-card>
+    </article>
+    <ng-template #standards>
+      <p>
+        The <code>article</code> is named by the person's name, so a screen
+        reader lists each card by who it is about. The avatar has an empty
+        <code>alt</code> because the name is already visible next to it.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <p class="docs-page__section-lead">
+      There is no <code>user-profile</code> package. Add the four building
+      blocks:
+    </p>
+    <app-docs-snippet [code]="addCode" />
+    <app-docs-snippet [code]="importSnippet" />
+  </section>
+
+  <section>
+    <h2 id="profile-card">Profile card</h2>
+    <p class="docs-page__section-lead">
+      Header for identity, key-value list for facts, footer for actions. Make a
+      value <code>copyable</code> when people paste it elsewhere: emails, IDs,
+      phone numbers. @if (lastCopied()) { Last copied:
+      <code>{{ lastCopied() }}</code>. }
+    </p>
+    <app-code-block [code]="cardScss" language="scss" />
+  </section>
+
+  <section>
+    <h2 id="team-list">Team list</h2>
+    <app-docs-example [code]="listCode">
+      <ul class="member-list" aria-label="Platform team">
+        @for (member of team; track member.email) {
+        <li class="member-list__row">
+          <el-avatar size="sm" [initials]="member.initials" alt="" />
+          <div class="member-list__who">
+            <span class="member-list__name">{{ member.name }}</span>
+            <span class="member-list__email">{{ member.email }}</span>
+          </div>
+          <el-key-value class="member-list__meta" layout="stacked" size="sm">
+            <el-key-value-item label="Role"
+              >{{ member.role }}</el-key-value-item
+            >
+            <el-key-value-item label="Location"
+              >{{ member.location }}</el-key-value-item
+            >
+          </el-key-value>
+        </li>
+        }
+      </ul>
+      <ng-template #standards>
+        <p>
+          A plain <code>ul</code> announces the member count. Each row reads
+          name, email, then the role and location pairs.
+        </p>
+      </ng-template>
+    </app-docs-example>
+    <app-code-block [code]="listScss" language="scss" />
+  </section>
+
+  <section>
+    <h2 id="loading">Loading</h2>
+    <app-docs-example [code]="loadingCode">
+      <section
+        class="profile-card"
+        aria-busy="true"
+        aria-label="Loading profile"
+      >
+        <el-card>
+          <div elCardHeader class="profile-card__header">
+            <el-skeleton variant="circular" width="3rem" height="3rem" />
+            <div class="profile-card__lines">
+              <el-skeleton width="9rem" />
+              <el-skeleton width="12rem" />
+            </div>
+          </div>
+          <div elCardContent>
+            <el-skeleton [lines]="4" />
+          </div>
+        </el-card>
+      </section>
+      <ng-template #standards>
+        <p>
+          Same footprint as the loaded card, so nothing jumps when data arrives.
+          <code>aria-busy</code> tells assistive tech the region is still
+          filling in.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Each card is an <code>article</code> labelled by the person's name
+        heading.
+      </li>
+      <li>
+        Decorative avatars use <code>alt=""</code>; give the avatar a real
+        <code>alt</code> only when the name is not shown beside it.
+      </li>
+      <li>
+        Copy buttons come from <code>el-key-value-item</code> and are named
+        "Copy Email", "Copy Employee ID".
+      </li>
+      <li>
+        The team list collapses to two columns below 36rem and stays usable at
+        320 px.
+      </li>
+    </ul>
+  </section>
+</article>

@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElColumnSelector` — popover checklist bound to `[(hidden)]` for showing and hiding table columns, with locked columns, a "Show all" action, and the last visible column kept on
+- `ElTable` `hiddenColumns` input to leave columns out of the header and rows by name
+- `ElFilterBar` — projects your filter controls and shows applied filters as removable chips with Clear all, a `summary` live region, and focus kept in the bar after removal; `setFilter` / `toggleFilter` / `removeFilter` helpers for wiring selects
+- `ElKeyValue` / `ElKeyValueItem` — read-only list of labelled values with `horizontal` or `stacked` layout, `divided` rules, sizes, monospace values, and a per-item copy button (`copyable`, `copyText`, `copied` output)
+- User Profile recipe (`/docs/components/user-profile`) — profile card, team list, and loading state built from `el-card`, `el-avatar`, and `el-key-value`; no new package
+- `ElCommand` — searchable command list for Ctrl/Cmd+K palettes: `el-command-group` headings, `el-command-item` with `keywords` and `[elCommandShortcut]`, multi-term filtering (or `filter=false` for server-side search), arrow/Page keys with wrap, loading and empty states, and a result-count live region. The docs site search now uses it.
+- `ElHoverCard` (`[elHoverCard]`) — preview card that opens after a hover delay or on keyboard focus, stays open while the pointer is over it, closes on Escape, and reuses the popover placement and flip logic
+- `ElImage` — image with native lazy loading, `ratio` + `fit`, a loading placeholder (static under reduced motion), `fallbackSrc`, an icon fallback when every source fails, and `loaded` / `failed` outputs
+- `ElTimeline` / `ElTimelineItem` — vertical event list with `title`, `time` rendered as `<time datetime>`, dot or icon markers in five tones, and an `[elTimelineMarker]` slot for avatars
+- `ElStat` — single metric with label, value, signed `delta` (trend read from the sign), `invertTrend` for lower-is-better metrics, `deltaLabel`, loading placeholders, `outlined` appearance, sizes, and `[elStatChart]` / `[elStatAction]` slots
 - `ElTextarea` — multi-line text field with `autosize` (between `rows` and `maxRows`), `maxLength` with `showCount` counter, `resize`, sizes, and error/disabled/read-only states
 - `ElSortableList` — reorderable list with a drag handle per row: pointer drag, keyboard pick-up/move/drop (Space/Enter, arrows, Home/End, Escape to cancel), live-region announcements, `[(items)]` and a `reorder` event
 

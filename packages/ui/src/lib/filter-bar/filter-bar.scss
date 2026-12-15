@@ -1,0 +1,104 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  gap: var(--el-space-3);
+  min-width: 0;
+  font-family: var(--el-font-sans);
+}
+
+.el-filter-bar {
+  // Projected controls share the row and wrap below ~12rem each.
+  &__controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    align-items: end;
+    gap: var(--el-space-2);
+    min-width: 0;
+  }
+
+  &__active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-2);
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--el-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-1);
+    max-width: 100%;
+    min-height: 2rem;
+    padding-inline: var(--el-space-3) var(--el-space-1);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-full);
+    background: var(--el-color-surface-container);
+    color: var(--el-color-on-surface);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  &__chip-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__chip-key {
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__remove {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--el-radius-full);
+    background: transparent;
+    color: var(--el-color-on-surface-variant);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-hover);
+      color: var(--el-color-on-surface);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 1px;
+    }
+  }
+
+  &__summary {
+    margin: 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+
+    &:empty {
+      display: block;
+      height: 0;
+      margin-block-start: calc(-1 * var(--el-space-3));
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .el-filter-bar__chip {
+    border-color: CanvasText;
+  }
+}

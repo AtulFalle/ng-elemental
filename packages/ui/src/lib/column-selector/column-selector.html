@@ -1,0 +1,51 @@
+<el-popover
+  [(open)]="open"
+  [position]="position()"
+  [disabled]="disabled()"
+  [arrow]="false"
+  [ariaLabel]="legend()"
+>
+  <button
+    elPopoverTrigger
+    type="button"
+    class="el-column-selector__trigger"
+    [class.el-column-selector__trigger--sm]="size() === 'sm'"
+    [class.el-column-selector__trigger--md]="size() === 'md'"
+    [class.el-column-selector__trigger--open]="open()"
+    [disabled]="disabled()"
+    [attr.aria-label]="triggerLabel()"
+  >
+    <el-icon class="el-column-selector__icon" name="table-columns" size="sm" />
+    <span class="el-column-selector__label">{{ label() }}</span>
+    <span class="el-column-selector__count" aria-hidden="true"
+      >{{ visibleCount() }}/{{ total() }}</span
+    >
+  </button>
+  <el-popover-panel>
+    <fieldset class="el-column-selector__group">
+      <legend class="el-column-selector__legend">{{ legend() }}</legend>
+      <div class="el-column-selector__options">
+        @for (item of items(); track item.name) {
+        <el-checkbox
+          class="el-column-selector__option"
+          [checked]="item.visible"
+          [disabled]="item.disabled"
+          [value]="item.name"
+          (checkedChange)="setVisible(item.name, $event)"
+          >{{ item.label }}</el-checkbox
+        >
+        }
+      </div>
+    </fieldset>
+    <div class="el-column-selector__footer">
+      <button
+        type="button"
+        class="el-column-selector__show-all"
+        [disabled]="!canShowAll()"
+        (click)="showAll()"
+      >
+        {{ showAllLabel() }}
+      </button>
+    </div>
+  </el-popover-panel>
+</el-popover>

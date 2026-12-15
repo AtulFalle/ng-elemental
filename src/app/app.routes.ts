@@ -101,6 +101,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/chip-doc').then((m) => m.ChipDocPage),
       },
       {
+        path: 'components/filter-bar',
+        loadComponent: () =>
+          import('./docs/pages/filter-bar-doc').then((m) => m.FilterBarDocPage),
+      },
+      {
         path: 'components/badge',
         loadComponent: () =>
           import('./docs/pages/badge-doc').then((m) => m.BadgeDocPage),
@@ -126,9 +131,26 @@ export const appRoutes: Route[] = [
           import('./docs/pages/avatar-doc').then((m) => m.AvatarDocPage),
       },
       {
+        path: 'components/key-value',
+        loadComponent: () =>
+          import('./docs/pages/key-value-doc').then((m) => m.KeyValueDocPage),
+      },
+      {
+        path: 'components/user-profile',
+        loadComponent: () =>
+          import('./docs/pages/user-profile-doc').then(
+            (m) => m.UserProfileDocPage,
+          ),
+      },
+      {
         path: 'components/card',
         loadComponent: () =>
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
+      },
+      {
+        path: 'components/stat',
+        loadComponent: () =>
+          import('./docs/pages/stat-doc').then((m) => m.StatDocPage),
       },
       {
         path: 'components/container',
@@ -149,6 +171,11 @@ export const appRoutes: Route[] = [
         path: 'components/aspect-ratio',
         loadComponent: () =>
           import('./docs/pages/aspect-ratio-doc').then((m) => m.AspectRatioDocPage),
+      },
+      {
+        path: 'components/image',
+        loadComponent: () =>
+          import('./docs/pages/image-doc').then((m) => m.ImageDocPage),
       },
       {
         path: 'components/scroll-area',
@@ -181,6 +208,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/sortable-list-doc').then(
             (m) => m.SortableListDocPage,
           ),
+      },
+      {
+        path: 'components/timeline',
+        loadComponent: () =>
+          import('./docs/pages/timeline-doc').then((m) => m.TimelineDocPage),
       },
       {
         path: 'components/infinite-scroll',
@@ -220,6 +252,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/table-doc').then((m) => m.TableDocPage),
       },
       {
+        path: 'components/column-selector',
+        loadComponent: () =>
+          import('./docs/pages/column-selector-doc').then(
+            (m) => m.ColumnSelectorDocPage,
+          ),
+      },
+      {
         path: 'components/pagination',
         loadComponent: () =>
           import('./docs/pages/pagination-doc').then((m) => m.PaginationDocPage),
@@ -255,9 +294,19 @@ export const appRoutes: Route[] = [
           import('./docs/pages/menubar-doc').then((m) => m.MenubarDocPage),
       },
       {
+        path: 'components/command',
+        loadComponent: () =>
+          import('./docs/pages/command-doc').then((m) => m.CommandDocPage),
+      },
+      {
         path: 'components/popover',
         loadComponent: () =>
           import('./docs/pages/popover-doc').then((m) => m.PopoverDocPage),
+      },
+      {
+        path: 'components/hover-card',
+        loadComponent: () =>
+          import('./docs/pages/hover-card-doc').then((m) => m.HoverCardDocPage),
       },
       {
         path: 'components/dialog',

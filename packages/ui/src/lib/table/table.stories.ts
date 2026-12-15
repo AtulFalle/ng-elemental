@@ -199,6 +199,28 @@ class TableExpandStoryHost {
   protected readonly expanded = signal<ElTableExpanded>('');
 }
 
+export const HiddenColumns: Story = {
+  render: () => ({
+    props: { users: USERS, hidden: ['email'] },
+    moduleMetadata: { imports: TABLE_IMPORTS },
+    template: `
+      <el-table [data]="users" [hiddenColumns]="hidden" ariaLabel="People without email">
+        <el-table-column name="name" label="Name" />
+        <el-table-column name="email" label="Email" />
+        <el-table-column name="role" label="Role" />
+      </el-table>
+    `,
+  }),
+  play: async ({ canvas }) => {
+    const headers = canvas.getAllByRole('columnheader');
+    await expect(headers.map((th) => th.textContent?.trim())).toEqual([
+      'Name',
+      'Role',
+    ]);
+    await expect(canvas.queryByText('ada@example.com')).toBeNull();
+  },
+};
+
 export const Expandable: Story = {
   render: () => ({
     moduleMetadata: { imports: [TableExpandStoryHost] },

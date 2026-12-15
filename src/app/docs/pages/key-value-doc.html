@@ -1,0 +1,200 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Key-Value</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A read-only list of labelled values: order summaries, account settings,
+      resource metadata. Keys sit beside or above their values, and any value
+      can get a copy button.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-field-demo">
+      <el-key-value ariaLabel="Order details" divided>
+        <el-key-value-item label="Order">#10482</el-key-value-item>
+        <el-key-value-item label="Placed">12 Dec 2026, 14:05</el-key-value-item>
+        <el-key-value-item label="Ship to"
+          >Mara Okafor, 18 Wren Lane, Leeds LS6 2QB</el-key-value-item
+        >
+        <el-key-value-item label="Total">£84.20</el-key-value-item>
+      </el-key-value>
+    </div>
+    <ng-template #standards>
+      <p>
+        Announced as a list. Each item is a <code>term</code> and
+        <code>definition</code> pair, and the definition is named by its key.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, along with
+                <code>button</code> and <code>icon</code> for the copy button.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import paths to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put <code>el-key-value-item</code> elements inside
+      <code>el-key-value</code>. The item's content is the value, so it can be
+      text, a link, or a badge.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="stacked">Stacked</h2>
+    <app-docs-example [code]="stackedCode">
+      <div class="docs-field-demo">
+        <el-key-value layout="stacked" ariaLabel="Invoice">
+          <el-key-value-item label="Billed to">Northwind Ltd</el-key-value-item>
+          <el-key-value-item label="Due">31 Dec 2026</el-key-value-item>
+          <el-key-value-item label="Amount">€2,400.00</el-key-value-item>
+        </el-key-value>
+      </div>
+      <ng-template #standards>
+        <p>
+          Use stacked in narrow sidebars and cards. The horizontal layout
+          switches to stacked on its own when the list is under 24rem wide.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="copy">Copy button</h2>
+    <app-docs-example [code]="copyCode">
+      <div class="docs-stack docs-field-demo">
+        <el-key-value ariaLabel="API credentials" divided>
+          <el-key-value-item label="Project ID" copyable mono
+            >prj_7fk2m9qx41</el-key-value-item
+          >
+          <el-key-value-item
+            label="Publishable key"
+            copyable
+            mono
+            copyText="pk_live_51HkT2vLx9qPz0aB"
+            (copied)="lastCopied.set($event)"
+            >pk_live_51Hk…0aB</el-key-value-item
+          >
+        </el-key-value>
+        @if (lastCopied()) {
+        <p class="docs-page__section-lead">
+          Last copied: <code>{{ lastCopied() }}</code>
+        </p>
+        }
+      </div>
+      <ng-template #standards>
+        <p>
+          The button is labelled "Copy Project ID" and changes to "Copied
+          Project ID" for two seconds. A polite live region announces the copy.
+          Use <code>copyText</code> when the shown value is shortened.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="key-width">Key width</h2>
+    <app-docs-example [code]="keyWidthCode">
+      <div class="docs-field-demo">
+        <el-key-value keyWidth="7rem" ariaLabel="Server">
+          <el-key-value-item label="Host">db-primary-03</el-key-value-item>
+          <el-key-value-item label="Uptime">41 days</el-key-value-item>
+        </el-key-value>
+      </div>
+      <ng-template #standards>
+        <p>
+          Every item in one list shares the key column, so values line up. Long
+          keys wrap instead of pushing the value out.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="sizes">Sizes</h2>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-stack docs-field-demo">
+        @for (size of sizes; track size) {
+        <el-key-value [size]="size" [ariaLabel]="'Plan, ' + size">
+          <el-key-value-item label="Plan">Team (annual)</el-key-value-item>
+          <el-key-value-item label="Seats">12 of 15 used</el-key-value-item>
+        </el-key-value>
+        }
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <h3>el-key-value</h3>
+    <app-props-table [props]="keyValueProps" />
+    <h3>el-key-value-item</h3>
+    <app-props-table [props]="itemProps" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        <code>role="list"</code> on the container and <code>listitem</code> on
+        each item; keys and values use the <code>term</code> and
+        <code>definition</code> roles.
+      </li>
+      <li>
+        Give the list an <code>ariaLabel</code> when the page has more than one.
+      </li>
+      <li>
+        The copy button is a native <code>button</code>, reachable with Tab and
+        activated with Enter or Space.
+      </li>
+      <li>Keys use the on-surface-variant colour, which meets 4.5:1.</li>
+      <li>Long values wrap; nothing scrolls sideways at 320 px.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Keys use <code>--el-color-on-surface-variant</code>, values
+      <code>--el-color-on-surface</code>, and dividers
+      <code>--el-color-outline-variant</code>. See
+      <a routerLink="/docs/theming">Theming</a> for the full list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

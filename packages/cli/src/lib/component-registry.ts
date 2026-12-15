@@ -115,6 +115,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['chip'],
   },
   {
+    name: 'filter-bar',
+    assetGlobs: ['filter-bar.{ts,html,scss}'],
+    requiredBasenames: ['filter-bar'],
+  },
+  {
     name: 'badge',
     assetGlobs: ['badge.{ts,html,scss}'],
     requiredBasenames: ['badge'],
@@ -154,9 +159,19 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['avatar'],
   },
   {
+    name: 'key-value',
+    assetGlobs: ['key-value.{ts,scss}', 'key-value-item.{ts,html,scss}'],
+    requiredBasenames: ['key-value', 'key-value-item'],
+  },
+  {
     name: 'card',
     assetGlobs: ['card.{ts,html,scss}'],
     requiredBasenames: ['card'],
+  },
+  {
+    name: 'stat',
+    assetGlobs: ['stat.{ts,html,scss}'],
+    requiredBasenames: ['stat'],
   },
   {
     name: 'container',
@@ -177,6 +192,11 @@ export const COMPONENT_REGISTRY = [
     name: 'aspect-ratio',
     assetGlobs: ['aspect-ratio.{ts,html,scss}'],
     requiredBasenames: ['aspect-ratio'],
+  },
+  {
+    name: 'image',
+    assetGlobs: ['image.{ts,html,scss}'],
+    requiredBasenames: ['image'],
   },
   {
     name: 'scroll-area',
@@ -248,6 +268,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'timeline',
+    assetGlobs: ['timeline.{ts,scss}', 'timeline-item.{ts,html,scss}'],
+    requiredBasenames: ['timeline', 'timeline-item'],
+  },
+  {
     name: 'infinite-scroll',
     assetGlobs: ['infinite-scroll.ts'],
     requiredBasenames: ['infinite-scroll'],
@@ -307,6 +332,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'column-selector',
+    assetGlobs: ['column-selector.{ts,html,scss}'],
+    requiredBasenames: ['column-selector'],
+  },
+  {
     name: 'pagination',
     assetGlobs: ['pagination.{ts,html,scss}', 'pagination-utils.ts'],
     requiredBasenames: ['pagination', 'pagination-utils'],
@@ -363,6 +393,25 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['menubar'],
   },
   {
+    name: 'command',
+    assetGlobs: [
+      'command.{ts,html,scss}',
+      'command-item.{ts,html,scss}',
+      'command-group.{ts,html,scss}',
+      'command-empty.ts',
+      'command-shortcut.ts',
+      'command.token.ts',
+    ],
+    requiredBasenames: [
+      'command',
+      'command-item',
+      'command-group',
+      'command-empty',
+      'command-shortcut',
+      'command.token',
+    ],
+  },
+  {
     name: 'popover',
     assetGlobs: [
       'popover.{ts,html,scss}',
@@ -380,6 +429,11 @@ export const COMPONENT_REGISTRY = [
       'popover-position',
       'popover.token',
     ],
+  },
+  {
+    name: 'hover-card',
+    assetGlobs: ['hover-card.ts', 'hover-card-panel.{ts,scss}'],
+    requiredBasenames: ['hover-card', 'hover-card-panel'],
   },
   {
     name: 'dialog',
