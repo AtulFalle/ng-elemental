@@ -170,3 +170,18 @@ export const Interactions: Story = {
     });
   },
 };
+
+/** Unset optional attributes are left off the native input instead of rendering as "null". */
+export const NoOptionalAttributes: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [ElInput] },
+    template: `<el-input ariaLabel="Search orders" />`,
+  }),
+  play: async ({ canvasElement }) => {
+    const native = canvasElement.querySelector('input') as HTMLInputElement;
+    await expect(native.placeholder).toBe('');
+    await expect(native.hasAttribute('placeholder')).toBe(false);
+    await expect(native.hasAttribute('id')).toBe(false);
+    await expect(native.hasAttribute('name')).toBe(false);
+  },
+};

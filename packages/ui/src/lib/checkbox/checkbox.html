@@ -11,9 +11,9 @@
     #input
     class="el-checkbox__input"
     type="checkbox"
-    [id]="inputId() || null"
-    [name]="name() || null"
-    [value]="value() || null"
+    [attr.id]="inputId() || null"
+    [attr.name]="name() || null"
+    [attr.value]="value() || null"
     [disabled]="disabled()"
     [attr.tabindex]="tabIndex() ?? null"
     [attr.aria-checked]="indeterminate() ? 'mixed' : checked()"

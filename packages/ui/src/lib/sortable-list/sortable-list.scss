@@ -126,8 +126,27 @@
   }
 }
 
+// Inside an [elSortableGroup] an empty list still needs a drop area.
+:host(.el-sortable-list--grouped) .el-sortable-list__list {
+  min-height: 2.75rem;
+  border-radius: var(--el-radius-sm);
+}
+
+:host(.el-sortable-list--receiving) {
+  .el-sortable-list__list {
+    background: var(--el-color-hover);
+    outline: var(--el-border-width) dashed var(--el-color-primary);
+    outline-offset: var(--el-space-1);
+  }
+
+  .el-sortable-list__item {
+    transition: transform 0.15s ease;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :host(.el-sortable-list--dragging) .el-sortable-list__item {
+  :host(.el-sortable-list--dragging) .el-sortable-list__item,
+  :host(.el-sortable-list--receiving) .el-sortable-list__item {
     transition: none;
   }
 }

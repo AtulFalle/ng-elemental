@@ -132,3 +132,20 @@ export const Interactions: Story = {
     });
   },
 };
+
+/** Unset inputId, name and value are left off the native checkbox instead of rendering as "null". */
+export const NoOptionalAttributes: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [ElCheckbox] },
+    template: `<el-checkbox>Email me a receipt</el-checkbox>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const native = canvasElement.querySelector(
+      'input[type="checkbox"]',
+    ) as HTMLInputElement;
+    await expect(native.hasAttribute('id')).toBe(false);
+    await expect(native.hasAttribute('name')).toBe(false);
+    // Native default when no value attribute is set.
+    await expect(native.value).toBe('on');
+  },
+};

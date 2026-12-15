@@ -83,6 +83,35 @@ ui/resizable/resizable-utils.ts`;
   <span style="display: inline-block; width: 0.25rem; height: 1.5rem; border-radius: var(--el-radius-full); background: var(--el-color-outline)"></span>
 </el-resizable-handle>`;
 
+  protected readonly splitPaneCode = `<el-resizable class="review-layout">
+  <el-resizable-panel [defaultSize]="24" [min]="15" [max]="40">
+    <nav aria-label="Changed files">…</nav>
+  </el-resizable-panel>
+  <el-resizable-handle ariaLabel="Resize file list" />
+  <el-resizable-panel [min]="40">
+    <el-resizable orientation="vertical">
+      <el-resizable-panel [defaultSize]="65" [min]="30">
+        <div role="region" aria-label="Diff">…</div>
+      </el-resizable-panel>
+      <el-resizable-handle ariaLabel="Resize comments" />
+      <el-resizable-panel [min]="20">
+        <div role="region" aria-label="Comments">…</div>
+      </el-resizable-panel>
+    </el-resizable>
+  </el-resizable-panel>
+</el-resizable>
+
+.review-layout {
+  height: 24rem; /* the group fills its own box; give it a height */
+}`;
+
+  protected readonly changedFiles = [
+    'cart.ts',
+    'cart.spec.ts',
+    'payment-form.html',
+    'money.ts',
+  ];
+
   protected readonly scopedTokensCode = `.checkout-panel {
   --el-color-outline-variant: #d6d3d1;
 }`;

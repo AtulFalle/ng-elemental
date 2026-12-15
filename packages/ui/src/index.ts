@@ -154,6 +154,11 @@ export {
   type ElStackJustify,
 } from './lib/stack/stack';
 export { ElGrid, type ElGridGap } from './lib/grid/grid';
+export {
+  ElMasonry,
+  masonrySpan,
+  type ElMasonryGap,
+} from './lib/masonry/masonry';
 export { ElAspectRatio } from './lib/aspect-ratio/aspect-ratio';
 export {
   ElImage,
@@ -207,13 +212,24 @@ export {
 export {
   ElSortableList,
   ElSortableItem,
+  ElSortableGroup,
   moveSortableItem,
+  sortableInsertIndex,
   sortableShift,
   sortableTargetIndex,
+  transferSortableItem,
   type ElSortableItemContext,
   type ElSortableListReorder,
   type ElSortableRect,
+  type ElSortableTransfer,
 } from './lib/sortable-list/sortable-list';
+export {
+  ElKanban,
+  ElKanbanCard,
+  type ElKanbanCardContext,
+  type ElKanbanCardMove,
+  type ElKanbanColumn,
+} from './lib/kanban/kanban';
 export {
   ElInfiniteScroll,
   type ElInfiniteScrollRoot,
