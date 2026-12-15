@@ -1,0 +1,12 @@
+<el-nav
+  appearance="rail"
+  size="sm"
+  [value]="activePath()"
+  ariaLabel="Documentation"
+>
+  @for (section of sections; track section.title) {
+  <el-nav-heading>{{ section.title }}</el-nav-heading>
+  @for (item of section.items; track item.value) {
+  <el-nav-item [value]="item.value" [label]="item.label" [href]="item.href" />
+  } }
+</el-nav>

@@ -7,8 +7,7 @@
   padding: 0 0.5rem;
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  line-height: 1rem;
   color: var(--docs-muted);
 }
 
@@ -16,7 +15,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-left: 1px solid var(--docs-border);
+  border-left: var(--el-border-width) solid var(--docs-border);
 }
 
 .docs-toc__item {
@@ -25,13 +24,18 @@
 
 .docs-toc__link {
   display: block;
-  margin-left: -1px;
+  margin-left: calc(-1 * var(--el-border-width));
   padding: 0.3rem 0.75rem;
-  border-left: 2px solid transparent;
+  border-left: var(--el-border-width-thick) solid transparent;
   color: var(--docs-muted);
   font-size: 0.8125rem;
   line-height: 1.4;
   text-decoration: none;
+}
+
+.docs-toc__link:focus-visible {
+  outline: var(--el-border-width-thick) solid var(--el-color-primary);
+  outline-offset: -0.125rem;
 }
 
 .docs-toc__link:hover {

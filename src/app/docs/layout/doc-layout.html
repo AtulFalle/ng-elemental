@@ -1,19 +1,33 @@
 <el-container class="docs-shell" size="full" [padded]="false">
   <header class="docs-header">
+    @if (compact()) {
+      <el-button
+        class="docs-header__menu"
+        variant="ghost"
+        size="sm"
+        iconStart="bars"
+        (click)="menuOpen.set(true)"
+      >Menu</el-button>
+    }
+
     <a routerLink="/" class="docs-header__brand">
       <span class="docs-header__logo">NgElemental</span>
-      <span class="docs-header__version">v{{ version }}</span>
+      <span class="docs-header__version">{{ version }}</span>
     </a>
 
     <nav class="docs-header__links" aria-label="Site">
       <a
         routerLink="/docs"
-        class="docs-header__link docs-header__link--current"
-        aria-current="page"
+        class="docs-header__link"
+        [class.docs-header__link--current]="!inComponents()"
+        [attr.aria-current]="inComponents() ? null : 'page'"
       >Docs</a>
-      <a routerLink="/docs/components/button" class="docs-header__link">
-        Components
-      </a>
+      <a
+        routerLink="/docs/components/button"
+        class="docs-header__link"
+        [class.docs-header__link--current]="inComponents()"
+        [attr.aria-current]="inComponents() ? 'page' : null"
+      >Components</a>
       <a
         href="https://github.com/AtulFalle/ng-elemental"
         target="_blank"
@@ -24,7 +38,6 @@
 
     <div class="docs-header__actions">
       <app-docs-search />
-      <el-separator class="docs-header__rule" orientation="vertical" />
       <div class="docs-header__tools">
         <app-docs-theme-toggle />
         <span
@@ -45,22 +58,11 @@
   </header>
 
   <el-grid class="docs-body" gap="0" [columnsTemplate]="bodyColumns()">
-    <aside class="docs-sidebar">
-      <el-nav
-        appearance="rail"
-        size="sm"
-        [value]="activePath()"
-        (valueChange)="onNavValueChange($event)"
-        ariaLabel="Documentation"
-      >
-        @for (section of sections; track section.title) {
-          <el-nav-heading>{{ section.title }}</el-nav-heading>
-          @for (item of section.items; track item.path) {
-            <el-nav-item [value]="item.path" [label]="item.label" />
-          }
-        }
-      </el-nav>
-    </aside>
+    @if (!compact()) {
+      <aside class="docs-sidebar">
+        <app-docs-sidebar-nav [activePath]="activePath()" />
+      </aside>
+    }
 
     <main class="docs-main">
       <router-outlet />
@@ -73,5 +75,22 @@
     }
   </el-grid>
 </el-container>
+
+@if (compact()) {
+  <el-drawer
+    class="docs-menu"
+    side="left"
+    size="sm"
+    title="Documentation"
+    [(open)]="menuOpen"
+  >
+    <div elDrawerContent>
+      <app-docs-sidebar-nav
+        [activePath]="activePath()"
+        (navigated)="menuOpen.set(false)"
+      />
+    </div>
+  </el-drawer>
+}
 
 <app-theme-panel [(open)]="themeOpen" />
