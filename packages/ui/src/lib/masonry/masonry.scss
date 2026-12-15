@@ -1,0 +1,10 @@
+// 1px rows: each item spans as many rows as its height plus the gap, so the
+// vertical gap comes from the span and row-gap stays 0.
+:host {
+  display: grid;
+  grid-auto-rows: 1px;
+  align-items: start;
+  row-gap: 0;
+  width: 100%;
+  box-sizing: border-box;
+}

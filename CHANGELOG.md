@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElMasonry` — packs uneven-height children into columns on a 1px-row CSS grid, measured with `ResizeObserver` so images and wrapping text re-pack; `columns` or `minColumnWidth`, `--el-space-*` `gap`, DOM order kept for keyboard and screen readers, and a `masonrySpan` helper
 - `ElColumnSelector` — popover checklist bound to `[(hidden)]` for showing and hiding table columns, with locked columns, a "Show all" action, and the last visible column kept on
 - `ElTable` `hiddenColumns` input to leave columns out of the header and rows by name
 - `ElFilterBar` — projects your filter controls and shows applied filters as removable chips with Clear all, a `summary` live region, and focus kept in the bar after removal; `setFilter` / `toggleFilter` / `removeFilter` helpers for wiring selects

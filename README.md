@@ -283,7 +283,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `chip` · `badge` · `avatar` · `card` · `key-value` · `stat` · `list` · `tree` · `sortable-list` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `attachment`
 
 **Layout**
-`container` · `stack` · `grid` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`
+`container` · `stack` · `grid` · `masonry` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`
 
 **Navigation & overlays**
 `tabs` · `stepper` · `accordion` · `menu` · `menubar` · `command` · `popover` · `hover-card` · `dialog` · `sheet` · `drawer` · `tooltip`
