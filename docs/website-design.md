@@ -80,6 +80,8 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
 - Between a heading and its content: `--el-space-3`.
 - Between paragraphs, or between a paragraph and an example: `--el-space-4`.
 - Between sections: `--el-space-12` (3rem). Never more; a bigger gap reads as the end of the page.
+- Page gutters: 1rem below 40rem, 2rem above. The content column is 46rem, with a 15rem sidebar and a 13rem TOC at
+  1280 px and above. Below 1280 px the TOC folds into an "On this page" disclosure under the title.
 - Page gutters: 1rem below 48rem, 2rem above. The content column is 46rem, with a 15rem sidebar from 48rem and a
   13rem TOC from 68.75rem. Below 68.75rem the TOC is hidden for now; folding it into an "On this page" disclosure under
   the title belongs to the W4 page template, which owns what sits under the title.

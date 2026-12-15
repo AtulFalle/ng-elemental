@@ -425,3 +425,21 @@
     font-family: var(--el-font-mono);
   }
 }
+
+.docs-page__nested {
+  padding-inline-start: var(--el-space-6);
+}
+
+.docs-page__gap-6 {
+  gap: var(--el-space-6);
+}
+
+.docs-page__settings {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.docs-page__settings ::ng-deep .el-slide-toggle {
+  display: flex;
+  justify-content: space-between;
+}
