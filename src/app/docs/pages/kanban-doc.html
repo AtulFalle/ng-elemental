@@ -1,0 +1,176 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Kanban</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A board of columns whose cards can be dragged within a column or across
+      columns, or moved with the keyboard. It is a set of
+      <a routerLink="/docs/components/sortable-list">sortable lists</a> in one
+      group, with column headings, counts, and work-in-progress limits.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-field-demo">
+      <el-kanban
+        [(columns)]="board"
+        ariaLabel="Payments sprint"
+        (cardMove)="onCardMove($event)"
+      >
+        <ng-template elKanbanCard let-card>
+          <div class="docs-kanban-demo__card">
+            <span>{{ card.title }}</span>
+            <span class="docs-kanban-demo__meta"
+              >{{ card.id }} · {{ card.assignee }}</span
+            >
+          </div>
+        </ng-template>
+      </el-kanban>
+      <p class="docs-kanban-demo__status">{{ lastMove() }}</p>
+    </div>
+    <ng-template #standards>
+      <p>
+        Drag a card by its handle, or Tab to a handle, press Space, and use the
+        arrow keys: Up and Down within a column, Left and Right across columns.
+        Space drops the card and Escape puts it back.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Bind the columns with <code>[(columns)]</code>. Each column has an
+      <code>id</code>, a <code>title</code> and a <code>cards</code> array. The
+      <code>elKanbanCard</code> template describes one card; the handle is added
+      for you.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="saving-moves">Saving moves</h2>
+    <p class="docs-page__section-lead">
+      <code>cardMove</code> fires once per drop with the card, the column ids
+      and both indexes, after <code>columns</code> has been updated. Send that
+      single move to your API instead of the whole board. Moves inside one
+      column report the same id twice.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="limits-and-locked-columns">Limits and locked columns</h2>
+    <p class="docs-page__section-lead">
+      <code>limit</code> shows the count against a work-in-progress limit and
+      turns it red when the column is over. It does not block the move, so the
+      team can decide what to pull back. <code>locked</code> freezes a column:
+      its cards stay readable, their handles are disabled, and Left / Right skip
+      it.
+    </p>
+    <app-docs-example [code]="limitsCode">
+      <div class="docs-field-demo">
+        <el-kanban [(columns)]="releaseBoard" ariaLabel="Release board">
+          <ng-template elKanbanCard let-card>
+            <div class="docs-kanban-demo__card">
+              <span>{{ card.title }}</span>
+              <span class="docs-kanban-demo__meta"
+                >{{ card.id }} · {{ card.assignee }}</span
+              >
+            </div>
+          </ng-template>
+        </el-kanban>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="keyboard">Keyboard</h2>
+    <p class="docs-page__section-lead">
+      Keys act on the focused handle. Each column is one Tab stop.
+    </p>
+    <app-code-block [code]="keyboardCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <h3>el-kanban</h3>
+    <app-props-table [props]="props" />
+    <h3>ElKanbanColumn</h3>
+    <app-props-table [props]="columnProps" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+    <h3>Slots</h3>
+    <app-props-table [props]="slots" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The board is a focusable <code>region</code> named by
+        <code>ariaLabel</code>, so keyboard users can scroll it sideways. Each
+        column is a <code>section</code> labelled by its heading, and each card
+        list is named after the column.
+      </li>
+      <li>
+        The visible count ("3 / 2") is hidden from screen readers and replaced
+        with text such as "3 cards, limit 2, over limit".
+      </li>
+      <li>
+        Moves are announced with the column name and position ("Show VAT on
+        receipts moved to In review, position 1 of 1"), and focus follows the
+        card.
+      </li>
+      <li>
+        Columns share the width between 13.5rem and 20rem; when they do not fit,
+        the board scrolls sideways and columns snap into place. Below 480 px a
+        column takes 85% of the width so the next one peeks in.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Columns use <code>--el-color-surface-container-low</code> and
+      <code>--el-radius-md</code>; cards inherit the sortable-list row styles.
+      Override tokens on a wrapper, or see
+      <a routerLink="/docs/theming">Theming</a> for the full list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

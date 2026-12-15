@@ -26,6 +26,13 @@ describe('add sortable-list e2e', () => {
         'utf8',
       );
       expect(utils).toContain('export function moveSortableItem');
+      expect(utils).toContain('export function transferSortableItem');
+
+      const group = await readFile(
+        componentUiPath(tmp, 'sortable-list', 'sortable-group.ts'),
+        'utf8',
+      );
+      expect(group).toContain("selector: '[elSortableGroup]'");
 
       const html = await readFile(
         componentUiPath(tmp, 'sortable-list', 'sortable-list.html'),
