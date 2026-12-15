@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -24,10 +25,15 @@ export interface ElKanbanColumn<T = unknown> {
   id: string;
   title: string;
   cards: readonly T[];
-  /** Work-in-progress limit. The count turns to the error colour above it. */
+  /**
+   * Work-in-progress limit. The count turns to the error colour above it.
+   * With `enforceLimits`, a column at its limit takes no cards from others.
+   */
   limit?: number;
   /** Cards cannot be moved into, out of, or within this column. */
   locked?: boolean;
+  /** Shown as a narrow strip with only the title and count. Needs `collapsible`. */
+  collapsed?: boolean;
 }
 
 /** Emitted once per completed move, within a column or between two. */
@@ -64,8 +70,17 @@ export class ElKanban<T = unknown> {
   readonly headingLevel = input<2 | 3 | 4 | 5 | 6>(3);
   /** Text shown in an empty column. */
   readonly emptyText = input('No cards');
+  /**
+   * Refuse cards from other columns once a column holds `limit` cards.
+   * Cards already in the column can still be reordered and moved out.
+   */
+  readonly enforceLimits = input(false, { transform: booleanAttribute });
+  /** Show a button in each column header that collapses the column. */
+  readonly collapsible = input(false, { transform: booleanAttribute });
 
   readonly cardMove = output<ElKanbanCardMove<T>>();
+  /** A column was collapsed or expanded from its header button. */
+  readonly columnToggle = output<{ column: string; collapsed: boolean }>();
 
   private readonly cardDef = contentChild(ElKanbanCard);
   protected readonly cardTemplate = computed(
@@ -76,6 +91,31 @@ export class ElKanban<T = unknown> {
 
   protected headingId(column: ElKanbanColumn<T>): string {
     return `${this.idPrefix}-${column.id}`;
+  }
+
+  protected bodyId(column: ElKanbanColumn<T>): string {
+    return `${this.idPrefix}-${column.id}-body`;
+  }
+
+  protected isCollapsed(column: ElKanbanColumn<T>): boolean {
+    return this.collapsible() && !!column.collapsed;
+  }
+
+  /** At its limit with `enforceLimits` on: takes no cards from other columns. */
+  protected isFull(column: ElKanbanColumn<T>): boolean {
+    return (
+      this.enforceLimits() &&
+      column.limit !== undefined &&
+      column.cards.length >= column.limit
+    );
+  }
+
+  protected toggle(column: ElKanbanColumn<T>): void {
+    const collapsed = !column.collapsed;
+    this.columns.update((columns) =>
+      columns.map((c) => (c.id === column.id ? { ...c, collapsed } : c)),
+    );
+    this.columnToggle.emit({ column: column.id, collapsed });
   }
 
   protected isOverLimit(column: ElKanbanColumn<T>): boolean {
@@ -97,6 +137,8 @@ export class ElKanban<T = unknown> {
     }
     if (this.isOverLimit(column)) {
       parts.push('over limit');
+    } else if (this.isFull(column)) {
+      parts.push('full');
     }
     if (column.locked) {
       parts.push('locked');
