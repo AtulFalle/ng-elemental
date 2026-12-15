@@ -235,6 +235,19 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'sortable-list',
+    assetGlobs: [
+      'sortable-list.{ts,html,scss}',
+      'sortable-item-def.ts',
+      'sortable-list-utils.ts',
+    ],
+    requiredBasenames: [
+      'sortable-list',
+      'sortable-item-def',
+      'sortable-list-utils',
+    ],
+  },
+  {
     name: 'infinite-scroll',
     assetGlobs: ['infinite-scroll.ts'],
     requiredBasenames: ['infinite-scroll'],

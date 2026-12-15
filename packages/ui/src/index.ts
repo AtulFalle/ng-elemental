@@ -168,6 +168,16 @@ export {
   type ElTreeVisibleRow,
 } from './lib/tree/tree';
 export {
+  ElSortableList,
+  ElSortableItem,
+  moveSortableItem,
+  sortableShift,
+  sortableTargetIndex,
+  type ElSortableItemContext,
+  type ElSortableListReorder,
+  type ElSortableRect,
+} from './lib/sortable-list/sortable-list';
+export {
   ElInfiniteScroll,
   type ElInfiniteScrollRoot,
 } from './lib/infinite-scroll/infinite-scroll';

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `ElTextarea` — multi-line text field with `autosize` (between `rows` and `maxRows`), `maxLength` with `showCount` counter, `resize`, sizes, and error/disabled/read-only states
+- `ElSortableList` — reorderable list with a drag handle per row: pointer drag, keyboard pick-up/move/drop (Space/Enter, arrows, Home/End, Escape to cancel), live-region announcements, `[(items)]` and a `reorder` event
 
 ## [1.1.0] - 2026-09-16
 

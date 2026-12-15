@@ -315,6 +315,21 @@
             "output": "registry/tree"
           },
           {
+            "glob": "sortable-list.{ts,html,scss}",
+            "input": "packages/ui/src/lib/sortable-list",
+            "output": "registry/sortable-list"
+          },
+          {
+            "glob": "sortable-item-def.ts",
+            "input": "packages/ui/src/lib/sortable-list",
+            "output": "registry/sortable-list"
+          },
+          {
+            "glob": "sortable-list-utils.ts",
+            "input": "packages/ui/src/lib/sortable-list",
+            "output": "registry/sortable-list"
+          },
+          {
             "glob": "infinite-scroll.ts",
             "input": "packages/ui/src/lib/infinite-scroll",
             "output": "registry/infinite-scroll"

@@ -176,6 +176,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/tree-doc').then((m) => m.TreeDocPage),
       },
       {
+        path: 'components/sortable-list',
+        loadComponent: () =>
+          import('./docs/pages/sortable-list-doc').then(
+            (m) => m.SortableListDocPage,
+          ),
+      },
+      {
         path: 'components/infinite-scroll',
         loadComponent: () =>
           import('./docs/pages/infinite-scroll-doc').then(
