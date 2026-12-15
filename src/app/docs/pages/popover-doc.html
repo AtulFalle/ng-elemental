@@ -7,35 +7,38 @@
       </div>
     </div>
     <p class="docs-lead">
-      Positioned overlay for arbitrary content — forms, cards, or extra
-      detail. Use
-      <a routerLink="/components/menu">Menu</a> for commands and nested items,
-      and
-      <a routerLink="/components/tooltip">Tooltip</a> for a short hover label.
+      A panel next to a button that holds a small form or a few details, such as
+      a share link or a table filter. For a short label use
+      <a routerLink="/docs/components/tooltip">Tooltip</a>, for a list of
+      actions use <a routerLink="/docs/components/menu">Menu</a>, and for a task
+      that blocks the page use
+      <a routerLink="/docs/components/dialog">Dialog</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="usageSnippet">
-    <div style="min-height: 10rem">
-      <el-popover>
-        <el-button elPopoverTrigger variant="secondary">Details</el-button>
-        <el-popover-panel>
-          <span elPopoverTitle>Assignee</span>
-          Ada Lovelace
-          <div style="margin-top: 0.75rem">
-            <el-button elPopoverClose variant="ghost" size="sm">
-              Close
+  <app-docs-example [code]="heroCode">
+    <el-popover (openChange)="copied.set(false)">
+      <el-button elPopoverTrigger variant="secondary">Share invoice</el-button>
+      <el-popover-panel>
+        <span elPopoverTitle>Share INV-2048</span>
+        <div class="docs-stack">
+          <span>Anyone with the link can view and pay this invoice.</span>
+          <el-input
+            [value]="invoiceLink"
+            [readOnly]="true"
+            size="sm"
+            ariaLabel="Invoice link"
+            inputId="share-invoice-link"
+          />
+          <div class="docs-row">
+            <el-button variant="primary" size="sm" (click)="copyLink()">
+              {{ copied() ? 'Copied' : 'Copy link' }}
             </el-button>
+            <el-button elPopoverClose variant="ghost" size="sm">Done</el-button>
           </div>
-        </el-popover-panel>
-      </el-popover>
-    </div>
-    <ng-template #standards>
-      <p>
-        The trigger toggles the panel with <code>aria-expanded</code>. Use
-        <code>elPopoverTitle</code> or <code>ariaLabel</code> to name the dialog content.
-      </p>
-    </ng-template>
+        </div>
+      </el-popover-panel>
+    </el-popover>
   </app-docs-example>
 
   <section>
@@ -48,17 +51,22 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No other components needed. The examples on this page also use
+            <code>button</code>, <code>input</code> and <code>checkbox</code>.
+            Add those separately.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -70,117 +78,345 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      <code>el-popover</code> is a controller with no chrome. Mark the trigger
-      with <code>elPopoverTrigger</code> and project content into
-      <code>el-popover-panel</code>. Optional <code>elPopoverTitle</code> is a
-      slot, not a show/hide flag. <code>elPopoverClose</code> dismisses the
-      panel.
+      <code>el-popover</code> draws nothing itself. It wraps an element marked
+      <code>elPopoverTrigger</code> and an <code>el-popover-panel</code>, which
+      holds the content.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="positions">Positions</h2>
-    <app-docs-example [code]="positionsCode">
-      <div class="docs-row" style="padding: 2rem 0">
-        <el-popover position="top">
-          <el-button elPopoverTrigger variant="secondary" size="sm">Top</el-button>
-          <el-popover-panel>
-            <span elPopoverTitle>Top</span>
-            Anchored above.
-          </el-popover-panel>
-        </el-popover>
-        <el-popover position="end">
-          <el-button elPopoverTrigger variant="secondary" size="sm">End</el-button>
-          <el-popover-panel>
-            <span elPopoverTitle>End</span>
-            Follows text direction.
-          </el-popover-panel>
-        </el-popover>
-      </div>
-      <ng-template #standards>
-        <p>
-          Start/end positions follow text direction. Overflow flips placement so the panel
-          stays in the viewport.
-        </p>
-      </ng-template>
+    <h2 id="filter-a-table-from-its-toolbar">
+      Filter a table from its toolbar
+    </h2>
+    <p class="docs-page__section-lead">
+      A popover keeps the filter options out of the toolbar until they're
+      needed. Clicking a checkbox inside the panel doesn't close it.
+      <code>elPopoverClose</code> on the Apply button does.
+    </p>
+    <app-docs-example [code]="filterCode">
+      <el-popover position="bottom" ariaLabel="Filter by status">
+        <el-button elPopoverTrigger variant="outline" size="sm">
+          Status ({{ statusCount() }})
+        </el-button>
+        <el-popover-panel>
+          <span elPopoverTitle>Invoice status</span>
+          <div class="docs-stack">
+            <el-checkbox [(checked)]="statusPaid" inputId="filter-status-paid"
+              >Paid</el-checkbox
+            >
+            <el-checkbox
+              [(checked)]="statusOverdue"
+              inputId="filter-status-overdue"
+            >
+              Overdue
+            </el-checkbox>
+            <el-checkbox [(checked)]="statusDraft" inputId="filter-status-draft"
+              >Draft</el-checkbox
+            >
+            <div class="docs-row">
+              <el-button variant="ghost" size="sm" (click)="clearStatus()"
+                >Clear</el-button
+              >
+              <el-button elPopoverClose variant="primary" size="sm"
+                >Apply</el-button
+              >
+            </div>
+          </div>
+        </el-popover-panel>
+      </el-popover>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="hover">Hover</h2>
-    <app-docs-example [code]="hoverCode">
-      <div style="min-height: 8rem">
-        <el-popover trigger="hover" position="top">
-          <el-button elPopoverTrigger variant="ghost">Hover me</el-button>
+    <h2 id="close-after-a-valid-save">Close after a valid save</h2>
+    <p class="docs-page__section-lead">
+      Bind <code>[(open)]</code> when the panel should stay open until the input
+      passes a check. Setting <code>open</code> to <code>false</code> yourself
+      doesn't move focus back to the trigger. <code>elPopoverClose</code>,
+      Escape and an outside click do.
+    </p>
+    <app-docs-example [code]="renameCode">
+      <div class="docs-row">
+        <el-popover [(open)]="renameOpen" ariaLabel="Rename checklist">
+          <el-button elPopoverTrigger variant="secondary">Rename</el-button>
           <el-popover-panel>
-            <span elPopoverTitle>Hover card</span>
-            Rich content, not a tooltip.
-          </el-popover-panel>
-        </el-popover>
-      </div>
-      <ng-template #standards>
-        <p>
-          Hover trigger opens on pointer enter with a delay. This is for rich content — use
-          Tooltip for short labels only.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="modal">Modal</h2>
-    <app-docs-example [code]="modalCode">
-      <div style="min-height: 8rem">
-        <el-popover modal>
-          <el-button elPopoverTrigger variant="secondary">
-            Modal popover
-          </el-button>
-          <el-popover-panel>
-            <span elPopoverTitle>Confirm</span>
-            Focus moves into the panel. Escape or the backdrop dismisses it.
-            <div style="margin-top: 0.75rem">
-              <el-button elPopoverClose variant="primary" size="sm">
-                Done
-              </el-button>
+            <span elPopoverTitle>Checklist name</span>
+            <div class="docs-stack">
+              <el-input
+                [(value)]="draftName"
+                [error]="nameError()"
+                size="sm"
+                ariaLabel="Checklist name"
+                inputId="rename-checklist"
+              />
+              <div class="docs-row">
+                <el-button variant="primary" size="sm" (click)="saveName()"
+                  >Save</el-button
+                >
+                <el-button elPopoverClose variant="ghost" size="sm"
+                  >Cancel</el-button
+                >
+              </div>
             </div>
           </el-popover-panel>
         </el-popover>
+        <span>{{ checklistName() }}</span>
       </div>
-      <ng-template #standards>
-        <p>
-          Modal mode shows a backdrop and traps focus inside the panel. Escape and backdrop
-          click dismiss it — meeting dialog focus requirements for lightweight confirmations.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
+    <h2 id="place-the-panel-beside-the-trigger">
+      Place the panel beside the trigger
+    </h2>
+    <p class="docs-page__section-lead">
+      <code>position</code> picks the side. <code>start</code> and
+      <code>end</code> follow the trigger's text direction, so
+      <code>start</code> is on the right in a right-to-left layout. When the
+      panel doesn't fit, it flips to the opposite side. Set
+      <code>[arrow]="false"</code> to hide the arrow.
+    </p>
+    <app-docs-example [code]="positionsCode">
+      <div class="docs-row">
+        <el-popover position="top">
+          <el-button elPopoverTrigger variant="secondary" size="sm"
+            >Top</el-button
+          >
+          <el-popover-panel
+            >Due 31 January. Sent to accounts&#64;example.com.</el-popover-panel
+          >
+        </el-popover>
+        <el-popover position="bottom">
+          <el-button elPopoverTrigger variant="secondary" size="sm"
+            >Bottom</el-button
+          >
+          <el-popover-panel
+            >Due 31 January. Sent to accounts&#64;example.com.</el-popover-panel
+          >
+        </el-popover>
+        <el-popover position="start">
+          <el-button elPopoverTrigger variant="secondary" size="sm"
+            >Start</el-button
+          >
+          <el-popover-panel
+            >Due 31 January. Sent to accounts&#64;example.com.</el-popover-panel
+          >
+        </el-popover>
+        <el-popover position="end">
+          <el-button elPopoverTrigger variant="secondary" size="sm"
+            >End</el-button
+          >
+          <el-popover-panel
+            >Due 31 January. Sent to accounts&#64;example.com.</el-popover-panel
+          >
+        </el-popover>
+      </div>
+    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>Trigger exposes <code>aria-expanded</code>; panel is labelled via title or <code>ariaLabel</code>.</li>
-      <li>Modal mode traps focus and dismisses on Escape or backdrop click.</li>
-      <li>Hover trigger is for rich content — not a replacement for Tooltip.</li>
-    </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" target="_blank" rel="noreferrer">APG Dialog Modal</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
+    <h2 id="confirm-before-deleting">Confirm before deleting</h2>
+    <p class="docs-page__section-lead">
+      <code>modal</code> dims the page with a backdrop, moves focus to the panel
+      and keeps <kbd>Tab</kbd> inside it. A click on the backdrop closes the
+      panel without reaching the page underneath.
+    </p>
+    <app-docs-example [code]="modalCode">
+      <el-popover modal ariaLabel="Delete checklist">
+        <el-button elPopoverTrigger variant="destructive"
+          >Delete checklist</el-button
+        >
+        <el-popover-panel>
+          <span elPopoverTitle>Delete "Release 4.2"?</span>
+          <div class="docs-stack">
+            <span
+              >The 14 completed items are deleted too. This can't be
+              undone.</span
+            >
+            <div class="docs-row">
+              <el-button elPopoverClose variant="ghost" size="sm"
+                >Cancel</el-button
+              >
+              <el-button elPopoverClose variant="destructive" size="sm"
+                >Delete</el-button
+              >
+            </div>
+          </div>
+        </el-popover-panel>
+      </el-popover>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="show-details-on-hover">Show details on hover</h2>
+    <p class="docs-page__section-lead">
+      <code>trigger="hover"</code> opens the panel when the pointer enters the
+      trigger and closes it when the pointer leaves both. There is no delay.
+      <kbd>Enter</kbd> or <kbd>Space</kbd> opens it from the keyboard. For
+      previews of a link, use
+      <a routerLink="/docs/components/hover-card">Hover Card</a>.
+    </p>
+    <app-docs-example [code]="hoverCode">
+      <el-popover trigger="hover" position="top" ariaLabel="Response time">
+        <el-button elPopoverTrigger variant="ghost" size="sm"
+          >SLA: 3 h left</el-button
+        >
+        <el-popover-panel>
+          <span elPopoverTitle>Ticket #4471</span>
+          First response due at 14:30. Priority high, Enterprise plan.
+        </el-popover-panel>
+      </el-popover>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: aligning the panel to the start or end of the trigger
+      (it is always centred), open and close delays for hover, opening on
+      keyboard focus, naming the panel from
+      <code>elPopoverTitle</code> (set <code>ariaLabel</code>), moving focus
+      into a non-modal panel, and rendering the panel outside its parent, so an
+      ancestor with <code>transform</code> or <code>filter</code> shifts it.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
     <p>
-      Colors come from generic theme tokens. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      On <code>el-popover</code>. The panel and the directives take no inputs.
+    </p>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>openChange</code> (<code>boolean</code>) fires when the panel opens
+      or closes from the trigger, <code>elPopoverClose</code>, Escape or an
+      outside click. It is the change half of <code>[(open)]</code>.
+    </p>
+    <h3>Content</h3>
+    <ul>
+      <li>
+        <code>el-popover</code> takes one element with
+        <code>elPopoverTrigger</code> and one <code>el-popover-panel</code>.
+      </li>
+      <li>
+        <code>el-popover-panel</code> shows a direct child with the
+        <code>elPopoverTitle</code>
+        attribute as a bold title. Everything else goes in the body. The panel
+        is 12rem to 20rem wide.
+      </li>
+    </ul>
+    <h3>Directives</h3>
+    <ul>
+      <li>
+        <code>elPopoverTrigger</code> marks the element that opens the panel and
+        that the panel is placed against.
+      </li>
+      <li>
+        <code>elPopoverClose</code> closes the panel on click and returns focus.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The panel has <code>role="dialog"</code> and <code>tabindex="-1"</code>.
+        With <code>modal</code> it also has <code>aria-modal="true"</code>.
+      </li>
+      <li>
+        <code>ariaLabel</code> becomes the panel's <code>aria-label</code>. The
+        title isn't linked with <code>aria-labelledby</code>, so without
+        <code>ariaLabel</code> the dialog has no name.
+      </li>
+      <li>
+        The trigger gets <code>aria-haspopup="dialog"</code> and
+        <code>aria-expanded</code>, plus <code>aria-controls</code> while open
+        and <code>aria-disabled="true"</code> when <code>disabled</code>.
+      </li>
+      <li>
+        These attributes go on the element that carries
+        <code>elPopoverTrigger</code>. On <code>el-button</code> that is the
+        host, not the inner <code>&lt;button&gt;</code>. Put the directive on a
+        native <code>&lt;button&gt;</code> if the expanded state must be
+        announced.
+      </li>
+      <li>
+        A non-modal panel doesn't take focus. It sits after the trigger in the
+        DOM, so
+        <kbd>Tab</kbd> from the trigger reaches its controls.
+      </li>
+      <li>
+        On close, focus returns to the element that had it when the panel
+        opened. Closing by setting <code>open</code> to <code>false</code> skips
+        this.
+      </li>
+      <li>
+        A pointer press outside the trigger and panel closes the panel. The
+        arrow is
+        <code>aria-hidden</code>.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd> or <kbd>Space</kbd></td>
+          <td>
+            On the trigger: toggles a click popover, opens a hover popover.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes every open popover on the page and returns focus.</td>
+        </tr>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>
+            In a modal panel, moves to the next control and wraps from the last
+            to the first. Otherwise, follows the page's tab order.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+          <td>
+            In a modal panel, moves back and wraps from the first control to the
+            last.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Panel and arrow: <code>--el-color-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-border-width</code>,
+        <code>--el-radius-sm</code>, <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Text: <code>--el-color-on-surface</code> (title),
+        <code>--el-color-on-surface-variant</code> (body),
+        <code>--el-font-sans</code>
+      </li>
+      <li>Modal backdrop: <code>--el-color-on-surface</code> at 32%</li>
+      <li>
+        Focus ring: <code>--el-color-primary</code>,
+        <code>--el-border-width-thick</code>
+      </li>
+    </ul>
+    <p>
+      The panel renders in place, so it reads tokens from its wrapper. Override
+      a token on a wrapper to change every popover inside it. The full list is
+      on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

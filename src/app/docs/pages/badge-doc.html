@@ -7,42 +7,24 @@
       </div>
     </div>
     <p class="docs-lead">
-      Compact, non-interactive count and status marks. Use
-      <strong>notification overlay</strong> when wrapping an icon, avatar, or
-      button (top-end). Use an <strong>inline count pill</strong> next to labels
-      like “More filters”. Badges are not chips — use
-      <a routerLink="/docs/components/chip">Chip</a> for selectable or removable
-      tags.
+      A count or dot on an icon, avatar or button, or a count pill next to a
+      label. It only displays. For a tag people can select or remove, use
+      <a routerLink="/docs/components/chip">Chip</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div
-      style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap"
-    >
-      <el-badge [count]="8">
-        <el-button
-          variant="icon"
-          iconStart="bell"
-          ariaLabel="Notifications, 8 unread"
-        />
-      </el-badge>
-      <el-button variant="outline">
-        More filters
-        <el-badge [count]="3" />
-      </el-button>
-      <el-badge content="NEW" />
-    </div>
-    <ng-template #standards>
-      <p>
-        Wrap a child for the overlay recipe; omit children for the pill. Default
-        colors follow the recipe (error for overlay, primary for pill) so
-        notifications and meta counts stay distinct without extra props. Prefer
-        an outline or secondary button when nesting a primary pill so the count
-        keeps contrast. Put the count in the wrapped control’s name — the badge
-        is not focusable.
-      </p>
-    </ng-template>
+    <el-badge [count]="8">
+      <el-button
+        variant="icon"
+        iconStart="bell"
+        ariaLabel="Notifications, 8 unread"
+      />
+    </el-badge>
+    <el-button variant="outline">
+      Open tickets
+      <el-badge [count]="12" />
+    </el-button>
   </app-docs-example>
 
   <section>
@@ -54,23 +36,23 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            No registry dependencies. Install
-            <code>icon</code>, <code>button</code>, or
-            <code>avatar</code> only if your examples compose them.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No dependencies. The examples on this page also use
+            <code>button</code>, <code>avatar</code> and <code>icon</code>. Add
+            those separately if you copy them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -86,324 +68,288 @@
   </section>
 
   <section>
-    <h2 id="notification-overlay">Notification overlay</h2>
+    <h2 id="show-unread-counts-on-a-control">
+      Show unread counts on a control
+    </h2>
     <p class="docs-page__section-lead">
-      Wrap the element that has unread or pending state. The mark sits at
-      <code>top-end</code> (top-right in LTR) with a surface ring so it reads on
-      avatars and icon buttons. Include the count in the wrapped control’s
-      <code>ariaLabel</code> or <code>alt</code> — focus lands on that control,
-      not the badge.
+      Wrap the element and the count sits on its top-end corner, in
+      <code>--el-color-error</code> with a <code>--el-color-surface</code> ring.
+      The badge text isn't part of the control's name. Put the count in the
+      control's <code>ariaLabel</code> or <code>alt</code> too.
     </p>
     <app-docs-example [code]="overlayCode">
-      <div
-        style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap"
-      >
-        <el-badge [count]="8">
-          <el-button
-            variant="icon"
-            iconStart="bell"
-            ariaLabel="Notifications, 8 unread"
-          />
-        </el-badge>
-        <el-badge [count]="12">
-          <el-avatar initials="AL" alt="Ada Lovelace, 12 notifications" />
-        </el-badge>
-        <el-badge content="NEW">
-          <el-icon name="inbox" />
-        </el-badge>
-      </div>
-      <ng-template #standards>
-        <p>
-          Overlay defaults to the error color. The host is not focusable. Name
-          the button, link, or avatar; visible “8” is a sibling, not the
-          control’s name.
-        </p>
-      </ng-template>
+      <el-badge [count]="8">
+        <el-button
+          variant="icon"
+          iconStart="bell"
+          ariaLabel="Notifications, 8 unread"
+        />
+      </el-badge>
+      <el-badge [count]="24">
+        <el-button
+          variant="icon"
+          iconStart="inbox"
+          ariaLabel="Support inbox, 24 unread"
+        />
+      </el-badge>
+      <el-badge [count]="3">
+        <el-avatar initials="PS" alt="Priya Shah, 3 new messages" />
+      </el-badge>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="count-pill">Count pill</h2>
+    <h2 id="count-items-next-to-a-label">Count items next to a label</h2>
     <p class="docs-page__section-lead">
-      Place a self-closing badge next to copy or inside a button. Default color
-      is primary so it reads as meta, not an alarm. Still not a chip: no click,
-      select, or remove. Projected children belong on the overlay recipe —
-      <code>variant="pill"</code> keeps them in the flow instead of hiding them.
+      With no content the badge renders as a pill in
+      <code>--el-color-primary</code>, in the text flow. Inside a button, the
+      count becomes part of the button's name.
     </p>
     <app-docs-example [code]="pillCode">
-      <div
-        style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap"
-      >
-        <el-button variant="outline">
-          More filters
-          <el-badge [count]="3" />
-        </el-button>
-        <el-badge [count]="120" [max]="99" />
-        <el-badge content="12 more" />
-        <el-badge content="NEW" />
-      </div>
-      <ng-template #standards>
-        <p>
-          Prefer <code>el-badge</code> for filter counts. Use
-          <code>el-chip</code> when the control must be selected or removed. A
-          pill inside a button is part of that button’s name.
-        </p>
-      </ng-template>
+      <el-button variant="outline">
+        Filters
+        <el-badge [count]="3" />
+      </el-button>
+      <span>Assigned to me <el-badge [count]="7" /></span>
+      <span>Waiting on customer <el-badge [count]="15" /></span>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="overflow">Overflow</h2>
+    <h2 id="show-a-word-instead-of-a-number">
+      Show a word instead of a number
+    </h2>
     <p class="docs-page__section-lead">
-      Counts above <code>max</code> (default 99) render as
-      <code>99+</code> (or your max with a plus). Zero stays hidden unless
-      <code>showZero</code>.
+      <code>content</code> replaces the count when it isn't empty. Text longer
+      than 4.5rem on an overlay, or 8rem on a pill, is cut with an ellipsis. The
+      full text stays in the page for screen readers.
+    </p>
+    <app-docs-example [code]="contentCode">
+      <el-badge content="New">
+        <el-button
+          variant="icon"
+          iconStart="chart-line"
+          ariaLabel="Reports, new"
+        />
+      </el-badge>
+      <span>Assignees <el-badge content="12 more" /></span>
+      <span
+        >Release checklist <el-badge content="Due Friday" color="neutral"
+      /></span>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="cap-large-counts-and-hide-zero">Cap large counts and hide zero</h2>
+    <p class="docs-page__section-lead">
+      A count above <code>max</code> (99 by default) shows as <code>99+</code>.
+      A count of 0 removes the indicator unless <code>showZero</code> is set.
+      Mark the inbox as read to see it go.
     </p>
     <app-docs-example [code]="overflowCode">
-      <div
-        style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap"
-      >
-        <el-badge [count]="99">
-          <el-avatar initials="AL" alt="Ada Lovelace, 99 notifications" />
-        </el-badge>
-        <el-badge [count]="100">
-          <el-avatar initials="GH" alt="Grace Hopper, 99+ notifications" />
-        </el-badge>
-        <el-badge [count]="1000" [max]="999" />
-        <el-badge [count]="0" />
-        <el-badge [count]="0" showZero />
-      </div>
-      <ng-template #standards>
-        <p>
-          Overflow keeps the indicator width stable for dense toolbars. Empty
-          zero avoids noisy chrome when there is nothing to announce.
-        </p>
-      </ng-template>
+      <el-badge [count]="unread()">
+        <el-button
+          variant="icon"
+          iconStart="envelope"
+          [ariaLabel]="'Inbox, ' + unread() + ' unread'"
+        />
+      </el-badge>
+      <el-button variant="ghost" size="sm" (click)="toggleRead()">
+        {{ unread() ? 'Mark all as read' : 'Restore unread' }}
+      </el-button>
+      <span>Open tickets <el-badge [count]="1240" [max]="999" /></span>
+      <span
+        >Failed payments <el-badge [count]="0" showZero color="neutral"
+      /></span>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="dot">Dot</h2>
+    <h2 id="mark-unread-without-a-number">Mark unread without a number</h2>
     <p class="docs-page__section-lead">
-      A presence mark with no visible text. Always pass
-      <code>ariaLabel</code> — the indicator uses <code>role="img"</code> so
-      the name is legal on a non-text graphic.
+      <code>dot</code> draws a small circle with no text. Give it an
+      <code>ariaLabel</code>, or screen readers skip it. Bind
+      <code>count</code> as well and the dot hides at 0.
     </p>
     <app-docs-example [code]="dotCode">
-      <div style="display: flex; align-items: center; gap: 1.5rem">
-        <el-badge dot ariaLabel="Unread">
-          <el-icon name="envelope" />
-        </el-badge>
-        <el-badge dot ariaLabel="Online status" />
-      </div>
-      <ng-template #standards>
-        <p>
-          Color alone is not enough — the accessible name carries the meaning
-          for screen readers. Without <code>ariaLabel</code>, a dot is hidden
-          from assistive technology.
-        </p>
-      </ng-template>
+      <el-badge dot ariaLabel="Unread replies">
+        <el-icon name="comments" />
+      </el-badge>
+      <el-badge dot [count]="unread()" ariaLabel="Unread email">
+        <el-icon name="envelope" />
+      </el-badge>
+      <el-badge dot ariaLabel="New activity">
+        <el-avatar initials="MO" alt="Marco Oliveira" />
+      </el-badge>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="colors">Colors</h2>
+    <h2 id="report-a-status">Report a status</h2>
     <p class="docs-page__section-lead">
-      Override the recipe default with a semantic
-      <code>color</code>.
+      <code>color</code> overrides the default fill. Use <code>error</code>,
+      <code>warning</code> and <code>success</code> only when the count is a
+      status, such as the checks on a release. Keep a text label next to every
+      badge.
     </p>
     <app-docs-example [code]="colorsCode">
-      <div
-        style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap"
-      >
-        <el-badge [count]="5" color="error" />
-        <el-badge [count]="5" color="primary" />
-        <el-badge [count]="5" color="success" />
-        <el-badge [count]="5" color="warning" />
-        <el-badge [count]="5" color="info" />
-        <el-badge [count]="5" color="neutral" />
-      </div>
-      <ng-template #standards>
-        <p>
-          Fills use theme tokens (<code>--el-color-error</code>,
-          <code>--el-color-on-error</code>, and siblings) so dark mode stays in
-          sync.
-        </p>
-      </ng-template>
+      <span>Failed checks <el-badge [count]="2" color="error" /></span>
+      <span>Warnings <el-badge [count]="3" color="warning" /></span>
+      <span>Passed <el-badge [count]="41" color="success" /></span>
+      <span>Notes <el-badge [count]="1" color="info" /></span>
+      <span>Assigned to me <el-badge [count]="5" color="primary" /></span>
+      <span>Skipped <el-badge [count]="4" color="neutral" /></span>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="size">Size</h2>
+    <h2 id="fit-a-dense-toolbar">Fit a dense toolbar</h2>
     <p class="docs-page__section-lead">
-      Overlay marks stay compact. Pill <code>md</code> is the readable inline
-      size; <code>sm</code> fits dense toolbars.
+      <code>size="sm"</code> shrinks both layouts. Pair a small pill with a
+      small button.
     </p>
     <app-docs-example [code]="sizeCode">
-      <div
-        style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap"
-      >
-        <el-badge [count]="8" size="sm">
-          <el-button
-            variant="icon"
-            iconStart="bell"
-            ariaLabel="Notifications, 8 unread"
-          />
-        </el-badge>
-        <el-badge [count]="8" size="md">
-          <el-button
-            variant="icon"
-            iconStart="bell"
-            ariaLabel="Notifications, 8 unread"
-          />
-        </el-badge>
-        <el-badge [count]="8" size="sm" />
-        <el-badge [count]="8" size="md" />
-      </div>
-      <ng-template #standards>
-        <p>
-          There is no <code>lg</code> — a large badge reads as a chip. Use
-          <code>el-chip</code> when the mark must be a control.
-        </p>
-      </ng-template>
+      <el-badge [count]="8" size="sm">
+        <el-button
+          variant="icon"
+          iconStart="bell"
+          ariaLabel="Notifications, 8 unread"
+        />
+      </el-badge>
+      <el-badge [count]="8">
+        <el-button
+          variant="icon"
+          iconStart="bell"
+          ariaLabel="Notifications, 8 unread"
+        />
+      </el-badge>
+      <el-button variant="outline" size="sm">
+        Filters
+        <el-badge [count]="3" size="sm" />
+      </el-button>
+      <el-button variant="outline">
+        Filters
+        <el-badge [count]="3" />
+      </el-button>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="placement">Placement</h2>
+    <h2 id="move-the-badge-to-another-corner">
+      Move the badge to another corner
+    </h2>
     <p class="docs-page__section-lead">
-      Overlay corners use logical insets (<code>top-end</code> is top-right in
-      LTR, top-left in RTL).
+      <code>placement</code> picks the overlay corner. The values are logical,
+      so <code>top-end</code> is top-right on a left-to-right page and top-left
+      on a right-to-left one. Pills ignore it.
     </p>
     <app-docs-example [code]="placementCode">
-      <div
-        style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap"
-      >
-        <el-badge [count]="8" placement="top-end">
-          <el-avatar initials="TE" alt="Top end, 8 notifications" />
-        </el-badge>
-        <el-badge [count]="8" placement="top-start">
-          <el-avatar initials="TS" alt="Top start, 8 notifications" />
-        </el-badge>
-        <el-badge [count]="8" placement="bottom-end">
-          <el-avatar initials="BE" alt="Bottom end, 8 notifications" />
-        </el-badge>
-        <el-badge [count]="8" placement="bottom-start">
-          <el-avatar initials="BS" alt="Bottom start, 8 notifications" />
-        </el-badge>
-      </div>
-      <ng-template #standards>
-        <p>
-          Placement is ignored on pills. The corner nudge flips with
-          <code>:dir(rtl)</code> so the mark sits outside the anchor in both
-          directions.
-        </p>
-      </ng-template>
+      <el-badge [count]="3" placement="top-end">
+        <el-avatar initials="PS" alt="Priya Shah, 3 new messages" />
+      </el-badge>
+      <el-badge [count]="1" placement="top-start">
+        <el-avatar initials="MO" alt="Marco Oliveira, 1 new message" />
+      </el-badge>
+      <el-badge [count]="5" placement="bottom-end">
+        <el-avatar initials="AK" alt="Aiko Kato, 5 new messages" />
+      </el-badge>
+      <el-badge [count]="2" placement="bottom-start">
+        <el-avatar initials="JB" alt="Jonas Berg, 2 new messages" />
+      </el-badge>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="long-content">Long content</h2>
-    <p class="docs-page__section-lead">
-      Long labels ellipsize visually. The full string stays in the DOM, so
-      screen readers still get it — no <code>title</code> tooltip.
+    <p class="docs-page__not-supported">
+      Not supported yet: announcing count changes (the badge isn't a live
+      region), locale number formatting (1240 shows as <code>1240</code>, not
+      <code>1,240</code>), a large size, a custom overlay offset, and an icon
+      inside the indicator.
     </p>
-    <app-docs-example [code]="longCode">
-      <div
-        style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap"
-      >
-        <el-badge content="A very long notification label that must ellipsize">
-          <el-button
-            variant="icon"
-            iconStart="bell"
-            ariaLabel="Notifications"
-          />
-        </el-badge>
-        <el-badge content="A very long filter summary that must ellipsize" />
-      </div>
-      <ng-template #standards>
-        <p>
-          Prefer short counts or words like NEW. Pass
-          <code>ariaLabel</code> only when the SR name should differ from the
-          visible text.
-        </p>
-      </ng-template>
-    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
     <app-props-table [props]="props" />
+    <h3>Content</h3>
+    <p>
+      The element the badge sits on: an icon, avatar or button. Leave it empty
+      for a pill. Text-only content doesn't count as an element, so
+      <code>variant="auto"</code> picks the pill and shows the text before it.
+    </p>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Badge is a display mark — layout-only unless you wrap an interactive
-      control.
-    </p>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
       <li>
-        <strong>Standards used:</strong> native <code>span</code> host; no APG
-        widget pattern. Dots follow the same naming approach as
-        <code>el-avatar</code> (<code>role="img"</code> + name).
+        The host is a plain <code>&lt;span&gt;</code>. It has no role, isn't
+        focusable and isn't a live region, so a changed count isn't announced.
       </li>
       <li>
-        <strong>Why:</strong> the host is not a button. Overlay counts belong in
-        the wrapped control’s name. Visible short text names standalone pills.
-        CSS <code>:has()</code> picks overlay vs pill on first paint.
-      </li>
-      <li>Native host; not focusable and not a live region.</li>
-      <li>
-        Visible text names the indicator; dots need <code>ariaLabel</code> (as
-        <code>role="img"</code>).
+        Count and <code>content</code> text is plain text in the page, read in
+        order after the wrapped element. It isn't part of a wrapped control's
+        name.
       </li>
       <li>
-        Overlay on a control: put the count in that control’s
-        <code>ariaLabel</code> / <code>alt</code>.
+        A pill inside a button is part of the button's name, for example
+        "Filters 3".
       </li>
-      <li>Color is never the only cue — pair with text or an accessible name.</li>
-      <li>Do not make the badge itself clickable — wrap with a link or button when needed.</li>
-      <li>Use <code>el-chip</code> for assist, filter, and removable tags.</li>
+      <li>
+        <code>ariaLabel</code> sets <code>role="img"</code> and
+        <code>aria-label</code> on the indicator. Screen readers read the label
+        instead of the visible text.
+      </li>
+      <li>
+        A <code>dot</code> without <code>ariaLabel</code> has
+        <code>aria-hidden="true"</code>.
+      </li>
+      <li>
+        Colour doesn't reach screen readers. The count, the label next to it or
+        the
+        <code>ariaLabel</code> carries the meaning.
+      </li>
+      <li>
+        Each fill is drawn with its matching <code>--el-color-on-*</code> token
+        for the text.
+      </li>
+      <li>
+        The indicator has <code>pointer-events: none</code>, so clicks reach the
+        wrapped control.
+      </li>
+      <li>
+        Long text is cut with an ellipsis. There is no
+        <code>title</code> tooltip.
+      </li>
     </ul>
-    <p>
-      References:
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer"
-        >A11Y Project Checklist</a
-      >,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer"
-        >WCAG 2.2</a
-      >
-      (1.3.1, 1.4.3, 1.4.4),
-      <a href="https://www.w3.org/TR/html-aria/#el-span" target="_blank" rel="noreferrer"
-        >ARIA in HTML (naming a span)</a
-      >,
-      <a
-        href="https://m3.material.io/components/badges/overview"
-        target="_blank"
-        rel="noreferrer"
-        >Material 3 Badge</a
-      >,
-      <a href="https://ant.design/components/badge" target="_blank" rel="noreferrer"
-        >Ant Design Badge</a
-      >,
-      <a
-        href="https://ui.shadcn.com/docs/components/base/badge"
-        target="_blank"
-        rel="noreferrer"
-        >shadcn Badge</a
-      >.
-    </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Overlay: <code>--el-color-error</code>,
+        <code>--el-color-on-error</code>, and
+        <code>--el-color-surface</code> for the ring
+      </li>
+      <li>
+        Pill: <code>--el-color-primary</code>,
+        <code>--el-color-on-primary</code>
+      </li>
+      <li>
+        <code>color</code>: <code>--el-color-success</code>,
+        <code>--el-color-warning</code>, <code>--el-color-info</code> and their
+        <code>--el-color-on-*</code> pairs; <code>neutral</code> uses
+        <code>--el-color-secondary-container</code> and
+        <code>--el-color-on-secondary-container</code>
+      </li>
+      <li>
+        Shape and type: <code>--el-radius-full</code>,
+        <code>--el-font-sans</code>
+      </li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-error</code> /
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Override a token on a wrapper to change every badge inside it. The full
+      list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

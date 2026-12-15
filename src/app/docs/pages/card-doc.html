@@ -7,41 +7,29 @@
       </div>
     </div>
     <p class="docs-lead">
-      Presentational container with named slots for media, header, content, and
-      footer. The card itself is not a control — put buttons and links inside.
-      Use <code>appearance</code> for outlined or elevated surfaces.
+      A bordered surface that groups one record: its image, title, details and
+      actions. For a single figure with a label, use
+      <a routerLink="/docs/components/stat">Stat</a>. For many records in one
+      scrolling column, use <a routerLink="/docs/components/list">List</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-card style="max-width: 22rem">
-      <el-aspect-ratio elCardMedia ratio="16/9">
-        <img
-          style="width: 100%; height: 100%; object-fit: cover"
-          src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=640&q=80"
-          alt=""
-        />
-      </el-aspect-ratio>
+    <el-card style="width: 100%; max-width: 22rem">
       <div elCardHeader>
-        <div elCardTitle>Trail overlook pack</div>
-        <div elCardDescription>
-          Daypack with weather shell for weekend hikes.
-        </div>
+        <div elCardTitle>Invoice INV-2041</div>
+        <div elCardDescription>Northwind Traders · due 15 January</div>
       </div>
-      <div elCardContent>$128</div>
+      <div elCardContent>
+        $4,280.00 for 3 line items. Sent 2 December, not yet viewed.
+      </div>
       <div elCardFooter>
-        <el-button size="sm" variant="secondary">View</el-button>
-        <el-button size="sm">Add to cart</el-button>
+        <el-button size="sm" variant="secondary" iconStart="download"
+          >Download PDF</el-button
+        >
+        <el-button size="sm">Send reminder</el-button>
       </div>
     </el-card>
-    <ng-template #standards>
-      <p>
-        Product tiles keep actions on real
-        <code>el-button</code> controls. Empty
-        <code>alt</code> is correct when the title already names the image.
-        Lock media with <code>el-aspect-ratio</code> so layout does not shift.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -53,29 +41,25 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Optional:
-            <code>aspect-ratio</code>,
-            <code>stack</code>,
-            <code>grid</code>,
-            <code>avatar</code>,
-            <code>button</code>,
-            <code>icon</code>, and
-            <code>slide-toggle</code>
-            for the recipe examples.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Card has no dependencies. The examples below also use
+            <code>button</code>, <code>icon</code>, <code>grid</code>,
+            <code>stack</code>, <code>avatar</code>,
+            <code>aspect-ratio</code> and <code>slide-toggle</code>. Add those
+            if you copy an example.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -86,130 +70,163 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Mark projected nodes with <code>elCardMedia</code>,
-      <code>elCardHeader</code>, <code>elCardContent</code>, or
-      <code>elCardFooter</code>.       Nest <code>elCardTitle</code> and
-      <code>elCardDescription</code> in the header when you need title typography.
-      Size media inside <code>el-aspect-ratio</code> with
-      <code>width/height: 100%</code> and <code>object-fit: cover</code>.
-      Omit unused slots so they collapse.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="stats">Stats</h2>
+    <h2 id="lift-a-card-off-the-page">Lift a card off the page</h2>
     <p class="docs-page__section-lead">
-      KPI tiles in a responsive grid. Use
-      <code>minItemWidth</code> so cards wrap cleanly instead of forcing three
-      cramped columns.
+      <code>appearance="outlined"</code> draws a
+      <code>--el-color-outline</code> border. <code>elevated</code> swaps it for
+      <code>--el-shadow-1</code>, for a card that sits on a busy background.
     </p>
-    <app-docs-example [code]="statsCode">
-      <el-grid minItemWidth="12rem" gap="4" style="width: 100%">
-        <el-card>
+    <app-docs-example [code]="appearanceCode">
+      <el-grid minItemWidth="14rem" gap="4" style="width: 100%">
+        <el-card appearance="outlined">
           <div elCardHeader>
-            <div elCardTitle>Revenue</div>
-            <div elCardDescription>Last 30 days</div>
+            <div elCardTitle>Release 4.2 checklist</div>
+            <div elCardDescription>Outlined</div>
           </div>
-          <div elCardContent>
-            <div class="el-text-h3">$48.2k</div>
-            <div class="el-text-muted">+12.4% vs prior</div>
-          </div>
+          <div elCardContent>6 of 9 steps done. Changelog review is next.</div>
         </el-card>
-        <el-card>
+        <el-card appearance="elevated">
           <div elCardHeader>
-            <div elCardTitle>Active users</div>
-            <div elCardDescription>Last 30 days</div>
+            <div elCardTitle>Release 4.3 checklist</div>
+            <div elCardDescription>Elevated</div>
           </div>
           <div elCardContent>
-            <div class="el-text-h3">3,842</div>
-            <div class="el-text-muted">+8.1% vs prior</div>
-          </div>
-        </el-card>
-        <el-card>
-          <div elCardHeader>
-            <div elCardTitle>Churn</div>
-            <div elCardDescription>Last 30 days</div>
-          </div>
-          <div elCardContent>
-            <div class="el-text-h3">1.8%</div>
-            <div class="el-text-muted">−0.3 pts vs prior</div>
+            2 of 9 steps done. Feature freeze on 8 January.
           </div>
         </el-card>
       </el-grid>
-      <ng-template #standards>
-        <p>
-          Values use theme type utilities
-          (<code>el-text-h3</code>, <code>el-text-muted</code>), not a special
-          card API. Cards fill the grid cell so unequal copy stays aligned.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="profile">Profile</h2>
+    <h2 id="show-a-cover-image">Show a cover image</h2>
     <p class="docs-page__section-lead">
-      People cards compose <code>el-avatar</code> with
-      <code>el-stack</code> in the header. Elevated appearance lifts the surface.
+      Content in <code>elCardMedia</code> spans the full width above the body,
+      with no padding. Wrap the image in <code>el-aspect-ratio</code> so the
+      card keeps its height while the image loads.
     </p>
-    <app-docs-example [code]="profileCode">
-      <el-card appearance="elevated" style="max-width: 22rem">
+    <app-docs-example [code]="mediaCode">
+      <el-card style="width: 100%; max-width: 22rem">
+        <el-aspect-ratio elCardMedia ratio="16/9">
+          <img
+            style="width: 100%; height: 100%; object-fit: cover"
+            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=640&q=80"
+            alt=""
+          />
+        </el-aspect-ratio>
+        <div elCardHeader>
+          <div elCardTitle>Team offsite, Lake District</div>
+          <div elCardDescription>14–16 May · 22 attending</div>
+        </div>
+        <div elCardContent>Travel requests close on 30 April.</div>
+        <div elCardFooter>
+          <el-button size="sm" variant="secondary">Agenda</el-button>
+          <el-button size="sm">Request travel</el-button>
+        </div>
+      </el-card>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="line-up-cards-in-a-grid">Line up cards in a grid</h2>
+    <p class="docs-page__section-lead">
+      The card fills the height of its grid cell, so a row of cards ends level
+      when the copy differs in length. Set <code>minItemWidth</code> on
+      <code>el-grid</code> to wrap them on narrow screens.
+    </p>
+    <app-docs-example [code]="gridCode">
+      <el-grid minItemWidth="12rem" gap="4" style="width: 100%">
+        <el-card>
+          <div elCardHeader>
+            <div elCardTitle>Outstanding</div>
+            <div elCardDescription>14 invoices</div>
+          </div>
+          <div elCardContent>
+            <div class="el-text-h3">$38,410</div>
+          </div>
+        </el-card>
+        <el-card>
+          <div elCardHeader>
+            <div elCardTitle>Overdue</div>
+            <div elCardDescription>3 invoices, oldest 41 days</div>
+          </div>
+          <div elCardContent>
+            <div class="el-text-h3">$9,120</div>
+          </div>
+        </el-card>
+        <el-card>
+          <div elCardHeader>
+            <div elCardTitle>Paid in December</div>
+            <div elCardDescription>22 invoices</div>
+          </div>
+          <div elCardContent>
+            <div class="el-text-h3">$51,900</div>
+          </div>
+        </el-card>
+      </el-grid>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="put-a-person-in-the-header">Put a person in the header</h2>
+    <p class="docs-page__section-lead">
+      A header that contains <code>el-avatar</code> or
+      <code>el-stack</code> drops the default title styling. Mark the name with
+      <code>elCardTitle</code> to get it back.
+    </p>
+    <app-docs-example [code]="personCode">
+      <el-card style="width: 100%; max-width: 22rem">
         <div elCardHeader>
           <el-stack direction="row" gap="3" align="center">
-            <el-avatar initials="AL" alt="" />
-            <el-stack gap="2" style="min-width: 0">
-              <div elCardTitle>Ada Lovelace</div>
-              <div elCardDescription>Mathematician · London</div>
+            <el-avatar initials="PN" alt="" />
+            <el-stack gap="1" style="min-width: 0">
+              <div elCardTitle>Priya Natarajan</div>
+              <div elCardDescription>Support lead · on call this week</div>
             </el-stack>
           </el-stack>
         </div>
         <div elCardContent>
-          Working on analytical engines and early computing notes.
+          Handles escalated tickets for the EU region until 21 December.
         </div>
         <div elCardFooter>
           <el-button size="sm" variant="secondary">Message</el-button>
-          <el-button size="sm">Follow</el-button>
+          <el-button size="sm">Assign ticket</el-button>
         </div>
       </el-card>
-      <ng-template #standards>
-        <p>
-          Empty <code>alt</code> on the avatar is correct when the name is
-          visible next to it. Follow and Message stay real buttons in the footer.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="settings">Settings</h2>
+    <h2 id="group-a-settings-form">Group a settings form</h2>
     <p class="docs-page__section-lead">
-      Full-width settings panels hold form controls in the content slot. Footer
-      actions stay end-aligned.
+      Put the controls in <code>elCardContent</code> and the save actions in
+      <code>elCardFooter</code>. The footer aligns its children to the end and
+      wraps them on narrow screens.
     </p>
     <app-docs-example [code]="settingsCode">
       <el-card style="width: 100%">
         <div elCardHeader>
-          <div elCardTitle>Email preferences</div>
-          <div elCardDescription>
-            Choose which product emails you want to receive.
-          </div>
+          <div elCardTitle>Invoice emails</div>
+          <div elCardDescription>Sent to billing&#64;northwind.example</div>
         </div>
         <div elCardContent>
           <el-stack gap="4">
             <el-slide-toggle
-              [(checked)]="marketingEmails"
-              inputId="card-marketing"
+              [(checked)]="paidEmails"
+              inputId="card-paid-emails"
             >
-              Marketing emails
+              Email me when an invoice is paid
             </el-slide-toggle>
             <el-slide-toggle
-              [(checked)]="productUpdates"
-              inputId="card-updates"
+              [(checked)]="overdueSummary"
+              inputId="card-overdue-summary"
             >
-              Product updates
+              Weekly summary of overdue invoices
             </el-slide-toggle>
           </el-stack>
         </div>
@@ -218,109 +235,126 @@
           <el-button size="sm">Save</el-button>
         </div>
       </el-card>
-      <ng-template #standards>
-        <p>
-          Toggles keep their own accessible names from visible label text. The
-          card does not take a widget role — it is only the grouping surface.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="compact">Compact</h2>
+    <h2 id="list-files-in-compact-rows">List files in compact rows</h2>
     <p class="docs-page__section-lead">
-      Horizontal file rows for uploads and attachments. Long names truncate;
-      trailing actions stay on the row.
+      <code>size="compact"</code> lays the slots out in one row: media, then
+      header and content, then footer. Header and content stay on one line and
+      cut off with an ellipsis. For upload progress and errors, use
+      <a routerLink="/docs/components/attachment">Attachment</a>.
     </p>
     <app-docs-example [code]="compactCode">
       <div class="docs-stack" style="width: 100%; max-width: 28rem">
         <el-card size="compact">
           <el-icon elCardMedia name="file-lines" />
-          <div elCardHeader>report.pdf</div>
-          <div elCardContent>2.4 MB</div>
+          <div elCardHeader>INV-2041.pdf</div>
+          <div elCardContent>184 KB</div>
           <div elCardFooter>
             <el-button
               variant="ghost"
               size="sm"
               iconStart="xmark"
-              ariaLabel="Remove report.pdf"
+              ariaLabel="Remove INV-2041.pdf"
             />
           </div>
         </el-card>
         <el-card size="compact">
-          <el-icon elCardMedia name="image" />
-          <div elCardHeader>
-            quarterly-financial-summary-final-v12.png
-          </div>
-          <div elCardContent>840 KB</div>
+          <el-icon elCardMedia name="file-lines" />
+          <div elCardHeader>northwind-traders-statement-q4-2026-signed.pdf</div>
+          <div elCardContent>2.4 MB</div>
           <div elCardFooter>
             <el-button size="sm" variant="ghost">Replace</el-button>
             <el-button
               variant="ghost"
               size="sm"
               iconStart="xmark"
-              ariaLabel="Remove quarterly-financial-summary-final-v12.png"
+              ariaLabel="Remove northwind-traders-statement-q4-2026-signed.pdf"
             />
           </div>
         </el-card>
       </div>
-      <ng-template #standards>
-        <p>
-          Compact rows truncate long names and keep trailing actions visible.
-          Icon-only remove controls need <code>ariaLabel</code>.
-        </p>
-      </ng-template>
     </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: making the whole card a link or a click target, a
+      selected state for picking one card from a set, and media beside the body
+      in the default size (only
+      <code>compact</code> lays out in a row).
+    </p>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
+    <h2 id="api">API</h2>
     <h3>Inputs</h3>
     <app-props-table [props]="props" />
-    <h3>Slots</h3>
+    <h3>Content</h3>
+    <p>
+      Put an attribute on each element you project to choose its slot. Elements
+      without one are not rendered. Slots with nothing in them are hidden, so
+      leave out the ones you don't need.
+    </p>
     <app-props-table [props]="slots" />
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Card is a layout primitive. It does not take a widget role. Actions and
-      links belong in the slots, using native controls.
-    </p>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>No <code>role</code> on the host — grouping comes from visible structure.</li>
-      <li>Whole-card click is avoided so footer buttons are not nested controls.</li>
       <li>
-        <code>elCardTitle</code> / <code>elCardDescription</code> give consistent
-        header typography without inline styles.
+        Renders plain <code>&lt;div&gt;</code> wrappers. The card has no role,
+        is not a landmark and is not focusable.
       </li>
       <li>
-        Compose media with <code>el-aspect-ratio</code>; size images with
-        <code>object-fit: cover</code> so the frame crops cleanly.
+        <code>elCardTitle</code> sets title typography only. It doesn't make the
+        element a heading.
       </li>
-      <li>Omitted slots collapse; footer padding stays even when the body is empty.</li>
-      <li>Default and compact footers end-align actions; compact does not wrap actions under the name.</li>
-      <li>Outlined border uses <code>--el-color-outline</code> for 3:1 against surface.</li>
-      <li>Long text wraps (default) or ellipsizes (compact) without overlapping actions.</li>
-      <li>Grid cells stretch so cards align across unequal copy.</li>
+      <li>
+        Projected buttons, links and inputs keep their own roles and accessible
+        names. The card adds no keyboard handling.
+      </li>
+      <li>
+        Icon-only buttons in the footer need an <code>ariaLabel</code> that
+        names the record, such as "Remove INV-2041.pdf".
+      </li>
+      <li>
+        An image in <code>elCardMedia</code> that only repeats the title can
+        take <code>alt=""</code>.
+      </li>
     </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/" target="_blank" rel="noreferrer">APG Landmarks</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (1.1.1, 1.4.4, 1.4.10, 1.4.11).
-    </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Surface and text: <code>--el-color-surface</code>,
+        <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>, <code>--el-font-sans</code>
+      </li>
+      <li>
+        Outlined and elevated: <code>--el-border-width</code>,
+        <code>--el-color-outline</code>,
+        <code>--el-shadow-1</code>
+      </li>
+      <li>
+        Corners: <code>--el-radius-md</code> (default),
+        <code>--el-radius-sm</code> (compact)
+      </li>
+      <li>
+        Spacing: <code>--el-space-1</code>, <code>--el-space-2</code>,
+        <code>--el-space-3</code>, <code>--el-space-4</code>
+      </li>
+      <li>
+        Title and description: <code>--el-text-p-size</code>,
+        <code>--el-text-muted-size</code>, <code>--el-text-muted-weight</code>
+      </li>
+      <li>Links: <code>--el-color-primary</code></li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Override a token on a wrapper to change every card inside it. The full
+      list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

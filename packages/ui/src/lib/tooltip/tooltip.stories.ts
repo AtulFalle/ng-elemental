@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import { ElButton } from '../button/button';
 import { ElTooltip } from './tooltip';
 
@@ -114,7 +114,44 @@ export const Interactions: Story = {
 
     await step('Icon-only host is named and tipped', async () => {
       icon.focus();
-      await expect(canvas.getByRole('tooltip')).toHaveTextContent('Open settings');
+      await expect(canvas.getByRole('tooltip')).toHaveTextContent(
+        'Open settings',
+      );
     });
+  },
+};
+
+export const KeyboardFocusOnElButton: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [ElTooltip, ElButton] },
+    template: `
+      <div style="display:flex;gap:1rem;padding:4rem">
+        <el-button variant="icon" iconStart="pen" ariaLabel="Edit invoice" elTooltip="Edit (E)" [elTooltipDelay]="0" />
+        <el-button variant="icon" iconStart="trash" ariaLabel="Delete invoice" elTooltip="Delete (Del)" [elTooltipDelay]="0" />
+      </div>
+    `,
+  }),
+  play: async ({ canvas, userEvent }) => {
+    // Focus lands on the inner <button>, so the directive listens for focusin.
+    canvas.getByRole('button', { name: 'Edit invoice' }).focus();
+    await waitFor(() =>
+      expect(document.querySelector('[role="tooltip"]')).toHaveTextContent(
+        'Edit (E)',
+      ),
+    );
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(document.querySelector('[role="tooltip"]')).toHaveTextContent(
+        'Delete (Del)',
+      ),
+    );
+    await expect(document.querySelectorAll('[role="tooltip"]')).toHaveLength(1);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(document.querySelector('[role="tooltip"]')).toBeNull(),
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Delete invoice' }),
+    ).toHaveFocus();
   },
 };

@@ -8,6 +8,11 @@ import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
 
+interface TicketReply {
+  readonly name: string;
+  readonly initials: string;
+}
+
 @Component({
   selector: 'app-avatar-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,9 +34,18 @@ import { PropsTable } from '../ui/props-table';
 export class AvatarDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add avatar`;
+  protected readonly ticketReplies: readonly TicketReply[] = [
+    { name: 'Tomás Ortega', initials: 'TO' },
+    { name: 'Lena Fischer', initials: 'LF' },
+  ];
+
+  protected readonly heroCode = `<el-avatar src="/avatars/priya.jpg" alt="Priya Raman" />
+<el-avatar initials="TO" alt="Tomás Ortega" />
+<el-avatar alt="Unassigned" />`;
+
+  protected readonly addCode = `npx @ng-elemental/cli add avatar`;
+
+  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
 
   protected readonly manualFilesCode = `ui/avatar/avatar.ts
 ui/avatar/avatar.html
@@ -39,23 +53,35 @@ ui/avatar/avatar.scss`;
 
   protected readonly importSnippet = `import { ElAvatar } from './ui/avatar/avatar';`;
 
-  protected readonly usageSnippet = `<el-avatar src="/me.jpg" alt="Jane Doe" />
-<el-avatar initials="JD" alt="Jane Doe" />
-<el-avatar icon="user" alt="Account" />`;
+  protected readonly usageSnippet = `<el-avatar initials="TO" alt="Tomás Ortega" />`;
 
-  protected readonly heroCode = `<el-avatar src="https://example.com/me.jpg" alt="Example user" />
-<el-avatar initials="JD" alt="Jane Doe" />
-<el-avatar alt="Account" />`;
+  protected readonly fallbackCode = `<!-- Photo fails, initials show -->
+<el-avatar src="/avatars/missing-photo.jpg" initials="TO" alt="Tomás Ortega" />
+<!-- Photo fails, no initials, the user icon shows -->
+<el-avatar src="/avatars/missing-photo.jpg" alt="Lena Fischer" />`;
 
-  protected readonly sizesCode = `<el-avatar size="sm" initials="SM" alt="Small" />
-<el-avatar size="md" initials="MD" alt="Medium" />
-<el-avatar size="lg" initials="LG" alt="Large" />`;
+  protected readonly sizesCode = `<el-avatar size="sm" initials="LF" alt="Lena Fischer" />
+<el-avatar size="md" initials="LF" alt="Lena Fischer" />
+<el-avatar size="lg" initials="LF" alt="Lena Fischer" />
+<el-avatar size="sm" alt="Unassigned" />
+<el-avatar size="md" alt="Unassigned" />
+<el-avatar size="lg" alt="Unassigned" />`;
 
-  protected readonly iconCode = `<el-avatar icon="star" alt="Starred" />`;
+  protected readonly iconCode = `<el-avatar icon="robot" alt="Release bot" />
+<el-avatar icon="users" alt="Billing team" />
+<el-avatar icon="headset" alt="Support queue" />`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+  protected readonly decorativeCode = `@for (reply of ticketReplies; track reply.name) {
+  <div class="ticket-reply">
+    <el-avatar size="sm" [initials]="reply.initials" alt="" />
+    <span>{{ reply.name }} replied to ticket #4821</span>
+  </div>
+}`;
+
+  protected readonly scopedTokensCode = `.ticket-assignees el-avatar {
+  --el-color-primary-container: var(--el-color-surface-container-high);
+  --el-color-primary: var(--el-color-on-surface);
+  --el-color-outline: var(--el-color-outline-variant);
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -63,33 +89,35 @@ ui/avatar/avatar.scss`;
       name: 'src',
       type: 'string',
       default: "''",
-      description: 'Image URL. When set and load succeeds, shows the image.',
+      description:
+        'Image URL, trimmed. Shown until it fails to load, then initials or the icon take over.',
     },
     {
       name: 'alt',
       type: 'string',
       default: "''",
       description:
-        'Accessible name for the image, or aria-label for initials/icon.',
+        'Accessible name. The image alt, or aria-label on initials and icon marks. Empty hides the avatar from screen readers.',
     },
     {
       name: 'initials',
       type: 'string',
       default: "''",
-      description: 'Fallback text when there is no usable image (e.g. "JD").',
+      description:
+        'Text shown when there is no usable image. Rendered as given in upper case; not shortened.',
     },
     {
       name: 'icon',
       type: 'string',
       default: "''",
       description:
-        'Font Awesome name (no fa- prefix). Used when no image/initials; defaults to "user".',
+        "Font Awesome name without the fa- prefix. Shown when there is no image and no initials. Falls back to 'user'.",
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Avatar diameter.',
+      description: 'Diameter: 2rem, 2.5rem or 3rem. Also sets the icon size.',
     },
   ];
 }

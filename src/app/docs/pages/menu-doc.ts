@@ -19,6 +19,8 @@ import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
 
+type InvoiceSort = 'due-date' | 'amount' | 'customer';
+
 @Component({
   selector: 'app-menu-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,14 +47,37 @@ import { PropsTable } from '../ui/props-table';
 })
 export class MenuDocPage {
   protected readonly installTab = signal('cli');
-  protected readonly bold = signal(true);
-  protected readonly italic = signal(false);
-  protected readonly align = signal('start');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add menu`;
+  protected readonly lastAction = signal('none');
+  protected readonly showPaid = signal(true);
+  protected readonly showDrafts = signal(false);
+  protected readonly sortBy = signal<InvoiceSort>('due-date');
+
+  protected readonly sortOptions: readonly {
+    value: InvoiceSort;
+    label: string;
+  }[] = [
+    { value: 'due-date', label: 'Due date' },
+    { value: 'amount', label: 'Amount' },
+    { value: 'customer', label: 'Customer' },
+  ];
+
+  protected readonly heroCode = `<el-menu ariaLabel="Invoice INV-2041">
+  <el-button elMenuTrigger variant="secondary" iconEnd="chevron-down">
+    Invoice actions
+  </el-button>
+  <el-menu-panel>
+    <el-menu-item icon="file-arrow-down" (selected)="downloadPdf()">Download PDF</el-menu-item>
+    <el-menu-item icon="copy" (selected)="duplicate()">Duplicate</el-menu-item>
+    <el-menu-item icon="envelope" (selected)="sendReminder()">Send reminder</el-menu-item>
+    <el-menu-separator />
+    <el-menu-item variant="danger" icon="ban" (selected)="voidInvoice()">
+      Void invoice
+    </el-menu-item>
+  </el-menu-panel>
+</el-menu>`;
+
+  protected readonly addCode = `npx @ng-elemental/cli add menu`;
 
   protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
 
@@ -73,43 +98,90 @@ ui/menu/menu.token.ts`;
 
   protected readonly importSnippet = `import {
   ElMenu,
-  ElMenuPanel,
   ElMenuItem,
+  ElMenuPanel,
   ElMenuTrigger,
-} from './ui/menu/menu';
-import { ElButton } from './ui/button/button';`;
+} from './ui/menu/menu';`;
 
-  protected readonly usageSnippet = `<el-menu ariaLabel="Actions">
-  <el-button elMenuTrigger variant="secondary">Actions</el-button>
+  protected readonly usageSnippet = `<el-menu ariaLabel="Invoice actions">
+  <button elMenuTrigger type="button">Actions</button>
   <el-menu-panel>
-    <el-menu-item icon="scissors">Cut</el-menu-item>
-    <el-menu>
-      <el-menu-item elMenuTrigger>Share</el-menu-item>
+    <el-menu-item (selected)="downloadPdf()">Download PDF</el-menu-item>
+    <el-menu-item (selected)="duplicate()">Duplicate</el-menu-item>
+  </el-menu-panel>
+</el-menu>`;
+
+  protected readonly submenuCode = `<el-menu ariaLabel="Ticket #4127">
+  <el-button elMenuTrigger variant="secondary" iconEnd="chevron-down">
+    Ticket actions
+  </el-button>
+  <el-menu-panel>
+    <el-menu-item icon="user">Assign to me</el-menu-item>
+    <el-menu ariaLabel="Queues">
+      <el-menu-item elMenuTrigger icon="inbox">Move to queue</el-menu-item>
       <el-menu-panel>
-        <el-menu-item>Email</el-menu-item>
+        <el-menu-item>Billing</el-menu-item>
+        <el-menu-item>Technical support</el-menu-item>
+        <el-menu-item>Sales</el-menu-item>
       </el-menu-panel>
     </el-menu>
+    <el-menu-item icon="code-merge">Merge into another ticket</el-menu-item>
+    <el-menu-separator />
+    <el-menu-item variant="danger" icon="trash">Mark as spam</el-menu-item>
   </el-menu-panel>
 </el-menu>`;
 
-  protected readonly checkboxRadioCode = `<el-menu-item type="checkbox" [checked]="bold()" (selected)="bold.set(!bold())">
-  Bold
-</el-menu-item>
-<el-menu-item type="radio" [checked]="align() === 'start'" (selected)="align.set('start')">
-  Start
-</el-menu-item>`;
+  protected readonly checkableCode = `<el-menu-panel>
+  <el-menu-label>Show</el-menu-label>
+  <el-menu-item type="checkbox" [checked]="showPaid()" (selected)="showPaid.set(!showPaid())">
+    Paid invoices
+  </el-menu-item>
+  <el-menu-item type="checkbox" [checked]="showDrafts()" (selected)="showDrafts.set(!showDrafts())">
+    Drafts
+  </el-menu-item>
+  <el-menu-separator />
+  <el-menu-label>Sort by</el-menu-label>
+  @for (option of sortOptions; track option.value) {
+    <el-menu-item
+      type="radio"
+      [checked]="sortBy() === option.value"
+      (selected)="sortBy.set(option.value)"
+    >
+      {{ option.label }}
+    </el-menu-item>
+  }
+</el-menu-panel>`;
 
-  protected readonly contextCode = `<el-menu trigger="contextmenu" ariaLabel="Canvas">
-  <div elMenuTrigger>Right-click this area</div>
+  protected readonly disabledCode = `<el-menu ariaLabel="Account">
+  <el-button elMenuTrigger variant="ghost" iconStart="circle-user">Dana Kim</el-button>
   <el-menu-panel>
-    <el-menu-item icon="scissors">Cut</el-menu-item>
-    <el-menu-item variant="danger">Delete</el-menu-item>
+    <el-menu-item icon="user">Profile</el-menu-item>
+    <el-menu-item icon="credit-card">Billing</el-menu-item>
+    <el-menu-item icon="users">Team members</el-menu-item>
+    <el-menu-item icon="right-left" [disabled]="true">
+      Transfer ownership (owner only)
+    </el-menu-item>
+    <el-menu-separator />
+    <el-menu-item icon="right-from-bracket">Sign out</el-menu-item>
   </el-menu-panel>
 </el-menu>`;
 
-  protected readonly scopedTokensCode = `.editor-chrome {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+  protected readonly contextCode = `<el-menu trigger="contextmenu" ariaLabel="Checklist step">
+  <div elMenuTrigger class="checklist-step">
+    Run database migrations (right-click for actions)
+  </div>
+  <el-menu-panel>
+    <el-menu-item icon="check" shortcut="Ctrl+Enter">Mark as done</el-menu-item>
+    <el-menu-item icon="user-plus">Assign</el-menu-item>
+    <el-menu-item icon="link" shortcut="Ctrl+L">Copy link</el-menu-item>
+    <el-menu-separator />
+    <el-menu-item variant="danger" icon="trash">Remove step</el-menu-item>
+  </el-menu-panel>
+</el-menu>`;
+
+  protected readonly scopedTokensCode = `.invoice-table {
+  --el-color-hover: var(--el-color-surface-container-high);
+  --el-shadow-3: var(--el-shadow-1);
 }`;
 
   protected readonly menuProps: PropDefinition[] = [
@@ -117,25 +189,28 @@ import { ElButton } from './ui/button/button';`;
       name: 'open',
       type: 'boolean',
       default: 'false',
-      description: 'Open state. Standalone menus write this model; menubar owns it instead.',
+      description:
+        'Whether the panel is shown. Bind with [(open)]. Setting it to true shows the panel without moving focus. Inside el-menubar the menubar owns this state.',
     },
     {
       name: 'trigger',
       type: "'click' | 'contextmenu'",
       default: "'click'",
-      description: 'Click to toggle, or open from a right-click at the pointer.',
+      description:
+        "'click' toggles from the trigger. 'contextmenu' opens on right-click at the pointer.",
     },
     {
       name: 'disabled',
       type: 'boolean',
       default: 'false',
-      description: 'Blocks opening.',
+      description:
+        'Blocks opening and disables every item. The trigger gets aria-disabled but stays focusable.',
     },
     {
       name: 'ariaLabel',
       type: 'string',
-      default: '—',
-      description: 'Accessible name for the menu panel.',
+      default: 'undefined',
+      description: 'aria-label of the role="menu" panel.',
     },
   ];
 
@@ -144,46 +219,43 @@ import { ElButton } from './ui/button/button';`;
       name: 'type',
       type: "'item' | 'checkbox' | 'radio'",
       default: "'item'",
-      description: 'Command, checkbox, or radio. Checked state stays parent-owned.',
+      description:
+        'Sets the role to menuitem, menuitemcheckbox or menuitemradio. Checkbox and radio items keep the menu open.',
     },
     {
       name: 'checked',
       type: 'boolean',
       default: 'false',
-      description: 'Parent-owned check for checkbox and radio items.',
+      description:
+        'Shows the check mark and sets aria-checked on checkbox and radio items. Update it from (selected).',
     },
     {
       name: 'icon',
       type: 'string',
       default: "''",
-      description: 'Font Awesome name for a leading icon (requires icon).',
+      description:
+        'Font Awesome name of a leading icon. Ignored on checkbox and radio items, which show the check mark there.',
     },
     {
       name: 'shortcut',
       type: 'string',
       default: "''",
-      description: 'Displayed shortcut hint only. Does not register a hotkey.',
+      description:
+        'Shortcut hint drawn at the end of the row. Does not register a key.',
     },
     {
       name: 'variant',
       type: "'default' | 'danger'",
       default: "'default'",
-      description: 'Danger paints the row with error color.',
+      description:
+        "'danger' draws the item in the error colour, for destructive actions.",
     },
     {
       name: 'disabled',
       type: 'boolean',
       default: 'false',
-      description: 'Dims the row and blocks activation.',
-    },
-  ];
-
-  protected readonly itemOutputs: PropDefinition[] = [
-    {
-      name: 'selected',
-      type: 'void',
-      default: '—',
-      description: 'Fires on activate. The item does not toggle checked itself.',
+      description:
+        'Sets aria-disabled, removes the item from arrow-key and typeahead navigation, and blocks (selected).',
     },
   ];
 }
