@@ -266,6 +266,13 @@ Escape           Put it back where it started (also cancels a pointer drag)`;
       description: 'Disables every handle. Rows stay visible and readable.',
     },
     {
+      name: 'acceptIncoming',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Inside an elSortableGroup, false stops rows from other lists landing here (pointer drops stay in their list, Left / Right skip this one). Its own rows can still be reordered and moved out.',
+    },
+    {
       name: 'key',
       type: 'string',
       default: "'el-sortable-list-N'",

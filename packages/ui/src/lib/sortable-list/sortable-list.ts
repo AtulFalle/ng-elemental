@@ -113,6 +113,12 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input('');
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Set to `false` to stop rows from other lists in the group being dropped
+   * here, for example when the list is full. Its own rows can still be
+   * reordered and moved out.
+   */
+  readonly acceptIncoming = input(true, { transform: booleanAttribute });
   /** Identifies this list in `(transfer)` events of an `[elSortableGroup]`. */
   readonly key = input(`el-sortable-list-${nextSortableListId}`);
   /**
@@ -193,6 +199,11 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
   /** @internal */
   isDisabled(): boolean {
     return this.disabled();
+  }
+
+  /** @internal */
+  acceptsIncoming(): boolean {
+    return this.acceptIncoming();
   }
 
   protected rowId(item: T, index: number): unknown {
@@ -423,7 +434,7 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
     const gap = first && second ? second.top - (first.top + first.height) : 0;
     const step = (this.rects[from]?.height ?? 0) + Math.max(0, gap);
     this.snapshot = this.group
-      ? (this.group.lists() as ElSortableList<T>[]).map((list) => ({
+      ? (this.group.targets(this) as ElSortableList<T>[]).map((list) => ({
           list,
           box: list.listElement().getBoundingClientRect(),
           rects: list.measureRows(),
@@ -489,12 +500,12 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
   private moveToList(direction: -1 | 1): void {
     const grab = this.grabbed();
     const current = this.preview();
-    const target = this.group?.neighbour(this, direction) as
+    const origin = grab?.origin ?? this;
+    const target = this.group?.neighbour(this, direction, origin) as
       ElSortableList<T> | null | undefined;
     if (!grab || !current || !target) {
       return;
     }
-    const origin = grab.origin ?? this;
     const item = current[grab.index];
     this.grabbed.set(null);
     this.preview.set(

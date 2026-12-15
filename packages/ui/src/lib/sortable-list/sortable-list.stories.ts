@@ -434,3 +434,43 @@ export const ConnectedFastKeys: Story = {
     );
   },
 };
+
+export const ConnectedRefusesIncoming: Story = {
+  render: () => ({
+    props: {
+      backlog: ['Retry failed card payments', 'Show VAT on receipts'],
+      sprint: ['Refund partial orders'],
+      done: [] as string[],
+    },
+    moduleMetadata: { imports: [ElSortableList, ElSortableGroup] },
+    template: `<div elSortableGroup
+        style="display:grid;grid-template-columns:repeat(3, minmax(0, 12rem));gap:1.5rem">
+        <el-sortable-list key="backlog" [(items)]="backlog" ariaLabel="Backlog" />
+        <el-sortable-list key="sprint" [(items)]="sprint" ariaLabel="This sprint" [acceptIncoming]="false" />
+        <el-sortable-list key="done" [(items)]="done" ariaLabel="Done" />
+      </div>`,
+  }),
+  play: async ({ canvas, userEvent }) => {
+    const sprint = canvas.getByRole('list', { name: 'This sprint' });
+    const done = canvas.getByRole('list', { name: 'Done' });
+    // Right from Backlog skips the sprint list.
+    canvas.getByRole('button', { name: 'Move Show VAT on receipts' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(rowNames(done)).toEqual(['Show VAT on receipts']),
+    );
+    await expect(rowNames(sprint)).toEqual(['Refund partial orders']);
+    // Its own row can still leave.
+    canvas.getByRole('button', { name: 'Move Refund partial orders' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(rowNames(sprint)).toEqual([]));
+    await expect(rowNames(done)).toEqual([
+      'Refund partial orders',
+      'Show VAT on receipts',
+    ]);
+  },
+};
