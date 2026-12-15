@@ -76,6 +76,8 @@
     position: relative;
   }
 
+  // Rendered before the list, so rows previewed during a keyboard move (not in
+  // `cards` yet) paint over it.
   &__empty {
     position: absolute;
     inset: 0;

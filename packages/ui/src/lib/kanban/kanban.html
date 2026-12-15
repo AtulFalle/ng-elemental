@@ -28,6 +28,9 @@
       </span>
     </div>
     <div class="el-kanban__body">
+      @if (!column.cards.length) {
+      <p class="el-kanban__empty" aria-hidden="true">{{ emptyText() }}</p>
+      }
       <el-sortable-list
         [key]="column.id"
         [items]="column.cards"
@@ -51,9 +54,6 @@
           } @else { {{ cardLabel(card) }} }
         </ng-template>
       </el-sortable-list>
-      @if (!column.cards.length) {
-      <p class="el-kanban__empty" aria-hidden="true">{{ emptyText() }}</p>
-      }
     </div>
   </section>
   }
