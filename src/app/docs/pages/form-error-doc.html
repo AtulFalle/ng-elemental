@@ -7,31 +7,29 @@
       </div>
     </div>
     <p class="docs-lead">
-      Presentational validation message. Compose it with
-      <code>el-label</code> and any control yourself — no wrapper coupling.
+      A validation message in the error colour, announced as an alert when it appears. It doesn't
+      know about the field: you decide when to render it and link it with
+      <code>ariaDescribedby</code>.
     </p>
   </header>
 
-  <app-docs-example [code]="fieldCode">
-    <div class="docs-stack" style="gap: 0.375rem; width: 100%;">
-      <el-label htmlFor="email-preview" required>Email</el-label>
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-page__narrow">
+      <el-label htmlFor="new-password-preview" required>New password</el-label>
       <el-input
-        inputId="email-preview"
-        [(value)]="email"
-        [error]="emailInvalid()"
-        ariaDescribedby="email-preview-err"
+        [(value)]="password"
+        type="password"
+        autocomplete="new-password"
+        [error]="passwordInvalid()"
+        [ariaDescribedby]="passwordInvalid() ? 'new-password-preview-error' : ''"
+        inputId="new-password-preview"
       />
-      @if (emailInvalid()) {
-        <el-form-error id="email-preview-err">Email is required</el-form-error>
+      @if (passwordInvalid()) {
+        <el-form-error id="new-password-preview-error">
+          Use at least 12 characters. You have {{ password().length }}.
+        </el-form-error>
       }
     </div>
-    <ng-template #standards>
-      <p>
-        Message uses <code>role="alert"</code>. Link it to the control with
-        matching ids on <code>ariaDescribedby</code> and
-        <code>el-form-error</code>.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -44,17 +42,18 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>No dependencies.</p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -66,48 +65,118 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Pair label, control <code>[error]</code>, and
-      <code>el-form-error</code>. Wire <code>ariaDescribedby</code> on the
-      control when you want the message announced with the field.
+      Render it with <code>&#64;if</code> so it is added to the page when the field becomes invalid.
+      That insertion is what screen readers announce.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="message-only">Message only</h2>
-    <app-docs-example [code]="messageCode">
-      <el-form-error>Something went wrong</el-form-error>
-      <ng-template #standards>
-        <p>
-          Standalone messages still expose alert semantics for timely
-          announcement when inserted dynamically.
-        </p>
-      </ng-template>
+    <h2 id="validate-on-submit">Validate on submit</h2>
+    <p class="docs-page__section-lead">
+      Keep a <code>submitted</code> flag and show errors only after the first attempt, so people
+      aren't told off for fields they haven't reached yet. Each message is its own alert, so keep
+      them short.
+    </p>
+    <app-docs-example [code]="submitCode">
+      <form class="docs-stack docs-page__narrow" (submit)="submitInvite($event)" novalidate>
+        <div class="docs-stack docs-page__tight">
+          <el-label htmlFor="ex-invite-name" required>Full name</el-label>
+          <el-input
+            [(value)]="inviteName"
+            [error]="nameError()"
+            [ariaDescribedby]="nameError() ? 'ex-invite-name-error' : ''"
+            inputId="ex-invite-name"
+          />
+          @if (nameError()) {
+            <el-form-error id="ex-invite-name-error">Enter the person's name.</el-form-error>
+          }
+        </div>
+        <div class="docs-stack docs-page__tight">
+          <el-label htmlFor="ex-invite-email" required>Work email</el-label>
+          <el-input
+            [(value)]="inviteEmail"
+            type="email"
+            [error]="emailError()"
+            [ariaDescribedby]="emailError() ? 'ex-invite-email-error' : ''"
+            inputId="ex-invite-email"
+          />
+          @if (emailError()) {
+            <el-form-error id="ex-invite-email-error">
+              Enter an address like name&#64;company.com.
+            </el-form-error>
+          }
+        </div>
+        <div class="docs-row">
+          <el-button type="submit">Send invite</el-button>
+          <el-button variant="ghost" type="button" (click)="resetInvite()">Reset</el-button>
+        </div>
+      </form>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="stacking-fields">Stacking fields</h2>
-    <p>
-      There is no form stack component. Space fields with CSS
-      <code>gap</code> on your form or field wrapper:
+    <h2 id="report-a-failed-save">Report a failed save</h2>
+    <p class="docs-page__section-lead">
+      When the problem isn't one field, put the message next to the button that failed and say what
+      happens to the user's work.
     </p>
-    <app-code-block [code]="stackCode" language="scss" />
+    <app-docs-example [code]="saveCode">
+      <div class="docs-stack">
+        <div class="docs-row">
+          <el-button (click)="saveFailed.set(true)">Save payment details</el-button>
+        </div>
+        @if (saveFailed()) {
+          <el-form-error>
+            The bank didn't respond, so nothing was saved. Your changes are still here; try again.
+          </el-form-error>
+        }
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: an error summary that lists every invalid field with links, an icon before
+      the text, and a matching help-text component for hints that are not errors.
+    </p>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <p>No inputs or outputs.</p>
+    <h3>Content</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      The message text. Set an <code>id</code> on the element to link it from the field's
+      <code>ariaDescribedby</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host has <code>role="alert"</code>, so screen readers announce the text when the element
+        is added. A message already on the page at load is not announced.
+      </li>
+      <li>
+        The alert doesn't link itself to a field. Pass its id to the field's
+        <code>ariaDescribedby</code> so it is read again whenever the field gets focus, and set
+        <code>error</code> on the field for <code>aria-invalid</code>.
+      </li>
+      <li>
+        Several messages added at once are read one after another. On a long form, consider moving
+        focus to the first invalid field.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>Text: <code>--el-color-error</code>, <code>--el-font-sans</code></li>
+    </ul>
+    <p>
+      Size is fixed at 0.75rem in <code>form-error.scss</code>. The full token list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

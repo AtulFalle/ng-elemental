@@ -7,21 +7,17 @@
       </div>
     </div>
     <p class="docs-lead">
-      An accessible form label with variant styles and optional required
-      indicator.
+      The visible name of a form field. It renders a native <code>&lt;label&gt;</code>, so clicking
+      it focuses the field and screen readers read it as the field's name. Checkbox, Radio and Slide
+      Toggle have their label built in and don't need it.
     </p>
   </header>
 
-  <app-docs-example [code]="variantsCode">
-    <el-label variant="default">Default</el-label>
-    <el-label variant="muted">Muted</el-label>
-    <el-label variant="error">Error</el-label>
-    <ng-template #standards>
-      <p>
-        Uses a native <code>label</code> element. Associate controls with
-        <code>htmlFor</code> matching the control <code>id</code>.
-      </p>
-    </ng-template>
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-page__narrow">
+      <el-label htmlFor="company-name-preview" required>Company name</el-label>
+      <el-input [(value)]="company" autocomplete="organization" inputId="company-name-preview" />
+    </div>
   </app-docs-example>
 
   <section>
@@ -34,17 +30,18 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>No dependencies.</p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -56,38 +53,113 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Import the copied component and associate it with a form control:
+      Set <code>htmlFor</code> to the <code>inputId</code> of the field it names.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="required-and-disabled">Required &amp; disabled</h2>
-    <app-docs-example [code]="requiredCode">
-      <el-label [required]="true">Required field</el-label>
-      <el-label [disabled]="true">Disabled label</el-label>
-      <ng-template #standards>
-        <p>
-          Required asterisk is decorative (<code>aria-hidden</code>). Also set
-          <code>required</code> or <code>aria-required</code> on the control itself.
-        </p>
-      </ng-template>
+    <h2 id="name-a-select-or-another-custom-control">Name a select or another custom control</h2>
+    <p class="docs-page__section-lead">
+      <code>htmlFor</code> only works for native form elements. For a control whose focusable
+      element you don't own, like <code>el-select</code>, give the label an <code>id</code> and
+      pass it to the control's <code>ariaLabelledby</code>.
+    </p>
+    <app-docs-example [code]="labelledbyCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-label id="ex-currency-label">Invoice currency</el-label>
+        <el-select
+          [(value)]="currency"
+          ariaLabelledby="ex-currency-label"
+          ariaLabel="Invoice currency"
+        >
+          <el-select-item value="EUR" label="Euro (EUR)">Euro (EUR)</el-select-item>
+          <el-select-item value="GBP" label="Pound sterling (GBP)">Pound sterling (GBP)</el-select-item>
+          <el-select-item value="USD" label="US dollar (USD)">US dollar (USD)</el-select-item>
+        </el-select>
+      </div>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
+    <h2 id="mark-required-and-unavailable-fields">Mark required and unavailable fields</h2>
+    <p class="docs-page__section-lead">
+      <code>required</code> adds a red asterisk that is hidden from screen readers. Also set
+      <code>required</code> on the field so the requirement is announced. <code>disabled</code>
+      dims the label to match a disabled field; it doesn't disable anything itself.
+    </p>
+    <app-docs-example [code]="statesCode">
+      <div class="docs-page__field-grid">
+        <div class="docs-stack">
+          <el-label htmlFor="ex-iban" required>IBAN</el-label>
+          <el-input [(value)]="iban" inputId="ex-iban" />
+        </div>
+        <div class="docs-stack">
+          <el-label htmlFor="ex-bic" disabled>BIC (filled from the IBAN)</el-label>
+          <el-input value="DEUTDEFF" disabled inputId="ex-bic" />
+        </div>
+      </div>
+    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="change-the-emphasis">Change the emphasis</h2>
+    <p class="docs-page__section-lead">
+      <code>variant</code> sets the colour only: <code>default</code> for field names,
+      <code>muted</code> for optional or secondary fields, <code>error</code> to match a field in
+      error. Colour alone doesn't tell anyone about an error, so keep the
+      <code>el-form-error</code> message.
+    </p>
+    <app-docs-example [code]="variantsCode">
+      <div class="docs-row docs-page__gap-6">
+        <el-label variant="default">Billing email</el-label>
+        <el-label variant="muted">Purchase order (optional)</el-label>
+        <el-label variant="error">VAT number</el-label>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: an "optional" marker, a help icon with a tooltip, and labels placed beside
+      the field in a two-column form layout.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Content</h3>
+    <p>The label text. It is rendered inside the native <code>&lt;label&gt;</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Renders <code>&lt;label for&gt;</code>. Clicking the text focuses the field, and the text
+        becomes the field's accessible name.
+      </li>
+      <li>
+        The required asterisk is <code>aria-hidden</code>. The field's own
+        <code>required</code> attribute is what screen readers announce.
+      </li>
+      <li>The label is not focusable and adds no keys.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Text: <code>--el-color-on-surface</code> (default),
+        <code>--el-color-on-surface-variant</code> (muted), <code>--el-color-error</code> (error and
+        the asterisk)
+      </li>
+      <li>Type and spacing: <code>--el-font-sans</code>, <code>--el-space-1</code></li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Size and weight are fixed at 0.875rem and 600 in <code>label.scss</code>; change them there.
+      The full token list is on <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

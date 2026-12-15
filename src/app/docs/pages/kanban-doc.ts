@@ -113,6 +113,48 @@ export class KanbanDocPage {
     },
   ]);
 
+  protected readonly supportBoard = signal<readonly ElKanbanColumn<Ticket>[]>([
+    {
+      id: 'new',
+      title: 'New',
+      cards: [
+        { id: 'SUP-512', title: 'Refund not received', assignee: 'Unassigned' },
+        {
+          id: 'SUP-514',
+          title: 'Invoice shows old address',
+          assignee: 'Unassigned',
+        },
+      ],
+    },
+    {
+      id: 'triage',
+      title: 'Triage',
+      limit: 2,
+      cards: [
+        {
+          id: 'SUP-505',
+          title: 'Card declined at checkout',
+          assignee: 'Priya',
+        },
+        {
+          id: 'SUP-508',
+          title: 'Two-factor code not arriving',
+          assignee: 'Marco',
+        },
+      ],
+    },
+    {
+      id: 'closed',
+      title: 'Closed this week',
+      collapsed: true,
+      cards: [
+        { id: 'SUP-481', title: 'Duplicate charge', assignee: 'Lena' },
+        { id: 'SUP-486', title: 'Change billing email', assignee: 'Marco' },
+        { id: 'SUP-490', title: 'Cancel annual plan', assignee: 'Priya' },
+      ],
+    },
+  ]);
+
   protected readonly lastMove = signal('');
 
   protected onCardMove(event: ElKanbanCardMove<Ticket>): void {
@@ -165,6 +207,18 @@ save(event: ElKanbanCardMove<Ticket>) {
   protected readonly limitsCode = `{ id: 'staging', title: 'On staging', limit: 1, cards: [...] },
 { id: 'live', title: 'Live (frozen)', locked: true, cards: [...] },`;
 
+  protected readonly enforcedCode = `<el-kanban
+  [(columns)]="queue"
+  ariaLabel="Support queue"
+  enforceLimits
+  collapsible
+  (columnToggle)="saveLayout($event)"
+>…</el-kanban>
+
+// in the columns
+{ id: 'triage', title: 'Triage', limit: 2, cards: [...] },
+{ id: 'closed', title: 'Closed this week', collapsed: true, cards: [...] },`;
+
   protected readonly keyboardCode = `Tab              Move between the board and each column's handles
 Up / Down        Focus the previous / next card in a column
 Home / End       Focus the first / last card
@@ -173,7 +227,8 @@ Space / Enter    Pick up the focused card
 While a card is picked up:
 Up / Down        Move it one position
 Home / End       Move it to the top / bottom of the column
-Left / Right     Move it to the previous / next column (locked columns are skipped)
+Left / Right     Move it to the previous / next column (locked, collapsed and
+                 full columns are skipped)
 Space / Enter    Drop it
 Escape           Put it back where it started`;
 
@@ -223,6 +278,20 @@ Escape           Put it back where it started`;
       default: "'No cards'",
       description: 'Hint shown inside an empty column.',
     },
+    {
+      name: 'enforceLimits',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'A column holding limit cards takes no cards from other columns: pointer drops land back in the source column and Left / Right skip it. Its own cards can still be reordered and moved out.',
+    },
+    {
+      name: 'collapsible',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Adds a button to each column header that collapses the column to a narrow strip with its title and count. Collapsed columns take no moves.',
+    },
   ];
 
   protected readonly columnProps: PropDefinition[] = [
@@ -249,7 +318,7 @@ Escape           Put it back where it started`;
       type: 'number',
       default: '—',
       description:
-        'Work-in-progress limit. Shown as "3 / 2" and in the error colour above the limit. Moves are not blocked.',
+        'Work-in-progress limit. Shown as "3 / 2" and in the error colour above the limit. Moves are only blocked with enforceLimits.',
     },
     {
       name: 'locked',
@@ -257,6 +326,13 @@ Escape           Put it back where it started`;
       default: 'false',
       description:
         'Cards stay visible but cannot be moved into, out of, or within the column.',
+    },
+    {
+      name: 'collapsed',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Shows the column as a narrow strip. Only applies with collapsible; the header button toggles it and updates columns.',
     },
   ];
 
@@ -267,6 +343,13 @@ Escape           Put it back where it started`;
       default: '—',
       description:
         '{ card, previousColumn, currentColumn, previousIndex, currentIndex } once per completed move, within a column or between two. Not emitted for cancelled moves.',
+    },
+    {
+      name: 'columnToggle',
+      type: '{ column: string; collapsed: boolean }',
+      default: '—',
+      description:
+        'A column was collapsed or expanded from its header button. columns is already updated; use this to remember the layout.',
     },
   ];
 

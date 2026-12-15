@@ -43,19 +43,28 @@ import { PropsTable } from '../ui/props-table';
 export class TextareaDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly notes = signal('');
-  protected readonly summary = signal('');
-  protected readonly message = signal('');
-  protected readonly sm = signal('');
-  protected readonly md = signal('');
-  protected readonly lg = signal('');
-  protected readonly reason = signal('');
-  protected readonly reasonInvalid = computed(
-    () => this.reason().trim().length === 0,
+  protected readonly refundNote = signal(
+    'We refunded the duplicate charge of €49.00 on 12 December. It reaches your card in 5 to 10 working days.',
   );
+  protected readonly sms = signal(
+    'Northfield: invoice INV-0418 for €1,240.00 is due on 20 Dec. Pay at northfield.co/pay',
+  );
+  protected readonly reply = signal(
+    'Hi Priya,\n\nThe export now includes the tax column. Could you run it again and check the March totals?',
+  );
+  protected readonly cancelReason = signal('');
+  protected readonly cancelInvalid = computed(
+    () => this.cancelReason().trim().length === 0,
+  );
+  protected readonly auditNote =
+    'Credit limit raised from €5,000 to €8,000 by M. Okafor on 3 Dec 2026.';
+  protected readonly footerText =
+    'Payment due within 30 days. Late payments incur 1% interest per month.';
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add textarea`;
+  protected readonly heroCode = `<el-label htmlFor="refund-note">Note to the customer</el-label>
+<el-textarea [(value)]="refundNote" [maxLength]="280" showCount inputId="refund-note" />`;
+
+  protected readonly addCode = `npx @ng-elemental/cli add textarea`;
 
   protected readonly manualFilesCode = `ui/textarea/textarea.ts
 ui/textarea/textarea.html
@@ -63,52 +72,44 @@ ui/textarea/textarea.scss`;
 
   protected readonly importSnippet = `import { ElTextarea } from './ui/textarea/textarea';`;
 
-  protected readonly usageSnippet = `<el-textarea [(value)]="notes" inputId="notes" rows="4" />`;
+  protected readonly usageSnippet = `<el-textarea [(value)]="notes" ariaLabel="Internal notes" />`;
 
-  protected readonly heroCode = `<el-label htmlFor="notes">Delivery notes</el-label>
+  protected readonly countCode = `<el-label htmlFor="sms">SMS reminder text</el-label>
+<el-textarea [(value)]="sms" [maxLength]="160" showCount [rows]="2" inputId="sms" />`;
+
+  protected readonly autosizeCode = `<el-label htmlFor="reply">Reply to ticket #4182</el-label>
+<el-textarea [(value)]="reply" autosize [rows]="2" [maxRows]="6" inputId="reply" />`;
+
+  protected readonly validationCode = `<el-label htmlFor="cancel" required>Why are you cancelling?</el-label>
 <el-textarea
-  [(value)]="notes"
-  inputId="notes"
-  placeholder="Gate code, floor, or where to leave the parcel"
-/>`;
-
-  protected readonly countCode = `<el-textarea
-  [(value)]="summary"
-  inputId="summary"
-  maxLength="72"
-  showCount
-/>`;
-
-  protected readonly autosizeCode = `<el-textarea
-  [(value)]="message"
-  inputId="message"
-  autosize
-  rows="2"
-  maxRows="8"
-/>`;
-
-  protected readonly sizesCode = `<el-textarea size="sm" rows="2" ariaLabel="Small" />
-<el-textarea size="md" rows="2" ariaLabel="Medium" />
-<el-textarea size="lg" rows="2" ariaLabel="Large" />`;
-
-  protected readonly statesCode = `<el-textarea value="Shipped on 12 Dec." readOnly ariaLabel="Read only" />
-<el-textarea value="Locked after submission" disabled ariaLabel="Disabled" />`;
-
-  protected readonly validationCode = `<el-label htmlFor="reason" required>Reason for refund</el-label>
-<el-textarea
-  inputId="reason"
   [(value)]="reason"
   required
   [error]="invalid()"
-  ariaDescribedby="reason-err"
+  [ariaDescribedby]="invalid() ? 'cancel-error' : ''"
+  inputId="cancel"
 />
 @if (invalid()) {
-  <el-form-error id="reason-err">Tell us what went wrong</el-form-error>
-}`;
+  <el-form-error id="cancel-error">
+    Tell us in a sentence. It goes to the account manager, not a survey.
+  </el-form-error>
+}
 
-  protected readonly scopedTokensCode = `.support-form {
-  --el-color-primary: #0f766e;
-  --el-color-error: #b91c1c;
+// component
+invalid = computed(() => this.reason().trim().length === 0);`;
+
+  protected readonly statesCode = `<el-label htmlFor="audit">Audit note</el-label>
+<el-textarea [value]="auditNote" readOnly [rows]="2" inputId="audit" />
+
+<el-label htmlFor="footer">Footer text (set by finance)</el-label>
+<el-textarea [value]="footerText" disabled [rows]="2" inputId="footer" />`;
+
+  protected readonly sizesCode = `<el-textarea size="sm" [rows]="2" placeholder="Small" ariaLabel="Small" />
+<el-textarea size="md" [rows]="2" placeholder="Medium" ariaLabel="Medium" />
+<el-textarea size="lg" [rows]="2" placeholder="Large" ariaLabel="Large" />`;
+
+  protected readonly scopedTokensCode = `.ticket-reply {
+  --el-textarea-font-size: 0.9375rem;
+  --el-radius-xs: 0.5rem;
 }`;
 
   protected readonly props: PropDefinition[] = [
