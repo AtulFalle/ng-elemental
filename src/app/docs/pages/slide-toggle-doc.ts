@@ -36,14 +36,17 @@ import { PropsTable } from '../ui/props-table';
 export class SlideToggleDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly notifications = signal(true);
-  protected readonly wifi = signal(true);
-  protected readonly darkMode = signal(true);
+  protected readonly autoReceipts = signal(true);
+  protected readonly lateFees = signal(false);
+  protected readonly portalAccess = signal(true);
+  protected readonly weeklySummary = signal(true);
+  protected readonly failedPayments = signal(false);
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add slide-toggle`;
+  protected readonly heroCode = `<el-slide-toggle [(checked)]="autoReceipts" inputId="auto-receipts">
+  Email a receipt when a payment arrives
+</el-slide-toggle>`;
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
+  protected readonly addCode = `npx @ng-elemental/cli add slide-toggle`;
 
   protected readonly manualFilesCode = `ui/slide-toggle/slide-toggle.ts
 ui/slide-toggle/slide-toggle.html
@@ -51,24 +54,51 @@ ui/slide-toggle/slide-toggle.scss`;
 
   protected readonly importSnippet = `import { ElSlideToggle } from './ui/slide-toggle/slide-toggle';`;
 
-  protected readonly usageSnippet = `<el-slide-toggle [(checked)]="enabled" inputId="notifications">
-  Notifications
+  protected readonly usageSnippet = `<el-slide-toggle [(checked)]="autoReceipts" (checkedChange)="saveSetting($event)">
+  Email a receipt when a payment arrives
 </el-slide-toggle>`;
 
-  protected readonly heroCode = `<el-slide-toggle [(checked)]="enabled" inputId="notifications">
-  Notifications
-</el-slide-toggle>`;
+  protected readonly sizeCode = `<el-slide-toggle size="sm" [checked]="true" inputId="size-sm">Small</el-slide-toggle>
+<el-slide-toggle size="md" [checked]="true" inputId="size-md">Medium</el-slide-toggle>
+<el-slide-toggle size="lg" [checked]="true" inputId="size-lg">Large</el-slide-toggle>`;
 
-  protected readonly iconsCode = `<el-slide-toggle [(checked)]="wifi" inputId="wifi">
+  protected readonly iconsCode = `<el-slide-toggle [(checked)]="lateFees" inputId="late-fees">
   <el-icon elSlideToggleTrackOnIcon name="check" size="sm" />
   <el-icon elSlideToggleTrackOffIcon name="xmark" size="sm" />
-  Wi-Fi
+  Add a late fee after 30 days
+</el-slide-toggle>
+<el-slide-toggle [(checked)]="portalAccess" inputId="portal-access">
+  <el-icon elSlideToggleThumbOnIcon name="check" size="sm" />
+  <el-icon elSlideToggleThumbOffIcon name="xmark" size="sm" />
+  Let customers download past invoices
 </el-slide-toggle>`;
 
-  protected readonly statesCode = `<el-slide-toggle [checked]="true" inputId="st-on">On</el-slide-toggle>
-<el-slide-toggle [disabled]="true" inputId="st-disabled">Disabled</el-slide-toggle>`;
+  protected readonly settingsCode = `<div class="notification-settings">
+  <el-slide-toggle labelPosition="left" [(checked)]="weeklySummary" inputId="weekly-summary">
+    Weekly revenue summary
+  </el-slide-toggle>
+  <el-slide-toggle labelPosition="left" [(checked)]="failedPayments" inputId="failed-payments">
+    Failed payment alerts
+  </el-slide-toggle>
+  <el-slide-toggle labelPosition="left" [checked]="true" [disabled]="true" inputId="security-alerts">
+    Security alerts (always on)
+  </el-slide-toggle>
+</div>
 
-  protected readonly scopedTokensCode = `.checkout-panel {
+/* styles */
+.notification-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 24rem;
+}
+
+.notification-settings .el-slide-toggle {
+  display: flex;
+  justify-content: space-between;
+}`;
+
+  protected readonly scopedTokensCode = `.billing-settings {
   --el-color-primary: #059669;
   --el-color-on-primary: #ffffff;
 }`;
@@ -78,50 +108,49 @@ ui/slide-toggle/slide-toggle.scss`;
       name: 'checked',
       type: 'boolean',
       default: 'false',
-      description: 'Two-way bindable on/off state via [(checked)].',
+      description: 'Whether the switch is on. Bind with [(checked)].',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Track and thumb size.',
+      description: 'Scales the track, thumb, icons and label.',
     },
     {
       name: 'disabled',
       type: 'boolean',
       default: 'false',
-      description: 'Non-interactive slide toggle state.',
+      description: 'Sets native disabled. The switch keeps its on/off state.',
     },
     {
       name: 'error',
       type: 'boolean',
       default: 'false',
-      description:
-        'Error border on the track and aria-invalid. Pair with el-form-error for message text.',
+      description: 'Error colour on the track and aria-invalid="true".',
     },
     {
       name: 'labelPosition',
       type: "'left' | 'right'",
       default: "'right'",
-      description: 'Inline text placement relative to the track.',
+      description: 'Which side of the track the label sits on.',
     },
     {
       name: 'inputId',
       type: 'string',
       default: "''",
-      description: 'Id applied to the native switch input.',
+      description: 'id of the native input, for an external <label for> or tests.',
     },
     {
       name: 'name',
       type: 'string',
       default: "''",
-      description: 'Name attribute for form submission.',
+      description: 'name submitted with a native <form>.',
     },
     {
       name: 'value',
       type: 'string',
       default: "''",
-      description: 'Value attribute for form submission.',
+      description: 'value submitted with a native <form> when on.',
     },
   ];
 }
