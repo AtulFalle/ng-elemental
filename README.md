@@ -286,7 +286,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `container` · `stack` · `grid` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`
 
 **Navigation & overlays**
-`tabs` · `stepper` · `accordion` · `menu` · `menubar` · `popover` · `dialog` · `sheet` · `drawer` · `tooltip`
+`tabs` · `stepper` · `accordion` · `menu` · `menubar` · `popover` · `hover-card` · `dialog` · `sheet` · `drawer` · `tooltip`
 
 **Feedback**
 `alert` · `toast` · `snackbar` · `empty-state`

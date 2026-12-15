@@ -80,6 +80,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Menu', path: '/docs/components/menu' },
       { label: 'Menubar', path: '/docs/components/menubar' },
       { label: 'Popover', path: '/docs/components/popover' },
+      { label: 'Hover Card', path: '/docs/components/hover-card' },
       { label: 'Dialog', path: '/docs/components/dialog' },
       { label: 'Sheet', path: '/docs/components/sheet' },
       { label: 'Drawer', path: '/docs/components/drawer' },

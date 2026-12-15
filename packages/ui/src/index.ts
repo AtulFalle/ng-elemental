@@ -282,6 +282,11 @@ export {
   type ElPopoverTriggerKind,
 } from './lib/popover/popover';
 export {
+  ElHoverCard,
+  type ElHoverCardPlacement,
+} from './lib/hover-card/hover-card';
+export { ElHoverCardPanel } from './lib/hover-card/hover-card-panel';
+export {
   ElDialog,
   ElDialogClose,
   type ElDialogSize,

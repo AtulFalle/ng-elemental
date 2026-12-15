@@ -560,6 +560,16 @@
             "output": "registry/popover"
           },
           {
+            "glob": "hover-card.ts",
+            "input": "packages/ui/src/lib/hover-card",
+            "output": "registry/hover-card"
+          },
+          {
+            "glob": "hover-card-panel.{ts,scss}",
+            "input": "packages/ui/src/lib/hover-card",
+            "output": "registry/hover-card"
+          },
+          {
             "glob": "dialog.{ts,html,scss}",
             "input": "packages/ui/src/lib/dialog",
             "output": "registry/dialog"
