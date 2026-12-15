@@ -7,11 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Resizable docs: "Split pane layout" recipe (nested groups for a file list | diff / comments layout); `split pane`, `splitter` and `split view` now find `resizable` in CLI/MCP search. Replaces the planned `split-pane` component (#100)
+
 ## [1.2.0] - 2026-12-15
 
 ### Added
 
-- Resizable docs: "Split pane layout" recipe (nested groups for a file list | diff / comments layout); `split pane`, `splitter` and `split view` now find `resizable` in CLI/MCP search. Replaces the planned `split-pane` component (#100)
 - `ElColumnSelector` — popover checklist bound to `[(hidden)]` for showing and hiding table columns, with locked columns, a "Show all" action, and the last visible column kept on
 - `ElTable` `hiddenColumns` input to leave columns out of the header and rows by name
 - `ElFilterBar` — projects your filter controls and shows applied filters as removable chips with Clear all, a `summary` live region, and focus kept in the bar after removal; `setFilter` / `toggleFilter` / `removeFilter` helpers for wiring selects
