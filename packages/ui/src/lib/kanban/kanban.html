@@ -11,9 +11,30 @@
     class="el-kanban__column"
     [class.el-kanban__column--over-limit]="isOverLimit(column)"
     [class.el-kanban__column--locked]="column.locked"
+    [class.el-kanban__column--full]="isFull(column)"
+    [class.el-kanban__column--collapsed]="isCollapsed(column)"
     [attr.aria-labelledby]="headingId(column)"
   >
     <div class="el-kanban__header">
+      @if (collapsible()) {
+      <button
+        type="button"
+        class="el-kanban__toggle"
+        [attr.aria-label]="column.title + ' cards'"
+        [attr.aria-expanded]="!isCollapsed(column)"
+        [attr.aria-controls]="bodyId(column)"
+        (click)="toggle(column)"
+      >
+        <svg
+          class="el-kanban__chevron"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M4 6l4 4 4-4" />
+        </svg>
+      </button>
+      }
       <div
         class="el-kanban__title"
         role="heading"
@@ -27,7 +48,11 @@
         <span class="el-kanban__sr-only">{{ countLabel(column) }}</span>
       </span>
     </div>
-    <div class="el-kanban__body">
+    <div
+      class="el-kanban__body"
+      [id]="bodyId(column)"
+      [hidden]="isCollapsed(column)"
+    >
       @if (!column.cards.length) {
       <p class="el-kanban__empty" aria-hidden="true">{{ emptyText() }}</p>
       }
@@ -38,7 +63,8 @@
         (reorder)="onReorder(column.id, $event)"
         [track]="track()"
         [labelKey]="labelKey()"
-        [disabled]="!!column.locked"
+        [disabled]="!!column.locked || isCollapsed(column)"
+        [acceptIncoming]="!isFull(column)"
         [ariaLabelledby]="headingId(column)"
       >
         <ng-template elSortableItem let-card let-i="index">

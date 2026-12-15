@@ -131,6 +131,26 @@ export const Autosize: Story = {
   },
 };
 
+export const AutosizeWithInitialValue: Story = {
+  args: {
+    autosize: true,
+    rows: 2,
+    maxRows: 6,
+    inputId: 'textarea-autosize-initial',
+    value: 'Hi Priya,\n\nThe export now includes the tax column.\nCould you run it again?',
+  },
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox', {
+      name: 'Bio',
+    }) as HTMLTextAreaElement;
+    // Sized to the initial text on first render, without typing.
+    await expect(field.clientHeight).toBeGreaterThanOrEqual(
+      field.scrollHeight - 1,
+    );
+    await expect(field.style.overflowY).toBe('hidden');
+  },
+};
+
 export const Sizes: Story = {
   render: () => ({
     props: { sm: '', md: '', lg: '' },

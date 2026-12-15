@@ -8,6 +8,8 @@ export interface ElSortableGroupMember {
   readonly host: HTMLElement;
   /** True when the list accepts no moves in or out. */
   isDisabled(): boolean;
+  /** False when rows from other lists cannot be dropped into this list. */
+  acceptsIncoming(): boolean;
 }
 
 /** Emitted by `[elSortableGroup]` when a row moves from one list to another. */
@@ -79,14 +81,35 @@ export class ElSortableGroup {
   }
 
   /**
-   * The enabled list before (`-1`) or after (`1`) `from` in document order,
-   * or `null` at either end. @internal
+   * Lists a row that started in `origin` can be dropped into: `origin` itself
+   * and every enabled list that accepts incoming rows. @internal
+   */
+  targets(origin: ElSortableGroupMember): ElSortableGroupMember[] {
+    return this.lists().filter(
+      (member) => member === origin || member.acceptsIncoming(),
+    );
+  }
+
+  /**
+   * The list before (`-1`) or after (`1`) `from` that the row can move to,
+   * skipping lists that refuse rows from `origin`, or `null` at either end.
+   * @internal
    */
   neighbour(
     from: ElSortableGroupMember,
     direction: -1 | 1,
+    origin: ElSortableGroupMember = from,
   ): ElSortableGroupMember | null {
-    const lists = this.lists();
+    const lists = this.targets(origin);
+    if (!lists.includes(from)) {
+      lists.push(from);
+      lists.sort((a, b) =>
+        a.host.compareDocumentPosition(b.host) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+          ? -1
+          : 1,
+      );
+    }
     const index = lists.indexOf(from);
     if (index < 0) {
       return null;

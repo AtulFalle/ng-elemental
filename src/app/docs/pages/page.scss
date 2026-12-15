@@ -473,3 +473,7 @@
 :host ::ng-deep .docs-example:has(.el-select--open) {
   overflow: visible;
 }
+
+.docs-page__tight {
+  gap: var(--el-space-2);
+}

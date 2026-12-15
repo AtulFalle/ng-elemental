@@ -96,14 +96,51 @@
     <h2 id="limits-and-locked-columns">Limits and locked columns</h2>
     <p class="docs-page__section-lead">
       <code>limit</code> shows the count against a work-in-progress limit and
-      turns it red when the column is over. It does not block the move, so the
-      team can decide what to pull back. <code>locked</code> freezes a column:
-      its cards stay readable, their handles are disabled, and Left / Right skip
-      it.
+      turns it red when the column is over. On its own it does not block the
+      move, so the team can decide what to pull back (see
+      <a href="#full-and-collapsed-columns">enforced limits</a> to block it).
+      <code>locked</code> freezes a column: its cards stay readable, their
+      handles are disabled, and Left / Right skip it.
     </p>
     <app-docs-example [code]="limitsCode">
       <div class="docs-field-demo">
         <el-kanban [(columns)]="releaseBoard" ariaLabel="Release board">
+          <ng-template elKanbanCard let-card>
+            <div class="docs-kanban-demo__card">
+              <span>{{ card.title }}</span>
+              <span class="docs-kanban-demo__meta"
+                >{{ card.id }} · {{ card.assignee }}</span
+              >
+            </div>
+          </ng-template>
+        </el-kanban>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="full-and-collapsed-columns">Full and collapsed columns</h2>
+    <p class="docs-page__section-lead">
+      With <code>enforceLimits</code>, a column that holds
+      <code>limit</code> cards stops taking cards from other columns. Triage
+      below is full: drag a ticket from New onto it and the ticket stays in New,
+      and Right arrow skips it. Move a card out of Triage and it accepts one
+      again. Cards already in a full column can always be reordered.
+    </p>
+    <p class="docs-page__section-lead">
+      <code>collapsible</code> adds a button to each header that folds the
+      column into a strip with its title and count. Use it for columns people
+      rarely work in, like closed tickets. A collapsed column takes no moves
+      until it is expanded.
+    </p>
+    <app-docs-example [code]="enforcedCode">
+      <div class="docs-field-demo">
+        <el-kanban
+          [(columns)]="supportBoard"
+          ariaLabel="Support queue"
+          enforceLimits
+          collapsible
+        >
           <ng-template elKanbanCard let-card>
             <div class="docs-kanban-demo__card">
               <span>{{ card.title }}</span>
@@ -148,7 +185,13 @@
       </li>
       <li>
         The visible count ("3 / 2") is hidden from screen readers and replaced
-        with text such as "3 cards, limit 2, over limit".
+        with text such as "3 cards, limit 2, over limit" or "2 cards, limit 2,
+        full".
+      </li>
+      <li>
+        The collapse button is named after the column ("Closed this week cards")
+        and reports <code>aria-expanded</code>; it controls the card area, which
+        is hidden while collapsed.
       </li>
       <li>
         Moves are announced with the column name and position ("Show VAT on

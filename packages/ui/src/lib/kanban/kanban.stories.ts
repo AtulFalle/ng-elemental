@@ -57,13 +57,15 @@ const meta: Meta<ElKanban<Ticket>> = {
     props: {
       ...args,
       columns: args.columns ?? board(),
+      enforceLimits: args.enforceLimits ?? false,
+      collapsible: args.collapsible ?? false,
       last: '',
       onMove(this: { last: string }, e: ElKanbanCardMove<Ticket>) {
         this.last = `${e.card.id}: ${e.previousColumn}[${e.previousIndex}] → ${e.currentColumn}[${e.currentIndex}]`;
       },
     },
     moduleMetadata: { imports: [ElKanban, ElKanbanCard] },
-    template: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" (cardMove)="onMove($event)">
+    template: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" [enforceLimits]="enforceLimits" [collapsible]="collapsible" (cardMove)="onMove($event)">
       <ng-template elKanbanCard let-card>
         <div style="display:grid;gap:0.25rem">
           <span class="story-card__title">{{ card.title }}</span>
@@ -252,5 +254,155 @@ export const LockedColumn: Story = {
     await expect(titles(column(canvasElement, 'In progress'))).toEqual([
       'Retry failed card payments',
     ]);
+  },
+};
+
+const fullProgress = () =>
+  board().map((c) =>
+    c.id === 'progress'
+      ? {
+          ...c,
+          cards: [
+            ...c.cards,
+            {
+              id: 'PAY-230',
+              title: 'Rotate webhook secret',
+              assignee: 'Marco',
+            },
+          ],
+        }
+      : c,
+  );
+
+export const EnforcedLimit: Story = {
+  args: { enforceLimits: true, columns: fullProgress() },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const progress = column(canvasElement, 'In progress');
+    await expect(progress).toHaveClass('el-kanban__column--full');
+    await expect(
+      progress.querySelector('.el-kanban__sr-only'),
+    ).toHaveTextContent('2 cards, limit 2, full');
+
+    // Right from Backlog skips the full column and lands in In review.
+    canvas.getByRole('button', { name: 'Move Export payouts as CSV' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(titles(column(canvasElement, 'In review'))).toEqual([
+        'Export payouts as CSV',
+      ]),
+    );
+    await expect(titles(progress)).toEqual([
+      'Retry failed card payments',
+      'Rotate webhook secret',
+    ]);
+
+    // Cards in the full column can still move out.
+    canvas.getByRole('button', { name: 'Move Rotate webhook secret' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(titles(column(canvasElement, 'In review'))).toEqual([
+        'Export payouts as CSV',
+        'Rotate webhook secret',
+      ]),
+    );
+    await expect(progress).not.toHaveClass('el-kanban__column--full');
+  },
+};
+
+export const EnforcedLimitPointer: Story = {
+  args: { enforceLimits: true, columns: fullProgress() },
+  play: async ({ canvas, canvasElement }) => {
+    const handle = canvas.getByRole('button', {
+      name: 'Move Export payouts as CSV',
+    });
+    const target = canvas
+      .getByRole('list', { name: 'In progress' })
+      .getBoundingClientRect();
+    const start = handle.getBoundingClientRect();
+    const x = start.left + start.width / 2;
+    const y = start.top + start.height / 2;
+    const fire = (type: string, clientX: number, clientY: number) =>
+      handle.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          isPrimary: true,
+          clientX,
+          clientY,
+        }),
+      );
+    const tx = target.left + 24;
+    const ty = target.bottom - 4;
+    fire('pointerdown', x, y);
+    fire('pointermove', x + 10, y);
+    fire('pointermove', tx, ty);
+    fire('pointerup', tx, ty);
+    // The drop stays in Backlog; the full column is not a target.
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Move Export payouts as CSV' }),
+      ).toHaveFocus(),
+    );
+    await expect(titles(column(canvasElement, 'Backlog'))).toHaveLength(2);
+    await expect(titles(column(canvasElement, 'In progress'))).toEqual([
+      'Retry failed card payments',
+      'Rotate webhook secret',
+    ]);
+    await expect(canvas.getByTestId('last-move')).not.toHaveTextContent(
+      'progress',
+    );
+  },
+};
+
+export const CollapsibleColumns: Story = {
+  args: {
+    collapsible: true,
+    columns: board().map((c) =>
+      c.id === 'done' ? { ...c, collapsed: true } : c,
+    ),
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const done = canvas.getByRole('button', { name: 'Done cards' });
+    await expect(done).toHaveAttribute('aria-expanded', 'false');
+    await expect(column(canvasElement, 'Done')).toHaveClass(
+      'el-kanban__column--collapsed',
+    );
+    await expect(
+      canvas.queryByRole('button', { name: 'Move Refund partial orders' }),
+    ).toBeNull();
+
+    const review = canvas.getByRole('button', { name: 'In review cards' });
+    await expect(review).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(review);
+    await expect(review).toHaveAttribute('aria-expanded', 'false');
+    const body = document.getElementById(
+      review.getAttribute('aria-controls') ?? '',
+    );
+    await expect(body).not.toBeVisible();
+
+    // Right from In progress skips both collapsed columns: nowhere to go.
+    canvas
+      .getByRole('button', { name: 'Move Retry failed card payments' })
+      .focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(titles(column(canvasElement, 'In progress'))).toEqual([
+        'Retry failed card payments',
+      ]),
+    );
+
+    await userEvent.click(done);
+    await expect(done).toHaveAttribute('aria-expanded', 'true');
+    await expect(
+      canvas.getByRole('button', { name: 'Move Refund partial orders' }),
+    ).toBeVisible();
   },
 };

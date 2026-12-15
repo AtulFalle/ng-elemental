@@ -1,10 +1,13 @@
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   ElementRef,
+  inject,
+  Injector,
   input,
   model,
   numberAttribute,
@@ -76,6 +79,7 @@ export class ElTextarea {
   private readonly textareaRef =
     viewChild<ElementRef<HTMLTextAreaElement>>('textarea');
   private readonly fallbackId = `el-textarea-${nextTextareaId++}`;
+  private readonly injector = inject(Injector);
 
   protected readonly controlId = computed(
     () => this.inputId() || this.fallbackId,
@@ -111,7 +115,15 @@ export class ElTextarea {
         el.value = value;
       }
       if (el && this.autosize()) {
-        this.fitToContent(el);
+        if (el.isConnected) {
+          this.fitToContent(el);
+        } else {
+          // Not in the document yet, so computed styles and scrollHeight are
+          // empty. Measure once it is attached.
+          afterNextRender(() => this.fitToContent(el), {
+            injector: this.injector,
+          });
+        }
       } else if (el) {
         el.style.height = '';
       }
