@@ -128,7 +128,23 @@ export {
   type ElCarouselSize,
 } from './lib/carousel/carousel';
 export { ElAvatar, type ElAvatarSize } from './lib/avatar/avatar';
+export {
+  ElKeyValue,
+  type ElKeyValueLayout,
+  type ElKeyValueSize,
+} from './lib/key-value/key-value';
+export {
+  ElKeyValueItem,
+  EL_KEY_VALUE_COPIED_MS,
+} from './lib/key-value/key-value-item';
 export { ElCard, type ElCardAppearance, type ElCardSize } from './lib/card/card';
+export {
+  ElStat,
+  statTrendFromDelta,
+  type ElStatAppearance,
+  type ElStatSize,
+  type ElStatTrend,
+} from './lib/stat/stat';
 export { ElContainer, type ElContainerSize } from './lib/container/container';
 export {
   ElStack,
@@ -139,6 +155,14 @@ export {
 } from './lib/stack/stack';
 export { ElGrid, type ElGridGap } from './lib/grid/grid';
 export { ElAspectRatio } from './lib/aspect-ratio/aspect-ratio';
+export {
+  ElImage,
+  resolveImageSource,
+  type ElImageFit,
+  type ElImageLoading,
+  type ElImageRadius,
+  type ElImageStatus,
+} from './lib/image/image';
 export {
   ElScrollArea,
   type ElScrollAreaOrientation,
@@ -174,6 +198,12 @@ export {
   type ElTreeSize,
   type ElTreeVisibleRow,
 } from './lib/tree/tree';
+export { ElTimeline } from './lib/timeline/timeline';
+export {
+  ElTimelineItem,
+  ElTimelineMarker,
+  type ElTimelineItemTone,
+} from './lib/timeline/timeline-item';
 export {
   ElInfiniteScroll,
   type ElInfiniteScrollRoot,
@@ -251,6 +281,17 @@ export {
 } from './lib/menu/menu';
 export { ElMenubar, type ElMenubarSize } from './lib/menubar/menubar';
 export {
+  ElCommand,
+  ElCommandEmpty,
+  ElCommandGroup,
+  ElCommandItem,
+  ElCommandShortcut,
+  commandMatches,
+  EL_COMMAND,
+  type ElCommandContext,
+  type ElCommandOption,
+} from './lib/command/command';
+export {
   ElPopover,
   ElPopoverTrigger,
   ElPopoverPanel,
@@ -258,6 +299,11 @@ export {
   type ElPopoverPosition,
   type ElPopoverTriggerKind,
 } from './lib/popover/popover';
+export {
+  ElHoverCard,
+  type ElHoverCardPlacement,
+} from './lib/hover-card/hover-card';
+export { ElHoverCardPanel } from './lib/hover-card/hover-card-panel';
 export {
   ElDialog,
   ElDialogClose,

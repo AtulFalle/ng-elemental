@@ -1,0 +1,98 @@
+:host(.el-key-value-item) {
+  --el-key-value-item-padding-block: var(--el-space-2);
+  --el-key-value-item-gap: var(--el-space-4);
+  --el-key-value-key-size: 0.875rem;
+  --el-key-value-value-size: 0.875rem;
+  display: grid;
+  gap: var(--el-space-1) var(--el-key-value-item-gap);
+  align-items: baseline;
+  min-width: 0;
+  padding-block: var(--el-key-value-item-padding-block);
+  font-family: var(--el-font-sans);
+}
+
+:host(.el-key-value-item--horizontal) {
+  grid-template-columns: minmax(0, var(--el-key-value-key-width, 12rem)) minmax(
+      0,
+      1fr
+    );
+}
+
+:host(.el-key-value-item--stacked) {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 0;
+}
+
+:host(.el-key-value-item--divided) {
+  padding-block: var(--el-key-value-item-padding-block);
+  border-bottom: var(--el-border-width) solid var(--el-color-outline-variant);
+}
+
+:host(.el-key-value-item--divided:last-child) {
+  border-bottom: none;
+}
+
+:host(.el-key-value-item--sm) {
+  --el-key-value-item-padding-block: var(--el-space-1);
+  --el-key-value-item-gap: var(--el-space-3);
+  --el-key-value-key-size: 0.75rem;
+  --el-key-value-value-size: 0.8125rem;
+}
+
+:host(.el-key-value-item--lg) {
+  --el-key-value-item-padding-block: var(--el-space-3);
+  --el-key-value-item-gap: var(--el-space-5);
+  --el-key-value-key-size: 0.9375rem;
+  --el-key-value-value-size: 1rem;
+}
+
+@container el-key-value (max-width: 24rem) {
+  :host(.el-key-value-item--horizontal) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.el-key-value-item {
+  &__key {
+    min-width: 0;
+    font-size: var(--el-key-value-key-size);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--el-color-on-surface-variant);
+    overflow-wrap: anywhere;
+  }
+
+  &__value {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-1);
+    min-width: 0;
+    font-size: var(--el-key-value-value-size);
+    line-height: 1.5;
+    color: var(--el-color-on-surface);
+  }
+
+  &__content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__copy {
+    flex-shrink: 0;
+    margin-block: calc(var(--el-space-1) * -1);
+  }
+
+  &__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+:host(.el-key-value-item--mono) .el-key-value-item__content {
+  font-family: var(--el-font-mono);
+  font-size: 0.9em;
+}

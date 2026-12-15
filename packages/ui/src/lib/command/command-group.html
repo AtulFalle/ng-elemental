@@ -1,0 +1,12 @@
+@if (heading()) {
+<div class="el-command-group__heading" [id]="headingId" aria-hidden="true">
+  {{ heading() }}
+</div>
+}
+<div
+  class="el-command-group__items"
+  role="group"
+  [attr.aria-labelledby]="heading() ? headingId : null"
+>
+  <ng-content />
+</div>

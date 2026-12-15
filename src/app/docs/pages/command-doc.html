@@ -1,0 +1,300 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Command</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A search field over a list of actions or destinations. Typing narrows the
+      list, arrow keys move the highlight, Enter runs it. Put it in an
+      <code>el-dialog</code> behind <kbd>Ctrl</kbd>+<kbd>K</kbd> for a command
+      palette; the search on this site is built that way.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-field-demo">
+      <el-command
+        ariaLabel="Project commands"
+        (selected)="lastCommand.set($event)"
+      >
+        <el-command-group heading="Issues">
+          <el-command-item value="new-issue">
+            <el-icon name="plus" size="sm" />
+            New issue
+            <span elCommandShortcut>C</span>
+          </el-command-item>
+          <el-command-item value="assign-me">
+            <el-icon name="user" size="sm" />
+            Assign to me
+            <span elCommandShortcut>I</span>
+          </el-command-item>
+          <el-command-item value="close-issue">
+            <el-icon name="check" size="sm" />
+            Close issue
+            <span elCommandShortcut>⇧ C</span>
+          </el-command-item>
+        </el-command-group>
+        <el-command-group heading="Navigate">
+          <el-command-item value="go-inbox">
+            Go to inbox
+            <span elCommandShortcut>G I</span>
+          </el-command-item>
+          <el-command-item value="go-settings">
+            Go to settings
+            <span elCommandShortcut>G S</span>
+          </el-command-item>
+        </el-command-group>
+        <p elCommandEmpty>No command matches that.</p>
+      </el-command>
+      <p class="docs-page__section-lead" aria-live="polite">
+        Last command: <code>{{ lastCommand() || 'none' }}</code>
+      </p>
+    </div>
+    <ng-template #standards>
+      <p>
+        The field is a <code>combobox</code> that keeps focus while
+        <code>aria-activedescendant</code> points at the highlighted
+        <code>option</code>. Groups are labelled by their heading, and a polite
+        live region reads the result count after each keystroke.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Give every item a <code>value</code> and handle <code>(selected)</code>.
+      Filtering, highlighting, and the empty state come with the component.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="palette">Palette in a dialog</h2>
+    <app-docs-example [code]="paletteCode">
+      <div class="docs-stack docs-field-demo">
+        <el-button (click)="paletteOpen.set(true)">Open palette</el-button>
+        <p class="docs-page__section-lead">
+          Picked: <code>{{ paletteChoice() || 'none' }}</code>
+        </p>
+      </div>
+      <el-dialog
+        [open]="paletteOpen()"
+        (openChange)="paletteOpen.set($event)"
+        title="Jump to"
+        size="md"
+      >
+        <div elDialogContent>
+          @if (paletteOpen()) {
+          <el-command
+            autofocus
+            ariaLabel="Jump to"
+            placeholder="Page or setting"
+            (selected)="onPaletteSelected($event)"
+          >
+            <el-command-group heading="Pages">
+              <el-command-item value="/dashboard">Dashboard</el-command-item>
+              <el-command-item value="/orders">Orders</el-command-item>
+              <el-command-item value="/customers">Customers</el-command-item>
+            </el-command-group>
+            <el-command-group heading="Settings">
+              <el-command-item value="/settings/team"
+                >Team members</el-command-item
+              >
+              <el-command-item value="/settings/api-keys"
+                >API keys</el-command-item
+              >
+            </el-command-group>
+          </el-command>
+          }
+        </div>
+      </el-dialog>
+      <ng-template #standards>
+        <p>
+          <code>el-dialog</code> supplies the modal, focus trap, and Escape;
+          <code>autofocus</code> puts the caret in the search field as it opens.
+          Rendering the command inside <code>&#64;if (open())</code>
+          clears the query each time the palette opens.
+        </p>
+      </ng-template>
+    </app-docs-example>
+    <p>
+      The global shortcut stays in your app shell, so you decide whether
+      <kbd>Ctrl</kbd>+<kbd>K</kbd> should fire while a text field has focus.
+    </p>
+    <app-code-block [code]="shortcutCode" language="typescript" />
+  </section>
+
+  <section>
+    <h2 id="keywords-and-disabled">Keywords and disabled items</h2>
+    <app-docs-example [code]="keywordsCode">
+      <div class="docs-stack docs-field-demo">
+        <el-command
+          ariaLabel="Account settings"
+          placeholder="Try “invoice” or “2fa”"
+          (selected)="keywordChoice.set($event)"
+        >
+          <el-command-item
+            value="billing"
+            [keywords]="['invoice', 'card', 'payment']"
+          >
+            Billing
+          </el-command-item>
+          <el-command-item
+            value="security"
+            [keywords]="['password', '2fa', 'sessions']"
+          >
+            Security
+          </el-command-item>
+          <el-command-item
+            value="notifications"
+            [keywords]="['email', 'digest']"
+          >
+            Notifications
+          </el-command-item>
+          <el-command-item value="export" disabled>
+            Export data (admins only)
+          </el-command-item>
+        </el-command>
+        <p class="docs-page__section-lead">
+          Picked: <code>{{ keywordChoice() || 'none' }}</code>
+        </p>
+      </div>
+      <ng-template #standards>
+        <p>
+          Every word of the query must appear in the item text or its keywords,
+          in any order. Disabled items stay visible and are announced as
+          unavailable, but arrow keys skip them.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="server-search">Server-side search</h2>
+    <app-docs-example [code]="asyncCode">
+      <div class="docs-stack docs-field-demo">
+        <el-command
+          ariaLabel="Repositories"
+          placeholder="Search repositories"
+          [filter]="false"
+          [loading]="repoLoading()"
+          [query]="repoQuery()"
+          (queryChange)="onRepoQuery($event)"
+          (selected)="repoChoice.set($event)"
+        >
+          @for (repo of repoResults(); track repo) {
+          <el-command-item [value]="repo">
+            <el-icon name="code-branch" size="sm" />
+            {{ repo }}
+          </el-command-item>
+          }
+          <p elCommandEmpty>No repository named “{{ repoQuery() }}”.</p>
+        </el-command>
+        <p class="docs-page__section-lead">{{ repoSummary() }}</p>
+      </div>
+      <ng-template #standards>
+        <p>
+          With <code>[filter]="false"</code> every projected item is shown, so
+          the list is whatever you render. <code>loading</code> sets
+          <code>aria-busy</code> and announces <code>loadingText</code>.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="keyboard">Keyboard</h2>
+    <ul>
+      <li>
+        <kbd>↓</kbd> / <kbd>↑</kbd> — next / previous enabled item, wrapping
+        unless <code>loop</code> is false.
+      </li>
+      <li><kbd>Page Down</kbd> / <kbd>Page Up</kbd> — last / first item.</li>
+      <li><kbd>Enter</kbd> — run the highlighted item.</li>
+      <li>Typing — filters and moves the highlight to the first match.</li>
+      <li>
+        <kbd>Esc</kbd> — handled by the surrounding <code>el-dialog</code>, if
+        any.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <h3>el-command</h3>
+    <app-props-table [props]="commandProps" />
+    <h3>el-command-item</h3>
+    <app-props-table [props]="itemProps" />
+    <h3>el-command-group</h3>
+    <app-props-table [props]="groupProps" />
+    <h3>Slots</h3>
+    <app-props-table [props]="slotProps" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        ARIA APG combobox with listbox popup: focus never leaves the input,
+        <code>aria-activedescendant</code> tracks the highlight.
+      </li>
+      <li>
+        Groups use <code>role="group"</code> named by their heading; empty
+        groups are removed from the tree.
+      </li>
+      <li>
+        Result count and loading state are announced through a
+        <code>role="status"</code> region.
+      </li>
+      <li>
+        Shortcut hints are <code>aria-hidden</code>, so items are read by name
+        only.
+      </li>
+      <li>No animation; full width down to 320 px.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Surface, outline, hover, and primary colour roles drive the frame,
+      highlight, and the bar beside the active item. Override them on a wrapper,
+      or see <a routerLink="/docs/theming">Theming</a> for the full list.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>
