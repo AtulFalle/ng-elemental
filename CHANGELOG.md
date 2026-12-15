@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElStat` — single metric with label, value, signed `delta` (trend read from the sign), `invertTrend` for lower-is-better metrics, `deltaLabel`, loading placeholders, `outlined` appearance, sizes, and `[elStatChart]` / `[elStatAction]` slots
 - `ElKeyValue` / `ElKeyValueItem` — read-only list of labelled values with `horizontal` or `stacked` layout, `divided` rules, sizes, monospace values, and a per-item copy button (`copyable`, `copyText`, `copied` output)
 - `ElTextarea` — multi-line text field with `autosize` (between `rows` and `maxRows`), `maxLength` with `showCount` counter, `resize`, sizes, and error/disabled/read-only states
 

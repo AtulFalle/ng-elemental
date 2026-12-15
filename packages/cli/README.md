@@ -101,6 +101,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `avatar` | `el-avatar` | `ElAvatar` |
 | `key-value` | `el-key-value`, `el-key-value-item` | `ElKeyValue`, `ElKeyValueItem` |
 | `card` | `el-card` | `ElCard` |
+| `stat` | `el-stat` | `ElStat` |
 | `container` | `el-container` | `ElContainer` |
 | `stack` | `el-stack` | `ElStack` |
 | `grid` | `el-grid` | `ElGrid` |

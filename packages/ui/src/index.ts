@@ -131,6 +131,13 @@ export {
   EL_KEY_VALUE_COPIED_MS,
 } from './lib/key-value/key-value-item';
 export { ElCard, type ElCardAppearance, type ElCardSize } from './lib/card/card';
+export {
+  ElStat,
+  statTrendFromDelta,
+  type ElStatAppearance,
+  type ElStatSize,
+  type ElStatTrend,
+} from './lib/stat/stat';
 export { ElContainer, type ElContainerSize } from './lib/container/container';
 export {
   ElStack,

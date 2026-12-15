@@ -371,6 +371,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'stat',
+    kind: 'component',
+    title: 'Stat',
+    description:
+      'Single metric with label, value, signed delta coloured by whether the change is good, and slots for a sparkline and an action.',
+    keywords: ['stat', 'stats', 'metric', 'kpi', 'dashboard', 'delta', 'trend', 'sparkline'],
+    selectors: ['el-stat'],
+    classNames: ['ElStat'],
+    usage: `<el-stat label="Monthly revenue" value="$48,210" delta="+12.4%" deltaLabel="vs November" />
+<el-stat label="p95 latency" value="182 ms" delta="-38 ms" invertTrend appearance="outlined" />`,
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/stat',
+    category: 'components',
+  },
+  {
     name: 'container',
     kind: 'component',
     title: 'Container',

@@ -60,6 +60,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Avatar', path: '/docs/components/avatar' },
       { label: 'Key-Value', path: '/docs/components/key-value' },
       { label: 'Card', path: '/docs/components/card' },
+      { label: 'Stat', path: '/docs/components/stat' },
       { label: 'List', path: '/docs/components/list' },
       { label: 'Tree', path: '/docs/components/tree' },
       { label: 'Infinite Scroll', path: '/docs/components/infinite-scroll' },

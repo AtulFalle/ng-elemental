@@ -220,6 +220,11 @@
             "output": "registry/card"
           },
           {
+            "glob": "stat.{ts,html,scss}",
+            "input": "packages/ui/src/lib/stat",
+            "output": "registry/stat"
+          },
+          {
             "glob": "container.{ts,html,scss}",
             "input": "packages/ui/src/lib/container",
             "output": "registry/container"
