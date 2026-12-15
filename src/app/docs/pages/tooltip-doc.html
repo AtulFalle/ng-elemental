@@ -7,20 +7,35 @@
       </div>
     </div>
     <p class="docs-lead">
-      Attribute directive that shows a short inverted label on hover and focus.
-      An arrow on the bubble points at the host. The bubble is portaled to
-      <code>document.body</code> so it is not clipped by overflow.
+      A short text label that appears next to a control on hover and keyboard
+      focus. Use it to name icon-only buttons. For anything the reader needs to
+      click or read at length, use a
+      <a routerLink="/docs/components/popover">Popover</a> or a
+      <a routerLink="/docs/components/hover-card">Hover Card</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="usageSnippet">
-    <el-button elTooltip="Save file" [elTooltipOpen]="true">Save</el-button>
-    <ng-template #standards>
-      <p>
-        Tooltips supplement the host name on hover and focus. Escape dismisses an open tip
-        without moving focus away from the control.
-      </p>
-    </ng-template>
+  <app-docs-example [code]="heroCode">
+    <div class="docs-row">
+      <el-button
+        variant="icon"
+        iconStart="download"
+        ariaLabel="Download PDF"
+        elTooltip="Download PDF"
+      />
+      <el-button
+        variant="icon"
+        iconStart="copy"
+        ariaLabel="Duplicate"
+        elTooltip="Duplicate"
+      />
+      <el-button
+        variant="icon"
+        iconStart="trash"
+        ariaLabel="Delete"
+        elTooltip="Delete"
+      />
+    </div>
   </app-docs-example>
 
   <section>
@@ -33,17 +48,21 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Tooltip has no dependencies. The examples on this page put it on
+            <code>el-button</code>, which is a separate add.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -54,74 +73,173 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Put <code>elTooltip</code> on any host. Disabled native buttons do not
-      fire mouse events — wrap them if the tip must still show.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="positions">Positions</h2>
+    <h2 id="name-icon-only-buttons">Name icon-only buttons</h2>
+    <p class="docs-page__section-lead">
+      The tooltip is a description, not a name. Give the button an
+      <code>ariaLabel</code> as well; screen readers announce the label and then
+      the tooltip text. Keep the two the same, or make the tooltip add the
+      keyboard shortcut.
+    </p>
+    <app-docs-example [code]="iconOnlyCode">
+      <div class="docs-row">
+        <el-button
+          variant="icon"
+          iconStart="pen"
+          ariaLabel="Edit invoice"
+          elTooltip="Edit (E)"
+        />
+        <el-button
+          variant="icon"
+          iconStart="copy"
+          ariaLabel="Duplicate invoice"
+          elTooltip="Duplicate (D)"
+        />
+        <el-button
+          variant="icon"
+          iconStart="trash"
+          ariaLabel="Delete invoice"
+          elTooltip="Delete (Del)"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="place-the-tip-beside-the-control">
+      Place the tip beside the control
+    </h2>
+    <p class="docs-page__section-lead">
+      <code>elTooltipPosition</code> picks the side. <code>start</code> and
+      <code>end</code> follow the text direction, so <code>end</code> is on the
+      left in a right-to-left page. Near the edge of the window the tip is
+      pushed back inside it; it does not move to the other side.
+    </p>
     <app-docs-example [code]="positionsCode">
-      <div class="docs-row" style="padding: 3rem 1rem;">
-        <el-button elTooltip="Top" elTooltipPosition="top" [elTooltipOpen]="true">Top</el-button>
-        <el-button elTooltip="Bottom" elTooltipPosition="bottom">Bottom</el-button>
+      <div class="docs-row">
+        <el-button elTooltip="Top" elTooltipPosition="top">Top</el-button>
+        <el-button elTooltip="Bottom" elTooltipPosition="bottom">
+          Bottom
+        </el-button>
         <el-button elTooltip="Start" elTooltipPosition="start">Start</el-button>
         <el-button elTooltip="End" elTooltipPosition="end">End</el-button>
       </div>
-      <ng-template #standards>
-        <p>
-          Placement prefers top, bottom, start, or end relative to the host. Start and end follow
-          text direction so tips stay readable in RTL layouts.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="disabled">Disabled</h2>
-    <app-docs-example [code]="disabledCode">
-      <el-button elTooltip="Hidden tip" elTooltipDisabled>Disabled tip</el-button>
-      <ng-template #standards>
-        <p>
-          Use <code>elTooltipDisabled</code> when a tip should not appear even though the host
-          remains focusable or hoverable.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Tooltips expose supplementary text through <code>aria-describedby</code> while the host
-      keeps its primary accessible name.
+    <h2 id="show-it-sooner-or-not-at-all">Show it sooner, or not at all</h2>
+    <p class="docs-page__section-lead">
+      Tips open 200 ms after the pointer arrives, so they don't flash while the
+      pointer crosses a toolbar. Set <code>elTooltipDelay</code> to
+      <code>0</code> for a dense toolbar people scan with the mouse.
+      <code>elTooltipDisabled</code> turns the tip off without removing the
+      directive, for example once the button shows a text label on wider
+      screens.
     </p>
+    <app-docs-example [code]="delayCode">
+      <div class="docs-row">
+        <el-button
+          variant="icon"
+          iconStart="print"
+          ariaLabel="Print"
+          elTooltip="Print (Ctrl+P)"
+          [elTooltipDelay]="0"
+        />
+        <el-button
+          variant="secondary"
+          iconStart="download"
+          elTooltip="Download PDF"
+          [elTooltipDisabled]="true"
+        >
+          Download PDF
+        </el-button>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: flipping to the opposite side when there is no room, a
+      delay before closing, rich content (use Popover or Hover Card), and tips
+      on disabled native buttons, which don't fire pointer events. Wrap a
+      disabled button in a <code>span</code> with the tooltip if it must explain
+      why it is disabled.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>elTooltipOpenChange</code> (<code>boolean</code>) fires when hover,
+      focus, leaving or Escape opens or closes the tip. It is the change half of
+      <code>[(elTooltipOpen)]</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>Opens on hover and keyboard focus; closes on blur, Escape, and pointer leave.</li>
-      <li>Empty or disabled tips never mount a bubble.</li>
-      <li>Portaled bubble avoids clipping from overflow ancestors.</li>
+      <li>
+        The tip is an element with <code>role="tooltip"</code> and its own id,
+        added to <code>document.body</code> so overflow on a parent doesn't clip
+        it.
+      </li>
+      <li>
+        While the tip is open, the host gets
+        <code>aria-describedby</code> pointing at it. The host keeps its own
+        accessible name.
+      </li>
+      <li>
+        It opens on <code>mouseenter</code> and <code>focus</code> of the host
+        after the delay, and closes on <code>mouseleave</code>,
+        <code>blur</code> and Escape. Escape doesn't move focus.
+      </li>
+      <li>An empty or disabled tip never adds an element to the page.</li>
+      <li>The arrow is decorative and hidden from screen readers.</li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>
+            Focusing the host opens its tip after the delay; leaving closes it.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the open tip. Focus stays on the host.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Bubble and arrow: <code>--el-color-inverse-surface</code>,
+        <code>--el-color-inverse-on-surface</code>
+      </li>
+      <li>
+        Shape and type: <code>--el-radius-xs</code>, <code>--el-font-sans</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/" target="_blank" rel="noreferrer">APG Tooltip</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      The bubble uses <code>--el-color-inverse-surface</code> and
-      <code>--el-color-inverse-on-surface</code>. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      The tip is added to <code>document.body</code>, so a token set on a
+      wrapper around the host does not reach it. Override the tokens on
+      <code>:root</code> or on the theme selector. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

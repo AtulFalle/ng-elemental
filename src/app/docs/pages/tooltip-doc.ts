@@ -1,6 +1,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ElButton, ElTab, ElTabContent, ElTabs, ElTooltip } from '@ng-elemental/ui';
+import {
+  ElButton,
+  ElTab,
+  ElTabContent,
+  ElTabs,
+  ElTooltip,
+} from '@ng-elemental/ui';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
@@ -30,33 +36,50 @@ import { PropsTable } from '../ui/props-table';
 export class TooltipDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add tooltip`;
+  protected readonly addCode = `npx @ng-elemental/cli add tooltip`;
 
   protected readonly manualFilesCode = `ui/tooltip/tooltip.ts
 ui/tooltip/tooltip-bubble.ts
 ui/tooltip/tooltip-bubble.html
 ui/tooltip/tooltip-bubble.scss`;
 
-  protected readonly importSnippet = `import { ElTooltip } from './ui/tooltip/tooltip';
-import { ElButton } from './ui/button/button';`;
+  protected readonly importSnippet = `import { ElTooltip } from './ui/tooltip/tooltip';`;
 
-  protected readonly usageSnippet = `<el-button elTooltip="Save file">Save</el-button>
-<el-button elTooltip="More" elTooltipPosition="end">Open</el-button>
-<el-button elTooltip="Hidden" elTooltipDisabled>Disabled tip</el-button>`;
+  protected readonly usageSnippet = `<el-button variant="icon" iconStart="download" ariaLabel="Download PDF" elTooltip="Download PDF" />`;
+
+  protected readonly heroCode = `<el-button variant="icon" iconStart="download" ariaLabel="Download PDF" elTooltip="Download PDF" />
+<el-button variant="icon" iconStart="copy" ariaLabel="Duplicate" elTooltip="Duplicate" />
+<el-button variant="icon" iconStart="trash" ariaLabel="Delete" elTooltip="Delete" />`;
+
+  protected readonly iconOnlyCode = `<el-button variant="icon" iconStart="pen" ariaLabel="Edit invoice" elTooltip="Edit (E)" />
+<el-button variant="icon" iconStart="copy" ariaLabel="Duplicate invoice" elTooltip="Duplicate (D)" />
+<el-button variant="icon" iconStart="trash" ariaLabel="Delete invoice" elTooltip="Delete (Del)" />`;
 
   protected readonly positionsCode = `<el-button elTooltip="Top" elTooltipPosition="top">Top</el-button>
 <el-button elTooltip="Bottom" elTooltipPosition="bottom">Bottom</el-button>
 <el-button elTooltip="Start" elTooltipPosition="start">Start</el-button>
 <el-button elTooltip="End" elTooltipPosition="end">End</el-button>`;
 
-  protected readonly disabledCode = `<el-button elTooltip="Hidden tip" elTooltipDisabled>
-  Disabled tip
+  protected readonly delayCode = `<el-button
+  variant="icon"
+  iconStart="print"
+  ariaLabel="Print"
+  elTooltip="Print (Ctrl+P)"
+  [elTooltipDelay]="0"
+/>
+
+<!-- labelled on wide screens, so the tip is off -->
+<el-button
+  variant="secondary"
+  iconStart="download"
+  elTooltip="Download PDF"
+  [elTooltipDisabled]="wide()"
+>
+  Download PDF
 </el-button>`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-inverse-surface: #111827;
+  protected readonly scopedTokensCode = `:root {
+  --el-color-inverse-surface: #1f2937;
   --el-color-inverse-on-surface: #f9fafb;
 }`;
 
@@ -65,31 +88,34 @@ import { ElButton } from './ui/button/button';`;
       name: 'elTooltip',
       type: 'string',
       default: "''",
-      description: 'Tooltip label. Empty text never opens.',
+      description: 'Text of the tip. An empty string never opens.',
     },
     {
       name: 'elTooltipPosition',
       type: "'top' | 'bottom' | 'start' | 'end'",
       default: "'top'",
-      description: 'Preferred placement relative to the host. Start/end follow text direction.',
-    },
-    {
-      name: 'elTooltipDisabled',
-      type: 'boolean',
-      default: 'false',
-      description: 'Prevents the tooltip from opening.',
+      description:
+        'Side of the host the tip appears on. start and end follow the text direction.',
     },
     {
       name: 'elTooltipDelay',
       type: 'number',
       default: '200',
-      description: 'Show delay in milliseconds.',
+      description:
+        'Milliseconds between hover or focus and the tip opening. Closing is immediate.',
+    },
+    {
+      name: 'elTooltipDisabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Stops the tip from opening and removes aria-describedby.',
     },
     {
       name: 'elTooltipOpen',
       type: 'boolean',
       default: 'false',
-      description: 'Open state. Hover/focus write this model; bind it to keep a tip visible.',
+      description:
+        'Open state, two-way with [(elTooltipOpen)]. Hover, focus and Escape write it; set it to true to keep a tip visible.',
     },
   ];
 }

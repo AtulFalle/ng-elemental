@@ -27,8 +27,8 @@ export { ElTooltipBubble } from './tooltip-bubble';
   host: {
     '(mouseenter)': 'onEnter()',
     '(mouseleave)': 'onLeave()',
-    '(focus)': 'onEnter()',
-    '(blur)': 'onLeave()',
+    '(focusin)': 'onEnter()',
+    '(focusout)': 'onLeave()',
     '(document:keydown.escape)': 'onEscape()',
     '[attr.aria-describedby]': 'describedBy()',
   },

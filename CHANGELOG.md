@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ElTooltip` now opens on keyboard focus when it sits on a component host such as `el-button` (listens for `focusin` / `focusout` instead of `focus` / `blur`, which don't bubble from the inner `<button>`)
 - `ElTextarea` with `autosize` now fits text it starts with; before, the field rendered at `rows` height and hid the rest until the user typed
 
 ## [1.2.0] - 2026-12-15
