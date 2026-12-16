@@ -7,27 +7,25 @@
       </div>
     </div>
     <p class="docs-lead">
-      Line and circle progress indicators with determinate values or an
-      indeterminate animation. One CLI package installs both
-      <code>el-progress</code> and <code>el-progress-circle</code>.
+      A bar or a circle that shows how much of a task is done. Use it when the
+      wait is longer than a second or two; for content that is still loading, a
+      <a routerLink="/docs/components/skeleton">Skeleton</a> in the shape of the
+      content reads better.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-stack" style="gap: 1.5rem; width: 100%">
-      <el-progress [value]="42" showValue />
-      <div style="display: flex; gap: 1.5rem; align-items: center">
-        <el-progress-circle [value]="72" showValue />
-        <el-progress-circle indeterminate />
-      </div>
+    <div class="docs-page__meter">
+      <span id="progress-hero-label" class="docs-page__meter-label">
+        Importing customers.csv · 1,284 of 2,000 rows
+      </span>
+      <el-progress
+        aria-labelledby="progress-hero-label"
+        [value]="1284"
+        [max]="2000"
+        showValue
+      />
     </div>
-    <ng-template #standards>
-      <p>
-        Determinate bars expose <code>aria-valuenow</code>, <code>aria-valuemin</code>, and
-        <code>aria-valuemax</code>. Indeterminate mode omits a value and uses motion that
-        honors <code>prefers-reduced-motion</code>.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -40,17 +38,21 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            One add gives you both <code>el-progress</code> and
+            <code>el-progress-circle</code>. No other components are needed.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the imports at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -61,81 +63,194 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Pass <code>value</code> and optional <code>max</code> (default
-      <code>100</code>). Use <code>indeterminate</code> when progress is
-      unknown. Both components share the same inputs.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="line-sizes">Line sizes</h2>
-    <app-docs-example [code]="lineSizesCode">
-      <div class="docs-stack" style="gap: 1rem; width: 100%">
-        <el-progress size="sm" [value]="40" showValue />
-        <el-progress size="md" [value]="60" showValue />
-        <el-progress size="lg" [value]="80" showValue />
+    <h2 id="track-several-uploads">Track several uploads</h2>
+    <p class="docs-page__section-lead">
+      The component has no name of its own. Give each bar an
+      <code>aria-label</code>, or point <code>aria-labelledby</code> at visible
+      text, so a screen reader can tell the bars apart. Use
+      <code>[attr.aria-label]</code> when the name is computed.
+    </p>
+    <app-docs-example [code]="uploadsCode">
+      <div class="docs-page__upload-grid">
+        @for (file of uploads; track file.name) {
+        <span class="docs-page__meter-label">{{ file.name }}</span>
+        <el-progress
+          size="sm"
+          [attr.aria-label]="'Uploading ' + file.name"
+          [value]="file.percent"
+          showValue
+        />
+        }
       </div>
-      <ng-template #standards>
-        <p>
-          Visible percent labels supplement the bar for users who need numeric feedback.
-          Track fill color is not the only cue when <code>showValue</code> is on.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="indeterminate">Indeterminate</h2>
+    <h2 id="count-steps-instead-of-percent">Count steps instead of percent</h2>
+    <p class="docs-page__section-lead">
+      Set <code>max</code> to the number of steps and <code>value</code> to the
+      current one. The percent label would read 60% here, which says less than
+      "step 3 of 5", so leave <code>showValue</code> off and write the count in
+      the label.
+    </p>
+    <app-docs-example [code]="stepsCode">
+      <div class="docs-page__meter">
+        <span id="progress-steps-label" class="docs-page__meter-label">
+          Account setup · step 3 of 5
+        </span>
+        <el-progress
+          aria-labelledby="progress-steps-label"
+          [value]="3"
+          [max]="5"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="pick-a-size">Pick a size</h2>
+    <p class="docs-page__section-lead">
+      <code>size</code> changes the bar's thickness and the circle's diameter.
+      Use <code>sm</code> in table rows and lists, <code>lg</code> when the
+      progress is the only thing on screen.
+    </p>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-stack docs-page__full">
+        <el-progress size="sm" aria-label="Small" [value]="35" />
+        <el-progress size="md" aria-label="Medium" [value]="60" />
+        <el-progress size="lg" aria-label="Large" [value]="85" />
+        <div class="docs-row docs-page__gap-6">
+          <el-progress-circle
+            size="sm"
+            aria-label="Small"
+            [value]="35"
+            showValue
+          />
+          <el-progress-circle
+            size="md"
+            aria-label="Medium"
+            [value]="60"
+            showValue
+          />
+          <el-progress-circle
+            size="lg"
+            aria-label="Large"
+            [value]="85"
+            showValue
+          />
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="fit-it-next-to-text">Fit it next to text</h2>
+    <p class="docs-page__section-lead">
+      The circle takes a fixed square, so it sits beside a label in a settings
+      row or a card header where a full-width bar would not fit.
+      <code>value</code> and <code>max</code> don't have to be whole numbers.
+    </p>
+    <app-docs-example [code]="circleCode">
+      <div class="docs-row docs-page__gap-3">
+        <el-progress-circle
+          size="sm"
+          aria-labelledby="progress-storage-label"
+          [value]="7.2"
+          [max]="10"
+        />
+        <span id="progress-storage-label" class="docs-page__meter-label">
+          Storage · 7.2 of 10 GB used
+        </span>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="when-you-cant-measure-it">When you can't measure it</h2>
+    <p class="docs-page__section-lead">
+      <code>indeterminate</code> animates without a value, for a server job that
+      reports no progress. With reduced motion turned on in the operating
+      system, the animation stops and a still segment is shown.
+    </p>
     <app-docs-example [code]="indeterminateCode">
-      <div class="docs-stack" style="gap: 1rem; width: 100%">
-        <el-progress indeterminate />
-        <el-progress-circle indeterminate size="lg" />
+      <div class="docs-stack docs-page__full">
+        <div class="docs-page__meter">
+          <span id="progress-report-label" class="docs-page__meter-label">
+            Building the Q4 revenue report
+          </span>
+          <el-progress aria-labelledby="progress-report-label" indeterminate />
+        </div>
+        <el-progress-circle aria-label="Loading invoices" indeterminate />
       </div>
-      <ng-template #standards>
-        <p>
-          Use indeterminate progress only when duration is unknown. Pair with status text when
-          the operation name is not obvious from context.
-        </p>
-      </ng-template>
     </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: <code>aria-valuetext</code> (set it on the element
+      yourself to announce "3 of 5"), a buffer segment for streamed media, and
+      error or success colours on the fill.
+    </p>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <p>Shared by <code>el-progress</code> and <code>el-progress-circle</code>.</p>
+    <h2 id="api">API</h2>
+    <p>
+      <code>el-progress</code> and <code>el-progress-circle</code> take the same
+      inputs.
+    </p>
+    <h3>Inputs</h3>
     <app-props-table [props]="props" />
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Progress uses the native <code>progressbar</code> role.
-    </p>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>Determinate values map to <code>aria-valuenow</code> / <code>aria-valuemax</code>.</li>
-      <li>Indeterminate bars omit <code>aria-valuenow</code>.</li>
-      <li>Animation respects <code>prefers-reduced-motion</code>.</li>
-      <li>Fill and track meet 3:1 non-text contrast where applicable.</li>
+      <li>
+        The host has <code>role="progressbar"</code>,
+        <code>aria-valuemin="0"</code>, <code>aria-valuemax</code> set to
+        <code>max</code>, and <code>aria-valuenow</code> set to the clamped
+        value.
+      </li>
+      <li>
+        In indeterminate mode <code>aria-valuenow</code> is removed, which is
+        how assistive technology knows the amount is unknown.
+      </li>
+      <li>
+        It has no accessible name by default. Add <code>aria-label</code> or
+        <code>aria-labelledby</code> on the element.
+      </li>
+      <li>
+        Screen readers don't announce every change. Announce the finish
+        yourself, for example with an Alert or a Toast when the upload is done.
+      </li>
+      <li>
+        It is not focusable and has no keyboard interaction. The circle's SVG is
+        hidden from screen readers.
+      </li>
+      <li>
+        Animations stop under <code>prefers-reduced-motion: reduce</code>.
+      </li>
     </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/progressbar/" target="_blank" rel="noreferrer">APG Progressbar</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (1.4.11, 2.2.2).
-    </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>Fill: <code>--el-color-primary</code></li>
+      <li>Track: <code>--el-color-outline-variant</code></li>
+      <li>
+        Label: <code>--el-color-on-surface-variant</code>,
+        <code>--el-font-sans</code>
+      </li>
+      <li>Bar: <code>--el-radius-full</code>, <code>--el-space-3</code></li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Thickness and diameter come from <code>size</code>, not from tokens. Set
+      the colours on a wrapper to change one area of the app. The full list is
+      on <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

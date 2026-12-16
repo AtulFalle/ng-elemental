@@ -95,6 +95,9 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
 - Build the site from ng-elemental components (`el-button`, `el-nav`, `el-drawer`, `el-tabs`, `el-card` and the rest)
   and the library's tokens and BEM conventions. Hand-rolled markup and one-off styles are allowed only where no
   component fits, and the PR says why.
+- Import each component from its own file (`@ng-elemental/ui/button/button`), never from `@ng-elemental/ui`. The
+  barrel put the whole library in the first chunk (857 kB). ESLint rejects barrel imports under `src/`, and the
+  production build fails above 500 kB initial.
 
 ## 5. Colour
 

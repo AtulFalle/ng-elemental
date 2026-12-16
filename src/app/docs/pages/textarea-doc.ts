@@ -5,14 +5,10 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElFormError,
-  ElLabel,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-  ElTextarea,
-} from '@ng-elemental/ui';
+import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
+import { ElLabel } from '@ng-elemental/ui/label/label';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
+import { ElTextarea } from '@ng-elemental/ui/textarea/textarea';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

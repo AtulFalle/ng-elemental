@@ -7,26 +7,23 @@
       </div>
     </div>
     <p class="docs-lead">
-      Inline status banner. The parent owns visibility — wrap in
-      <code>&#64;if</code> and handle <code>dismissed</code>. Requires
-      <code>icon</code> and <code>button</code>.
+      A coloured message that stays in the page next to what it is about. Use it
+      for results the reader may need to act on; for a short confirmation that
+      goes away by itself, use a
+      <a routerLink="/docs/components/toast">Toast</a> or a
+      <a routerLink="/docs/components/snackbar">Snackbar</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="colorsCode">
-    <div class="docs-stack" style="width: 100%">
-      <el-alert color="neutral">Neutral update.</el-alert>
-      <el-alert color="success">Saved successfully.</el-alert>
-      <el-alert color="error">Could not save changes.</el-alert>
-      <el-alert color="warning">This action cannot be undone.</el-alert>
-      <el-alert color="info">A newer version is available.</el-alert>
-    </div>
-    <ng-template #standards>
-      <p>
-        Error and warning use <code>role="alert"</code> for urgent messages. Other tones use
-        <code>role="status"</code>. Color is paired with icon and text — never the only cue.
-      </p>
-    </ng-template>
+  <app-docs-example [code]="heroCode">
+    <el-alert
+      class="docs-page__full"
+      color="success"
+      title="Invoice INV-2041 sent"
+    >
+      A copy went to billing&#64;northpeak.io. You'll see it under Sent once
+      they open it.
+    </el-alert>
   </app-docs-example>
 
   <section>
@@ -38,25 +35,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code> and <code>button</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code> for the tone icon and <code>button</code>
+            for the close control. The CLI adds both.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install icon and button for the dismiss control.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the two components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -67,82 +65,216 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Do not hide the alert internally. Remove it from the template when
-      dismissed.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="with-title">With title</h2>
-    <app-docs-example [code]="titleCode">
-      <el-alert color="success" title="Saved" style="width: 100%">
-        Your changes were written.
-      </el-alert>
-      <ng-template #standards>
-        <p>
-          Titles summarize the message for quick scanning. Body copy adds detail without
-          repeating the heading verbatim.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="dismissible">Dismissible</h2>
-    <app-docs-example [code]="dismissCode">
-      @if (showBanner()) {
-        <el-alert
-          color="info"
-          title="New version"
-          dismissible
-          style="width: 100%"
-          (dismissed)="showBanner.set(false)"
-        >
-          A newer version of the design system is available.
-        </el-alert>
-      }
-      <ng-template #standards>
-        <p>
-          The close control is an <code>el-button</code> named &ldquo;Dismiss&rdquo;. Parent removes the
-          alert from the DOM on <code>dismissed</code> — the component does not hide itself.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Alert follows live-region semantics for inline feedback.
+    <h2 id="match-the-tone-to-what-happened">
+      Match the tone to what happened
+    </h2>
+    <p class="docs-page__section-lead">
+      <code>color</code> sets the background, the default icon and the
+      live-region role. Keep the words specific enough that the colour is not
+      the only clue: "declined" and "ends in 3 days" carry the meaning on their
+      own.
     </p>
+    <app-docs-example [code]="colorsCode">
+      <div class="docs-stack docs-page__full">
+        <el-alert color="success">
+          Payment of €1,240.00 received for INV-2038.
+        </el-alert>
+        <el-alert color="error">
+          The card ending 4242 was declined. Update it to retry the charge.
+        </el-alert>
+        <el-alert color="warning">
+          Your trial ends in 3 days. Exports stop working after that.
+        </el-alert>
+        <el-alert color="info">
+          Billing is read-only on Sunday 02:00–03:00 UTC for maintenance.
+        </el-alert>
+        <el-alert color="neutral">Draft saved at 14:32.</el-alert>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="say-what-to-do-next">Say what to do next</h2>
+    <p class="docs-page__section-lead">
+      Put the outcome in <code>title</code> and the fix in the message. The
+      title is plain bold text, not a heading, so it doesn't add an entry to the
+      page outline.
+    </p>
+    <app-docs-example [code]="titleCode">
+      <el-alert
+        class="docs-page__full"
+        color="error"
+        title="2 rows were not imported"
+      >
+        Rows 14 and 37 have no customer email. Fix them in the CSV and upload it
+        again.
+      </el-alert>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="put-a-button-in-the-message">Put a button in the message</h2>
+    <p class="docs-page__section-lead">
+      Everything between the tags is projected into the message, so a link or an
+      <code>el-button</code> goes there. Keep it to one action; two buttons in
+      an alert usually means it should be a dialog.
+    </p>
+    <app-docs-example [code]="actionCode">
+      <el-alert class="docs-page__full" color="error" title="Payout paused">
+        <p class="docs-page__alert-text">
+          Your bank rejected the last transfer. We'll retry once the account
+          details are confirmed.
+        </p>
+        <el-button size="sm" variant="secondary">Check bank details</el-button>
+      </el-alert>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="let-people-close-it">Let people close it</h2>
+    <p class="docs-page__section-lead">
+      <code>dismissible</code> adds a close button that emits
+      <code>dismissed</code>. The alert does not hide itself: remove it with
+      <code>&#64;if</code>, and store the choice if it should stay closed after
+      a reload.
+    </p>
+    <app-docs-example [code]="dismissCode">
+      @if (showNotice()) {
+      <el-alert
+        class="docs-page__full"
+        color="info"
+        title="Tax rates changed on 1 January"
+        dismissible
+        (dismissed)="showNotice.set(false)"
+      >
+        New invoices use the 2027 VAT table. Drafts keep the rate they were
+        created with.
+      </el-alert>
+      } @else {
+      <el-button variant="secondary" size="sm" (click)="showNotice.set(true)">
+        Show the notice again
+      </el-button>
+      }
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="change-or-hide-the-icon">Change or hide the icon</h2>
+    <p class="docs-page__section-lead">
+      Each tone has a default icon. Pass any Font Awesome name to
+      <code>icon</code> to replace it, or an empty string to remove it for a
+      quiet one-line note.
+    </p>
+    <app-docs-example [code]="iconCode">
+      <div class="docs-stack docs-page__full">
+        <el-alert
+          color="warning"
+          icon="credit-card"
+          title="Card expires in March"
+        >
+          Add a new card before 1 March to keep the Pro plan.
+        </el-alert>
+        <el-alert color="neutral" icon="">Prices exclude VAT.</el-alert>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: closing after a timeout (use Toast), an outlined or
+      filled-strong style, and moving focus after the close button removes the
+      alert. Move focus yourself in the <code>dismissed</code> handler when the
+      button had it.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>dismissed</code> (<code>void</code>) fires when the close button is
+      clicked or activated from the keyboard.
+    </p>
+    <h3>Content</h3>
+    <p>The default slot is the message. It can hold text, links and buttons.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>Error and warning use <code>role="alert"</code>; info and success use <code>role="status"</code>.</li>
-      <li>Dismiss button is keyboard operable with a visible focus indicator.</li>
-      <li>Semantic colors meet contrast on container backgrounds.</li>
-      <li>Parent owns visibility — no internal auto-dismiss timer.</li>
+      <li>
+        The host gets <code>role="alert"</code> for <code>error</code> and
+        <code>warning</code>, and <code>role="status"</code> for the other
+        tones.
+      </li>
+      <li>
+        Screen readers announce a live region when it is added after the page
+        has loaded, or when its text changes. An alert that is already there on
+        load is read in normal order. <code>alert</code> interrupts what is
+        being read; <code>status</code> waits for a pause.
+      </li>
+      <li>The tone icon is decorative and hidden from screen readers.</li>
+      <li>
+        The close button is an <code>el-button</code> with the accessible name
+        "Dismiss".
+      </li>
+      <li>
+        Text on each tone uses the matching <code>on-*-container</code> token.
+        If you override a container colour, override its text colour with it and
+        check the pair for 4.5:1 contrast.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>
+            Moves to the close button and any links or buttons in the message.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+          <td>On the close button, emits <code>dismissed</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Tones: <code>--el-color-success-container</code>,
+        <code>--el-color-error-container</code>,
+        <code>--el-color-warning-container</code>,
+        <code>--el-color-info-container</code> and their
+        <code>--el-color-on-*-container</code> text colours
+      </li>
+      <li>
+        Neutral: <code>--el-color-surface-container</code>,
+        <code>--el-color-on-surface</code>,
+        <code>--el-color-outline-variant</code>
+      </li>
+      <li>
+        Shape and spacing: <code>--el-radius-sm</code>,
+        <code>--el-border-width</code>, <code>--el-space-1</code>,
+        <code>--el-space-3</code>, <code>--el-space-4</code>,
+        <code>--el-font-sans</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/alert/" target="_blank" rel="noreferrer">APG Alert</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (1.4.3, 4.1.3).
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Colors come from generic success, warning, info, and error roles. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Set them on a wrapper to change one area of the app. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

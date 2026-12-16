@@ -1,19 +1,15 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElAttachment,
-  ElAttachmentAction,
-  ElAttachmentActions,
-  ElAttachmentContent,
-  ElAttachmentDescription,
-  ElAttachmentGroup,
-  ElAttachmentMedia,
-  ElAttachmentTitle,
-  ElIcon,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElAttachment } from '@ng-elemental/ui/attachment/attachment';
+import { ElAttachmentAction } from '@ng-elemental/ui/attachment/attachment-action';
+import { ElAttachmentActions } from '@ng-elemental/ui/attachment/attachment-actions';
+import { ElAttachmentContent } from '@ng-elemental/ui/attachment/attachment-content';
+import { ElAttachmentDescription } from '@ng-elemental/ui/attachment/attachment-description';
+import { ElAttachmentGroup } from '@ng-elemental/ui/attachment/attachment-group';
+import { ElAttachmentMedia } from '@ng-elemental/ui/attachment/attachment-media';
+import { ElAttachmentTitle } from '@ng-elemental/ui/attachment/attachment-title';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

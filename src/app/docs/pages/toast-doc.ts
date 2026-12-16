@@ -1,15 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElButton,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-  ElToast,
-  ElToaster,
-  ElToastService,
-  type ElToastColor,
-} from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
+import { ElToast, type ElToastColor } from '@ng-elemental/ui/toast/toast';
+import { ElToastService } from '@ng-elemental/ui/toast/toast.service';
+import { ElToaster } from '@ng-elemental/ui/toast/toaster';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

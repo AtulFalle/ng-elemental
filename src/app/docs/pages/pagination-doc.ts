@@ -1,6 +1,13 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ElPagination, ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElPagination } from '@ng-elemental/ui/pagination/pagination';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
@@ -13,6 +20,7 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    ElButton,
     ElPagination,
     ElTabs,
     ElTab,
@@ -28,76 +36,67 @@ import { PropsTable } from '../ui/props-table';
 })
 export class PaginationDocPage {
   protected readonly installTab = signal('cli');
-  protected readonly page = signal(1);
-  protected readonly pageSize = signal(10);
+  protected readonly page = signal(2);
+  protected readonly pageSize = signal(20);
   protected readonly manyPage = signal(12);
+  protected readonly widePage = signal(12);
+  protected readonly sizedPage = signal(1);
+  protected readonly sizedPageSize = signal(25);
+  protected readonly compactPage = signal(3);
+  protected readonly loading = signal(true);
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add select
-npx @ng-elemental/cli add pagination`;
+  protected readonly firstRow = computed(
+    () => (this.page() - 1) * this.pageSize() + 1,
+  );
+  protected readonly lastRow = computed(() =>
+    Math.min(this.page() * this.pageSize(), 240),
+  );
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
+  protected readonly addCode = `npx @ng-elemental/cli add pagination`;
+
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon button select`;
 
   protected readonly manualFilesCode = `ui/pagination/pagination.ts
 ui/pagination/pagination.html
 ui/pagination/pagination.scss
 ui/pagination/pagination-utils.ts`;
 
-  protected readonly importSnippet = `import { ElPagination } from './ui/pagination/pagination'`;
+  protected readonly importSnippet = `import { ElPagination } from './ui/pagination/pagination';`;
 
-  protected readonly usageSnippet = `<el-pagination [(page)]="page" [total]="100" [pageSize]="10" />`;
+  protected readonly usageSnippet = `<el-pagination [(page)]="page" [total]="240" [pageSize]="20" />`;
 
-  protected readonly heroCode = `<div class="docs-pagination-demo">
-  <el-pagination
-    [page]="page()"
-    (pageChange)="page.set($event)"
-    [pageSize]="pageSize()"
-    (pageSizeChange)="pageSize.set($event)"
-    [total]="240"
-  />
-</div>`;
+  protected readonly heroCode = `<p>Showing {{ firstRow() }}–{{ lastRow() }} of 240 invoices</p>
+<el-pagination ariaLabel="Invoice pages" [(page)]="page" [pageSize]="20" [total]="240" />`;
 
-  protected readonly usageCode = `<el-pagination
-  [(page)]="page"
-  [(pageSize)]="pageSize"
-  [total]="240"
-/>`;
+  protected readonly siblingsCode = `<!-- one page either side of the current one -->
+<el-pagination [(page)]="page" [total]="1000" [pageSize]="20" />
 
-  protected readonly manyPagesCode = `<el-pagination
-  [(page)]="page"
-  [total]="1000"
-  [pageSize]="20"
-/>`;
+<!-- two either side -->
+<el-pagination [(page)]="page" [total]="1000" [pageSize]="20" [siblingCount]="2" />`;
 
   protected readonly pageSizeCode = `<el-pagination
+  ariaLabel="Customer pages"
   [(page)]="page"
   [(pageSize)]="pageSize"
-  [total]="480"
+  [total]="1284"
+  [pageSizeOptions]="[25, 50, 100]"
   showPageSize
 />`;
 
-  protected readonly compactCode = `<el-pagination
-  [(page)]="page"
-  [total]="40"
-  [pageSize]="10"
+  protected readonly compactCode = `<span>Page {{ page() }} of 12</span>
+<el-pagination
   size="sm"
-  [showFirstLast]="false"
-/>`;
-
-  protected readonly prevNextCode = `<el-pagination
   [(page)]="page"
-  [total]="40"
-  [pageSize]="10"
-  size="sm"
-  [showFirstLast]="false"
+  [total]="240"
+  [pageSize]="20"
   [showPages]="false"
+  [showFirstLast]="false"
 />`;
 
-  protected readonly scopedTokensCode = `.settings-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+  protected readonly disabledCode = `<el-pagination [(page)]="page" [total]="240" [pageSize]="20" [disabled]="loading()" />`;
+
+  protected readonly scopedTokensCode = `.invoice-table-footer {
+  --el-color-on-surface-variant: #475569;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -105,67 +104,70 @@ ui/pagination/pagination-utils.ts`;
       name: 'page',
       type: 'number',
       default: '1',
-      description: 'Current 1-based page. Two-way bindable.',
+      description:
+        'Current page, starting at 1. Two-way with [(page)]. Values outside the range are shown as the first or last page.',
     },
     {
       name: 'pageSize',
       type: 'number',
       default: '20',
-      description: 'Rows per page. Two-way bindable.',
+      description:
+        'Rows per page. Two-way with [(pageSize)]; picking a new size also sets page to 1.',
     },
     {
       name: 'total',
       type: 'number',
       default: '0',
-      description: 'Total item count. Used to compute page count.',
+      description: 'Total number of rows. 0 still shows one page.',
     },
     {
       name: 'pageSizeOptions',
-      type: 'number[]',
+      type: 'readonly number[]',
       default: '[10, 20, 50]',
-      description: 'Options for the page-size select when showPageSize is set.',
+      description: 'Choices in the rows-per-page select.',
     },
     {
       name: 'siblingCount',
       type: 'number',
       default: '1',
-      description: 'Pages shown on each side of the current page.',
+      description:
+        'Page buttons shown either side of the current page. First and last are always shown.',
     },
     {
       name: 'showFirstLast',
       type: 'boolean',
       default: 'true',
-      description: 'First and last page buttons.',
+      description: 'Shows the first-page and last-page buttons.',
     },
     {
       name: 'showPages',
       type: 'boolean',
       default: 'true',
-      description: 'Numbered page buttons. Set false for previous/next only.',
+      description: 'Shows the numbered page buttons.',
     },
     {
       name: 'showPageSize',
       type: 'boolean',
       default: 'false',
-      description: 'Rows-per-page select (requires select).',
+      description: 'Shows the "Rows" select after the buttons.',
     },
     {
       name: 'size',
-      type: `'sm' | 'md' | 'lg'`,
-      default: `'md'`,
-      description: 'Control size, matching Button.',
+      type: "'sm' | 'md' | 'lg'",
+      default: "'md'",
+      description: 'Size of every button and the select.',
     },
     {
       name: 'disabled',
       type: 'boolean',
       default: 'false',
-      description: 'Disables every control.',
+      description: 'Disables every button and the select.',
     },
     {
       name: 'ariaLabel',
       type: 'string',
-      default: `'Pagination'`,
-      description: 'Accessible name for the navigation landmark.',
+      default: "'Pagination'",
+      description: 'Name of the navigation landmark.',
     },
   ];
 }
