@@ -1314,6 +1314,19 @@ export function searchCatalog(
     .map((row) => row.entry);
 }
 
+export function formatCatalogJson(entries: readonly CatalogEntry[]): string {
+  return JSON.stringify(
+    entries.map(({ name, kind, category, docsPath }) => ({
+      name,
+      kind,
+      category,
+      docsPath,
+    })),
+    null,
+    2,
+  );
+}
+
 export function formatCatalogList(entries: readonly CatalogEntry[]): string {
   if (entries.length === 0) {
     return 'No components found.';
