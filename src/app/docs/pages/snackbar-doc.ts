@@ -1,14 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElButton,
-  ElSnackbar,
-  ElSnackbarService,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-  type ElSnackbarColor,
-} from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElSnackbar, type ElSnackbarColor } from '@ng-elemental/ui/snackbar/snackbar';
+import { ElSnackbarService } from '@ng-elemental/ui/snackbar/snackbar.service';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
