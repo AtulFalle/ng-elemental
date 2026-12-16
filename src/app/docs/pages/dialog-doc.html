@@ -7,38 +7,34 @@
       </div>
     </div>
     <p class="docs-lead">
-      Modal overlay on a native
-      <code>&lt;dialog&gt;</code>
-      element. Open it in the template with
-      <code>[(open)]</code>
-      or from
-      <code>ElDialogService.open()</code>.
+      Blocks the page until people finish a short task or answer a question. It is a native
+      <code>&lt;dialog&gt;</code> opened with <code>showModal()</code>. For a side panel the page
+      stays usable behind, use <a routerLink="/docs/components/sheet">Sheet</a> or
+      <a routerLink="/docs/components/drawer">Drawer</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="usageSnippet">
-    <el-button (click)="open.set(true)">Open dialog</el-button>
-    <el-dialog
-      [open]="open()"
-      (openChange)="open.set($event)"
-      title="Edit profile"
-      size="md"
-    >
+  <app-docs-example [code]="heroCode">
+    <el-button (click)="contactOpen.set(true)">Edit billing contact</el-button>
+    <el-dialog [(open)]="contactOpen" title="Billing contact" size="sm">
       <div elDialogContent>
-        Header and footer stay put. Long content scrolls inside the panel.
+        <div class="docs-stack">
+          <el-label htmlFor="dialog-contact-name">Name</el-label>
+          <el-input [(value)]="contactName" autocomplete="name" inputId="dialog-contact-name" />
+          <el-label htmlFor="dialog-contact-email">Invoice email</el-label>
+          <el-input
+            [(value)]="contactEmail"
+            type="email"
+            autocomplete="email"
+            inputId="dialog-contact-email"
+          />
+        </div>
       </div>
       <div elDialogFooter>
         <el-button elDialogClose variant="ghost">Cancel</el-button>
-        <el-button (click)="open.set(false)">Save</el-button>
+        <el-button (click)="contactOpen.set(false)">Save contact</el-button>
       </div>
     </el-dialog>
-    <ng-template #standards>
-      <p>
-        Native <code>&lt;dialog&gt;</code> with <code>showModal()</code>
-        provides the top layer, inert background, focus trap, and Escape.
-        The visible title is an <code>h2</code> that names the dialog.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -50,25 +46,23 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code> and <code>button</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>Needs <code>button</code> and <code>icon</code> for the close button. The CLI adds them.</p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install icon and button for the close control.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the button component. It brings <code>icon</code> with it.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -80,187 +74,267 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Mark projected nodes with <code>elDialogHeader</code>,
-      <code>elDialogContent</code>, or <code>elDialogFooter</code>. Empty slots
-      collapse. Use <code>elDialogClose</code> on a button to dismiss.
+      Put content in <code>elDialogContent</code> and buttons in <code>elDialogFooter</code>. A
+      button with <code>elDialogClose</code> closes the dialog it sits in.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="scrolling-content">Scrolling content</h2>
+    <h2 id="confirm-a-destructive-action">Confirm a destructive action</h2>
+    <p class="docs-page__section-lead">
+      Ask a question in the title and say what will be lost in the content. Put the safe choice
+      first so it gets focus order before the destructive one, and name the button after the
+      action ("Delete 3 invoices"), not "OK".
+    </p>
+    <app-docs-example [code]="confirmCode">
+      <div class="docs-row">
+        <el-button variant="destructive" (click)="deleteOpen.set(true)">
+          Delete 3 drafts
+        </el-button>
+        <p class="docs-page__result">{{ deleteResult() }}</p>
+      </div>
+      <el-dialog [(open)]="deleteOpen" title="Delete 3 draft invoices?" size="sm">
+        <div elDialogContent>
+          <p class="docs-dialog-body">
+            INV-2041, INV-2042 and INV-2045 will be removed. Drafts are not sent to customers, so
+            nobody is notified. This cannot be undone.
+          </p>
+        </div>
+        <div elDialogFooter>
+          <el-button elDialogClose variant="ghost">Keep drafts</el-button>
+          <el-button variant="destructive" (click)="confirmDelete()">Delete 3 invoices</el-button>
+        </div>
+      </el-dialog>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="keep-the-buttons-in-reach">Keep the buttons in reach</h2>
+    <p class="docs-page__section-lead">
+      The panel never grows past the viewport minus 2rem. Only the content area scrolls, so the
+      title, the close button and the footer stay on screen at 200% zoom and on a phone. The
+      content area takes focus, so keyboard users can scroll it with the arrow keys.
+    </p>
     <app-docs-example [code]="scrollCode">
-      <el-button (click)="scrollOpen.set(true)">Long content</el-button>
+      <el-button variant="outline" (click)="notesOpen.set(true)">What's new in 1.2.0</el-button>
+      <el-dialog [(open)]="notesOpen" title="Release 1.2.0" size="md">
+        <div elDialogContent>
+          <ul class="docs-dialog-notes">
+            @for (note of releaseNotes; track note) {
+              <li>{{ note }}</li>
+            }
+          </ul>
+        </div>
+        <div elDialogFooter>
+          <el-button elDialogClose>Got it</el-button>
+        </div>
+      </el-dialog>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="require-an-answer">Require an answer</h2>
+    <p class="docs-page__section-lead">
+      Set <code>[closable]="false"</code>, <code>[closeOnBackdrop]="false"</code> and
+      <code>[closeOnEscape]="false"</code> when the page cannot go on without a choice. The footer
+      buttons are then the only way out, so there must be at least one that always works.
+    </p>
+    <app-docs-example [code]="requiredCode">
+      <div class="docs-row">
+        <el-button variant="outline" (click)="termsOpen.set(true)">Show terms update</el-button>
+        <p class="docs-page__result">{{ termsResult() }}</p>
+      </div>
       <el-dialog
-        [open]="scrollOpen()"
-        (openChange)="scrollOpen.set($event)"
-        title="Release notes"
+        [(open)]="termsOpen"
+        title="Updated data processing terms"
         size="sm"
+        [closable]="false"
+        [closeOnBackdrop]="false"
+        [closeOnEscape]="false"
       >
         <div elDialogContent>
-          @for (n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track n) {
-            <p>Paragraph {{ n }} of a long body that should scroll.</p>
-          }
+          <p class="docs-dialog-body">
+            From 1 February, support tickets are stored in the EU region only. Accept to keep using
+            the shared inbox, or sign out and ask your workspace owner.
+          </p>
         </div>
         <div elDialogFooter>
-          <el-button elDialogClose variant="ghost">Close</el-button>
+          <el-button variant="ghost" (click)="answerTerms('signed out')">Sign out</el-button>
+          <el-button (click)="answerTerms('accepted')">Accept terms</el-button>
         </div>
       </el-dialog>
-      <ng-template #standards>
-        <p>
-          The shell is capped to the viewport. Only the content region
-          scrolls, so header actions and footer buttons stay available at
-          200% zoom and on small screens.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="custom-header">Custom header</h2>
-    <app-docs-example [code]="headerCode">
-      <el-button (click)="headerOpen.set(true)">Custom header</el-button>
-      <el-dialog
-        [open]="headerOpen()"
-        (openChange)="headerOpen.set($event)"
-        size="sm"
-      >
-        <div elDialogHeader>Discard draft?</div>
-        <div elDialogContent>Unsaved paragraphs will be lost.</div>
-        <div elDialogFooter>
-          <el-button elDialogClose variant="ghost">Keep editing</el-button>
-          <el-button (click)="headerOpen.set(false)">Discard</el-button>
-        </div>
-      </el-dialog>
-      <ng-template #standards>
-        <p>
-          Slot content in <code>elDialogHeader</code> is the dialog name.
-          Set <code>ariaLabel</code> only when there is no visible title.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="open-with-a-service">Open with a service</h2>
+    <h2 id="open-from-code-and-read-the-result">Open from code and read the result</h2>
+    <p class="docs-page__section-lead">
+      <code>ElDialogService.open(component, options)</code> mounts the dialog on
+      <code>document.body</code> and renders your component in the content area. The component
+      reads <code>EL_DIALOG_DATA</code> and calls <code>ElDialogRef.close(result)</code>.
+      <code>afterClosed</code> resolves with that result, or <code>undefined</code> when people
+      dismiss the dialog. A second <code>open()</code> stacks on top; only the top dialog reacts to
+      <kbd>Escape</kbd> and backdrop clicks.
+    </p>
     <app-docs-example [code]="serviceCode">
-      <el-button (click)="openService()">Open with service</el-button>
-      @if (serviceResult(); as result) {
-        <span style="margin-inline-start: 0.75rem">Result: {{ result }}</span>
-      }
-      <ng-template #standards>
-        <p>
-          <code>open()</code> mounts on <code>document.body</code> and injects
-          <code>EL_DIALOG_DATA</code> plus <code>ElDialogRef</code>. The
-          custom component fills the content slot; chrome comes from options.
-        </p>
-      </ng-template>
+      <div class="docs-row">
+        <el-button variant="outline" (click)="openAssign()">Assign SUP-1042</el-button>
+        <p class="docs-page__result">{{ assignResult() }}</p>
+      </div>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="wizard-in-a-dialog">Wizard in a dialog</h2>
+    <h2 id="step-through-a-setup">Step through a setup</h2>
+    <p class="docs-page__section-lead">
+      Put a <a routerLink="/docs/components/stepper">Stepper</a> in the content area and drive it
+      from the footer with <code>previous()</code> and <code>next()</code>. Use
+      <code>size="lg"</code> so the step labels fit on one line.
+    </p>
     <app-docs-example [code]="wizardCode">
-      <el-button (click)="wizardOpen.set(true)">Start setup</el-button>
-      <el-dialog
-        [open]="wizardOpen()"
-        (openChange)="wizardOpen.set($event)"
-        title="Workspace setup"
-        size="lg"
-      >
+      <el-button variant="outline" (click)="wizardOpen.set(true)">Connect a bank account</el-button>
+      <el-dialog [(open)]="wizardOpen" title="Connect a bank account" size="lg">
         <div elDialogContent>
           <el-stepper
             #wizardStepper
             [value]="wizardStep()"
             (valueChange)="wizardStep.set($event)"
-            ariaLabel="Workspace setup"
+            ariaLabel="Connect a bank account"
           >
-            <el-step value="account" label="Account" description="Name and email">
+            <el-step value="bank" label="Bank" description="Where the money goes">
               <ng-template elStepContent>
-                <p>Account details for this workspace.</p>
+                <p>Pick the bank that holds your payout account.</p>
               </ng-template>
             </el-step>
-            <el-step value="plan" label="Plan" description="Billing period">
+            <el-step value="account" label="Account" description="IBAN and holder">
               <ng-template elStepContent>
-                <p>Choose monthly or annual billing.</p>
+                <p>Enter the IBAN and the name on the account.</p>
               </ng-template>
             </el-step>
-            <el-step value="review" label="Review">
+            <el-step value="confirm" label="Confirm">
               <ng-template elStepContent>
-                <p>Confirm and create the workspace.</p>
+                <p>Payouts start on the next business day after the test deposit arrives.</p>
               </ng-template>
             </el-step>
           </el-stepper>
         </div>
         <div elDialogFooter>
-          <el-button
-            variant="ghost"
-            [disabled]="wizardIsFirst()"
-            (click)="wizardBack()"
-          >
+          <el-button variant="ghost" [disabled]="wizardIsFirst()" (click)="wizardBack()">
             Back
           </el-button>
           @if (wizardIsLast()) {
-            <el-button (click)="wizardOpen.set(false)">Create</el-button>
+            <el-button (click)="wizardOpen.set(false)">Connect account</el-button>
           } @else {
             <el-button (click)="wizardNext()">Next</el-button>
           }
         </div>
       </el-dialog>
-      <ng-template #standards>
-        <p>
-          Put
-          <a routerLink="/components/stepper">Stepper</a>
-          in the content slot. Footer buttons call
-          <code>next()</code> / <code>previous()</code>. Requires
-          <code>npx @ng-elemental/cli add stepper</code>.
-        </p>
-      </ng-template>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-dialog</h3>
-    <app-props-table [props]="dialogProps" />
-    <h3>ElDialogService.open()</h3>
-    <app-props-table [props]="serviceProps" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Dialog uses the native modal <code>&lt;dialog&gt;</code> element and the
-      APG Dialog (Modal) pattern: focus in, trap, Escape, restore, and a name.
+    <p class="docs-page__not-supported">
+      Not supported yet: a non-modal dialog, a guard that stops closing while a form has unsaved
+      changes, a full-screen size for phones, open and close animations, and passing a template
+      (not a component) to <code>ElDialogService.open()</code>.
     </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-dialog inputs</h3>
+    <app-props-table [props]="dialogProps" />
+    <h3>Outputs</h3>
+    <p>
+      <code>openChange</code> (<code>boolean</code>) fires when the dialog closes itself: the close
+      button, <code>elDialogClose</code>, <kbd>Escape</kbd> or a backdrop click. It is the change
+      half of <code>[(open)]</code>.
+    </p>
+    <h3>Content</h3>
     <ul>
-      <li>Native <code>showModal()</code> for top layer, inert background, and Tab trap.</li>
-      <li>Visible title is an <code>h2</code> referenced with <code>aria-labelledby</code> (or <code>ariaLabel</code>).</li>
-      <li>Escape dismisses unless <code>closeOnEscape</code> is false (<code>cancel</code> is prevented).</li>
-      <li>Focus returns to the trigger on close.</li>
-      <li>Close control is a named <code>&lt;button type="button"&gt;</code>.</li>
-      <li>Content scrolls inside a viewport-capped shell and is <code>tabindex="0"</code> so the region can be scrolled from the keyboard (1.4.4 / 1.4.10).</li>
+      <li><code>[elDialogHeader]</code>: replaces <code>title</code> inside the heading.</li>
+      <li><code>[elDialogContent]</code>: the scrolling body.</li>
+      <li><code>[elDialogFooter]</code>: buttons, aligned to the end. Collapses when empty.</li>
+      <li>
+        <code>[elDialogClose]</code> on any element inside: closes the template dialog, or calls
+        <code>ElDialogRef.close()</code> with no result in a service dialog.
+      </li>
+    </ul>
+    <h3>Methods</h3>
+    <p><code>close()</code> sets <code>open</code> to <code>false</code>.</p>
+    <h3>ElDialogService.open(component, options)</h3>
+    <app-props-table [props]="serviceProps" />
+    <p>
+      Returns <code>ElDialogRef&lt;R&gt;</code>: <code>close(result?: R)</code> and
+      <code>afterClosed: Promise&lt;R | undefined&gt;</code>. Inject <code>ElDialogRef</code> and
+      <code>EL_DIALOG_DATA</code> in the opened component.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The panel is a <code>&lt;dialog&gt;</code> opened with <code>showModal()</code>. The browser
+        puts it in the top layer and makes the rest of the page inert, so screen readers and
+        <kbd>Tab</kbd> cannot reach it.
+      </li>
+      <li>
+        The title is an <code>&lt;h2&gt;</code> and names the dialog through
+        <code>aria-labelledby</code>. Without a visible title, set <code>ariaLabel</code>. Point
+        <code>ariaDescribedBy</code> at the content when it holds the question being asked.
+      </li>
+      <li>
+        On open the browser focuses the first focusable element, which is the close button when
+        <code>closable</code> is on. On close, focus goes back to the element that had it before.
+      </li>
+      <li>The page behind does not scroll while a dialog is open.</li>
+      <li>The close button is a <code>&lt;button&gt;</code> named "Close".</li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+          <td>Next or previous control inside the dialog. The page behind is skipped.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the dialog, unless <code>closeOnEscape</code> is <code>false</code>.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd> / <kbd>↑</kbd></td>
+          <td>With the content area focused: scrolls it.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Panel: <code>--el-color-surface</code>, <code>--el-color-on-surface</code>,
+        <code>--el-color-outline</code>, <code>--el-radius-md</code>, <code>--el-shadow-3</code>,
+        <code>--el-font-sans</code>
+      </li>
+      <li>
+        Backdrop: <code>--el-color-on-surface</code> at 32%
+      </li>
+      <li>
+        Spacing and focus: <code>--el-space-1</code>, <code>--el-space-3</code>,
+        <code>--el-space-4</code>, <code>--el-color-primary</code>,
+        <code>--el-border-width-thick</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" target="_blank" rel="noreferrer">APG Dialog (Modal)</a>,
-      <a href="https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element" target="_blank" rel="noreferrer">HTML dialog element</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>.
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code>
-      and edit the BRAND block, or override
-      <code>--el-color-primary</code>
-      on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a>
-      for the full token list.
+      Widths are fixed per <code>size</code>: 24rem, 32rem and 42rem. Override the tokens on a
+      wrapper to change every dialog inside it. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

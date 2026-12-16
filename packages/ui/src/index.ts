@@ -229,6 +229,8 @@ export {
   type ElKanbanCardContext,
   type ElKanbanCardMove,
   type ElKanbanColumn,
+  type ElKanbanColumnMove,
+  type ElKanbanColumnRename,
 } from './lib/kanban/kanban';
 export {
   ElInfiniteScroll,

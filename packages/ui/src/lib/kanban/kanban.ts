@@ -1,13 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
+  ElementRef,
+  inject,
+  Injector,
   input,
   model,
   output,
+  signal,
 } from '@angular/core';
 import {
   ElSortableGroup,
@@ -45,6 +50,20 @@ export interface ElKanbanCardMove<T = unknown> {
   currentIndex: number;
 }
 
+/** Emitted when a column header's move button changes the column order. */
+export interface ElKanbanColumnMove {
+  column: string;
+  previousIndex: number;
+  currentIndex: number;
+}
+
+/** Emitted when a column title is renamed from its header. */
+export interface ElKanbanColumnRename {
+  column: string;
+  previousTitle: string;
+  title: string;
+}
+
 let nextKanbanId = 0;
 
 @Component({
@@ -77,10 +96,26 @@ export class ElKanban<T = unknown> {
   readonly enforceLimits = input(false, { transform: booleanAttribute });
   /** Show a button in each column header that collapses the column. */
   readonly collapsible = input(false, { transform: booleanAttribute });
+  /** Show "move left" and "move right" buttons in each column header. */
+  readonly reorderableColumns = input(false, { transform: booleanAttribute });
+  /** Show a rename button in each column header that edits the title in place. */
+  readonly renamableColumns = input(false, { transform: booleanAttribute });
 
   readonly cardMove = output<ElKanbanCardMove<T>>();
   /** A column was collapsed or expanded from its header button. */
   readonly columnToggle = output<{ column: string; collapsed: boolean }>();
+  /** A column was moved with its header buttons. */
+  readonly columnMove = output<ElKanbanColumnMove>();
+  /** A column title was changed from its header. Not emitted for an empty or unchanged title. */
+  readonly columnRename = output<ElKanbanColumnRename>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  /** Id of the column whose title is being edited. */
+  protected readonly editing = signal<string | null>(null);
+  /** Polite live-region text for column moves and renames. */
+  protected readonly announcement = signal('');
 
   private readonly cardDef = contentChild(ElKanbanCard);
   protected readonly cardTemplate = computed(
@@ -95,6 +130,92 @@ export class ElKanban<T = unknown> {
 
   protected bodyId(column: ElKanbanColumn<T>): string {
     return `${this.idPrefix}-${column.id}-body`;
+  }
+
+  protected controlId(column: ElKanbanColumn<T>, control: string): string {
+    return `${this.idPrefix}-${column.id}-${control}`;
+  }
+
+  protected moveColumn(column: ElKanbanColumn<T>, step: -1 | 1): void {
+    const columns = this.columns();
+    const previousIndex = columns.findIndex((c) => c.id === column.id);
+    const currentIndex = previousIndex + step;
+    if (previousIndex < 0 || currentIndex < 0 || currentIndex >= columns.length) {
+      return;
+    }
+    const next = [...columns];
+    next.splice(previousIndex, 1);
+    next.splice(currentIndex, 0, column);
+    this.columns.set(next);
+    this.columnMove.emit({ column: column.id, previousIndex, currentIndex });
+    this.announcement.set(
+      `${column.title} moved to position ${currentIndex + 1} of ${next.length}.`,
+    );
+
+    // The @for moves the column's DOM node, which drops focus. Put it back on
+    // the same button, or on the other one when this end is now disabled.
+    const atEnd = step < 0 ? currentIndex === 0 : currentIndex === next.length - 1;
+    const target = this.controlId(
+      column,
+      (step < 0) !== atEnd ? 'move-left' : 'move-right',
+    );
+    this.focusAfterRender(target);
+  }
+
+  protected startRename(column: ElKanbanColumn<T>): void {
+    this.editing.set(column.id);
+    afterNextRender(
+      () => {
+        const field = this.byId<HTMLInputElement>(this.controlId(column, 'title-input'));
+        field?.focus();
+        field?.select();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  protected onTitleKeydown(column: ElKanbanColumn<T>, event: KeyboardEvent): void {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.commitRename(column, (event.target as HTMLInputElement).value);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.endRename(column);
+    }
+  }
+
+  protected commitRename(column: ElKanbanColumn<T>, value: string): void {
+    if (this.editing() !== column.id) {
+      return;
+    }
+    const title = value.trim();
+    if (title && title !== column.title) {
+      this.columns.update((columns) =>
+        columns.map((c) => (c.id === column.id ? { ...c, title } : c)),
+      );
+      this.columnRename.emit({ column: column.id, previousTitle: column.title, title });
+      this.announcement.set(`Column renamed to ${title}.`);
+    }
+    this.endRename(column);
+  }
+
+  private endRename(column: ElKanbanColumn<T>): void {
+    if (this.editing() !== column.id) {
+      return;
+    }
+    this.editing.set(null);
+    this.focusAfterRender(this.controlId(column, 'rename'));
+  }
+
+  private focusAfterRender(id: string): void {
+    afterNextRender(() => this.byId<HTMLElement>(id)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  private byId<E extends HTMLElement>(id: string): E | null {
+    return this.host.nativeElement.querySelector<E>(`[id="${id}"]`);
   }
 
   protected isCollapsed(column: ElKanbanColumn<T>): boolean {

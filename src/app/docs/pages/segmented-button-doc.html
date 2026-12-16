@@ -7,24 +7,23 @@
       </div>
     </div>
     <p class="docs-lead">
-      A single-choice control for switching between related views or options,
-      styled as a connected button group with the same variants as Button.
+      Picks one of two to five short options, all visible at once, and applies the choice
+      straight away: a list filter, a view mode, a billing period. Use
+      <a routerLink="/docs/components/radio">Radio</a> inside a form that is saved later, and
+      <a routerLink="/docs/components/tabs">Tabs</a> when each option shows a different panel.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-segmented-button [value]="view()" (valueChange)="view.set($event)" ariaLabel="View mode">
-      <el-segmented-button-item value="list">List</el-segmented-button-item>
-      <el-segmented-button-item value="grid">Grid</el-segmented-button-item>
-      <el-segmented-button-item value="board">Board</el-segmented-button-item>
-    </el-segmented-button>
-    <ng-template #standards>
-      <p>
-        Group uses <code>role="radiogroup"</code>; items use
-        <code>role="radio"</code> with <code>aria-checked</code>. Arrow keys
-        move selection.
-      </p>
-    </ng-template>
+    <div class="docs-stack docs-segmented-stack">
+      <el-segmented-button [(value)]="filter" ariaLabel="Show invoices">
+        <el-segmented-button-item value="all">All</el-segmented-button-item>
+        <el-segmented-button-item value="unpaid">Unpaid</el-segmented-button-item>
+        <el-segmented-button-item value="overdue">Overdue</el-segmented-button-item>
+        <el-segmented-button-item value="paid">Paid</el-segmented-button-item>
+      </el-segmented-button>
+      <p class="docs-page__result">{{ filteredCount() }}</p>
+    </div>
   </app-docs-example>
 
   <section>
@@ -37,17 +36,18 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>No other components needed.</p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -59,67 +59,171 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Import the group and item components, then compose segments with
-      <code>el-segmented-button-item</code>:
+      Bind <code>[(value)]</code> to a string signal and give each item a <code>value</code>. Name
+      the group with <code>ariaLabel</code>; there is no visible label.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="variants">Variants</h2>
+    <h2 id="match-the-emphasis-of-the-page">Match the emphasis of the page</h2>
+    <p class="docs-page__section-lead">
+      <code>variant</code> takes the same names as Button. <code>secondary</code> is the default
+      and fits most toolbars. Use <code>primary</code> when the control is the main thing on the
+      screen, and <code>ghost</code> inside a dense header.
+    </p>
     <app-docs-example [code]="variantsCode">
-      <el-segmented-button variant="primary" [value]="primaryDemo()" (valueChange)="primaryDemo.set($event)" ariaLabel="Primary">
-        <el-segmented-button-item value="list">List</el-segmented-button-item>
-        <el-segmented-button-item value="grid">Grid</el-segmented-button-item>
-      </el-segmented-button>
-      <ng-template #standards>
-        <p>
-          Variants change appearance only; keyboard behavior and radiogroup
-          semantics stay the same.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="disabled">Disabled</h2>
-    <app-docs-example [code]="disabledCode">
-      <div class="docs-stack">
-        <el-segmented-button value="list" [disabled]="true" ariaLabel="Disabled group">
-          <el-segmented-button-item value="list">List</el-segmented-button-item>
-          <el-segmented-button-item value="grid">Grid</el-segmented-button-item>
+      <div class="docs-stack docs-segmented-stack">
+        <el-segmented-button variant="primary" [(value)]="period" ariaLabel="Billing period, primary">
+          <el-segmented-button-item value="monthly">Monthly</el-segmented-button-item>
+          <el-segmented-button-item value="yearly">Yearly</el-segmented-button-item>
         </el-segmented-button>
-        <el-segmented-button [value]="disabledDemo()" (valueChange)="disabledDemo.set($event)" ariaLabel="Disabled item">
-          <el-segmented-button-item value="list">List</el-segmented-button-item>
-          <el-segmented-button-item value="grid" [disabled]="true">Grid</el-segmented-button-item>
-          <el-segmented-button-item value="board">Board</el-segmented-button-item>
+        <el-segmented-button variant="secondary" [(value)]="period" ariaLabel="Billing period, secondary">
+          <el-segmented-button-item value="monthly">Monthly</el-segmented-button-item>
+          <el-segmented-button-item value="yearly">Yearly</el-segmented-button-item>
+        </el-segmented-button>
+        <el-segmented-button variant="ghost" [(value)]="period" ariaLabel="Billing period, ghost">
+          <el-segmented-button-item value="monthly">Monthly</el-segmented-button-item>
+          <el-segmented-button-item value="yearly">Yearly</el-segmented-button-item>
         </el-segmented-button>
       </div>
-      <ng-template #standards>
-        <p>
-          Disabled groups and items expose <code>aria-disabled</code> and remove
-          items from the tab order.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-segmented-button</h3>
-    <app-props-table [props]="groupProps" />
-    <h3>el-segmented-button-item</h3>
-    <app-props-table [props]="itemProps" />
+    <h2 id="fit-a-toolbar">Fit a toolbar</h2>
+    <p class="docs-page__section-lead">
+      <code>size</code> is <code>sm</code>, <code>md</code> (default) or <code>lg</code>. It
+      changes the item padding and text size; the group is as wide as its labels.
+    </p>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-stack docs-segmented-stack">
+        @for (size of sizes; track size) {
+          <el-segmented-button [size]="size" [(value)]="range" [ariaLabel]="'Date range, ' + size">
+            <el-segmented-button-item value="7d">7 days</el-segmented-button-item>
+            <el-segmented-button-item value="30d">30 days</el-segmented-button-item>
+            <el-segmented-button-item value="90d">90 days</el-segmented-button-item>
+          </el-segmented-button>
+        }
+      </div>
+    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="show-an-option-that-is-not-available">Show an option that is not available</h2>
+    <p class="docs-page__section-lead">
+      <code>disabled</code> on an item keeps it visible but skipped by the arrow keys. Say why in
+      the label or next to the control. <code>disabled</code> on the group locks every item.
+    </p>
+    <app-docs-example [code]="disabledCode">
+      <div class="docs-stack docs-segmented-stack">
+        <el-segmented-button [(value)]="export" ariaLabel="Export format">
+          <el-segmented-button-item value="csv">CSV</el-segmented-button-item>
+          <el-segmented-button-item value="xlsx">Excel</el-segmented-button-item>
+          <el-segmented-button-item value="pdf" disabled>PDF (Business plan)</el-segmented-button-item>
+        </el-segmented-button>
+        <el-segmented-button value="eur" disabled ariaLabel="Invoice currency">
+          <el-segmented-button-item value="eur">EUR</el-segmented-button-item>
+          <el-segmented-button-item value="usd">USD</el-segmented-button-item>
+        </el-segmented-button>
+        <p class="docs-page__result">Currency is locked after the first invoice is sent.</p>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: Angular forms (bind <code>[(value)]</code> instead), picking more than one
+      option (use <a routerLink="/docs/components/chip">Chip</a> or
+      <a routerLink="/docs/components/checkbox">Checkbox</a>), <kbd>Home</kbd> and
+      <kbd>End</kbd>, and stretching the items to fill the row.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-segmented-button inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>el-segmented-button-item inputs</h3>
+    <app-props-table [props]="itemProps" />
+    <h3>Outputs</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>valueChange</code> (<code>string</code>) fires when an item is picked by click, key or
+      arrow. It is the change half of <code>[(value)]</code>.
+    </p>
+    <h3>Content</h3>
+    <p>
+      <code>el-segmented-button-item</code> elements; the content of each is its label. For an
+      icon-only item, put an <code>aria-label</code> attribute on the item.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The group is <code>role="radiogroup"</code> named by <code>ariaLabel</code>. Items are
+        <code>role="radio"</code> with <code>aria-checked</code>; disabled ones have
+        <code>aria-disabled</code>.
+      </li>
+      <li>
+        The group is one Tab stop: only the picked item has <code>tabindex="0"</code>. If
+        <code>value</code> matches no item, no item can be reached with <kbd>Tab</kbd>, so always
+        start with a valid value.
+      </li>
+      <li>Arrow keys pick as they move, the same as native radio buttons.</li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves to the picked item, then out of the group.</td>
+        </tr>
+        <tr>
+          <td><kbd>→</kbd> / <kbd>↓</kbd></td>
+          <td>Picks and focuses the next enabled item. Wraps at the end.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd> / <kbd>↑</kbd></td>
+          <td>Picks and focuses the previous enabled item. Wraps at the start.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>Picks the focused item.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Own tokens, set per <code>variant</code> and <code>size</code>:
+        <code>--el-segmented-track-bg</code>, <code>--el-segmented-track-border</code>,
+        <code>--el-segmented-radius</code>, <code>--el-segmented-item-color</code>,
+        <code>--el-segmented-item-hover-bg</code>, <code>--el-segmented-item-selected-bg</code>,
+        <code>--el-segmented-item-selected-color</code>, <code>--el-segmented-item-border</code>,
+        <code>--el-segmented-item-padding</code>, <code>--el-segmented-item-font-size</code>,
+        <code>--el-segmented-focus-color</code>
+      </li>
+      <li>
+        Read from the theme: <code>--el-color-primary</code>, <code>--el-color-on-primary</code>,
+        <code>--el-color-secondary-container</code>,
+        <code>--el-color-on-secondary-container</code>, <code>--el-color-surface-container</code>,
+        <code>--el-color-outline</code>, <code>--el-color-outline-variant</code>,
+        <code>--el-color-hover</code>, <code>--el-color-disabled</code>, <code>--el-radius-*</code>
+      </li>
+    </ul>
+    <p>
+      Theme tokens can be set on a wrapper. The <code>--el-segmented-*</code> tokens are set on the
+      component itself for each <code>variant</code> and <code>size</code>, so a wrapper does not
+      reach them: target the element with a selector at least as specific as the component's. The
+      full theme list is on <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

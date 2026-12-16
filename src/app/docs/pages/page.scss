@@ -518,3 +518,16 @@
   margin: 0;
   font-size: 0.875rem;
 }
+
+.docs-page__num {
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-page__sr-only {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
