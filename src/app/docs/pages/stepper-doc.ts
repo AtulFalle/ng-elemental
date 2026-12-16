@@ -1,17 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElButton,
-  ElDialog,
-  ElIcon,
-  ElStep,
-  ElStepContent,
-  ElStepLabel,
-  ElStepper,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElDialog } from '@ng-elemental/ui/dialog/dialog';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import { ElStep, ElStepContent, ElStepLabel, ElStepper } from '@ng-elemental/ui/stepper/stepper';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

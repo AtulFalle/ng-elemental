@@ -7,23 +7,21 @@
       </div>
     </div>
     <p class="docs-lead">
-      Navigation trail for the current page. The last item hides its separator
-      automatically. Requires the icon component for the chevron.
+      The path from a section down to the page you are on, as links. Use it on
+      pages three or more levels deep; for switching between pages at the same
+      level, use <a routerLink="/docs/components/tabs">Tabs</a> or
+      <a routerLink="/docs/components/navigation">Navigation</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="usageSnippet">
-    <el-breadcrumb ariaLabel="Breadcrumb">
-      <el-breadcrumb-item href="/">Home</el-breadcrumb-item>
-      <el-breadcrumb-item href="/components">Components</el-breadcrumb-item>
-      <el-breadcrumb-item current>Breadcrumb</el-breadcrumb-item>
+  <app-docs-example [code]="heroCode">
+    <el-breadcrumb>
+      <el-breadcrumb-item href="/billing">Billing</el-breadcrumb-item>
+      <el-breadcrumb-item href="/billing/invoices">Invoices</el-breadcrumb-item>
+      <el-breadcrumb-item current>
+        INV-2041 · Northpeak Logistics
+      </el-breadcrumb-item>
     </el-breadcrumb>
-    <ng-template #standards>
-      <p>
-        Renders a labelled <code>nav</code> with an ordered list. The current
-        page uses <code>aria-current="page"</code>. Separators are decorative.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -35,25 +33,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code> for the chevron.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code> for the chevrons between items. The CLI adds
+            it.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency if you need the chevron.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the icon component.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -64,82 +63,131 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Use <code>href</code> for plain links. Omit it and project an
-      <code>a routerLink</code> when you need the Angular router. Mark the last
-      crumb with <code>current</code>.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="current-page-only">Current page only</h2>
-    <app-docs-example [code]="currentPageCode">
+    <h2 id="keep-long-names-on-one-line">Keep long names on one line</h2>
+    <p class="docs-page__section-lead">
+      Each linked item stops at 16rem and ends in an ellipsis. The current item
+      can use the rest of the row. When the row is full, the trail wraps onto a
+      second line; items are never hidden. Put the full name in the page title,
+      since the cut-off text has no tooltip.
+    </p>
+    <app-docs-example [code]="longCode">
       <el-breadcrumb>
-        <el-breadcrumb-item href="/">Home</el-breadcrumb-item>
-        <el-breadcrumb-item current>Overview</el-breadcrumb-item>
-      </el-breadcrumb>
-      <ng-template #standards>
-        <p>
-          Only the current crumb should omit a link target. Earlier crumbs
-          remain keyboard focusable links.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="custom-link-content">Custom link content</h2>
-    <app-docs-example [code]="customLinkCode">
-      <el-breadcrumb>
-        <el-breadcrumb-item>
-          <a href="/docs">Docs</a>
+        <el-breadcrumb-item href="/projects">Projects</el-breadcrumb-item>
+        <el-breadcrumb-item
+          href="/projects/website-relaunch-2027-emea-and-north-america"
+        >
+          Website relaunch 2027 for EMEA and North America
         </el-breadcrumb-item>
-        <el-breadcrumb-item current>Breadcrumb</el-breadcrumb-item>
+        <el-breadcrumb-item href="/projects/website-relaunch/tasks">
+          Tasks
+        </el-breadcrumb-item>
+        <el-breadcrumb-item current>
+          Migrate the pricing page to the new CMS and redirect the old URLs
+        </el-breadcrumb-item>
       </el-breadcrumb>
-      <ng-template #standards>
-        <p>
-          Project router links or other anchors when you need client-side
-          navigation. The link text becomes the accessible name.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="long-labels">Long labels</h2>
-    <app-docs-example [code]="longLabelCode">
-      <div style="max-width: 22rem; width: 100%;">
-        <el-breadcrumb>
-          <el-breadcrumb-item href="/">Home</el-breadcrumb-item>
-          <el-breadcrumb-item href="/workspace">Product documentation</el-breadcrumb-item>
-          <el-breadcrumb-item current>
-            Quarterly planning notes for the North American regional strategy review
-          </el-breadcrumb-item>
-        </el-breadcrumb>
-      </div>
-      <ng-template #standards>
-        <p>
-          Long crumb labels truncate with an ellipsis instead of introducing
-          horizontal scroll. Truncation does not remove the full name from
-          the accessibility tree.
-        </p>
-      </ng-template>
+    <h2 id="name-a-second-trail">Name a second trail</h2>
+    <p class="docs-page__section-lead">
+      The trail is a <code>nav</code> landmark called "Breadcrumb". If the page
+      has another one, such as a folder path in a file browser, give it its own
+      <code>ariaLabel</code> so the two landmarks can be told apart.
+    </p>
+    <app-docs-example [code]="labelCode">
+      <el-breadcrumb ariaLabel="Folder path">
+        <el-breadcrumb-item href="/files">Shared drive</el-breadcrumb-item>
+        <el-breadcrumb-item href="/files/finance">Finance</el-breadcrumb-item>
+        <el-breadcrumb-item href="/files/finance/2026">2026</el-breadcrumb-item>
+        <el-breadcrumb-item current>Q4 receipts</el-breadcrumb-item>
+      </el-breadcrumb>
     </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: <code>routerLink</code> on an item (an
+      <code>href</code> reloads the page in an Angular app), collapsing the
+      middle items into a menu, and a different separator. Don't put your own
+      <code>&lt;a routerLink&gt;</code> inside an item: the item already renders
+      an <code>a</code>, and links can't be nested.
+    </p>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
+    <h2 id="api">API</h2>
+    <h3><code>el-breadcrumb</code> inputs</h3>
     <app-props-table [props]="props" />
+    <h3><code>el-breadcrumb-item</code> inputs</h3>
+    <app-props-table [props]="itemProps" />
+    <h3>Content</h3>
+    <p>
+      The item's content is the link text. Keep it to text; it is cut off with
+      an ellipsis, so icons and badges inside it get clipped.
+    </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        <code>el-breadcrumb</code> renders a <code>nav</code> named by
+        <code>ariaLabel</code> around an ordered list. Each item has
+        <code>role="listitem"</code>, so screen readers announce the number of
+        levels.
+      </li>
+      <li>
+        The current item has <code>aria-current="page"</code> and no
+        <code>href</code>, so it is read as the current page and is not in the
+        tab order.
+      </li>
+      <li>The chevrons are hidden from screen readers.</li>
+      <li>
+        Links get a <code>--el-border-width-thick</code> focus ring in
+        <code>--el-color-primary</code>.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves through the links. The current item is skipped.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd></td>
+          <td>Follows the focused link.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Links, current item and chevrons (at 55% strength):
+        <code>--el-color-primary</code>,
+        <code>--el-color-primary-hover</code>
+      </li>
+      <li>
+        Spacing and focus: <code>--el-space-1</code>,
+        <code>--el-radius-xs</code>, <code>--el-border-width-thick</code>,
+        <code>--el-font-sans</code>
+      </li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      To make the trail neutral instead of blue, override the primary colour on
+      its wrapper. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

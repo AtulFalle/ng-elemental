@@ -5,18 +5,16 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElCheckbox } from '@ng-elemental/ui/checkbox/checkbox';
+import { ElInput } from '@ng-elemental/ui/input/input';
 import {
-  ElButton,
-  ElCheckbox,
-  ElInput,
   ElPopover,
   ElPopoverClose,
   ElPopoverPanel,
   ElPopoverTrigger,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/popover/popover';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

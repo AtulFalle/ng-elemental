@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ElSeparator, ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElSeparator } from '@ng-elemental/ui/separator/separator';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
@@ -13,6 +15,7 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    ElButton,
     ElSeparator,
     ElTabs,
     ElTab,
@@ -29,8 +32,7 @@ import { PropsTable } from '../ui/props-table';
 export class SeparatorDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add separator`;
+  protected readonly addCode = `npx @ng-elemental/cli add separator`;
 
   protected readonly manualFilesCode = `ui/separator/separator.ts
 ui/separator/separator.scss`;
@@ -39,18 +41,42 @@ ui/separator/separator.scss`;
 
   protected readonly usageSnippet = `<el-separator />`;
 
-  protected readonly horizontalCode = `<div>Above</div>
-<el-separator style="margin-block: var(--el-space-3)" />
-<div>Below</div>`;
-
-  protected readonly verticalCode = `<div style="display: flex; align-items: stretch; gap: var(--el-space-3); height: 2rem">
-  <span>Left</span>
-  <el-separator orientation="vertical" />
-  <span>Right</span>
+  protected readonly heroCode = `<div class="invoice-totals">
+  <div class="invoice-totals__row"><span>Subtotal</span><span>€1,120.00</span></div>
+  <div class="invoice-totals__row"><span>VAT 19%</span><span>€212.80</span></div>
+  <el-separator />
+  <div class="invoice-totals__row"><strong>Total due</strong><strong>€1,332.80</strong></div>
 </div>`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-outline-variant: #d6d3d1;
+  protected readonly verticalCode = `<div class="toolbar">
+  <el-button variant="ghost" size="sm" iconStart="bold" ariaLabel="Bold" />
+  <el-button variant="ghost" size="sm" iconStart="italic" ariaLabel="Italic" />
+  <el-separator orientation="vertical" />
+  <el-button variant="ghost" size="sm" iconStart="list-ul" ariaLabel="Bulleted list" />
+  <el-button variant="ghost" size="sm" iconStart="list-ol" ariaLabel="Numbered list" />
+  <el-separator orientation="vertical" />
+  <el-button variant="ghost" size="sm" iconStart="link" ariaLabel="Insert link" />
+</div>
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--el-space-1);
+}`;
+
+  protected readonly semanticCode = `<section>
+  <h3>Billing address</h3>
+  <p>Northpeak Logistics, Hafenstraße 12, 20457 Hamburg</p>
+</section>
+<el-separator [decorative]="false" />
+<section>
+  <h3>Shipping address</h3>
+  <p>Warehouse 4, Am Sandtorkai 30, 20457 Hamburg</p>
+</section>`;
+
+  protected readonly scopedTokensCode = `.invoice-totals {
+  --el-color-outline-variant: #94a3b8;
+  --el-border-width: 0.125rem;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -58,14 +84,15 @@ ui/separator/separator.scss`;
       name: 'orientation',
       type: "'horizontal' | 'vertical'",
       default: "'horizontal'",
-      description: 'Axis of the rule.',
+      description:
+        'horizontal fills the width; vertical stretches to the height of a flex row.',
     },
     {
       name: 'decorative',
       type: 'boolean',
       default: 'true',
       description:
-        'When true, aria-hidden. When false, role="separator" and aria-orientation.',
+        'true hides it from screen readers. false gives it role="separator" and aria-orientation.',
     },
   ];
 }

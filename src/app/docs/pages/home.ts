@@ -1,26 +1,45 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { COMPONENT_GROUPS, COMPONENT_PAGES, type ComponentPage } from '../nav';
 import { CodeBlock } from '../ui/code-block';
+import { DocsSnippet } from '../ui/docs-snippet';
+
+interface ComponentGroupLinks {
+  title: string;
+  pages: ComponentPage[];
+}
 
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, RouterLink],
+  imports: [CodeBlock, DocsSnippet, RouterLink],
   templateUrl: './home.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './guide.scss'],
 })
 export class HomePage {
-  protected readonly quickStartCode = `npx @ng-elemental/cli init
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add <component>`;
+  /** Read from the same list as the sidebar, so a new page shows up here without an edit. */
+  protected readonly groups: ComponentGroupLinks[] = COMPONENT_GROUPS.map(
+    (title) => ({
+      title,
+      pages: COMPONENT_PAGES.filter((page) => page.group === title)
+        .slice()
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    }),
+  ).filter((group) => group.pages.length > 0);
+
+  protected readonly componentCount = COMPONENT_PAGES.length;
+
+  protected readonly initCode = `npx @ng-elemental/cli init`;
+
+  protected readonly addCode = `npx @ng-elemental/cli add button`;
 
   protected readonly usageCode = `import { Component } from '@angular/core';
 import { ElButton } from './ui/button/button';
 
 @Component({
-  selector: 'app-root',
+  selector: 'app-invoice-actions',
   imports: [ElButton],
-  template: \`<el-button variant="primary">Save</el-button>\`,
+  template: \`<el-button variant="primary">Send invoice</el-button>\`,
 })
-export class App {}`;
+export class InvoiceActions {}`;
 }

@@ -2,120 +2,111 @@
   <header class="docs-page__header">
     <h1>Theming</h1>
     <p class="docs-lead">
-      One generic theme — <code>tokens.scss</code> (shadcn slate + Inter
-      scale) and <code>typography.scss</code> (text utilities). Widgets reuse
-      those tokens; you do not add <code>--el-button-*</code> aliases.
+      Colours, spacing, radius, shadows and fonts are CSS custom properties in
+      <code>tokens.scss</code>. Every component reads them with
+      <code>var(--el-…)</code>, so changing a value there changes it everywhere.
+      There is no per-component theme API to learn.
     </p>
   </header>
 
-  <div class="docs-cli-hint">
-    Theme files are installed by <code>npx @ng-elemental/cli init</code>
-    (or later: <code>npx @ng-elemental/cli add theme</code>)
-  </div>
-
-    <p>
-      Open <strong>Customize theme</strong> in the header (palette icon) to try
-      colors on every component page. Start in <strong>Preview</strong> to edit
-      only the tokens wired to the live sample, then switch to
-      <strong>All tokens</strong> for the full BRAND block. Copy CSS for a
-      <code>:root</code> snippet and paste it after <code>@use</code> of
-      <code>tokens.scss</code> in your app.
-    </p>
-
   <section>
-    <h2>Setup</h2>
+    <h2 id="change-the-brand-colour">Change the brand colour</h2>
     <p>
-      The <code>theme</code> package copies <code>tokens.scss</code>,
-      <code>typography.scss</code>, and optional <code>ElThemeService</code>.
-      Import both once in global styles and load Inter so
-      <code>--el-font-sans</code> resolves:
+      Open <code>src/app/ui/theme/tokens.scss</code> (or your components folder)
+      and edit the BRAND block at the top. Each value is a
+      <code>light-dark(light, dark)</code> pair.
+      <code>--el-color-primary</code> drives primary buttons, checked
+      checkboxes, sliders, active tabs and focus rings.
     </p>
-    <app-code-block [code]="addCode" language="shell" />
-    <app-code-block [code]="importTokensCode" language="scss" />
+    <app-code-block [code]="brandCode" />
     <p>
-      Components reference tokens with <code>var(--el-…)</code>. As long as
-      tokens are loaded, styling stays consistent and overridable.
+      Hover, pressed and disabled colours are mixed from these with
+      <code>color-mix()</code>. You don't set them separately.
+    </p>
+    <p>
+      <code>npx &#64;ng-elemental/cli add theme --force</code> overwrites
+      <code>tokens.scss</code>, edits included. If you plan to update the theme
+      that way, leave the file alone and put your overrides in your own
+      stylesheet, after the <code>&#64;use</code> lines.
     </p>
   </section>
 
   <section>
-    <h2>Edit the BRAND block</h2>
+    <h2 id="try-colours">Try colours on this site first</h2>
     <p>
-      Open the copied <code>tokens.scss</code> and change the BRAND section.
-      Pair each role as <code>light-dark(light, dark)</code>. Changing
-      <code>--el-color-primary</code> once updates buttons, chips, checkboxes,
-      sliders, and other widgets in both modes.
-    </p>
-    <app-code-block [code]="brandCode" language="scss" />
-    <p>
-      <code>npx @ng-elemental/cli add theme --force</code> overwrites this file —
-      back up brand edits first.
+      The palette button in the header opens <strong>Customize theme</strong>.
+      Pick colours and every page of this site updates.
+      <strong>Preview</strong> shows the tokens used by the sample.
+      <strong>All tokens</strong> lists the full BRAND block.
+      <strong>Copy CSS</strong> gives you a <code>:root</code> block to paste
+      after the <code>&#64;use</code> lines.
     </p>
   </section>
 
   <section>
-    <h2>Scoped customization</h2>
+    <h2 id="theme-one-section">Theme one part of a page</h2>
     <p>
-      Override tokens on any ancestor element to style a subtree without
-      affecting the rest of the app:
+      Tokens are inherited, so setting them on an element changes only what is
+      inside it. This makes the checkout panel's primary actions green and
+      leaves the rest of the app alone:
     </p>
-    <app-code-block [code]="scopedOverrideCode" language="scss" />
-    <p>
-      In your template, wrap components in an element with that class:
-    </p>
-    <app-code-block
-      language="html"
-      code='&lt;div class="checkout-panel"&gt;
-  &lt;el-button variant="primary"&gt;Pay now&lt;/el-button&gt;
-&lt;/div&gt;'
-    />
+    <app-code-block [code]="scopedOverrideCode" />
+    <app-code-block [code]="scopedTemplateCode" />
   </section>
 
   <section>
-    <h2>Light and dark</h2>
+    <h2 id="switch-to-dark-mode">Switch to dark mode</h2>
     <p>
-      Color pairs use CSS <code>light-dark()</code>. Dark mode flips when
-      <code>color-scheme</code> is <code>dark</code> — set by
-      <code>ElThemeService.setMode('dark')</code>,
-      <code>provideElTheme</code> with <code>mode: 'dark'</code>, or
-      <code>data-el-theme="dark"</code> on <code>&lt;html&gt;</code>.
-      TypeScript only toggles the mode; it does not hold a color map.
+      Dark mode is the second half of each <code>light-dark()</code> pair. It
+      applies when the root element has <code>color-scheme: dark</code>. Pick
+      one of three ways to set it.
     </p>
+    <h3>At startup, in app.config.ts</h3>
     <app-code-block [code]="provideThemeCode" />
+    <h3>From a settings toggle</h3>
     <app-code-block [code]="runtimeThemeCode" />
-    <app-code-block [code]="darkModeCode" language="html" />
-    <h3>Live preview</h3>
-    <app-preview>
-      <el-button variant="primary" (click)="toggleMode()">
-        Toggle {{ isDark() ? 'light' : 'dark' }} mode
-      </el-button>
-      <el-button variant="secondary">Secondary</el-button>
-      <el-button variant="ghost">Ghost</el-button>
-    </app-preview>
     <p>
-      This demo toggles <code>data-el-theme</code> and
-      <code>color-scheme</code> on the document root via
-      <code>ElThemeService</code>.
+      <code>setMode</code> sets <code>data-el-theme</code> and
+      <code>color-scheme</code> on <code>&lt;html&gt;</code>. It doesn't save
+      the choice. Store it yourself if it should survive a reload.
+    </p>
+    <app-docs-example [code]="toggleExampleCode">
+      <el-button variant="primary" (click)="toggleMode()">
+        Switch to {{ isDark() ? 'light' : 'dark' }} mode
+      </el-button>
+      <el-button variant="secondary">Save draft</el-button>
+      <el-button variant="ghost">Cancel</el-button>
+    </app-docs-example>
+    <h3>Without Angular code</h3>
+    <app-code-block [code]="darkModeCode" />
+    <p>
+      Use this only in apps that never inject <code>ElThemeService</code>. The
+      service writes its own mode to the attribute when it starts,
+      <code>light</code> unless <code>provideElTheme</code> says otherwise.
     </p>
   </section>
 
   <section>
-    <h2>Color tokens</h2>
+    <h2 id="follow-the-system">Follow the operating system setting</h2>
     <p>
-      Edit BRAND values in <code>tokens.scss</code> for global changes.
-      Derived tokens (<code>--el-color-primary-hover</code>,
-      <code>--el-color-hover</code>, <code>--el-color-disabled</code>) are
-      <code>color-mix</code> from those roles.
+      <code>ElThemeService</code> takes <code>'light'</code> or
+      <code>'dark'</code>, with no <code>'system'</code> mode yet. Listen to the
+      media query and pass the result on:
     </p>
+    <app-code-block [code]="systemCode" />
+  </section>
+
+  <section>
+    <h2 id="color-tokens">Colour tokens</h2>
+    <p>The BRAND block. Values are the defaults, light first.</p>
     <app-tokens-table [tokens]="colorTokens" />
   </section>
 
   <section>
-    <h2>Density tokens</h2>
+    <h2 id="density-tokens">Spacing, radius and font tokens</h2>
     <p>
-      Spacing, radius, shadow, border width, icon size, and fonts. Unique
-      widget sizes (chip height, slider thumb, avatar diameter) stay in that
-      widget’s SCSS and copy only with that component.
+      Sizes that belong to one component, such as chip height or slider thumb
+      size, live in that component's SCSS instead and are copied with it.
     </p>
     <app-tokens-table [tokens]="densityTokens" />
   </section>

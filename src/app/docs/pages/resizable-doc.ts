@@ -4,10 +4,8 @@ import {
   ElResizable,
   ElResizableHandle,
   ElResizablePanel,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/resizable/resizable';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

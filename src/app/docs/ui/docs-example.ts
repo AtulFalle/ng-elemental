@@ -7,11 +7,11 @@ import {
   model,
   TemplateRef,
 } from '@angular/core';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
 import {
-  ElIcon,
   ElSegmentedButton,
   ElSegmentedButtonItem,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/segmented-button/segmented-button';
 import { CodeBlock } from './code-block';
 
 export type DocsExampleMode = 'preview' | 'code' | 'standards';

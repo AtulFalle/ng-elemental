@@ -5,17 +5,11 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElFormError,
-  ElIcon,
-  ElInput,
-  ElInputPrefix,
-  ElInputSuffix,
-  ElLabel,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import { ElInput, ElInputPrefix, ElInputSuffix } from '@ng-elemental/ui/input/input';
+import { ElLabel } from '@ng-elemental/ui/label/label';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

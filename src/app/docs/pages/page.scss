@@ -477,3 +477,113 @@
 .docs-page__tight {
   gap: var(--el-space-2);
 }
+
+.docs-page__totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-2);
+  width: 100%;
+  max-width: 20rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-page__totals-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--el-space-4);
+}
+
+.docs-page .docs-page__plain {
+  margin: var(--el-space-1) 0 0;
+  font-size: 0.875rem;
+}
+
+.docs-page__pager-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--el-space-3);
+  width: 100%;
+}
+
+.docs-page__count {
+  color: var(--el-color-on-surface);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-page .docs-page__subhead {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.docs-page__num {
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-page__upload-grid {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--el-space-3) var(--el-space-4);
+  align-items: center;
+  width: 100%;
+}
+
+.docs-page__skeleton-row {
+  display: flex;
+  gap: var(--el-space-3);
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.docs-page__grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.docs-page__customer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-3);
+  width: 100%;
+  max-width: 28rem;
+  min-height: 6.5rem;
+}
+
+.docs-page__customer-name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-1);
+  font-size: 0.8125rem;
+
+  span {
+    color: var(--el-color-on-surface-variant);
+  }
+}
+
+.docs-page .docs-page__customer-summary {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-page__panel {
+  width: 100%;
+  max-width: 24rem;
+  padding: var(--el-space-4);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-md);
+  background: var(--el-color-surface);
+}
+
+.docs-page .docs-page__panel-title {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.docs-page__invoice-row {
+  max-width: 28rem;
+}

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ElButton, ElInput, ElLabel } from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElInput } from '@ng-elemental/ui/input/input';
+import { ElLabel } from '@ng-elemental/ui/label/label';
 import { DOC_NAV, DOCS_VERSION } from '../docs/nav';
 import { DocsSearch } from '../docs/ui/docs-search';
 import { DocsSnippet } from '../docs/ui/docs-snippet';
@@ -47,7 +49,7 @@ npx @ng-elemental/cli add button input label`;
         'Files land in your repo, so you can read, debug and change every line. Nothing to upgrade behind your back.',
     },
     {
-      term: 'Angular 22',
+      term: 'Angular 21+',
       detail:
         'Standalone components, signal inputs and models, OnPush change detection.',
     },

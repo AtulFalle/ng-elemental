@@ -5,6 +5,8 @@ import {
   ElKanbanCard,
   type ElKanbanCardMove,
   type ElKanbanColumn,
+  type ElKanbanColumnMove,
+  type ElKanbanColumnRename,
 } from './kanban';
 
 interface Ticket {
@@ -59,13 +61,21 @@ const meta: Meta<ElKanban<Ticket>> = {
       columns: args.columns ?? board(),
       enforceLimits: args.enforceLimits ?? false,
       collapsible: args.collapsible ?? false,
+      reorderableColumns: args.reorderableColumns ?? false,
+      renamableColumns: args.renamableColumns ?? false,
       last: '',
+      onColumnMove(this: { last: string }, e: ElKanbanColumnMove) {
+        this.last = `column ${e.column}: ${e.previousIndex} → ${e.currentIndex}`;
+      },
+      onColumnRename(this: { last: string }, e: ElKanbanColumnRename) {
+        this.last = `column ${e.column}: ${e.previousTitle} → ${e.title}`;
+      },
       onMove(this: { last: string }, e: ElKanbanCardMove<Ticket>) {
         this.last = `${e.card.id}: ${e.previousColumn}[${e.previousIndex}] → ${e.currentColumn}[${e.currentIndex}]`;
       },
     },
     moduleMetadata: { imports: [ElKanban, ElKanbanCard] },
-    template: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" [enforceLimits]="enforceLimits" [collapsible]="collapsible" (cardMove)="onMove($event)">
+    template: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" [enforceLimits]="enforceLimits" [collapsible]="collapsible" [reorderableColumns]="reorderableColumns" [renamableColumns]="renamableColumns" (cardMove)="onMove($event)" (columnMove)="onColumnMove($event)" (columnRename)="onColumnRename($event)">
       <ng-template elKanbanCard let-card>
         <div style="display:grid;gap:0.25rem">
           <span class="story-card__title">{{ card.title }}</span>
@@ -404,5 +414,102 @@ export const CollapsibleColumns: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Move Refund partial orders' }),
     ).toBeVisible();
+  },
+};
+
+const headingOrder = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll('.el-kanban__title')).map(
+    (el) => el.textContent?.trim() ?? '',
+  );
+
+export const ReorderColumns: Story = {
+  args: { reorderableColumns: true },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await expect(
+      canvas.getByRole('button', { name: 'Move Backlog left' }),
+    ).toBeDisabled();
+    await expect(
+      canvas.getByRole('button', { name: 'Move Done right' }),
+    ).toBeDisabled();
+
+    const right = canvas.getByRole('button', { name: 'Move In review right' });
+    await userEvent.click(right);
+    await expect(headingOrder(canvasElement)).toEqual([
+      'Backlog',
+      'In progress',
+      'Done',
+      'In review',
+    ]);
+    await expect(canvas.getByTestId('last-move')).toHaveTextContent(
+      'column review: 2 → 3',
+    );
+    await expect(canvasElement.querySelector('.el-kanban > [aria-live]')).toHaveTextContent(
+      'In review moved to position 4 of 4.',
+    );
+    // Now last, so its right button is disabled and focus moves to the left one.
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Move In review left' }),
+      ).toHaveFocus(),
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Move In review right' }),
+    ).toBeDisabled();
+
+    // Keyboard: Enter on the focused left button moves it back.
+    await userEvent.keyboard('{Enter}');
+    await expect(headingOrder(canvasElement)).toEqual([
+      'Backlog',
+      'In progress',
+      'In review',
+      'Done',
+    ]);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Move In review left' }),
+      ).toHaveFocus(),
+    );
+
+    // Cards keep working after a column move.
+    await expect(titles(column(canvasElement, 'In progress'))).toEqual([
+      'Retry failed card payments',
+    ]);
+  },
+};
+
+export const RenameColumn: Story = {
+  args: { renamableColumns: true },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Rename In review' }));
+    const field = await canvas.findByRole('textbox', { name: 'Column name' });
+    await waitFor(() => expect(field).toHaveFocus());
+    await expect(field).toHaveValue('In review');
+
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Code review{Enter}');
+    await expect(headingOrder(canvasElement)).toContain('Code review');
+    await expect(canvas.getByTestId('last-move')).toHaveTextContent(
+      'column review: In review → Code review',
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Rename Code review' }),
+      ).toHaveFocus(),
+    );
+
+    // Escape cancels, and an empty title is ignored.
+    await userEvent.click(canvas.getByRole('button', { name: 'Rename Done' }));
+    const done = await canvas.findByRole('textbox', { name: 'Column name' });
+    await userEvent.clear(done);
+    await userEvent.type(done, 'Shipped{Escape}');
+    await expect(headingOrder(canvasElement)).toContain('Done');
+    await userEvent.click(canvas.getByRole('button', { name: 'Rename Done' }));
+    const empty = await canvas.findByRole('textbox', { name: 'Column name' });
+    await userEvent.clear(empty);
+    await userEvent.keyboard('{Enter}');
+    await expect(headingOrder(canvasElement)).toContain('Done');
+    await expect(canvas.getByTestId('last-move')).toHaveTextContent(
+      'column review: In review → Code review',
+    );
   },
 };

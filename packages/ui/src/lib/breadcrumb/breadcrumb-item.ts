@@ -15,6 +15,7 @@ import { ElIcon } from '../icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'el-breadcrumb-item',
+    role: 'listitem',
   },
 })
 export class ElBreadcrumbItem {

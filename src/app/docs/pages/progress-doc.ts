@@ -1,12 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElProgress,
-  ElProgressCircle,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElProgress } from '@ng-elemental/ui/progress/progress';
+import { ElProgressCircle } from '@ng-elemental/ui/progress/progress-circle';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
@@ -36,8 +32,7 @@ import { PropsTable } from '../ui/props-table';
 export class ProgressDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add progress`;
+  protected readonly addCode = `npx @ng-elemental/cli add progress`;
 
   protected readonly manualFilesCode = `ui/progress/progress.ts
 ui/progress/progress.html
@@ -50,55 +45,79 @@ ui/progress/progress-utils.ts`;
   protected readonly importSnippet = `import { ElProgress } from './ui/progress/progress';
 import { ElProgressCircle } from './ui/progress/progress-circle';`;
 
-  protected readonly usageSnippet = `<el-progress [value]="42" showValue />
-<el-progress-circle [value]="72" showValue />`;
+  protected readonly usageSnippet = `<el-progress aria-label="Uploading receipts.zip" [value]="uploaded()" showValue />`;
 
-  protected readonly heroCode = `<el-progress [value]="42" showValue />
-<el-progress-circle [value]="72" showValue />
-<el-progress-circle indeterminate />`;
+  protected readonly heroCode = `<span id="import-label">Importing customers.csv · 1,284 of 2,000 rows</span>
+<el-progress aria-labelledby="import-label" [value]="1284" [max]="2000" showValue />`;
 
-  protected readonly lineSizesCode = `<el-progress size="sm" [value]="40" showValue />
-<el-progress size="md" [value]="60" showValue />
-<el-progress size="lg" [value]="80" showValue />`;
-
-  protected readonly indeterminateCode = `<el-progress indeterminate />
-<el-progress-circle indeterminate size="lg" />`;
-
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+  protected readonly uploadsCode = `@for (file of uploads; track file.name) {
+  <span>{{ file.name }}</span>
+  <el-progress size="sm" [attr.aria-label]="'Uploading ' + file.name" [value]="file.percent" showValue />
 }`;
+
+  protected readonly stepsCode = `<span id="onboarding-label">Account setup · step 3 of 5</span>
+<el-progress aria-labelledby="onboarding-label" [value]="3" [max]="5" />`;
+
+  protected readonly sizesCode = `<el-progress size="sm" aria-label="Small" [value]="35" />
+<el-progress size="md" aria-label="Medium" [value]="60" />
+<el-progress size="lg" aria-label="Large" [value]="85" />
+
+<el-progress-circle size="sm" aria-label="Small" [value]="35" showValue />
+<el-progress-circle size="md" aria-label="Medium" [value]="60" showValue />
+<el-progress-circle size="lg" aria-label="Large" [value]="85" showValue />`;
+
+  protected readonly circleCode = `<el-progress-circle size="sm" aria-labelledby="storage-label" [value]="7.2" [max]="10" />
+<span id="storage-label">Storage · 7.2 of 10 GB used</span>`;
+
+  protected readonly indeterminateCode = `<span id="report-label">Building the Q4 revenue report</span>
+<el-progress aria-labelledby="report-label" indeterminate />
+
+<el-progress-circle aria-label="Loading invoices" indeterminate />`;
+
+  protected readonly scopedTokensCode = `.storage-panel {
+  --el-color-primary: #0f766e;
+  --el-color-outline-variant: #cbd5e1;
+}`;
+
+  protected readonly uploads = [
+    { name: 'receipt-0412.pdf', percent: 100 },
+    { name: 'receipt-0413.pdf', percent: 64 },
+    { name: 'receipt-0414.pdf', percent: 12 },
+  ];
 
   protected readonly props: PropDefinition[] = [
     {
       name: 'value',
       type: 'number',
       default: '0',
-      description: 'Current progress amount (clamped to 0…max).',
+      description: 'How far along. Clamped to 0…max; NaN counts as 0.',
     },
     {
       name: 'max',
       type: 'number',
       default: '100',
-      description: 'Upper bound. Non-positive values fall back to 100.',
+      description: 'Value at 100%. Zero or less falls back to 100.',
     },
     {
       name: 'indeterminate',
       type: 'boolean',
       default: 'false',
-      description: 'Animated unknown progress; hides the percent label.',
+      description:
+        'Animates without a value. Drops aria-valuenow and the percent label.',
     },
     {
       name: 'showValue',
       type: 'boolean',
       default: 'false',
-      description: 'Show rounded percent when determinate.',
+      description:
+        'Shows the rounded percent: after the bar, or inside the circle.',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Track thickness (line) or diameter (circle).',
+      description:
+        'Bar thickness 0.25, 0.375 or 0.5rem; circle diameter 2.5, 3.5 or 4.5rem.',
     },
   ];
 }
