@@ -104,6 +104,74 @@
     outline-offset: 1px;
   }
 
+  &__actions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-self: center;
+    gap: var(--el-space-1);
+    margin-inline-end: calc(var(--el-space-1) * -1);
+  }
+
+  &__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--el-radius-sm);
+    background: transparent;
+    color: var(--el-color-on-surface-variant);
+    cursor: pointer;
+  }
+
+  &__action:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 1px;
+  }
+
+  &__action:disabled {
+    color: var(--el-color-disabled);
+    cursor: default;
+  }
+
+  &__action:hover:not(:disabled) {
+    background: var(--el-color-surface-container-high);
+    color: var(--el-color-on-surface);
+  }
+
+  &__glyph {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__title-input {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 1.75rem;
+    margin: calc(var(--el-space-1) * -1) 0;
+    padding: 0 var(--el-space-2);
+    border: var(--el-border-width) solid var(--el-color-primary);
+    border-radius: var(--el-radius-sm);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__title-input:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 0;
+  }
+
   &__chevron {
     width: 1rem;
     height: 1rem;
