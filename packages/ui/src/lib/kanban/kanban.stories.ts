@@ -206,6 +206,74 @@ export const PointerDragToColumn: Story = {
   },
 };
 
+export const AutoScrollWhileDragging: Story = {
+  render: (args, context) => {
+    const story = meta.render?.(args, context) ?? {};
+    return {
+      ...story,
+      template: `<div style="max-width:22rem">${story.template ?? ''}</div>`,
+    };
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const board = canvasElement.querySelector<HTMLElement>(
+      '.el-kanban__board',
+    ) as HTMLElement;
+    await expect(board.scrollLeft).toBe(0);
+    const end = board.scrollWidth - board.clientWidth;
+    await expect(end).toBeGreaterThan(0);
+
+    const handle = canvas.getByRole('button', {
+      name: 'Move Export payouts as CSV',
+    });
+    const start = handle.getBoundingClientRect();
+    const x = start.left + start.width / 2;
+    const y = start.top + start.height / 2;
+    const fire = (type: string, clientX: number, clientY: number) =>
+      handle.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          isPrimary: true,
+          clientX,
+          clientY,
+        }),
+      );
+    fire('pointerdown', x, y);
+    fire('pointermove', x + 10, y);
+    // Hold the card against the board's right side: the board scrolls to its
+    // end and stops there, even though the moved card widens the scroll area.
+    fire('pointermove', board.getBoundingClientRect().right - 2, y);
+    await waitFor(
+      () => expect(board.scrollLeft).toBeGreaterThanOrEqual(end - 1),
+      { timeout: 5000 },
+    );
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await expect(board.scrollLeft).toBeLessThanOrEqual(end);
+    await expect(board.style.scrollSnapType).toBe('none');
+
+    // Done was out of view when the drag started; drop below its card.
+    const target = canvas
+      .getByRole('list', { name: 'Done' })
+      .getBoundingClientRect();
+    const tx = target.left + 24;
+    const ty = target.bottom - 4;
+    fire('pointermove', tx, ty);
+    fire('pointerup', tx, ty);
+    await waitFor(() =>
+      expect(titles(column(canvasElement, 'Done'))).toEqual([
+        'Refund partial orders',
+        'Export payouts as CSV',
+      ]),
+    );
+    await expect(canvas.getByTestId('last-move')).toHaveTextContent(
+      'PAY-224: backlog[0] → done[1]',
+    );
+    await expect(board.style.scrollSnapType).toBe('');
+  },
+};
+
 export const OverLimit: Story = {
   args: {
     columns: board().map((c) =>

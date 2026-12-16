@@ -474,3 +474,97 @@ export const ConnectedRefusesIncoming: Story = {
     ]);
   },
 };
+
+const scrollingList = (autoScroll: boolean) => ({
+  props: {
+    steps: releaseSteps.map((step) => ({ ...step })),
+    autoScroll,
+    last: '',
+    onReorder(
+      this: { last: string },
+      e: { item: ReleaseStep; previousIndex: number; currentIndex: number },
+    ) {
+      this.last = `${e.item.id}: ${e.previousIndex} → ${e.currentIndex}`;
+    },
+  },
+  moduleMetadata: { imports: [ElSortableList, ElSortableItem] },
+  template: `<div data-testid="scroller" style="max-width: 28rem; max-height: 8rem; overflow-y: auto">
+      <el-sortable-list
+        [(items)]="steps"
+        [autoScroll]="autoScroll"
+        ariaLabel="Release checklist"
+        (reorder)="onReorder($event)"
+      >
+        <ng-template elSortableItem let-step>
+          <span class="story-step__title">{{ step.label }}</span>
+        </ng-template>
+      </el-sortable-list>
+    </div>
+    <p data-testid="last-move" style="font-size:0.75rem">{{ last }}</p>`,
+});
+
+const dragTo = (handle: HTMLElement) => {
+  const start = handle.getBoundingClientRect();
+  const x = start.left + start.width / 2;
+  const y = start.top + start.height / 2;
+  const fire = (type: string, clientX: number, clientY: number) =>
+    handle.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 1,
+        button: 0,
+        isPrimary: true,
+        clientX,
+        clientY,
+      }),
+    );
+  fire('pointerdown', x, y);
+  fire('pointermove', x, y + 10);
+  return fire;
+};
+
+export const AutoScrollInContainer: Story = {
+  render: () => scrollingList(true),
+  play: async ({ canvas, canvasElement }) => {
+    const scroller = canvas.getByTestId('scroller');
+    const end = scroller.scrollHeight - scroller.clientHeight;
+    await expect(end).toBeGreaterThan(0);
+
+    const handle = canvas.getByRole('button', {
+      name: 'Move Freeze the release branch',
+    });
+    const fire = dragTo(handle);
+    const box = scroller.getBoundingClientRect();
+    const x = box.left + 40;
+    // Hold the row at the container's bottom edge until it has scrolled to the end.
+    fire('pointermove', x, box.bottom - 2);
+    await waitFor(
+      () => expect(scroller.scrollTop).toBeGreaterThanOrEqual(end - 1),
+      { timeout: 5000 },
+    );
+    fire('pointerup', x, box.bottom - 2);
+    await waitFor(() =>
+      expect(labels(canvasElement).at(-1)).toBe('Freeze the release branch'),
+    );
+    await expect(canvas.getByTestId('last-move')).toHaveTextContent(
+      'freeze: 0 → 4',
+    );
+  },
+};
+
+export const AutoScrollOff: Story = {
+  render: () => scrollingList(false),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByTestId('scroller');
+    const handle = canvas.getByRole('button', {
+      name: 'Move Freeze the release branch',
+    });
+    const fire = dragTo(handle);
+    const box = scroller.getBoundingClientRect();
+    fire('pointermove', box.left + 40, box.bottom - 2);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await expect(scroller.scrollTop).toBe(0);
+    fire('pointerup', box.left + 40, box.bottom - 2);
+  },
+};
