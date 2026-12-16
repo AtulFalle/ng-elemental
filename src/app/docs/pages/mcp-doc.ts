@@ -1,48 +1,128 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui';
 import { CodeBlock } from '../ui/code-block';
+import { DocsSnippet } from '../ui/docs-snippet';
+
+interface McpClientSetup {
+  id: string;
+  label: string;
+  initCode: string;
+  file: string;
+  config: string;
+}
+
+interface McpToolRow {
+  name: string;
+  description: string;
+}
+
+const JSON_ENTRY = `"ng-elemental": {
+  "command": "npx",
+  "args": ["-y", "@ng-elemental/mcp"]
+}`;
+
+/** Mirrors packages/mcp/src/lib/clients.ts. */
+const CLIENTS: McpClientSetup[] = [
+  {
+    id: 'cursor',
+    label: 'Cursor',
+    initCode: 'npx @ng-elemental/mcp init --client cursor',
+    file: '.cursor/mcp.json',
+    config: `{
+  "mcpServers": {
+    ${JSON_ENTRY.split('\n').join('\n    ')}
+  }
+}`,
+  },
+  {
+    id: 'claude',
+    label: 'Claude Code',
+    initCode: 'npx @ng-elemental/mcp init --client claude',
+    file: '.mcp.json',
+    config: `{
+  "mcpServers": {
+    ${JSON_ENTRY.split('\n').join('\n    ')}
+  }
+}`,
+  },
+  {
+    id: 'vscode',
+    label: 'VS Code',
+    initCode: 'npx @ng-elemental/mcp init --client vscode',
+    file: '.vscode/mcp.json',
+    config: `{
+  "servers": {
+    ${JSON_ENTRY.split('\n').join('\n    ')}
+  }
+}`,
+  },
+  {
+    id: 'codex',
+    label: 'Codex',
+    initCode: 'npx @ng-elemental/mcp init --client codex',
+    file: '.codex/config.toml',
+    config: `[mcp_servers.ng-elemental]
+command = "npx"
+args = ["-y", "@ng-elemental/mcp"]`,
+  },
+];
+
+/** Mirrors the tools registered in packages/mcp/src/lib/server.ts. */
+const TOOLS: McpToolRow[] = [
+  {
+    name: 'get_guidelines',
+    description:
+      'Coding and styling rules for pages that use El* components. Agents are told to call it first.',
+  },
+  {
+    name: 'search_components',
+    description: 'Matches for a name or intent, such as "dropdown" or "modal".',
+  },
+  {
+    name: 'list_components',
+    description: 'The whole catalog, optionally filtered by kind.',
+  },
+  {
+    name: 'get_component',
+    description:
+      'Usage, dependencies, import path and a wire-in checklist for one component.',
+  },
+  {
+    name: 'get_component_source',
+    description: 'The TypeScript, HTML and SCSS files the CLI would copy.',
+  },
+  {
+    name: 'get_component_examples',
+    description: "The component's Storybook stories.",
+  },
+  {
+    name: 'install_components',
+    description:
+      'The CLI commands to add one or more components, including npm packages they need.',
+  },
+  {
+    name: 'init_project',
+    description:
+      'Creates elemental.json and copies the theme, like init --yes.',
+  },
+];
 
 @Component({
   selector: 'app-mcp-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CodeBlock],
+  imports: [CodeBlock, DocsSnippet, ElTab, ElTabContent, ElTabs],
   templateUrl: './mcp-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './guide.scss'],
 })
 export class McpDocPage {
-  protected readonly initCode = `npx @ng-elemental/mcp init --client cursor
-npx @ng-elemental/mcp init --client claude
-npx @ng-elemental/mcp init --client vscode
-npx @ng-elemental/mcp init --client codex`;
+  protected readonly clients = CLIENTS;
+  protected readonly tools = TOOLS;
+  protected readonly clientTab = signal(CLIENTS[0].id);
 
-  protected readonly cursorCode = `{
-  "mcpServers": {
-    "ng-elemental": {
-      "command": "npx",
-      "args": ["-y", "@ng-elemental/mcp"]
-    }
-  }
-}`;
+  protected readonly hostedUrl = 'https://ng-elemental.vercel.app/mcp';
 
-  protected readonly vscodeCode = `{
-  "servers": {
-    "ng-elemental": {
-      "command": "npx",
-      "args": ["-y", "@ng-elemental/mcp"]
-    }
-  }
-}`;
+  protected readonly urlInitCode = `npx @ng-elemental/mcp init --client cursor --url ${this.hostedUrl}`;
 
-  protected readonly claudeCode = `{
-  "mcpServers": {
-    "ng-elemental": {
-      "command": "npx",
-      "args": ["-y", "@ng-elemental/mcp"]
-    }
-  }
-}`;
-
-  protected readonly codexCode = `[mcp_servers.ng-elemental]
-command = "npx"
-args = ["-y", "@ng-elemental/mcp"]`;
+  protected readonly samplePrompt =
+    'Add a date range filter to the invoices page using NgElemental.';
 }
