@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElList, ElListItem } from '@ng-elemental/ui/list/list';
 import { ElSnackbar, type ElSnackbarColor } from '@ng-elemental/ui/snackbar/snackbar';
 import { ElSnackbarService } from '@ng-elemental/ui/snackbar/snackbar.service';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -11,12 +12,16 @@ import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
 
+const DRAFTS = ['INV-2044 · Northpeak', 'INV-2045 · Halden & Co', 'INV-2046 · Orbitra'];
+
 @Component({
   selector: 'app-snackbar-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
     ElButton,
+    ElList,
+    ElListItem,
     ElSnackbar,
     ElTabs,
     ElTab,
@@ -34,18 +39,20 @@ export class SnackbarDocPage {
   private readonly snackbar = inject(ElSnackbarService);
 
   protected readonly installTab = signal('cli');
-  protected readonly open = signal(false);
-  protected readonly colorOpen = signal(false);
-  protected readonly color = signal<ElSnackbarColor>('success');
-  protected readonly bulkOpen = signal(false);
+  protected readonly archived = signal(false);
+  protected readonly archiveOpen = signal(false);
+  protected readonly drafts = signal<string[]>([...DRAFTS]);
+  protected readonly toneOpen = signal(false);
+  protected readonly tone = signal<{ color: ElSnackbarColor; message: string }>({
+    color: 'success',
+    message: '',
+  });
+  protected readonly selected = signal<string[]>([]);
+  protected readonly paid = signal<string[]>([]);
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add snackbar`;
+  protected readonly addCode = `npx @ng-elemental/cli add snackbar`;
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon button`;
 
   protected readonly manualFilesCode = `ui/snackbar/snackbar.ts
 ui/snackbar/snackbar.html
@@ -56,29 +63,60 @@ ui/snackbar/snackbar-ref.ts`;
   protected readonly importSnippet = `import { ElSnackbar } from './ui/snackbar/snackbar';
 import { ElSnackbarService } from './ui/snackbar/snackbar.service';`;
 
-  protected readonly usageSnippet = `<el-snackbar [(open)]="open" message="File deleted" action="Undo"
-  (actionClick)="undo()" />
+  protected readonly usageSnippet = `<el-snackbar [(open)]="archivedOpen" message="INV-2041 archived" action="Undo"
+  (actionClick)="restore()" />`;
 
-this.snackbar.open('Saved', { color: 'success' });`;
+  protected readonly heroCode = `<el-button (click)="archive()">Archive INV-2041</el-button>
 
-  protected readonly defaultCode = `<el-button (click)="open.set(true)">Show snackbar</el-button>
 <el-snackbar
-  [open]="open()"
-  (openChange)="open.set($event)"
-  message="File deleted"
+  [(open)]="archivedOpen"
+  message="INV-2041 archived"
   action="Undo"
+  [duration]="8000"
+  (actionClick)="restore()"
 />`;
 
-  protected readonly bulkCode = `<el-snackbar [open]="open()" message="3 selected" [duration]="0">
+  protected readonly serviceCode = `<el-list ariaLabel="Draft invoices">
+  @for (draft of drafts(); track draft) {
+    <el-list-item>
+      <span elListTitle>{{ draft }}</span>
+      <el-button elListTrailing variant="ghost" size="sm" (click)="deleteDraft(draft)">
+        Delete
+      </el-button>
+    </el-list-item>
+  }
+</el-list>
+
+private readonly snackbar = inject(ElSnackbarService);
+
+deleteDraft(draft: string): void {
+  const index = this.drafts().indexOf(draft);
+  this.drafts.update((list) => list.filter((d) => d !== draft));
+
+  const ref = this.snackbar.open(\`Deleted \${draft}\`, { action: 'Undo', duration: 8000 });
+  ref.actionClick.then(() =>
+    this.drafts.update((list) => [...list.slice(0, index), draft, ...list.slice(index)]),
+  );
+}`;
+
+  protected readonly colorsCode = `<el-snackbar [(open)]="open" color="success" message="Payment of €1,240.00 recorded." />
+<el-snackbar [(open)]="open" color="error" message="Couldn't reach the bank. Try again in a minute." />`;
+
+  protected readonly selectionCode = `<el-snackbar
+  [open]="selected().length > 0"
+  [message]="selected().length + ' invoices selected'"
+  [duration]="0"
+  [dismissible]="false"
+>
   <div elSnackbarActions>
-    <el-button variant="ghost" size="sm">Move</el-button>
-    <el-button variant="ghost" size="sm">Delete</el-button>
+    <el-button variant="ghost" size="sm" (click)="markPaid()">Mark paid</el-button>
+    <el-button variant="ghost" size="sm" (click)="clearSelection()">Clear</el-button>
   </div>
 </el-snackbar>`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-inverse-surface: #322f35;
-  --el-color-inverse-on-surface: #f5eff7;
+  protected readonly scopedTokensCode = `.invoice-list {
+  --el-color-inverse-surface: #1f2430;
+  --el-color-inverse-on-surface: #f4f5f7;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -86,85 +124,123 @@ this.snackbar.open('Saved', { color: 'success' });`;
       name: 'open',
       type: 'boolean',
       default: 'false',
-      description: 'Open state. Bind [(open)] to control it.',
+      description: 'Shows the bar. Two-way: the timer, the action and the close button set it to false.',
     },
     {
       name: 'message',
       type: 'string',
       default: "''",
-      description: 'Text shown in the bar.',
+      description: 'Text in the bar. Projected content is added after it.',
     },
     {
       name: 'action',
       type: 'string',
       default: "''",
-      description: 'Optional built-in action label. Emits actionClick then dismisses. Prefer elSnackbarActions for more than one control.',
+      description: 'Label of the built-in text button. Clicking it emits actionClick, then closes the bar.',
     },
     {
       name: 'color',
       type: "'neutral' | 'success' | 'error' | 'warning' | 'info'",
       default: "'neutral'",
-      description: 'Semantic tone. Error uses role="alert".',
+      description: 'Background. error also switches the live region to role="alert".',
     },
     {
       name: 'duration',
       type: 'number',
       default: '4000',
-      description: 'Auto-dismiss ms. 0 stays until dismissed.',
+      description: 'Milliseconds before the bar closes. Restarts each time open becomes true. 0 keeps it open.',
     },
     {
       name: 'dismissible',
       type: 'boolean',
       default: 'true',
-      description: 'Shows a close button.',
+      description: 'Shows the close button.',
     },
     {
       name: 'position',
       type: "'bottom' | 'top'",
       default: "'bottom'",
-      description: 'Fixed edge of the viewport.',
+      description: 'Viewport edge, centred horizontally, 1rem from the edge.',
     },
   ];
 
   protected readonly serviceProps: PropDefinition[] = [
     {
-      name: 'message',
-      type: 'string',
-      default: '—',
-      description: 'First argument to open().',
-    },
-    {
       name: 'action',
       type: 'string',
       default: "''",
-      description: 'Optional action label.',
+      description: 'Label of the built-in text button.',
     },
     {
       name: 'color',
       type: "'neutral' | 'success' | 'error' | 'warning' | 'info'",
       default: "'neutral'",
-      description: 'Same colors as el-snackbar.',
+      description: 'Same as the color input.',
     },
     {
       name: 'duration',
       type: 'number',
       default: '4000',
-      description: 'Auto-dismiss ms. 0 is sticky.',
+      description: 'Milliseconds before it closes. 0 keeps it open until ref.close().',
+    },
+    {
+      name: 'dismissible',
+      type: 'boolean',
+      default: 'true',
+      description: 'Shows the close button.',
     },
     {
       name: 'position',
       type: "'bottom' | 'top'",
       default: "'bottom'",
-      description: 'Fixed edge of the viewport.',
+      description: 'Viewport edge.',
     },
   ];
 
-  protected showColor(color: ElSnackbarColor): void {
-    this.color.set(color);
-    this.colorOpen.set(true);
+  protected archive(): void {
+    this.archived.set(true);
+    this.archiveOpen.set(true);
   }
 
-  protected showService(): void {
-    this.snackbar.open('File deleted', { action: 'Undo' });
+  protected restore(): void {
+    this.archived.set(false);
+  }
+
+  protected deleteDraft(draft: string): void {
+    const index = this.drafts().indexOf(draft);
+    this.drafts.update((list) => list.filter((d) => d !== draft));
+    const ref = this.snackbar.open(`Deleted ${draft}`, { action: 'Undo', duration: 8000 });
+    void ref.actionClick.then(() =>
+      this.drafts.update((list) => [...list.slice(0, index), draft, ...list.slice(index)]),
+    );
+  }
+
+  protected selectInvoices(): void {
+    this.selected.set(['INV-2036', 'INV-2037', 'INV-2038']);
+  }
+
+  protected markPaid(): void {
+    this.paid.set(this.selected());
+    this.selected.set([]);
+  }
+
+  protected clearSelection(): void {
+    this.selected.set([]);
+  }
+
+  protected resetDrafts(): void {
+    this.drafts.set([...DRAFTS]);
+  }
+
+  protected showTone(color: ElSnackbarColor): void {
+    const messages: Record<ElSnackbarColor, string> = {
+      success: 'Payment of €1,240.00 recorded.',
+      error: "Couldn't reach the bank. Try again in a minute.",
+      warning: 'INV-2039 is 14 days overdue.',
+      info: 'Reminders go out at 09:00 your time.',
+      neutral: 'Link to INV-2041 copied.',
+    };
+    this.tone.set({ color, message: messages[color] });
+    this.toneOpen.set(true);
   }
 }

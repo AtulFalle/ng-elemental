@@ -7,30 +7,30 @@
       </div>
     </div>
     <p class="docs-lead">
-      Transient bar with a built-in action or projected controls. Open it in
-      the template with
-      <code>[(open)]</code>
-      or from
-      <code>ElSnackbarService.open()</code>.
-      Stacked corner notifications stay on
-      <a routerLink="/components/toast">Toast</a>.
+      One message at the bottom of the screen with at most one or two actions,
+      most often Undo. Use <a routerLink="/docs/components/toast">Toast</a> when
+      several confirmations can stack up, and an
+      <a routerLink="/docs/components/alert">Alert</a> when the message has to
+      stay.
     </p>
   </header>
 
-  <app-docs-example [code]="defaultCode">
-    <el-button (click)="open.set(true)">Show snackbar</el-button>
+  <app-docs-example [code]="heroCode">
+    <div class="docs-row">
+      <el-button [disabled]="archived()" (click)="archive()">
+        Archive INV-2041
+      </el-button>
+      <span class="docs-page__result">
+        INV-2041 is {{ archived() ? 'archived' : 'open' }}
+      </span>
+    </div>
     <el-snackbar
-      [open]="open()"
-      (openChange)="open.set($event)"
-      message="File deleted"
+      [(open)]="archiveOpen"
+      message="INV-2041 archived"
       action="Undo"
+      [duration]="8000"
+      (actionClick)="restore()"
     />
-    <ng-template #standards>
-      <p>
-        Built-in actions are native buttons with visible labels. Error bars use
-        <code>role="alert"</code> and assertive live regions; others stay polite.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -42,25 +42,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code> and <code>button</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>button</code> for the close control and
+            <code>icon</code>, which the button uses. The CLI adds both.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install icon and button for the dismiss control.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the two components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the imports at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -72,82 +73,246 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      The parent owns <code>open</code> in the template. The built-in
-      <code>action</code> label dismisses after click. Project any number of
-      controls with <code>elSnackbarActions</code> — those do not auto-dismiss,
-      so keep <code>duration</code> at <code>0</code> for a selection bar. The
-      service mounts one bar on <code>document.body</code> and replaces it if
-      you open again.
+      Put <code>el-snackbar</code> in the template of the view it belongs to
+      and bind <code>[(open)]</code>. It is fixed to the viewport, so where it
+      sits in the markup only affects tab order.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="bulk-actions">Bulk actions</h2>
-    <app-docs-example [code]="bulkCode">
-      <el-button (click)="bulkOpen.set(true)">Select 3 items</el-button>
-      <el-snackbar
-        [open]="bulkOpen()"
-        (openChange)="bulkOpen.set($event)"
-        message="3 selected"
-        [duration]="0"
-      >
-        <div elSnackbarActions>
-          <el-button variant="ghost" size="sm" (click)="bulkOpen.set(false)">
-            Move
-          </el-button>
-          <el-button variant="ghost" size="sm" (click)="bulkOpen.set(false)">
+    <h2 id="undo-from-code">Undo from code</h2>
+    <p class="docs-page__section-lead">
+      <code>ElSnackbarService.open()</code> appends a snackbar to
+      <code>body</code> and returns a ref. <code>ref.actionClick</code>
+      resolves when the action is clicked and <code>ref.afterClosed</code>
+      when the bar goes away for any reason. Opening a second one closes the
+      first straight away, so only the last deletion can be undone.
+    </p>
+    <app-docs-example [code]="serviceCode">
+      @if (drafts().length) {
+      <el-list class="docs-page__full" ariaLabel="Draft invoices">
+        @for (draft of drafts(); track draft) {
+        <el-list-item>
+          <span elListTitle>{{ draft }}</span>
+          <el-button
+            elListTrailing
+            variant="ghost"
+            size="sm"
+            [ariaLabel]="'Delete ' + draft"
+            (click)="deleteDraft(draft)"
+          >
             Delete
           </el-button>
-          <el-button variant="ghost" size="sm" (click)="bulkOpen.set(false)">
-            Share
-          </el-button>
-        </div>
-      </el-snackbar>
-      <ng-template #standards>
-        <p>
-          Selection bars set <code>duration</code> to <code>0</code> so users can reach every
-          action. Parent owns <code>open</code> while items stay selected.
-        </p>
-      </ng-template>
+        </el-list-item>
+        }
+      </el-list>
+      } @else {
+      <div class="docs-row">
+        <span class="docs-page__result">No drafts.</span>
+        <el-button variant="secondary" size="sm" (click)="resetDrafts()">
+          Restore the 3 drafts
+        </el-button>
+      </div>
+      }
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-snackbar</h3>
-    <app-props-table [props]="props" />
-    <h3>ElSnackbarService.open()</h3>
-    <app-props-table [props]="serviceProps" />
+    <h2 id="match-the-tone-to-the-result">Match the tone to the result</h2>
+    <p class="docs-page__section-lead">
+      <code>color</code> changes the background. <code>error</code> also makes
+      it an assertive live region, which interrupts the screen reader, so keep
+      it for failures of something the reader just asked for.
+    </p>
+    <app-docs-example [code]="colorsCode">
+      <div class="docs-row">
+        <el-button variant="secondary" (click)="showTone('success')">
+          Payment recorded
+        </el-button>
+        <el-button variant="secondary" (click)="showTone('error')">
+          Bank unreachable
+        </el-button>
+        <el-button variant="secondary" (click)="showTone('warning')">
+          Overdue
+        </el-button>
+        <el-button variant="secondary" (click)="showTone('info')">
+          Reminder time
+        </el-button>
+        <el-button variant="secondary" (click)="showTone('neutral')">
+          Copy link
+        </el-button>
+      </div>
+      <el-snackbar
+        [(open)]="toneOpen"
+        [color]="tone().color"
+        [message]="tone().message"
+      />
+    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Snackbar is a transient bar — not a dialog — with optional undo.
+    <h2 id="act-on-a-selection">Act on a selection</h2>
+    <p class="docs-page__section-lead">
+      Put your own buttons in an element with <code>elSnackbarActions</code>.
+      With <code>[duration]="0"</code> and no close button, the bar stays while
+      something is selected and works as a bulk-action bar.
     </p>
+    <app-docs-example [code]="selectionCode">
+      <div class="docs-row">
+        <el-button
+          variant="secondary"
+          [disabled]="selected().length > 0"
+          (click)="selectInvoices()"
+        >
+          Select 3 invoices
+        </el-button>
+        @if (paid().length) {
+        <span class="docs-page__result">
+          Marked paid: {{ paid().join(', ') }}
+        </span>
+        }
+      </div>
+      <el-snackbar
+        [open]="selected().length > 0"
+        [message]="selected().length + ' invoices selected'"
+        [duration]="0"
+        [dismissible]="false"
+      >
+        <div elSnackbarActions>
+          <el-button variant="ghost" size="sm" (click)="markPaid()">
+            Mark paid
+          </el-button>
+          <el-button variant="ghost" size="sm" (click)="clearSelection()">
+            Clear
+          </el-button>
+        </div>
+      </el-snackbar>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a queue (a new snackbar replaces the open one at
+      once), pausing the timer while the pointer or focus is on the bar,
+      closing on <kbd>Escape</kbd>, and enter or leave animation.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>actionClick</code> (<code>void</code>) fires when the built-in
+      action button is clicked, just before the bar closes.
+      <code>openChange</code> (<code>boolean</code>) is the other half of
+      <code>[(open)]</code>.
+    </p>
+    <h3>Content</h3>
     <ul>
-      <li>Error uses <code>role="alert"</code> and <code>aria-live="assertive"</code>.</li>
-      <li>Other tones use <code>role="status"</code> and polite live regions.</li>
-      <li>Action and dismiss controls are keyboard reachable with visible focus.</li>
-      <li>Auto-dismiss timer clears when <code>duration</code> is zero.</li>
+      <li>The default slot is added after <code>message</code>.</li>
+      <li>
+        An element with the <code>elSnackbarActions</code> attribute goes next
+        to the built-in action. It is a plain attribute, so there is nothing to
+        import.
+      </li>
+    </ul>
+    <h3>Methods</h3>
+    <p><code>close()</code> sets <code>open</code> to <code>false</code>.</p>
+    <h3>ElSnackbarService.open(message, options)</h3>
+    <app-props-table [props]="serviceProps" />
+    <p>
+      Returns <code>ElSnackbarRef</code>: <code>close()</code>,
+      <code>actionClick: Promise&lt;void&gt;</code> and
+      <code>afterClosed: Promise&lt;void&gt;</code>. Neither promise rejects;
+      <code>actionClick</code> stays pending when the bar closes without the
+      action.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host has <code>role="status"</code> and
+        <code>aria-live="polite"</code>, or <code>role="alert"</code> and
+        <code>aria-live="assertive"</code> for <code>error</code>, plus
+        <code>aria-atomic="true"</code> so the whole bar is read again when the
+        message changes.
+      </li>
+      <li>
+        In a template the host is in the page before the bar opens, so the
+        message is announced when it appears. The service adds a new element
+        with the text already in it, which some screen reader and browser pairs
+        do not announce.
+      </li>
+      <li>
+        Opening never moves focus. With the 4-second default, keyboard users
+        rarely reach the action in time: give action snackbars a longer
+        <code>duration</code> or <code>0</code>, and keep the same action
+        somewhere else on the page (WCAG 2.2.1).
+      </li>
+      <li>
+        The built-in action is a native <code>&lt;button&gt;</code> with its
+        label as the name. The close button is an <code>el-button</code> named
+        "Dismiss".
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>
+            Moves to the action, your projected buttons, then the close button.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+          <td>
+            On the action, emits <code>actionClick</code> and closes the bar. On
+            the close button, closes it.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Neutral: <code>--el-color-inverse-surface</code>,
+        <code>--el-color-inverse-on-surface</code>
+      </li>
+      <li>
+        Tones: <code>--el-color-success-container</code>,
+        <code>--el-color-error-container</code>,
+        <code>--el-color-warning-container</code>,
+        <code>--el-color-info-container</code> and their
+        <code>--el-color-on-*-container</code> text colours
+      </li>
+      <li>
+        Built-in action: <code>--el-color-hover</code>,
+        <code>--el-radius-xs</code>, and <code>--el-color-primary</code> with
+        <code>--el-border-width-thick</code> for its focus ring
+      </li>
+      <li>
+        Shape and spacing: <code>--el-radius-sm</code>,
+        <code>--el-shadow-3</code>, <code>--el-space-1</code> to
+        <code>--el-space-4</code>, <code>--el-font-sans</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/alert/" target="_blank" rel="noreferrer">APG Alert</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (2.2.1, 4.1.3).
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Neutral bars use inverse surface. Semantic colors use the matching
-      container roles. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Set them on a wrapper to change one area of the app. Snackbars opened by
+      the service live in <code>body</code>, so they only pick up tokens set
+      on <code>:root</code>. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
