@@ -113,3 +113,29 @@ export const Interactions: Story = {
     });
   },
 };
+
+// Arrow keys are handled once, on the group: one press moves one item.
+export const KeyboardOneStepPerPress: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const list = canvas.getByRole('radio', { name: 'List' });
+    const grid = canvas.getByRole('radio', { name: 'Grid' });
+    const board = canvas.getByRole('radio', { name: 'Board' });
+
+    list.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(grid).toBeChecked();
+    await expect(grid).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(board).toBeChecked();
+
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(list).toBeChecked();
+    await expect(list).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(board).toBeChecked();
+    await expect(board).toHaveAttribute('tabindex', '0');
+    await expect(list).toHaveAttribute('tabindex', '-1');
+  },
+};
