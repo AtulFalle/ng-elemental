@@ -5,13 +5,9 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElCheckbox,
-  ElFormError,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElCheckbox } from '@ng-elemental/ui/checkbox/checkbox';
+import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

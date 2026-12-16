@@ -1,21 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElCheckbox } from '@ng-elemental/ui/checkbox/checkbox';
+import { ElChip } from '@ng-elemental/ui/chip/chip';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import { ElPagination } from '@ng-elemental/ui/pagination/pagination';
 import {
-  ElCheckbox,
-  ElChip,
-  ElIcon,
-  ElPagination,
-  ElTab,
-  ElTabContent,
   ElTable,
   ElTableCell,
   ElTableColumn,
   ElTableExpand,
   ElTableHeader,
-  ElTabs,
   type ElTableExpanded,
   type ElTableSort,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/table/table';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

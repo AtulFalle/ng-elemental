@@ -10,10 +10,10 @@ import {
   ElCommandEmpty,
   ElCommandGroup,
   ElCommandItem,
-  ElDialog,
-  ElEmptyState,
-  ElIcon,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/command/command';
+import { ElDialog } from '@ng-elemental/ui/dialog/dialog';
+import { ElEmptyState } from '@ng-elemental/ui/empty-state/empty-state';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
 import { DOC_NAV } from '../nav';
 
 @Component({

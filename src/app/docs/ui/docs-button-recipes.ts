@@ -6,7 +6,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ElButton, ElIcon } from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
 
 @Component({
   selector: 'app-docs-button-recipes',

@@ -1,18 +1,14 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElAspectRatio,
-  ElAvatar,
-  ElButton,
-  ElCard,
-  ElGrid,
-  ElIcon,
-  ElSlideToggle,
-  ElStack,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElAspectRatio } from '@ng-elemental/ui/aspect-ratio/aspect-ratio';
+import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElCard } from '@ng-elemental/ui/card/card';
+import { ElGrid } from '@ng-elemental/ui/grid/grid';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import { ElSlideToggle } from '@ng-elemental/ui/slide-toggle/slide-toggle';
+import { ElStack } from '@ng-elemental/ui/stack/stack';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

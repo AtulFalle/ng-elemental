@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { ElPagination } from '@ng-elemental/ui';
+import { ElPagination } from '@ng-elemental/ui/pagination/pagination';
 import { filter, map, startWith } from 'rxjs/operators';
 import { DOC_NAV, type DocNavItem } from '../nav';
 

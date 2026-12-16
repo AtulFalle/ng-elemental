@@ -1,18 +1,16 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElBadge } from '@ng-elemental/ui/badge/badge';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
 import {
-  ElBadge,
-  ElButton,
-  ElIcon,
   ElNav,
   ElNavHeading,
   ElNavItem,
   ElNavLabelSlot,
   ElNavLeadingSlot,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/navigation/navigation';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

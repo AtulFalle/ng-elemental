@@ -1,14 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElButton,
-  ElInput,
-  ElSkeleton,
-  ElSkeletonDirective,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElInput } from '@ng-elemental/ui/input/input';
+import { ElSkeleton, ElSkeletonDirective } from '@ng-elemental/ui/skeleton/skeleton';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

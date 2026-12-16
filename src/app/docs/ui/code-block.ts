@@ -4,7 +4,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { ElButton } from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
 
 /**
  * Multi-line code with an icon-only copy button (docs/website-design.md 6.5): no header

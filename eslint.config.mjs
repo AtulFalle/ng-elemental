@@ -44,6 +44,25 @@ export default [
     },
   },
   {
+    // The docs site imports each component from its own file. Importing the
+    // barrel pulls the whole library into the first chunk (857 kB before W10).
+    files: ['src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@ng-elemental/ui',
+              message:
+                "Import from the component's file, e.g. '@ng-elemental/ui/button/button'.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.html'],
     // Override or add rules here
     rules: {},

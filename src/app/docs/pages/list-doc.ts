@@ -1,18 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElAvatar,
-  ElButton,
-  ElChip,
-  ElIcon,
-  ElList,
-  ElListItem,
-  ElListItemDef,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-  type ElListSize,
-} from '@ng-elemental/ui';
+import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElChip } from '@ng-elemental/ui/chip/chip';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import { ElList, ElListItem, ElListItemDef, type ElListSize } from '@ng-elemental/ui/list/list';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
