@@ -20,6 +20,7 @@ import { ElSortableItem } from './sortable-item-def';
 import {
   type ElSortableRect,
   moveSortableItem,
+  sortableEdgeSpeed,
   sortableInsertIndex,
   sortableShift,
   sortableTargetIndex,
@@ -33,6 +34,7 @@ export {
 } from './sortable-item-def';
 export {
   moveSortableItem,
+  sortableEdgeSpeed,
   sortableInsertIndex,
   sortableShift,
   sortableTargetIndex,
@@ -70,7 +72,22 @@ interface PendingPointer {
   pointerId: number;
   startX: number;
   startY: number;
+  /** Latest pointer position, read by the auto-scroll loop. */
+  x: number;
+  y: number;
   from: number;
+}
+
+/** A scrollable ancestor and its scroll position when the drag started. */
+interface ScrollOrigin {
+  element: Element;
+  left: number;
+  top: number;
+  /** Scroll range when the drag started. The dragged row's transform widens it. */
+  maxLeft: number;
+  maxTop: number;
+  /** Inline `scroll-snap-type` to restore after the drag. */
+  snap: string;
 }
 
 interface GroupSnapshot<T> {
@@ -81,6 +98,10 @@ interface GroupSnapshot<T> {
 
 /** Pixels the pointer must travel before a press on the handle becomes a drag. */
 const DRAG_THRESHOLD = 4;
+/** Distance from a scroll container's side, in rem, where auto-scroll starts. */
+const SCROLL_EDGE_REM = 3;
+/** Auto-scroll speed at the very side, in rem per frame. */
+const SCROLL_SPEED_REM = 1;
 
 const INSTRUCTIONS =
   'Press Space or Enter to pick up. Use the arrow keys to move, Space or Enter to drop, Escape to cancel.';
@@ -126,6 +147,11 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
    * Left/Right when the list is inside an `[elSortableGroup]`.
    */
   readonly instructions = input<string>();
+  /**
+   * Scroll the nearest scrollable ancestors (and the page) while a row is
+   * dragged near their edges, so it can reach lists that are out of view.
+   */
+  readonly autoScroll = input(true, { transform: booleanAttribute });
 
   readonly reorder = output<ElSortableListReorder<T>>();
 
@@ -158,6 +184,8 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
   private pending: PendingPointer | null = null;
   private rects: ElSortableRect[] = [];
   private snapshot: GroupSnapshot<T>[] = [];
+  private scrollOrigins: ScrollOrigin[] = [];
+  private scrollFrame = 0;
 
   protected readonly view = computed(() => this.preview() ?? this.items());
 
@@ -193,7 +221,10 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
 
   constructor() {
     this.group?.register(this);
-    inject(DestroyRef).onDestroy(() => this.group?.unregister(this));
+    inject(DestroyRef).onDestroy(() => {
+      this.stopAutoScroll();
+      this.group?.unregister(this);
+    });
   }
 
   /** @internal */
@@ -331,6 +362,8 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
       from: index,
     };
     const handle = event.currentTarget as HTMLElement | null;
@@ -347,10 +380,11 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
     if (!pending || event.pointerId !== pending.pointerId) {
       return;
     }
-    const dx = event.clientX - pending.startX;
-    const dy = event.clientY - pending.startY;
-    const drag = this.drag();
-    if (!drag) {
+    pending.x = event.clientX;
+    pending.y = event.clientY;
+    if (!this.drag()) {
+      const dx = event.clientX - pending.startX;
+      const dy = event.clientY - pending.startY;
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) {
         return;
       }
@@ -358,7 +392,24 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
       return;
     }
     event.preventDefault();
-    const over = this.listUnder(event.clientX, event.clientY);
+    this.updateDrag();
+  }
+
+  /**
+   * Recomputes the drag from the latest pointer position. Rows and lists were
+   * measured when the drag started, so scrolling since then is added back to
+   * the pointer to compare it with those measurements.
+   */
+  private updateDrag(): void {
+    const pending = this.pending;
+    const drag = this.drag();
+    if (!pending || !drag) {
+      return;
+    }
+    const scroll = this.scrollDelta();
+    const dx = pending.x - pending.startX + scroll.x;
+    const dy = pending.y - pending.startY + scroll.y;
+    const over = this.listUnder(pending.x + scroll.x, pending.y + scroll.y);
     if (drag.over && drag.over !== over) {
       drag.over.incoming.set(null);
     }
@@ -385,6 +436,7 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
       return;
     }
     this.pending = null;
+    this.stopAutoScroll();
     const drag = this.drag();
     if (!drag) {
       return;
@@ -452,11 +504,108 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
     this.announce(
       `Picked up ${this.label(items[from], from)}. Position ${from + 1} of ${items.length}.`,
     );
+    this.startAutoScroll();
+  }
+
+  private startAutoScroll(): void {
+    this.scrollOrigins = scrollParents(this.host).map((element) => ({
+      element,
+      left: element.scrollLeft,
+      top: element.scrollTop,
+      maxLeft: element.scrollWidth - element.clientWidth,
+      maxTop: element.scrollHeight - element.clientHeight,
+      snap: element instanceof HTMLElement ? element.style.scrollSnapType : '',
+    }));
+    if (
+      !this.autoScroll() ||
+      !this.scrollOrigins.length ||
+      typeof requestAnimationFrame !== 'function'
+    ) {
+      return;
+    }
+    const rem =
+      parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const edge = SCROLL_EDGE_REM * rem;
+    const max = SCROLL_SPEED_REM * rem;
+    // Scroll snapping would pull each small step back to the last snap point.
+    for (const { element } of this.scrollOrigins) {
+      if (element instanceof HTMLElement) {
+        element.style.scrollSnapType = 'none';
+      }
+    }
+    let last = this.scrollDelta();
+    const tick = () => {
+      this.scrollFrame = 0;
+      const pending = this.pending;
+      if (!pending || !this.drag()) {
+        return;
+      }
+      // Innermost container first: the board scrolls before the page does.
+      for (const { element, maxLeft, maxTop } of this.scrollOrigins) {
+        const box = viewportBox(element);
+        const inX = pending.x >= box.left && pending.x <= box.right;
+        const inY = pending.y >= box.top && pending.y <= box.bottom;
+        const vx = inY
+          ? sortableEdgeSpeed(pending.x, box.left, box.right, edge, max)
+          : 0;
+        const vy = inX
+          ? sortableEdgeSpeed(pending.y, box.top, box.bottom, edge, max)
+          : 0;
+        if (!vx && !vy) {
+          continue;
+        }
+        const { scrollLeft, scrollTop } = element;
+        element.scrollLeft = clamp(
+          scrollLeft + vx,
+          Math.max(scrollLeft, maxLeft),
+        );
+        element.scrollTop = clamp(scrollTop + vy, Math.max(scrollTop, maxTop));
+        if (
+          element.scrollLeft !== scrollLeft ||
+          element.scrollTop !== scrollTop
+        ) {
+          break;
+        }
+      }
+      // Also catches wheel or touchpad scrolling during the drag.
+      const delta = this.scrollDelta();
+      if (delta.x !== last.x || delta.y !== last.y) {
+        last = delta;
+        this.updateDrag();
+      }
+      this.scrollFrame = requestAnimationFrame(tick);
+    };
+    this.scrollFrame = requestAnimationFrame(tick);
+  }
+
+  private stopAutoScroll(): void {
+    if (this.scrollFrame) {
+      cancelAnimationFrame(this.scrollFrame);
+      this.scrollFrame = 0;
+    }
+    for (const { element, snap } of this.scrollOrigins) {
+      if (element instanceof HTMLElement) {
+        element.style.scrollSnapType = snap;
+      }
+    }
+    this.scrollOrigins = [];
+  }
+
+  /** How far the scrollable ancestors have scrolled since the drag started. */
+  private scrollDelta(): { x: number; y: number } {
+    let x = 0;
+    let y = 0;
+    for (const origin of this.scrollOrigins) {
+      x += origin.element.scrollLeft - origin.left;
+      y += origin.element.scrollTop - origin.top;
+    }
+    return { x, y };
   }
 
   private cancelPointer(): void {
     const drag = this.drag();
     this.pending = null;
+    this.stopAutoScroll();
     this.drag.set(null);
     this.snapshot = [];
     if (drag) {
@@ -685,4 +834,48 @@ export class ElSortableList<T = unknown> implements ElSortableGroupMember {
       )
       .filter((handle): handle is HTMLElement => handle !== null);
   }
+}
+
+/**
+ * Ancestors of `element` that scroll on either axis, innermost first, ending
+ * with the page's scrolling element.
+ */
+function scrollParents(element: HTMLElement): Element[] {
+  const parents: Element[] = [];
+  const page = document.scrollingElement;
+  let node = element.parentElement;
+  while (node && node !== document.body && node !== document.documentElement) {
+    const style = getComputedStyle(node);
+    if (/auto|scroll|overlay/.test(`${style.overflowX} ${style.overflowY}`)) {
+      parents.push(node);
+    }
+    node = node.parentElement;
+  }
+  if (page) {
+    parents.push(page);
+  }
+  return parents;
+}
+
+/** Visible box of a scroll container; the whole viewport for the page. */
+function viewportBox(element: Element): {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+} {
+  if (element === document.scrollingElement) {
+    return { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+  }
+  const rect = element.getBoundingClientRect();
+  return {
+    left: rect.left,
+    top: rect.top,
+    right: rect.left + element.clientWidth,
+    bottom: rect.top + element.clientHeight,
+  };
+}
+
+function clamp(value: number, max: number): number {
+  return Math.max(0, Math.min(max, value));
 }

@@ -110,3 +110,29 @@ export function transferSortableItem<T>(
   nextTarget.splice(Math.max(0, Math.min(to, nextTarget.length)), 0, moved);
   return { source: nextSource, target: nextTarget };
 }
+
+/**
+ * Pixels per frame to scroll a container while a row is dragged at `position`
+ * along one axis of a container spanning `start`–`end`. Negative scrolls
+ * towards `start`. Zero unless the pointer is within `edge` of either side;
+ * the speed grows to `max` at the side and stays there beyond it.
+ */
+export function sortableEdgeSpeed(
+  position: number,
+  start: number,
+  end: number,
+  edge: number,
+  max: number,
+): number {
+  const zone = Math.min(edge, (end - start) / 4);
+  if (zone <= 0) {
+    return 0;
+  }
+  if (position < start + zone) {
+    return -Math.ceil(max * Math.min(1, (start + zone - position) / zone));
+  }
+  if (position > end - zone) {
+    return Math.ceil(max * Math.min(1, (position - (end - zone)) / zone));
+  }
+  return 0;
+}
