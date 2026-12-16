@@ -8,9 +8,7 @@ npx @ng-elemental/cli init
 npx @ng-elemental/cli add dialog
 ```
 
-<!-- Demo GIF goes here once recorded with docs/demo-cli.tape:
-<img src="docs/assets/demo-cli.gif" alt="init, add dialog, and the dialog running in the app" width="800">
--->
+<img src="docs/assets/demo-cli.gif" alt="Terminal: init and add dialog copy the files into src/app/ui; then the dialog opens in the app, in light and dark mode" width="800">
 
 [Docs and live examples](https://ng-elemental.vercel.app/) · [Component catalog](https://ng-elemental.vercel.app/docs) · [Agent setup](#mcp--ai-agent-integration) · [npm (CLI)](https://www.npmjs.com/package/@ng-elemental/cli) · [npm (MCP)](https://www.npmjs.com/package/@ng-elemental/mcp)
 
@@ -221,6 +219,8 @@ See [packages/cli/README.md](packages/cli/README.md) for the full CLI reference.
 ## MCP / AI agent integration
 
 NgElemental ships an [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server so AI coding agents — Cursor, Claude Code, VS Code Copilot, Codex, and compatible tools — can search, inspect, and install components without guessing CLI flags.
+
+<img src="docs/assets/demo-agent.gif" alt="An agent calls search_components and install_components, runs the returned add command, and the Edit profile dialog works in the app" width="800">
 
 ```
 Human developer  →  website / docs / CLI
