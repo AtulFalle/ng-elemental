@@ -9,15 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `@ng-elemental/mcp` can be listed in the official MCP Registry: `mcpName` in its `package.json` and a `packages/mcp/server.json` (npm stdio package plus the hosted `https://ng-elemental.vercel.app/mcp` endpoint). `glama.json` at the repo root lets the maintainer manage the Glama listing
 - Resizable docs: "Split pane layout" recipe (nested groups for a file list | diff / comments layout); `split pane`, `splitter` and `split view` now find `resizable` in CLI/MCP search. Replaces the planned `split-pane` component (#100)
 - `ElMasonry` — packs uneven-height children into columns on a 1px-row CSS grid, measured with `ResizeObserver` so images and wrapping text re-pack; `columns` or `minColumnWidth`, `--el-space-*` `gap`, DOM order kept for keyboard and screen readers, and a `masonrySpan` helper
 - `ElKanban` — board of columns bound with `[(columns)]`; cards move within and between columns by pointer or keyboard (Left/Right while picked up), `cardMove` reports both columns and indexes, per-column `limit` (WIP count turns red above it) and `locked`, an empty-column hint, and an `elKanbanCard` template
 - `ElKanban` `enforceLimits` — a column at its `limit` refuses cards from other columns (pointer drops stay put, Left/Right skip it) while its own cards can still move out; `collapsible` adds a header button that folds a column into a strip (`collapsed` on the column, `columnToggle` output). `ElSortableList` gets the matching `acceptIncoming` input
+- `ElKanban` `reorderableColumns` and `renamableColumns` — header buttons move a column left or right (focus stays on the moved column, `columnMove` output, a polite announcement) and rename it in place (Enter or blur saves, Escape cancels, empty names ignored, `columnRename` output). Adding a column is appending to `[(columns)]`, shown on the docs page
 - `ElSortableGroup` (`[elSortableGroup]`) — connects the `el-sortable-list`s inside it so rows move between lists by pointer drag or Left/Right while picked up; emits `transfer` with `previousKey` / `currentKey` and both indexes. New `key` input on `ElSortableList`, plus `transferSortableItem` and `sortableInsertIndex` helpers
 - Docs site theme panel: the preview stays in view while the token list scrolls, the two switches are labelled (Editing light/dark, Show in-preview/all), and token descriptions now say which components read each colour (the secondary and tertiary pairs are mostly unused)
 
 ### Fixed
 
+- `ElSegmentedButton`: one arrow key press moved two items (Unpaid → Paid, skipping Overdue). The item forwarded the key to the group and the same event then bubbled to the group's own handler; only the group handles arrow keys now
 - CLI `add` takes several components in one command (`add button input select`, or comma-separated) and copies missing registry dependencies such as `icon`; dependencies that already exist are left untouched. Every name is checked first, so an unknown or already-installed component stops the run with nothing copied. Previously only the first name was added and the rest were ignored (#236)
 - `ElTooltip` now opens on keyboard focus when it sits on a component host such as `el-button` (listens for `focusin` / `focusout` instead of `focus` / `blur`, which don't bubble from the inner `<button>`)
 - `ElTextarea` with `autosize` now fits text it starts with; before, the field rendered at `rows` height and hid the rest until the user typed

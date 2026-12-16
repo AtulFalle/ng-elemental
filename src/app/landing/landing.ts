@@ -47,7 +47,7 @@ npx @ng-elemental/cli add button input label`;
         'Files land in your repo, so you can read, debug and change every line. Nothing to upgrade behind your back.',
     },
     {
-      term: 'Angular 22',
+      term: 'Angular 21+',
       detail:
         'Standalone components, signal inputs and models, OnPush change detection.',
     },

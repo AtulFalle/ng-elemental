@@ -2,69 +2,100 @@
   <header class="docs-page__header">
     <h1>MCP server</h1>
     <p class="docs-lead">
-      Give coding agents a live catalog of NgElemental widgets: search, inspect
-      usage, and copy source into the project through the CLI.
+      <code>&#64;ng-elemental/mcp</code> lets a coding agent search the catalog,
+      read a component's source and stories, and get the exact CLI command to
+      add it. It covers NgElemental components only. Keep the Angular CLI's own
+      MCP server for builds and workspace questions.
     </p>
   </header>
 
   <section>
-    <h2>What it is for</h2>
+    <h2 id="connect-your-editor">Connect your editor</h2>
     <p>
-      NgElemental MCP is for El* components, directives, and services. Keep
-      Angular CLI MCP for workspace, docs, and builds. Agents should call
-      <code>get_guidelines</code> first, then search and add.
+      Run the command for your editor from the project root. It writes or
+      updates the editor's MCP config file and keeps any other servers already
+      listed there. Restart the editor afterwards, and enable the server if it
+      asks.
+    </p>
+    <el-tabs
+      [value]="clientTab()"
+      (valueChange)="clientTab.set($event)"
+      ariaLabel="Editor"
+    >
+      @for (client of clients; track client.id) {
+      <el-tab [value]="client.id" [label]="client.label">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="client.initCode" />
+          <p>
+            Writes <code>{{ client.file }}</code>. To edit it by hand, add this
+            entry:
+          </p>
+          <app-code-block [code]="client.config" />
+        </ng-template>
+      </el-tab>
+      }
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="use-the-hosted-server">Use the hosted server instead of npx</h2>
+    <p>
+      The same server runs at <code>{{ hostedUrl }}</code>, deployed with this
+      site from <code>master</code>. It skips the <code>npx</code> download each
+      time the editor starts. Add <code>--url</code> to any of the commands
+      above:
+    </p>
+    <app-docs-snippet [code]="urlInitCode" />
+    <p>
+      The config entry then holds <code>"url"</code> instead of
+      <code>command</code> and <code>args</code>. Two differences from the local
+      server: the hosted catalog follows <code>master</code>, so it can list
+      components the published CLI doesn't have yet, and it runs on a remote
+      machine and can't read your <code>elemental.json</code>. Import paths in
+      its answers assume <code>src/app/ui</code>, and
+      <code>init_project</code> has no effect on your project. Run
+      <code>npx &#64;ng-elemental/cli init</code> yourself.
     </p>
   </section>
 
   <section>
-    <h2>1. Write client config</h2>
+    <h2 id="check-it-works">Check that it works</h2>
+    <p>Ask the agent for something specific, for example:</p>
+    <pre class="docs-guide-output">{{ samplePrompt }}</pre>
     <p>
-      From your Angular project root:
-    </p>
-    <app-code-block [code]="initCode" language="shell" />
-    <p>
-      That writes the matching MCP config for Cursor
-      (<code>.cursor/mcp.json</code>), Claude Code (<code>.mcp.json</code>),
-      VS Code (<code>.vscode/mcp.json</code>), or Codex
-      (<code>.codex/config.toml</code>). Restart the client and enable the
-      server if prompted.
+      It should call <code>get_guidelines</code>, then
+      <code>search_components</code> or <code>get_component</code>, and come
+      back with an <code>npx &#64;ng-elemental/cli add</code>
+      command for you to run. If it writes its own date picker markup instead,
+      the server isn't connected: check the editor's MCP panel.
     </p>
   </section>
 
   <section>
-    <h2>2. Manual config</h2>
-    <h3>Cursor</h3>
-    <app-code-block [code]="cursorCode" language="json" />
-    <h3>Claude Code</h3>
-    <app-code-block [code]="claudeCode" language="json" />
-    <h3>VS Code</h3>
-    <app-code-block [code]="vscodeCode" language="json" />
-    <h3>Codex</h3>
-    <app-code-block [code]="codexCode" language="toml" />
-  </section>
-
-  <section>
-    <h2>Tools</h2>
-    <ul>
-      <li><code>get_guidelines</code> — design rules and how to wire a widget into a page</li>
-      <li><code>search_components</code> — find widgets by name or intent (<code>dropdown</code>, <code>modal</code>)</li>
-      <li><code>list_components</code> — catalog dump, optional <code>kind</code> filter</li>
-      <li><code>get_component</code> — usage, dependencies, import path, wire-in checklist</li>
-      <li><code>add_components</code> — copy source via <code>@ng-elemental/cli</code></li>
-      <li><code>init_project</code> — create <code>elemental.json</code> and theme tokens</li>
-    </ul>
+    <h2 id="tools">Tools the agent gets</h2>
+    <div class="docs-guide-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Tool</th>
+            <th scope="col">Returns</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tool of tools; track tool.name) {
+          <tr>
+            <td><code>{{ tool.name }}</code></td>
+            <td>{{ tool.description }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
     <p>
-      Resource <code>ng-elemental://guidelines</code> is the same guide as
-      <code>get_guidelines</code>.
-    </p>
-  </section>
-
-  <section>
-    <h2>Next</h2>
-    <p>
-      Humans still use
-      <a routerLink="/docs/installation"><code>npx @ng-elemental/cli</code></a>
-      for init and add. MCP is the agent entry for the same installer.
+      <code>install_components</code> does not change files. It returns the
+      commands, and the agent shows them to you. <code>init_project</code> is
+      the only tool that writes to the project. The guidelines are also
+      available as the resource <code>ng-elemental://guidelines</code>.
     </p>
   </section>
 </article>

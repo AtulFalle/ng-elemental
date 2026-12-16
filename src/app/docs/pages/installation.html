@@ -2,144 +2,120 @@
   <header class="docs-page__header">
     <h1>Installation</h1>
     <p class="docs-lead">
-      Add NgElemental components to an existing Angular 22+ project using the
-      CLI.
+      Set up an existing Angular app: run <code>init</code>, load a font,
+      install icons if you need them, then add components. The CLI runs with
+      <code>npx</code> from the project root and is never added to
+      <code>package.json</code>.
     </p>
   </header>
 
-  <section class="docs-callout">
-    <h2>Before you begin</h2>
-    <ul>
-      <li>
-        <strong>Theme (installed by init)</strong> — Design tokens copy into
-        your components directory. Typography uses your app font; set
-        <code>--el-font-sans</code> and <code>--el-font-mono</code> in global
-        styles.
-      </li>
-      <li>
-        <strong>Font Awesome (required for icons)</strong> — Only when using
-        <code>el-icon</code>, button icons, or chip icons. Install
-        <code>&#64;fortawesome/fontawesome-free</code> and import
-        <code>fontawesome.scss</code> in global styles.
-      </li>
-    </ul>
-  </section>
+  <div class="docs-guide-table">
+    <table>
+      <tbody>
+        <tr>
+          <td>Angular</td>
+          <td>22 or later</td>
+        </tr>
+        <tr>
+          <td>Node.js</td>
+          <td>24 or later</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
   <section>
-    <h2>1. Initialize the CLI</h2>
+    <h2 id="run-init">Run init</h2>
+    <app-docs-snippet [code]="initCode" />
     <p>
-      Run <code>init</code> from your Angular project root. It asks where to
-      copy components (default <code>src/app/ui</code>) so Nx, Angular CLI, and
-      standalone layouts all work. Theme tokens install by default.
+      It asks two questions: where to put components (default
+      <code>src/app/ui</code>) and whether to copy the theme (default yes). Then
+      it adds two <code>&#64;use</code> lines to your global stylesheet. It
+      looks for <code>src/styles.scss</code>, <code>src/styles.css</code>, then
+      the first entry of <code>styles</code> in <code>angular.json</code> or
+      <code>project.json</code>.
     </p>
-    <app-code-block [code]="initCode" language="shell" />
+    <p class="docs-guide-label">Output</p>
+    <pre class="docs-guide-output">{{ initOutput }}</pre>
     <p>
-      Use <code>--yes</code> to skip prompts. Use <code>--path</code> to set
-      the components directory without prompting. Use
-      <code>--skip-theme</code> if you will add theme later. Use
-      <code>add &lt;name&gt; --force</code> to overwrite an existing component
-      folder.
-    </p>
-  </section>
-
-  <section>
-    <h2>2. Configure output directory</h2>
-    <p>
-      <code>elemental.json</code> records the path you chose:
-    </p>
-    <app-code-block [code]="configCode" language="json" />
-    <p>
-      Nx, <code>ng</code>, and standalone apps often keep UI source outside
-      <code>src/app/ui</code>. Set that path during <code>init</code> — later
-      <code>add</code> commands use the same folder.
+      Sass only accepts <code>&#64;use</code> before other rules. If your
+      stylesheet already had rules, move the two new lines to the top of the
+      file, or the build fails with "&#64;use rules must be written before any
+      other rules".
     </p>
   </section>
 
   <section>
-    <h2>3. Theme &amp; typography</h2>
+    <h2 id="init-in-a-library">
+      Put components in a library or another folder
+    </h2>
     <p>
-      <code>init</code> copies tokens and typography utilities and, when it finds
-      a global stylesheet, appends both <code>@use</code> lines. If you skipped
-      theme, add it later:
+      Pass <code>--path</code> to skip the question, and <code>--yes</code> to
+      accept the other defaults. This suits Nx workspaces and scripts.
     </p>
-    <app-code-block [code]="themeAddCode" language="shell" />
-    <p>Ensure your Angular styles configuration includes a global stylesheet:</p>
-    <app-code-block [code]="angularJsonNote" language="json" />
+    <app-docs-snippet [code]="initPathCode" />
     <p>
-      Load Inter, then import tokens and typography. Use
-      <code>.el-text-h1</code> … <code>.el-text-muted</code> for prose:
+      The folder is saved in <code>elemental.json</code>, and every later
+      <code>add</code> uses it:
     </p>
-    <app-code-block [code]="stylesCode" language="scss" />
+    <app-code-block [code]="configCode" />
+  </section>
+
+  <section>
+    <h2 id="load-the-font">Load the font</h2>
     <p>
-      See <a routerLink="/docs/theming">Theming</a> for editing BRAND colors, dark
-      mode with <code>setMode</code>, and scoped overrides.
+      Components use <code>--el-font-sans</code>, which is Inter with a
+      system-font fallback. The CLI does not download fonts. Add Inter to
+      <code>src/index.html</code>:
+    </p>
+    <app-code-block [code]="fontLinkCode" />
+    <p>
+      To use your app's own font instead, set the token after the
+      <code>&#64;use</code> lines.
+      <a routerLink="/docs/typography">Typography</a> lists the text sizes.
+    </p>
+    <app-code-block [code]="fontOverrideCode" />
+  </section>
+
+  <section>
+    <h2 id="add-icons">Add icons</h2>
+    <p>
+      <code>el-icon</code> renders Font Awesome 6 glyphs. 34 of the 63 catalog
+      entries use it for chevrons, checks and spinners, including button,
+      checkbox, select and dialog, so most apps need it. Install version 6 of
+      the free package; the site and stories are built against 6.7:
+    </p>
+    <app-docs-snippet [code]="fontAwesomeCode" />
+    <p>
+      The CLI copies <code>icon</code> the first time a component needs it. Then
+      load its stylesheet once, below the theme lines:
+    </p>
+    <app-code-block [code]="fontAwesomeStylesCode" />
+  </section>
+
+  <section>
+    <h2 id="add-a-component">Add a component</h2>
+    <app-docs-snippet [code]="addCode" />
+    <p class="docs-guide-label">Output</p>
+    <pre class="docs-guide-output">{{ addOutput }}</pre>
+    <p>
+      The folder now holds <code>button.ts</code>, <code>button.html</code> and
+      <code>button.scss</code>. Import <code>ElButton</code> from that path in
+      any standalone component. To add several at once, list them:
+      <code>npx &#64;ng-elemental/cli add input select checkbox</code>.
+    </p>
+    <p>
+      The <a routerLink="/docs/cli">CLI page</a> has every flag, including how
+      to update a component you already added.
     </p>
   </section>
 
   <section>
-    <h2>4. Add Font Awesome (icons)</h2>
+    <h2 id="use-an-agent">Let a coding agent do it</h2>
     <p>
-      Only needed when using <code>el-icon</code> or icon props on buttons and
-      chips. Install
-      <a href="https://fontawesome.com/" target="_blank" rel="noopener noreferrer">Font Awesome 6</a>
-      and import <code>fontawesome.scss</code> alongside your tokens.
-    </p>
-    <app-code-block [code]="fontAwesomeCode" language="shell" />
-    <p>Import Font Awesome in <code>src/styles.scss</code> (after tokens):</p>
-    <app-code-block [code]="fontAwesomeStylesCode" language="scss" />
-  </section>
-
-  <section>
-    <h2>5. Add components</h2>
-    <p>Copy the components you need into your project:</p>
-    <app-code-block [code]="addComponentsCode" language="shell" />
-    <p>
-      Each component page documents how to customize its appearance via design
-      tokens.
-    </p>
-  </section>
-
-  <section>
-    <h2>Agents (MCP)</h2>
-    <p>
-      Coding agents can search, inspect, and install the same components through
-      <code>@ng-elemental/mcp</code>. From the project root:
-    </p>
-    <app-code-block [code]="mcpInitCode" language="shell" />
-    <p>
-      See <a routerLink="/docs/mcp">MCP server</a> for Cursor, Claude Code, VS Code,
-      and Codex config.
-    </p>
-  </section>
-
-  <section>
-    <h2>CLI reference</h2>
-    <div class="docs-props-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Command</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>npx @ng-elemental/cli init [--yes] [--path &lt;dir&gt;] [--skip-theme]</code></td>
-            <td>Create config, prompt for the components path, and install theme tokens</td>
-          </tr>
-          <tr>
-            <td><code>npx @ng-elemental/cli list [--kind]</code></td>
-            <td>Print the copy-paste catalog (name, title, kind)</td>
-          </tr>
-          <tr>
-            <td><code>npx @ng-elemental/cli add &lt;name&gt; [more names…] [--force]</code></td>
-            <td>Copy one or more components into your project, plus any missing dependencies</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p>
-      Available components: <code>theme</code>, <code>icon</code>, <code>button</code>, <code>label</code>, <code>form-error</code>, <code>input</code>, <code>checkbox</code>, <code>slide-toggle</code>, <code>radio</code>, <code>select</code>, <code>datepicker</code>, <code>chip</code>, <code>badge</code>, <code>progress</code>, <code>avatar</code>, <code>card</code>, <code>list</code>, <code>tree</code>, <code>carousel</code>, <code>infinite-scroll</code>, <code>attachment</code>, <code>file-upload</code>, <code>tabs</code>, <code>segmented-button</code>.
+      The <a routerLink="/docs/mcp">MCP server</a> gives an agent the same
+      catalog, plus each component's source and examples, so it can pick a
+      component and wire it into a page.
     </p>
   </section>
 </article>
