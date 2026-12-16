@@ -4,7 +4,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { ElButton } from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
 
 @Component({
   selector: 'app-docs-snippet',

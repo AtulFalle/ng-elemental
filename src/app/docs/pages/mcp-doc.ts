@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import { CodeBlock } from '../ui/code-block';
 import { DocsSnippet } from '../ui/docs-snippet';
 

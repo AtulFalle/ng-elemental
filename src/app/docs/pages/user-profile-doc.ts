@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElAvatar,
-  ElButton,
-  ElCard,
-  ElKeyValue,
-  ElKeyValueItem,
-  ElSkeleton,
-} from '@ng-elemental/ui';
+import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElCard } from '@ng-elemental/ui/card/card';
+import { ElKeyValue } from '@ng-elemental/ui/key-value/key-value';
+import { ElKeyValueItem } from '@ng-elemental/ui/key-value/key-value-item';
+import { ElSkeleton } from '@ng-elemental/ui/skeleton/skeleton';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
 import { DocsPager } from '../ui/docs-pager';

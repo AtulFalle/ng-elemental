@@ -5,17 +5,12 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  EL_SHEET_DATA,
-  ElButton,
-  ElSheet,
-  ElSheetClose,
-  ElSheetRef,
-  ElSheetService,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElSheet, ElSheetClose } from '@ng-elemental/ui/sheet/sheet';
+import { ElSheetRef } from '@ng-elemental/ui/sheet/sheet-ref';
+import { ElSheetService } from '@ng-elemental/ui/sheet/sheet.service';
+import { EL_SHEET_DATA } from '@ng-elemental/ui/sheet/sheet.token';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

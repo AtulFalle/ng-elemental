@@ -1,5 +1,19 @@
 # NgElemental
 
+Angular components you copy into your app: plain Angular + SCSS, no Tailwind, no CDK, no runtime package.
+Comes with an MCP server so your coding agent installs real components instead of writing its own.
+
+```sh
+npx @ng-elemental/cli init
+npx @ng-elemental/cli add dialog
+```
+
+<!-- Demo GIF goes here once recorded with docs/demo-cli.tape:
+<img src="docs/assets/demo-cli.gif" alt="init, add dialog, and the dialog running in the app" width="800">
+-->
+
+[Docs and live examples](https://ng-elemental.vercel.app/) · [Component catalog](https://ng-elemental.vercel.app/docs) · [Agent setup](#mcp--ai-agent-integration) · [npm (CLI)](https://www.npmjs.com/package/@ng-elemental/cli) · [npm (MCP)](https://www.npmjs.com/package/@ng-elemental/mcp)
+
 [![npm version](https://img.shields.io/npm/v/@ng-elemental/cli.svg)](https://www.npmjs.com/package/@ng-elemental/cli)
 [![MCP](https://img.shields.io/npm/v/@ng-elemental/mcp.svg?label=%40ng-elemental%2Fmcp)](https://www.npmjs.com/package/@ng-elemental/mcp)
 [![CLI monthly downloads](https://img.shields.io/npm/dm/@ng-elemental/cli.svg?label=CLI%20downloads%2Fmo)](https://www.npmjs.com/package/@ng-elemental/cli)
@@ -8,11 +22,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-ng--elemental.vercel.app-blue)](https://ng-elemental.vercel.app/)
 
-**Copy-paste Angular UI components — you receive the source, you own the code.**
-
-Run the CLI, and component source files (TypeScript, HTML, SCSS) are written directly into your project. There is no runtime library to import, no version to pin, and no black-box dependency to fight. Adapt styling, behavior, and structure as freely as first-party code.
-
-> **Links:** [Website & Docs](https://ng-elemental.vercel.app/) · [Component catalog](https://ng-elemental.vercel.app/docs) · [npm (CLI)](https://www.npmjs.com/package/@ng-elemental/cli) · [npm (MCP)](https://www.npmjs.com/package/@ng-elemental/mcp) · [MCP endpoint](https://ng-elemental.vercel.app/mcp) · [GitHub](https://github.com/AtulFalle/ng-elemental)
+The CLI writes each component's TypeScript, HTML and SCSS into your project. There is no runtime library to import and no version to pin: change styling, behaviour and structure as you would any first-party code.
 
 ---
 
@@ -241,7 +251,7 @@ Or add manually to `.cursor/mcp.json`:
 
 ### Configure with the remote HTTP endpoint
 
-A production MCP server is deployed at `https://ng-elemental.vercel.app/mcp` with the website on every `master` commit. Pull requests get a Vercel preview of the same app. Use the HTTP URL to avoid local `npx` startup time:
+A production MCP server is deployed at `https://ng-elemental.vercel.app/mcp` with the website on every `master` commit. Pull requests and other branches are not deployed. Use the HTTP URL to avoid local `npx` startup time:
 
 ```json
 {

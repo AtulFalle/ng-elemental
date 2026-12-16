@@ -4,15 +4,10 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElInfiniteScroll,
-  ElList,
-  ElListItem,
-  ElProgress,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElInfiniteScroll } from '@ng-elemental/ui/infinite-scroll/infinite-scroll';
+import { ElList, ElListItem } from '@ng-elemental/ui/list/list';
+import { ElProgress } from '@ng-elemental/ui/progress/progress';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

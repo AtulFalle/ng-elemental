@@ -5,15 +5,11 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElButton,
-  ElFormError,
-  ElInput,
-  ElLabel,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
+import { ElInput } from '@ng-elemental/ui/input/input';
+import { ElLabel } from '@ng-elemental/ui/label/label';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
 import { DocsPager } from '../ui/docs-pager';

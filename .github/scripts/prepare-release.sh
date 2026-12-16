@@ -14,6 +14,13 @@ for (const path of ['packages/cli/package.json', 'packages/mcp/package.json']) {
   }
   fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + '\n');
 }
+const serverPath = 'packages/mcp/server.json';
+const server = JSON.parse(fs.readFileSync(serverPath, 'utf8'));
+server.version = process.argv[1];
+for (const entry of server.packages ?? []) {
+  entry.version = process.argv[1];
+}
+fs.writeFileSync(serverPath, JSON.stringify(server, null, 2) + '\n');
 " "$VERSION"
 
 node .github/scripts/finalize-changelog.mjs "$VERSION" "$DATE"

@@ -38,7 +38,6 @@
 'area:release':
   - changed-files:
       - any-glob-to-any-file:
-          - 'CHANGELOG.md'
           - '.github/workflows/prepare-release.yml'
           - '.github/workflows/publish-release.yml'
           - '.github/scripts/**'

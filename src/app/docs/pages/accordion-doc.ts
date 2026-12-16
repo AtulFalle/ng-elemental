@@ -6,14 +6,12 @@ import {
   ElAccordionItem,
   ElAccordionSubtitle,
   ElAccordionTitle,
-  ElButton,
-  ElChip,
-  ElIcon,
-  ElTab,
-  ElTabContent,
-  ElTabs,
   type ElAccordionValue,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/accordion/accordion';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElChip } from '@ng-elemental/ui/chip/chip';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

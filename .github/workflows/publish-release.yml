@@ -22,7 +22,8 @@ jobs:
     if: >
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.merged == true &&
-       contains(github.event.pull_request.labels.*.name, 'area:release'))
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.event.pull_request.head.ref, 'release/v'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -196,3 +197,11 @@ jobs:
             --title "$TAG" \
             --notes "$NOTES" \
             --verify-tag
+
+  mcp-registry:
+    name: MCP Registry
+    needs: publish
+    uses: ./.github/workflows/publish-mcp-registry.yml
+    permissions:
+      contents: read
+      id-token: write
