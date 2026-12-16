@@ -251,7 +251,7 @@ Or add manually to `.cursor/mcp.json`:
 
 ### Configure with the remote HTTP endpoint
 
-A production MCP server is deployed at `https://ng-elemental.vercel.app/mcp` with the website on every `master` commit. Pull requests get a Vercel preview of the same app. Use the HTTP URL to avoid local `npx` startup time:
+A production MCP server is deployed at `https://ng-elemental.vercel.app/mcp` with the website on every `master` commit. Pull requests and other branches are not deployed. Use the HTTP URL to avoid local `npx` startup time:
 
 ```json
 {

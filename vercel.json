@@ -5,6 +5,12 @@
   "outputDirectory": "dist/ng-elemental/browser",
   "installCommand": "npm ci",
   "trailingSlash": false,
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "master": true
+    }
+  },
   "functions": {
     "api/mcp.mjs": {
       "maxDuration": 30,
