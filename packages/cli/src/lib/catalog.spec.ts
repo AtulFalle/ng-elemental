@@ -53,6 +53,12 @@ describe('component catalog', () => {
     expect(() => getCatalogEntry('not-a-widget')).toThrow(/unknown component/i);
   });
 
+  it('suggests close component names for typos and keyword matches', () => {
+    expect(() => getCatalogEntry('kanbn')).toThrow(/^Did you mean "kanban"\?\nUnknown component "kanbn"/);
+    expect(() => getCatalogEntry('modal')).toThrow(/Did you mean .*"dialog"/);
+    expect(() => getCatalogEntry('split pane')).toThrow(/Did you mean .*"resizable"/);
+  });
+
   it('maps intent keywords to the right components', () => {
     expect(searchCatalog('dropdown').map((entry) => entry.name)).toContain('select');
     expect(searchCatalog('modal').map((entry) => entry.name)).toContain('dialog');

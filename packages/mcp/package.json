@@ -3,6 +3,7 @@
   "version": "1.2.0",
   "license": "MIT",
   "description": "MCP server for searching, inspecting, and installing NgElemental Angular components",
+  "mcpName": "io.github.AtulFalle/ng-elemental",
   "keywords": [
     "angular",
     "mcp",
