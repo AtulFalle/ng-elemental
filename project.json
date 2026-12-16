@@ -78,6 +78,9 @@
         "development": {
           "buildTarget": "ng-elemental:build:development"
         }
+      },
+      "readyWhen": {
+        "signal": true
       }
     },
     "extract-i18n": {
@@ -98,15 +101,15 @@
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
       "options": {
         "buildTarget": "ng-elemental:build",
         "staticFilePath": "dist/ng-elemental/browser",
         "spa": true
-      },
-      "readyWhen": {
-        "signal": true
-      },
-      "dependsOn": ["build"]
+      }
     },
     "storybook": {
       "executor": "@storybook/angular-vite:start-storybook",
