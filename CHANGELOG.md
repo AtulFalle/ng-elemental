@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElKanban` — board of columns bound with `[(columns)]`; cards move within and between columns by pointer or keyboard (Left/Right while picked up), `cardMove` reports both columns and indexes, per-column `limit` (WIP count turns red above it) and `locked`, an empty-column hint, and an `elKanbanCard` template
 - `ElKanban` `enforceLimits` — a column at its `limit` refuses cards from other columns (pointer drops stay put, Left/Right skip it) while its own cards can still move out; `collapsible` adds a header button that folds a column into a strip (`collapsed` on the column, `columnToggle` output). `ElSortableList` gets the matching `acceptIncoming` input
 - `ElSortableGroup` (`[elSortableGroup]`) — connects the `el-sortable-list`s inside it so rows move between lists by pointer drag or Left/Right while picked up; emits `transfer` with `previousKey` / `currentKey` and both indexes. New `key` input on `ElSortableList`, plus `transferSortableItem` and `sortableInsertIndex` helpers
+- Docs site: CLI (`/docs/cli`) and Typography (`/docs/typography`) guide pages; Introduction, Installation, Theming and MCP rewritten around tasks, with CLI output copied from real runs. The Introduction's component list is now built from the sidebar data, so its links work and new pages appear on their own
 
 ### Fixed
 

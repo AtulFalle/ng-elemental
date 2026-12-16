@@ -148,11 +148,17 @@ export const DOC_NAV: DocNavSection[] = [
   },
   {
     title: 'Tooling',
-    items: [{ label: 'MCP server', path: '/docs/mcp' }],
+    items: [
+      { label: 'CLI', path: '/docs/cli' },
+      { label: 'MCP server', path: '/docs/mcp' },
+    ],
   },
   {
     title: 'Foundations',
-    items: [{ label: 'Theming', path: '/docs/theming' }],
+    items: [
+      { label: 'Theming', path: '/docs/theming' },
+      { label: 'Typography', path: '/docs/typography' },
+    ],
   },
   ...componentSections(),
 ];

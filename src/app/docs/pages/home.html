@@ -2,134 +2,116 @@
   <header class="docs-page__header">
     <h1>Introduction</h1>
     <p class="docs-lead">
-      NgElemental provides copy-paste Angular UI components. Run the CLI and
-      component source files land in your project — you own and customize the
-      code.
+      NgElemental is a set of Angular components you copy into your project. The
+      CLI writes each component's TypeScript, HTML and SCSS into a folder you
+      choose. After that the code is yours. Your app does not install or import
+      an NgElemental package.
     </p>
   </header>
 
   <section>
-    <h2>What makes it different</h2>
+    <h2 id="how-it-differs">How it differs from an npm UI package</h2>
+    <div class="docs-guide-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">npm UI package</th>
+            <th scope="col">NgElemental</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Import from</td>
+            <td><code>&#64;vendor/ui</code></td>
+            <td><code>./ui/button/button</code>, a file in your repo</td>
+          </tr>
+          <tr>
+            <td>Change markup or styles</td>
+            <td>Override from outside, or fork</td>
+            <td>Edit the file</td>
+          </tr>
+          <tr>
+            <td>Upgrades</td>
+            <td>Bump the version, get every change</td>
+            <td>Re-run <code>add button --force</code> and review the diff</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <p>
-      NgElemental is not a traditional npm UI library. Components are added as
-      source (TypeScript, HTML, SCSS) so you can adapt styling, behavior, and
-      structure without fighting a black-box dependency.
+      Components share one set of CSS custom properties (<code>--el-*</code>)
+      from the theme, so a colour change in <code>tokens.scss</code> reaches all
+      of them. Styles are plain SCSS with BEM class names. Tailwind is not used
+      or needed.
     </p>
   </section>
 
   <section>
-    <h2>Requirements</h2>
-    <ul>
-      <li><strong>Angular</strong> 22 or later</li>
-      <li><strong>Node.js</strong> 24 or later (for the CLI)</li>
-      <li>
-        <strong>Theme</strong> — installed by <code>npx @ng-elemental/cli init</code>
-        (or later with <code>add theme</code>). Includes design tokens. Point
-        <code>--el-font-sans</code> (Inter by default) and load the Inter face
-        in global styles.
-      </li>
-      <li>
-        <strong>Font Awesome 6</strong> (optional) — required only when using
-        <code>el-icon</code> or icon props on buttons and chips. Install
-        <code>&#64;fortawesome/fontawesome-free</code> and import
-        <code>fontawesome.scss</code> once in global styles.
-      </li>
-    </ul>
-    <p>
-      Components use encapsulated SCSS with BEM-style class names and design
-      tokens as CSS custom properties. Tailwind is not required.
-    </p>
-    <p>
-      See <a routerLink="/docs/installation">Installation</a> for step-by-step setup
-      of theme, fonts, and icons. Agents can use the
-      <a routerLink="/docs/mcp">MCP server</a> instead of typing CLI commands.
-    </p>
+    <h2 id="requirements">Requirements</h2>
+    <div class="docs-guide-table">
+      <table>
+        <tbody>
+          <tr>
+            <td>Angular</td>
+            <td>22 or later</td>
+          </tr>
+          <tr>
+            <td>Node.js</td>
+            <td>24 or later, to run the CLI</td>
+          </tr>
+          <tr>
+            <td>Font Awesome 6</td>
+            <td>
+              Only if you use <code>el-icon</code>, or a component that shows
+              icons (button, chip, checkbox and others). See
+              <a routerLink="/docs/installation" fragment="add-icons"
+                >Add icons</a
+              >.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section>
-    <h2>Quick start</h2>
-    <p>From your Angular project:</p>
-    <app-code-block [code]="quickStartCode" language="shell" />
+    <h2 id="add-your-first-component">Add your first component</h2>
     <p>
-      <code>init</code> creates <code>elemental.json</code> and a components
-      directory (default: <code>src/app/ui</code>).
+      From the root of an Angular project, create
+      <code>elemental.json</code> and copy the theme:
     </p>
+    <app-docs-snippet [code]="initCode" />
     <p>
-      <code>add</code> copies the selected component into that directory. See
-      <a routerLink="/docs/installation">Installation</a> for full setup including
-      typography.
+      Then copy a component. Button also brings in <code>icon</code>, which it
+      needs.
     </p>
-  </section>
-
-  <section>
-    <h2>Usage</h2>
-    <p>Import the copied component in a standalone Angular component:</p>
+    <app-docs-snippet [code]="addCode" />
+    <p>Import it like any other standalone component in your app:</p>
     <app-code-block [code]="usageCode" />
-  </section>
-
-  <section>
-    <h2>Theming</h2>
     <p>
-      Open <code>tokens.scss</code> and edit the BRAND block. Changing
-      <code>--el-color-primary</code> updates buttons, chips, and other
-      widgets — no need to fork component styles.
+      <a routerLink="/docs/installation">Installation</a> covers fonts, icons
+      and projects where components live outside <code>src/app/ui</code>.
     </p>
-    <p><a routerLink="/docs/theming">Read the theming guide →</a></p>
   </section>
 
   <section>
-    <h2>Available components</h2>
-    <ul class="docs-link-list">
-      <li><a routerLink="/components/icon">Icon</a> — Font Awesome icons by name</li>
-      <li><a routerLink="/components/button">Button</a> — primary actions and form controls</li>
-      <li><a routerLink="/components/label">Label</a> — accessible form labels</li>
-      <li><a routerLink="/components/form-error">Form Error</a> — presentational validation message</li>
-      <li><a routerLink="/components/input">Input</a> — text field with types, prefix/suffix, and optional mask</li>
-      <li><a routerLink="/components/checkbox">Checkbox</a> — Material Design 3 checkbox with label text</li>
-      <li><a routerLink="/components/slide-toggle">Slide Toggle</a> — on/off switch with size and label position</li>
-      <li><a routerLink="/components/select">Select</a> — combobox with custom items, groups, and multi-select</li>
-      <li><a routerLink="/components/autocomplete">Autocomplete</a> — editable combobox with filtered suggestions and separate query vs value</li>
-      <li><a routerLink="/components/datepicker">Date Picker</a> — calendar and analog clock with DD-MM-YYYY / HH:MM fields</li>
-      <li><a routerLink="/components/date-range-picker">Date Range Picker</a> — start–end calendar series with DD-MM-YYYY fields</li>
-      <li><a routerLink="/components/chip">Chip</a> — assist, filter, and suggestion chips with start/end icons</li>
-      <li><a routerLink="/components/badge">Badge</a> — notification overlay or inline count pill (not a chip)</li>
-      <li><a routerLink="/components/progress">Progress</a> — line and circle progress (determinate + indeterminate)</li>
-      <li><a routerLink="/components/slider">Slider</a> — single or range value picker with step and ticks</li>
-      <li><a routerLink="/components/carousel">Carousel</a> — slide track with previous/next, dots, loop, and autoplay</li>
-      <li><a routerLink="/components/avatar">Avatar</a> — image, initials, or icon fallback</li>
-      <li><a routerLink="/components/card">Card</a> — slot-based content container (media, header, content, footer)</li>
-      <li><a routerLink="/components/container">Container</a> — centered max-width page wrapper</li>
-      <li><a routerLink="/components/stack">Stack</a> — flex row or column with token gaps</li>
-      <li><a routerLink="/components/grid">Grid</a> — CSS grid with fixed columns or auto-fit</li>
-      <li><a routerLink="/components/aspect-ratio">Aspect Ratio</a> — media box with a locked ratio</li>
-      <li><a routerLink="/components/scroll-area">Scroll Area</a> — native overflow with a styled scrollbar</li>
-      <li><a routerLink="/components/separator">Separator</a> — horizontal or vertical rule</li>
-      <li><a routerLink="/components/resizable">Resizable</a> — split panes with a draggable handle</li>
-      <li><a routerLink="/components/list">List</a> — stacked rows with leading, title, description, and trailing slots</li>
-      <li><a routerLink="/components/tree">Tree</a> — file-manager hierarchy with row actions, checkboxes, virtualization, and load more</li>
-      <li><a routerLink="/components/infinite-scroll">Infinite Scroll</a> — directive that loads the next page when you reach the end</li>
-      <li><a routerLink="/components/attachment">Attachment</a> — file/image card with upload states and actions</li>
-      <li><a routerLink="/components/file-upload">File Upload</a> — dropzone + file picker with attachment list</li>
-      <li><a routerLink="/components/tabs">Tabs</a> — tablist with ng-template panels and overflow chevrons</li>
-      <li><a routerLink="/components/stepper">Stepper</a> — numbered steps with ng-template panels</li>
-      <li><a routerLink="/components/accordion">Accordion</a> — expandable sections with single or multiple open panels</li>
-      <li><a routerLink="/components/table">Table</a> — data table with string cells, per-column templates, sort, and expand</li>
-      <li><a routerLink="/components/pagination">Pagination</a> — page window with optional page size</li>
-      <li><a routerLink="/components/skeleton">Skeleton</a> — loading placeholders, or cover any host with <code>[elSkeleton]</code></li>
-      <li><a routerLink="/components/breadcrumb">Breadcrumb</a> — navigation trail with current page</li>
-      <li><a routerLink="/components/navigation">Navigation</a> — sidebar nav with rail or soft rows, slots, and expandable parents</li>
-      <li><a routerLink="/components/tooltip">Tooltip</a> — hover and focus label on any host</li>
-      <li><a routerLink="/components/menu">Menu</a> — command menu with nested panels and a context trigger</li>
-      <li><a routerLink="/components/menubar">Menubar</a> — horizontal application menu bar</li>
-      <li><a routerLink="/components/popover">Popover</a> — positioned overlay for arbitrary content</li>
-      <li><a routerLink="/components/dialog">Dialog</a> — modal overlay with slots or ElDialogService.open()</li>
-      <li><a routerLink="/components/sheet">Sheet</a> — edge panel with slots or ElSheetService.open()</li>
-      <li><a routerLink="/components/drawer">Drawer</a> — side panel with slots or ElDrawerService.open()</li>
-      <li><a routerLink="/components/alert">Alert</a> — inline status banner</li>
-      <li><a routerLink="/components/toast">Toast</a> — overlay notifications with a toaster and service</li>
-      <li><a routerLink="/components/snackbar">Snackbar</a> — bar with a built-in action or projected bulk controls, or ElSnackbarService.open()</li>
-      <li><a routerLink="/components/empty-state">Empty State</a> — placeholder with icon, copy, and actions</li>
-      <li><a routerLink="/components/segmented-button">Segmented Button</a> — single-choice view or option switcher</li>
-    </ul>
+    <h2 id="components">Components</h2>
+    <p>
+      {{ componentCount }} pages, grouped the same way as the sidebar. Each one
+      has a live example, the install command and the full API.
+    </p>
+    <div class="docs-guide-index">
+      @for (group of groups; track group.title) {
+      <div>
+        <h3>{{ group.title }}</h3>
+        <ul>
+          @for (page of group.pages; track page.path) {
+          <li><a [routerLink]="page.path">{{ page.label }}</a></li>
+          }
+        </ul>
+      </div>
+      }
+    </div>
   </section>
 </article>
