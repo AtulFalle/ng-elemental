@@ -155,6 +155,48 @@
   </section>
 
   <section>
+    <h2 id="reorder-rename-and-add-columns">Reorder, rename and add columns</h2>
+    <p class="docs-page__section-lead">
+      <code>reorderableColumns</code> adds "Move left" and "Move right" buttons to each header, and
+      <code>renamableColumns</code> adds a rename button that turns the title into a text field.
+      <kbd>Enter</kbd> or leaving the field saves, <kbd>Escape</kbd> cancels, and an empty name is
+      ignored. Both update <code>[(columns)]</code> and emit <code>columnMove</code> or
+      <code>columnRename</code> so you can save the board layout.
+    </p>
+    <p class="docs-page__section-lead">
+      Adding a column needs no API: append to the <code>columns</code> signal. Give the new column
+      an id that is not in use yet.
+    </p>
+    <app-docs-example [code]="columnsCode">
+      <div class="docs-field-demo docs-stack">
+        <el-kanban
+          [(columns)]="editorialBoard"
+          ariaLabel="Editorial calendar"
+          reorderableColumns
+          renamableColumns
+          (columnMove)="onColumnMove($event)"
+          (columnRename)="onColumnRename($event)"
+        >
+          <ng-template elKanbanCard let-card>
+            <div class="docs-kanban-demo__card">
+              <span>{{ card.title }}</span>
+              <span class="docs-kanban-demo__meta">{{ card.id }} · {{ card.assignee }}</span>
+            </div>
+          </ng-template>
+        </el-kanban>
+        <div class="docs-row">
+          <el-button variant="outline" size="sm" (click)="addColumn()">Add column</el-button>
+          <span class="docs-kanban-demo__meta" aria-live="polite">{{ lastColumnChange() }}</span>
+        </div>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__section-lead">
+      Not supported yet: dragging a column by its header, deleting a column from the board, and
+      swimlanes.
+    </p>
+  </section>
+
+  <section>
     <h2 id="keyboard">Keyboard</h2>
     <p class="docs-page__section-lead">
       Keys act on the focused handle. Each column is one Tab stop.

@@ -1,12 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElBreadcrumb,
-  ElBreadcrumbItem,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElBreadcrumb, ElBreadcrumbItem } from '@ng-elemental/ui/breadcrumb/breadcrumb';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
@@ -36,11 +31,9 @@ import { PropsTable } from '../ui/props-table';
 export class BreadcrumbDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add breadcrumb`;
+  protected readonly addCode = `npx @ng-elemental/cli add breadcrumb`;
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon`;
 
   protected readonly manualFilesCode = `ui/breadcrumb/breadcrumb.ts
 ui/breadcrumb/breadcrumb.html
@@ -51,33 +44,38 @@ ui/breadcrumb/breadcrumb-item.scss`;
 
   protected readonly importSnippet = `import { ElBreadcrumb, ElBreadcrumbItem } from './ui/breadcrumb/breadcrumb';`;
 
-  protected readonly usageSnippet = `<el-breadcrumb ariaLabel="Breadcrumb">
-  <el-breadcrumb-item href="/">Home</el-breadcrumb-item>
-  <el-breadcrumb-item href="/docs">Components</el-breadcrumb-item>
-  <el-breadcrumb-item current>Chip</el-breadcrumb-item>
+  protected readonly usageSnippet = `<el-breadcrumb>
+  <el-breadcrumb-item href="/invoices">Invoices</el-breadcrumb-item>
+  <el-breadcrumb-item current>INV-2041</el-breadcrumb-item>
 </el-breadcrumb>`;
 
-  protected readonly currentPageCode = `<el-breadcrumb>
-  <el-breadcrumb-item href="/">Home</el-breadcrumb-item>
-  <el-breadcrumb-item current>Overview</el-breadcrumb-item>
+  protected readonly heroCode = `<el-breadcrumb>
+  <el-breadcrumb-item href="/billing">Billing</el-breadcrumb-item>
+  <el-breadcrumb-item href="/billing/invoices">Invoices</el-breadcrumb-item>
+  <el-breadcrumb-item current>INV-2041 · Northpeak Logistics</el-breadcrumb-item>
 </el-breadcrumb>`;
 
-  protected readonly customLinkCode = `<el-breadcrumb-item>
-  <a routerLink="/docs">Docs</a>
-</el-breadcrumb-item>
-<el-breadcrumb-item current>Breadcrumb</el-breadcrumb-item>`;
+  protected readonly longCode = `<el-breadcrumb>
+  <el-breadcrumb-item href="/projects">Projects</el-breadcrumb-item>
+  <el-breadcrumb-item href="/projects/website-relaunch-2027-emea-and-north-america">
+    Website relaunch 2027 for EMEA and North America
+  </el-breadcrumb-item>
+  <el-breadcrumb-item href="/projects/website-relaunch/tasks">Tasks</el-breadcrumb-item>
+  <el-breadcrumb-item current>
+    Migrate the pricing page to the new CMS and redirect the old URLs
+  </el-breadcrumb-item>
+</el-breadcrumb>`;
 
-  protected readonly longLabelCode = `<div style="max-width: 22rem;">
-  <el-breadcrumb>
-    <el-breadcrumb-item href="/">Home</el-breadcrumb-item>
-    <el-breadcrumb-item current>
-      Quarterly planning notes for the North American regional strategy review
-    </el-breadcrumb-item>
-  </el-breadcrumb>
-</div>`;
+  protected readonly labelCode = `<el-breadcrumb ariaLabel="Folder path">
+  <el-breadcrumb-item href="/files">Shared drive</el-breadcrumb-item>
+  <el-breadcrumb-item href="/files/finance">Finance</el-breadcrumb-item>
+  <el-breadcrumb-item href="/files/finance/2026">2026</el-breadcrumb-item>
+  <el-breadcrumb-item current>Q4 receipts</el-breadcrumb-item>
+</el-breadcrumb>`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-on-surface: #111827;
+  protected readonly scopedTokensCode = `.settings-header {
+  --el-color-primary: #334155;
+  --el-color-primary-hover: #0f172a;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -85,19 +83,25 @@ ui/breadcrumb/breadcrumb-item.scss`;
       name: 'ariaLabel',
       type: 'string',
       default: "'Breadcrumb'",
-      description: 'Accessible name for the navigation landmark (el-breadcrumb).',
+      description:
+        'Name of the nav landmark on el-breadcrumb. Change it when a page has two trails.',
     },
+  ];
+
+  protected readonly itemProps: PropDefinition[] = [
     {
       name: 'href',
-      type: 'string',
-      default: '—',
-      description: 'Link target for el-breadcrumb-item. Ignored when current.',
+      type: 'string | undefined',
+      default: 'undefined',
+      description:
+        'Link target. Rendered as a plain href, so following it reloads the page.',
     },
     {
       name: 'current',
       type: 'boolean',
       default: 'false',
-      description: 'Marks the current page with aria-current="page" and skips the link.',
+      description:
+        'Marks the page you are on: bold, no link, aria-current="page". Set it on the last item.',
     },
   ];
 }

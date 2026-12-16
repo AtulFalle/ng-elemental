@@ -16,21 +16,47 @@
   color: var(--el-color-on-surface-variant);
 }
 
+.docs-theme-panel__lead code {
+  padding: 0 0.25rem;
+  border-radius: var(--el-radius-xs);
+  background: var(--el-color-surface-container);
+  font-family: var(--el-font-mono);
+  font-size: 0.75rem;
+  color: var(--el-color-on-surface);
+}
+
+// Stays in view while the token list scrolls, so every edit is visible next to its input.
 .docs-theme-panel__preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--el-space-2);
   padding: var(--el-space-3);
-  border: var(--el-border-width) solid var(--el-color-outline-variant);
   border-radius: var(--el-radius-sm);
   background: var(--el-color-surface-container);
+  box-shadow: 0 0 0 var(--el-space-2) var(--el-color-surface);
 }
 
 .docs-theme-panel__filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--el-space-2);
+}
+
+.docs-theme-panel__filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-1);
+  min-width: 0;
+}
+
+.docs-theme-panel__filter-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--el-color-on-surface-variant);
 }
 
 .docs-theme-panel__filters el-segmented-button {

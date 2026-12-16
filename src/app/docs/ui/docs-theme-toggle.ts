@@ -4,7 +4,9 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { ElButton, ElThemeService, ElTooltip } from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElThemeService } from '@ng-elemental/ui/theme/theme';
+import { ElTooltip } from '@ng-elemental/ui/tooltip/tooltip';
 
 @Component({
   selector: 'app-docs-theme-toggle',

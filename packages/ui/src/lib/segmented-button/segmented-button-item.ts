@@ -24,7 +24,6 @@ import { EL_SEGMENTED_BUTTON } from './segmented-button.token';
     '(click)': 'select()',
     '(keydown.enter)': 'select()',
     '(keydown.space)': 'onSpace($event)',
-    '(keydown)': 'onKeydown($event)',
   },
 })
 export class ElSegmentedButtonItem {
@@ -56,17 +55,6 @@ export class ElSegmentedButtonItem {
   onSpace(event: Event): void {
     event.preventDefault();
     this.select();
-  }
-
-  onKeydown(event: KeyboardEvent): void {
-    if (
-      event.key === 'ArrowRight' ||
-      event.key === 'ArrowDown' ||
-      event.key === 'ArrowLeft' ||
-      event.key === 'ArrowUp'
-    ) {
-      this.group.onKeydown(event);
-    }
   }
 
   focus(): void {

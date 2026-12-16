@@ -1,18 +1,16 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElChip } from '@ng-elemental/ui/chip/chip';
+import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
+import { ElLabel } from '@ng-elemental/ui/label/label';
 import {
-  ElChip,
-  ElFormError,
-  ElLabel,
   ElSelect,
   ElSelectGroup,
   ElSelectItem,
   ElSelectValue,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/select/select';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
