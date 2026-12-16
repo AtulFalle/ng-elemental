@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-16
+
 ### Added
 
 - `@ng-elemental/mcp` can be listed in the official MCP Registry: `mcpName` in its `package.json` and a `packages/mcp/server.json` (npm stdio package plus the hosted `https://ng-elemental.vercel.app/mcp` endpoint). `glama.json` at the repo root lets the maintainer manage the Glama listing
@@ -217,7 +219,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ElLabel` form-oriented label component (`ng-elemental add label`)
 
-[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.3.0
 [1.2.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.2.0
 [1.1.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.1.0
 [1.0.2]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.0.2
