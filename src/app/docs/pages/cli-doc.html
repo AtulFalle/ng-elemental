@@ -1,0 +1,128 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <h1>CLI</h1>
+    <p class="docs-lead">
+      <code>&#64;ng-elemental/cli</code> has three commands: <code>init</code>,
+      <code>add</code> and <code>list</code>. Run them with
+      <code>npx</code> from the project root. They only write files inside the
+      project.
+    </p>
+  </header>
+
+  <section>
+    <h2 id="set-up-a-project">Set up a project</h2>
+    <app-docs-snippet [code]="initCode" />
+    <p>
+      Creates <code>elemental.json</code>, copies the theme into
+      <code>&lt;componentsDir&gt;/theme</code>, and adds the theme's
+      <code>&#64;use</code>
+      lines to your global stylesheet. Running it again keeps the existing
+      <code>elemental.json</code> and does not copy the theme twice.
+    </p>
+    <div class="docs-guide-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Flag</th>
+            <th scope="col">What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--yes</code></td>
+            <td>Accept every default without asking.</td>
+          </tr>
+          <tr>
+            <td><code>--path &lt;dir&gt;</code></td>
+            <td>
+              Components folder, relative to the project root. Default
+              <code>src/app/ui</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><code>--skip-theme</code></td>
+            <td>
+              Don't copy the theme. Add it later with <code>add theme</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><code>--styles &lt;file&gt;</code></td>
+            <td>
+              Stylesheet to add the <code>&#64;use</code> lines to, when it
+              isn't found on its own.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <code>init</code> stops with an error outside an Angular project. It looks
+      for <code>&#64;angular/core</code> in <code>package.json</code>, or for an
+      <code>angular.json</code> or <code>project.json</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="add-components">Add components</h2>
+    <app-docs-snippet [code]="addManyCode" />
+    <p>
+      Each name becomes a folder under the components directory. Names can be
+      separated by spaces or commas. Dependencies that aren't there yet are
+      copied first: here,
+      <code>icon</code>, which checkbox and select both use.
+    </p>
+    <p class="docs-guide-label">Output</p>
+    <pre class="docs-guide-output">{{ addManyOutput }}</pre>
+    <p>
+      The CLI checks every name before writing anything. If one name is unknown,
+      or one folder already exists, it stops and copies nothing:
+    </p>
+    <pre class="docs-guide-output">{{ existsOutput }}</pre>
+  </section>
+
+  <section>
+    <h2 id="update-a-component">Update a component you already added</h2>
+    <app-docs-snippet [code]="forceCode" />
+    <p>
+      <code>--force</code> replaces the files in the component's folder with the
+      current version from the CLI. Your edits in those files are lost, so
+      commit first and read the diff afterwards. Dependencies that already exist
+      are left alone, even with <code>--force</code>. Update them by name.
+    </p>
+    <p>
+      The same applies to the theme: <code>add theme --force</code> resets
+      <code>tokens.scss</code>, including your BRAND colours.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="list-components">See what you can add</h2>
+    <app-docs-snippet [code]="listCode" />
+    <p>
+      Prints one line per entry: name, title, kind and a short description.
+      Filter by kind with <code>--kind component</code>, <code>directive</code>,
+      <code>service</code> or <code>theme</code>.
+    </p>
+    <pre class="docs-guide-output">{{ listOutput }}</pre>
+  </section>
+
+  <section>
+    <h2 id="elemental-json">elemental.json</h2>
+    <p>
+      One setting, written by <code>init</code>. Change it by hand to move
+      future <code>add</code> commands to another folder. Components already
+      copied stay where they are.
+    </p>
+    <app-code-block [code]="configCode" />
+  </section>
+
+  <section>
+    <h2 id="not-supported-yet">Not supported yet</h2>
+    <p>
+      There is no command to remove a component (delete its folder), or to check
+      which copied components differ from the latest version. Until then, re-run
+      <code>add --force</code> on a clean working tree and compare with
+      <code>git diff</code>.
+    </p>
+  </section>
+</article>

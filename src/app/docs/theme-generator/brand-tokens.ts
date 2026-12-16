@@ -21,7 +21,7 @@ export const PREVIEW_TOKEN_GROUPS: readonly BrandTokenGroup[] = [
   {
     id: 'primary-action',
     label: 'Primary action',
-    description: 'The filled Primary button and ghost button text',
+    description: 'The Primary button, and the Ghost button text',
     tokens: [
       {
         name: '--el-color-primary',
@@ -49,7 +49,7 @@ export const PREVIEW_TOKEN_GROUPS: readonly BrandTokenGroup[] = [
       {
         name: '--el-color-surface-container-highest',
         label: 'Fill',
-        description: 'Secondary button background (not the secondary token)',
+        description: 'Secondary button background. A surface token, not --el-color-secondary',
         light: '#cbd5e1',
         dark: '#334155',
         preview: true,
@@ -123,7 +123,7 @@ export const BRAND_TOKEN_GROUPS: readonly BrandTokenGroup[] = [
   {
     id: 'primary',
     label: 'Primary',
-    description: 'Main brand actions across the app',
+    description: 'Your brand colour. The most visible change',
     tokens: [
       {
         name: '--el-color-primary',
@@ -161,33 +161,33 @@ export const BRAND_TOKEN_GROUPS: readonly BrandTokenGroup[] = [
   {
     id: 'secondary',
     label: 'Secondary',
-    description: 'Alternate fills — rarely used directly by buttons',
+    description: 'The container pair colours selected chips, segmented buttons, badges, and selected list, tree and nav rows. The Secondary button uses surface tokens instead',
     tokens: [
       {
         name: '--el-color-secondary',
         label: 'Secondary',
-        description: 'Secondary role fills where components reference it',
+        description: 'Not read by any component. Kept for your own styles',
         light: '#f1f5f9',
         dark: '#1e293b',
       },
       {
         name: '--el-color-on-secondary',
         label: 'On secondary',
-        description: 'Text on secondary fills',
+        description: 'Not read by any component. Kept for your own styles',
         light: '#0f172a',
         dark: '#f8fafc',
       },
       {
         name: '--el-color-secondary-container',
         label: 'Secondary container',
-        description: 'Filled chip and quiet surface backgrounds',
+        description: 'Selected chip, segmented button, badge, and selected rows',
         light: '#f1f5f9',
         dark: '#1e293b',
       },
       {
         name: '--el-color-on-secondary-container',
         label: 'On secondary container',
-        description: 'Text on secondary container backgrounds',
+        description: 'Text and icons on the secondary container',
         light: '#0f172a',
         dark: '#f8fafc',
       },
@@ -196,33 +196,33 @@ export const BRAND_TOKEN_GROUPS: readonly BrandTokenGroup[] = [
   {
     id: 'tertiary',
     label: 'Tertiary',
-    description: 'Extra accent when primary and secondary are taken',
+    description: 'No component reads these. Kept for your own styles',
     tokens: [
       {
         name: '--el-color-tertiary',
         label: 'Tertiary',
-        description: 'Tertiary role fills for badges and accents',
+        description: 'Not read by any component',
         light: '#f1f5f9',
         dark: '#1e293b',
       },
       {
         name: '--el-color-on-tertiary',
         label: 'On tertiary',
-        description: 'Text on tertiary fills',
+        description: 'Not read by any component',
         light: '#0f172a',
         dark: '#f8fafc',
       },
       {
         name: '--el-color-tertiary-container',
         label: 'Tertiary container',
-        description: 'Soft tertiary tints and containers',
+        description: 'Not read by any component',
         light: '#e2e8f0',
         dark: '#334155',
       },
       {
         name: '--el-color-on-tertiary-container',
         label: 'On tertiary container',
-        description: 'Text on tertiary container backgrounds',
+        description: 'Not read by any component',
         light: '#0f172a',
         dark: '#f8fafc',
       },

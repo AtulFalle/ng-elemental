@@ -1,0 +1,7 @@
+// The live samples use the same utilities the CLI copies into a project.
+@use '../../../../packages/ui/src/lib/theme/typography';
+
+.docs-guide-type__sample {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElInput } from '@ng-elemental/ui/input/input';
 import { ElSkeleton, ElSkeletonDirective } from '@ng-elemental/ui/skeleton/skeleton';
@@ -16,6 +17,7 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    ElAvatar,
     ElButton,
     ElSkeleton,
     ElSkeletonDirective,
@@ -34,9 +36,10 @@ import { PropsTable } from '../ui/props-table';
 })
 export class SkeletonDocPage {
   protected readonly installTab = signal('cli');
+  protected readonly customerLoading = signal(true);
+  protected readonly formLoading = signal(true);
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add skeleton`;
+  protected readonly addCode = `npx @ng-elemental/cli add skeleton`;
 
   protected readonly manualFilesCode = `ui/skeleton/skeleton.ts
 ui/skeleton/skeleton.html
@@ -47,27 +50,52 @@ ui/skeleton/skeleton-target.ts`;
 
   protected readonly importSnippet = `import { ElSkeleton, ElSkeletonDirective } from './ui/skeleton/skeleton';`;
 
-  protected readonly usageSnippet = `<div aria-busy="true" aria-live="polite">
-  <el-skeleton [lines]="3" />
-</div>
-<button [elSkeleton]="loading">Save</button>`;
+  protected readonly usageSnippet = `<section [attr.aria-busy]="loading()">
+  @if (loading()) {
+    <el-skeleton [lines]="3" />
+  } @else {
+    <p>{{ summary() }}</p>
+  }
+</section>`;
 
-  protected readonly textCode = `<div aria-busy="true" aria-live="polite" style="width: 16rem">
-  <el-skeleton [lines]="4" />
-</div>`;
-
-  protected readonly shapesCode = `<div class="docs-row" style="align-items: flex-start">
+  protected readonly heroCode = `<div class="invoice-row" aria-busy="true">
   <el-skeleton variant="circular" />
-  <el-skeleton variant="rectangular" height="6rem" style="flex: 1" />
+  <el-skeleton class="invoice-row__text" [lines]="2" />
+  <el-skeleton variant="rectangular" width="4.5rem" height="1.5rem" />
 </div>`;
 
-  protected readonly hostCode = `<div aria-busy="true" class="docs-stack" style="max-width: 16rem">
-  <el-button elSkeleton>Save changes</el-button>
-  <el-input elSkeleton placeholder="Email" />
-</div>`;
+  protected readonly paragraphCode = `<el-skeleton [lines]="4" width="28rem" />`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-surface-container-highest: #e5e7eb;
+  protected readonly swapCode = `<article [attr.aria-busy]="loading()">
+  @if (loading()) {
+    <el-skeleton variant="circular" width="3rem" height="3rem" />
+    <el-skeleton [lines]="2" width="12rem" />
+    <el-skeleton variant="rectangular" height="2.5rem" />
+  } @else {
+    <el-avatar initials="PR" size="lg" />
+    <div>
+      <strong>Priya Raman</strong>
+      <span>Northpeak Logistics · customer since 2021</span>
+    </div>
+    <p>12 open invoices · €18,420.00 outstanding · last paid 3 Dec</p>
+  }
+</article>
+
+<el-button variant="secondary" size="sm" (click)="loading.set(!loading())">
+  {{ loading() ? 'Show content' : 'Show skeleton' }}
+</el-button>`;
+
+  protected readonly coverCode = `<form>
+  <el-input ariaLabel="Company name" value="Northpeak Logistics" [elSkeleton]="loading()" />
+  <el-input ariaLabel="VAT number" value="DE 811 907 980" [elSkeleton]="loading()" />
+  <el-button [elSkeleton]="loading()" [disabled]="loading()">Save details</el-button>
+</form>`;
+
+  protected readonly staticCode = `<el-skeleton [animation]="false" [lines]="2" width="16rem" />
+<el-button elSkeleton [elSkeletonAnimation]="false" disabled>Export CSV</el-button>`;
+
+  protected readonly scopedTokensCode = `.reports-panel {
+  --el-color-surface-container-highest: #e7e5e4;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -75,44 +103,49 @@ ui/skeleton/skeleton-target.ts`;
       name: 'variant',
       type: "'text' | 'circular' | 'rectangular'",
       default: "'text'",
-      description: 'Placeholder shape (el-skeleton).',
-    },
-    {
-      name: 'animation',
-      type: 'boolean',
-      default: 'true',
-      description: 'Shimmer animation on el-skeleton. Honors prefers-reduced-motion.',
+      description: 'text draws lines; circular and rectangular draw one block.',
     },
     {
       name: 'lines',
       type: 'number',
       default: '1',
-      description: 'Number of bars for the text variant.',
+      description:
+        'Number of lines for the text variant. The last of several is 70% wide.',
     },
     {
       name: 'width',
       type: 'string',
-      default: '—',
-      description: 'CSS width such as 100% or 2.5rem.',
+      default: 'undefined',
+      description: 'Any CSS width. Defaults to 100%, or 2.5rem for circular.',
     },
     {
       name: 'height',
       type: 'string',
-      default: '—',
-      description: 'CSS height for circular and rectangular variants.',
+      default: 'undefined',
+      description:
+        'Any CSS height for circular (2.5rem) and rectangular (8rem). Text lines are 0.75rem.',
     },
+    {
+      name: 'animation',
+      type: 'boolean',
+      default: 'true',
+      description: 'Shimmer. Off under prefers-reduced-motion either way.',
+    },
+  ];
+
+  protected readonly directiveProps: PropDefinition[] = [
     {
       name: 'elSkeleton',
       type: 'boolean',
       default: 'false',
       description:
-        'On any host: covers that element with a matching skeleton while true.',
+        'While true, covers the host with a block of the same size and corner radius, and sets aria-busy="true" on it.',
     },
     {
       name: 'elSkeletonAnimation',
       type: 'boolean',
       default: 'true',
-      description: 'Shimmer on the host cover. Honors prefers-reduced-motion.',
+      description: 'Shimmer on the cover.',
     },
   ];
 }
