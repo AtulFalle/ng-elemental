@@ -18,6 +18,7 @@ import { ElStack } from '@ng-elemental/ui/stack/stack';
 import { ElThemeService, type ElThemeMode } from '@ng-elemental/ui/theme/theme';
 import {
   BRAND_TOKEN_GROUPS,
+  BRAND_TOKENS,
   PREVIEW_TOKEN_GROUPS,
   type BrandToken,
   type BrandTokenGroup,
@@ -48,6 +49,7 @@ export class ThemePanel {
   protected readonly docsTheme = inject(DocsThemeService);
 
   readonly open = model(false);
+  protected readonly allCount = BRAND_TOKENS.length;
   protected readonly tokenScope = signal<ThemeTokenScope>('preview');
   protected readonly copied = signal(false);
   private readonly hexDraft = signal<Record<string, string>>({});

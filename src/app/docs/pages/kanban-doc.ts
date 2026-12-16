@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import {
   ElKanban,
   ElKanbanCard,
   type ElKanbanCardMove,
   type ElKanbanColumn,
+  type ElKanbanColumnMove,
+  type ElKanbanColumnRename,
 } from '@ng-elemental/ui/kanban/kanban';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -45,6 +48,7 @@ const sprintBoard = (): ElKanbanColumn<Ticket>[] => [
   selector: 'app-kanban-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ElButton,
     RouterLink,
     ElKanban,
     ElKanbanCard,
@@ -154,6 +158,68 @@ export class KanbanDocPage {
   ]);
 
   protected readonly lastMove = signal('');
+
+  protected readonly editorialBoard = signal<readonly ElKanbanColumn<Ticket>[]>([
+    {
+      id: 'ideas',
+      title: 'Ideas',
+      cards: [
+        { id: 'BLOG-41', title: 'Migrating from Angular Material', assignee: 'Sam' },
+        { id: 'BLOG-44', title: 'Theming with three tokens', assignee: 'Noor' },
+      ],
+    },
+    {
+      id: 'drafting',
+      title: 'Drafting',
+      cards: [{ id: 'BLOG-39', title: 'Release notes for 1.2', assignee: 'Atul' }],
+    },
+    {
+      id: 'published',
+      title: 'Published',
+      cards: [{ id: 'BLOG-35', title: 'Why copy-paste components', assignee: 'Noor' }],
+    },
+  ]);
+
+  protected readonly lastColumnChange = signal('');
+  private addedColumns = 0;
+
+  protected addColumn(): void {
+    this.addedColumns += 1;
+    const id = `new-${this.addedColumns}`;
+    this.editorialBoard.update((columns) => [
+      ...columns,
+      { id, title: `New column ${this.addedColumns}`, cards: [] },
+    ]);
+    this.lastColumnChange.set(`Added "New column ${this.addedColumns}".`);
+  }
+
+  protected onColumnMove(event: ElKanbanColumnMove): void {
+    this.lastColumnChange.set(
+      `Saved: ${event.column} moved from position ${event.previousIndex + 1} to ${event.currentIndex + 1}.`,
+    );
+  }
+
+  protected onColumnRename(event: ElKanbanColumnRename): void {
+    this.lastColumnChange.set(`Saved: "${event.previousTitle}" renamed to "${event.title}".`);
+  }
+
+  protected readonly columnsCode = `<el-kanban
+  [(columns)]="board"
+  ariaLabel="Editorial calendar"
+  reorderableColumns
+  renamableColumns
+  (columnMove)="saveLayout()"
+  (columnRename)="saveLayout()"
+>
+  <ng-template elKanbanCard let-card>{{ card.title }}</ng-template>
+</el-kanban>
+<el-button variant="outline" size="sm" (click)="addColumn()">Add column</el-button>
+
+// component
+addColumn(): void {
+  const id = crypto.randomUUID();
+  this.board.update((columns) => [...columns, { id, title: 'New column', cards: [] }]);
+}`;
 
   protected onCardMove(event: ElKanbanCardMove<Ticket>): void {
     const to = this.board().find((c) => c.id === event.currentColumn);
@@ -290,6 +356,20 @@ Escape           Put it back where it started`;
       description:
         'Adds a button to each column header that collapses the column to a narrow strip with its title and count. Collapsed columns take no moves.',
     },
+    {
+      name: 'reorderableColumns',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Adds "Move left" and "Move right" buttons to each column header. Focus stays on the moved column.',
+    },
+    {
+      name: 'renamableColumns',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Adds a rename button to each column header. Enter or blur saves, Escape cancels, an empty name is ignored.',
+    },
   ];
 
   protected readonly columnProps: PropDefinition[] = [
@@ -348,6 +428,18 @@ Escape           Put it back where it started`;
       default: '—',
       description:
         'A column was collapsed or expanded from its header button. columns is already updated; use this to remember the layout.',
+    },
+    {
+      name: 'columnMove',
+      type: 'ElKanbanColumnMove',
+      default: '—',
+      description: '{ column, previousIndex, currentIndex } after a header move button changed the column order.',
+    },
+    {
+      name: 'columnRename',
+      type: 'ElKanbanColumnRename',
+      default: '—',
+      description: '{ column, previousTitle, title } after a rename was saved. Not emitted for an empty or unchanged name.',
     },
   ];
 

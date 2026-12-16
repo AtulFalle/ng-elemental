@@ -1,0 +1,108 @@
+// Shared by the guide pages (Introduction, Installation, CLI, Theming, Typography, MCP).
+
+.docs-guide-table {
+  overflow-x: auto;
+  margin-block: 1rem;
+  border: var(--el-border-width) solid var(--docs-border);
+  border-radius: var(--el-radius-md);
+}
+
+.docs-guide-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.docs-guide-table th,
+.docs-guide-table td {
+  padding: 0.625rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--el-border-width) solid var(--docs-border);
+}
+
+.docs-guide-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.docs-guide-table th {
+  font-weight: 600;
+  color: var(--docs-muted);
+}
+
+.docs-guide-table td:first-child {
+  white-space: nowrap;
+}
+
+// What the terminal prints. No copy button: it is output, not a command.
+.docs-guide-output {
+  margin: 0.75rem 0 0;
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  border: var(--el-border-width) dashed var(--docs-border);
+  border-radius: var(--el-radius-md);
+  font-family: var(--el-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--docs-muted);
+}
+
+.docs-guide-label {
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--docs-muted);
+}
+
+.docs-guide-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1.5rem 2rem;
+  margin-top: 1.25rem;
+}
+
+.docs-guide-index h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--docs-muted);
+}
+
+.docs-guide-index ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-guide-index li {
+  line-height: 1.9;
+}
+
+.docs-guide-type {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.docs-guide-type__row {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.docs-guide-type__name {
+  font-family: var(--el-font-mono);
+  font-size: 0.75rem;
+  color: var(--docs-muted);
+}
+
+@media (max-width: 40rem) {
+  .docs-guide-type__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+app-code-block + app-code-block {
+  display: block;
+  margin-top: 0.75rem;
+}

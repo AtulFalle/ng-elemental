@@ -1,49 +1,67 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CodeBlock } from '../ui/code-block';
+import { DocsSnippet } from '../ui/docs-snippet';
 
 @Component({
   selector: 'app-installation-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CodeBlock],
+  imports: [RouterLink, CodeBlock, DocsSnippet],
   templateUrl: './installation.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './guide.scss'],
 })
 export class InstallationPage {
-  protected readonly initCode = `npx @ng-elemental/cli init
-npx @ng-elemental/cli init --yes
-npx @ng-elemental/cli init --path libs/ui --yes
-npx @ng-elemental/cli init --skip-theme`;
+  protected readonly initCode = `npx @ng-elemental/cli init`;
 
-  protected readonly themeAddCode = `npx @ng-elemental/cli add theme`;
+  // Printed by @ng-elemental/cli 1.2.0 in a project with src/styles.scss.
+  protected readonly initOutput = `Created elemental.json
+Components directory: src/app/ui
+Added theme to src/app/ui/theme
+Updated src/styles.scss with theme tokens
 
-  protected readonly addComponentsCode = `npx @ng-elemental/cli add button
-npx @ng-elemental/cli add input select checkbox`;
+Next steps:
+  1. Edit the BRAND block in src/app/ui/theme/tokens.scss
+  2. Optional dark mode: provideElTheme({ mode: 'light' }) in app.config.ts
+  3. Add components: npx @ng-elemental/cli add button`;
 
-  protected readonly mcpInitCode = `npx @ng-elemental/mcp init --client cursor`;
-
-  protected readonly fontAwesomeCode = `npm install @fortawesome/fontawesome-free`;
-
-  protected readonly fontAwesomeStylesCode = `@use './app/ui/icon/fontawesome';`;
+  protected readonly initPathCode = `npx @ng-elemental/cli init --yes --path libs/ui/src/lib`;
 
   protected readonly configCode = `{
-  "componentsDir": "src/app/ui"
+  "componentsDir": "libs/ui/src/lib"
 }`;
 
-  protected readonly stylesCode = `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  protected readonly fontLinkCode = `<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+/>`;
 
+  protected readonly fontOverrideCode = `// src/styles.scss
 @use './app/ui/theme/tokens';
 @use './app/ui/theme/typography';
 
-// Optional: override brand colors (or edit the BRAND block in tokens.scss)
 :root {
-  --el-color-primary: light-dark(#0f172a, #f8fafc);
-  --el-color-on-primary: light-dark(#f8fafc, #0f172a);
-}
+  --el-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+}`;
 
-// When using icons, also load Font Awesome once:
-// @use './app/ui/icon/fontawesome';`;
+  protected readonly fontAwesomeCode = `npm install @fortawesome/fontawesome-free@6`;
 
-  protected readonly angularJsonNote = `// In angular.json or project.json "styles" array:
-"src/styles.scss"`;
+  protected readonly fontAwesomeStylesCode = `// src/styles.scss
+@use './app/ui/theme/tokens';
+@use './app/ui/theme/typography';
+@use './app/ui/icon/fontawesome';`;
+
+  protected readonly addCode = `npx @ng-elemental/cli add button`;
+
+  // Printed by @ng-elemental/cli 1.2.0 the first time a component needs icon.
+  protected readonly addOutput = `Added icon to src/app/ui/icon (needed by button)
+Added button to src/app/ui/button
+
+Import it in your component:
+
+  import { ElButton } from './ui/button/button';
+
+Then use:
+
+  <el-button variant="primary" iconStart="plus">Add item</el-button>`;
 }

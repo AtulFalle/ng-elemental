@@ -3,15 +3,15 @@ import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElThemeService } from '@ng-elemental/ui/theme/theme';
 import { COLOR_TOKENS, DENSITY_TOKENS } from '../theme-tokens';
 import { CodeBlock } from '../ui/code-block';
-import { Preview } from '../ui/preview';
+import { DocsExample } from '../ui/docs-example';
 import { TokensTable } from '../ui/tokens-table';
 
 @Component({
   selector: 'app-theme-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ElButton, CodeBlock, Preview, TokensTable],
+  imports: [ElButton, CodeBlock, DocsExample, TokensTable],
   templateUrl: './theme-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './guide.scss'],
 })
 export class ThemeDocPage {
   private readonly theme = inject(ElThemeService);
@@ -19,18 +19,8 @@ export class ThemeDocPage {
   protected readonly colorTokens = COLOR_TOKENS;
   protected readonly densityTokens = DENSITY_TOKENS;
 
-  protected readonly addCode = `npx @ng-elemental/cli init
-# or later: npx @ng-elemental/cli add theme`;
-
-  protected readonly importTokensCode = `// src/styles.scss
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-@use './app/ui/theme/tokens';
-@use './app/ui/theme/typography';
-
-// Utilities: .el-text-h1 … .el-text-muted, .el-text-blockquote, .el-text-inline-code`;
-
-  protected readonly brandCode = `:root {
+  protected readonly brandCode = `// src/app/ui/theme/tokens.scss, BRAND block
+:root {
   --el-color-primary: light-dark(#0f172a, #f8fafc);
   --el-color-on-primary: light-dark(#f8fafc, #0f172a);
   --el-color-error: light-dark(#ef4444, #7f1d1d);
@@ -40,34 +30,68 @@ export class ThemeDocPage {
 }`;
 
   protected readonly scopedOverrideCode = `.checkout-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
-}
+  --el-color-primary: light-dark(#047857, #34d399);
+  --el-color-on-primary: light-dark(#ffffff, #022c22);
+}`;
 
-// Buttons, chips, checkboxes, and sliders inside .checkout-panel follow.`;
+  protected readonly scopedTemplateCode = `<section class="checkout-panel">
+  <el-button variant="primary">Pay €120.00</el-button>
+  <el-button variant="ghost">Back to cart</el-button>
+</section>`;
 
-  protected readonly provideThemeCode = `import { provideElTheme } from './app/ui/theme/theme';
+  protected readonly provideThemeCode = `// src/app/app.config.ts
+import { ApplicationConfig } from '@angular/core';
+import { provideElTheme } from './ui/theme/theme';
 
-export const appConfig = {
-  providers: [
-    provideElTheme({ mode: 'light' }),
-  ],
+export const appConfig: ApplicationConfig = {
+  providers: [provideElTheme({ mode: 'dark' })],
 };`;
 
-  protected readonly runtimeThemeCode = `import { Component, inject } from '@angular/core';
-import { ElThemeService } from './app/ui/theme/theme';
+  protected readonly runtimeThemeCode = `// src/app/appearance-settings.ts
+import { Component, computed, inject } from '@angular/core';
+import { ElSlideToggle } from './ui/slide-toggle/slide-toggle';
+import { ElThemeService } from './ui/theme/theme';
 
-@Component({ /* … */ })
-export class SettingsPage {
+@Component({
+  selector: 'app-appearance-settings',
+  imports: [ElSlideToggle],
+  template: \`<el-slide-toggle [checked]="dark()" (checkedChange)="setDark($event)">
+    Dark mode
+  </el-slide-toggle>\`,
+})
+export class AppearanceSettings {
   private readonly theme = inject(ElThemeService);
+  protected readonly dark = computed(() => this.theme.mode() === 'dark');
 
-  useDark(): void {
-    this.theme.setMode('dark');
+  protected setDark(on: boolean): void {
+    this.theme.setMode(on ? 'dark' : 'light');
   }
 }`;
 
-  protected readonly darkModeCode = `<!-- index.html or app shell -->
-<html data-el-theme="dark">`;
+  protected readonly darkModeCode = `<!-- src/index.html -->
+<html lang="en" data-el-theme="dark">`;
+
+  protected readonly toggleExampleCode = `<el-button variant="primary" (click)="toggleMode()">
+  Switch to {{ isDark() ? 'light' : 'dark' }} mode
+</el-button>
+<el-button variant="secondary">Save draft</el-button>
+<el-button variant="ghost">Cancel</el-button>`;
+
+  protected readonly systemCode = `// src/app/follow-system-theme.ts
+import { DestroyRef, inject } from '@angular/core';
+import { ElThemeService } from './ui/theme/theme';
+
+export function followSystemTheme(): void {
+  const theme = inject(ElThemeService);
+  const query = window.matchMedia('(prefers-color-scheme: dark)');
+  const apply = (): void => theme.setMode(query.matches ? 'dark' : 'light');
+
+  apply();
+  query.addEventListener('change', apply);
+  inject(DestroyRef).onDestroy(() => query.removeEventListener('change', apply));
+}
+
+// Call it once from your root component's constructor.`;
 
   protected isDark(): boolean {
     return this.theme.mode() === 'dark';

@@ -7,30 +7,25 @@
       </div>
     </div>
     <p class="docs-lead">
-      Page window with prev/next, optional first/last, ellipsis, and an
-      optional page-size select. Use it under
-      <a routerLink="/components/table">Table</a> or anywhere you page a
-      list. It does not slice your data.
+      Buttons that move a long list or table one page at a time, with an
+      optional rows-per-page select. Use it when people need to get back to a
+      known page; for a feed they only read forward, use
+      <a routerLink="/docs/components/infinite-scroll">Infinite Scroll</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-pagination-demo">
+    <div class="docs-page__pager-footer">
+      <span class="docs-page__count">
+        Showing {{ firstRow() }}–{{ lastRow() }} of 240 invoices
+      </span>
       <el-pagination
-        [page]="page()"
-        (pageChange)="page.set($event)"
+        ariaLabel="Invoice pages"
+        [(page)]="page"
         [pageSize]="pageSize()"
-        (pageSizeChange)="pageSize.set($event)"
         [total]="240"
       />
     </div>
-    <ng-template #standards>
-      <p>
-        Uses a named <code>navigation</code> landmark. The current page is
-        exposed with <code>aria-current="page"</code>. Icon-only first,
-        previous, next, and last controls include visually hidden text.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -42,26 +37,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code>, <code>button</code>, and
-            <code>select</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code>, <code>button</code> and
+            <code>select</code> (for rows per page). The CLI adds all three.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -73,117 +68,197 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Bind <code>page</code> (1-based) and pass <code>total</code>. When
-      the page changes, fetch or slice the visible window yourself. Set
-      <code>showPageSize</code> to offer a rows-per-page select —
-      changing it resets <code>page</code> to 1.
+      Bind <code>page</code> two-way and fetch the rows for it. The component
+      only works out page numbers; it doesn't slice your data.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="many-pages">Many pages</h2>
-    <app-docs-example [code]="manyPagesCode">
-      <div class="docs-pagination-demo">
+    <h2 id="jump-across-many-pages">Jump across many pages</h2>
+    <p class="docs-page__section-lead">
+      The first and last page are always shown, plus
+      <code>siblingCount</code> pages either side of the current one. Gaps
+      become an ellipsis. Raise it to 2 on wide screens where there is room;
+      each step adds two buttons.
+    </p>
+    <app-docs-example [code]="siblingsCode">
+      <div class="docs-stack">
         <el-pagination
-          [page]="manyPage()"
-          (pageChange)="manyPage.set($event)"
+          ariaLabel="Pages, one either side"
+          [(page)]="manyPage"
           [total]="1000"
           [pageSize]="20"
         />
+        <el-pagination
+          ariaLabel="Pages, two either side"
+          [(page)]="widePage"
+          [total]="1000"
+          [pageSize]="20"
+          [siblingCount]="2"
+        />
       </div>
-      <ng-template #standards>
-        <p>
-          Ellipsis placeholders are decorative and hidden from assistive
-          technology. Numbered page buttons include an explicit page label.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="page-size">Page size</h2>
+    <h2 id="let-people-choose-rows-per-page">
+      Let people choose rows per page
+    </h2>
+    <p class="docs-page__section-lead">
+      <code>showPageSize</code> adds a "Rows" select. Picking a size writes
+      <code>pageSize</code> and resets <code>page</code> to 1, so the reader
+      doesn't land past the end of the list.
+    </p>
     <app-docs-example [code]="pageSizeCode">
-      <div class="docs-pagination-demo">
+      <div class="docs-stack">
         <el-pagination
-          [page]="page()"
-          (pageChange)="page.set($event)"
-          [pageSize]="pageSize()"
-          (pageSizeChange)="pageSize.set($event)"
-          [total]="480"
+          ariaLabel="Customer pages"
+          [(page)]="sizedPage"
+          [(pageSize)]="sizedPageSize"
+          [total]="1284"
+          [pageSizeOptions]="[25, 50, 100]"
           showPageSize
         />
+        <span class="docs-page__count">
+          Page {{ sizedPage() }}, {{ sizedPageSize() }} rows per page
+        </span>
       </div>
-      <ng-template #standards>
-        <p>
-          The rows-per-page select is labelled for screen readers. Changing
-          page size resets to page 1 so the current page never exceeds the
-          new total.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="compact">Compact</h2>
-    <app-docs-example [code]="compactCode">
-      <div class="docs-pagination-demo">
-        <el-pagination
-          [page]="page()"
-          (pageChange)="page.set($event)"
-          [total]="40"
-          [pageSize]="10"
-          size="sm"
-          [showFirstLast]="false"
-        />
-      </div>
-      <ng-template #standards>
-        <p>
-          Compact density keeps the same keyboard model and disabled states
-          at the ends of the range.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="prev-and-next">Prev and next</h2>
+    <h2 id="fit-it-into-a-narrow-footer">Fit it into a narrow footer</h2>
     <p class="docs-page__section-lead">
-      Set <code>showPages</code> to false for a previous/next control
-      without numbered pages.
+      Turn off <code>showPages</code> and <code>showFirstLast</code> to keep
+      just the previous and next buttons, and write the position next to them.
+      This fits a 20rem-wide card or a phone screen.
     </p>
-    <app-docs-example [code]="prevNextCode">
-      <div class="docs-pagination-demo">
+    <app-docs-example [code]="compactCode">
+      <div class="docs-row">
+        <span class="docs-page__count"> Page {{ compactPage() }} of 12 </span>
         <el-pagination
-          [page]="page()"
-          (pageChange)="page.set($event)"
-          [total]="40"
-          [pageSize]="10"
+          ariaLabel="Activity pages"
           size="sm"
-          [showFirstLast]="false"
+          [(page)]="compactPage"
+          [total]="240"
+          [pageSize]="20"
           [showPages]="false"
+          [showFirstLast]="false"
         />
       </div>
-      <ng-template #standards>
-        <p>
-          Icon-only previous and next stay named with visually hidden text.
-          Disabled at the ends of the range so the control count stays stable.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
+    <h2 id="pause-it-while-a-page-loads">Pause it while a page loads</h2>
+    <p class="docs-page__section-lead">
+      <code>disabled</code> turns off every button and the select, so a second
+      click can't start another request while the first is in flight.
+    </p>
+    <app-docs-example [code]="disabledCode">
+      <div class="docs-row docs-page__gap-6">
+        <el-pagination
+          ariaLabel="Report pages"
+          [page]="4"
+          [total]="240"
+          [pageSize]="20"
+          [disabled]="loading()"
+        />
+        <el-button
+          variant="secondary"
+          size="sm"
+          (click)="loading.set(!loading())"
+        >
+          {{ loading() ? 'Finish loading' : 'Load again' }}
+        </el-button>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: page links with <code>href</code> (pages are buttons,
+      so they can't be opened in a new tab or bookmarked), a "go to page" field,
+      and a total-count label. Write the count next to it as in the examples.
+    </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
     <p>
-      Uses generic color tokens through Button and Select. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>pageChange</code> (<code>number</code>) and
+      <code>pageSizeChange</code> (<code>number</code>) are the change halves of
+      <code>[(page)]</code> and <code>[(pageSize)]</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host has <code>role="navigation"</code> named by
+        <code>ariaLabel</code>. Give each one on a page its own name, such as
+        "Invoice pages".
+      </li>
+      <li>
+        First, previous, next and last are icon buttons with visually hidden
+        text: "First page", "Previous page", "Next page", "Last page". They are
+        disabled at either end of the range.
+      </li>
+      <li>
+        Page buttons are announced by their number. The current page is the
+        primary-styled button. Its <code>aria-current="page"</code> sits on the
+        <code>el-button</code> element rather than the inner
+        <code>button</code>, so some screen readers don't announce it.
+      </li>
+      <li>The ellipsis is hidden from screen readers.</li>
+      <li>
+        The rows select is an <code>el-select</code> named "Rows per page".
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves through the enabled buttons, then the rows select.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+          <td>Goes to that page.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Focus stays on the button you pressed. If your page swaps the whole table,
+      move focus to the table caption or heading after the new rows load.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Ellipsis and "Rows" label: <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-on-surface</code>
+      </li>
+      <li>
+        Spacing and type: <code>--el-space-1</code> to
+        <code>--el-space-3</code>, <code>--el-font-sans</code>
+      </li>
+    </ul>
+    <p>
+      The buttons and the select use their own tokens; see
+      <a routerLink="/docs/components/button">Button</a> and
+      <a routerLink="/docs/components/select">Select</a>. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
