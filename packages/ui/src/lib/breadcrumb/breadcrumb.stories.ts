@@ -100,3 +100,32 @@ export const Interactions: Story = {
     });
   },
 };
+
+export const ListSemantics: Story = {
+  render: () => ({
+    moduleMetadata: {
+      imports: [ElBreadcrumb, ElBreadcrumbItem],
+    },
+    template: `
+      <el-breadcrumb>
+        <el-breadcrumb-item href="/billing">Billing</el-breadcrumb-item>
+        <el-breadcrumb-item href="/billing/invoices">Invoices</el-breadcrumb-item>
+        <el-breadcrumb-item current>INV-2041</el-breadcrumb-item>
+      </el-breadcrumb>
+    `,
+  }),
+  play: async ({ canvas, step }) => {
+    await step('Items are list items of an ordered list', async () => {
+      const list = canvas.getByRole('list');
+      await expect(list.tagName).toBe('OL');
+      await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
+    });
+
+    await step('Only the current item has aria-current', async () => {
+      const current = canvas.getByText('INV-2041');
+      await expect(current).toHaveAttribute('aria-current', 'page');
+      await expect(current).not.toHaveAttribute('href');
+      await expect(canvas.getAllByRole('link')).toHaveLength(2);
+    });
+  },
+};
