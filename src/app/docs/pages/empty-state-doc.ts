@@ -1,6 +1,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ElButton, ElEmptyState, ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui';
+import {
+  ElButton,
+  ElEmptyState,
+  ElTab,
+  ElTabContent,
+  ElTabs,
+} from '@ng-elemental/ui';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
@@ -29,62 +35,64 @@ import { PropsTable } from '../ui/props-table';
 })
 export class EmptyStateDocPage {
   protected readonly installTab = signal('cli');
+  protected readonly query = signal('acme');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add empty-state`;
+  protected readonly addCode = `npx @ng-elemental/cli add empty-state`;
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon`;
 
   protected readonly manualFilesCode = `ui/empty-state/empty-state.ts
 ui/empty-state/empty-state.html
 ui/empty-state/empty-state.scss`;
 
-  protected readonly importSnippet = `import { ElEmptyState } from './ui/empty-state/empty-state';
-import { ElButton } from './ui/button/button';`;
+  protected readonly importSnippet = `import { ElEmptyState } from './ui/empty-state/empty-state';`;
 
   protected readonly usageSnippet = `<el-empty-state
-  icon="folder-open"
-  title="No projects"
-  description="Create a project to get started."
->
-  <div elEmptyStateActions>
-    <el-button>Create project</el-button>
-    <el-button variant="ghost">Learn more</el-button>
-  </div>
-</el-empty-state>`;
-
-  protected readonly heroCode = `<el-empty-state
-  icon="folder-open"
-  title="No projects"
-  description="Create a project to get started."
->
-  <div elEmptyStateActions>
-    <el-button>Create project</el-button>
-    <el-button variant="ghost">Learn more</el-button>
-  </div>
-</el-empty-state>`;
-
-  protected readonly iconCode = `<el-empty-state
-  icon="inbox"
-  title="Inbox zero"
-  description="You are all caught up."
+  icon="file-invoice"
+  title="No invoices yet"
+  description="Invoices you create or import show up here."
 />`;
 
-  protected readonly extraCode = `<el-empty-state
-  icon="magnifying-glass"
-  title="No results"
-  description="Try a different search term."
+  protected readonly heroCode = `<el-empty-state
+  icon="file-invoice"
+  title="No invoices yet"
+  description="Invoices you create or import show up here, newest first."
 >
-  Filters are still applied.
   <div elEmptyStateActions>
-    <el-button variant="secondary">Clear filters</el-button>
+    <el-button>Create invoice</el-button>
+    <el-button variant="ghost">Import CSV</el-button>
   </div>
 </el-empty-state>`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-on-surface-variant: #6b7280;
+  protected readonly searchCode = `<el-empty-state
+  icon="magnifying-glass"
+  [title]="'No invoices match “' + query() + '”'"
+  description="Search looks at invoice numbers, customer names and line items."
+>
+  Filters still on: Status is Overdue, Issued in 2026.
+  <div elEmptyStateActions>
+    <el-button variant="secondary" (click)="clearFilters()">Clear filters</el-button>
+  </div>
+</el-empty-state>`;
+
+  protected readonly smallCode = `<div class="payments-panel">
+  <h3>Payments</h3>
+  <el-empty-state
+    size="sm"
+    icon="money-bill-transfer"
+    title="No payments recorded"
+    description="Payments appear here once the customer pays or you mark the invoice paid."
+  />
+</div>`;
+
+  protected readonly doneCode = `<el-empty-state
+  icon="circle-check"
+  title="Nothing to review"
+  description="All 14 expense claims from this week are approved. New claims arrive on Monday."
+/>`;
+
+  protected readonly scopedTokensCode = `.reports-page {
+  --el-color-on-surface-variant: #57534e;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -92,25 +100,27 @@ import { ElButton } from './ui/button/button';`;
       name: 'icon',
       type: 'string',
       default: "''",
-      description: 'Font Awesome name. Omit to hide the icon.',
+      description:
+        'Font Awesome name shown above the title. Left out when empty.',
     },
     {
       name: 'title',
       type: 'string',
       default: "''",
-      description: 'Heading under the media.',
+      description: 'What is empty, in one line. Left out when empty.',
     },
     {
       name: 'description',
       type: 'string',
       default: "''",
-      description: 'Supporting copy under the title.',
+      description: 'Why it is empty or what fills it. Left out when empty.',
     },
     {
       name: 'size',
-      type: `'sm' | 'md' | 'lg'`,
-      default: `'md'`,
-      description: 'Padding and type size. Use sm inside dense surfaces such as Table.',
+      type: "'sm' | 'md' | 'lg'",
+      default: "'md'",
+      description:
+        'Padding, icon and type size. sm fits inside a card or table body.',
     },
   ];
 }

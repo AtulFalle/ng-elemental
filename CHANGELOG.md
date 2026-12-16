@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElKanban` `enforceLimits` — a column at its `limit` refuses cards from other columns (pointer drops stay put, Left/Right skip it) while its own cards can still move out; `collapsible` adds a header button that folds a column into a strip (`collapsed` on the column, `columnToggle` output). `ElSortableList` gets the matching `acceptIncoming` input
 - `ElKanban` `reorderableColumns` and `renamableColumns` — header buttons move a column left or right (focus stays on the moved column, `columnMove` output, a polite announcement) and rename it in place (Enter or blur saves, Escape cancels, empty names ignored, `columnRename` output). Adding a column is appending to `[(columns)]`, shown on the docs page
 - `ElSortableGroup` (`[elSortableGroup]`) — connects the `el-sortable-list`s inside it so rows move between lists by pointer drag or Left/Right while picked up; emits `transfer` with `previousKey` / `currentKey` and both indexes. New `key` input on `ElSortableList`, plus `transferSortableItem` and `sortableInsertIndex` helpers
+- Docs site theme panel: the preview stays in view while the token list scrolls, the two switches are labelled (Editing light/dark, Show in-preview/all), and token descriptions now say which components read each colour (the secondary and tertiary pairs are mostly unused)
 
 ### Fixed
 

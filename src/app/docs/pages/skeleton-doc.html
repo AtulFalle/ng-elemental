@@ -7,23 +7,22 @@
       </div>
     </div>
     <p class="docs-lead">
-      Presentational loading placeholders for text, avatars, and blocks, or a
-      directive that covers any host with a skeleton matching that element.
-      Mark the surrounding region with <code>aria-busy</code> —
-      <code>el-skeleton</code> itself is hidden from assistive tech.
+      Grey blocks in the shape of content that is still loading, so the page
+      doesn't jump when it arrives. Use it while a request is in flight; when
+      you can measure the wait, use
+      <a routerLink="/docs/components/progress">Progress</a> instead.
     </p>
   </header>
 
-  <app-docs-example [code]="textCode">
-    <div aria-busy="true" aria-live="polite" style="width: 16rem">
-      <el-skeleton [lines]="4" />
+  <app-docs-example [code]="heroCode">
+    <div
+      class="docs-page__skeleton-row docs-page__invoice-row"
+      aria-busy="true"
+    >
+      <el-skeleton variant="circular" />
+      <el-skeleton class="docs-page__grow" [lines]="2" />
+      <el-skeleton variant="rectangular" width="4.5rem" height="1.5rem" />
     </div>
-    <ng-template #standards>
-      <p>
-        Skeleton bars are decorative — the parent marks the region busy so assistive
-        technology knows content is loading. Remove skeletons when data arrives.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -36,17 +35,21 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            One add gives you the <code>el-skeleton</code> component and the
+            <code>[elSkeleton]</code> directive. No other components are needed.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -57,77 +60,183 @@
 
   <section>
     <h2 id="usage">Usage</h2>
-    <p class="docs-page__section-lead">
-      Place <code>el-skeleton</code> where content will land, or put
-      <code>[elSkeleton]</code> on the control itself. Set
-      <code>aria-busy="true"</code> on the loading region.
-    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="circular-and-rectangular">Circular and rectangular</h2>
-    <app-docs-example [code]="shapesCode">
-      <div class="docs-row" style="align-items: flex-start; width: 100%">
-        <el-skeleton variant="circular" />
-        <el-skeleton variant="rectangular" height="6rem" style="flex: 1" />
-      </div>
-      <ng-template #standards>
-        <p>
-          Shape variants mirror common content blocks. Animation honors
-          <code>prefers-reduced-motion</code> — set <code>[animation]="false"</code> for static placeholders.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="cover-a-host">Cover a host</h2>
-    <app-docs-example [code]="hostCode">
-      <div aria-busy="true" class="docs-stack" style="max-width: 16rem">
-        <el-button elSkeleton>Save changes</el-button>
-        <el-input elSkeleton placeholder="Email" />
-      </div>
-      <ng-template #standards>
-        <p>
-          The directive covers the host box without changing layout. Keep real controls
-          in the DOM and disable interaction while loading if they would otherwise activate.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Skeleton is presentational. Loading state belongs on the surrounding region.
+    <h2 id="stand-in-for-a-paragraph">Stand in for a paragraph</h2>
+    <p class="docs-page__section-lead">
+      <code>lines</code> draws that many bars with a small gap. When there is
+      more than one, the last is 70% wide so the block reads as text. Set
+      <code>width</code> to roughly the width the real text will take.
     </p>
+    <app-docs-example [code]="paragraphCode">
+      <el-skeleton class="docs-page__full" [lines]="4" width="28rem" />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="swap-in-the-content-when-it-arrives">
+      Swap in the content when it arrives
+    </h2>
+    <p class="docs-page__section-lead">
+      Build the placeholder from the same layout as the content: a circle for
+      the avatar, lines for the name, a block for the summary. Put
+      <code>aria-busy</code> on the region while it loads, and replace the
+      skeleton with <code>&#64;if</code>.
+    </p>
+    <app-docs-example [code]="swapCode">
+      <div class="docs-stack docs-page__full">
+        <div class="docs-page__customer" [attr.aria-busy]="customerLoading()">
+          @if (customerLoading()) {
+          <div class="docs-page__skeleton-row">
+            <el-skeleton variant="circular" width="3rem" height="3rem" />
+            <el-skeleton [lines]="2" width="12rem" />
+          </div>
+          <el-skeleton variant="rectangular" height="2.5rem" />
+          } @else {
+          <div class="docs-page__skeleton-row">
+            <el-avatar initials="PR" size="lg" />
+            <div class="docs-page__customer-name">
+              <strong>Priya Raman</strong>
+              <span>Northpeak Logistics · customer since 2021</span>
+            </div>
+          </div>
+          <p class="docs-page__customer-summary">
+            12 open invoices · €18,420.00 outstanding · last paid 3 Dec
+          </p>
+          }
+        </div>
+        <div>
+          <el-button
+            variant="secondary"
+            size="sm"
+            (click)="customerLoading.set(!customerLoading())"
+          >
+            {{ customerLoading() ? 'Show content' : 'Show skeleton' }}
+          </el-button>
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="cover-controls-that-are-already-there">
+      Cover controls that are already there
+    </h2>
+    <p class="docs-page__section-lead">
+      <code>[elSkeleton]</code> on any element lays a block of the same size and
+      corner radius over it, and sets <code>aria-busy="true"</code> on that
+      element. The form keeps its layout, so nothing moves when the values load.
+      The cover blocks clicks, not the keyboard: disable buttons while it is on.
+    </p>
+    <app-docs-example [code]="coverCode">
+      <div class="docs-stack docs-page__full">
+        <div class="docs-stack docs-page__narrow">
+          <el-input
+            ariaLabel="Company name"
+            value="Northpeak Logistics"
+            [elSkeleton]="formLoading()"
+          />
+          <el-input
+            ariaLabel="VAT number"
+            value="DE 811 907 980"
+            [elSkeleton]="formLoading()"
+          />
+          <div>
+            <el-button [elSkeleton]="formLoading()" [disabled]="formLoading()">
+              Save details
+            </el-button>
+          </div>
+        </div>
+        <div>
+          <el-button
+            variant="secondary"
+            size="sm"
+            (click)="formLoading.set(!formLoading())"
+          >
+            {{ formLoading() ? 'Finish loading' : 'Load again' }}
+          </el-button>
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="keep-it-still">Keep it still</h2>
+    <p class="docs-page__section-lead">
+      Turn the shimmer off for placeholders that sit on screen for a long time,
+      such as a report that is queued. It is always off when the operating
+      system asks for reduced motion.
+    </p>
+    <app-docs-example [code]="staticCode">
+      <div class="docs-row docs-page__gap-6">
+        <el-skeleton [animation]="false" [lines]="2" width="16rem" />
+        <el-button elSkeleton [elSkeletonAnimation]="false" disabled>
+          Export CSV
+        </el-button>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a delay before the skeleton shows, to skip it on fast
+      responses; a minimum time on screen; and table-row or list presets.
+      <code>el-skeleton</code> does not set <code>aria-busy</code> for you, only
+      the directive does.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3><code>el-skeleton</code> inputs</h3>
+    <app-props-table [props]="props" />
+    <h3><code>[elSkeleton]</code> inputs</h3>
+    <app-props-table [props]="directiveProps" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li><code>el-skeleton</code> is hidden from assistive technology.</li>
-      <li>Parent uses <code>aria-busy="true"</code> and optional <code>aria-live="polite"</code>.</li>
-      <li>Shimmer animation respects <code>prefers-reduced-motion</code>.</li>
-      <li>Replace placeholders with real content — do not leave busy regions indefinitely.</li>
+      <li>
+        <code>el-skeleton</code> and the directive's cover have
+        <code>aria-hidden="true"</code>. Screen readers skip them.
+      </li>
+      <li>
+        Mark the loading region with <code>aria-busy="true"</code> and remove it
+        when the content is in, so assistive technology reads the finished
+        region rather than each change. The directive does this on its host.
+      </li>
+      <li>
+        A covered control is still in the tab order and still announced with its
+        current value. Disable it, or leave the value empty, until the data has
+        loaded.
+      </li>
+      <li>
+        The shimmer stops under <code>prefers-reduced-motion: reduce</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Block: <code>--el-color-surface-container-highest</code>; the shimmer
+        mixes in 8% of <code>--el-color-on-surface</code>
+      </li>
+      <li>
+        Shape: <code>--el-radius-xs</code> for lines,
+        <code>--el-radius-sm</code> for rectangles,
+        <code>--el-radius-full</code> for circles; line gap
+        <code>--el-space-2</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (2.2.2, 4.1.3).
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      The directive's cover copies the host's own corner radius. On
+      <code>input</code>, <code>img</code> and other elements that can't hold
+      children, the cover is added to <code>document.body</code>, so set the
+      token on <code>:root</code> for those. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

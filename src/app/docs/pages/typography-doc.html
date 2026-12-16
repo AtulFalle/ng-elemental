@@ -1,0 +1,94 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <h1>Typography</h1>
+    <p class="docs-lead">
+      The theme includes <code>typography.scss</code>: eleven text classes for
+      your own headings and prose. Components don't use them: each sets its own
+      sizes in its SCSS, and takes the font from the same
+      <code>--el-font-sans</code> token.
+    </p>
+  </header>
+
+  <section>
+    <h2 id="load-the-file">Load the classes</h2>
+    <p>
+      <code>init</code> adds this line to your global stylesheet. If you skipped
+      the theme, add it after the tokens:
+    </p>
+    <app-code-block [code]="importCode" />
+    <p>
+      The classes use <code>--el-font-sans</code>, which is Inter with a
+      system-font fallback.
+      <a routerLink="/docs/installation" fragment="load-the-font"
+        >Load the font</a
+      >
+      shows the <code>&lt;link&gt;</code> tag.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="text-classes">Pick a text class</h2>
+    <p>
+      Rendered with the classes themselves. The size is the default value of
+      each
+      <code>--el-text-*-size</code> token.
+    </p>
+    <div class="docs-guide-type">
+      @for (style of styles; track style.className) {
+      <div class="docs-guide-type__row">
+        <span class="docs-guide-type__name"
+          >.{{ style.className }}<br />{{ style.size }}</span
+        >
+        <div class="docs-guide-type__sample" [class]="style.className">
+          {{ style.sample }}
+        </div>
+      </div>
+      }
+      <div class="docs-guide-type__row">
+        <span class="docs-guide-type__name">.el-text-blockquote</span>
+        <blockquote class="el-text-blockquote">
+          Reminders go out three days before the due date, then weekly.
+        </blockquote>
+      </div>
+      <div class="docs-guide-type__row">
+        <span class="docs-guide-type__name">.el-text-inline-code</span>
+        <div class="docs-guide-type__sample">
+          <span class="el-text-inline-code">npm run sync</span>
+        </div>
+      </div>
+    </div>
+    <p>
+      <code>.el-text-h2</code> draws a bottom border. Leave it off section
+      headings inside cards, where the card edge already separates them.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="use-them">Use them in a template</h2>
+    <p>
+      The classes don't depend on the element. Put them on the heading level the
+      page structure needs.
+    </p>
+    <app-code-block [code]="useCode" />
+  </section>
+
+  <section>
+    <h2 id="change-the-scale">Change a size</h2>
+    <p>
+      Each class reads four tokens: <code>-size</code>, <code>-weight</code>,
+      <code>-line-height</code> and, for headings, <code>-tracking</code>.
+      Override them on <code>:root</code>, or on any element to change a single
+      section.
+    </p>
+    <app-code-block [code]="scaleCode" />
+  </section>
+
+  <section>
+    <h2 id="use-another-font">Use another font</h2>
+    <p>
+      Set the two font tokens. Components and the text classes both follow,
+      because they read the font from these tokens and never name one.
+    </p>
+    <app-code-block [code]="fontCode" />
+  </section>
+</article>
