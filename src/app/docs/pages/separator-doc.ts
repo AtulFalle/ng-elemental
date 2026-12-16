@@ -31,7 +31,7 @@ import { PropsTable } from '../ui/props-table';
     PropsTable,
   ],
   templateUrl: './separator-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './separator-doc.scss'],
 })
 export class SeparatorDocPage {
   protected readonly installTab = signal('cli');

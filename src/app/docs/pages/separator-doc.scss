@@ -1,0 +1,25 @@
+.docs-page__totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-2);
+  width: 100%;
+  max-width: 20rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-page__totals-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--el-space-4);
+}
+
+.docs-page .docs-page__plain {
+  margin: var(--el-space-1) 0 0;
+  font-size: 0.875rem;
+}
+
+.docs-page .docs-page__subhead {
+  margin: 0;
+  font-size: 0.875rem;
+}

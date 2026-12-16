@@ -1,0 +1,14 @@
+.docs-page__pager-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--el-space-3);
+  width: 100%;
+}
+
+.docs-page__count {
+  color: var(--el-color-on-surface);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
