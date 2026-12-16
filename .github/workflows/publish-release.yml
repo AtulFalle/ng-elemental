@@ -197,3 +197,11 @@ jobs:
             --title "$TAG" \
             --notes "$NOTES" \
             --verify-tag
+
+  mcp-registry:
+    name: MCP Registry
+    needs: publish
+    uses: ./.github/workflows/publish-mcp-registry.yml
+    permissions:
+      contents: read
+      id-token: write
