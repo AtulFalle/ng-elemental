@@ -5,19 +5,16 @@ import {
   ElAutocompleteEmpty,
   ElAutocompleteItem,
   ElAutocompleteLoading,
-  ElAvatar,
-  ElBadge,
-  ElEmptyState,
-  ElFormError,
-  ElIcon,
-  ElInputPrefix,
-  ElInputSuffix,
-  ElLabel,
-  ElProgressCircle,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/autocomplete/autocomplete';
+import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
+import { ElBadge } from '@ng-elemental/ui/badge/badge';
+import { ElEmptyState } from '@ng-elemental/ui/empty-state/empty-state';
+import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import { ElInputPrefix, ElInputSuffix } from '@ng-elemental/ui/input/input';
+import { ElLabel } from '@ng-elemental/ui/label/label';
+import { ElProgressCircle } from '@ng-elemental/ui/progress/progress-circle';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

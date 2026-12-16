@@ -6,22 +6,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  EL_DIALOG_DATA,
-  ElButton,
-  ElDialog,
-  ElDialogClose,
-  ElDialogRef,
-  ElDialogService,
-  ElInput,
-  ElLabel,
-  ElStep,
-  ElStepContent,
-  ElStepper,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElDialog, ElDialogClose } from '@ng-elemental/ui/dialog/dialog';
+import { ElDialogRef } from '@ng-elemental/ui/dialog/dialog-ref';
+import { ElDialogService } from '@ng-elemental/ui/dialog/dialog.service';
+import { EL_DIALOG_DATA } from '@ng-elemental/ui/dialog/dialog.token';
+import { ElInput } from '@ng-elemental/ui/input/input';
+import { ElLabel } from '@ng-elemental/ui/label/label';
+import { ElStep, ElStepContent, ElStepper } from '@ng-elemental/ui/stepper/stepper';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

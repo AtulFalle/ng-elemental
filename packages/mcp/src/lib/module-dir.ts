@@ -20,11 +20,8 @@ export function moduleDir(importMetaUrl: string): string {
 }
 
 function readCjsDirname(): string | undefined {
-  try {
-    // Direct eval sees CJS `__dirname`. In ESM it throws ReferenceError.
-    const dir = eval('__dirname') as unknown;
-    return typeof dir === 'string' && dir.length > 0 ? dir : undefined;
-  } catch {
-    return undefined;
-  }
+  // `typeof` on an undeclared name is safe, so this is undefined in ESM.
+  return typeof __dirname === 'string' && __dirname.length > 0
+    ? __dirname
+    : undefined;
 }

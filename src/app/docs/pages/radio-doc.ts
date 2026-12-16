@@ -1,13 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElFormError,
-  ElRadio,
-  ElRadioGroup,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
+import { ElRadio, ElRadioGroup } from '@ng-elemental/ui/radio/radio-group';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

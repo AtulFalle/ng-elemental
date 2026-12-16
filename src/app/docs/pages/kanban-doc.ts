@@ -1,17 +1,15 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import {
-  ElButton,
   ElKanban,
   ElKanbanCard,
   type ElKanbanCardMove,
   type ElKanbanColumn,
   type ElKanbanColumnMove,
   type ElKanbanColumnRename,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/kanban/kanban';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

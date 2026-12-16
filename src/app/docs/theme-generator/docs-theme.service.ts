@@ -1,5 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
-import type { ElThemeMode } from '@ng-elemental/ui';
+import type { ElThemeMode } from '@ng-elemental/ui/theme/theme';
 import {
   BRAND_TOKENS,
   defaultPalette,

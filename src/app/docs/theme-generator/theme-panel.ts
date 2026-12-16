@@ -6,17 +6,16 @@ import {
   model,
   signal,
 } from '@angular/core';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElChip } from '@ng-elemental/ui/chip/chip';
+import { ElInput } from '@ng-elemental/ui/input/input';
 import {
-  ElButton,
-  ElChip,
-  ElInput,
   ElSegmentedButton,
   ElSegmentedButtonItem,
-  ElSheet,
-  ElStack,
-  ElThemeService,
-  type ElThemeMode,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/segmented-button/segmented-button';
+import { ElSheet } from '@ng-elemental/ui/sheet/sheet';
+import { ElStack } from '@ng-elemental/ui/stack/stack';
+import { ElThemeService, type ElThemeMode } from '@ng-elemental/ui/theme/theme';
 import {
   BRAND_TOKEN_GROUPS,
   BRAND_TOKENS,
