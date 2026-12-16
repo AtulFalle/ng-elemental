@@ -1,0 +1,74 @@
+name: Publish MCP Registry
+
+# Lists @ng-elemental/mcp in the official MCP Registry
+# (https://registry.modelcontextprotocol.io) from packages/mcp/server.json.
+# Runs after every npm release (called by publish-release.yml) and can be
+# run by hand for a version that is already on npm.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  registry:
+    name: Publish to MCP Registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: master
+
+      - name: Check server.json against npm
+        working-directory: packages/mcp
+        run: |
+          set -euo pipefail
+          NAME="$(node -p "require('./server.json').name")"
+          VERSION="$(node -p "require('./server.json').version")"
+          PKG_VERSIONS="$(node -p "require('./server.json').packages.map(p => p.version).join(' ')")"
+          PKG_JSON_VERSION="$(node -p "require('./package.json').version")"
+
+          for V in $PKG_VERSIONS "$PKG_JSON_VERSION"; do
+            if [ "$V" != "$VERSION" ]; then
+              echo "server.json is $VERSION but found $V (server.json packages[] or package.json)"
+              exit 1
+            fi
+          done
+
+          NPM_MCP_NAME="$(npm view "@ng-elemental/mcp@$VERSION" mcpName 2>/dev/null || true)"
+          if [ "$NPM_MCP_NAME" != "$NAME" ]; then
+            echo "@ng-elemental/mcp@$VERSION on npm has mcpName '$NPM_MCP_NAME', expected '$NAME'"
+            exit 1
+          fi
+          echo "Publishing $NAME $VERSION"
+
+      - name: Install mcp-publisher
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" \
+            | tar xz mcp-publisher
+          ./mcp-publisher --help > /dev/null
+
+      - name: Log in with GitHub OIDC
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish
+        working-directory: packages/mcp
+        run: |
+          set -euo pipefail
+          # Registry versions are immutable: a re-run for a version that is
+          # already listed is a no-op, not a failure.
+          if ! OUTPUT="$(../../mcp-publisher publish 2>&1)"; then
+            echo "$OUTPUT"
+            if echo "$OUTPUT" | grep -qiE 'already (exists|published)|duplicate|cannot publish duplicate'; then
+              echo "This version is already in the MCP Registry. Nothing to do."
+              exit 0
+            fi
+            exit 1
+          fi
+          echo "$OUTPUT"
