@@ -7,34 +7,31 @@
       </div>
     </div>
     <p class="docs-lead">
-      Data table that always renders from <code>data</code> plus
-      <code>el-table-column</code> children. Cells stringify
-      <code>row[name]</code> unless a column provides
-      <code>elTableCell</code>. You sort and page the array; the table
-      does not. Pair with
-      <a routerLink="/components/pagination">Pagination</a> in the footer.
+      Shows records in rows and columns on a native <code>&lt;table&gt;</code>. It renders the rows
+      you pass in <code>data</code> in that order: sorting, filtering and paging stay in your
+      component. For label and value pairs about one record, use
+      <a routerLink="/docs/components/key-value">Key-Value</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
     <div class="docs-table-demo">
-      <el-table [data]="people" ariaLabel="People">
-        <el-table-column name="name" label="Name" sortable width="12rem" />
-        <el-table-column name="email" label="Email" />
-        <el-table-column name="status" label="Status">
-          <ng-template elTableCell let-user>
-            <el-chip>{{ user.status }}</el-chip>
+      <el-table [data]="invoices" ariaLabel="Invoices">
+        <el-table-column name="id" label="Invoice" width="7rem" />
+        <el-table-column name="customer" label="Customer" />
+        <el-table-column name="due" label="Due" width="8rem" />
+        <el-table-column name="amount" label="Amount" align="end" width="8rem">
+          <ng-template elTableCell let-invoice>
+            <span class="docs-page__num">{{ invoice.amount | currency: 'EUR' }}</span>
+          </ng-template>
+        </el-table-column>
+        <el-table-column name="status" label="Status" width="7rem">
+          <ng-template elTableCell let-invoice>
+            <el-badge [content]="invoice.status" [color]="statusColor(invoice.status)" />
           </ng-template>
         </el-table-column>
       </el-table>
     </div>
-    <ng-template #standards>
-      <p>
-        Uses a native <code>&lt;table&gt;</code> with column headers linked to cells via
-        <code>scope</code>. Pass <code>ariaLabel</code> or a visible <code>caption</code> so
-        the grid has an accessible name.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -46,26 +43,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code>, <code>empty-state</code>, and
-            <code>progress</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code> for the sort and expand arrows, <code>progress</code> for the
+            loading row and <code>empty-state</code> for the empty row. The CLI adds them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon, empty-state, and progress dependencies.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -77,211 +74,350 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Pass the visible rows in <code>[data]</code>. Declare columns with
-      <code>name</code> (the field key) and optional <code>label</code>.
-      Add <code>&lt;ng-template elTableCell let-row&gt;</code> only on
-      columns that need a widget. Header templates use
-      <code>elTableHeader</code>. Project
-      <code>&lt;el-pagination&gt;</code> as a child for the footer.
+      Each <code>el-table-column</code> reads <code>row[name]</code> and prints it as text;
+      <code>null</code> and <code>undefined</code> print nothing. Add an
+      <code>ng-template elTableCell let-row</code> to a column that needs markup.
+    </p>
+    <p class="docs-page__section-lead">
+      Setting <code>width</code> on any column switches the table to a fixed layout, which shares
+      what is left between the other columns. On a phone that can squeeze them to nothing, so give
+      <code>el-table</code> a <code>min-width</code>; the table then scrolls sideways inside its own
+      border.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="string-fallback">String fallback</h2>
-    <app-docs-example [code]="stringFallbackCode">
-      <div class="docs-table-demo">
-        <el-table [data]="people" ariaLabel="Simple people">
-          <el-table-column name="name" label="Name" />
-          <el-table-column name="email" label="Email" />
-          <el-table-column name="role" label="Role" />
-        </el-table>
-      </div>
-      <ng-template #standards>
-        <p>
-          No cell templates. Each body cell is <code>String(row[name])</code>.
-          <code>null</code> and <code>undefined</code> render as empty — screen readers
-          announce the column header for context.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="sort-you-reorder-data">Sort (you reorder data)</h2>
+    <h2 id="sort-by-a-column">Sort by a column</h2>
+    <p class="docs-page__section-lead">
+      <code>sortable</code> turns the header into a button. Each click moves
+      <code>[(sort)]</code> through ascending, descending and off. The table does not reorder
+      anything: sort the array in a <code>computed</code> and pass the result to
+      <code>data</code>.
+    </p>
     <app-docs-example [code]="sortCode">
       <div class="docs-table-demo">
-        <el-table
-          [data]="sortedPeople()"
-          [sort]="sort()"
-          (sortChange)="sort.set($event)"
-          ariaLabel="Sortable people"
-        >
-          <el-table-column name="name" label="Name" sortable>
-            <ng-template elTableHeader>
-              <el-icon name="user" size="sm" />
-              Name
+        <el-table [data]="sortedInvoices()" [(sort)]="sort" ariaLabel="Invoices, sortable">
+          <el-table-column name="id" label="Invoice" width="7rem" />
+          <el-table-column name="customer" label="Customer" sortable />
+          <el-table-column name="due" label="Due" sortable width="8rem" />
+          <el-table-column name="amount" label="Amount" sortable align="end" width="9rem">
+            <ng-template elTableCell let-invoice>
+              <span class="docs-page__num">{{ invoice.amount | currency: 'EUR' }}</span>
             </ng-template>
           </el-table-column>
-          <el-table-column name="email" label="Email" sortable />
-          <el-table-column name="role" label="Role" />
         </el-table>
       </div>
-      <ng-template #standards>
-        <p>
-          Sort buttons expose <code>aria-sort</code> on the active column. The table only
-          updates the model — you reorder <code>data</code> so assistive tech sees the new
-          row order in the DOM.
-        </p>
-      </ng-template>
+      <p class="docs-page__result">sort: {{ sort() | json }}</p>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="expandable-rows">Expandable rows</h2>
+    <h2 id="show-line-items-under-a-row">Show line items under a row</h2>
+    <p class="docs-page__section-lead">
+      An <code>ng-template elTableExpand let-row</code> adds a toggle to the start of every row and
+      renders the template in a full-width row below it. <code>[(expanded)]</code> holds the open
+      row ids, read from the field named by <code>track</code> (<code>id</code> by default).
+      <code>expandVariant="multiple"</code> lets several rows stay open.
+    </p>
     <app-docs-example [code]="expandCode">
       <div class="docs-table-demo">
         <el-table
-          [data]="people"
-          [expanded]="expanded()"
-          (expandedChange)="expanded.set($event)"
-          ariaLabel="Expandable people"
+          [data]="invoices.slice(0, 3)"
+          [(expanded)]="expanded"
+          expandVariant="multiple"
+          ariaLabel="Invoices with line items"
         >
-          <el-table-column name="name" label="Name" />
-          <el-table-column name="status" label="Status">
-            <ng-template elTableCell let-user>
-              <el-chip>{{ user.status }}</el-chip>
+          <el-table-column name="id" label="Invoice" width="7rem" />
+          <el-table-column name="customer" label="Customer" />
+          <el-table-column name="amount" label="Amount" align="end" width="8rem">
+            <ng-template elTableCell let-invoice>
+              <span class="docs-page__num">{{ invoice.amount | currency: 'EUR' }}</span>
             </ng-template>
           </el-table-column>
-          <ng-template elTableExpand let-user>
-            {{ user.bio }}
+          <ng-template elTableExpand let-invoice>
+            <ul class="docs-table-lines">
+              @for (line of invoice.lines; track line.item) {
+                <li>
+                  <span>{{ line.item }}</span>
+                  <span class="docs-page__num">{{ line.amount | currency: 'EUR' }}</span>
+                </li>
+              }
+            </ul>
           </ng-template>
         </el-table>
       </div>
-      <ng-template #standards>
-        <p>
-          Expand toggles use <code>aria-expanded</code> and associate detail rows with their
-          parent via <code>aria-controls</code>. Not supported together with
-          <code>virtual</code>.
-        </p>
-      </ng-template>
+      <p class="docs-page__result">expanded: {{ expanded() | json }}</p>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="pagination-footer">Pagination footer</h2>
-    <app-docs-example [code]="paginationFooterCode">
+    <h2 id="page-through-a-long-list">Page through a long list</h2>
+    <p class="docs-page__section-lead">
+      An <code>el-pagination</code> placed inside <code>el-table</code> renders in the footer. Slice
+      the rows for the current page yourself and give the full count to <code>total</code>.
+    </p>
+    <app-docs-example [code]="paginationCode">
       <div class="docs-table-demo">
-        <el-table [data]="pagedPeople()" ariaLabel="Paged people">
-          <el-table-column name="name" label="Name" />
-          <el-table-column name="email" label="Email" />
-          <el-table-column name="role" label="Role" />
+        <el-table [data]="pagedInvoices()" size="sm" ariaLabel="All invoices">
+          <el-table-column name="id" label="Invoice" width="7rem" />
+          <el-table-column name="customer" label="Customer" />
+          <el-table-column name="due" label="Due" width="8rem" />
+          <el-table-column name="amount" label="Amount" align="end" width="8rem">
+            <ng-template elTableCell let-invoice>
+              <span class="docs-page__num">{{ invoice.amount | currency: 'EUR' }}</span>
+            </ng-template>
+          </el-table-column>
           <el-pagination
-            [page]="page()"
-            (pageChange)="page.set($event)"
-            [pageSize]="pageSize()"
-            (pageSizeChange)="pageSize.set($event)"
-            [total]="allPaged.length"
+            [(page)]="page"
+            [(pageSize)]="pageSize"
+            [total]="allInvoices.length"
+            [pageSizeOptions]="[5, 10, 20]"
             showPageSize
           />
         </el-table>
       </div>
-      <ng-template #standards>
-        <p>
-          Pagination lives in the table footer landmark. Pass the already-sliced page as
-          <code>[data]</code> so row counts match what pagination announces.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="empty-and-loading">Empty and loading</h2>
+    <h2 id="while-loading-and-when-empty">While loading and when empty</h2>
     <p class="docs-page__section-lead">
-      Defaults to compact
-      <a routerLink="/docs/components/empty-state">Empty State</a> and
-      indeterminate
-      <a routerLink="/docs/components/progress">Progress</a>. Project
-      <code>elTableEmpty</code> or <code>elTableLoading</code> to replace
-      them.
+      <code>loading</code> replaces the rows with a progress bar and sets
+      <code>aria-busy</code>. An empty <code>data</code> array shows "No rows". Put an element with
+      <code>elTableEmpty</code> or <code>elTableLoading</code> inside the table to say something
+      specific instead.
     </p>
-    <app-docs-example [code]="emptyLoadingCode">
+    <app-docs-example [code]="statesCode">
       <div class="docs-table-demo docs-stack">
-        <el-table [data]="[]" ariaLabel="Empty table">
-          <el-table-column name="name" label="Name" />
-          <el-table-column name="email" label="Email" />
+        <el-table [data]="invoices" loading size="sm" ariaLabel="Invoices, loading">
+          <el-table-column name="id" label="Invoice" />
+          <el-table-column name="customer" label="Customer" />
         </el-table>
-        <el-table [data]="[]" loading ariaLabel="Loading table">
-          <el-table-column name="name" label="Name" />
-          <el-table-column name="email" label="Email" />
+        <el-table [data]="[]" size="sm" ariaLabel="Overdue invoices">
+          <el-table-column name="id" label="Invoice" />
+          <el-table-column name="customer" label="Customer" />
+          <p elTableEmpty class="docs-table-empty">
+            No overdue invoices. The oldest open one is due on 9 January.
+          </p>
         </el-table>
       </div>
-      <ng-template #standards>
-        <p>
-          Empty and loading replace the body so users are not left with a silent blank
-          grid. Defaults compose Empty State and Progress. Loading sets
-          <code>aria-busy</code> on the table.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="row-selection-recipe">Row selection recipe</h2>
+    <h2 id="select-rows-for-a-bulk-action">Select rows for a bulk action</h2>
+    <p class="docs-page__section-lead">
+      The table has no selection model. Keep a <code>Set</code> of ids, add a narrow column with an
+      <code>el-checkbox</code> per row, and put a "select all" box in its
+      <code>elTableHeader</code>. Give every checkbox a hidden label, or screen readers announce
+      "checkbox" with no name.
+    </p>
     <app-docs-example [code]="selectionCode">
-      <div class="docs-table-demo">
-        <el-table [data]="people" ariaLabel="Selectable people">
-          <el-table-column name="select" label="" width="3rem">
-            <ng-template elTableCell let-user>
+      <div class="docs-stack docs-table-demo">
+        <el-table [data]="invoices" ariaLabel="Invoices to send reminders for">
+          <el-table-column name="select" width="3rem">
+            <ng-template elTableHeader>
               <el-checkbox
-                [checked]="isSelected(user.id)"
-                (checkedChange)="toggleSelected(user.id, $event)"
-              />
+                [checked]="allSelected()"
+                [indeterminate]="someSelected()"
+                (checkedChange)="selectAll($event)"
+              >
+                <span class="docs-page__sr-only">Select all invoices</span>
+              </el-checkbox>
+            </ng-template>
+            <ng-template elTableCell let-invoice>
+              <el-checkbox
+                [checked]="selected().has(invoice.id)"
+                (checkedChange)="toggleSelected(invoice.id, $event)"
+              >
+                <span class="docs-page__sr-only">Select {{ invoice.id }}</span>
+              </el-checkbox>
             </ng-template>
           </el-table-column>
-          <el-table-column name="name" label="Name" />
-          <el-table-column name="email" label="Email" />
+          <el-table-column name="id" label="Invoice" width="7rem" />
+          <el-table-column name="customer" label="Customer" />
+          <el-table-column name="status" label="Status" width="7rem" />
         </el-table>
+        <div class="docs-row">
+          <el-button size="sm" [disabled]="selected().size === 0">
+            Send {{ selected().size }} reminder{{ selected().size === 1 ? '' : 's' }}
+          </el-button>
+        </div>
       </div>
-      <ng-template #standards>
-        <p>
-          Selection is parent-owned — the table has no built-in model. Give the select column
-          an empty header or a visually hidden label so checkboxes are not orphaned.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-table</h3>
-    <app-props-table [props]="tableProps" />
-    <h3>el-table-column</h3>
-    <app-props-table [props]="columnProps" />
+    <h2 id="scroll-thousands-of-rows">Scroll thousands of rows</h2>
+    <p class="docs-page__section-lead">
+      <code>virtual</code> renders only the rows in view plus <code>overscan</code> on each side.
+      Rows must all be <code>itemHeight</code> pixels tall (44 at <code>size="md"</code>), so keep
+      cells to one line. The scroll area is capped at <code>--el-table-viewport-max</code> (24rem);
+      <code>stickyHeader</code> keeps the column names in view. Expandable rows are turned off in
+      this mode.
+    </p>
+    <app-docs-example [code]="virtualCode">
+      <div class="docs-table-demo">
+        <el-table
+          [data]="ledger"
+          virtual
+          stickyHeader
+          [itemHeight]="44"
+          caption="Payment ledger, 5,000 entries"
+        >
+          <el-table-column name="id" label="Entry" width="7rem" />
+          <el-table-column name="date" label="Date" width="8rem" />
+          <el-table-column name="customer" label="Customer" />
+          <el-table-column name="amount" label="Amount" align="end" width="8rem">
+            <ng-template elTableCell let-entry>
+              <span class="docs-page__num">{{ entry.amount | currency: 'EUR' }}</span>
+            </ng-template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>Native table semantics with <code>&lt;th scope="col"&gt;</code> headers.</li>
-      <li>Sort buttons expose <code>aria-sort</code>; expand toggles use <code>aria-expanded</code>.</li>
-      <li>Name the grid with <code>caption</code> or <code>ariaLabel</code>.</li>
-      <li>Empty and loading states replace body content — no silent blank tables.</li>
-    </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/tutorials/tables/" target="_blank" rel="noreferrer">W3C Table Tutorial</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
+    <h2 id="fit-a-dense-screen">Fit a dense screen</h2>
+    <p class="docs-page__section-lead">
+      <code>size="sm"</code> tightens the cell padding and text, <code>striped</code> shades every
+      other row, and <code>appearance="plain"</code> drops the outer border and background so the
+      table sits inside a card or a panel.
+    </p>
+    <app-docs-example [code]="denseCode">
+      <div class="docs-table-demo">
+        <el-table [data]="invoices" size="sm" striped appearance="plain" ariaLabel="Invoices, compact">
+          <el-table-column name="id" label="Invoice" />
+          <el-table-column name="customer" label="Customer" />
+          <el-table-column name="issued" label="Issued" />
+          <el-table-column name="due" label="Due" />
+          <el-table-column name="status" label="Status" />
+        </el-table>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: sorting or filtering inside the table, a built-in selection model, arrow
+      key navigation between cells, resizing or reordering columns, a sticky first column, and
+      rows of different heights with <code>virtual</code>. To let people hide columns, use
+      <a routerLink="/docs/components/column-selector">Column Selector</a> with
+      <code>hiddenColumns</code>.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>el-table inputs</h3>
+    <app-props-table [props]="tableProps" />
+    <h3>el-table-column inputs</h3>
+    <app-props-table [props]="columnProps" />
+    <h3>Outputs</h3>
+    <ul>
+      <li>
+        <code>sortChange</code> (<code>ElTableSort</code>): a sortable header was clicked. The change
+        half of <code>[(sort)]</code>.
+      </li>
+      <li>
+        <code>expandedChange</code> (<code>string | string[]</code>): a row was opened or closed. The
+        change half of <code>[(expanded)]</code>.
+      </li>
+    </ul>
+    <h3>Content</h3>
+    <ul>
+      <li><code>el-table-column</code>: one per column, in display order.</li>
+      <li>
+        <code>ng-template elTableCell let-row</code> inside a column: the cell. Without it the cell
+        is <code>String(row[name])</code>.
+      </li>
+      <li><code>ng-template elTableHeader</code> inside a column: replaces the header text.</li>
+      <li>
+        <code>ng-template elTableExpand let-row</code> inside the table: the detail row, and the
+        expand toggles.
+      </li>
+      <li>
+        <code>[elTableEmpty]</code>, <code>[elTableLoading]</code>: replace the default empty and
+        loading content.
+      </li>
+      <li><code>el-pagination</code> or <code>[elTableFooter]</code>: the footer.</li>
+    </ul>
+    <h3>Methods</h3>
     <p>
-      Uses generic color, radius, and density tokens. Override them on a
-      parent — do not add <code>--el-table-*</code> aliases. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>toggleSort(name)</code> and <code>toggleExpand(rowId)</code> do what a header or toggle
+      click does. Reach them with a template reference.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The markup is a native <code>&lt;table&gt;</code> with <code>&lt;th scope="col"&gt;</code>
+        headers, so screen readers announce the column name for each cell. Name the table with
+        <code>caption</code> (visible) or <code>ariaLabel</code>.
+      </li>
+      <li>
+        Sortable headers hold a <code>&lt;button&gt;</code> labelled "Sort by Due, currently
+        ascending". The <code>th</code> has <code>aria-sort</code>.
+      </li>
+      <li>
+        Expand toggles are buttons named "Expand row" or "Collapse row", with
+        <code>aria-expanded</code> and <code>aria-controls</code> pointing at the detail row.
+        The name does not say which row; screen reader users hear it in the row's context.
+      </li>
+      <li>
+        <code>loading</code> sets <code>aria-busy="true"</code> on the table. The progress bar is
+        labelled "Loading".
+      </li>
+      <li>
+        With <code>virtual</code>, rows outside the scroll area are not in the DOM, so screen
+        readers and find-in-page only see the rendered ones.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves through sort buttons, expand toggles and any controls in cells, in reading order.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>On a sort button: next sort direction. On an expand toggle: opens or closes the row.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Own tokens, set per <code>size</code>: <code>--el-table-pad</code>,
+        <code>--el-table-font</code>, <code>--el-table-viewport-max</code> (the scroll height with
+        <code>virtual</code>)
+      </li>
+      <li>
+        Surfaces and lines: <code>--el-color-surface</code>,
+        <code>--el-color-surface-container</code> (header),
+        <code>--el-color-surface-container-low</code> (stripes),
+        <code>--el-color-outline-variant</code>, <code>--el-color-hover</code>
+      </li>
+      <li>
+        Text and shape: <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>, <code>--el-font-sans</code>,
+        <code>--el-radius-md</code>, <code>--el-radius-xs</code>
+      </li>
+    </ul>
+    <p>
+      Set them on a wrapper to change every table inside it. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
