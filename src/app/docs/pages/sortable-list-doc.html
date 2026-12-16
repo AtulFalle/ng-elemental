@@ -237,6 +237,12 @@
         drags from scrolling the page.
       </li>
       <li>
+        Holding a dragged row within 3rem of a scroll container's edge scrolls
+        that container, then the page, faster the closer the pointer gets. It
+        stops at the end of the content. Set <code>[autoScroll]="false"</code>
+        to turn it off.
+      </li>
+      <li>
         Rows slide into place with a 150 ms transform; the transition is off
         under <code>prefers-reduced-motion: reduce</code>.
       </li>

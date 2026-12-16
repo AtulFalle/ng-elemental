@@ -278,6 +278,13 @@ Escape           Put it back where it started (also cancels a pointer drag)`;
         'Identifies the list in elSortableGroup transfer events (previousKey / currentKey).',
     },
     {
+      name: 'autoScroll',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Scrolls the nearest scrollable ancestors, then the page, while a dragged row is held within 3rem of their edge.',
+    },
+    {
       name: 'instructions',
       type: 'string',
       default: 'English keyboard hint',
