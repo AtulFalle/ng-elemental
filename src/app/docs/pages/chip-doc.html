@@ -7,41 +7,23 @@
       </div>
     </div>
     <p class="docs-lead">
-      Material Design 3 chips with Font Awesome start icons (checkmark or custom
-      names) and an optional close icon at the end.
+      A small labelled button in three kinds: a filter that toggles on and off, a tag that can be
+      removed, and a shortcut to an action. For a single choice from a short list use
+      <a routerLink="/docs/components/segmented-button">Segmented Button</a>; for a read-only
+      status label use <a routerLink="/docs/components/badge">Badge</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="assistCode">
-    <div class="docs-row">
-      <el-chip type="assist">Assist</el-chip>
-      <el-chip type="assist" iconStart="key">With icon</el-chip>
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-chip-stack">
+      <div class="docs-row" role="group" aria-label="Filter issues">
+        <el-chip type="filter" [(selected)]="mine">Assigned to me</el-chip>
+        <el-chip type="filter" [(selected)]="hasPr">Has pull request</el-chip>
+        <el-chip type="filter" [(selected)]="overdue">Overdue</el-chip>
+      </div>
+      <p class="docs-page__result">{{ issueCount() }}</p>
     </div>
-    <ng-template #standards>
-      <p>
-        Assist chips use native <code>button</code> semantics with visible
-        label text as the accessible name. Handle actions via
-        <code>(clicked)</code>.
-      </p>
-    </ng-template>
   </app-docs-example>
-
-  <section class="docs-callout">
-    <h2 id="prerequisites">Prerequisites</h2>
-    <ul>
-      <li>
-        <strong>Theme</strong> — design tokens from <code>init</code> (or
-        <code>add theme</code>). See
-        <a routerLink="/docs/installation">Installation</a> §3.
-      </li>
-      <li>
-        <strong>Icon + Font Awesome</strong> — required for start/close icons.
-        Install <code>&#64;fortawesome/fontawesome-free</code> and import
-        <code>fontawesome.scss</code>. See
-        <a routerLink="/components/icon">Icon</a> setup.
-      </li>
-    </ul>
-  </section>
 
   <section>
     <h2 id="installation">Installation</h2>
@@ -52,21 +34,24 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>theme</code> and <code>icon</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            <code>add chip</code> also copies <code>icon</code>, which draws the check mark, the
+            close button and <code>iconStart</code> with Font Awesome. Install
+            <code>&#64;fortawesome/fontawesome-free</code> as described on
+            <a routerLink="/docs/components/icon">Icon</a>.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project, plus the Icon files.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -78,61 +63,210 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Project label text as content. Filter chips support two-way selection binding:
+      Pick the kind with <code>type</code>. A filter chip binds <code>[(selected)]</code>; the
+      other two emit <code>clicked</code>. The content is the label.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="filter-chips">Filter chips</h2>
+    <h2 id="narrow-a-list">Narrow a list</h2>
+    <p class="docs-page__section-lead">
+      <code>type="filter"</code> toggles on click, <kbd>Enter</kbd> or <kbd>Space</kbd> and shows
+      a check mark while on. Each chip is independent, so several can be on at once. Wrap the row
+      in an element with <code>role="group"</code> and a label so screen readers hear what the
+      chips filter.
+    </p>
     <app-docs-example [code]="filterCode">
-      <div class="docs-row">
-        <el-chip type="filter">Filter off</el-chip>
-        <el-chip type="filter" [(selected)]="filterActive">Filter on</el-chip>
+      <div class="docs-stack docs-chip-stack">
+        <div class="docs-row" role="group" aria-label="Invoice status">
+          @for (status of statuses; track status) {
+            <el-chip
+              type="filter"
+              [selected]="statusFilter().includes(status)"
+              (selectedChange)="toggleStatus(status, $event)"
+            >
+              {{ status }}
+            </el-chip>
+          }
+        </div>
+        <p class="docs-page__result">Showing: {{ statusSummary() }}</p>
       </div>
-      <ng-template #standards>
-        <p>
-          Filter chips expose <code>role="checkbox"</code> with
-          <code>aria-checked</code> reflecting selection state.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="suggestion-chips">Suggestion chips</h2>
-    <app-docs-example [code]="suggestionCode">
-      <div class="docs-row">
-        <el-chip type="suggestion" appearance="outlined">Outlined</el-chip>
-        <el-chip type="suggestion" appearance="filled">Filled</el-chip>
-        @for (tag of tags(); track tag) {
-          <el-chip type="suggestion" appearance="filled" [removable]="true" (removed)="removeTag(tag)">
-            {{ tag }}
-          </el-chip>
+    <h2 id="remove-a-tag">Remove a tag</h2>
+    <p class="docs-page__section-lead">
+      <code>removable</code> adds a close button after the label. It emits <code>removed</code>;
+      the chip does not remove itself, so drop the item from your list. Give the button a name
+      that includes the tag with <code>removeLabel</code>, otherwise every close button is read
+      as "Remove".
+    </p>
+    <app-docs-example [code]="removableCode">
+      <div class="docs-stack docs-chip-stack">
+        <div class="docs-row">
+          @for (tag of tags(); track tag) {
+            <el-chip
+              type="suggestion"
+              appearance="filled"
+              removable
+              [removeLabel]="'Remove ' + tag"
+              (removed)="removeTag(tag)"
+            >
+              {{ tag }}
+            </el-chip>
+          } @empty {
+            <span class="docs-page__result">No tags on INV-2041.</span>
+          }
+        </div>
+        @if (tags().length < allTags.length) {
+          <el-button variant="ghost" size="sm" (click)="resetTags()">Restore tags</el-button>
         }
       </div>
-      <ng-template #standards>
-        <p>
-          Removable chips expose a separately named close control via
-          <code>removeLabel</code>. Color is never the only status cue.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
+    <h2 id="offer-a-next-step">Offer a next step</h2>
+    <p class="docs-page__section-lead">
+      <code>type="assist"</code> is a compact button for an action that relates to what is on
+      screen, such as attaching a file to a message. <code>type="suggestion"</code> fills in
+      something the user might type. Both emit <code>clicked</code>. <code>iconStart</code> takes
+      a Font Awesome name.
+    </p>
+    <app-docs-example [code]="assistCode">
+      <div class="docs-stack docs-chip-stack">
+        <div class="docs-row">
+          <el-chip type="assist" iconStart="paperclip" (clicked)="lastAction.set('Attach file')">
+            Attach file
+          </el-chip>
+          <el-chip type="assist" iconStart="calendar" (clicked)="lastAction.set('Schedule send')">
+            Schedule send
+          </el-chip>
+        </div>
+        <div class="docs-row">
+          @for (reply of replies; track reply) {
+            <el-chip type="suggestion" (clicked)="lastAction.set(reply)">{{ reply }}</el-chip>
+          }
+        </div>
+        <p class="docs-page__result" aria-live="polite">
+          {{ lastAction() ? 'Clicked: ' + lastAction() : 'Nothing clicked yet.' }}
+        </p>
+      </div>
+    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="colour-and-surface">Colour and surface</h2>
+    <p class="docs-page__section-lead">
+      <code>color</code> tints a chip with a status colour. Pair it with words that carry the
+      same meaning, as below, because colour alone is not read out. <code>appearance</code>
+      (<code>outlined</code>, <code>filled</code>, <code>elevated</code>) applies to assist and
+      suggestion chips; a filter chip is outlined when off and filled when on.
+    </p>
+    <app-docs-example [code]="colorCode">
+      <div class="docs-stack docs-chip-stack">
+        <div class="docs-row">
+          <el-chip type="suggestion" color="success">Paid</el-chip>
+          <el-chip type="suggestion" color="warning">Due in 3 days</el-chip>
+          <el-chip type="suggestion" color="error">Overdue</el-chip>
+          <el-chip type="suggestion" color="info">Partially refunded</el-chip>
+          <el-chip type="suggestion">Draft</el-chip>
+        </div>
+        <div class="docs-row">
+          <el-chip type="assist" appearance="outlined">Outlined</el-chip>
+          <el-chip type="assist" appearance="filled">Filled</el-chip>
+          <el-chip type="assist" appearance="elevated">Elevated</el-chip>
+          <el-chip type="assist" disabled>Disabled</el-chip>
+        </div>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: arrow-key movement between chips in a row (each chip is its own Tab
+      stop), moving focus to the next chip after one is removed (focus drops to the page), and
+      Angular forms for filter chips (bind <code>[(selected)]</code> instead).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-chip inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+    <h3>Content</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      The default slot is the label. An element with <code>elChipIconStart</code> replaces the
+      start icon when <code>iconStart</code> is empty, and one with <code>elChipIconEnd</code>
+      adds an end icon on a chip that is not <code>removable</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Every chip is a native <code>button</code>, named by its label or by
+        <code>ariaLabel</code>.
+      </li>
+      <li>
+        A filter chip has <code>role="checkbox"</code> and <code>aria-checked</code>, so it is
+        read as "Overdue, checkbox, checked". The check icon is decorative.
+      </li>
+      <li>
+        The close button of a removable chip is a second button with its own name from
+        <code>removeLabel</code>. Set it per chip ("Remove Retainer").
+      </li>
+      <li>
+        <code>disabled</code> uses the native attribute, so the chip leaves the Tab order.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves to the next chip, then to its close button if it has one.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>
+            Toggles a filter chip, emits <code>clicked</code> on the others, or emits
+            <code>removed</code> on a close button.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Own tokens, set per <code>color</code>: <code>--el-chip-accent</code>,
+        <code>--el-chip-accent-container</code>, <code>--el-chip-on-accent</code>
+      </li>
+      <li>
+        Read from the theme: <code>--el-color-primary</code>,
+        <code>--el-color-secondary-container</code>,
+        <code>--el-color-on-secondary-container</code>, <code>--el-color-surface</code>,
+        <code>--el-color-on-surface</code>, <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-outline</code>, <code>--el-color-hover</code>,
+        <code>--el-color-disabled</code>, the <code>success</code>, <code>warning</code>,
+        <code>error</code> and <code>info</code> colour and container pairs,
+        <code>--el-radius-sm</code>, <code>--el-shadow-*</code>, <code>--el-space-*</code>
+      </li>
+    </ul>
+    <p>
+      Theme tokens can be set on a wrapper. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
