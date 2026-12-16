@@ -1,23 +1,20 @@
 import { CurrencyPipe, JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElBadge, type ElBadgeColor } from '@ng-elemental/ui/badge/badge';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElCheckbox } from '@ng-elemental/ui/checkbox/checkbox';
+import { ElPagination } from '@ng-elemental/ui/pagination/pagination';
 import {
-  ElBadge,
-  ElButton,
-  ElCheckbox,
-  ElPagination,
-  ElTab,
-  ElTabContent,
   ElTable,
   ElTableCell,
   ElTableColumn,
   ElTableExpand,
   ElTableHeader,
-  ElTabs,
-  type ElBadgeColor,
   type ElTableExpanded,
   type ElTableSort,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/table/table';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

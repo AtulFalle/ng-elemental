@@ -16,6 +16,7 @@
     "strict": true,
     "paths": {
       "@ng-elemental/ui": ["./packages/ui/src/index.ts"],
+      "@ng-elemental/ui/*": ["./packages/ui/src/lib/*"],
       "@ng-elemental/cli": ["./packages/cli/src/index.ts"],
       "@ng-elemental/mcp": ["./packages/mcp/src/index.ts"]
     }

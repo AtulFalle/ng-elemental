@@ -2,13 +2,10 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   ElColumnSelector,
-  ElTab,
-  ElTabContent,
-  ElTable,
-  ElTableColumn,
-  ElTabs,
   type ElColumnOption,
-} from '@ng-elemental/ui';
+} from '@ng-elemental/ui/column-selector/column-selector';
+import { ElTable, ElTableColumn } from '@ng-elemental/ui/table/table';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

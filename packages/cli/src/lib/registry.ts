@@ -22,14 +22,10 @@ export function getComponentRegistryDir(name: string): string {
 }
 
 function registryDir(): string {
-  try {
-    // Direct eval sees CJS `__dirname`. In ESM it throws ReferenceError.
-    const dir = eval('__dirname') as unknown;
-    if (typeof dir === 'string' && dir.length > 0) {
-      return dir;
-    }
-  } catch {
-    // Vercel compiles this file as ESM.
+  // The CJS bundle has `__dirname`. Vercel compiles this file as ESM, where
+  // `typeof` reports the name as undefined instead of throwing.
+  if (typeof __dirname === 'string' && __dirname.length > 0) {
+    return __dirname;
   }
   return dirname(fileURLToPath(import.meta.url));
 }

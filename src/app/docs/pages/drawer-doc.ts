@@ -5,17 +5,12 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  EL_DRAWER_DATA,
-  ElButton,
-  ElDrawer,
-  ElDrawerClose,
-  ElDrawerRef,
-  ElDrawerService,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElDrawer, ElDrawerClose } from '@ng-elemental/ui/drawer/drawer';
+import { ElDrawerRef } from '@ng-elemental/ui/drawer/drawer-ref';
+import { ElDrawerService } from '@ng-elemental/ui/drawer/drawer.service';
+import { EL_DRAWER_DATA } from '@ng-elemental/ui/drawer/drawer.token';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

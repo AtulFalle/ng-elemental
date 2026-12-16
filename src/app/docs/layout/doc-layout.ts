@@ -13,13 +13,11 @@ import {
   RouterLink,
   RouterOutlet,
 } from '@angular/router';
-import {
-  ElButton,
-  ElContainer,
-  ElDrawer,
-  ElGrid,
-  ElTooltip,
-} from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElContainer } from '@ng-elemental/ui/container/container';
+import { ElDrawer } from '@ng-elemental/ui/drawer/drawer';
+import { ElGrid } from '@ng-elemental/ui/grid/grid';
+import { ElTooltip } from '@ng-elemental/ui/tooltip/tooltip';
 import { filter, map, startWith } from 'rxjs';
 import { DOCS_VERSION } from '../nav';
 import { DocsThemeService } from '../theme-generator/docs-theme.service';

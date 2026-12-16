@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ElButton, ElThemeService } from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElThemeService } from '@ng-elemental/ui/theme/theme';
 import { COLOR_TOKENS, DENSITY_TOKENS } from '../theme-tokens';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';

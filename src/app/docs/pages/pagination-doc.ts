@@ -5,13 +5,9 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ElButton,
-  ElPagination,
-  ElTab,
-  ElTabContent,
-  ElTabs,
-} from '@ng-elemental/ui';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElPagination } from '@ng-elemental/ui/pagination/pagination';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
@@ -36,7 +32,7 @@ import { PropsTable } from '../ui/props-table';
     PropsTable,
   ],
   templateUrl: './pagination-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './pagination-doc.scss'],
 })
 export class PaginationDocPage {
   protected readonly installTab = signal('cli');

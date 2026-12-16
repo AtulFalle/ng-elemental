@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { LocationStrategy } from '@angular/common';
 import { Router } from '@angular/router';
-import { ElNav, ElNavHeading, ElNavItem } from '@ng-elemental/ui';
+import { ElNav, ElNavHeading, ElNavItem } from '@ng-elemental/ui/navigation/navigation';
 import { DOC_NAV, DOC_REFERENCE_LINKS } from '../nav';
 
 /**
