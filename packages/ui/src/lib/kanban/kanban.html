@@ -35,6 +35,18 @@
         </svg>
       </button>
       }
+      @if (editing() === column.id) {
+      <input
+        #titleInput
+        class="el-kanban__title-input"
+        type="text"
+        aria-label="Column name"
+        [id]="controlId(column, 'title-input')"
+        [value]="column.title"
+        (keydown)="onTitleKeydown(column, $event)"
+        (blur)="commitRename(column, titleInput.value)"
+      />
+      } @else {
       <div
         class="el-kanban__title"
         role="heading"
@@ -43,10 +55,55 @@
       >
         {{ column.title }}
       </div>
+      }
       <span class="el-kanban__count">
         <span aria-hidden="true">{{ countText(column) }}</span>
         <span class="el-kanban__sr-only">{{ countLabel(column) }}</span>
       </span>
+      @if ((renamableColumns() || reorderableColumns()) && !isCollapsed(column)) {
+      <div class="el-kanban__actions">
+        @if (renamableColumns()) {
+        <button
+          type="button"
+          class="el-kanban__action"
+          [id]="controlId(column, 'rename')"
+          [attr.aria-label]="'Rename ' + column.title"
+          [disabled]="editing() === column.id"
+          (click)="startRename(column)"
+        >
+          <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M10.5 2.5l3 3L6 13H3v-3z" />
+          </svg>
+        </button>
+        }
+        @if (reorderableColumns()) {
+        <button
+          type="button"
+          class="el-kanban__action"
+          [id]="controlId(column, 'move-left')"
+          [attr.aria-label]="'Move ' + column.title + ' left'"
+          [disabled]="$first"
+          (click)="moveColumn(column, -1)"
+        >
+          <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M10 4L6 8l4 4" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="el-kanban__action"
+          [id]="controlId(column, 'move-right')"
+          [attr.aria-label]="'Move ' + column.title + ' right'"
+          [disabled]="$last"
+          (click)="moveColumn(column, 1)"
+        >
+          <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M6 4l4 4-4 4" />
+          </svg>
+        </button>
+        }
+      </div>
+      }
     </div>
     <div
       class="el-kanban__body"
@@ -84,3 +141,4 @@
   </section>
   }
 </div>
+<div class="el-kanban__sr-only" aria-live="polite">{{ announcement() }}</div>
