@@ -10,9 +10,7 @@
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "outputs": [
-        "{options.outputPath.base}"
-      ],
+      "outputs": ["{options.outputPath.base}"],
       "defaultConfiguration": "production",
       "options": {
         "outputPath": {
@@ -27,9 +25,7 @@
             "input": "public"
           }
         ],
-        "styles": [
-          "./src/styles.scss"
-        ],
+        "styles": ["./src/styles.scss"],
         "browser": "./src/main.ts"
       },
       "configurations": {
@@ -91,13 +87,13 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "inputs": ["docsApp", "{workspaceRoot}/eslint.config.mjs"],
-      "options": {
-        "lintFilePatterns": [
-          "./src"
-        ]
-      }
+      "inputs": [
+        "docsApp",
+        "{workspaceRoot}/eslint.config.mjs",
+        {
+          "externalDependencies": ["eslint"]
+        }
+      ]
     },
     "serve-static": {
       "continuous": true,
@@ -114,9 +110,7 @@
         "port": 4400,
         "configDir": "./.storybook",
         "compodoc": false,
-        "styles": [
-          "./.storybook/styles.scss"
-        ]
+        "styles": ["./.storybook/styles.scss"]
       },
       "configurations": {
         "ci": {
@@ -126,16 +120,12 @@
     },
     "build-storybook": {
       "executor": "@storybook/angular-vite:build-storybook",
-      "outputs": [
-        "{options.outputDir}"
-      ],
+      "outputs": ["{options.outputDir}"],
       "options": {
         "outputDir": "dist/storybook/ng-elemental",
         "configDir": "./.storybook",
         "compodoc": false,
-        "styles": [
-          "./.storybook/styles.scss"
-        ]
+        "styles": ["./.storybook/styles.scss"]
       },
       "configurations": {
         "ci": {
@@ -146,9 +136,7 @@
     },
     "static-storybook": {
       "executor": "@nx/web:file-server",
-      "dependsOn": [
-        "build-storybook"
-      ],
+      "dependsOn": ["build-storybook"],
       "options": {
         "buildTarget": "ng-elemental:build-storybook",
         "staticFilePath": "dist/storybook/ng-elemental",

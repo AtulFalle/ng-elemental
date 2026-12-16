@@ -27,17 +27,6 @@
       "dependsOn": ["^build"],
       "inputs": ["docsApp", "^production"]
     },
-    "@nx/eslint:lint": {
-      "cache": true,
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/.eslintrc.json",
-        "{workspaceRoot}/.eslintignore",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/eslint-rules/**/*"
-      ]
-    },
     "stylelint": {
       "cache": true,
       "inputs": ["default", "{workspaceRoot}/packages/ui/.stylelintrc.json"]
@@ -96,6 +85,18 @@
         "ciTargetName": "test-ci",
         "testMode": "watch"
       }
+    },
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "targetName": "lint"
+      },
+      "include": [
+        "*",
+        "packages/cli/**/*",
+        "packages/mcp/**/*",
+        "packages/ui/**/*"
+      ]
     }
   ],
   "release": {
