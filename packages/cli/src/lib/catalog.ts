@@ -1242,14 +1242,18 @@ export function getCatalogEntry(name: string): CatalogEntry {
   return entry;
 }
 
-function suggestCatalogNames(rawQuery: string, limit = 3): AvailableComponent[] {
+export function suggestCatalogNames(
+  rawQuery: string,
+  limit = 3,
+  options: CatalogQuery = {},
+): AvailableComponent[] {
   const needle = rawQuery.trim().toLowerCase();
   if (!needle) {
     return [];
   }
 
   const maxDistance = Math.max(2, Math.floor(needle.length / 2));
-  const typoMatches = COMPONENT_CATALOG.map((entry) => ({
+  const typoMatches = listCatalog(options).map((entry) => ({
     name: entry.name,
     distance: levenshteinDistance(needle, entry.name.toLowerCase()),
   }))
@@ -1257,7 +1261,7 @@ function suggestCatalogNames(rawQuery: string, limit = 3): AvailableComponent[] 
     .sort((a, b) => a.distance - b.distance || a.name.localeCompare(b.name))
     .map((item) => item.name);
 
-  const keywordMatches = searchCatalog(needle).map((entry) => entry.name);
+  const keywordMatches = searchCatalog(needle, options).map((entry) => entry.name);
 
   const seen = new Set<AvailableComponent>();
   const suggestions: AvailableComponent[] = [];
