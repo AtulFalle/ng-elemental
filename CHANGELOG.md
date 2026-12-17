@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- CLI list marks installed catalog entries in configured projects; use `--installed` to filter and `--json` for the installed boolean.
+
 - MCP `search_components` suggests up to three close catalog names on empty searches, respecting the optional kind filter and retaining the `list_components` hint.
 
 ## [1.3.0] - 2026-12-16
