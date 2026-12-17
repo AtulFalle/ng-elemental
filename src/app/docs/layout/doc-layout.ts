@@ -31,6 +31,53 @@ function stripUrl(url: string): string {
   return url.split('?')[0]?.split('#')[0] ?? url;
 }
 
+const REPO_URL = 'https://github.com/AtulFalle/ng-elemental';
+
+/**
+ * Guide pages whose doc file name doesn't follow the `<segment>-doc.html`
+ * convention. Component pages always do.
+ */
+const GUIDE_PAGE_FILES: Readonly<Record<string, string>> = {
+  '/docs': 'home.html',
+  '/docs/installation': 'installation.html',
+  '/docs/cli': 'cli-doc.html',
+  '/docs/mcp': 'mcp-doc.html',
+  '/docs/theming': 'theme-doc.html',
+  '/docs/typography': 'typography-doc.html',
+};
+
+/**
+ * Component pages whose source folder differs from the route segment.
+ * `null` means the page is a recipe with no single component to link.
+ */
+const COMPONENT_SOURCE_FOLDERS: Readonly<Record<string, string | null>> = {
+  'date-range-picker': 'datepicker',
+  'user-profile': null,
+};
+
+function componentSegment(path: string): string | null {
+  return /^\/docs\/components\/([a-z0-9-]+)$/.exec(path)?.[1] ?? null;
+}
+
+function docPageFile(path: string): string | null {
+  const guide = GUIDE_PAGE_FILES[path];
+  if (guide) {
+    return guide;
+  }
+  const segment = componentSegment(path);
+  return segment ? `${segment}-doc.html` : null;
+}
+
+function componentSourceFolder(path: string): string | null {
+  const segment = componentSegment(path);
+  if (!segment) {
+    return null;
+  }
+  return segment in COMPONENT_SOURCE_FOLDERS
+    ? (COMPONENT_SOURCE_FOLDERS[segment] ?? null)
+    : segment;
+}
+
 /** The sidebar collapses into a drawer below 48rem; the TOC shows from 68.75rem. */
 const COMPACT_QUERY = '(max-width: 47.99rem)';
 const TOC_QUERY = '(min-width: 68.75rem)';
@@ -101,6 +148,22 @@ export class DocLayout {
   protected readonly inComponents = computed(() =>
     this.activePath().startsWith('/docs/components/'),
   );
+
+  /** Repo links for the current page, shown at the bottom of every docs page. */
+  protected readonly pageLinks = computed(() => {
+    const path = this.activePath();
+    const pageFile = docPageFile(path);
+    if (!pageFile) {
+      return null;
+    }
+    const sourceFolder = componentSourceFolder(path);
+    return {
+      editUrl: `${REPO_URL}/edit/master/src/app/docs/pages/${pageFile}`,
+      sourceUrl: sourceFolder
+        ? `${REPO_URL}/tree/master/packages/ui/src/lib/${sourceFolder}`
+        : null,
+    };
+  });
 
   constructor() {
     if (typeof window === 'undefined') {

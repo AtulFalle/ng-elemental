@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Docs site: "Edit this page" and "View component source" links at the bottom of every docs page (#276)
+
 ## [1.3.0] - 2026-12-16
 
 ### Added
