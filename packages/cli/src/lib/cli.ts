@@ -7,6 +7,7 @@ import {
   type ComponentKind,
 } from './catalog';
 import { initCommand } from './init';
+import { cliPackageVersion } from './package-info';
 
 export async function run(argv: string[]): Promise<void> {
   const [command, ...rest] = argv;
@@ -16,6 +17,11 @@ export async function run(argv: string[]): Promise<void> {
     if (!command) {
       throw new Error('Missing command. Use --help to see available commands.');
     }
+    return;
+  }
+
+  if (command === '--version' || command === '-v') {
+    console.log(cliPackageVersion());
     return;
   }
 
@@ -118,6 +124,7 @@ Usage:
   npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]
   npx @ng-elemental/cli add <component> [more components…] [--force]
   npx @ng-elemental/cli list [--kind component|directive|service|theme] [--json]
+  npx @ng-elemental/cli --version
 
 Commands:
   init          Create elemental.json, prompt for the components path, and install theme tokens
@@ -175,5 +182,8 @@ Commands:
   add snackbar          Copy the Snackbar bar and snackbar service into your project
   add sheet             Copy the Sheet overlay and sheet service into your project
   add drawer            Copy the Drawer overlay and drawer service into your project
+
+Options:
+  --version, -v         Print the CLI version
 `);
 }

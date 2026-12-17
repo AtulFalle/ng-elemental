@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- CLI: `--version` / `-v` prints the CLI version and exits 0; `--help` lists the flag (#274)
+
 ## [1.3.0] - 2026-12-16
 
 ### Added
