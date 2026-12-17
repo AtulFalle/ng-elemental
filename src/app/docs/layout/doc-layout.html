@@ -66,6 +66,24 @@
 
     <main class="docs-main">
       <router-outlet />
+      @if (pageLinks(); as links) {
+        <footer class="docs-page-links">
+          <a
+            class="docs-page-links__link"
+            [href]="links.editUrl"
+            target="_blank"
+            rel="noopener"
+          >Edit this page</a>
+          @if (links.sourceUrl) {
+            <a
+              class="docs-page-links__link"
+              [href]="links.sourceUrl"
+              target="_blank"
+              rel="noopener"
+            >View component source</a>
+          }
+        </footer>
+      }
     </main>
 
     @if (showToc()) {
