@@ -1242,7 +1242,7 @@ export function getCatalogEntry(name: string): CatalogEntry {
   return entry;
 }
 
-function suggestCatalogNames(rawQuery: string, limit = 3): AvailableComponent[] {
+export function suggestCatalogNames(rawQuery: string, limit = 3): AvailableComponent[] {
   const needle = rawQuery.trim().toLowerCase();
   if (!needle) {
     return [];

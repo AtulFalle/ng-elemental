@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- MCP `search_components`: when nothing matches, the reply now suggests up to 3 close component names (the same typo and keyword suggestions the CLI uses) and still points at `list_components` (#275)
+
 ## [1.3.0] - 2026-12-16
 
 ### Added
