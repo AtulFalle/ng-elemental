@@ -1,4 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/server';
+import { suggestCatalogNames } from '@ng-elemental/cli';
 import { z } from 'zod';
 import {
   describeComponent,
@@ -47,7 +48,7 @@ export function createNgElementalServer(): McpServer {
     ({ query, kind }) => {
       const matches = searchComponents(query, kind);
       if (matches.length === 0) {
-        return textResult(`No components match "${query}". Try a different query or call list_components.`);
+        return textResult(formatEmptySearchMessage(query));
       }
       return textResult(JSON.stringify(matches.map(compactCatalog), null, 2));
     },
@@ -158,5 +159,14 @@ export function createNgElementalServer(): McpServer {
 
 function textResult(text: string): { content: { type: 'text'; text: string }[] } {
   return { content: [{ type: 'text', text }] };
+}
+
+export function formatEmptySearchMessage(query: string): string {
+  const suggestions = suggestCatalogNames(query);
+  const hint =
+    suggestions.length > 0
+      ? ` Did you mean ${suggestions.map((name) => `"${name}"`).join(', ')}?`
+      : '';
+  return `No components match "${query}".${hint} Try a different query or call list_components.`;
 }
 

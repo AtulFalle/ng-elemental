@@ -12,6 +12,7 @@ export {
   getCatalogEntry,
   listCatalog,
   searchCatalog,
+  suggestCatalogNames,
   type CatalogEntry,
   type CatalogQuery,
   type ComponentCategory,
