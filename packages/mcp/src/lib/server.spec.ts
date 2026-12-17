@@ -1,3 +1,4 @@
+import { createMcpHandler } from '@modelcontextprotocol/server';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GET_GUIDELINES_DESCRIPTION, SERVER_INSTRUCTIONS } from './guidelines';
@@ -8,7 +9,61 @@ const pkg = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8
   version: string;
 };
 
+async function searchTool(query: string, kind?: string): Promise<string> {
+  const handler = createMcpHandler(createNgElementalServer, { legacy: 'stateless' });
+  const response = await handler.fetch(new Request('http://localhost/mcp', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/event-stream',
+      'MCP-Protocol-Version': '2025-11-25',
+    },
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: { name: 'search_components', arguments: { query, kind } },
+    }),
+  }));
+  expect(response.status).toBe(200);
+  const body = await response.text();
+  const data = body.split('\n').find((line) => line.startsWith('data: '));
+  expect(data).toBeDefined();
+  const payload = JSON.parse(data?.slice(6) ?? '') as {
+    result: { content: { type: string; text: string }[]; isError?: boolean };
+  };
+  expect(payload.result.isError).not.toBe(true);
+  return payload.result.content[0].text;
+}
+
 describe('MCP server', () => {
+  it('suggests existing names for an empty typo search', async () => {
+    const text = await searchTool('kanbn');
+    expect(text).toContain('No components match "kanbn".');
+    expect(text).toContain('Did you mean "kanban"');
+    const suggestions = text.match(/Did you mean (.+)\?/)?.[1].split(', ') ?? [];
+    expect(suggestions.length).toBeGreaterThan(0);
+    expect(suggestions.length).toBeLessThanOrEqual(3);
+    expect(text).toMatch(/call list_components\.$/);
+  });
+
+  it('retains the fallback hint when no suggestion is close', async () => {
+    expect(await searchTool('zzzzzzzzzzzzzzzz')).toBe(
+      'No components match "zzzzzzzzzzzzzzzz". Try a different query or call list_components.',
+    );
+  });
+
+  it('respects the kind filter when suggesting names', async () => {
+    const text = await searchTool('kanbn', 'directive');
+    expect(text).not.toContain('"kanban"');
+    expect(text).toMatch(/call list_components\.$/);
+  });
+
+  it('keeps successful search results as JSON', async () => {
+    const results = JSON.parse(await searchTool('modal')) as { name: string }[];
+    expect(results.map((entry) => entry.name)).toContain('dialog');
+  });
+
   it('registers catalog tools, guidelines, and the guidelines resource', () => {
     const server = createNgElementalServer();
     expect(server.isConnected()).toBe(false);
