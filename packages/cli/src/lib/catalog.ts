@@ -1318,20 +1318,27 @@ export function searchCatalog(
     .map((row) => row.entry);
 }
 
-export function formatCatalogJson(entries: readonly CatalogEntry[]): string {
+export function formatCatalogJson(
+  entries: readonly CatalogEntry[],
+  installed?: ReadonlySet<string>,
+): string {
   return JSON.stringify(
     entries.map(({ name, kind, category, docsPath }) => ({
       name,
       kind,
       category,
       docsPath,
+      ...(installed ? { installed: installed.has(name) } : {}),
     })),
     null,
     2,
   );
 }
 
-export function formatCatalogList(entries: readonly CatalogEntry[]): string {
+export function formatCatalogList(
+  entries: readonly CatalogEntry[],
+  installed?: ReadonlySet<string>,
+): string {
   if (entries.length === 0) {
     return 'No components found.';
   }
@@ -1341,7 +1348,7 @@ export function formatCatalogList(entries: readonly CatalogEntry[]): string {
   return entries
     .map(
       (entry) =>
-        `${entry.name.padEnd(nameWidth)}  ${entry.title.padEnd(titleWidth)}  ${entry.kind.padEnd(kindWidth)}  ${entry.description}`,
+        `${entry.name.padEnd(nameWidth)}  ${entry.title.padEnd(titleWidth)}  ${entry.kind.padEnd(kindWidth)}  ${entry.description}${installed?.has(entry.name) ? ' (installed)' : ''}`,
     )
     .join('\n');
 }
