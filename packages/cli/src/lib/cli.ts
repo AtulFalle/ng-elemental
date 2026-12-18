@@ -7,9 +7,15 @@ import {
   type ComponentKind,
 } from './catalog';
 import { initCommand } from './init';
+import { cliPackageVersion } from './package-info';
 
 export async function run(argv: string[]): Promise<void> {
   const [command, ...rest] = argv;
+
+  if (command === '--version' || command === '-v') {
+    console.log(cliPackageVersion());
+    return;
+  }
 
   if (!command || command === '-h' || command === '--help') {
     printUsage();
@@ -118,8 +124,10 @@ Usage:
   npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]
   npx @ng-elemental/cli add <component> [more components…] [--force]
   npx @ng-elemental/cli list [--kind component|directive|service|theme] [--json]
+  npx @ng-elemental/cli --version
 
 Commands:
+  --version, -v   Print the CLI version
   init          Create elemental.json, prompt for the components path, and install theme tokens
   list          List copy-paste components (optional --kind filter)
   add           Copy one or more components, e.g. \`add button input select\`.
