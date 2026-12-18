@@ -43,7 +43,7 @@ Rules for the automated sessions:
 | C10 | Filter Bar (`el-filter-bar`): chips + select/autocomplete filters                         | #92      |         | done         | #215 |
 | C11 | Column Selector for `el-table`                                                            | #94      |         | done         | #216 |
 | C12 | Drag & Drop List (`el-sortable-list`): keyboard reorder + pointer                         | #96      |         | done | #218, #225 |
-| C13 | Kanban (`el-kanban`): columns built on C12                                                | #87      | C12     | todo (pointer column drag, swimlanes, delete column left) | #227 (part 1), #239 (part 2), #253 (part 3), #267 (part 4) |
+| C13 | Kanban (`el-kanban`): columns built on C12                                                | #87      | C12     | todo (swimlanes left) | #227 (part 1), #239 (part 2), #253 (part 3), #267 (part 4), #311 (part 5) |
 | C14 | Masonry (`el-masonry`)                                                                    | #99      |         | done | #228 |
 | C15 | Split Pane — close in favor of `resizable`, add recipe to resizable docs                  | #100     |         | done | #229 |
 
