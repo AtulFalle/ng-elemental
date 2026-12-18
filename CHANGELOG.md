@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `ElKanban` `removableColumns` — a header button removes a column with its cards; `columnRemove` emits the removed column and its index so the app can move the cards or undo, and focus moves to the next column's remove button. `reorderableColumns` now also shows a grip that moves a column by pointer drag (Escape puts it back, `columnMove` on drop)
+- `ElKanban` `[(swimlanes)]` — rows across the columns, one drop target per column × lane cell. Cards name their lane in a property (`laneKey`, default `lane`) that the board rewrites when a card changes lane; `cardMove` adds `previousLane` / `currentLane`; lane headers show a count and fold with `collapsible` (`laneToggle` output). Keyboard Right from the last column continues in the next lane. `ElKanbanSwimlane` and `ElKanbanColumnRemove` are now exported from the package index
 - Added the reusable `ElInitialsPipe` via `add initials`.
 - Added `el-user-profile` with avatar fallback, optional subtitle and email, and projected actions via `add user-profile`.
 - MCP `search_components` suggests up to three close catalog names on empty searches, respecting the optional kind filter and retaining the `list_components` hint.

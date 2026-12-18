@@ -643,8 +643,8 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Kanban',
     description:
-      'Board of columns whose cards move within and between columns by pointer drag or keyboard (Space, arrows, Left/Right), with WIP limits (optionally enforced), locked and collapsible columns, columns you can reorder (buttons or drag), rename and remove, and an empty state. Built on sortable-list.',
-    keywords: ['kanban', 'board', 'columns', 'cards', 'drag and drop', 'task board', 'workflow', 'wip limit', 'collapse column', 'reorder columns', 'remove column'],
+      'Board of columns whose cards move within and between columns by pointer drag or keyboard (Space, arrows, Left/Right), with WIP limits (optionally enforced), locked and collapsible columns, columns you can reorder (buttons or drag), rename and remove, swimlanes (rows across the columns, cards change lane by drag or keyboard), and an empty state. Built on sortable-list.',
+    keywords: ['kanban', 'board', 'columns', 'cards', 'drag and drop', 'task board', 'workflow', 'wip limit', 'collapse column', 'reorder columns', 'remove column', 'swimlanes', 'lanes', 'rows'],
     selectors: ['el-kanban'],
     classNames: ['ElKanban', 'ElKanbanCard'],
     usage: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" (cardMove)="save($event)">
