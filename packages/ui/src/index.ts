@@ -419,3 +419,8 @@ export {
   type ElSplitMode,
   type ElTextSegment,
 } from './lib/motion/motion';
+export {
+  ElTextType,
+  type ElTextTypeCursor,
+  type ElTextTypeTrigger,
+} from './lib/text-type/text-type';
