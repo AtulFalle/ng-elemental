@@ -34,6 +34,7 @@ Call this guide before implementing UI. Prefer existing El* widgets over custom 
 - Semantic HTML (`button`, `label`, `nav`, headings)
 - ARIA only where the native element is not enough (`ariaLabel` inputs on groups, overlays)
 - Pair `ElLabel` + control `inputId` / `htmlFor`; show errors with `ElFormError`
+- Motion is opt-in: add motion components only where the user asked for animation, and gate any custom animation on `inject(ElMotion).reduced()` (final state when true) and `--el-motion-scale` in CSS
 
 ## How to put a component on a page
 
