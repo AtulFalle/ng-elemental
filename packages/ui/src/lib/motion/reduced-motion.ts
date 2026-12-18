@@ -23,6 +23,12 @@ export type ElReducedMotion = 'system' | 'always' | 'never';
 
 export interface ElMotionOptions {
   readonly reducedMotion?: ElReducedMotion;
+  /**
+   * Mirror the override to `data-el-motion` on `<html>`. Default true. Set it
+   * to false for an `ElMotion` provided on a component (a preview, a settings
+   * panel), and set `--el-motion-scale` on that element instead.
+   */
+  readonly mirrorToDocument?: boolean;
 }
 
 export const EL_MOTION_OPTIONS = new InjectionToken<ElMotionOptions>(
@@ -74,6 +80,13 @@ export class ElMotion {
       this.systemReduced.set(event.matches);
     query?.addEventListener('change', onChange);
 
+    inject(DestroyRef).onDestroy(() =>
+      query?.removeEventListener('change', onChange),
+    );
+    if (this.options?.mirrorToDocument === false) {
+      return;
+    }
+
     const root = this.document.documentElement;
     effect(() => {
       const preference = this.preference();
@@ -89,10 +102,7 @@ export class ElMotion {
       });
     });
 
-    inject(DestroyRef).onDestroy(() => {
-      query?.removeEventListener('change', onChange);
-      root.removeAttribute('data-el-motion');
-    });
+    inject(DestroyRef).onDestroy(() => root.removeAttribute('data-el-motion'));
   }
 
   setReducedMotion(preference: ElReducedMotion): void {
