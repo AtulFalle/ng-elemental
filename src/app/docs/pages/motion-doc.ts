@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import { CodeBlock } from '../ui/code-block';
 import { DocsSnippet } from '../ui/docs-snippet';
 import {
@@ -24,7 +29,12 @@ const EASING: Record<string, string> = {
 @Component({
   selector: 'app-motion-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, DocsSnippet, DocsMotionPreview, DocsMotionPreviewContent],
+  imports: [
+    CodeBlock,
+    DocsSnippet,
+    DocsMotionPreview,
+    DocsMotionPreviewContent,
+  ],
   templateUrl: './motion-doc.html',
   styleUrls: ['./page.scss', './guide.scss'],
   styles: `
@@ -46,8 +56,8 @@ const EASING: Record<string, string> = {
       border-radius: var(--el-radius-sm);
       background: var(--el-color-surface);
       font-size: 0.875rem;
-      animation: docs-motion-rise
-        calc(var(--duration) * var(--el-motion-scale)) var(--ease) both;
+      animation: docs-motion-rise calc(var(--duration) * var(--el-motion-scale))
+        var(--ease) both;
       animation-delay: calc(var(--i) * var(--stagger) * var(--el-motion-scale));
     }
 
@@ -80,11 +90,29 @@ export class MotionDocPage {
       type: 'select',
       options: Object.keys(EASING),
     },
-    { name: 'distance', label: 'Distance', type: 'number', min: 0, max: 48, step: 4, unit: 'px' },
-    { name: 'stagger', label: 'Stagger', type: 'number', min: 0, max: 200, step: 10, unit: 'ms' },
+    {
+      name: 'distance',
+      label: 'Distance',
+      type: 'number',
+      min: 0,
+      max: 48,
+      step: 4,
+      unit: 'px',
+    },
+    {
+      name: 'stagger',
+      label: 'Stagger',
+      type: 'number',
+      min: 0,
+      max: 200,
+      step: 10,
+      unit: 'ms',
+    },
   ];
 
-  protected readonly values = signal<Readonly<Record<string, MotionControlValue>>>({
+  protected readonly values = signal<
+    Readonly<Record<string, MotionControlValue>>
+  >({
     duration: 'slow',
     easing: 'decelerate',
     distance: 12,
@@ -104,7 +132,9 @@ export class MotionDocPage {
   protected readonly easing = computed(
     () => EASING[String(this.values()['easing'])] ?? EASING['standard'],
   );
-  protected readonly distance = computed(() => `${this.values()['distance']}px`);
+  protected readonly distance = computed(
+    () => `${this.values()['distance']}px`,
+  );
   protected readonly stagger = computed(() => `${this.values()['stagger']}ms`);
 
   protected readonly listCode = computed(
@@ -129,19 +159,59 @@ export class MotionDocPage {
   );
 
   protected readonly durations: Token[] = [
-    { name: '--el-duration-instant', value: '80ms', use: 'Colour and opacity changes on hover and press.' },
-    { name: '--el-duration-fast', value: '150ms', use: 'Small parts: a chevron turning, a checkbox mark.' },
-    { name: '--el-duration-normal', value: '250ms', use: 'Menus, popovers and tooltips opening.' },
-    { name: '--el-duration-slow', value: '400ms', use: 'Sheets, drawers and list entrances.' },
-    { name: '--el-duration-slower', value: '700ms', use: 'Headline and number entrances on page load.' },
+    {
+      name: '--el-duration-instant',
+      value: '80ms',
+      use: 'Colour and opacity changes on hover and press.',
+    },
+    {
+      name: '--el-duration-fast',
+      value: '150ms',
+      use: 'Small parts: a chevron turning, a checkbox mark.',
+    },
+    {
+      name: '--el-duration-normal',
+      value: '250ms',
+      use: 'Menus, popovers and tooltips opening.',
+    },
+    {
+      name: '--el-duration-slow',
+      value: '400ms',
+      use: 'Sheets, drawers and list entrances.',
+    },
+    {
+      name: '--el-duration-slower',
+      value: '700ms',
+      use: 'Headline and number entrances on page load.',
+    },
   ];
 
   protected readonly easings: Token[] = [
-    { name: '--el-ease-standard', value: 'cubic-bezier(0.2, 0, 0, 1)', use: 'Anything that moves on screen and stays there.' },
-    { name: '--el-ease-emphasized', value: 'cubic-bezier(0.3, 0, 0, 1)', use: 'Large surfaces: a sheet sliding in.' },
-    { name: '--el-ease-decelerate', value: 'cubic-bezier(0, 0, 0, 1)', use: 'Elements entering the page.' },
-    { name: '--el-ease-accelerate', value: 'cubic-bezier(0.3, 0, 1, 1)', use: 'Elements leaving the page.' },
-    { name: '--el-ease-spring', value: 'linear(0, 0.103, … 1)', use: 'A short overshoot, about 12%. Pair with slow or slower.' },
+    {
+      name: '--el-ease-standard',
+      value: 'cubic-bezier(0.2, 0, 0, 1)',
+      use: 'Anything that moves on screen and stays there.',
+    },
+    {
+      name: '--el-ease-emphasized',
+      value: 'cubic-bezier(0.3, 0, 0, 1)',
+      use: 'Large surfaces: a sheet sliding in.',
+    },
+    {
+      name: '--el-ease-decelerate',
+      value: 'cubic-bezier(0, 0, 0, 1)',
+      use: 'Elements entering the page.',
+    },
+    {
+      name: '--el-ease-accelerate',
+      value: 'cubic-bezier(0.3, 0, 1, 1)',
+      use: 'Elements leaving the page.',
+    },
+    {
+      name: '--el-ease-spring',
+      value: 'linear(0, 0.103, … 1)',
+      use: 'A short overshoot, about 12%. Pair with slow or slower.',
+    },
   ];
 
   protected readonly provideCode = `// app.config.ts
