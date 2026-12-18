@@ -13,9 +13,28 @@
     [class.el-kanban__column--locked]="column.locked"
     [class.el-kanban__column--full]="isFull(column)"
     [class.el-kanban__column--collapsed]="isCollapsed(column)"
+    [class.el-kanban__column--dragging]="draggingColumn() === column.id"
     [attr.aria-labelledby]="headingId(column)"
   >
     <div class="el-kanban__header">
+      @if (reorderableColumns() && !isCollapsed(column)) {
+      <!-- Pointer-only: the move buttons below are the keyboard equivalent. -->
+      <span
+        class="el-kanban__grip"
+        aria-hidden="true"
+        title="Drag to move column"
+        (pointerdown)="onGripPointerDown(column, $event)"
+      >
+        <svg class="el-kanban__grip-glyph" viewBox="0 0 16 16" focusable="false">
+          <circle cx="6" cy="4" r="1" />
+          <circle cx="10" cy="4" r="1" />
+          <circle cx="6" cy="8" r="1" />
+          <circle cx="10" cy="8" r="1" />
+          <circle cx="6" cy="12" r="1" />
+          <circle cx="10" cy="12" r="1" />
+        </svg>
+      </span>
+      }
       @if (collapsible()) {
       <button
         type="button"
@@ -60,7 +79,7 @@
         <span aria-hidden="true">{{ countText(column) }}</span>
         <span class="el-kanban__sr-only">{{ countLabel(column) }}</span>
       </span>
-      @if ((renamableColumns() || reorderableColumns()) && !isCollapsed(column)) {
+      @if ((renamableColumns() || reorderableColumns() || removableColumns()) && !isCollapsed(column)) {
       <div class="el-kanban__actions">
         @if (renamableColumns()) {
         <button
@@ -99,6 +118,19 @@
         >
           <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path d="M6 4l4 4-4 4" />
+          </svg>
+        </button>
+        }
+        @if (removableColumns()) {
+        <button
+          type="button"
+          class="el-kanban__action el-kanban__action--remove"
+          [id]="controlId(column, 'remove')"
+          [attr.aria-label]="'Remove ' + column.title"
+          (click)="removeColumn(column)"
+        >
+          <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M4 4l8 8M12 4l-8 8" />
           </svg>
         </button>
         }

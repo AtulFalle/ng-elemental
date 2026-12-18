@@ -119,3 +119,32 @@
   description: Run full CI on this PR instead of affected-only checks
 
 # Deprecated (remove from GitHub after sync): needs:full-ci, type:bugfix, bug, enhancement
+
+# Motion (Phase X)
+- name: epic:motion
+  color: 'DB2777'
+  description: Animated components for the ng-elemental design system (Phase X)
+
+- name: category:motion
+  color: 'F472B6'
+  description: Motion and effects components
+
+- name: motion:foundation
+  color: '9D174D'
+  description: Shared motion tokens, services and docs
+
+- name: motion:text
+  color: 'BE185D'
+  description: Text animation effects
+
+- name: motion:interaction
+  color: 'C026D3'
+  description: Pointer, scroll and click-driven effects
+
+- name: motion:background
+  color: '7E22CE'
+  description: Animated backgrounds
+
+- name: motion:transition
+  color: 'A21CAF'
+  description: Enter/leave and indicator motion in existing components
