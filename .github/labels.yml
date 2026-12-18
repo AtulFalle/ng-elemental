@@ -123,7 +123,7 @@
 # Motion (Phase X)
 - name: epic:motion
   color: 'DB2777'
-  description: Animated components and effects (Phase X, React Bits-style)
+  description: Animated components for the ng-elemental design system (Phase X)
 
 - name: category:motion
   color: 'F472B6'
