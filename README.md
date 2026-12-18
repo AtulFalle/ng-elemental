@@ -290,7 +290,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `icon` · `button` · `label` · `form-error` · `input` · `textarea` · `checkbox` · `slide-toggle` · `radio` · `select` · `autocomplete` · `datepicker` · `segmented-button` · `filter-bar`
 
 **Data display**
-`chip` · `badge` · `avatar` · `card` · `key-value` · `stat` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `attachment`
+`chip` · `badge` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `stat` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `attachment`
 
 **Layout**
 `container` · `stack` · `grid` · `masonry` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`
@@ -305,7 +305,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `theme` · `infinite-scroll` · `file-upload` · `pagination`
 
 **Recipes** (docs only, composed from the components above; nothing to install)
-[User Profile](https://ng-elemental.vercel.app/docs/components/user-profile): profile card and team list built from `card`, `avatar`, and `key-value`
+[User Profile](https://ng-elemental.vercel.app/docs/components/user-profile): install with `npx @ng-elemental/cli add user-profile` for a compact identity row, or build a profile card and team list from `card`, `avatar`, and `key-value`
 
 ## Components
 

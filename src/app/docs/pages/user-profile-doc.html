@@ -7,13 +7,26 @@
       </div>
     </div>
     <p class="docs-lead">
-      A recipe, not a component: a profile card and a team list built from
+      Show an identity with a name, optional subtitle and email. For a larger profile card or team list, combine
       <a routerLink="/docs/components/card">Card</a>,
       <a routerLink="/docs/components/avatar">Avatar</a>, and
       <a routerLink="/docs/components/key-value">Key-Value</a>. Copy the markup
       and the few lines of SCSS, then change the fields to match your data.
     </p>
   </header>
+
+  <app-docs-example [code]="profileCode">
+    <el-user-profile name="Mara Okafor" subtitle="Engineering manager" email="mara@example.com" />
+  </app-docs-example>
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="profileInstall" />
+    <app-docs-snippet [code]="profileImport" />
+    <p>For a standalone avatar, run <code>npx @ng-elemental/cli add initials</code>
+      and import <code>ElInitialsPipe</code>. Bind <code>[initials]="name | elInitials"</code>
+      to derive initials from the first and last words.</p>
+    <p>Import ElUserProfile in your component. Set src for a photo. Missing or failed images fall back to initials from the required name. Place actions inside the element.</p>
+  </section>
 
   <app-docs-example [code]="cardCode">
     <article class="profile-card" aria-labelledby="profile-mara">
@@ -65,10 +78,9 @@
   </app-docs-example>
 
   <section>
-    <h2 id="installation">Installation</h2>
+    <h2 id="recipes">Custom profile recipes</h2>
     <p class="docs-page__section-lead">
-      There is no <code>user-profile</code> package. Add the four building
-      blocks:
+      For the card and team list examples, add these building blocks:
     </p>
     <app-docs-snippet [code]="addCode" />
     <app-docs-snippet [code]="importSnippet" />

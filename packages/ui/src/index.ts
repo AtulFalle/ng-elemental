@@ -127,6 +127,8 @@ export {
   ElCarouselSlide,
   type ElCarouselSize,
 } from './lib/carousel/carousel';
+export { ElInitialsPipe } from './lib/initials/initials';
+export { ElUserProfile } from './lib/user-profile/user-profile';
 export { ElAvatar, type ElAvatarSize } from './lib/avatar/avatar';
 export {
   ElKeyValue,
