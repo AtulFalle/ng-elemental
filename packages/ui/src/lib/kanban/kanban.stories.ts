@@ -6,6 +6,7 @@ import {
   type ElKanbanCardMove,
   type ElKanbanColumn,
   type ElKanbanColumnMove,
+  type ElKanbanColumnRemove,
   type ElKanbanColumnRename,
 } from './kanban';
 
@@ -63,7 +64,11 @@ const meta: Meta<ElKanban<Ticket>> = {
       collapsible: args.collapsible ?? false,
       reorderableColumns: args.reorderableColumns ?? false,
       renamableColumns: args.renamableColumns ?? false,
+      removableColumns: args.removableColumns ?? false,
       last: '',
+      onColumnRemove(this: { last: string }, e: ElKanbanColumnRemove<Ticket>) {
+        this.last = `removed ${e.column.id} at ${e.index} with ${e.column.cards.length} cards`;
+      },
       onColumnMove(this: { last: string }, e: ElKanbanColumnMove) {
         this.last = `column ${e.column}: ${e.previousIndex} → ${e.currentIndex}`;
       },
@@ -75,7 +80,7 @@ const meta: Meta<ElKanban<Ticket>> = {
       },
     },
     moduleMetadata: { imports: [ElKanban, ElKanbanCard] },
-    template: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" [enforceLimits]="enforceLimits" [collapsible]="collapsible" [reorderableColumns]="reorderableColumns" [renamableColumns]="renamableColumns" (cardMove)="onMove($event)" (columnMove)="onColumnMove($event)" (columnRename)="onColumnRename($event)">
+    template: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" [enforceLimits]="enforceLimits" [collapsible]="collapsible" [reorderableColumns]="reorderableColumns" [renamableColumns]="renamableColumns" [removableColumns]="removableColumns" (cardMove)="onMove($event)" (columnMove)="onColumnMove($event)" (columnRename)="onColumnRename($event)" (columnRemove)="onColumnRemove($event)">
       <ng-template elKanbanCard let-card>
         <div style="display:grid;gap:0.25rem">
           <span class="story-card__title">{{ card.title }}</span>
@@ -578,6 +583,155 @@ export const RenameColumn: Story = {
     await expect(headingOrder(canvasElement)).toContain('Done');
     await expect(canvas.getByTestId('last-move')).toHaveTextContent(
       'column review: In review → Code review',
+    );
+  },
+};
+
+const gripOf = (root: HTMLElement, name: string) =>
+  column(root, name).querySelector('.el-kanban__grip') as HTMLElement;
+
+const firePointer = (
+  target: HTMLElement,
+  type: string,
+  clientX: number,
+  clientY: number,
+) =>
+  target.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 7,
+      button: 0,
+      isPrimary: true,
+      clientX,
+      clientY,
+    }),
+  );
+
+const nextFrame = () =>
+  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+export const DragColumnByGrip: Story = {
+  args: { reorderableColumns: true },
+  play: async ({ canvasElement, canvas }) => {
+    const grip = gripOf(canvasElement, 'Backlog');
+    await expect(grip).toHaveAttribute('aria-hidden', 'true');
+    const start = grip.getBoundingClientRect();
+    const y = start.top + start.height / 2;
+    const x = start.left + start.width / 2;
+    const review = column(canvasElement, 'In review').getBoundingClientRect();
+
+    firePointer(grip, 'pointerdown', x, y);
+    firePointer(grip, 'pointermove', x + 8, y);
+    await waitFor(() =>
+      expect(column(canvasElement, 'Backlog')).toHaveClass(
+        'el-kanban__column--dragging',
+      ),
+    );
+    // Past the middle of In progress, then past the middle of In review.
+    const progress = column(canvasElement, 'In progress').getBoundingClientRect();
+    firePointer(grip, 'pointermove', progress.right - 4, y);
+    await nextFrame();
+    await nextFrame();
+    firePointer(grip, 'pointermove', review.right - 4, y);
+    await nextFrame();
+    await nextFrame();
+    firePointer(grip, 'pointerup', review.right - 4, y);
+
+    await waitFor(() =>
+      expect(headingOrder(canvasElement)).toEqual([
+        'In progress',
+        'In review',
+        'Backlog',
+        'Done',
+      ]),
+    );
+    await waitFor(() =>
+      expect(column(canvasElement, 'Backlog')).not.toHaveClass(
+        'el-kanban__column--dragging',
+      ),
+    );
+    await expect(canvas.getByTestId('last-move')).toHaveTextContent(
+      'column backlog: 0 → 2',
+    );
+    await expect(
+      canvasElement.querySelector('.el-kanban > [aria-live]'),
+    ).toHaveTextContent('Backlog moved to position 3 of 4.');
+  },
+};
+
+export const DragColumnCancelWithEscape: Story = {
+  args: { reorderableColumns: true },
+  play: async ({ canvasElement, canvas, userEvent }) => {
+    const grip = gripOf(canvasElement, 'Done');
+    const start = grip.getBoundingClientRect();
+    const y = start.top + start.height / 2;
+    const x = start.left + start.width / 2;
+    const backlog = column(canvasElement, 'Backlog').getBoundingClientRect();
+
+    firePointer(grip, 'pointerdown', x, y);
+    firePointer(grip, 'pointermove', x - 8, y);
+    for (const name of ['In review', 'In progress', 'Backlog']) {
+      const rect = column(canvasElement, name).getBoundingClientRect();
+      firePointer(grip, 'pointermove', rect.left + 4, y);
+      await nextFrame();
+      await nextFrame();
+    }
+    await waitFor(() => expect(headingOrder(canvasElement)[0]).toBe('Done'));
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(headingOrder(canvasElement)).toEqual([
+        'Backlog',
+        'In progress',
+        'In review',
+        'Done',
+      ]),
+    );
+    // Releasing after the cancel does nothing.
+    firePointer(grip, 'pointerup', backlog.left + 4, y);
+    await expect(canvas.getByTestId('last-move')).toHaveTextContent('');
+  },
+};
+
+export const RemoveColumn: Story = {
+  args: { removableColumns: true },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove In progress' }));
+    await expect(headingOrder(canvasElement)).toEqual([
+      'Backlog',
+      'In review',
+      'Done',
+    ]);
+    await expect(canvas.getByTestId('last-move')).toHaveTextContent(
+      'removed progress at 1 with 1 cards',
+    );
+    await expect(
+      canvasElement.querySelector('.el-kanban > [aria-live]'),
+    ).toHaveTextContent('In progress removed with 1 card.');
+    // Focus lands on the column that took its place.
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Remove In review' }),
+      ).toHaveFocus(),
+    );
+
+    // Removing the last column moves focus to the one before it.
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Done' }));
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Remove In review' }),
+      ).toHaveFocus(),
+    );
+    await expect(
+      canvasElement.querySelector('.el-kanban > [aria-live]'),
+    ).toHaveTextContent('Done removed with 1 card.');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove In review' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Backlog' }));
+    await expect(headingOrder(canvasElement)).toEqual([]);
+    await waitFor(() =>
+      expect(canvas.getByRole('region', { name: 'Payments sprint' })).toHaveFocus(),
     );
   },
 };

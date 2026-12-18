@@ -41,14 +41,17 @@
 
   &__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--el-space-2);
+    gap: var(--el-space-1) var(--el-space-2);
     padding: 0 var(--el-space-1);
   }
 
+  // A 5rem basis keeps short titles on one line; the header buttons wrap to a
+  // second row in narrow columns instead.
   &__title {
-    flex: 1 1 auto;
+    flex: 1 1 5rem;
     min-width: 0;
     font-size: 0.875rem;
     font-weight: 600;
@@ -109,7 +112,7 @@
     flex: 0 0 auto;
     align-self: center;
     gap: var(--el-space-1);
-    margin-inline-end: calc(var(--el-space-1) * -1);
+    margin-inline: auto calc(var(--el-space-1) * -1);
   }
 
   &__action {
@@ -139,6 +142,53 @@
   &__action:hover:not(:disabled) {
     background: var(--el-color-surface-container-high);
     color: var(--el-color-on-surface);
+  }
+
+  &__action--remove:hover:not(:disabled) {
+    color: var(--el-color-error);
+  }
+
+  &__grip {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    width: 1rem;
+    height: 1.5rem;
+    margin-inline-start: calc(var(--el-space-1) * -1);
+    border-radius: var(--el-radius-sm);
+    color: var(--el-color-on-surface-variant);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  &__grip:hover {
+    background: var(--el-color-surface-container-high);
+    color: var(--el-color-on-surface);
+  }
+
+  &__grip-glyph {
+    width: 1rem;
+    height: 1rem;
+    fill: currentcolor;
+  }
+
+  &__column--dragging {
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--el-shadow-2);
+    outline: var(--el-border-width) solid var(--el-color-primary);
+    outline-offset: -1px;
+  }
+
+  &__column--dragging &__grip {
+    cursor: grabbing;
+  }
+
+  &__board:has(.el-kanban__column--dragging) {
+    cursor: grabbing;
+    user-select: none;
   }
 
   &__glyph {
