@@ -10,6 +10,24 @@ Thank you for your interest in contributing. NgElemental is an Angular UI compon
 - Extend CLI behavior in `packages/cli`
 - Add tests and Storybook stories
 
+## Your first contribution
+
+Issues labelled [`good first issue`](https://github.com/AtulFalle/ng-elemental/labels/good%20first%20issue) are small, self-contained, and say which files to change and what "done" looks like. They are not on the automated backlog in `docs/BACKLOG.md`, so nobody else will pick them up unannounced.
+
+1. Comment on the issue to say you're taking it, so two people don't do the same work.
+2. Fork, then branch from `master` (`feat/cli-version-flag`, `docs/edit-links`, …).
+3. Run the checks for the package you touched before pushing:
+   ```sh
+   npx nx test cli    # CLI changes
+   npx nx test mcp    # MCP server changes
+   npx nx build ng-elemental   # docs site changes
+   npx nx run-many -t lint
+   ```
+4. Add a line under `[Unreleased]` in `CHANGELOG.md` if users will notice the change.
+5. Open the PR with `Closes #<issue>` in the description. If `master` moves while it's open, rebase rather than merging `master` in.
+
+Questions about an issue are welcome on the issue itself.
+
 ## Development setup
 
 ### Prerequisites
@@ -32,7 +50,8 @@ npx nx run-many -t lint stylelint build test
 packages/
   ui/          Component source (Button, Label, …)
   cli/         CLI that copies components into consumer apps
-src/           Internal demo app and Storybook host
+  mcp/         MCP server that lets coding agents search and install components
+src/           Docs site (src/app/docs), landing page and Storybook host
 tools/         Local registry helpers for CLI e2e tests
 ```
 

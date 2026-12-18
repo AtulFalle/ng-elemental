@@ -1,6 +1,6 @@
 # NgElemental Backlog
 
-Working backlog for the automated build sessions. They run **every hour** and work in parallel, so each item is sized for **one PR**.
+Working backlog for the automated build sessions. They run **every 5 hours** and work in parallel, so each item is sized for **one PR**.
 A session works top to bottom and takes every row it can claim, as many as it can finish in one run.
 
 Status values: `todo` · `blocked` (needs maintainer) · `wontfix` · `done` (merged).
@@ -43,11 +43,40 @@ Rules for the automated sessions:
 | C10 | Filter Bar (`el-filter-bar`): chips + select/autocomplete filters                         | #92      |         | done         | #215 |
 | C11 | Column Selector for `el-table`                                                            | #94      |         | done         | #216 |
 | C12 | Drag & Drop List (`el-sortable-list`): keyboard reorder + pointer                         | #96      |         | done | #218, #225 |
-| C13 | Kanban (`el-kanban`): columns built on C12                                                | #87      | C12     | todo (pointer column drag, edge auto-scroll, swimlanes, delete column left) | #227 (part 1), #239 (part 2), #253 (part 3) |
+| C13 | Kanban (`el-kanban`): columns built on C12                                                | #87      | C12     | todo (pointer column drag, swimlanes, delete column left) | #227 (part 1), #239 (part 2), #253 (part 3), #267 (part 4) |
 | C14 | Masonry (`el-masonry`)                                                                    | #99      |         | done | #228 |
 | C15 | Split Pane — close in favor of `resizable`, add recipe to resizable docs                  | #100     |         | done | #229 |
 
-## Phase W — Docs website redesign (priority 2, after Phase A)
+## Phase X — Motion (priority 2, after Phase A)
+
+Animated components for our own design system, built from scratch with CSS, the Web Animations API, Canvas 2D and Angular only. No third-party libraries; `package.json` must not change. Keep each effect basic; reduced motion by default. Epic and research summary: #286. Every issue lists the API, implementation notes, a11y rules and acceptance criteria; read it before building. Each PR adds a short GIF/WebM of the effect to its Screenshots section.
+
+| ID  | Item | Issue | Depends | Status | PR  |
+| --- | ---- | ----- | ------- | ------ | --- |
+| X1 | Motion foundation: tokens, reduced-motion service, viewport + rAF helpers | #287 |  | todo | |
+| X2 | Docs: Motion section, live prop playground and replay control | #288 | X1 | todo | |
+| X3 | Split Text (`el-split-text`): per-letter / word / line entrance with blur and stagger | #289 | X1 | todo | |
+| X4 | Count Up (`el-count-up`): animated number that counts to a value when visible | #290 | X1 | todo | |
+| X5 | Rotating Text (`el-rotating-text`): cycle through words with enter/leave motion | #291 | X1 | todo | |
+| X6 | Text Type (`el-text-type`): typewriter with cursor, delete and loop | #292 | X1 | todo | |
+| X7 | Decrypt Text (`el-decrypt-text`): scramble-then-resolve on view or hover | #293 | X1 | todo | |
+| X8 | Shiny / Gradient Text (`el-shiny-text`): CSS-only light sweep and animated gradient | #294 | X1 | todo | |
+| X9 | Reveal (`[elReveal]` + `[elRevealGroup]`): fade / slide / blur in on scroll, with stagger | #295 | X1, X2 | todo | |
+| X10 | Magnet (`[elMagnet]`): element drifts toward the pointer | #296 | X1 | todo | |
+| X11 | Spotlight (`[elSpotlight]`): cursor-following highlight and glowing border for cards | #297 | X1 | todo | |
+| X12 | Tilt (`[elTilt]`): 3D tilt toward the pointer with optional glare | #298 | X1 | todo | |
+| X13 | Click Spark (`[elClickSpark]`): short spark burst where the user clicks | #299 | X1 | todo | |
+| X14 | Border Beam (`[elBorderBeam]`): light travelling around a container's border | #300 | X1 | todo | |
+| X15 | Marquee (`el-marquee`): infinite scrolling row of logos or cards | #301 | X1 | todo | |
+| X16 | Animated List (`el-animated-list`): staggered enter/leave for list items | #302 | X1 | todo | |
+| X17 | Dock (`el-dock`): icon bar with magnification on hover | #303 | X1 | todo | |
+| X18 | Card Stack (`el-card-stack`): swipeable stack of cards | #304 | X1 | todo | |
+| X19 | Backgrounds part 1 (`el-background`): dot grid, grid, aurora, and canvas particles | #305 | X1, X11 | todo | |
+| X20 | Backgrounds part 2 (spike + first slice): WebGL2 shader backgrounds without dependencies | #306 | X1, X19 | wontfix | |
+| X21 | Adopt motion tokens + `animate.enter`/`animate.leave` in existing overlays and disclosures | #307 | X1 | todo | |
+| X22 | Animated selection indicators for tabs, segmented button and navigation | #308 | X1 | todo | |
+
+## Phase W — Docs website redesign (priority 3, after Phases A and X)
 
 Goal: the site at ng-elemental.vercel.app should read as a hand-crafted, opinionated library site (think Radix, shadcn/ui, Linear docs), not generic AI output. W1 sets the direction; every later W item must follow `docs/website-design.md`. Each PR includes before/after screenshots (desktop 1440px + mobile 375px, light + dark) taken with Playwright from a local build.
 
@@ -57,8 +86,8 @@ Goal: the site at ng-elemental.vercel.app should read as a hand-crafted, opinion
 | W2  | Docs shell: header, sidebar information architecture (re-arrange per #150), on-page TOC, search placement, mobile nav                                                                                                                                                                                                                                                                                  | #150  | W1      | done | #233 |
 | W3  | Landing page rewrite: precise copy, code-first hero (real `npx` + usage), honest feature list, remove decorative clutter; trim the showcase collage                                                                                                                                                                                                                                                    |       | W1      | done | #231 |
 | W4  | Component page template: preview → install command → usage → examples → API table (inputs/outputs/slots) → accessibility notes → tokens; applied to button, input, select, dialog, table                                                                                                                                                                                                               |       | W1      | done | #234 (part 1), #237 (part 2), #252 (part 3) |
-| W5  | Apply the W4 template: form components (label, form-error, checkbox, radio, slide-toggle, slider, autocomplete, datepicker, segmented-button, textarea, chip)                                                                                                                                                                                                                                          |       | W4      | todo (slider, autocomplete, datepicker, chip left) | #235 (part 1), #238 (part 2), #254 (part 3) |
-| W6  | Apply the W4 template: overlays + feedback (menu, menubar, popover, tooltip, sheet, drawer, alert, toast, snackbar, progress, skeleton, empty-state)                                                                                                                                                                                                                                                   |       | W4      | todo (menubar, sheet, drawer, toast, snackbar left) | #240 (part 1), #255 (part 2) |
+| W5  | Apply the W4 template: form components (label, form-error, checkbox, radio, slide-toggle, slider, autocomplete, datepicker, segmented-button, textarea, chip)                                                                                                                                                                                                                                          |       | W4      | todo (slider, autocomplete, datepicker left) | #235 (part 1), #238 (part 2), #254 (part 3), #268 (part 4) |
+| W6  | Apply the W4 template: overlays + feedback (menu, menubar, popover, tooltip, sheet, drawer, alert, toast, snackbar, progress, skeleton, empty-state)                                                                                                                                                                                                                                                   |       | W4      | todo (menubar, sheet, drawer left) | #240 (part 1), #255 (part 2), #271 (part 3) |
 | W7  | Apply the W4 template: layout + data + navigation (container, stack, grid, aspect-ratio, scroll-area, separator, resizable, list, tree, card, avatar, badge, attachment, file-upload, pagination, breadcrumb, navigation, tabs, stepper, accordion, carousel, infinite-scroll, icon) plus the new Phase A components                                                                                   |       | W4      | todo (card, avatar, badge, breadcrumb, pagination, separator done; the rest left) | #241 (part 1), #256 (part 2) |
 | W8  | Guide pages copy rewrite: installation, theming, typography, CLI, MCP — short, task-first, verified commands                                                                                                                                                                                                                                                                                           |       | W1      | done | #257 |
 | W9  | Theme generator page polish                                                                                                                                                                                                                                                                                                                                                                            |       | W1      | done | #258 |
