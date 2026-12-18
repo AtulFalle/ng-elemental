@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { addComponents } from './add';
 import {
@@ -6,6 +8,7 @@ import {
   listCatalog,
   type ComponentKind,
 } from './catalog';
+import { CONFIG_FILENAME, isComponentInstalled, readConfig } from './config';
 import { initCommand } from './init';
 
 export async function run(argv: string[]): Promise<void> {
@@ -36,8 +39,22 @@ export async function run(argv: string[]): Promise<void> {
 
   if (command === 'list') {
     const flags = parseListArgv(rest);
+    const cwd = process.cwd();
     const entries = listCatalog({ kind: flags.kind });
-    console.log(flags.json ? formatCatalogJson(entries) : formatCatalogList(entries));
+    const config = existsSync(join(cwd, CONFIG_FILENAME)) ? readConfig(cwd) : undefined;
+    const installed = config
+      ? new Set(
+          entries
+            .filter((entry) => isComponentInstalled(cwd, config, entry.name))
+            .map((entry) => entry.name),
+        )
+      : undefined;
+    const selected = flags.installed
+      ? entries.filter((entry) => installed?.has(entry.name))
+      : entries;
+    console.log(
+      flags.json ? formatCatalogJson(selected, installed) : formatCatalogList(selected, installed),
+    );
     return;
   }
 
@@ -90,12 +107,17 @@ export function parseAddArgv(args: string[]): { names: string[]; force: boolean 
 
 const CATALOG_KINDS = ['component', 'directive', 'pipe', 'service', 'theme'] as const;
 
-export function parseListArgv(args: string[]): { kind?: ComponentKind; json: boolean } {
+export function parseListArgv(args: string[]): {
+  kind?: ComponentKind;
+  json: boolean;
+  installed: boolean;
+} {
   const { values } = parseArgs({
     args,
     options: {
       kind: { type: 'string' },
       json: { type: 'boolean', default: false },
+      installed: { type: 'boolean', default: false },
     },
     strict: true,
     allowPositionals: false,
@@ -106,9 +128,13 @@ export function parseListArgv(args: string[]): { kind?: ComponentKind; json: boo
     if (!CATALOG_KINDS.includes(kind as ComponentKind)) {
       throw new Error(`Unknown kind "${kind}". Use one of: ${CATALOG_KINDS.join(', ')}`);
     }
-    return { kind: kind as ComponentKind, json: Boolean(values.json) };
+    return {
+      kind: kind as ComponentKind,
+      json: Boolean(values.json),
+      installed: Boolean(values.installed),
+    };
   }
-  return { json: Boolean(values.json) };
+  return { json: Boolean(values.json), installed: Boolean(values.installed) };
 }
 
 function printUsage(): void {
@@ -117,11 +143,11 @@ function printUsage(): void {
 Usage:
   npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]
   npx @ng-elemental/cli add <component> [more components…] [--force]
-  npx @ng-elemental/cli list [--kind component|directive|pipe|service|theme] [--json]
+  npx @ng-elemental/cli list [--kind component|directive|pipe|service|theme] [--json] [--installed]
 
 Commands:
   init          Create elemental.json, prompt for the components path, and install theme tokens
-  list          List copy-paste components (optional --kind filter)
+  list          List copy-paste components (optional --kind and --installed filters)
   add           Copy one or more components, e.g. \`add button input select\`.
                 Missing dependencies (such as icon) are copied too.
   add theme             Copy design tokens (installed automatically by init)

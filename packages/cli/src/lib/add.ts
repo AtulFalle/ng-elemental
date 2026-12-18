@@ -2,7 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCatalogEntry } from './catalog';
 import { isRegistryFilenameAllowed } from './component-registry';
-import { readConfig } from './config';
+import { isComponentInstalled, readConfig } from './config';
 import { getComponentRegistryDir } from './registry';
 
 export interface AddOptions {
@@ -34,7 +34,7 @@ export function addCommand(options: AddOptions): AddResult {
   const destDir = `${config.componentsDir}/${name}`;
   const warnings: string[] = [];
 
-  if (name !== 'theme' && !existsSync(join(cwd, config.componentsDir, 'theme'))) {
+  if (name !== 'theme' && !isComponentInstalled(cwd, config, 'theme')) {
     const warning =
       'Warning: theme is not installed. Widgets will look unstyled. Run `npx @ng-elemental/cli add theme` or re-run init.';
     warnings.push(warning);
@@ -113,7 +113,7 @@ export function addComponents(options: AddManyOptions): AddManyResult {
 
   const config = readConfig(cwd);
   if (!force) {
-    const existing = names.filter((name) => existsSync(join(cwd, config.componentsDir, name)));
+    const existing = names.filter((name) => isComponentInstalled(cwd, config, name));
     if (existing.length > 0) {
       const paths = existing.map((name) => `${config.componentsDir}/${name}`).join(', ');
       throw new Error(
@@ -124,12 +124,12 @@ export function addComponents(options: AddManyOptions): AddManyResult {
 
   const requested = new Set(names);
   const dependencies = collectDependencies(names).filter(
-    (name) => !requested.has(name) && !existsSync(join(cwd, config.componentsDir, name)),
+    (name) => !requested.has(name) && !isComponentInstalled(cwd, config, name),
   );
 
   const warnings: string[] = [];
   const themeInstalled =
-    requested.has('theme') || existsSync(join(cwd, config.componentsDir, 'theme'));
+    requested.has('theme') || isComponentInstalled(cwd, config, 'theme');
   if (!themeInstalled) {
     const warning =
       'Warning: theme is not installed. Widgets will look unstyled. Run `npx @ng-elemental/cli add theme` or re-run init.';

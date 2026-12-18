@@ -56,3 +56,7 @@ export function writeConfig(cwd: string, config: ElementalConfig): void {
 export function ensureComponentsDir(cwd: string, componentsDir: string): void {
   mkdirSync(join(cwd, componentsDir), { recursive: true });
 }
+
+export function isComponentInstalled(cwd: string, config: ElementalConfig, name: string): boolean {
+  return existsSync(join(cwd, config.componentsDir, name));
+}

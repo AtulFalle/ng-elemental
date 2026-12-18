@@ -41,7 +41,11 @@ Prints the copy-paste catalog (name, title, kind). Use `--kind` to filter.
 ```sh
 npx @ng-elemental/cli list
 npx @ng-elemental/cli list --kind directive
+npx @ng-elemental/cli list --installed --json
 ```
+
+In an initialized project, `list` marks existing component destinations and `--json` adds an `installed` boolean. `--installed` restricts results to installed entries (empty outside an initialized project). Ordinary list output outside a project is unchanged.
+
 
 ### `add <component> [more components…]`
 
