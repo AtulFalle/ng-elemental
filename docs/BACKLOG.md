@@ -49,7 +49,7 @@ Rules for the automated sessions:
 
 ## Phase X — Motion (priority 2, after Phase A)
 
-React Bits-style animated components, written from scratch for Angular (no GSAP/three.js, reduced motion by default). Epic and research summary: #286. Every issue lists the API, implementation notes, a11y rules and acceptance criteria; read it before building. Each PR adds a short GIF/WebM of the effect to its Screenshots section.
+Animated components for our own design system, built from scratch with CSS, the Web Animations API, Canvas 2D and Angular only. No third-party libraries; `package.json` must not change. Keep each effect basic; reduced motion by default. Epic and research summary: #286. Every issue lists the API, implementation notes, a11y rules and acceptance criteria; read it before building. Each PR adds a short GIF/WebM of the effect to its Screenshots section.
 
 | ID  | Item | Issue | Depends | Status | PR  |
 | --- | ---- | ----- | ------- | ------ | --- |
@@ -72,7 +72,7 @@ React Bits-style animated components, written from scratch for Angular (no GSAP/
 | X17 | Dock (`el-dock`): icon bar with magnification on hover | #303 | X1 | todo | |
 | X18 | Card Stack (`el-card-stack`): swipeable stack of cards | #304 | X1 | todo | |
 | X19 | Backgrounds part 1 (`el-background`): dot grid, grid, aurora, and canvas particles | #305 | X1, X11 | todo | |
-| X20 | Backgrounds part 2 (spike + first slice): WebGL2 shader backgrounds without dependencies | #306 | X1, X19 | todo | |
+| X20 | Backgrounds part 2 (spike + first slice): WebGL2 shader backgrounds without dependencies | #306 | X1, X19 | wontfix | |
 | X21 | Adopt motion tokens + `animate.enter`/`animate.leave` in existing overlays and disclosures | #307 | X1 | todo | |
 | X22 | Animated selection indicators for tabs, segmented button and navigation | #308 | X1 | todo | |
 
