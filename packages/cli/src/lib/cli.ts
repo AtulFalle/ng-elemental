@@ -105,7 +105,7 @@ export function parseAddArgv(args: string[]): { names: string[]; force: boolean 
   return { names, force: Boolean(values.force) };
 }
 
-const CATALOG_KINDS = ['component', 'directive', 'service', 'theme'] as const;
+const CATALOG_KINDS = ['component', 'directive', 'pipe', 'service', 'theme'] as const;
 
 export function parseListArgv(args: string[]): {
   kind?: ComponentKind;
@@ -143,7 +143,7 @@ function printUsage(): void {
 Usage:
   npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]
   npx @ng-elemental/cli add <component> [more components…] [--force]
-  npx @ng-elemental/cli list [--kind component|directive|service|theme] [--json] [--installed]
+  npx @ng-elemental/cli list [--kind component|directive|pipe|service|theme] [--json] [--installed]
 
 Commands:
   init          Create elemental.json, prompt for the components path, and install theme tokens
@@ -171,6 +171,8 @@ Commands:
   add progress          Copy the Progress (line + circle) components into your project
   add slider            Copy the Slider component into your project
   add carousel          Copy the Carousel component into your project
+  add initials          Copy the initials pipe into your project
+  add user-profile      Copy the User Profile component into your project
   add avatar            Copy the Avatar component into your project
   add card              Copy the Card component into your project
   add container         Copy the Container layout component into your project

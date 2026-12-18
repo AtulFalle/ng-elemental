@@ -3,7 +3,7 @@ import {
   type AvailableComponent,
 } from './component-registry';
 
-export type ComponentKind = 'component' | 'directive' | 'service' | 'theme';
+export type ComponentKind = 'component' | 'directive' | 'pipe' | 'service' | 'theme';
 export type ComponentCategory = 'layout' | 'components' | 'theming';
 
 export interface CatalogEntry {
@@ -342,6 +342,34 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'initials',
+    kind: 'pipe',
+    title: 'Initials',
+    description: 'Uppercase initials from the first and last words of a name.',
+    keywords: ['initials', 'name', 'avatar'],
+    selectors: ['elInitials'],
+    classNames: ['ElInitialsPipe'],
+    usage: `{{ name | elInitials }}`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/user-profile',
+    category: 'components',
+  },
+  {
+    name: 'user-profile',
+    kind: 'component',
+    title: 'User Profile',
+    description: 'User identity with an avatar, name, optional details and projected actions.',
+    keywords: ['user', 'profile', 'avatar', 'identity', 'contact'],
+    selectors: ['el-user-profile'],
+    classNames: ['ElUserProfile'],
+    usage: `<el-user-profile name="Mara Okafor" subtitle="Engineering manager" email="mara@example.com" />`,
+    registryDependencies: ['avatar', 'initials'],
+    npmDependencies: [],
+    docsPath: '/components/user-profile',
+    category: 'components',
+  },
+  {
     name: 'key-value',
     kind: 'component',
     title: 'Key-Value',
@@ -615,8 +643,8 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Kanban',
     description:
-      'Board of columns whose cards move within and between columns by pointer drag or keyboard (Space, arrows, Left/Right), with WIP limits (optionally enforced), locked and collapsible columns, and an empty state. Built on sortable-list.',
-    keywords: ['kanban', 'board', 'columns', 'cards', 'drag and drop', 'task board', 'workflow', 'wip limit', 'collapse column'],
+      'Board of columns whose cards move within and between columns by pointer drag or keyboard (Space, arrows, Left/Right), with WIP limits (optionally enforced), locked and collapsible columns, columns you can reorder (buttons or drag), rename and remove, and an empty state. Built on sortable-list.',
+    keywords: ['kanban', 'board', 'columns', 'cards', 'drag and drop', 'task board', 'workflow', 'wip limit', 'collapse column', 'reorder columns', 'remove column'],
     selectors: ['el-kanban'],
     classNames: ['ElKanban', 'ElKanbanCard'],
     usage: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" (cardMove)="save($event)">

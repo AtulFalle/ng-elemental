@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElUserProfile } from '@ng-elemental/ui/user-profile/user-profile';
 import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElCard } from '@ng-elemental/ui/card/card';
@@ -24,6 +25,7 @@ interface TeamMember {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    ElUserProfile,
     ElAvatar,
     ElButton,
     ElCard,
@@ -64,6 +66,10 @@ export class UserProfileDocPage {
       location: 'Bengaluru',
     },
   ];
+
+  protected readonly profileCode = `<el-user-profile name="Mara Okafor" subtitle="Engineering manager" email="mara@example.com" />`;
+  protected readonly profileInstall = `npx @ng-elemental/cli add user-profile`;
+  protected readonly profileImport = `import { ElUserProfile } from './ui/user-profile/user-profile';`;
 
   protected readonly addCode = `npx @ng-elemental/cli add theme
 npx @ng-elemental/cli add card

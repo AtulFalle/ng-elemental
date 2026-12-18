@@ -7,6 +7,7 @@ import {
   type ElKanbanCardMove,
   type ElKanbanColumn,
   type ElKanbanColumnMove,
+  type ElKanbanColumnRemove,
   type ElKanbanColumnRename,
 } from '@ng-elemental/ui/kanban/kanban';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -203,13 +204,39 @@ export class KanbanDocPage {
     this.lastColumnChange.set(`Saved: "${event.previousTitle}" renamed to "${event.title}".`);
   }
 
+  protected readonly lastRemoved = signal<ElKanbanColumnRemove<Ticket> | null>(null);
+
+  protected onColumnRemove(event: ElKanbanColumnRemove<Ticket>): void {
+    this.lastRemoved.set(event);
+    const count = event.column.cards.length;
+    this.lastColumnChange.set(
+      `Removed "${event.column.title}" and ${count} ${count === 1 ? 'card' : 'cards'}.`,
+    );
+  }
+
+  protected undoRemove(): void {
+    const removed = this.lastRemoved();
+    if (!removed) {
+      return;
+    }
+    this.editorialBoard.update((columns) => {
+      const next = [...columns];
+      next.splice(Math.min(removed.index, next.length), 0, removed.column);
+      return next;
+    });
+    this.lastRemoved.set(null);
+    this.lastColumnChange.set(`Restored "${removed.column.title}".`);
+  }
+
   protected readonly columnsCode = `<el-kanban
   [(columns)]="board"
   ariaLabel="Editorial calendar"
   reorderableColumns
   renamableColumns
+  removableColumns
   (columnMove)="saveLayout()"
   (columnRename)="saveLayout()"
+  (columnRemove)="lastRemoved = $event"
 >
   <ng-template elKanbanCard let-card>{{ card.title }}</ng-template>
 </el-kanban>
@@ -219,6 +246,10 @@ export class KanbanDocPage {
 addColumn(): void {
   const id = crypto.randomUUID();
   this.board.update((columns) => [...columns, { id, title: 'New column', cards: [] }]);
+}
+
+undoRemove({ column, index }: ElKanbanColumnRemove<Ticket>): void {
+  this.board.update((columns) => columns.toSpliced(index, 0, column));
 }`;
 
   protected onCardMove(event: ElKanbanCardMove<Ticket>): void {
@@ -361,7 +392,7 @@ Escape           Put it back where it started`;
       type: 'boolean',
       default: 'false',
       description:
-        'Adds "Move left" and "Move right" buttons to each column header. Focus stays on the moved column.',
+        'Adds a drag grip and "Move left" / "Move right" buttons to each column header. Escape cancels a grip drag. Focus stays on the moved column after a button move.',
     },
     {
       name: 'renamableColumns',
@@ -369,6 +400,13 @@ Escape           Put it back where it started`;
       default: 'false',
       description:
         'Adds a rename button to each column header. Enter or blur saves, Escape cancels, an empty name is ignored.',
+    },
+    {
+      name: 'removableColumns',
+      type: 'boolean',
+      default: 'false',
+      description:
+        "Adds a remove button to each column header. The column's cards go with it. Focus moves to the same button on the next column, or the board when none is left.",
     },
   ];
 
@@ -433,13 +471,19 @@ Escape           Put it back where it started`;
       name: 'columnMove',
       type: 'ElKanbanColumnMove',
       default: '—',
-      description: '{ column, previousIndex, currentIndex } after a header move button changed the column order.',
+      description: '{ column, previousIndex, currentIndex } after a header move button or a grip drag changed the column order. Not emitted for a cancelled drag.',
     },
     {
       name: 'columnRename',
       type: 'ElKanbanColumnRename',
       default: '—',
       description: '{ column, previousTitle, title } after a rename was saved. Not emitted for an empty or unchanged name.',
+    },
+    {
+      name: 'columnRemove',
+      type: 'ElKanbanColumnRemove<T>',
+      default: '—',
+      description: '{ column, index } after a column was removed. column is the full column with its cards, for moving them or undoing.',
     },
   ];
 

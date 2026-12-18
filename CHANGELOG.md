@@ -10,7 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - CLI list marks installed catalog entries in configured projects; use `--installed` to filter and `--json` for the installed boolean.
-
+- `ElKanban` `removableColumns` — a header button removes a column with its cards; `columnRemove` emits the removed column and its index so the app can move the cards or undo, and focus moves to the next column's remove button. `reorderableColumns` now also shows a grip that moves a column by pointer drag (Escape puts it back, `columnMove` on drop)
+- Added the reusable `ElInitialsPipe` via `add initials`.
+- Added `el-user-profile` with avatar fallback, optional subtitle and email, and projected actions via `add user-profile`.
 - MCP `search_components` suggests up to three close catalog names on empty searches, respecting the optional kind filter and retaining the `list_components` hint.
 
 ## [1.3.0] - 2026-12-16
