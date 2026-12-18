@@ -16,7 +16,7 @@ import { GET_GUIDELINES_DESCRIPTION, SERVER_INSTRUCTIONS } from './guidelines';
 import { initProject } from './init-project';
 import { mcpPackageVersion } from './package-info';
 
-const KIND = z.enum(['component', 'directive', 'service', 'theme']).optional();
+const KIND = z.enum(['component', 'directive', 'pipe', 'service', 'theme']).optional();
 
 export function createNgElementalServer(): McpServer {
   const server = new McpServer(
