@@ -1,0 +1,21 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--el-user-profile-gap, var(--el-space-3));
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+.el-user-profile__identity {
+  display: grid;
+  flex: 1 1 10rem;
+  gap: var(--el-space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.el-user-profile__identity span {
+  color: var(--el-user-profile-detail-color, var(--el-color-on-surface-variant));
+  font-size: 0.875rem;
+}

@@ -205,6 +205,11 @@
             "output": "registry/carousel"
           },
           {
+            "glob": "user-profile.{ts,html,scss}",
+            "input": "packages/ui/src/lib/user-profile",
+            "output": "registry/user-profile"
+          },
+          {
             "glob": "avatar.{ts,html,scss}",
             "input": "packages/ui/src/lib/avatar",
             "output": "registry/avatar"

@@ -1,0 +1,11 @@
+<el-avatar [src]="src()" [initials]="initials()" alt="" />
+<div class="el-user-profile__identity">
+  <strong>{{ name() }}</strong>
+  @if (subtitle()) {
+    <span>{{ subtitle() }}</span>
+  }
+  @if (email()) {
+    <span>{{ email() }}</span>
+  }
+</div>
+<ng-content />

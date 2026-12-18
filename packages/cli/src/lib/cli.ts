@@ -145,6 +145,7 @@ Commands:
   add progress          Copy the Progress (line + circle) components into your project
   add slider            Copy the Slider component into your project
   add carousel          Copy the Carousel component into your project
+  add user-profile      Copy the User Profile component into your project
   add avatar            Copy the Avatar component into your project
   add card              Copy the Card component into your project
   add container         Copy the Container layout component into your project
