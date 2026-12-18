@@ -1,6 +1,6 @@
 # NgElemental Backlog
 
-Working backlog for the automated build sessions. They run **every hour** and work in parallel, so each item is sized for **one PR**.
+Working backlog for the automated build sessions. They run **every 5 hours** and work in parallel, so each item is sized for **one PR**.
 A session works top to bottom and takes every row it can claim, as many as it can finish in one run.
 
 Status values: `todo` · `blocked` (needs maintainer) · `wontfix` · `done` (merged).
@@ -47,7 +47,36 @@ Rules for the automated sessions:
 | C14 | Masonry (`el-masonry`)                                                                    | #99      |         | done | #228 |
 | C15 | Split Pane — close in favor of `resizable`, add recipe to resizable docs                  | #100     |         | done | #229 |
 
-## Phase W — Docs website redesign (priority 2, after Phase A)
+## Phase X — Motion (priority 2, after Phase A)
+
+Animated components for our own design system, built from scratch with CSS, the Web Animations API, Canvas 2D and Angular only. No third-party libraries; `package.json` must not change. Keep each effect basic; reduced motion by default. Epic and research summary: #286. Every issue lists the API, implementation notes, a11y rules and acceptance criteria; read it before building. Each PR adds a short GIF/WebM of the effect to its Screenshots section.
+
+| ID  | Item | Issue | Depends | Status | PR  |
+| --- | ---- | ----- | ------- | ------ | --- |
+| X1 | Motion foundation: tokens, reduced-motion service, viewport + rAF helpers | #287 |  | todo | |
+| X2 | Docs: Motion section, live prop playground and replay control | #288 | X1 | todo | |
+| X3 | Split Text (`el-split-text`): per-letter / word / line entrance with blur and stagger | #289 | X1 | todo | |
+| X4 | Count Up (`el-count-up`): animated number that counts to a value when visible | #290 | X1 | todo | |
+| X5 | Rotating Text (`el-rotating-text`): cycle through words with enter/leave motion | #291 | X1 | todo | |
+| X6 | Text Type (`el-text-type`): typewriter with cursor, delete and loop | #292 | X1 | todo | |
+| X7 | Decrypt Text (`el-decrypt-text`): scramble-then-resolve on view or hover | #293 | X1 | todo | |
+| X8 | Shiny / Gradient Text (`el-shiny-text`): CSS-only light sweep and animated gradient | #294 | X1 | todo | |
+| X9 | Reveal (`[elReveal]` + `[elRevealGroup]`): fade / slide / blur in on scroll, with stagger | #295 | X1, X2 | todo | |
+| X10 | Magnet (`[elMagnet]`): element drifts toward the pointer | #296 | X1 | todo | |
+| X11 | Spotlight (`[elSpotlight]`): cursor-following highlight and glowing border for cards | #297 | X1 | todo | |
+| X12 | Tilt (`[elTilt]`): 3D tilt toward the pointer with optional glare | #298 | X1 | todo | |
+| X13 | Click Spark (`[elClickSpark]`): short spark burst where the user clicks | #299 | X1 | todo | |
+| X14 | Border Beam (`[elBorderBeam]`): light travelling around a container's border | #300 | X1 | todo | |
+| X15 | Marquee (`el-marquee`): infinite scrolling row of logos or cards | #301 | X1 | todo | |
+| X16 | Animated List (`el-animated-list`): staggered enter/leave for list items | #302 | X1 | todo | |
+| X17 | Dock (`el-dock`): icon bar with magnification on hover | #303 | X1 | todo | |
+| X18 | Card Stack (`el-card-stack`): swipeable stack of cards | #304 | X1 | todo | |
+| X19 | Backgrounds part 1 (`el-background`): dot grid, grid, aurora, and canvas particles | #305 | X1, X11 | todo | |
+| X20 | Backgrounds part 2 (spike + first slice): WebGL2 shader backgrounds without dependencies | #306 | X1, X19 | wontfix | |
+| X21 | Adopt motion tokens + `animate.enter`/`animate.leave` in existing overlays and disclosures | #307 | X1 | todo | |
+| X22 | Animated selection indicators for tabs, segmented button and navigation | #308 | X1 | todo | |
+
+## Phase W — Docs website redesign (priority 3, after Phases A and X)
 
 Goal: the site at ng-elemental.vercel.app should read as a hand-crafted, opinionated library site (think Radix, shadcn/ui, Linear docs), not generic AI output. W1 sets the direction; every later W item must follow `docs/website-design.md`. Each PR includes before/after screenshots (desktop 1440px + mobile 375px, light + dark) taken with Playwright from a local build.
 
