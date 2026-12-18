@@ -6,6 +6,8 @@ import {
   Component,
   computed,
   contentChild,
+  DestroyRef,
+  DOCUMENT,
   ElementRef,
   inject,
   Injector,
@@ -64,6 +66,27 @@ export interface ElKanbanColumnRename {
   title: string;
 }
 
+/** Emitted when a column is removed from its header. */
+export interface ElKanbanColumnRemove<T = unknown> {
+  /** The removed column, with its cards, so the app can move them or undo. */
+  column: ElKanbanColumn<T>;
+  index: number;
+}
+
+/** Pixels the pointer must travel before a press on a column grip becomes a drag. */
+const COLUMN_DRAG_THRESHOLD = 4;
+
+interface ColumnDrag {
+  id: string;
+  pointerId: number;
+  startX: number;
+  startIndex: number;
+  active: boolean;
+  /** A reorder was applied and the DOM has not caught up yet. */
+  pendingRender: boolean;
+  stop: () => void;
+}
+
 let nextKanbanId = 0;
 
 @Component({
@@ -96,10 +119,15 @@ export class ElKanban<T = unknown> {
   readonly enforceLimits = input(false, { transform: booleanAttribute });
   /** Show a button in each column header that collapses the column. */
   readonly collapsible = input(false, { transform: booleanAttribute });
-  /** Show "move left" and "move right" buttons in each column header. */
+  /**
+   * Show "move left" and "move right" buttons in each column header, and a
+   * grip that moves the column by pointer drag.
+   */
   readonly reorderableColumns = input(false, { transform: booleanAttribute });
   /** Show a rename button in each column header that edits the title in place. */
   readonly renamableColumns = input(false, { transform: booleanAttribute });
+  /** Show a remove button in each column header. The column's cards go with it. */
+  readonly removableColumns = input(false, { transform: booleanAttribute });
 
   readonly cardMove = output<ElKanbanCardMove<T>>();
   /** A column was collapsed or expanded from its header button. */
@@ -108,9 +136,20 @@ export class ElKanban<T = unknown> {
   readonly columnMove = output<ElKanbanColumnMove>();
   /** A column title was changed from its header. Not emitted for an empty or unchanged title. */
   readonly columnRename = output<ElKanbanColumnRename>();
+  /** A column was removed from its header. `columns` no longer contains it. */
+  readonly columnRemove = output<ElKanbanColumnRemove<T>>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
+
+  /** Id of the column being dragged by its grip. */
+  protected readonly draggingColumn = signal<string | null>(null);
+  private columnDrag: ColumnDrag | null = null;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.columnDrag?.stop());
+  }
 
   /** Id of the column whose title is being edited. */
   protected readonly editing = signal<string | null>(null);
@@ -160,6 +199,178 @@ export class ElKanban<T = unknown> {
       (step < 0) !== atEnd ? 'move-left' : 'move-right',
     );
     this.focusAfterRender(target);
+  }
+
+  protected removeColumn(column: ElKanbanColumn<T>): void {
+    const columns = this.columns();
+    const index = columns.findIndex((c) => c.id === column.id);
+    if (index < 0) {
+      return;
+    }
+    const next = columns.filter((c) => c.id !== column.id);
+    this.columns.set(next);
+    this.columnRemove.emit({ column, index });
+    this.announcement.set(
+      column.cards.length
+        ? `${column.title} removed with ${column.cards.length} ${column.cards.length === 1 ? 'card' : 'cards'}.`
+        : `${column.title} removed.`,
+    );
+
+    // The focused button is gone. Move to the same button on the column that
+    // took its place, or the one before it, or the board.
+    const neighbour = next[Math.min(index, next.length - 1)];
+    if (neighbour) {
+      this.focusAfterRender(this.controlId(neighbour, 'remove'));
+    } else {
+      afterNextRender(
+        () =>
+          this.host.nativeElement
+            .querySelector<HTMLElement>('.el-kanban__board')
+            ?.focus(),
+        { injector: this.injector },
+      );
+    }
+  }
+
+  protected onGripPointerDown(column: ElKanbanColumn<T>, event: PointerEvent): void {
+    if (event.button !== 0 || this.columnDrag || this.isCollapsed(column)) {
+      return;
+    }
+    event.preventDefault();
+    const startIndex = this.columns().findIndex((c) => c.id === column.id);
+    const doc = this.document;
+    const onMove = (e: PointerEvent) => this.onColumnDragMove(e);
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId === this.columnDrag?.pointerId) {
+        this.endColumnDrag(false);
+      }
+    };
+    const onCancel = (e: PointerEvent) => {
+      if (e.pointerId === this.columnDrag?.pointerId) {
+        this.endColumnDrag(true);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this.endColumnDrag(true);
+      }
+    };
+    // Listeners sit on the document rather than using pointer capture: the
+    // column's node is moved in the DOM during the drag, which drops capture.
+    doc.addEventListener('pointermove', onMove);
+    doc.addEventListener('pointerup', onUp);
+    doc.addEventListener('pointercancel', onCancel);
+    doc.addEventListener('keydown', onKey, true);
+    this.columnDrag = {
+      id: column.id,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startIndex,
+      active: false,
+      pendingRender: false,
+      stop: () => {
+        doc.removeEventListener('pointermove', onMove);
+        doc.removeEventListener('pointerup', onUp);
+        doc.removeEventListener('pointercancel', onCancel);
+        doc.removeEventListener('keydown', onKey, true);
+      },
+    };
+  }
+
+  private onColumnDragMove(event: PointerEvent): void {
+    const drag = this.columnDrag;
+    if (!drag || event.pointerId !== drag.pointerId) {
+      return;
+    }
+    if (!drag.active) {
+      if (Math.abs(event.clientX - drag.startX) < COLUMN_DRAG_THRESHOLD) {
+        return;
+      }
+      drag.active = true;
+      this.draggingColumn.set(drag.id);
+    }
+    if (drag.pendingRender) {
+      return;
+    }
+    const sections = Array.from(
+      this.host.nativeElement.querySelectorAll<HTMLElement>(
+        '.el-kanban__board > .el-kanban__column',
+      ),
+    );
+    const columns = this.columns();
+    const from = columns.findIndex((c) => c.id === drag.id);
+    if (from < 0 || sections.length !== columns.length) {
+      return;
+    }
+    // Swap with a neighbour once the pointer passes its middle.
+    const middle = (i: number) => {
+      const rect = sections[i].getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    };
+    let to = from;
+    while (to + 1 < sections.length && event.clientX > middle(to + 1)) {
+      to += 1;
+    }
+    while (to - 1 >= 0 && event.clientX < middle(to - 1)) {
+      to -= 1;
+    }
+    if (to !== from) {
+      this.placeColumn(drag.id, to);
+      drag.pendingRender = true;
+      afterNextRender(
+        () => {
+          if (this.columnDrag === drag) {
+            drag.pendingRender = false;
+          }
+        },
+        { injector: this.injector },
+      );
+    }
+  }
+
+  private endColumnDrag(cancel: boolean): void {
+    const drag = this.columnDrag;
+    if (!drag) {
+      return;
+    }
+    drag.stop();
+    this.columnDrag = null;
+    this.draggingColumn.set(null);
+    if (!drag.active) {
+      return;
+    }
+    const columns = this.columns();
+    const currentIndex = columns.findIndex((c) => c.id === drag.id);
+    if (currentIndex < 0) {
+      return;
+    }
+    if (cancel) {
+      this.placeColumn(drag.id, drag.startIndex);
+      return;
+    }
+    if (currentIndex !== drag.startIndex) {
+      this.columnMove.emit({
+        column: drag.id,
+        previousIndex: drag.startIndex,
+        currentIndex,
+      });
+      this.announcement.set(
+        `${columns[currentIndex].title} moved to position ${currentIndex + 1} of ${columns.length}.`,
+      );
+    }
+  }
+
+  private placeColumn(id: string, index: number): void {
+    const columns = this.columns();
+    const from = columns.findIndex((c) => c.id === id);
+    if (from < 0 || from === index) {
+      return;
+    }
+    const next = [...columns];
+    const [moved] = next.splice(from, 1);
+    next.splice(index, 0, moved);
+    this.columns.set(next);
   }
 
   protected startRename(column: ElKanbanColumn<T>): void {

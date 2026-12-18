@@ -155,13 +155,19 @@
   </section>
 
   <section>
-    <h2 id="reorder-rename-and-add-columns">Reorder, rename and add columns</h2>
+    <h2 id="reorder-rename-and-add-columns">Reorder, rename, add and remove columns</h2>
     <p class="docs-page__section-lead">
-      <code>reorderableColumns</code> adds "Move left" and "Move right" buttons to each header, and
-      <code>renamableColumns</code> adds a rename button that turns the title into a text field.
-      <kbd>Enter</kbd> or leaving the field saves, <kbd>Escape</kbd> cancels, and an empty name is
-      ignored. Both update <code>[(columns)]</code> and emit <code>columnMove</code> or
-      <code>columnRename</code> so you can save the board layout.
+      <code>reorderableColumns</code> adds a grip and "Move left" / "Move right" buttons to each
+      header. Drag the grip to move the column with a pointer; <kbd>Escape</kbd> during the drag
+      puts it back. <code>renamableColumns</code> adds a rename button that turns the title into a
+      text field: <kbd>Enter</kbd> or leaving the field saves, <kbd>Escape</kbd> cancels, and an
+      empty name is ignored. All of them update <code>[(columns)]</code> and emit
+      <code>columnMove</code> or <code>columnRename</code> so you can save the board layout.
+    </p>
+    <p class="docs-page__section-lead">
+      <code>removableColumns</code> adds a remove button. The column's cards are removed with it,
+      and <code>columnRemove</code> hands you the removed column and its index, so you can move the
+      cards elsewhere or offer an undo. Try removing a column below, then "Undo remove".
     </p>
     <p class="docs-page__section-lead">
       Adding a column needs no API: append to the <code>columns</code> signal. Give the new column
@@ -174,8 +180,10 @@
           ariaLabel="Editorial calendar"
           reorderableColumns
           renamableColumns
+          removableColumns
           (columnMove)="onColumnMove($event)"
           (columnRename)="onColumnRename($event)"
+          (columnRemove)="onColumnRemove($event)"
         >
           <ng-template elKanbanCard let-card>
             <div class="docs-kanban-demo__card">
@@ -186,13 +194,16 @@
         </el-kanban>
         <div class="docs-row">
           <el-button variant="outline" size="sm" (click)="addColumn()">Add column</el-button>
+          @if (lastRemoved()) {
+          <el-button variant="ghost" size="sm" (click)="undoRemove()">Undo remove</el-button>
+          }
           <span class="docs-kanban-demo__meta" aria-live="polite">{{ lastColumnChange() }}</span>
         </div>
       </div>
     </app-docs-example>
     <p class="docs-page__section-lead">
-      Not supported yet: dragging a column by its header, deleting a column from the board, and
-      swimlanes.
+      Not supported yet: swimlanes, and scrolling the board while a column is dragged near its
+      edge (cards already scroll it).
     </p>
   </section>
 
