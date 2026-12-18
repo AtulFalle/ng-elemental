@@ -419,3 +419,9 @@ export {
   type ElSplitMode,
   type ElTextSegment,
 } from './lib/motion/motion';
+export {
+  ElRotatingText,
+  type ElRotatingTextBy,
+  type ElRotatingTextPreset,
+  type ElRotatingTextReducedMode,
+} from './lib/rotating-text/rotating-text';

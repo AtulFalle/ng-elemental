@@ -122,6 +122,8 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
 
   { label: 'Icon', path: '/docs/components/icon', group: 'Utility' },
   { label: 'Infinite Scroll', path: '/docs/components/infinite-scroll', group: 'Utility' },
+
+  { label: 'Rotating Text', path: '/docs/components/rotating-text', group: 'Motion' },
 ];
 
 function byLabel(a: DocNavItem, b: DocNavItem): number {
