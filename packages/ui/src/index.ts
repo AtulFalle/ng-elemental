@@ -419,3 +419,9 @@ export {
   type ElSplitMode,
   type ElTextSegment,
 } from './lib/motion/motion';
+export {
+  ElCountUp,
+  type ElCountUpEasing,
+  type ElCountUpFormat,
+  type ElCountUpTrigger,
+} from './lib/count-up/count-up';
