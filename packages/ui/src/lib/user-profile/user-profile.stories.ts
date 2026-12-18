@@ -24,3 +24,17 @@ export const Contact: Story = {
     await expect(canvas.getByText('mara@example.com')).toBeVisible();
   },
 };
+
+export const MultipleNames: Story = {
+  args: { name: '  ada   augusta lovelace  ' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('AL')).toBeVisible();
+  },
+};
+
+export const SingleName: Story = {
+  args: { name: 'mara' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('M')).toBeVisible();
+  },
+};

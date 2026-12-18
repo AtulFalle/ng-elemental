@@ -205,6 +205,11 @@
             "output": "registry/carousel"
           },
           {
+            "glob": "initials.ts",
+            "input": "packages/ui/src/lib/initials",
+            "output": "registry/initials"
+          },
+          {
             "glob": "user-profile.{ts,html,scss}",
             "input": "packages/ui/src/lib/user-profile",
             "output": "registry/user-profile"

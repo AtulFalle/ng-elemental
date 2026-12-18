@@ -159,6 +159,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['avatar'],
   },
   {
+    name: 'initials',
+    assetGlobs: ['initials.ts'],
+    requiredBasenames: ['initials'],
+  },
+  {
     name: 'user-profile',
     assetGlobs: ['user-profile.{ts,html,scss}'],
     requiredBasenames: ['user-profile'],

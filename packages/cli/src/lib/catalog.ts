@@ -3,7 +3,7 @@ import {
   type AvailableComponent,
 } from './component-registry';
 
-export type ComponentKind = 'component' | 'directive' | 'service' | 'theme';
+export type ComponentKind = 'component' | 'directive' | 'pipe' | 'service' | 'theme';
 export type ComponentCategory = 'layout' | 'components' | 'theming';
 
 export interface CatalogEntry {
@@ -342,6 +342,20 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'initials',
+    kind: 'pipe',
+    title: 'Initials',
+    description: 'Uppercase initials from the first and last words of a name.',
+    keywords: ['initials', 'name', 'avatar'],
+    selectors: ['elInitials'],
+    classNames: ['ElInitialsPipe'],
+    usage: `{{ name | elInitials }}`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/user-profile',
+    category: 'components',
+  },
+  {
     name: 'user-profile',
     kind: 'component',
     title: 'User Profile',
@@ -350,7 +364,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     selectors: ['el-user-profile'],
     classNames: ['ElUserProfile'],
     usage: `<el-user-profile name="Mara Okafor" subtitle="Engineering manager" email="mara@example.com" />`,
-    registryDependencies: ['avatar'],
+    registryDependencies: ['avatar', 'initials'],
     npmDependencies: [],
     docsPath: '/components/user-profile',
     category: 'components',

@@ -22,6 +22,9 @@
     <h2 id="installation">Installation</h2>
     <app-docs-snippet [code]="profileInstall" />
     <app-docs-snippet [code]="profileImport" />
+    <p>For a standalone avatar, run <code>npx @ng-elemental/cli add initials</code>
+      and import <code>ElInitialsPipe</code>. Bind <code>[initials]="name | elInitials"</code>
+      to derive initials from the first and last words.</p>
     <p>Import ElUserProfile in your component. Set src for a photo. Missing or failed images fall back to initials from the required name. Place actions inside the element.</p>
   </section>
 
