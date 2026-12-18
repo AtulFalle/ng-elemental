@@ -304,6 +304,9 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 **Utility**
 `theme` · `infinite-scroll` · `file-upload` · `pagination`
 
+**Motion**
+`motion` (shared base: reduced-motion signal, viewport and animation-frame helpers, text splitting; animated components build on it)
+
 **Recipes** (docs only, composed from the components above; nothing to install)
 [User Profile](https://ng-elemental.vercel.app/docs/components/user-profile): profile card and team list built from `card`, `avatar`, and `key-value`
 

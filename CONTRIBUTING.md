@@ -157,6 +157,20 @@ Every NgElemental UI component targets WCAG 2.1 AA compliance and the relevant A
 - [ ] **Storybook coverage** — at least one story per significant state (default, disabled, error, loading, empty).
 - [ ] **No outline: none** — do not suppress focus outlines without providing an equivalent `:focus-visible` style.
 
+### Motion components
+
+Animated components (catalog category `motion`, docs nav group **Motion**) build on the `motion` foundation in `packages/ui/src/lib/motion/`. On top of the checklists above:
+
+- [ ] **Built from scratch, no dependencies.** CSS (keyframes, transitions, `@property`, `@starting-style`, `linear()`, scroll-driven animations), the Web Animations API, `requestAnimationFrame`, Canvas 2D and Angular (`animate.enter` / `animate.leave`, signals). No animation, 3D, physics or utility packages, no code copied from other libraries, and never `@angular/animations`. `package.json` does not change.
+- [ ] **Basic first.** The simplest technique that gives the effect, CSS before TypeScript. Large effects ship a simple version and list the rest as follow-ups.
+- [ ] **Use the foundation.** `--el-duration-*` / `--el-ease-*` tokens (CSS durations multiplied by `--el-motion-scale`), `inject(ElMotion).reduced()`, `elInViewport`, `elRafLoop`, `splitText`. List `motion` in the catalog entry's `registryDependencies`; do not re-implement these.
+- [ ] **Reduced motion.** When `reduced()` is true, render the final state at once or use an opacity-only cross-fade under 150 ms. No loops, parallax or pointer-follow. Add a reduced-motion story (`applicationConfig({ providers: [provideElMotion({ reducedMotion: 'always' })] })`) with a `play` test.
+- [ ] **SSR and zoneless.** No `window` / `document` outside `afterNextRender` or a browser check. The server renders the final, readable state (`reduced()` is true there).
+- [ ] **Performance.** Animate `transform`, `opacity`, `filter` (sparingly) and custom properties only. Loops pause off-screen and in hidden tabs (`elRafLoop` with `host` does both). Tear down observers and frames on destroy.
+- [ ] **Accessibility.** Screen readers get the plain content once (no per-letter announcements); decorative layers are `aria-hidden="true"`; interactive parts keep a visible focus ring and a keyboard path.
+- [ ] **Theming.** Colours from `--el-*` roles only, so effects work in light and dark mode.
+- [ ] **Docs.** Effects appear inside docs previews only, never in the site chrome. PRs include start / mid / end frames, a reduced-motion frame and a short recording.
+
 ## Storybook
 
 Stories live next to the component (`*.stories.ts`) and **must not** be registered in the CLI. They are for visual review and Chromatic only.

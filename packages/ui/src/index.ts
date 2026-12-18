@@ -402,3 +402,18 @@ export {
   type ElThemeMode,
   type ElThemeOptions,
 } from './lib/theme/theme';
+export {
+  EL_MOTION_OPTIONS,
+  ElMotion,
+  elInViewport,
+  elRafLoop,
+  provideElMotion,
+  splitText,
+  type ElInViewportOptions,
+  type ElMotionOptions,
+  type ElRafLoop,
+  type ElRafLoopOptions,
+  type ElReducedMotion,
+  type ElSplitMode,
+  type ElTextSegment,
+} from './lib/motion/motion';

@@ -4,7 +4,7 @@ import {
 } from './component-registry';
 
 export type ComponentKind = 'component' | 'directive' | 'service' | 'theme';
-export type ComponentCategory = 'layout' | 'components' | 'theming';
+export type ComponentCategory = 'layout' | 'components' | 'theming' | 'motion';
 
 export interface CatalogEntry {
   readonly name: AvailableComponent;
@@ -1202,6 +1202,41 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     npmDependencies: [],
     docsPath: '/components/datepicker',
     category: 'components',
+  },
+  {
+    name: 'motion',
+    kind: 'service',
+    title: 'Motion',
+    description:
+      'Shared base for animated components: ElMotion reduced-motion signal (system setting or provideElMotion override, true on the server), elInViewport, a pausing elRafLoop, and splitText for grapheme-safe per-letter and per-word animation. Duration and easing tokens live in theme tokens.scss.',
+    keywords: [
+      'motion',
+      'animation',
+      'reduced motion',
+      'prefers-reduced-motion',
+      'requestAnimationFrame',
+      'raf',
+      'intersection observer',
+      'in viewport',
+      'split text',
+      'easing',
+      'duration',
+    ],
+    selectors: [],
+    classNames: ['ElMotion', 'provideElMotion', 'elInViewport', 'elRafLoop', 'splitText'],
+    usage: `// app.config.ts (optional; the default follows the system setting)
+provideElMotion({ reducedMotion: 'system' })
+
+// in a component
+private readonly motion = inject(ElMotion);
+private readonly host = inject(ElementRef);
+protected readonly seen = elInViewport(this.host, { once: true });
+protected readonly play = computed(() => this.seen() && !this.motion.reduced());
+private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
+    registryDependencies: ['theme'],
+    npmDependencies: [],
+    docsPath: '/motion',
+    category: 'motion',
   },
   {
     name: 'theme',

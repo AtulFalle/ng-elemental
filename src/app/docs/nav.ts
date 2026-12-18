@@ -27,7 +27,8 @@ export type ComponentGroup =
   | 'Navigation'
   | 'Overlays'
   | 'Feedback'
-  | 'Utility';
+  | 'Utility'
+  | 'Motion';
 
 /** Sidebar order of the component groups. */
 export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
@@ -38,6 +39,8 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
   'Overlays',
   'Feedback',
   'Utility',
+  // Empty until the first motion page lands; empty groups are hidden.
+  'Motion',
 ];
 
 export interface ComponentPage extends DocNavItem {

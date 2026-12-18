@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Motion foundation (`motion` registry item, `npx @ng-elemental/cli add motion`): `ElMotion.reduced()` signal that follows `prefers-reduced-motion` and is always true on the server, `provideElMotion({ reducedMotion: 'system' | 'always' | 'never' })`, `elInViewport` (IntersectionObserver signal with `once`), `elRafLoop` (shared requestAnimationFrame loop that pauses off-screen, in hidden tabs and under reduced motion, without a time jump on resume) and `splitText` (grapheme-safe chars, words via `Intl.Segmenter`, lines). Theme tokens gain `--el-duration-*`, `--el-ease-*` (including a `linear()` spring) and `--el-motion-scale`, which drops to 0 under reduced motion. New `motion` catalog category, so MCP search finds it
+
 - MCP `search_components` suggests up to three close catalog names on empty searches, respecting the optional kind filter and retaining the `list_components` hint.
 
 ## [1.3.0] - 2026-12-16
