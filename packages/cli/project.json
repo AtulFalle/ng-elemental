@@ -920,6 +920,16 @@
             "output": "registry/datepicker"
           },
           {
+            "glob": "tilt.ts",
+            "input": "packages/ui/src/lib/tilt",
+            "output": "registry/tilt"
+          },
+          {
+            "glob": "tilt-glare.{ts,scss}",
+            "input": "packages/ui/src/lib/tilt",
+            "output": "registry/tilt"
+          },
+          {
             "glob": "motion.ts",
             "input": "packages/ui/src/lib/motion",
             "output": "registry/motion"
