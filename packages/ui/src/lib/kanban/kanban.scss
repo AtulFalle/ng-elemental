@@ -1,4 +1,7 @@
 :host {
+  --el-kanban-column-min: 13.5rem;
+  --el-kanban-column-max: 20rem;
+  --el-kanban-collapsed-width: 2.75rem;
   display: block;
   min-width: 0;
   font-family: var(--el-font-sans);
@@ -27,8 +30,8 @@
 
   &__column {
     display: flex;
-    flex: 1 0 13.5rem;
-    max-width: 20rem;
+    flex: 1 0 var(--el-kanban-column-min);
+    max-width: var(--el-kanban-column-max);
     flex-direction: column;
     gap: var(--el-space-2);
     box-sizing: border-box;
@@ -235,7 +238,7 @@
 
   &__column--collapsed {
     flex: 0 0 auto;
-    width: 2.75rem;
+    width: var(--el-kanban-collapsed-width);
     padding: var(--el-space-2) 0;
     align-items: center;
   }
@@ -285,6 +288,98 @@
     pointer-events: none;
   }
 
+  // Swimlanes: one grid for the whole board. Column headers fill the first
+  // row; each lane is a subgrid row with a full-width header and one cell per
+  // column, so cells line up under their column.
+  &__board--lanes {
+    display: grid;
+    align-items: stretch;
+    gap: var(--el-space-2) var(--el-space-3);
+  }
+
+  &__board--lanes > &__column {
+    max-width: none;
+  }
+
+  &__board--lanes > &__column--collapsed {
+    width: auto;
+  }
+
+  // A vertical title would stretch the whole header row, so the strip keeps
+  // only the toggle and count. The title stays the heading for screen readers.
+  &__board--lanes > &__column--collapsed &__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__lane {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: var(--el-space-2);
+  }
+
+  &__lane-header {
+    grid-column: 1 / -1;
+    padding-top: var(--el-space-2);
+    border-top: var(--el-border-width) solid var(--el-color-outline-variant);
+  }
+
+  // Sticky, so the lane name stays in view while the board scrolls sideways.
+  &__lane-label {
+    position: sticky;
+    inset-inline-start: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    padding: 0 var(--el-space-1);
+  }
+
+  &__lane-label &__toggle {
+    margin: 0;
+  }
+
+  &__lane-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+
+  &__lane--collapsed &__chevron {
+    transform: rotate(-90deg);
+  }
+
+  &__lane-body {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  &__lane-body[hidden] {
+    display: none;
+  }
+
+  &__cell {
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--el-space-2);
+    border-radius: var(--el-radius-md);
+    background: var(--el-color-surface-container-low);
+  }
+
+  &__cell > &__empty {
+    inset: var(--el-space-2);
+  }
+
+  &__cell--collapsed {
+    padding: 0;
+  }
+
   &__sr-only {
     position: absolute;
     width: 1px;
@@ -299,6 +394,10 @@
 @media (width <= 480px) {
   .el-kanban__column:not(.el-kanban__column--collapsed) {
     flex-basis: 85%;
+  }
+
+  :host {
+    --el-kanban-column-min: 85%;
   }
 }
 

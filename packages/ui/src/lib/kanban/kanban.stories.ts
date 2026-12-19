@@ -8,6 +8,7 @@ import {
   type ElKanbanColumnMove,
   type ElKanbanColumnRemove,
   type ElKanbanColumnRename,
+  type ElKanbanSwimlane,
 } from './kanban';
 
 interface Ticket {
@@ -733,5 +734,263 @@ export const RemoveColumn: Story = {
     await waitFor(() =>
       expect(canvas.getByRole('region', { name: 'Payments sprint' })).toHaveFocus(),
     );
+  },
+};
+
+interface LaneTicket extends Ticket {
+  lane: string;
+}
+
+const lanes = (): ElKanbanSwimlane[] => [
+  { id: 'checkout', title: 'Checkout' },
+  { id: 'payouts', title: 'Payouts' },
+];
+
+const laneBoard = (): ElKanbanColumn<LaneTicket>[] => [
+  {
+    id: 'backlog',
+    title: 'Backlog',
+    cards: [
+      { id: 'PAY-219', title: 'Show VAT on receipts', assignee: 'Marco', lane: 'checkout' },
+      { id: 'PAY-224', title: 'Export payouts as CSV', assignee: 'Lena', lane: 'payouts' },
+      { id: 'PAY-231', title: 'Weekly payout schedule', assignee: 'Priya', lane: 'payouts' },
+    ],
+  },
+  {
+    id: 'progress',
+    title: 'In progress',
+    limit: 3,
+    cards: [
+      { id: 'PAY-212', title: 'Retry failed card payments', assignee: 'Priya', lane: 'checkout' },
+    ],
+  },
+  {
+    id: 'done',
+    title: 'Done',
+    cards: [
+      { id: 'PAY-198', title: 'Refund partial orders', assignee: 'Lena', lane: 'checkout' },
+      { id: 'PAY-205', title: 'Payout failure emails', assignee: 'Marco', lane: 'payouts' },
+    ],
+  },
+];
+
+/** The column × lane cell, found by its list name ("Backlog, Payouts"). */
+const cell = (root: HTMLElement, name: string) =>
+  root.querySelector<HTMLElement>(`[role="list"][aria-label="${name}"]`) as HTMLElement;
+
+type LaneStoryProps = {
+  columns: ElKanbanColumn<LaneTicket>[];
+  swimlanes: ElKanbanSwimlane[];
+  collapsible: boolean;
+  last: string;
+  onMove(e: ElKanbanCardMove<LaneTicket>): void;
+};
+
+const laneRender = (overrides: Partial<LaneStoryProps> = {}) => () => ({
+  props: {
+    columns: laneBoard(),
+    swimlanes: lanes(),
+    collapsible: false,
+    last: '',
+    onMove(this: { last: string }, e: ElKanbanCardMove<LaneTicket>) {
+      this.last = `${e.card.id}: ${e.previousColumn}/${e.previousLane}[${e.previousIndex}] → ${e.currentColumn}/${e.currentLane}[${e.currentIndex}]`;
+    },
+    ...overrides,
+  },
+  moduleMetadata: { imports: [ElKanban, ElKanbanCard] },
+  template: `<el-kanban [(columns)]="columns" [(swimlanes)]="swimlanes" [collapsible]="collapsible" ariaLabel="Payments sprint" (cardMove)="onMove($event)">
+    <ng-template elKanbanCard let-card let-lane="lane">
+      <div style="display:grid;gap:0.25rem">
+        <span class="story-card__title">{{ card.title }}</span>
+        <span style="font-size:0.75rem;color:var(--el-color-on-surface-variant)">{{ card.id }} · {{ card.assignee }}</span>
+        <span class="story-card__lane" hidden>{{ lane }}</span>
+      </div>
+    </ng-template>
+  </el-kanban>
+  <p data-testid="last-move" style="font-size:0.75rem">{{ last }}</p>
+  <p data-testid="lanes" style="font-size:0.75rem">{{ laneSummary(columns) }}</p>`,
+});
+
+/** "PAY-219:checkout" pairs per column, to check the lane written back to cards. */
+function laneSummary(columns: ElKanbanColumn<LaneTicket>[]): string {
+  return columns
+    .map((c) => `${c.id}=${c.cards.map((t) => `${t.id}:${t.lane}`).join(',')}`)
+    .join(' ');
+}
+
+const withSummary = (overrides: Partial<LaneStoryProps> = {}) => {
+  const render = laneRender(overrides);
+  return () => {
+    const story = render();
+    return { ...story, props: { ...story.props, laneSummary } };
+  };
+};
+
+export const Swimlanes: Story = {
+  render: withSummary(),
+  play: async ({ canvas, canvasElement }) => {
+    const headings = canvas.getAllByRole('heading', { level: 3 });
+    await expect(headings.map((h) => h.textContent?.trim())).toEqual([
+      'Backlog',
+      'In progress',
+      'Done',
+      'Checkout',
+      'Payouts',
+    ]);
+    await expect(canvas.getByRole('group', { name: 'Payouts' })).toBeInTheDocument();
+    await expect(titles(cell(canvasElement, 'Backlog, Checkout'))).toEqual([
+      'Show VAT on receipts',
+    ]);
+    await expect(titles(cell(canvasElement, 'Backlog, Payouts'))).toEqual([
+      'Export payouts as CSV',
+      'Weekly payout schedule',
+    ]);
+    // An empty cell still shows the empty text and is a drop target.
+    const empty = cell(canvasElement, 'In progress, Payouts');
+    await expect(empty).toBeInTheDocument();
+    await expect(
+      empty.closest('.el-kanban__cell')?.querySelector('.el-kanban__empty'),
+    ).toHaveTextContent('No cards');
+    // Column counts include every lane; lane counts every column.
+    await expect(
+      column(canvasElement, 'Backlog').querySelector('.el-kanban__count'),
+    ).toHaveTextContent('3 cards');
+    await expect(
+      canvas.getByRole('group', { name: 'Payouts' }).querySelector('.el-kanban__count'),
+    ).toHaveTextContent('3 cards');
+    // Cells line up under their column header.
+    const header = column(canvasElement, 'Done').getBoundingClientRect();
+    const doneCell = cell(canvasElement, 'Done, Payouts')
+      .closest('.el-kanban__cell')
+      ?.getBoundingClientRect();
+    await expect(Math.round(doneCell?.left ?? 0)).toBe(Math.round(header.left));
+    await expect(Math.round(doneCell?.width ?? 0)).toBe(Math.round(header.width));
+  },
+};
+
+export const SwimlaneKeyboardMove: Story = {
+  render: withSummary(),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    // Right goes through the columns of the lane, then on to the next lane.
+    canvas.getByRole('button', { name: 'Move Refund partial orders' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Move Refund partial orders' }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(titles(cell(canvasElement, 'Backlog, Payouts'))).toEqual([
+        'Refund partial orders',
+        'Export payouts as CSV',
+        'Weekly payout schedule',
+      ]),
+    );
+    await expect(canvas.getByTestId('last-move')).toHaveTextContent(
+      'PAY-198: done/checkout[0] → backlog/payouts[0]',
+    );
+    await expect(canvas.getByTestId('lanes')).toHaveTextContent(
+      'backlog=PAY-219:checkout,PAY-198:payouts,PAY-224:payouts,PAY-231:payouts',
+    );
+    await expect(canvas.getByTestId('lanes')).toHaveTextContent('done=PAY-205:payouts');
+  },
+};
+
+export const SwimlanePointerDragAcrossLanes: Story = {
+  render: withSummary(),
+  play: async ({ canvas, canvasElement }) => {
+    const handle = canvas.getByRole('button', {
+      name: 'Move Retry failed card payments',
+    });
+    const target = cell(canvasElement, 'In progress, Payouts').getBoundingClientRect();
+    const start = handle.getBoundingClientRect();
+    const x = start.left + start.width / 2;
+    const y = start.top + start.height / 2;
+    const fire = (type: string, clientX: number, clientY: number) =>
+      handle.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          isPrimary: true,
+          clientX,
+          clientY,
+        }),
+      );
+    const tx = target.left + 24;
+    const ty = target.top + target.height / 2;
+    fire('pointerdown', x, y);
+    fire('pointermove', x, y + 10);
+    fire('pointermove', tx, ty);
+    fire('pointerup', tx, ty);
+    await waitFor(() =>
+      expect(titles(cell(canvasElement, 'In progress, Payouts'))).toEqual([
+        'Retry failed card payments',
+      ]),
+    );
+    await expect(titles(cell(canvasElement, 'In progress, Checkout'))).toEqual([]);
+    await expect(canvas.getByTestId('last-move')).toHaveTextContent(
+      'PAY-212: progress/checkout[0] → progress/payouts[0]',
+    );
+    await expect(canvas.getByTestId('lanes')).toHaveTextContent(
+      'progress=PAY-212:payouts',
+    );
+  },
+};
+
+export const CollapsibleSwimlanes: Story = {
+  render: withSummary({
+    collapsible: true,
+    swimlanes: [
+      { id: 'checkout', title: 'Checkout' },
+      { id: 'payouts', title: 'Payouts', collapsed: true },
+    ],
+  }),
+  play: async ({ canvas, userEvent }) => {
+    const payouts = canvas.getByRole('button', { name: 'Payouts lane' });
+    await expect(payouts).toHaveAttribute('aria-expanded', 'false');
+    const body = document.getElementById(payouts.getAttribute('aria-controls') ?? '');
+    await expect(body).not.toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Move Export payouts as CSV' }),
+    ).toBeNull();
+
+    await userEvent.click(payouts);
+    await expect(payouts).toHaveAttribute('aria-expanded', 'true');
+    await expect(body).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Move Export payouts as CSV' }),
+    ).toBeVisible();
+
+    // A collapsed column shows as a narrow strip in every lane.
+    await userEvent.click(canvas.getByRole('button', { name: 'Done cards' }));
+    await expect(
+      canvas.queryByRole('list', { name: 'Done, Checkout' }),
+    ).toBeNull();
+  },
+};
+
+export const SwimlaneCardWithoutLane: Story = {
+  render: withSummary({
+    columns: [
+      {
+        id: 'backlog',
+        title: 'Backlog',
+        cards: [
+          { id: 'PAY-240', title: 'Chargeback alerts', assignee: 'Lena', lane: '' },
+        ],
+      },
+      { id: 'done', title: 'Done', cards: [] },
+    ],
+  }),
+  play: async ({ canvasElement }) => {
+    // Cards with no matching lane show in the first lane.
+    await expect(titles(cell(canvasElement, 'Backlog, Checkout'))).toEqual([
+      'Chargeback alerts',
+    ]);
+    await expect(titles(cell(canvasElement, 'Backlog, Payouts'))).toEqual([]);
   },
 };
