@@ -1,0 +1,211 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Decrypt Text</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Shows random glyphs that settle into the real text one character at a
+      time. Use it for short strings: revealing a generated key, a build status,
+      a label in a developer tool. Keep it off headings and body copy people
+      read more than once.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div
+      class="docs-stack"
+      style="align-items: flex-start; gap: 1rem; width: 100%"
+    >
+      <p
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.25rem 1rem;
+          align-items: baseline;
+          margin: 0;
+          padding: 0.75rem 1rem;
+          max-width: 100%;
+          box-sizing: border-box;
+          border: var(--el-border-width) solid var(--el-color-outline-variant);
+          border-radius: var(--el-radius-md, 0.5rem);
+          color: var(--el-color-on-surface);
+          font-size: 0.9375rem;
+        "
+      >
+        <span style="color: var(--el-color-on-surface-variant)"
+          >Secret key</span
+        >
+        <el-decrypt-text
+          #key
+          text="key_7f3a91c4e2b8d05f6a1c"
+          charset="hex"
+          order="random"
+          [speed]="30"
+          trigger="mount"
+        />
+      </p>
+      <el-button variant="outline" size="sm" (click)="key.play()"
+        >Reveal key</el-button
+      >
+    </div>
+    <ng-template #standards>
+      <p>
+        The real key stays in the page underneath the glyphs, so screen readers
+        read it once and copying always copies the real value. The scrambled
+        copy is <code>aria-hidden</code>.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project. Decrypt Text needs the
+                <code>motion</code> base for timing and the reduced-motion
+                setting.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      By default it runs once when half of the text is on screen, left to right,
+      in the monospace font.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="on-hover">On hover</h2>
+    <p class="docs-page__section-lead">
+      With <code>trigger="hover"</code> the text is readable from the start and
+      scrambles again each time the pointer enters, or focus moves to a link or
+      button inside it. With <code>[monospace]="false"</code> it keeps the
+      parent font; the width still does not change.
+    </p>
+    <app-docs-example [code]="hoverCode">
+      <nav
+        aria-label="Example"
+        style="display: flex; gap: 1.5rem; font-size: 1rem; font-weight: 500"
+      >
+        <a href="#on-hover" style="color: var(--el-color-primary)">
+          <el-decrypt-text
+            text="System status"
+            trigger="hover"
+            [monospace]="false"
+          />
+        </a>
+        <a href="#on-hover" style="color: var(--el-color-primary)">
+          <el-decrypt-text
+            text="Incidents"
+            trigger="hover"
+            [monospace]="false"
+          />
+        </a>
+        <a href="#on-hover" style="color: var(--el-color-primary)">
+          <el-decrypt-text
+            text="Audit log"
+            trigger="hover"
+            [monospace]="false"
+          />
+        </a>
+      </nav>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="order">Order</h2>
+    <p class="docs-page__section-lead">
+      <code>order</code> picks which characters settle first. Press a row to run
+      it again.
+    </p>
+    <app-docs-example [code]="ordersCode">
+      <div
+        class="docs-stack"
+        style="gap: 0.5rem; font-size: 1.125rem; font-weight: 600"
+      >
+        @for (order of orders; track order) {
+        <p style="display: flex; gap: 1rem; align-items: center; margin: 0">
+          <el-button variant="ghost" size="sm" (click)="row.play()"
+            >{{ order }}</el-button
+          >
+          <el-decrypt-text
+            #row
+            text="BUILD 4127 PASSED"
+            [order]="order"
+            [speed]="60"
+          />
+        </p>
+        }
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The real text is always in the DOM and in the layout. While glyphs
+        shuffle it is transparent, and an <code>aria-hidden</code> copy on top
+        shows the glyphs. Nothing is announced per character and there is no
+        <code>aria-live</code>.
+      </li>
+      <li>
+        The real text sets the size of the element, so surrounding content never
+        shifts, in monospace or a proportional font.
+      </li>
+      <li>
+        Under <code>prefers-reduced-motion: reduce</code> the plain text shows
+        and hover does nothing. The server renders the plain text too.
+      </li>
+      <li>
+        Glyphs change every 50 ms on the shared frame loop with one text write
+        per frame; the loop pauses off-screen and in hidden tabs.
+      </li>
+      <li>
+        Characters are graphemes, so accented letters and emoji are never split.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Glyphs use the text colour of the parent, so they follow light and dark
+      themes. The monospace font is <code>--el-font-mono</code>.
+    </p>
+  </section>
+</article>

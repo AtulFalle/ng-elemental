@@ -1,0 +1,37 @@
+:host {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+
+:host(.el-decrypt-text--monospace) {
+  font-family: var(--el-font-mono);
+}
+
+.el-decrypt-text {
+  // The real text keeps its place in the layout and is what screen readers
+  // read, so the size never changes while glyphs shuffle on top of it.
+  &__text {
+    white-space: pre-wrap;
+  }
+
+  &__scramble {
+    position: absolute;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+    white-space: pre-wrap;
+    pointer-events: none;
+  }
+}
+
+:host(.el-decrypt-text--scrambled) {
+  .el-decrypt-text__text {
+    color: transparent;
+  }
+
+  .el-decrypt-text__scramble {
+    display: block;
+  }
+}

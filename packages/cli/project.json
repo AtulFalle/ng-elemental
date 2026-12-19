@@ -945,6 +945,11 @@
             "output": "registry/motion"
           },
           {
+            "glob": "decrypt-text.{ts,html,scss}",
+            "input": "packages/ui/src/lib/decrypt-text",
+            "output": "registry/decrypt-text"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"
