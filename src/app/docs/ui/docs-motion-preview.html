@@ -1,0 +1,107 @@
+<div class="docs-motion-preview">
+  <div class="docs-motion-preview__toolbar">
+    <el-button variant="outline" size="sm" (click)="replay()">
+      <el-icon name="rotate-right" size="sm" />
+      Replay
+    </el-button>
+    <el-slide-toggle
+      size="sm"
+      [checked]="reduced()"
+      (checkedChange)="reduced.set($event)"
+      >Reduced motion</el-slide-toggle
+    >
+  </div>
+
+  <div
+    class="docs-motion-preview__canvas"
+    role="region"
+    [attr.aria-label]="label() + ' preview'"
+  >
+    @for (key of runs(); track key) {
+    <ng-container [ngTemplateOutlet]="content().template" />
+    }
+  </div>
+
+  @if (controls().length) {
+  <div class="docs-motion-preview__controls">
+    @for (control of controls(); track control.name) {
+    <div class="docs-motion-preview__control">
+      @switch (control.type) {
+      @case ('number') {
+      <span class="docs-motion-preview__label" [id]="controlId(control)"
+        >{{ control.label }}</span
+      >
+      <div class="docs-motion-preview__number">
+        <el-slider
+          size="sm"
+          [min]="control.min ?? 0"
+          [max]="control.max ?? 100"
+          [step]="control.step ?? 1"
+          [value]="asNumber(control.name)"
+          (valueChange)="setValue(control.name, $event)"
+          [ariaLabel]="control.label"
+        />
+        <output class="docs-motion-preview__value" [attr.for]="controlId(control)"
+          >{{ asNumber(control.name) }}{{ control.unit ?? '' }}</output
+        >
+      </div>
+      }
+      @case ('select') {
+      <span class="docs-motion-preview__label" [id]="controlId(control)"
+        >{{ control.label }}</span
+      >
+      @if (useSegments(control)) {
+      <el-segmented-button
+        size="sm"
+        [value]="asString(control.name)"
+        (valueChange)="setValue(control.name, $event)"
+        [ariaLabel]="control.label"
+      >
+        @for (option of control.options ?? []; track option) {
+        <el-segmented-button-item [value]="option">{{ option }}</el-segmented-button-item>
+        }
+      </el-segmented-button>
+      } @else {
+      <el-select
+        size="sm"
+        [value]="asString(control.name)"
+        (valueChange)="setSelect(control.name, $event)"
+        [ariaLabel]="control.label"
+      >
+        @for (option of control.options ?? []; track option) {
+        <el-select-item [value]="option" [label]="option">{{ option }}</el-select-item>
+        }
+      </el-select>
+      }
+      }
+      @case ('boolean') {
+      <el-slide-toggle
+        size="sm"
+        [checked]="asBoolean(control.name)"
+        (checkedChange)="setValue(control.name, $event)"
+        >{{ control.label }}</el-slide-toggle
+      >
+      }
+      @case ('text') {
+      <label class="docs-motion-preview__label" [for]="controlId(control)">{{
+        control.label
+      }}</label>
+      <el-input
+        size="sm"
+        [inputId]="controlId(control)"
+        [value]="asString(control.name)"
+        (valueChange)="setValue(control.name, $event)"
+      />
+      }
+      }
+    </div>
+    }
+  </div>
+  }
+
+  @if (code()) {
+  <div class="docs-motion-preview__code">
+    <app-code-block [code]="code()" [language]="language()" />
+  </div>
+  }
+</div>
