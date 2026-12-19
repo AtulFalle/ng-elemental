@@ -1,0 +1,103 @@
+:host {
+  // How far a piece travels; relative to the font size, so it suits any heading.
+  --el-split-text-distance: 0.4em;
+  --el-split-text-blur: 0.25em;
+  --el-split-text-direction: 1;
+  --el-split-text-ease: var(--el-ease-decelerate);
+  display: inline;
+}
+
+:host(:dir(rtl)) {
+  --el-split-text-direction: -1;
+}
+
+.el-split-text {
+  // The copy screen readers read; the animated pieces are aria-hidden.
+  &__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  // Explicit line breaks in `text` stay line breaks.
+  &__parts {
+    white-space: pre-line;
+  }
+
+  &__word {
+    white-space: nowrap;
+  }
+
+  // Transforms need a box; inline-block keeps the piece in the text flow.
+  &__part {
+    // Declared here, not on the host, so it resolves with this piece's --i.
+    --el-split-text-start: calc(
+      var(--el-split-text-delay) + var(--i, 0) * var(--el-split-text-stagger)
+    );
+
+    display: inline-block;
+    white-space: pre;
+  }
+}
+
+:host(.el-split-text--pending) .el-split-text__part {
+  opacity: 0;
+}
+
+:host(.el-split-text--playing) .el-split-text__part {
+  animation-name: el-split-text-fade-up;
+  animation-duration: calc(
+    var(--el-split-text-duration) * var(--el-motion-scale)
+  );
+  animation-timing-function: var(--el-split-text-ease);
+  animation-delay: calc(var(--el-split-text-start) * var(--el-motion-scale));
+  animation-fill-mode: both;
+}
+
+:host(.el-split-text--playing.el-split-text--blur-up) .el-split-text__part {
+  animation-name: el-split-text-blur-up;
+}
+
+:host(.el-split-text--playing.el-split-text--slide-left) .el-split-text__part {
+  animation-name: el-split-text-slide-left;
+}
+
+:host(.el-split-text--playing.el-split-text--scale) .el-split-text__part {
+  animation-name: el-split-text-scale;
+  animation-timing-function: var(--el-ease-spring);
+}
+
+@keyframes el-split-text-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--el-split-text-distance));
+  }
+}
+
+@keyframes el-split-text-blur-up {
+  from {
+    opacity: 0;
+    filter: blur(var(--el-split-text-blur));
+    transform: translateY(calc(var(--el-split-text-distance) * 0.6));
+  }
+}
+
+@keyframes el-split-text-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(
+      calc(var(--el-split-text-distance) * 2 * var(--el-split-text-direction))
+    );
+  }
+}
+
+@keyframes el-split-text-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
