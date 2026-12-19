@@ -9,6 +9,7 @@ import {
   type ElKanbanColumnMove,
   type ElKanbanColumnRemove,
   type ElKanbanColumnRename,
+  type ElKanbanSwimlane,
 } from '@ng-elemental/ui/kanban/kanban';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -44,6 +45,10 @@ const sprintBoard = (): ElKanbanColumn<Ticket>[] => [
   },
   { id: 'review', title: 'In review', cards: [] },
 ];
+
+interface LaneTicket extends Ticket {
+  lane: string;
+}
 
 @Component({
   selector: 'app-kanban-doc-page',
@@ -159,6 +164,79 @@ export class KanbanDocPage {
   ]);
 
   protected readonly lastMove = signal('');
+
+  protected readonly lanes = signal<readonly ElKanbanSwimlane[]>([
+    { id: 'api', title: 'API' },
+    { id: 'web', title: 'Web app' },
+    { id: 'mobile', title: 'Mobile' },
+  ]);
+
+  protected readonly laneBoard = signal<readonly ElKanbanColumn<LaneTicket>[]>([
+    {
+      id: 'todo',
+      title: 'To do',
+      cards: [
+        { id: 'PLT-88', title: 'Rate-limit the export endpoint', assignee: 'Marco', lane: 'api' },
+        { id: 'PLT-93', title: 'Empty state for saved filters', assignee: 'Lena', lane: 'web' },
+        { id: 'PLT-95', title: 'Offline banner on Android', assignee: 'Priya', lane: 'mobile' },
+      ],
+    },
+    {
+      id: 'doing',
+      title: 'Doing',
+      limit: 3,
+      cards: [
+        { id: 'PLT-81', title: 'Paginate the audit log', assignee: 'Marco', lane: 'api' },
+        { id: 'PLT-90', title: 'Keyboard shortcuts sheet', assignee: 'Lena', lane: 'web' },
+      ],
+    },
+    {
+      id: 'shipped',
+      title: 'Shipped',
+      cards: [
+        { id: 'PLT-72', title: 'Webhook retries with backoff', assignee: 'Priya', lane: 'api' },
+        { id: 'PLT-79', title: 'Push notification settings', assignee: 'Marco', lane: 'mobile' },
+      ],
+    },
+  ]);
+
+  protected readonly lastLaneMove = signal('');
+
+  protected onLaneMove(event: ElKanbanCardMove<LaneTicket>): void {
+    const lane = (id?: string) => this.lanes().find((l) => l.id === id)?.title ?? id;
+    const column = (id: string) => this.laneBoard().find((c) => c.id === id)?.title ?? id;
+    this.lastLaneMove.set(
+      event.previousLane === event.currentLane
+        ? `${event.card.id} moved to ${column(event.currentColumn)} in ${lane(event.currentLane)}.`
+        : `${event.card.id} moved from ${lane(event.previousLane)} to ${lane(event.currentLane)}, ${column(event.currentColumn)}.`,
+    );
+  }
+
+  protected readonly lanesCode = `lanes = signal<ElKanbanSwimlane[]>([
+  { id: 'api', title: 'API' },
+  { id: 'web', title: 'Web app' },
+  { id: 'mobile', title: 'Mobile' },
+]);
+
+// Each card names its lane; the board rewrites it when the card changes lane.
+columns = signal<ElKanbanColumn<Ticket>[]>([
+  { id: 'todo', title: 'To do', cards: [
+    { id: 'PLT-88', title: 'Rate-limit the export endpoint', lane: 'api' },
+  ] },
+  ...
+]);
+
+<el-kanban
+  [(columns)]="columns"
+  [(swimlanes)]="lanes"
+  ariaLabel="Platform sprint"
+  collapsible
+  (cardMove)="save($event)"
+>
+  <ng-template elKanbanCard let-card>{{ card.title }}</ng-template>
+</el-kanban>
+
+// save(): { card, previousColumn, currentColumn, previousLane, currentLane, ... }`;
 
   protected readonly editorialBoard = signal<readonly ElKanbanColumn<Ticket>[]>([
     {
@@ -323,7 +401,8 @@ While a card is picked up:
 Up / Down        Move it one position
 Home / End       Move it to the top / bottom of the column
 Left / Right     Move it to the previous / next column (locked, collapsed and
-                 full columns are skipped)
+                 full columns are skipped). With swimlanes, Right from the
+                 last column continues in the next lane
 Space / Enter    Drop it
 Escape           Put it back where it started`;
 
@@ -408,6 +487,19 @@ Escape           Put it back where it started`;
       description:
         "Adds a remove button to each column header. The column's cards go with it. Focus moves to the same button on the next column, or the board when none is left.",
     },
+    {
+      name: 'swimlanes',
+      type: 'readonly ElKanbanSwimlane[]',
+      default: '[]',
+      description:
+        'Rows across the columns, via [(swimlanes)]: { id, title, collapsed? }. Each column × lane cell is a drop target, and a card moved to another lane gets the lane id in its laneKey property. Cards with no matching lane show in the first lane.',
+    },
+    {
+      name: 'laneKey',
+      type: 'string',
+      default: "'lane'",
+      description: 'Card property that holds the lane id.',
+    },
   ];
 
   protected readonly columnProps: PropDefinition[] = [
@@ -458,7 +550,13 @@ Escape           Put it back where it started`;
       type: 'ElKanbanCardMove<T>',
       default: '—',
       description:
-        '{ card, previousColumn, currentColumn, previousIndex, currentIndex } once per completed move, within a column or between two. Not emitted for cancelled moves.',
+        '{ card, previousColumn, currentColumn, previousIndex, currentIndex } once per completed move, within a column or between two. Not emitted for cancelled moves. With swimlanes it also has previousLane and currentLane, and the indexes are within the column × lane cell.',
+    },
+    {
+      name: 'laneToggle',
+      type: '{ lane: string; collapsed: boolean }',
+      default: '—',
+      description: 'A lane was collapsed or expanded from its header button. swimlanes is already updated.',
     },
     {
       name: 'columnToggle',
@@ -490,7 +588,7 @@ Escape           Put it back where it started`;
   protected readonly slots: PropDefinition[] = [
     {
       name: 'ng-template[elKanbanCard]',
-      type: '{ $implicit: T; index: number; column: string }',
+      type: '{ $implicit: T; index: number; column: string; lane?: string }',
       default: 'labelKey text',
       description: 'Card content next to the handle.',
     },

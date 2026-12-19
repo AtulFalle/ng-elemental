@@ -232,7 +232,9 @@ export {
   type ElKanbanCardMove,
   type ElKanbanColumn,
   type ElKanbanColumnMove,
+  type ElKanbanColumnRemove,
   type ElKanbanColumnRename,
+  type ElKanbanSwimlane,
 } from './lib/kanban/kanban';
 export {
   ElInfiniteScroll,

@@ -43,13 +43,36 @@ export interface ElKanbanColumn<T = unknown> {
   collapsed?: boolean;
 }
 
+/**
+ * A horizontal row across every column. Cards join a lane through the
+ * property named by `laneKey` (default `lane`).
+ */
+export interface ElKanbanSwimlane {
+  id: string;
+  title: string;
+  /** Only the lane header shows. Needs `collapsible`. */
+  collapsed?: boolean;
+}
+
 /** Emitted once per completed move, within a column or between two. */
 export interface ElKanbanCardMove<T = unknown> {
+  /** The card as it was before the move. */
   card: T;
   previousColumn: string;
   currentColumn: string;
+  /** Index in the previous column, or in the previous column × lane cell with swimlanes. */
   previousIndex: number;
+  /** Index in the current column, or in the current column × lane cell with swimlanes. */
   currentIndex: number;
+  /** Lane ids, set only when the board has `swimlanes`. */
+  previousLane?: string;
+  currentLane?: string;
+}
+
+interface LaneCell<T> {
+  column: string;
+  lane: string;
+  cards: readonly T[];
 }
 
 /** Emitted when a column header's move button changes the column order. */
@@ -128,6 +151,15 @@ export class ElKanban<T = unknown> {
   readonly renamableColumns = input(false, { transform: booleanAttribute });
   /** Show a remove button in each column header. The column's cards go with it. */
   readonly removableColumns = input(false, { transform: booleanAttribute });
+  /**
+   * Rows across the columns, via `[(swimlanes)]`. Each column then holds one
+   * drop target per lane. Moving a card to another lane writes the lane id to
+   * the card's `laneKey` property, so cards must be objects. Cards whose lane
+   * matches none of these show in the first lane.
+   */
+  readonly swimlanes = model<readonly ElKanbanSwimlane[]>([]);
+  /** Card property holding the lane id. */
+  readonly laneKey = input('lane');
 
   readonly cardMove = output<ElKanbanCardMove<T>>();
   /** A column was collapsed or expanded from its header button. */
@@ -138,6 +170,8 @@ export class ElKanban<T = unknown> {
   readonly columnRename = output<ElKanbanColumnRename>();
   /** A column was removed from its header. `columns` no longer contains it. */
   readonly columnRemove = output<ElKanbanColumnRemove<T>>();
+  /** A lane was collapsed or expanded from its header button. */
+  readonly laneToggle = output<{ lane: string; collapsed: boolean }>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -173,6 +207,117 @@ export class ElKanban<T = unknown> {
 
   protected controlId(column: ElKanbanColumn<T>, control: string): string {
     return `${this.idPrefix}-${column.id}-${control}`;
+  }
+
+  protected laneHeadingId(lane: ElKanbanSwimlane): string {
+    return `${this.idPrefix}-lane-${lane.id}`;
+  }
+
+  protected laneBodyId(lane: ElKanbanSwimlane): string {
+    return `${this.idPrefix}-lane-${lane.id}-body`;
+  }
+
+  /** Sortable-list key of one column × lane cell. */
+  protected cellKey(column: ElKanbanColumn<T>, lane: ElKanbanSwimlane): string {
+    return `${column.id}\u241f${lane.id}`;
+  }
+
+  /** Cards of every column × lane cell, by cell key. */
+  protected readonly cells = computed(() => {
+    const cells = new Map<string, LaneCell<T>>();
+    const lanes = this.swimlanes();
+    if (!lanes.length) {
+      return cells;
+    }
+    for (const column of this.columns()) {
+      for (const lane of lanes) {
+        cells.set(this.cellKey(column, lane), {
+          column: column.id,
+          lane: lane.id,
+          cards: this.laneCards(column, lane.id),
+        });
+      }
+    }
+    return cells;
+  });
+
+  /** Grid tracks for the lane layout: narrow strips for collapsed columns. */
+  protected readonly laneTracks = computed(() =>
+    this.columns()
+      .map((column) =>
+        this.isCollapsed(column)
+          ? 'var(--el-kanban-collapsed-width)'
+          : 'minmax(var(--el-kanban-column-min), var(--el-kanban-column-max))',
+      )
+      .join(' '),
+  );
+
+  /** Lane a card shows in: its `laneKey` value, or the first lane when that matches none. */
+  private laneOf(card: T): string {
+    const lanes = this.swimlanes();
+    const value =
+      card !== null && typeof card === 'object'
+        ? (card as Record<string, unknown>)[this.laneKey()]
+        : undefined;
+    return lanes.some((lane) => lane.id === value)
+      ? (value as string)
+      : (lanes[0]?.id ?? '');
+  }
+
+  private laneCards(column: ElKanbanColumn<T>, lane: string): T[] {
+    return column.cards.filter((card) => this.laneOf(card) === lane);
+  }
+
+  protected isLaneCollapsed(lane: ElKanbanSwimlane): boolean {
+    return this.collapsible() && !!lane.collapsed;
+  }
+
+  protected toggleLane(lane: ElKanbanSwimlane): void {
+    const collapsed = !lane.collapsed;
+    this.swimlanes.update((lanes) =>
+      lanes.map((l) => (l.id === lane.id ? { ...l, collapsed } : l)),
+    );
+    this.laneToggle.emit({ lane: lane.id, collapsed });
+  }
+
+  protected laneCount(lane: ElKanbanSwimlane): number {
+    return this.columns().reduce(
+      (sum, column) => sum + this.laneCards(column, lane.id).length,
+      0,
+    );
+  }
+
+  protected laneCountLabel(lane: ElKanbanSwimlane): string {
+    const count = this.laneCount(lane);
+    return `${count} ${count === 1 ? 'card' : 'cards'}`;
+  }
+
+  /**
+   * A column × lane cell changed. Rebuild the column's cards lane by lane, and
+   * write the lane id to cards that arrived from another lane.
+   */
+  // Cards arrive untyped from the shared list template, hence `unknown`.
+  protected setCellCards(columnId: string, laneId: string, cards: readonly unknown[]): void {
+    const key = this.laneKey();
+    const placed = (cards as readonly T[]).map((card) => {
+      if (card === null || typeof card !== 'object') {
+        return card;
+      }
+      const record = card as Record<string, unknown>;
+      return record[key] === laneId ? card : ({ ...record, [key]: laneId } as T);
+    });
+    this.columns.update((columns) =>
+      columns.map((column) =>
+        column.id === columnId
+          ? {
+              ...column,
+              cards: this.swimlanes().flatMap((lane) =>
+                lane.id === laneId ? placed : this.laneCards(column, lane.id),
+              ),
+            }
+          : column,
+      ),
+    );
   }
 
   protected moveColumn(column: ElKanbanColumn<T>, step: -1 | 1): void {
@@ -491,31 +636,39 @@ export class ElKanban<T = unknown> {
     return '';
   }
 
-  protected setCards(id: string, cards: readonly T[]): void {
+  protected setCards(id: string, cards: readonly unknown[]): void {
     this.columns.update((columns) =>
       columns.map((column) =>
-        column.id === id ? { ...column, cards } : column,
+        column.id === id ? { ...column, cards: cards as readonly T[] } : column,
       ),
     );
   }
 
-  protected onReorder(id: string, event: ElSortableListReorder<T>): void {
+  protected onReorder(
+    id: string,
+    event: ElSortableListReorder<unknown>,
+    lane?: string,
+  ): void {
     this.cardMove.emit({
-      card: event.item,
+      card: event.item as T,
       previousColumn: id,
       currentColumn: id,
       previousIndex: event.previousIndex,
       currentIndex: event.currentIndex,
+      ...(lane === undefined ? {} : { previousLane: lane, currentLane: lane }),
     });
   }
 
   protected onTransfer(event: ElSortableTransfer): void {
+    const from = this.cells().get(event.previousKey);
+    const to = this.cells().get(event.currentKey);
     this.cardMove.emit({
       card: event.item as T,
-      previousColumn: event.previousKey,
-      currentColumn: event.currentKey,
+      previousColumn: from?.column ?? event.previousKey,
+      currentColumn: to?.column ?? event.currentKey,
       previousIndex: event.previousIndex,
       currentIndex: event.currentIndex,
+      ...(from && to ? { previousLane: from.lane, currentLane: to.lane } : {}),
     });
   }
 }
