@@ -422,6 +422,13 @@ export {
   type ElTextSegment,
 } from './lib/motion/motion';
 export {
+  ElSplitText,
+  type ElSplitTextBy,
+  type ElSplitTextDuration,
+  type ElSplitTextPreset,
+  type ElSplitTextTrigger,
+} from './lib/split-text/split-text';
+export {
   ElDecryptText,
   type ElDecryptTextCharset,
   type ElDecryptTextOrder,
