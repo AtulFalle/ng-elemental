@@ -950,6 +950,11 @@
             "output": "registry/split-text"
           },
           {
+            "glob": "click-spark.ts",
+            "input": "packages/ui/src/lib/click-spark",
+            "output": "registry/click-spark"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

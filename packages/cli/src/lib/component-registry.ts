@@ -652,6 +652,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['split-text'],
   },
   {
+    name: 'click-spark',
+    assetGlobs: ['click-spark.ts'],
+    requiredBasenames: ['click-spark'],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],

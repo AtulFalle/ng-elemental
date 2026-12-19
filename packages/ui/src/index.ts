@@ -428,3 +428,7 @@ export {
   type ElSplitTextPreset,
   type ElSplitTextTrigger,
 } from './lib/split-text/split-text';
+export {
+  ElClickSpark,
+  type ElClickSparkColor,
+} from './lib/click-spark/click-spark';
