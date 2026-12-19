@@ -202,8 +202,50 @@
       </div>
     </app-docs-example>
     <p class="docs-page__section-lead">
-      Not supported yet: swimlanes, and scrolling the board while a column is dragged near its
-      edge (cards already scroll it).
+      Not supported yet: scrolling the board while a column is dragged near its edge (cards
+      already scroll it).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="swimlanes">Group cards into swimlanes</h2>
+    <p class="docs-page__section-lead">
+      <code>[(swimlanes)]</code> adds rows across the columns, one per team, customer or
+      priority. Each card names its lane in a property (<code>lane</code> by default, change it
+      with <code>laneKey</code>), and each column × lane cell is its own drop target. Drag a card
+      into another lane, or pick it up with <kbd>Enter</kbd> and press <kbd>Right</kbd> past the
+      last column, and the board writes the new lane id onto the card.
+      <code>cardMove</code> then also reports <code>previousLane</code> and
+      <code>currentLane</code>.
+    </p>
+    <p class="docs-page__section-lead">
+      Column counts and limits still cover the whole column. Each lane header shows its own
+      total, and with <code>collapsible</code> a lane folds down to its header. Cards whose lane
+      matches none of the lanes show in the first one.
+    </p>
+    <app-docs-example [code]="lanesCode">
+      <div class="docs-field-demo docs-stack">
+        <el-kanban
+          [(columns)]="laneBoard"
+          [(swimlanes)]="lanes"
+          ariaLabel="Platform sprint"
+          collapsible
+          (cardMove)="onLaneMove($event)"
+        >
+          <ng-template elKanbanCard let-card>
+            <div class="docs-kanban-demo__card">
+              <span>{{ card.title }}</span>
+              <span class="docs-kanban-demo__meta">{{ card.id }} · {{ card.assignee }}</span>
+            </div>
+          </ng-template>
+        </el-kanban>
+        <p class="docs-kanban-demo__status" aria-live="polite">{{ lastLaneMove() }}</p>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__section-lead">
+      Cards must be objects, since moving one to another lane replaces it with a copy that has
+      the new lane id. With <code>enforceLimits</code>, a full column also refuses a card moved
+      between its own lanes; a later version will allow that.
     </p>
   </section>
 

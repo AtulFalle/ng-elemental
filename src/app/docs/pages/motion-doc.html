@@ -1,0 +1,171 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <h1>Motion</h1>
+    <p class="docs-lead">
+      Motion components animate text, numbers and lists. They share one base,
+      <code>motion</code>: duration and easing tokens, a reduced-motion signal,
+      and helpers for viewport checks, frame loops and splitting text. Every
+      effect follows the system reduced-motion setting and renders its final
+      state on the server.
+    </p>
+  </header>
+
+  <section>
+    <h2 id="install-the-base">Install the motion base</h2>
+    <app-docs-snippet [code]="installCode" />
+    <p>
+      Copies five TypeScript files to <code>ui/motion/</code>. Adding any
+      motion component copies them too. The tokens are already in
+      <code>theme/tokens.scss</code>; if your copy predates them, run
+      <code>add theme --force</code> after backing up your brand edits.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="use-the-tokens">Animate with the tokens in your own CSS</h2>
+    <p>
+      An entrance for a list, written with the tokens and no TypeScript.
+      Change the controls to see the code update; Replay runs it again, and
+      Reduced motion shows what a user with that setting gets.
+    </p>
+    <app-docs-motion-preview
+      label="Invoice list entrance"
+      [controls]="controls"
+      [(values)]="values"
+      [code]="listCode()"
+    >
+      <ng-template appMotionPreviewContent>
+        <ul
+          class="docs-motion-demo"
+          [style.--duration]="duration()"
+          [style.--ease]="easing()"
+          [style.--distance]="distance()"
+          [style.--stagger]="stagger()"
+        >
+          @for (invoice of invoices; track invoice.id; let i = $index) {
+          <li class="docs-motion-demo__row" [style.--i]="i">
+            <span>{{ invoice.customer }}</span>
+            <span class="docs-motion-demo__amount">{{ invoice.amount }}</span>
+          </li>
+          }
+        </ul>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="tokens">Pick a duration and an easing</h2>
+    <p>
+      Multiply CSS durations by <code>--el-motion-scale</code>. It is
+      <code>1</code>, and <code>0</code> under reduced motion.
+    </p>
+    <div class="docs-guide-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Token</th>
+            <th scope="col">Value</th>
+            <th scope="col">Use for</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (token of durations; track token.name) {
+          <tr>
+            <td><code>{{ token.name }}</code></td>
+            <td>{{ token.value }}</td>
+            <td>{{ token.use }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="docs-guide-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Token</th>
+            <th scope="col">Value</th>
+            <th scope="col">Use for</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (token of easings; track token.name) {
+          <tr>
+            <td><code>{{ token.name }}</code></td>
+            <td><code>{{ token.value }}</code></td>
+            <td>{{ token.use }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="reduced-motion">Respect reduced motion</h2>
+    <p>
+      <code>ElMotion.reduced()</code> is true when the operating system asks
+      for less motion, when the app turns motion off, and always on the
+      server. Motion components then show their final state at once: text
+      fully visible, numbers at their end value, no loops. Override the system
+      setting for the whole app:
+    </p>
+    <app-code-block [code]="provideCode" />
+    <p>
+      Or from a setting the user controls. <code>'never'</code> keeps motion
+      on even when the system asks for less, so only use it behind an explicit
+      choice.
+    </p>
+    <app-code-block [code]="settingCode" />
+    <p>In your own components, read the signal before starting anything:</p>
+    <app-code-block [code]="reducedCode" />
+    <p>CSS-only effects get the same behaviour from the scale token:</p>
+    <app-code-block [code]="cssScaleCode" language="css" />
+  </section>
+
+  <section>
+    <h2 id="frame-loops">Run a frame loop</h2>
+    <p>
+      <code>elRafLoop</code> calls your function once per frame with the
+      milliseconds since the last one. It stops while the host is off-screen,
+      while the tab is hidden and under reduced motion, and resumes without a
+      jump. Use it only when CSS cannot express the effect.
+    </p>
+    <app-code-block [code]="loopCode" />
+  </section>
+
+  <section>
+    <h2 id="split-text">Split text for per-letter animation</h2>
+    <p>
+      <code>splitText</code> returns segments you can wrap in spans. Emoji,
+      flags and accented letters stay whole, and words in Chinese, Japanese
+      and Thai are found with <code>Intl.Segmenter</code>. Joining the
+      segments gives the original text back. Give the wrapper an
+      <code>aria-label</code> with the full text and hide the spans, so a
+      screen reader reads the text once.
+    </p>
+    <app-code-block [code]="splitCode" />
+  </section>
+
+  <section>
+    <h2 id="performance">Keep it cheap</h2>
+    <ul>
+      <li>
+        Animate <code>transform</code>, <code>translate</code>,
+        <code>scale</code>, <code>opacity</code> and custom properties. Avoid
+        animating width, height, top or left.
+      </li>
+      <li>Prefer a CSS transition or keyframes over a frame loop.</li>
+      <li>
+        Start entrances when the element scrolls into view
+        (<code>elInViewport</code> with <code>once</code>), not on page load.
+      </li>
+      <li>Nothing loops above the fold unless it is the thing on display.</li>
+    </ul>
+    <p>
+      Not supported yet: the motion components themselves (split text, count
+      up, reveal, marquee and others). They arrive one at a time and will be
+      listed under Motion in the sidebar.
+    </p>
+  </section>
+</article>

@@ -185,6 +185,18 @@ top in a 2-column table (Angular 22+, Node 24+). No "Overview" section that rest
 - Shell commands are one block per task, without `$` prompts, so copy gives a runnable command.
 - Long lines scroll horizontally inside the block; the page itself never scrolls sideways.
 
+### 6.6 Motion pages (X2)
+
+- Effects appear only inside an `app-docs-motion-preview` frame. The site chrome (header, sidebar, landing page)
+  stays static, and no page gets decorative motion.
+- Nothing auto-plays above the fold except the preview being documented, and loops in previews pause off-screen.
+- Every preview has Replay and a Reduced motion switch scoped to the preview, so a reader can check that the
+  effect honours it. The switch must visibly change the preview.
+- Prop panels use El* controls (slider, segmented button, select, slide toggle, input), and the code under the
+  preview reflects the current values, so it can be copied as is.
+- Motion components live in the **Motion** sidebar group, after the `/docs/motion` overview, at
+  `/docs/components/<name>`.
+
 ## 7. Voice and copy
 
 Write like the maintainer answering a colleague's question in a PR review: short, specific, and willing to say what
