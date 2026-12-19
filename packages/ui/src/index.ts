@@ -419,3 +419,10 @@ export {
   type ElSplitMode,
   type ElTextSegment,
 } from './lib/motion/motion';
+export {
+  ElReveal,
+  ElRevealGroup,
+  type ElRevealMode,
+  type ElRevealPreset,
+  type ElRevealStaggerFrom,
+} from './lib/reveal/reveal';
