@@ -209,22 +209,26 @@ export const Masonry: Story = {
     moduleMetadata: { imports },
     template: `<div style="padding:2rem">
       <el-masonry elSpotlightGroup [columns]="3" data-testid="group">
-        <el-card elSpotlight spotlightColor="info">
+        <div>
+          <el-card elSpotlight spotlightColor="info">
           <h3 elCardHeader style="margin:0;font:600 1rem/1.4 var(--el-font-sans)">Release 4.2</h3>
           <p elCardContent style="margin:0;color:var(--el-color-on-surface-variant)">Bulk-edit invoices, CSV export for the ledger and a faster search index. Rolled out to all workspaces on 12 December.</p>
-        </el-card>
-        <el-card elSpotlight spotlightColor="info">
+        </el-card></div>
+        <div>
+          <el-card elSpotlight spotlightColor="info">
           <h3 elCardHeader style="margin:0;font:600 1rem/1.4 var(--el-font-sans)">Status</h3>
           <p elCardContent style="margin:0;color:var(--el-color-on-surface-variant)">All systems normal.</p>
-        </el-card>
-        <el-card elSpotlight spotlightColor="info">
+        </el-card></div>
+        <div>
+          <el-card elSpotlight spotlightColor="info">
           <h3 elCardHeader style="margin:0;font:600 1rem/1.4 var(--el-font-sans)">Known issue</h3>
           <p elCardContent style="margin:0;color:var(--el-color-on-surface-variant)">PDF receipts for EUR invoices show the wrong VAT label. A fix ships in 4.2.1.</p>
-        </el-card>
-        <el-card elSpotlight spotlightColor="info">
+        </el-card></div>
+        <div>
+          <el-card elSpotlight spotlightColor="info">
           <h3 elCardHeader style="margin:0;font:600 1rem/1.4 var(--el-font-sans)">Roadmap</h3>
           <p elCardContent style="margin:0;color:var(--el-color-on-surface-variant)">Multi-currency payouts are in beta for EU accounts. Approval flows for refunds over $500 start in January. Read-only seats are planned for Q1.</p>
-        </el-card>
+        </el-card></div>
       </el-masonry>
     </div>`,
   }),

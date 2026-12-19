@@ -121,31 +121,39 @@
     </p>
     <app-docs-example [code]="masonryCode">
       <el-masonry elSpotlightGroup [columns]="3" minColumnWidth="12rem">
-        <el-card elSpotlight spotlightColor="info">
-          <h3 elCardHeader class="docs-spotlight-title">Release 4.2</h3>
-          <p elCardContent class="docs-spotlight-text">
-            Bulk-edit invoices, CSV export for the ledger and a faster search
-            index. Rolled out to all workspaces on 12 December.
-          </p>
-        </el-card>
-        <el-card elSpotlight spotlightColor="info">
-          <h3 elCardHeader class="docs-spotlight-title">Status</h3>
-          <p elCardContent class="docs-spotlight-text">All systems normal.</p>
-        </el-card>
-        <el-card elSpotlight spotlightColor="info">
-          <h3 elCardHeader class="docs-spotlight-title">Known issue</h3>
-          <p elCardContent class="docs-spotlight-text">
-            PDF receipts for EUR invoices show the wrong VAT label. A fix ships
-            in 4.2.1.
-          </p>
-        </el-card>
-        <el-card elSpotlight spotlightColor="info">
-          <h3 elCardHeader class="docs-spotlight-title">Roadmap</h3>
-          <p elCardContent class="docs-spotlight-text">
-            Multi-currency payouts are in beta for EU accounts. Approval flows
-            for refunds over $500 start in January.
-          </p>
-        </el-card>
+        <div>
+          <el-card elSpotlight spotlightColor="info">
+            <h3 elCardHeader class="docs-spotlight-title">Release 4.2</h3>
+            <p elCardContent class="docs-spotlight-text">
+              Bulk-edit invoices, CSV export for the ledger and a faster search
+              index. Rolled out to all workspaces on 12 December.
+            </p>
+          </el-card>
+        </div>
+        <div>
+          <el-card elSpotlight spotlightColor="info">
+            <h3 elCardHeader class="docs-spotlight-title">Status</h3>
+            <p elCardContent class="docs-spotlight-text">All systems normal.</p>
+          </el-card>
+        </div>
+        <div>
+          <el-card elSpotlight spotlightColor="info">
+            <h3 elCardHeader class="docs-spotlight-title">Known issue</h3>
+            <p elCardContent class="docs-spotlight-text">
+              PDF receipts for EUR invoices show the wrong VAT label. A fix
+              ships in 4.2.1.
+            </p>
+          </el-card>
+        </div>
+        <div>
+          <el-card elSpotlight spotlightColor="info">
+            <h3 elCardHeader class="docs-spotlight-title">Roadmap</h3>
+            <p elCardContent class="docs-spotlight-text">
+              Multi-currency payouts are in beta for EU accounts. Approval flows
+              for refunds over $500 start in January.
+            </p>
+          </el-card>
+        </div>
       </el-masonry>
     </app-docs-example>
   </section>

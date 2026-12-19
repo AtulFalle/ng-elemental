@@ -170,10 +170,10 @@ ui/spotlight/spotlight-layer.scss`;
 </el-card>`;
 
   protected readonly masonryCode = `<el-masonry elSpotlightGroup [columns]="3">
-  <el-card elSpotlight spotlightColor="info">…</el-card>
-  <el-card elSpotlight spotlightColor="info">…</el-card>
-  <el-card elSpotlight spotlightColor="info">…</el-card>
-  <el-card elSpotlight spotlightColor="info">…</el-card>
+  <div><el-card elSpotlight spotlightColor="info">…</el-card></div>
+  <div><el-card elSpotlight spotlightColor="info">…</el-card></div>
+  <div><el-card elSpotlight spotlightColor="info">…</el-card></div>
+  <div><el-card elSpotlight spotlightColor="info">…</el-card></div>
 </el-masonry>`;
 
   protected readonly props: PropDefinition[] = [
