@@ -1,11 +1,270 @@
+<!-- Column header: title, count and the header buttons. Shared by both layouts. -->
+<ng-template #columnHeader let-column let-first="first" let-last="last">
+  <div class="el-kanban__header">
+    @if (reorderableColumns() && !isCollapsed(column)) {
+    <!-- Pointer-only: the move buttons below are the keyboard equivalent. -->
+    <span
+      class="el-kanban__grip"
+      aria-hidden="true"
+      title="Drag to move column"
+      (pointerdown)="onGripPointerDown(column, $event)"
+    >
+      <svg class="el-kanban__grip-glyph" viewBox="0 0 16 16" focusable="false">
+        <circle cx="6" cy="4" r="1" />
+        <circle cx="10" cy="4" r="1" />
+        <circle cx="6" cy="8" r="1" />
+        <circle cx="10" cy="8" r="1" />
+        <circle cx="6" cy="12" r="1" />
+        <circle cx="10" cy="12" r="1" />
+      </svg>
+    </span>
+    }
+    @if (collapsible()) {
+    <button
+      type="button"
+      class="el-kanban__toggle"
+      [attr.aria-label]="column.title + ' cards'"
+      [attr.aria-expanded]="!isCollapsed(column)"
+      [attr.aria-controls]="swimlanes().length ? null : bodyId(column)"
+      (click)="toggle(column)"
+    >
+      <svg
+        class="el-kanban__chevron"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M4 6l4 4 4-4" />
+      </svg>
+    </button>
+    }
+    @if (editing() === column.id) {
+    <input
+      #titleInput
+      class="el-kanban__title-input"
+      type="text"
+      aria-label="Column name"
+      [id]="controlId(column, 'title-input')"
+      [value]="column.title"
+      (keydown)="onTitleKeydown(column, $event)"
+      (blur)="commitRename(column, titleInput.value)"
+    />
+    } @else {
+    <div
+      class="el-kanban__title"
+      role="heading"
+      [attr.aria-level]="headingLevel()"
+      [id]="headingId(column)"
+    >
+      {{ column.title }}
+    </div>
+    }
+    <span class="el-kanban__count">
+      <span aria-hidden="true">{{ countText(column) }}</span>
+      <span class="el-kanban__sr-only">{{ countLabel(column) }}</span>
+    </span>
+    @if ((renamableColumns() || reorderableColumns() || removableColumns()) && !isCollapsed(column)) {
+    <div class="el-kanban__actions">
+      @if (renamableColumns()) {
+      <button
+        type="button"
+        class="el-kanban__action"
+        [id]="controlId(column, 'rename')"
+        [attr.aria-label]="'Rename ' + column.title"
+        [disabled]="editing() === column.id"
+        (click)="startRename(column)"
+      >
+        <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M10.5 2.5l3 3L6 13H3v-3z" />
+        </svg>
+      </button>
+      }
+      @if (reorderableColumns()) {
+      <button
+        type="button"
+        class="el-kanban__action"
+        [id]="controlId(column, 'move-left')"
+        [attr.aria-label]="'Move ' + column.title + ' left'"
+        [disabled]="first"
+        (click)="moveColumn(column, -1)"
+      >
+        <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M10 4L6 8l4 4" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="el-kanban__action"
+        [id]="controlId(column, 'move-right')"
+        [attr.aria-label]="'Move ' + column.title + ' right'"
+        [disabled]="last"
+        (click)="moveColumn(column, 1)"
+      >
+        <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M6 4l4 4-4 4" />
+        </svg>
+      </button>
+      }
+      @if (removableColumns()) {
+      <button
+        type="button"
+        class="el-kanban__action el-kanban__action--remove"
+        [id]="controlId(column, 'remove')"
+        [attr.aria-label]="'Remove ' + column.title"
+        (click)="removeColumn(column)"
+      >
+        <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M4 4l8 8M12 4l-8 8" />
+        </svg>
+      </button>
+      }
+    </div>
+    }
+  </div>
+</ng-template>
+
+
 <div
   class="el-kanban__board"
   role="region"
   tabindex="0"
+  [class.el-kanban__board--lanes]="swimlanes().length > 0"
   [attr.aria-label]="ariaLabel()"
+  [style.grid-template-columns]="swimlanes().length ? laneTracks() : null"
   elSortableGroup
   (transfer)="onTransfer($event)"
 >
+<!-- One drop target: a whole column, or one column × lane cell. -->
+  <ng-template
+    #cardList
+    let-column
+    let-lane="lane"
+    let-key="key"
+    let-items="items"
+    let-label="label"
+  >
+    <el-sortable-list
+      [key]="key"
+      [items]="items"
+      (itemsChange)="lane ? setCellCards(column.id, lane.id, $event) : setCards(column.id, $event)"
+      (reorder)="onReorder(column.id, $event, lane?.id)"
+      [track]="track()"
+      [labelKey]="labelKey()"
+      [disabled]="!!column.locked || isCollapsed(column) || (lane && isLaneCollapsed(lane))"
+      [acceptIncoming]="!isFull(column)"
+      [ariaLabel]="label"
+      [ariaLabelledby]="label ? '' : headingId(column)"
+    >
+      <ng-template elSortableItem let-card let-i="index">
+        @if (cardTemplate(); as template) {
+        <ng-container
+          [ngTemplateOutlet]="template"
+          [ngTemplateOutletContext]="{
+            $implicit: card,
+            index: i,
+            column: column.id,
+            lane: lane?.id
+          }"
+        />
+        } @else { {{ cardLabel(card) }} }
+      </ng-template>
+    </el-sortable-list>
+  </ng-template>
+
+  @if (swimlanes().length) {
+  @for (column of columns(); track column.id) {
+  <section
+    class="el-kanban__column el-kanban__column--head"
+    [attr.title]="isCollapsed(column) ? column.title : null"
+    [class.el-kanban__column--over-limit]="isOverLimit(column)"
+    [class.el-kanban__column--locked]="column.locked"
+    [class.el-kanban__column--full]="isFull(column)"
+    [class.el-kanban__column--collapsed]="isCollapsed(column)"
+    [class.el-kanban__column--dragging]="draggingColumn() === column.id"
+    [attr.aria-labelledby]="headingId(column)"
+  >
+    <ng-container
+      [ngTemplateOutlet]="columnHeader"
+      [ngTemplateOutletContext]="{ $implicit: column, first: $first, last: $last }"
+    />
+  </section>
+  }
+  @for (lane of swimlanes(); track lane.id) {
+  <div
+    class="el-kanban__lane"
+    role="group"
+    [class.el-kanban__lane--collapsed]="isLaneCollapsed(lane)"
+    [attr.aria-labelledby]="laneHeadingId(lane)"
+  >
+    <div class="el-kanban__lane-header">
+      <div class="el-kanban__lane-label">
+        @if (collapsible()) {
+        <button
+          type="button"
+          class="el-kanban__toggle"
+          [attr.aria-label]="lane.title + ' lane'"
+          [attr.aria-expanded]="!isLaneCollapsed(lane)"
+          [attr.aria-controls]="laneBodyId(lane)"
+          (click)="toggleLane(lane)"
+        >
+          <svg
+            class="el-kanban__chevron"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </button>
+        }
+        <div
+          class="el-kanban__lane-title"
+          role="heading"
+          [attr.aria-level]="headingLevel()"
+          [id]="laneHeadingId(lane)"
+        >
+          {{ lane.title }}
+        </div>
+        <span class="el-kanban__count">
+          <span aria-hidden="true">{{ laneCount(lane) }}</span>
+          <span class="el-kanban__sr-only">{{ laneCountLabel(lane) }}</span>
+        </span>
+      </div>
+    </div>
+    <div
+      class="el-kanban__lane-body"
+      [id]="laneBodyId(lane)"
+      [hidden]="isLaneCollapsed(lane)"
+    >
+      @for (column of columns(); track column.id) {
+      @let cell = cellKey(column, lane);
+      @let cards = cells().get(cell)?.cards ?? [];
+      <div
+        class="el-kanban__cell"
+        [class.el-kanban__cell--collapsed]="isCollapsed(column)"
+        [class.el-kanban__cell--locked]="column.locked"
+      >
+        @if (!isCollapsed(column)) {
+        @if (!cards.length) {
+        <p class="el-kanban__empty" aria-hidden="true">{{ emptyText() }}</p>
+        }
+        <ng-container
+          [ngTemplateOutlet]="cardList"
+          [ngTemplateOutletContext]="{
+            $implicit: column,
+            lane: lane,
+            key: cell,
+            items: cards,
+            label: column.title + ', ' + lane.title
+          }"
+        />
+        }
+      </div>
+      }
+    </div>
+  </div>
+  }
+  } @else {
   @for (column of columns(); track column.id) {
   <section
     class="el-kanban__column"
@@ -16,127 +275,10 @@
     [class.el-kanban__column--dragging]="draggingColumn() === column.id"
     [attr.aria-labelledby]="headingId(column)"
   >
-    <div class="el-kanban__header">
-      @if (reorderableColumns() && !isCollapsed(column)) {
-      <!-- Pointer-only: the move buttons below are the keyboard equivalent. -->
-      <span
-        class="el-kanban__grip"
-        aria-hidden="true"
-        title="Drag to move column"
-        (pointerdown)="onGripPointerDown(column, $event)"
-      >
-        <svg class="el-kanban__grip-glyph" viewBox="0 0 16 16" focusable="false">
-          <circle cx="6" cy="4" r="1" />
-          <circle cx="10" cy="4" r="1" />
-          <circle cx="6" cy="8" r="1" />
-          <circle cx="10" cy="8" r="1" />
-          <circle cx="6" cy="12" r="1" />
-          <circle cx="10" cy="12" r="1" />
-        </svg>
-      </span>
-      }
-      @if (collapsible()) {
-      <button
-        type="button"
-        class="el-kanban__toggle"
-        [attr.aria-label]="column.title + ' cards'"
-        [attr.aria-expanded]="!isCollapsed(column)"
-        [attr.aria-controls]="bodyId(column)"
-        (click)="toggle(column)"
-      >
-        <svg
-          class="el-kanban__chevron"
-          viewBox="0 0 16 16"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M4 6l4 4 4-4" />
-        </svg>
-      </button>
-      }
-      @if (editing() === column.id) {
-      <input
-        #titleInput
-        class="el-kanban__title-input"
-        type="text"
-        aria-label="Column name"
-        [id]="controlId(column, 'title-input')"
-        [value]="column.title"
-        (keydown)="onTitleKeydown(column, $event)"
-        (blur)="commitRename(column, titleInput.value)"
-      />
-      } @else {
-      <div
-        class="el-kanban__title"
-        role="heading"
-        [attr.aria-level]="headingLevel()"
-        [id]="headingId(column)"
-      >
-        {{ column.title }}
-      </div>
-      }
-      <span class="el-kanban__count">
-        <span aria-hidden="true">{{ countText(column) }}</span>
-        <span class="el-kanban__sr-only">{{ countLabel(column) }}</span>
-      </span>
-      @if ((renamableColumns() || reorderableColumns() || removableColumns()) && !isCollapsed(column)) {
-      <div class="el-kanban__actions">
-        @if (renamableColumns()) {
-        <button
-          type="button"
-          class="el-kanban__action"
-          [id]="controlId(column, 'rename')"
-          [attr.aria-label]="'Rename ' + column.title"
-          [disabled]="editing() === column.id"
-          (click)="startRename(column)"
-        >
-          <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M10.5 2.5l3 3L6 13H3v-3z" />
-          </svg>
-        </button>
-        }
-        @if (reorderableColumns()) {
-        <button
-          type="button"
-          class="el-kanban__action"
-          [id]="controlId(column, 'move-left')"
-          [attr.aria-label]="'Move ' + column.title + ' left'"
-          [disabled]="$first"
-          (click)="moveColumn(column, -1)"
-        >
-          <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M10 4L6 8l4 4" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="el-kanban__action"
-          [id]="controlId(column, 'move-right')"
-          [attr.aria-label]="'Move ' + column.title + ' right'"
-          [disabled]="$last"
-          (click)="moveColumn(column, 1)"
-        >
-          <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M6 4l4 4-4 4" />
-          </svg>
-        </button>
-        }
-        @if (removableColumns()) {
-        <button
-          type="button"
-          class="el-kanban__action el-kanban__action--remove"
-          [id]="controlId(column, 'remove')"
-          [attr.aria-label]="'Remove ' + column.title"
-          (click)="removeColumn(column)"
-        >
-          <svg class="el-kanban__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M4 4l8 8M12 4l-8 8" />
-          </svg>
-        </button>
-        }
-      </div>
-      }
-    </div>
+    <ng-container
+      [ngTemplateOutlet]="columnHeader"
+      [ngTemplateOutletContext]="{ $implicit: column, first: $first, last: $last }"
+    />
     <div
       class="el-kanban__body"
       [id]="bodyId(column)"
@@ -145,32 +287,17 @@
       @if (!column.cards.length) {
       <p class="el-kanban__empty" aria-hidden="true">{{ emptyText() }}</p>
       }
-      <el-sortable-list
-        [key]="column.id"
-        [items]="column.cards"
-        (itemsChange)="setCards(column.id, $event)"
-        (reorder)="onReorder(column.id, $event)"
-        [track]="track()"
-        [labelKey]="labelKey()"
-        [disabled]="!!column.locked || isCollapsed(column)"
-        [acceptIncoming]="!isFull(column)"
-        [ariaLabelledby]="headingId(column)"
-      >
-        <ng-template elSortableItem let-card let-i="index">
-          @if (cardTemplate(); as template) {
-          <ng-container
-            [ngTemplateOutlet]="template"
-            [ngTemplateOutletContext]="{
-              $implicit: card,
-              index: i,
-              column: column.id
-            }"
-          />
-          } @else { {{ cardLabel(card) }} }
-        </ng-template>
-      </el-sortable-list>
+      <ng-container
+        [ngTemplateOutlet]="cardList"
+        [ngTemplateOutletContext]="{
+          $implicit: column,
+          key: column.id,
+          items: column.cards
+        }"
+      />
     </div>
   </section>
+  }
   }
 </div>
 <div class="el-kanban__sr-only" aria-live="polite">{{ announcement() }}</div>
