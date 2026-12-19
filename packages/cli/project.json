@@ -945,6 +945,11 @@
             "output": "registry/motion"
           },
           {
+            "glob": "reveal.ts",
+            "input": "packages/ui/src/lib/reveal",
+            "output": "registry/reveal"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"
