@@ -32,6 +32,10 @@ export const appRoutes: Route[] = [
           import('./docs/pages/typography-doc').then((m) => m.TypographyDocPage),
       },
       {
+        path: 'motion',
+        loadComponent: () => import('./docs/pages/motion-doc').then((m) => m.MotionDocPage),
+      },
+      {
         path: 'cli',
         loadComponent: () => import('./docs/pages/cli-doc').then((m) => m.CliDocPage),
       },
