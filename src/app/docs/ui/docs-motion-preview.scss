@@ -1,0 +1,69 @@
+// Same frame as app-docs-example (website-design.md §6.3), with a control bar
+// on top and the prop panel and code stacked underneath.
+.docs-motion-preview {
+  margin-top: var(--el-space-4);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-md);
+  background: var(--el-color-surface-container-low);
+  overflow: hidden;
+}
+
+.docs-motion-preview__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--el-space-3);
+  padding: var(--el-space-3) var(--el-space-4);
+  border-bottom: var(--el-border-width) solid var(--el-color-outline-variant);
+}
+
+.docs-motion-preview__canvas {
+  padding: var(--el-space-6);
+  min-width: 0;
+}
+
+.docs-motion-preview__controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--el-space-4) var(--el-space-6);
+  padding: var(--el-space-4);
+  border-top: var(--el-border-width) solid var(--el-color-outline-variant);
+  background: var(--el-color-surface);
+}
+
+.docs-motion-preview__control {
+  display: grid;
+  gap: var(--el-space-2);
+  align-content: start;
+  min-width: 0;
+}
+
+.docs-motion-preview__label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--el-color-on-surface-variant);
+}
+
+.docs-motion-preview__number {
+  display: grid;
+  grid-template-columns: 1fr 4rem;
+  align-items: center;
+  gap: var(--el-space-3);
+}
+
+.docs-motion-preview__value {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.docs-motion-preview__code {
+  border-top: var(--el-border-width) solid var(--el-color-outline-variant);
+}
+
+.docs-motion-preview__code ::ng-deep .docs-code-block {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}

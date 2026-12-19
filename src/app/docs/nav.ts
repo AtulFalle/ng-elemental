@@ -39,7 +39,7 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
   'Overlays',
   'Feedback',
   'Utility',
-  // Empty until the first motion page lands; empty groups are hidden.
+  // Opens with the /docs/motion guide; motion components join it as they land.
   'Motion',
 ];
 
@@ -128,13 +128,19 @@ function byLabel(a: DocNavItem, b: DocNavItem): number {
   return a.label.localeCompare(b.label, undefined, { sensitivity: 'base' });
 }
 
+/** Guide page listed first in a component group, ahead of the sorted pages. */
+const GROUP_OVERVIEWS: Partial<Record<ComponentGroup, DocNavItem>> = {
+  Motion: { label: 'Overview', path: '/docs/motion' },
+};
+
 function componentSections(): DocNavSection[] {
-  return COMPONENT_GROUPS.map((group) => ({
-    title: group,
-    items: COMPONENT_PAGES.filter((page) => page.group === group)
+  return COMPONENT_GROUPS.map((group) => {
+    const overview = GROUP_OVERVIEWS[group];
+    const pages = COMPONENT_PAGES.filter((page) => page.group === group)
       .map(({ label, path }) => ({ label, path }))
-      .sort(byLabel),
-  })).filter((section) => section.items.length > 0);
+      .sort(byLabel);
+    return { title: group, items: overview ? [overview, ...pages] : pages };
+  }).filter((section) => section.items.length > 0);
 }
 
 /**
