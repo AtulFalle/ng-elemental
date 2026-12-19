@@ -161,6 +161,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
       },
       {
+        path: 'components/shiny-text',
+        loadComponent: () =>
+          import('./docs/pages/shiny-text-doc').then((m) => m.ShinyTextDocPage),
+      },
+      {
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),

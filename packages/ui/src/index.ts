@@ -421,3 +421,7 @@ export {
   type ElSplitMode,
   type ElTextSegment,
 } from './lib/motion/motion';
+export {
+  ElShinyText,
+  type ElShinyTextVariant,
+} from './lib/shiny-text/shiny-text';

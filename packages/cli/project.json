@@ -945,6 +945,11 @@
             "output": "registry/motion"
           },
           {
+            "glob": "shiny-text.{ts,scss}",
+            "input": "packages/ui/src/lib/shiny-text",
+            "output": "registry/shiny-text"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

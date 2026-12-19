@@ -1267,6 +1267,33 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'shiny-text',
+    kind: 'component',
+    title: 'Shiny Text',
+    description:
+      'CSS-only text effects: a light band sweeping across muted text (shine) or an animated multi-colour fill from theme colour roles (gradient). Projected content stays real text. Stops off-screen, when disabled, and under reduced motion, where it shows static colours.',
+    keywords: [
+      'shiny text',
+      'shimmer text',
+      'shine',
+      'gradient text',
+      'animated gradient',
+      'text sweep',
+      'highlight',
+      'new badge',
+      'motion',
+    ],
+    selectors: ['el-shiny-text'],
+    classNames: ['ElShinyText'],
+    usage: `<el-shiny-text>New in 1.3</el-shiny-text>
+
+<el-shiny-text variant="gradient" [colors]="['info', 'success', 'warning']">Theme anything</el-shiny-text>`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/shiny-text',
+    category: 'motion',
+  },
+  {
     name: 'theme',
     kind: 'theme',
     title: 'Theme',
