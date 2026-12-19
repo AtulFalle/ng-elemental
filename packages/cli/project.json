@@ -945,6 +945,11 @@
             "output": "registry/motion"
           },
           {
+            "glob": "magnet.ts",
+            "input": "packages/ui/src/lib/magnet",
+            "output": "registry/magnet"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

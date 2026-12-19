@@ -1,0 +1,228 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Magnet</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      An attribute that pulls a button or icon a few pixels toward the mouse
+      when the pointer comes close, and springs it back when the pointer moves
+      away. Use it on one or two calls to action per page, not on every button.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-row" style="gap: 2rem; padding: 2.5rem 1rem">
+      <el-button elMagnet size="lg">Start free trial</el-button>
+      <el-button elMagnet size="lg" variant="outline">Book a demo</el-button>
+    </div>
+    <ng-template #standards>
+      <p>
+        Move the mouse near either button. The offset never exceeds 12px, so the
+        button stays under the pointer and a click always lands. Touch, pen and
+        keyboard users see a normal button.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project. Magnet needs the
+                <code>motion</code> base for the reduced-motion setting and the
+                viewport check.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Add <code>elMagnet</code> to the element that should move. It is a
+      directive, not a wrapper, so the button keeps its own inputs, events and
+      focus behaviour.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="strength-and-radius">Strength and radius</h2>
+    <p class="docs-page__section-lead">
+      <code>magnetStrength</code> sets how much of the pointer's offset the host
+      follows; <code>magnetRadius</code> sets how close the pointer has to be
+      before the pull starts.
+    </p>
+    <app-docs-example [code]="strengthCode">
+      <div class="docs-row" style="gap: 2.5rem; padding: 2.5rem 1rem">
+        <el-button elMagnet [magnetStrength]="0.1" variant="outline">
+          0.1
+        </el-button>
+        <el-button elMagnet variant="outline">0.25 (default)</el-button>
+        <el-button
+          elMagnet
+          [magnetStrength]="0.5"
+          [magnetRadius]="100"
+          variant="outline"
+        >
+          0.5, 100px
+        </el-button>
+      </div>
+      <ng-template #standards>
+        <p>
+          Strength above 0.5 reaches the 12px cap from a short distance and
+          feels like the button is stuck to the cursor. 0.2 to 0.3 suits text
+          buttons; small icons can take more.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="icon-toolbar">Icon toolbar</h2>
+    <p class="docs-page__section-lead">
+      For tightly packed icons, keep the radius smaller than the gap between
+      them so only the icon under the pointer moves.
+    </p>
+    <app-docs-example [code]="toolbarCode">
+      <div
+        role="toolbar"
+        aria-label="Formatting"
+        class="docs-row"
+        style="gap: 0.5rem; padding: 2rem 1rem"
+      >
+        <el-button
+          elMagnet
+          [magnetStrength]="0.4"
+          [magnetRadius]="24"
+          variant="icon"
+          iconStart="bold"
+          ariaLabel="Bold"
+        />
+        <el-button
+          elMagnet
+          [magnetStrength]="0.4"
+          [magnetRadius]="24"
+          variant="icon"
+          iconStart="italic"
+          ariaLabel="Italic"
+        />
+        <el-button
+          elMagnet
+          [magnetStrength]="0.4"
+          [magnetRadius]="24"
+          variant="icon"
+          iconStart="underline"
+          ariaLabel="Underline"
+        />
+        <el-button
+          elMagnet
+          [magnetStrength]="0.4"
+          [magnetRadius]="24"
+          variant="icon"
+          iconStart="link"
+          ariaLabel="Insert link"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="any-element">On any element</h2>
+    <p class="docs-page__section-lead">
+      The directive works on links and plain elements too. It writes the CSS
+      <code>translate</code> property and appends its own transition to the
+      element's, so existing <code>transform</code> and hover transitions keep
+      working.
+    </p>
+    <app-docs-example [code]="linkCode">
+      <div style="padding: 2.5rem 1rem">
+        <a
+          elMagnet
+          href="#any-element"
+          style="
+            display: inline-block;
+            padding: 0.75rem 1.25rem;
+            border-radius: 999px;
+            background: var(--el-color-primary);
+            color: var(--el-color-on-primary);
+            font: 600 0.875rem/1 var(--el-font-sans);
+            text-decoration: none;
+          "
+        >
+          See pricing
+        </a>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Decoration only: nothing is announced and focus order does not change.
+        The host moves at most 12px, so its hit area stays under the pointer.
+      </li>
+      <li>
+        Only mouse and trackpad input moves the host. On touch screens (<code
+          >pointer: coarse</code
+        >) and for pen input nothing happens.
+      </li>
+      <li>
+        Under <code>prefers-reduced-motion: reduce</code>, or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code>, the
+        host never moves. The server renders it at rest.
+      </li>
+      <li>
+        Pointer positions are read from the document only while the host is on
+        screen, at most once per animation frame, and written straight to the
+        style without running change detection. The host's box is measured once
+        and again after scrolling or resizing.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Following the pointer uses <code>--el-duration-fast</code> with
+      <code>--el-ease-decelerate</code>; the return uses
+      <code>--el-duration-slow</code> with <code>--el-ease-spring</code>, so it
+      overshoots slightly and settles. Both are multiplied by
+      <code>--el-motion-scale</code>. An inline host, such as the
+      <code>el-button</code> element in running text, is set to
+      <code>display: inline-block</code> because <code>translate</code> does not
+      apply to inline boxes.
+    </p>
+  </section>
+</article>

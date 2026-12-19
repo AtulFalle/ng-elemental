@@ -647,6 +647,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'magnet',
+    assetGlobs: ['magnet.ts'],
+    requiredBasenames: ['magnet'],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],
