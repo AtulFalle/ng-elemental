@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  compactCatalog,
   describeComponent,
   getComponentExamples,
   getComponentSource,
@@ -54,6 +55,13 @@ describe('MCP guidelines', () => {
 describe('MCP catalog tools', () => {
   it('maps intent search to the right component', () => {
     expect(searchComponents('modal').map((entry) => entry.name)).toContain('dialog');
+  });
+
+  it('returns the motion foundation from search and the service list', () => {
+    const [first] = searchComponents('reduced motion');
+    expect(first?.name).toBe('motion');
+    expect(first && compactCatalog(first).category).toBe('motion');
+    expect(listComponents('service').map((entry) => entry.name)).toContain('motion');
   });
 
   it('lists components and can filter by kind', () => {
