@@ -1,0 +1,16 @@
+<span class="el-split-text__label">{{ text() }}</span>
+<span class="el-split-text__parts" aria-hidden="true">
+  <!-- Keyed on the play count, so every play gets fresh nodes and the keyframes restart. -->
+  @for (pass of [run()]; track pass) {
+  @for (group of groups(); track $index) {
+  @if (group.space) {<ng-container>{{ group.text }}</ng-container>} @else {<span
+    class="el-split-text__word"
+    >@for (part of group.parts; track part.index) {<span
+      class="el-split-text__part"
+      [style.--i]="order(part)"
+      >{{ part.text }}</span
+    >}</span
+  >}
+  }
+  }
+</span>
