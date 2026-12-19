@@ -421,3 +421,9 @@ export {
   type ElSplitMode,
   type ElTextSegment,
 } from './lib/motion/motion';
+export {
+  ElDecryptText,
+  type ElDecryptTextCharset,
+  type ElDecryptTextOrder,
+  type ElDecryptTextTrigger,
+} from './lib/decrypt-text/decrypt-text';

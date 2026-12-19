@@ -161,6 +161,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
       },
       {
+        path: 'components/decrypt-text',
+        loadComponent: () =>
+          import('./docs/pages/decrypt-text-doc').then(
+            (m) => m.DecryptTextDocPage,
+          ),
+      },
+      {
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),
