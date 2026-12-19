@@ -1,0 +1,184 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Split Text</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Brings a heading in piece by piece: letters, words or whole lines, each
+      starting a little after the one before. The motion is CSS keyframes, so
+      no TypeScript runs per frame. Screen readers read the sentence once, and
+      people who ask for reduced motion see the finished text.
+    </p>
+  </header>
+
+  <app-docs-motion-preview
+    label="Split text"
+    [controls]="controls"
+    [(values)]="values"
+    [code]="heroCode()"
+  >
+    <ng-template appMotionPreviewContent>
+      <p class="docs-split-demo__heading">
+        <el-split-text
+          [text]="text()"
+          [by]="by()"
+          [preset]="preset()"
+          [stagger]="stagger()"
+          [duration]="duration()"
+          trigger="mount"
+        />
+      </p>
+    </ng-template>
+  </app-docs-motion-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, with the
+                <a routerLink="/docs/motion">motion base</a> next to them.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put it inside the heading, not around it, so the heading keeps its level
+      and its name. By default it splits by word and plays when the heading
+      scrolls into view.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="lines">Stagger wrapped lines</h2>
+    <p class="docs-page__section-lead">
+      With <code>by="lines"</code> every word on a line moves together. Lines
+      come from the layout, so the same paragraph gets three lines on a phone
+      and two on a laptop, and resizing the window re-groups them. Use it for
+      a lead paragraph; letters and words suit short headings better.
+    </p>
+    <app-docs-motion-preview
+      label="Lead paragraph by line"
+      [controls]="lineControls"
+      [(values)]="lineValues"
+      [code]="lineCode()"
+    >
+      <ng-template appMotionPreviewContent>
+        <p class="docs-split-demo__lead">
+          <el-split-text
+            text="Match bank lines to invoices as they arrive. Anything that doesn't match waits in one list for a person to check."
+            by="lines"
+            [preset]="linePreset()"
+            [stagger]="lineStagger()"
+            trigger="mount"
+          />
+        </p>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="manual">Play it from code</h2>
+    <p class="docs-page__section-lead">
+      <code>trigger="manual"</code> keeps the text hidden until you call
+      <code>play()</code>, for example after a payment succeeds.
+      <code>reset()</code> hides it again, and <code>(finished)</code> tells you
+      when the last piece has landed.
+    </p>
+    <app-docs-motion-preview label="Manual trigger" [code]="manualCode">
+      <ng-template appMotionPreviewContent>
+        <p class="docs-split-demo__heading">
+          <el-split-text
+            #title
+            text="Payment received"
+            preset="scale"
+            trigger="manual"
+            [stagger]="35"
+            (finished)="lastPlay.set('finished fired')"
+          />
+        </p>
+        <div class="docs-split-demo__row">
+          <el-button size="sm" (click)="lastPlay.set(''); title.play()">Play</el-button>
+          <el-button size="sm" variant="outline" (click)="lastPlay.set(''); title.reset()">
+            Reset
+          </el-button>
+          <span class="docs-split-demo__status" aria-live="polite">{{ lastPlay() }}</span>
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The sentence is in a visually hidden copy; the animated pieces are
+        <code>aria-hidden</code>, so a screen reader reads it once, not letter
+        by letter.
+      </li>
+      <li>
+        With <code>prefers-reduced-motion: reduce</code> or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code> the text
+        is shown finished, with no movement, and <code>(finished)</code> still
+        fires.
+      </li>
+      <li>
+        Server rendering outputs the finished text. Nothing is hidden until the
+        browser knows an entrance will play.
+      </li>
+      <li>
+        Only <code>opacity</code>, <code>transform</code> and, for
+        <code>blur-up</code>, <code>filter</code> are animated.
+      </li>
+      <li>
+        Spaces between words are plain text, so the heading wraps where it
+        would without the effect. Han and kana may wrap between any two
+        characters.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Durations come from the <code>--el-duration-*</code> tokens and are
+      multiplied by <code>--el-motion-scale</code>. Text colour and font are
+      inherited from the heading. See <a routerLink="/docs/motion">Motion</a>
+      for the tokens.
+    </p>
+    <app-code-block [code]="tokensCode" language="scss" />
+  </section>
+</article>
