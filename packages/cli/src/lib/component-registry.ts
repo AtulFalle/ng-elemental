@@ -630,6 +630,23 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'motion',
+    assetGlobs: [
+      'motion.ts',
+      'reduced-motion.ts',
+      'in-viewport.ts',
+      'raf-loop.ts',
+      'split-text.ts',
+    ],
+    requiredBasenames: [
+      'motion',
+      'reduced-motion',
+      'in-viewport',
+      'raf-loop',
+      'split-text',
+    ],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],

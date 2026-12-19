@@ -109,6 +109,27 @@
   --el-border-width: 1px;
   --el-border-width-thick: 2px;
 
+  // ── Motion — durations and easing roles (Phase X motion components) ────────
+  // Components multiply CSS durations by --el-motion-scale, which drops to 0
+  // under prefers-reduced-motion or provideElMotion({ reducedMotion: 'always' }).
+  --el-duration-instant: 80ms;
+  --el-duration-fast: 150ms;
+  --el-duration-normal: 250ms;
+  --el-duration-slow: 400ms;
+  --el-duration-slower: 700ms;
+  --el-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --el-ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+  --el-ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --el-ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+
+  // Damped spring (damping ratio 0.55), sampled at 21 even steps: overshoots
+  // ~12% around 40% of the way, settles by the end. Pair with slow or slower.
+  --el-ease-spring: linear(
+    0, 0.103, 0.331, 0.589, 0.815, 0.98, 1.079, 1.122, 1.123, 1.101, 1.069,
+    1.038, 1.012, 0.996, 0.987, 0.984, 0.986, 0.989, 0.993, 0.997, 1
+  );
+  --el-motion-scale: 1;
+
   --el-icon-size-sm: 0.875rem;
   --el-icon-size-md: 1.125rem;
   --el-icon-size-lg: 1.25rem;
@@ -168,4 +189,16 @@
 
 [data-el-theme='dark'] {
   color-scheme: dark;
+}
+
+// Reduced motion: the system setting, unless ElMotion forces full motion
+// (data-el-motion='full'); ElMotion can also force it on ('reduce').
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-el-motion='full']) {
+    --el-motion-scale: 0;
+  }
+}
+
+:root[data-el-motion='reduce'] {
+  --el-motion-scale: 0;
 }
