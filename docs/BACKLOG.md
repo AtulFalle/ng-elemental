@@ -55,7 +55,7 @@ Animated components for our own design system, built from scratch with CSS, the 
 | --- | ---- | ----- | ------- | ------ | --- |
 | X1 | Motion foundation: tokens, reduced-motion service, viewport + rAF helpers | #287 |  | done | #312 |
 | X2 | Docs: Motion section, live prop playground and replay control | #288 | X1 | done | #313 |
-| X3 | Split Text (`el-split-text`): per-letter / word / line entrance with blur and stagger | #289 | X1 | todo | |
+| X3 | Split Text (`el-split-text`): per-letter / word / line entrance with blur and stagger | #289 | X1 | done | #316 |
 | X4 | Count Up (`el-count-up`): animated number that counts to a value when visible | #290 | X1 | todo | |
 | X5 | Rotating Text (`el-rotating-text`): cycle through words with enter/leave motion | #291 | X1 | todo | |
 | X6 | Text Type (`el-text-type`): typewriter with cursor, delete and loop | #292 | X1 | todo | |
