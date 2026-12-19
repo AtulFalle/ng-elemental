@@ -156,6 +156,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/tilt',
+        loadComponent: () =>
+          import('./docs/pages/tilt-doc').then((m) => m.TiltDocPage),
+      },
+      {
         path: 'components/card',
         loadComponent: () =>
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),

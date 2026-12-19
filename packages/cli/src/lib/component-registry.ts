@@ -630,6 +630,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'tilt',
+    assetGlobs: ['tilt.ts', 'tilt-glare.{ts,scss}'],
+    requiredBasenames: ['tilt', 'tilt-glare'],
+  },
+  {
     name: 'motion',
     assetGlobs: [
       'motion.ts',

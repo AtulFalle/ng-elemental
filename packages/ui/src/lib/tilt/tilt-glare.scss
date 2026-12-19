@@ -1,0 +1,33 @@
+// Set by [elTilt] on this element:
+//   --el-tilt-glare-angle    gradient angle; the bright side faces the pointer
+//   --el-tilt-glare-opacity  0 at the centre, up to 1 at the edges
+:host {
+  // White in both schemes: surface in light mode, on-surface in dark mode.
+  --tilt-glare-color: light-dark(
+    var(--el-color-surface),
+    var(--el-color-on-surface)
+  );
+
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--el-tilt-glare-angle, 180deg),
+    color-mix(in srgb, var(--tilt-glare-color) 45%, transparent),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity calc(var(--el-duration-fast) * var(--el-motion-scale, 1))
+    var(--el-ease-standard);
+}
+
+:host(.el-tilt-glare--on) {
+  opacity: calc(var(--el-tilt-glare-opacity, 0) * 0.8);
+}
+
+@media (forced-colors: active) {
+  :host {
+    display: none;
+  }
+}
