@@ -428,3 +428,8 @@ export {
   type ElSplitTextPreset,
   type ElSplitTextTrigger,
 } from './lib/split-text/split-text';
+export {
+  ElTextType,
+  type ElTextTypeCursor,
+  type ElTextTypeTrigger,
+} from './lib/text-type/text-type';
