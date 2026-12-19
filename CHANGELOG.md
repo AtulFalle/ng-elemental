@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Motion foundation (`motion` registry item, `npx @ng-elemental/cli add motion`): `ElMotion.reduced()` signal that follows `prefers-reduced-motion` and is always true on the server, `provideElMotion({ reducedMotion: 'system' | 'always' | 'never', mirrorToDocument })` (component-level instances can skip the `<html>` attribute), `elInViewport` (IntersectionObserver signal with `once`), `elRafLoop` (shared requestAnimationFrame loop that pauses off-screen, in hidden tabs and under reduced motion, without a time jump on resume) and `splitText` (grapheme-safe chars, words via `Intl.Segmenter`, lines). Theme tokens gain `--el-duration-*`, `--el-ease-*` (including a `linear()` spring) and `--el-motion-scale`, which drops to 0 under reduced motion. New `motion` catalog category, so MCP search finds it
 - `ElKanban` `removableColumns` — a header button removes a column with its cards; `columnRemove` emits the removed column and its index so the app can move the cards or undo, and focus moves to the next column's remove button. `reorderableColumns` now also shows a grip that moves a column by pointer drag (Escape puts it back, `columnMove` on drop)
 - Added the reusable `ElInitialsPipe` via `add initials`.
 - Added `el-user-profile` with avatar fallback, optional subtitle and email, and projected actions via `add user-profile`.

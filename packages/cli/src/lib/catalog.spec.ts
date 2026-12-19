@@ -80,6 +80,16 @@ describe('component catalog', () => {
     );
   });
 
+  it('files the motion foundation under the motion category and finds it by intent', () => {
+    const motion = getCatalogEntry('motion');
+    expect(motion.category).toBe('motion');
+    expect(motion.kind).toBe('service');
+    expect(motion.registryDependencies).toEqual(['theme']);
+    expect(listCatalog({ kind: 'service' }).map((entry) => entry.name)).toContain('motion');
+    expect(searchCatalog('reduced motion').map((entry) => entry.name)[0]).toBe('motion');
+    expect(searchCatalog('requestAnimationFrame').map((entry) => entry.name)).toContain('motion');
+  });
+
   it('formats a catalog list for the CLI', () => {
     const output = formatCatalogList(listCatalog({ kind: 'theme' }));
     expect(output).toContain('theme');

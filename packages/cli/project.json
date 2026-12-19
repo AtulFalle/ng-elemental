@@ -920,6 +920,31 @@
             "output": "registry/datepicker"
           },
           {
+            "glob": "motion.ts",
+            "input": "packages/ui/src/lib/motion",
+            "output": "registry/motion"
+          },
+          {
+            "glob": "reduced-motion.ts",
+            "input": "packages/ui/src/lib/motion",
+            "output": "registry/motion"
+          },
+          {
+            "glob": "in-viewport.ts",
+            "input": "packages/ui/src/lib/motion",
+            "output": "registry/motion"
+          },
+          {
+            "glob": "raf-loop.ts",
+            "input": "packages/ui/src/lib/motion",
+            "output": "registry/motion"
+          },
+          {
+            "glob": "split-text.ts",
+            "input": "packages/ui/src/lib/motion",
+            "output": "registry/motion"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"
