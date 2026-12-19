@@ -53,7 +53,7 @@ Animated components for our own design system, built from scratch with CSS, the 
 
 | ID  | Item | Issue | Depends | Status | PR  |
 | --- | ---- | ----- | ------- | ------ | --- |
-| X1 | Motion foundation: tokens, reduced-motion service, viewport + rAF helpers | #287 |  | todo | |
+| X1 | Motion foundation: tokens, reduced-motion service, viewport + rAF helpers | #287 |  | done | #312 |
 | X2 | Docs: Motion section, live prop playground and replay control | #288 | X1 | todo | |
 | X3 | Split Text (`el-split-text`): per-letter / word / line entrance with blur and stagger | #289 | X1 | todo | |
 | X4 | Count Up (`el-count-up`): animated number that counts to a value when visible | #290 | X1 | todo | |
