@@ -154,9 +154,11 @@
       >
         @for (order of orders; track order) {
         <p style="display: flex; gap: 1rem; align-items: center; margin: 0">
-          <el-button variant="ghost" size="sm" (click)="row.play()"
-            >{{ order }}</el-button
-          >
+          <span style="display: inline-flex; flex: none; width: 5.5rem">
+            <el-button variant="ghost" size="sm" (click)="row.play()"
+              >{{ order }}</el-button
+            >
+          </span>
           <el-decrypt-text
             #row
             text="BUILD 4127 PASSED"

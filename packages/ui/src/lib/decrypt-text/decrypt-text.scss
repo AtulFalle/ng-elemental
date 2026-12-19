@@ -35,3 +35,10 @@
     display: block;
   }
 }
+
+// Proportional glyphs are wider or narrower than the real letters, so the
+// scrambled copy could wrap differently and lose its second line to the clip.
+// Keep it on one line; it is clipped at the real text's edge instead.
+:host(:not(.el-decrypt-text--monospace)) .el-decrypt-text__scramble {
+  white-space: pre;
+}

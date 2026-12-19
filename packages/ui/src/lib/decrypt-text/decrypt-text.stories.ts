@@ -170,6 +170,10 @@ export const Proportional: Story = {
     await expect(getComputedStyle(host(canvasElement)).fontFamily).not.toMatch(
       /monospace/,
     );
+    // Glyphs of another width must not wrap onto a clipped second line.
+    await expect(getComputedStyle(scramble(canvasElement)).whiteSpace).toBe(
+      'pre',
+    );
   },
 };
 
