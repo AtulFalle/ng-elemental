@@ -419,3 +419,4 @@ export {
   type ElSplitMode,
   type ElTextSegment,
 } from './lib/motion/motion';
+export { EL_MAGNET_MAX_OFFSET, ElMagnet } from './lib/magnet/magnet';

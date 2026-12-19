@@ -157,6 +157,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
       },
       {
+        path: 'components/magnet',
+        loadComponent: () =>
+          import('./docs/pages/magnet-doc').then((m) => m.MagnetDocPage),
+      },
+      {
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),
