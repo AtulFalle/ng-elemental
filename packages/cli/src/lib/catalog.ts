@@ -1267,6 +1267,33 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'split-text',
+    kind: 'component',
+    title: 'Split Text',
+    description:
+      'Heading entrance that splits text into letters, words or wrapped lines and staggers each piece in with CSS keyframes (fade-up, blur-up, slide-left, scale). Plays on mount, when scrolled into view, or from play(); screen readers read the sentence once, and reduced motion shows the final text.',
+    keywords: [
+      'split text',
+      'text animation',
+      'letter animation',
+      'word animation',
+      'staggered text',
+      'blur text',
+      'heading entrance',
+      'text reveal',
+      'motion',
+    ],
+    selectors: ['el-split-text'],
+    classNames: ['ElSplitText'],
+    usage: `<h1>
+  <el-split-text text="Ship forms faster" by="words" preset="blur-up" [stagger]="40" trigger="in-view" />
+</h1>`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/split-text',
+    category: 'motion',
+  },
+  {
     name: 'rotating-text',
     kind: 'component',
     title: 'Rotating Text',
