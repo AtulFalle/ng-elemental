@@ -945,6 +945,11 @@
             "output": "registry/motion"
           },
           {
+            "glob": "split-text.{ts,html,scss}",
+            "input": "packages/ui/src/lib/split-text",
+            "output": "registry/split-text"
+          },
+          {
             "glob": "shiny-text.{ts,scss}",
             "input": "packages/ui/src/lib/shiny-text",
             "output": "registry/shiny-text"

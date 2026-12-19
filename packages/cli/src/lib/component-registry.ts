@@ -647,6 +647,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'split-text',
+    assetGlobs: ['split-text.{ts,html,scss}'],
+    requiredBasenames: ['split-text'],
+  },
+  {
     name: 'shiny-text',
     assetGlobs: ['shiny-text.{ts,scss}'],
     requiredBasenames: ['shiny-text'],
