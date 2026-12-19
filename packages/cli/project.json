@@ -950,6 +950,11 @@
             "output": "registry/split-text"
           },
           {
+            "glob": "rotating-text.{ts,html,scss}",
+            "input": "packages/ui/src/lib/rotating-text",
+            "output": "registry/rotating-text"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

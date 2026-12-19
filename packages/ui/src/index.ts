@@ -428,3 +428,9 @@ export {
   type ElSplitTextPreset,
   type ElSplitTextTrigger,
 } from './lib/split-text/split-text';
+export {
+  ElRotatingText,
+  type ElRotatingTextBy,
+  type ElRotatingTextPreset,
+  type ElRotatingTextReducedMode,
+} from './lib/rotating-text/rotating-text';
