@@ -421,4 +421,12 @@ export {
   type ElSplitMode,
   type ElTextSegment,
 } from './lib/motion/motion';
+export {
+  ElSplitText,
+  type ElSplitTextBy,
+  type ElSplitTextDuration,
+  type ElSplitTextPreset,
+  type ElSplitTextTrigger,
+} from './lib/split-text/split-text';
+export {
 export { EL_MAGNET_MAX_OFFSET, ElMagnet } from './lib/magnet/magnet';
