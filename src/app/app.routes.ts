@@ -161,6 +161,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
       },
       {
+        path: 'components/count-up',
+        loadComponent: () =>
+          import('./docs/pages/count-up-doc').then((m) => m.CountUpDocPage),
+      },
+      {
         path: 'components/text-type',
         loadComponent: () =>
           import('./docs/pages/text-type-doc').then((m) => m.TextTypeDocPage),
