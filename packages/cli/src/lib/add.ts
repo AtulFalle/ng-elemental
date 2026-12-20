@@ -81,6 +81,7 @@ export interface AddManyOptions {
   /** Components to add, in the order given. Duplicates are ignored. */
   names: string[];
   force?: boolean;
+  dryRun?: boolean;
   quiet?: boolean;
 }
 
@@ -100,10 +101,10 @@ export interface AddManyResult {
  * already exist are left untouched, even with `force`.
  */
 export function addComponents(options: AddManyOptions): AddManyResult {
-  const { cwd, force, quiet } = options;
+  const { cwd, force, dryRun, quiet } = options;
   const names = [...new Set(options.names.map((name) => name.trim()).filter(Boolean))];
   if (names.length === 0) {
-    throw new Error('Usage: ng-elemental add <component> [more components…] [--force]');
+    throw new Error('Usage: ng-elemental add <component> [more components…] [--force] [--dry-run]');
   }
 
   const unknown = names.filter((name) => !isKnownComponent(name));
@@ -139,6 +140,64 @@ export function addComponents(options: AddManyOptions): AddManyResult {
     }
   }
 
+  // Theme first, so later components never warn about it.
+  const ordered = [...names].sort((a, b) => Number(b === 'theme') - Number(a === 'theme'));
+  const byName = new Map<string, AddResult>();
+
+  if (dryRun) {
+    const npmPackages = new Set<string>();
+    const plannedPaths: string[] = [];
+
+    for (const name of [...dependencies, ...ordered]) {
+      const entry = getCatalogEntry(name);
+      for (const pkg of entry.npmDependencies) {
+        npmPackages.add(pkg);
+      }
+      const srcDir = getComponentRegistryDir(name);
+      if (!existsSync(srcDir)) {
+        throw new Error(
+          `Registry is missing component "${name}". Rebuild or reinstall @ng-elemental/cli.`,
+        );
+      }
+      const destDir = `${config.componentsDir}/${name}`;
+      const files = listCopiedFiles(srcDir);
+      for (const file of files) {
+        plannedPaths.push(`${destDir}/${file}`);
+      }
+      if (requested.has(name)) {
+        byName.set(name, {
+          name,
+          destDir,
+          importPath: toAppImportPath(config.componentsDir, name),
+          classNames: [...entry.classNames],
+          usage: entry.usage,
+          files,
+          warnings: [],
+        });
+      }
+    }
+
+    if (!quiet) {
+      console.log('Dry run — no files written.');
+      console.log(`Files (${plannedPaths.length}):`);
+      for (const filePath of plannedPaths) {
+        console.log(`  ${filePath}`);
+      }
+      if (dependencies.length > 0) {
+        console.log(`Component dependencies: ${dependencies.join(', ')}`);
+      }
+      if (npmPackages.size > 0) {
+        console.log(`npm dependencies: ${[...npmPackages].join(', ')}`);
+      }
+    }
+
+    return {
+      added: names.map((name) => byName.get(name) as AddResult),
+      dependencies,
+      warnings,
+    };
+  }
+
   for (const name of dependencies) {
     copyRegistryComponent(cwd, name, { skipIfExists: true });
     if (!quiet) {
@@ -146,9 +205,6 @@ export function addComponents(options: AddManyOptions): AddManyResult {
     }
   }
 
-  // Theme first, so later components never warn about it.
-  const ordered = [...names].sort((a, b) => Number(b === 'theme') - Number(a === 'theme'));
-  const byName = new Map<string, AddResult>();
   for (const name of ordered) {
     const result = addCommand({ cwd, name, force, quiet: true });
     byName.set(name, { ...result, warnings: [] });
