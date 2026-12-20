@@ -435,3 +435,9 @@ export {
   type ElRevealPreset,
   type ElRevealStaggerFrom,
 } from './lib/reveal/reveal';
+export {
+  ElCountUp,
+  type ElCountUpEasing,
+  type ElCountUpFormat,
+  type ElCountUpTrigger,
+} from './lib/count-up/count-up';

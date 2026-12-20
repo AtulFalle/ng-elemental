@@ -52,7 +52,10 @@ export function statTrendFromDelta(delta: string): ElStatTrend {
 export class ElStat {
   /** What is measured, e.g. "Monthly revenue". */
   readonly label = input.required<string>();
-  /** Formatted value, e.g. "$48,210" or "1.2 s". */
+  /**
+   * Formatted value, e.g. "$48,210" or "1.2 s". For markup such as an
+   * animated count, leave it empty and project an `[elStatValue]` element.
+   */
   readonly value = input<string | number>('');
   /** Formatted change, e.g. "+12.4%". Hidden when empty. */
   readonly delta = input('');

@@ -305,7 +305,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `theme` · `infinite-scroll` · `file-upload` · `pagination`
 
 **Motion**
-`motion` (shared base: reduced-motion signal, viewport and animation-frame helpers, text splitting; animated components build on it) · `split-text` · `reveal`
+`motion` (shared base: reduced-motion signal, viewport and animation-frame helpers, text splitting; animated components build on it) · `split-text` · `count-up` · `reveal`
 
 **Recipes** (docs only, composed from the components above; nothing to install)
 [User Profile](https://ng-elemental.vercel.app/docs/components/user-profile): install with `npx @ng-elemental/cli add user-profile` for a compact identity row, or build a profile card and team list from `card`, `avatar`, and `key-value`
