@@ -125,6 +125,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
 
   { label: 'Split Text', path: '/docs/components/split-text', group: 'Motion' },
   { label: 'Click Spark', path: '/docs/components/click-spark', group: 'Motion' },
+  { label: 'Count Up', path: '/docs/components/count-up', group: 'Motion' },
 ];
 
 function byLabel(a: DocNavItem, b: DocNavItem): number {
