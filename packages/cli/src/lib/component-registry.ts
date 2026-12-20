@@ -657,6 +657,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['decrypt-text'],
   },
   {
+    name: 'count-up',
+    assetGlobs: ['count-up.{ts,html,scss}'],
+    requiredBasenames: ['count-up'],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],

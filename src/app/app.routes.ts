@@ -168,6 +168,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/count-up',
+        loadComponent: () =>
+          import('./docs/pages/count-up-doc').then((m) => m.CountUpDocPage),
+      },
+      {
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),

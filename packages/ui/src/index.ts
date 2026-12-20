@@ -434,3 +434,9 @@ export {
   type ElDecryptTextOrder,
   type ElDecryptTextTrigger,
 } from './lib/decrypt-text/decrypt-text';
+export {
+  ElCountUp,
+  type ElCountUpEasing,
+  type ElCountUpFormat,
+  type ElCountUpTrigger,
+} from './lib/count-up/count-up';
