@@ -30,7 +30,12 @@ export async function run(argv: string[]): Promise<void> {
 
   if (command === 'add') {
     const flags = parseAddArgv(rest);
-    addComponents({ cwd: process.cwd(), names: flags.names, force: flags.force });
+    addComponents({
+      cwd: process.cwd(),
+      names: flags.names,
+      force: flags.force,
+      dryRun: flags.dryRun,
+    });
     return;
   }
 
@@ -70,11 +75,16 @@ export function parseInitArgv(args: string[]): {
   };
 }
 
-export function parseAddArgv(args: string[]): { names: string[]; force: boolean } {
+export function parseAddArgv(args: string[]): {
+  names: string[];
+  force: boolean;
+  dryRun?: boolean;
+} {
   const { values, positionals } = parseArgs({
     args,
     options: {
       force: { type: 'boolean', default: false },
+      'dry-run': { type: 'boolean', default: false },
     },
     strict: true,
     allowPositionals: true,
@@ -83,9 +93,13 @@ export function parseAddArgv(args: string[]): { names: string[]; force: boolean 
   // Accept "add button,input" as well as "add button input".
   const names = positionals.flatMap((arg) => arg.split(',')).map((name) => name.trim()).filter(Boolean);
   if (names.length === 0) {
-    throw new Error('Usage: ng-elemental add <component> [more components…] [--force]');
+    throw new Error('Usage: ng-elemental add <component> [more components…] [--force] [--dry-run]');
   }
-  return { names, force: Boolean(values.force) };
+  return {
+    names,
+    force: Boolean(values.force),
+    ...(values['dry-run'] ? { dryRun: true } : {}),
+  };
 }
 
 const CATALOG_KINDS = ['component', 'directive', 'pipe', 'service', 'theme'] as const;
@@ -116,7 +130,7 @@ function printUsage(): void {
 
 Usage:
   npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]
-  npx @ng-elemental/cli add <component> [more components…] [--force]
+  npx @ng-elemental/cli add <component> [more components…] [--force] [--dry-run]
   npx @ng-elemental/cli list [--kind component|directive|pipe|service|theme] [--json]
 
 Commands:
@@ -124,6 +138,7 @@ Commands:
   list          List copy-paste components (optional --kind filter)
   add           Copy one or more components, e.g. \`add button input select\`.
                 Missing dependencies (such as icon) are copied too.
+                Pass --dry-run to preview files without writing.
   add theme             Copy design tokens (installed automatically by init)
   add icon              Copy the Icon component into your project
   add button            Copy the Button component into your project
