@@ -429,3 +429,9 @@ export {
   type ElSplitTextTrigger,
 } from './lib/split-text/split-text';
 export { EL_MAGNET_MAX_OFFSET, ElMagnet } from './lib/magnet/magnet';
+export {
+  ElCountUp,
+  type ElCountUpEasing,
+  type ElCountUpFormat,
+  type ElCountUpTrigger,
+} from './lib/count-up/count-up';
