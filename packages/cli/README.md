@@ -52,6 +52,7 @@ npx @ng-elemental/cli add button
 npx @ng-elemental/cli add button input select checkbox
 npx @ng-elemental/cli add button,input,select          # commas work too
 npx @ng-elemental/cli add button --force               # overwrite existing files
+npx @ng-elemental/cli add button --dry-run             # preview files without writing anything
 ```
 
 All names are checked first. If one is unknown, or one you asked for already exists and `--force` is not set, the command stops and nothing is copied.
