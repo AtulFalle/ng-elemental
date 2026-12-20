@@ -1,0 +1,282 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Count Up</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A number that counts to its value when it scrolls into view. Formatting
+      comes from <code>Intl.NumberFormat</code>, so currency symbols, digit
+      grouping and compact suffixes follow the locale, and the space the number
+      takes is reserved up front so nothing around it moves.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack" style="align-items: flex-start; gap: 1rem">
+      <p style="margin: 0; font: 600 2.25rem/1.2 var(--el-font-sans)">
+        <el-count-up #hero [to]="12400" locale="en-US" />
+        teams ship with it
+      </p>
+      <el-button variant="outline" size="sm" (click)="hero.play()">
+        Replay
+      </el-button>
+    </div>
+    <ng-template #standards>
+      <p>
+        Screen readers read "12,400 teams ship with it" once. The ticking digits
+        are <code>aria-hidden</code> and there is no live region, so no
+        intermediate numbers are announced.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project. Count Up needs the
+                <code>motion</code> base for the frame loop and the
+                reduced-motion setting.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass a number, not a formatted string. The component formats every frame
+      the same way it formats the end value.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="formats">Formats</h2>
+    <app-docs-example [code]="formatsCode">
+      <div class="docs-stack" style="align-items: flex-start; gap: 1rem">
+        <dl
+          style="
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 0.5rem 2rem;
+            margin: 0;
+            align-items: baseline;
+          "
+        >
+          <dt>Compact</dt>
+          <dd style="margin: 0; font: 600 1.5rem/1.3 var(--el-font-sans)">
+            <el-count-up #c1 [to]="2450000" format="compact" locale="en-US" />
+          </dd>
+          <dt>Percent</dt>
+          <dd style="margin: 0; font: 600 1.5rem/1.3 var(--el-font-sans)">
+            <el-count-up
+              #c2
+              [to]="0.274"
+              format="percent"
+              [formatOptions]="{ maximumFractionDigits: 1 }"
+              locale="en-US"
+            />
+          </dd>
+          <dt>Rupees, en-IN</dt>
+          <dd style="margin: 0; font: 600 1.5rem/1.3 var(--el-font-sans)">
+            <el-count-up
+              #c3
+              [to]="1240000"
+              format="currency"
+              [formatOptions]="{ currency: 'INR' }"
+              locale="en-IN"
+            />
+          </dd>
+          <dt>Dollars, no cents</dt>
+          <dd style="margin: 0; font: 600 1.5rem/1.3 var(--el-font-sans)">
+            <el-count-up
+              #c4
+              [to]="48210"
+              format="currency"
+              [formatOptions]="{ maximumFractionDigits: 0 }"
+              locale="en-US"
+            />
+          </dd>
+        </dl>
+        <el-button
+          variant="outline"
+          size="sm"
+          (click)="c1.play(); c2.play(); c3.play(); c4.play()"
+        >
+          Replay
+        </el-button>
+      </div>
+      <ng-template #standards>
+        <p>
+          <code>number</code> and <code>percent</code> show as many decimals as
+          the start and end values have on every frame (0 to 27.4% never shows
+          "13.81%"). Set <code>maximumFractionDigits</code> to choose your own.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="in-a-stat">In a stat</h2>
+    <p class="docs-page__section-lead">
+      Leave <code>value</code> empty on
+      <a routerLink="/docs/components/stat">Stat</a> and project the count with
+      <code>elStatValue</code>. The stat keeps its label, delta and group
+      semantics.
+    </p>
+    <app-docs-example [code]="statCode">
+      <div class="docs-stack" style="align-items: flex-start; gap: 1rem">
+        <div style="width: 100%; max-width: 18rem">
+          <el-stat
+            label="Monthly revenue"
+            delta="+12.4%"
+            deltaLabel="vs November"
+            appearance="outlined"
+          >
+            <el-count-up
+              #revenue
+              elStatValue
+              [to]="48210"
+              format="currency"
+              [formatOptions]="{ currency: 'USD', maximumFractionDigits: 0 }"
+              locale="en-US"
+            />
+          </el-stat>
+        </div>
+        <el-button variant="outline" size="sm" (click)="revenue.play()">
+          Replay
+        </el-button>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="changing-the-value">Changing the value</h2>
+    <p class="docs-page__section-lead">
+      A new <code>to</code> counts on from the number on screen, also when the
+      previous count has not finished.
+    </p>
+    <app-docs-example [code]="changeCode">
+      <div class="docs-stack" style="align-items: flex-start; gap: 1rem">
+        <p style="margin: 0; font: 600 1.75rem/1.2 var(--el-font-sans)">
+          <el-count-up [to]="seats()" [duration]="600" locale="en-US" /> seats
+        </p>
+        <div class="docs-row">
+          <el-button
+            variant="outline"
+            size="sm"
+            (click)="seats.set(seats() + 25)"
+          >
+            Add 25 seats
+          </el-button>
+          <el-button
+            variant="outline"
+            size="sm"
+            [disabled]="seats() < 25"
+            (click)="seats.set(seats() - 25)"
+          >
+            Remove 25 seats
+          </el-button>
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="counting-down">Counting down</h2>
+    <app-docs-example [code]="downCode">
+      <div class="docs-row" style="align-items: center; gap: 1.5rem">
+        <span style="font: 600 2.25rem/1 var(--el-font-sans)">
+          <el-count-up
+            #countdown
+            [from]="10"
+            [to]="0"
+            [duration]="2000"
+            easing="linear"
+            trigger="manual"
+            locale="en-US"
+          />
+        </span>
+        <el-button size="sm" (click)="countdown.play()">Start</el-button>
+      </div>
+      <ng-template #standards>
+        <p>
+          <code>trigger="manual"</code> shows <code>from</code> until
+          <code>play()</code>. Under reduced motion the end value shows from the
+          start and <code>finished</code> fires as soon as
+          <code>play()</code> is called.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        A visually hidden copy of the final value is what assistive technology
+        reads. The counting digits and the width sizers are
+        <code>aria-hidden</code>; there is no <code>aria-live</code>.
+      </li>
+      <li>
+        Under <code>prefers-reduced-motion: reduce</code>, or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code>, the
+        end value renders immediately. The server renders it too.
+      </li>
+      <li>
+        Width is reserved from the formatted start and end values and digits are
+        tabular, so text after the number does not move while it counts.
+      </li>
+      <li>
+        Frames are written to the text node directly; change detection does not
+        run per frame. The loop pauses when the number is off-screen or the tab
+        is hidden.
+      </li>
+      <li>Not interactive, so there is nothing to focus.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      The number inherits font, size, colour and <code>text-align</code> from
+      its parent. In a right-aligned table column the last digit stays put
+      while the count runs; in running text the first digit does. Easing uses the
+      curves of <code>--el-ease-standard</code> and
+      <code>--el-ease-decelerate</code>. Reduced motion follows the system
+      setting unless the app sets
+      <code>provideElMotion(&#123; reducedMotion &#125;)</code>.
+    </p>
+  </section>
+</article>

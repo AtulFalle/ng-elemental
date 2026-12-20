@@ -432,3 +432,9 @@ export {
   ElShinyText,
   type ElShinyTextVariant,
 } from './lib/shiny-text/shiny-text';
+export {
+  ElCountUp,
+  type ElCountUpEasing,
+  type ElCountUpFormat,
+  type ElCountUpTrigger,
+} from './lib/count-up/count-up';
