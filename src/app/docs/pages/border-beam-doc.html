@@ -1,0 +1,215 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Border Beam</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Light that travels around a container's border. Use it on one thing per
+      screen: the plan you recommend, the upload that is running, the prompt box
+      waiting for input. It is CSS only, so no script runs while it turns, and
+      it follows the corner radius of the element it sits on.
+    </p>
+  </header>
+
+  <app-docs-motion-preview
+    label="Border beam"
+    [controls]="controls"
+    [(values)]="values"
+    [code]="heroCode()"
+  >
+    <ng-template appMotionPreviewContent>
+      <div class="docs-beam-plans">
+        <el-card>
+          <h3 elCardHeader>Starter</h3>
+          <div elCardContent>
+            <p class="docs-beam-price">$0</p>
+            <p>3 projects, 1 GB storage</p>
+          </div>
+        </el-card>
+        <el-card
+          elBorderBeam
+          [beamVariant]="variant()"
+          [beamColors]="colors()"
+          [beamDuration]="duration()"
+          [beamWidth]="width()"
+        >
+          <h3 elCardHeader>Team</h3>
+          <div elCardContent>
+            <p class="docs-beam-price">$12</p>
+            <p>per seat each month, SSO and audit logs</p>
+          </div>
+        </el-card>
+        <el-card>
+          <h3 elCardHeader>Enterprise</h3>
+          <div elCardContent>
+            <p class="docs-beam-price">Custom</p>
+            <p>SAML, data residency, a named contact</p>
+          </div>
+        </el-card>
+      </div>
+    </ng-template>
+  </app-docs-motion-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, with the
+                <a routerLink="/docs/motion">motion base</a> next to them.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put the attribute on the element that has the border. On wrappers such as
+      <code>el-card</code> and <code>el-button</code> the ring follows the inner
+      element that draws the border. The host gets
+      <code>position: relative</code> if it has no position, and an inline host
+      becomes <code>inline-block</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="while-something-runs">Show that something is running</h2>
+    <p class="docs-page__section-lead">
+      Bind <code>beamActive</code> to the state the light stands for. When it
+      turns false the ring is removed, so a finished upload looks like every
+      other card.
+    </p>
+    <app-docs-motion-preview label="Upload in progress" [code]="uploadCode">
+      <ng-template appMotionPreviewContent>
+        <div class="docs-beam-stack">
+          <el-card
+            elBorderBeam
+            beamVariant="conic"
+            [beamColors]="['info', 'success']"
+            [beamDuration]="3"
+            [beamActive]="uploading()"
+          >
+            <p elCardContent>
+              Q4-invoices.zip · {{ uploading() ? '42 of 118 MB' : 'uploaded' }}
+            </p>
+          </el-card>
+          <div>
+            <el-button
+              size="sm"
+              variant="outline"
+              (click)="uploading.set(!uploading())"
+            >
+              {{ uploading() ? 'Finish upload' : 'Start upload' }}
+            </el-button>
+          </div>
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="inputs-and-buttons">Inputs and buttons</h2>
+    <p class="docs-page__section-lead">
+      <code>el-input</code> draws its border inside, so wrap it and give the
+      wrapper the input's radius. Buttons take the attribute directly.
+      <code>pulse</code> suits a prompt box: it draws attention without movement
+      around the edge.
+    </p>
+    <app-docs-motion-preview label="Prompt box" [code]="promptCode">
+      <ng-template appMotionPreviewContent>
+        <div class="docs-beam-stack">
+          <div
+            class="docs-beam-prompt"
+            elBorderBeam
+            beamVariant="pulse"
+            [beamColors]="['info']"
+            [beamDuration]="3"
+          >
+            <el-input
+              ariaLabel="Ask about this invoice"
+              placeholder="Ask about this invoice"
+            />
+          </div>
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+    <app-docs-motion-preview label="Button" [code]="buttonCode">
+      <ng-template appMotionPreviewContent>
+        <el-button elBorderBeam [beamColors]="['warning']" variant="outline">
+          Renew licence
+        </el-button>
+      </ng-template>
+    </app-docs-motion-preview>
+    <p>
+      Not supported yet: a beam that keeps an even speed along long edges (a
+      conic gradient moves faster along the short sides of a wide box), and more
+      than one beam on the same host.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The ring is decoration: it is <code>aria-hidden</code>, ignores the
+        pointer, and is hidden in forced-colours mode. Say in text what it
+        highlights ("Recommended", "Uploading").
+      </li>
+      <li>
+        With <code>prefers-reduced-motion: reduce</code> or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code> the
+        ring is a still gradient border. Nothing turns or pulses.
+      </li>
+      <li>
+        The animation pauses while the host is off-screen. Nothing is rendered
+        on the server; the ring appears after the first render in the browser.
+      </li>
+      <li>
+        Only a registered custom property (<code>--el-beam-angle</code>) and,
+        for pulse, <code>opacity</code> are animated. Content is never covered:
+        the gradient is masked to the border band.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Colours are <code>--el-color-*</code> roles, so the ring follows the theme
+      in light and dark mode. See <a routerLink="/docs/motion">Motion</a> for
+      the reduced-motion setting.
+    </p>
+    <app-code-block [code]="tokensCode" language="scss" />
+  </section>
+</article>

@@ -434,3 +434,9 @@ export {
   type ElCountUpFormat,
   type ElCountUpTrigger,
 } from './lib/count-up/count-up';
+export {
+  ElBorderBeam,
+  ElBorderBeamLayer,
+  type ElBorderBeamColor,
+  type ElBorderBeamVariant,
+} from './lib/border-beam/border-beam';
