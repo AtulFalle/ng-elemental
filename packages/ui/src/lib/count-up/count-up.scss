@@ -1,0 +1,30 @@
+:host {
+  // Every value sits in the same grid cell, so the cell is as wide as the
+  // widest one. Items stretch, so the digits follow the parent's text-align:
+  // start in running text, end in a right-aligned table column.
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.el-count-up {
+  // What screen readers read: the final value, once.
+  &__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__sizer,
+  &__value {
+    grid-area: 1 / 1;
+  }
+
+  &__sizer {
+    visibility: hidden;
+  }
+}

@@ -950,6 +950,11 @@
             "output": "registry/split-text"
           },
           {
+            "glob": "count-up.{ts,html,scss}",
+            "input": "packages/ui/src/lib/count-up",
+            "output": "registry/count-up"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

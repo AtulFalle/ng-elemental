@@ -7,7 +7,9 @@
 <div class="el-stat__placeholder el-stat__placeholder--delta"></div>
 <span class="el-stat__sr-only">Loading</span>
 } @else {
-<div class="el-stat__value">{{ value() }}</div>
+<div class="el-stat__value">
+  {{ value() }}<ng-content select="[elStatValue]" />
+</div>
 @if (delta()) {
 <div
   class="el-stat__delta"
