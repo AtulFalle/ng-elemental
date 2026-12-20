@@ -1294,6 +1294,38 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'count-up',
+    kind: 'component',
+    title: 'Count Up',
+    description:
+      'Number that counts from a start value to its target when it scrolls into view, formatted with Intl.NumberFormat (locale, currency, percent, compact). Width is reserved so the layout does not shift; a new target counts on from the number on screen. Screen readers read the final value once, and reduced motion shows it immediately.',
+    keywords: [
+      'count up',
+      'counter',
+      'animated number',
+      'number animation',
+      'odometer',
+      'ticker',
+      'kpi',
+      'metric',
+      'stat',
+      'currency',
+      'motion',
+    ],
+    selectors: ['el-count-up'],
+    classNames: ['ElCountUp'],
+    usage: `<el-count-up [to]="12400" format="compact" trigger="in-view" />
+<el-count-up [to]="0.274" format="percent" [formatOptions]="{ maximumFractionDigits: 1 }" />
+
+<el-stat label="Monthly revenue" delta="+12.4%">
+  <el-count-up elStatValue [to]="48210" format="currency" [formatOptions]="{ maximumFractionDigits: 0 }" />
+</el-stat>`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/count-up',
+    category: 'motion',
+  },
+  {
     name: 'theme',
     kind: 'theme',
     title: 'Theme',

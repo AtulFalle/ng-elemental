@@ -1,0 +1,10 @@
+<span class="el-count-up__label">{{ finalText() }}</span>
+<!-- The widest of the start and end values reserves the width, so the count never shifts the layout. -->
+<span class="el-count-up__sizer" aria-hidden="true">{{ startText() }}</span>
+<span class="el-count-up__sizer" aria-hidden="true">{{ finalText() }}</span>
+<span
+  #ticker
+  class="el-count-up__value"
+  aria-hidden="true"
+  [textContent]="text()"
+></span>
