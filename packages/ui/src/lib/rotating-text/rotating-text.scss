@@ -1,0 +1,176 @@
+:host {
+  --el-rotating-text-duration: var(--el-duration-slow);
+  --el-rotating-text-ease: var(--el-ease-emphasized);
+  display: inline;
+}
+
+.el-rotating-text {
+  // The list screen readers read once; the rotating words are aria-hidden.
+  &__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  // Both words share one grid cell; the width comes from the measured word,
+  // not the content, so the leaving word does not hold the box open.
+  // clip-path keeps the text baseline, which overflow: hidden would move.
+  &__window {
+    display: inline-grid;
+    width: var(--el-rotating-text-width, auto);
+    white-space: nowrap;
+    clip-path: inset(-0.5em 0);
+  }
+
+  &__word {
+    grid-area: 1 / 1;
+    justify-self: start;
+    white-space: nowrap;
+  }
+
+  &__char {
+    display: inline-block;
+    white-space: pre;
+  }
+
+  &__word--enter,
+  &__word--leave {
+    animation-duration: calc(
+      var(--el-rotating-text-duration) * var(--el-motion-scale)
+    );
+    animation-timing-function: var(--el-rotating-text-ease);
+    animation-fill-mode: both;
+  }
+}
+
+:host(.el-rotating-text--ready) .el-rotating-text__window {
+  transition: width
+    calc(var(--el-rotating-text-duration) * var(--el-motion-scale))
+    var(--el-ease-standard);
+}
+
+// slide-up: in from below the line, out above it; clipped to the line box.
+:host(.el-rotating-text--slide-up) {
+  .el-rotating-text__window {
+    clip-path: inset(0);
+  }
+
+  .el-rotating-text__word--enter,
+  .el-rotating-text__word--enter .el-rotating-text__char {
+    animation-name: el-rotating-text-slide-in;
+  }
+
+  .el-rotating-text__word--leave {
+    animation-name: el-rotating-text-slide-out;
+  }
+}
+
+:host(.el-rotating-text--blur) {
+  .el-rotating-text__word--enter,
+  .el-rotating-text__word--enter .el-rotating-text__char {
+    animation-name: el-rotating-text-blur-in;
+  }
+
+  .el-rotating-text__word--leave {
+    animation-name: el-rotating-text-blur-out;
+  }
+}
+
+:host(.el-rotating-text--flip) {
+  .el-rotating-text__window {
+    perspective: 20em;
+  }
+
+  .el-rotating-text__word--enter,
+  .el-rotating-text__word--enter .el-rotating-text__char {
+    transform-origin: 50% 100%;
+    animation-name: el-rotating-text-flip-in;
+  }
+
+  .el-rotating-text__word--leave {
+    transform-origin: 50% 0;
+    animation-name: el-rotating-text-flip-out;
+  }
+}
+
+// chars: the letters carry the entrance, each delayed by its index. The word
+// runs a no-op animation as long as the last letter, so animate.enter keeps
+// the class until every letter has landed.
+:host(.el-rotating-text--chars) {
+  .el-rotating-text__word--enter {
+    --el-rotating-text-last: calc(
+      var(--el-rotating-text-stagger) * (var(--el-rotating-text-count) - 1)
+    );
+    --el-rotating-text-total: calc(
+      var(--el-rotating-text-duration) + var(--el-rotating-text-last)
+    );
+
+    animation-name: el-rotating-text-hold;
+    animation-duration: calc(
+      var(--el-rotating-text-total) * var(--el-motion-scale)
+    );
+  }
+
+  .el-rotating-text__word--enter .el-rotating-text__char {
+    animation-duration: calc(
+      var(--el-rotating-text-duration) * var(--el-motion-scale)
+    );
+    animation-timing-function: var(--el-rotating-text-ease);
+    animation-delay: calc(
+      var(--i, 0) * var(--el-rotating-text-stagger) * var(--el-motion-scale)
+    );
+    animation-fill-mode: both;
+  }
+}
+
+@keyframes el-rotating-text-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes el-rotating-text-slide-out {
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes el-rotating-text-blur-in {
+  from {
+    opacity: 0;
+    filter: blur(0.2em);
+  }
+}
+
+@keyframes el-rotating-text-blur-out {
+  to {
+    opacity: 0;
+    filter: blur(0.2em);
+  }
+}
+
+@keyframes el-rotating-text-flip-in {
+  from {
+    opacity: 0;
+    transform: rotateX(-80deg);
+  }
+}
+
+@keyframes el-rotating-text-flip-out {
+  to {
+    opacity: 0;
+    transform: rotateX(80deg);
+  }
+}
+
+@keyframes el-rotating-text-hold {
+  to {
+    opacity: 1;
+  }
+}
