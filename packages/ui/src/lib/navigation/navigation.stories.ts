@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect } from 'storybook/test';
+import { applicationConfig } from '@storybook/angular-vite';
+import { expect, waitFor } from 'storybook/test';
+// Storybook loads the tokens globally; the vitest runner does not, and the
+// indicator takes its duration from them.
+import '../../styles/tokens.scss';
+import { provideElMotion } from '../motion/motion';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ElBadge } from '../badge/badge';
 import { ElButton } from '../button/button';
@@ -86,6 +91,27 @@ const meta: Meta<ElNav> = {
 
 export default meta;
 type Story = StoryObj<ElNav>;
+
+/** The indicator covers `item` (or its bottom edge, for tabs) once it stops moving. */
+async function expectIndicatorOn(
+  root: Element,
+  indicatorClass: string,
+  item: Element,
+): Promise<void> {
+  await waitFor(() => {
+    const mark = root
+      .querySelector(`.${indicatorClass}`)
+      ?.getBoundingClientRect();
+    const box = item.getBoundingClientRect();
+    expect(Math.abs((mark?.left ?? -999) - box.left)).toBeLessThan(1);
+    expect(Math.abs((mark?.width ?? 0) - box.width)).toBeLessThan(1);
+    expect(Math.abs((mark?.bottom ?? -999) - box.bottom)).toBeLessThan(1.5);
+  });
+}
+
+const reduced = applicationConfig({
+  providers: [provideElMotion({ reducedMotion: 'always' })],
+});
 
 export const Default: Story = {};
 
@@ -220,7 +246,14 @@ export const Badges: Story = {
 
 @Component({
   selector: 'el-nav-nested-story-host',
-  imports: [ElNav, ElNavItem, ElNavHeading, ElIcon, ElNavLeadingSlot, ElNavLabelSlot],
+  imports: [
+    ElNav,
+    ElNavItem,
+    ElNavHeading,
+    ElIcon,
+    ElNavLeadingSlot,
+    ElNavLabelSlot,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <el-nav
@@ -419,11 +452,14 @@ export const Interactions: Story = {
       await expect(button).toHaveAttribute('aria-current', 'page');
     });
 
-    await step('Pointer: parent disclosure toggles and stays collapsed', async () => {
-      await userEvent.click(components);
-      await expect(components).toHaveAttribute('aria-expanded', 'false');
-      await expect(button).toHaveAttribute('aria-current', 'page');
-    });
+    await step(
+      'Pointer: parent disclosure toggles and stays collapsed',
+      async () => {
+        await userEvent.click(components);
+        await expect(components).toHaveAttribute('aria-expanded', 'false');
+        await expect(button).toHaveAttribute('aria-current', 'page');
+      },
+    );
 
     await step('Keyboard: Enter toggles disclosure parent', async () => {
       components.focus();
@@ -431,19 +467,21 @@ export const Interactions: Story = {
       await expect(components).toHaveAttribute('aria-expanded', 'true');
     });
 
-    await step('Keyboard: href parent chevron toggles without activating the link', async () => {
-      docsToggle.focus();
-      await userEvent.keyboard('{Enter}');
-      await expect(docsToggle).toHaveAttribute('aria-expanded', 'false');
-      await expect(docsLink).not.toHaveAttribute('aria-current', 'page');
-    });
+    await step(
+      'Keyboard: href parent chevron toggles without activating the link',
+      async () => {
+        docsToggle.focus();
+        await userEvent.keyboard('{Enter}');
+        await expect(docsToggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(docsLink).not.toHaveAttribute('aria-current', 'page');
+      },
+    );
 
     await step('Actions click does not activate item', async () => {
       await userEvent.click(actions);
-      await expect(canvas.getByRole('link', { name: 'Inbox' })).not.toHaveAttribute(
-        'aria-current',
-        'page',
-      );
+      await expect(
+        canvas.getByRole('link', { name: 'Inbox' }),
+      ).not.toHaveAttribute('aria-current', 'page');
     });
 
     await step('Disabled item stays inactive', async () => {
@@ -456,5 +494,74 @@ export const Interactions: Story = {
       intro.focus();
       await expect(intro).toHaveFocus();
     });
+  },
+};
+
+const SLIDE_NAV = (attributes: string) => `
+  <el-nav ${attributes} [(value)]="active" [(expanded)]="open" ariaLabel="Settings" style="max-width: 16rem">
+    <el-nav-item value="team" label="Team">
+      <el-nav-item value="members" label="Members" />
+      <el-nav-item value="roles" label="Roles" />
+    </el-nav-item>
+    <el-nav-item value="billing" label="Billing" />
+    <el-nav-item value="audit" label="Audit log" />
+  </el-nav>`;
+
+/** One marker moves between items, and follows when a group above opens. */
+export const SlidingIndicator: Story = {
+  render: () => ({
+    props: { active: 'billing', open: [] },
+    moduleMetadata: { imports: NAV_IMPORTS },
+    template: SLIDE_NAV('appearance="soft"'),
+  }),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const item = (name: string) => canvas.getByRole('button', { name });
+    const root = canvasElement.querySelector('.el-nav') as HTMLElement;
+    const mark = 'el-nav__indicator';
+    await expectIndicatorOn(canvasElement, mark, item('Billing'));
+    await userEvent.click(item('Audit log'));
+    await waitFor(() => expect(root).toHaveAttribute('data-el-sliding'));
+    await expectIndicatorOn(canvasElement, mark, item('Audit log'));
+
+    // Opening Team pushes the active item down; the marker goes with it.
+    await userEvent.click(item('Team'));
+    await expectIndicatorOn(canvasElement, mark, item('Audit log'));
+    await expect(root).not.toHaveAttribute('data-el-sliding');
+
+    await userEvent.click(item('Roles'));
+    await expectIndicatorOn(canvasElement, mark, item('Roles'));
+
+    // The active item is inside a closed group: no marker is left behind.
+    await userEvent.click(item('Team'));
+    await waitFor(() =>
+      expect(canvasElement.querySelector(`.${mark}`)).toBeNull(),
+    );
+  },
+};
+
+export const SlidingIndicatorRail: Story = {
+  render: () => ({
+    props: { active: 'billing', open: ['team'] },
+    moduleMetadata: { imports: NAV_IMPORTS },
+    template: SLIDE_NAV('appearance="rail"'),
+  }),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    for (const name of ['Members', 'Audit log']) {
+      const item = canvas.getByRole('button', { name });
+      await userEvent.click(item);
+      await expectIndicatorOn(canvasElement, 'el-nav__indicator', item);
+    }
+  },
+};
+
+export const IndicatorReducedMotion: Story = {
+  ...SlidingIndicator,
+  decorators: [reduced],
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('.el-nav__indicator')).toBeNull();
+    await expect(
+      getComputedStyle(canvas.getByRole('button', { name: 'Billing' }))
+        .backgroundColor,
+    ).not.toBe('rgba(0, 0, 0, 0)');
   },
 };

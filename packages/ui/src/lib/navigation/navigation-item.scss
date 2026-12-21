@@ -142,6 +142,19 @@
     );
   }
 
+  // The nav's sliding indicator draws the marker instead.
+  &--indicated.el-nav-item--rail &__control--active {
+    border-left-color: transparent;
+  }
+
+  &--indicated.el-nav-item--soft &__control--active {
+    background: transparent;
+  }
+
+  &--indicated.el-nav-item--soft &__control--active:hover {
+    background: var(--el-color-hover);
+  }
+
   &__leading {
     display: inline-flex;
     flex: 0 0 auto;

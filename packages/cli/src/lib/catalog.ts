@@ -873,7 +873,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     <el-nav-item value="button" href="/docs/components/button" label="Button" />
   </el-nav-item>
 </el-nav>`,
-    registryDependencies: ['icon'],
+    registryDependencies: ['icon', 'motion'],
     npmDependencies: [],
     docsPath: '/components/navigation',
     category: 'components',
@@ -1144,7 +1144,7 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
         </ng-template>
       </el-tab>
     </el-tabs>`,
-    registryDependencies: ['icon'],
+    registryDependencies: ['icon', 'motion'],
     npmDependencies: [],
     docsPath: '/components/tabs',
     category: 'components',
@@ -1211,7 +1211,7 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
   <el-segmented-button-item value="list">List</el-segmented-button-item>
   <el-segmented-button-item value="grid">Grid</el-segmented-button-item>
 </el-segmented-button>`,
-    registryDependencies: [],
+    registryDependencies: ['motion'],
     npmDependencies: [],
     docsPath: '/components/segmented-button',
     category: 'components',
@@ -1297,7 +1297,7 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     kind: 'service',
     title: 'Motion',
     description:
-      'Shared base for animated components: ElMotion reduced-motion signal (system setting or provideElMotion override, true on the server), elInViewport, a pausing elRafLoop, and splitText for grapheme-safe per-letter and per-word animation. Duration and easing tokens live in theme tokens.scss.',
+      'Shared base for animated components: ElMotion reduced-motion signal (system setting or provideElMotion override, true on the server), elInViewport, a pausing elRafLoop, splitText for grapheme-safe per-letter and per-word animation, and elSelectionIndicator for a marker that slides between selected items. Duration and easing tokens live in theme tokens.scss.',
     keywords: [
       'motion',
       'animation',
@@ -1312,7 +1312,7 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
       'duration',
     ],
     selectors: [],
-    classNames: ['ElMotion', 'provideElMotion', 'elInViewport', 'elRafLoop', 'splitText'],
+    classNames: ['ElMotion', 'provideElMotion', 'elInViewport', 'elRafLoop', 'splitText', 'elSelectionIndicator'],
     usage: `// app.config.ts (optional; the default follows the system setting)
 provideElMotion({ reducedMotion: 'system' })
 

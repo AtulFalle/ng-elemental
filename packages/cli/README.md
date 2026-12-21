@@ -124,7 +124,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `image` | `el-image` | `ElImage` |
 | `file-upload` | `el-file-upload` | `ElFileUpload` |
 | `icon` | `el-icon` | `ElIcon` |
-| `motion` | — (services and functions) | `ElMotion`, `provideElMotion`, `elInViewport`, `elRafLoop`, `splitText` |
+| `motion` | — (services and functions) | `ElMotion`, `provideElMotion`, `elInViewport`, `elRafLoop`, `splitText`, `elSelectionIndicator` |
 | `split-text` | `el-split-text` | `ElSplitText` |
 | `decrypt-text` | `el-decrypt-text` | `ElDecryptText` |
 | `shiny-text` | `el-shiny-text` | `ElShinyText` |

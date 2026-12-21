@@ -21,6 +21,8 @@ export interface ElNavContext {
   activate(value: string): void;
   toggleExpanded(value: string): void;
   groupId(value: string): string;
+  /** The sliding indicator is on screen, so the active item does not draw its own. */
+  indicated(): boolean;
 }
 
 export const EL_NAV = new InjectionToken<ElNavContext>('ElNav');

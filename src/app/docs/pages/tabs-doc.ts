@@ -42,7 +42,8 @@ npx @ng-elemental/cli add tabs`;
 
   protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
 
-  protected readonly manualFilesCode = `ui/tabs/tabs.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the sliding indicator)
+ui/tabs/tabs.ts
 ui/tabs/tabs.html
 ui/tabs/tabs.scss
 ui/tabs/tab.ts
@@ -149,6 +150,13 @@ ui/tabs/tab-label.ts`;
       type: 'string',
       default: 'undefined',
       description: 'Accessible name for the tablist when no visible label exists.',
+    },
+    {
+      name: 'indicator',
+      type: "'slide' | 'instant'",
+      default: "'slide'",
+      description:
+        'slide moves the underline to the new tab. instant jumps, as it does under reduced motion.',
     },
   ];
 

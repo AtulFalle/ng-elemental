@@ -10,3 +10,8 @@ export {
 export { elInViewport, type ElInViewportOptions } from './in-viewport';
 export { elRafLoop, type ElRafLoop, type ElRafLoopOptions } from './raf-loop';
 export { splitText, type ElSplitMode, type ElTextSegment } from './split-text';
+export {
+  elSelectionIndicator,
+  type ElIndicator,
+  type ElSelectionIndicatorOptions,
+} from './selection-indicator';

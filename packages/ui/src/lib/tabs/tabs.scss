@@ -121,6 +121,29 @@
     border-bottom-color: var(--el-color-primary);
   }
 
+  // Drawn where the selected tab's bottom border would be.
+  &__indicator {
+    position: absolute;
+    top: calc(var(--el-border-width-thick) * -1);
+    left: 0;
+    width: var(--el-indicator-width);
+    height: var(--el-border-width-thick);
+    background: var(--el-color-primary);
+    pointer-events: none;
+    transform: translate(
+      var(--el-indicator-x),
+      calc(var(--el-indicator-y) + var(--el-indicator-height))
+    );
+  }
+
+  &__list[data-el-sliding] &__indicator {
+    transition:
+      transform calc(var(--el-duration-normal) * var(--el-motion-scale, 1))
+        var(--el-ease-emphasized),
+      width calc(var(--el-duration-normal) * var(--el-motion-scale, 1))
+        var(--el-ease-emphasized);
+  }
+
   &__panel {
     min-width: 0;
     padding: var(--el-space-4) 0;
@@ -138,6 +161,10 @@
   &__defs {
     display: none;
   }
+}
+
+:host(.el-tabs--indicator) .el-tabs__tab--selected {
+  border-bottom-color: transparent;
 }
 
 @media (width <= 40rem) {

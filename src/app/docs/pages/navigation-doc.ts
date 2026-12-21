@@ -82,7 +82,8 @@ npx @ng-elemental/cli add navigation`;
 
   protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
 
-  protected readonly manualFilesCode = `ui/navigation/navigation.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the sliding indicator)
+ui/navigation/navigation.ts
 ui/navigation/navigation.html
 ui/navigation/navigation.scss
 ui/navigation/navigation-item.ts
@@ -312,6 +313,13 @@ ui/navigation/navigation.token.ts`;
       type: 'string',
       default: '—',
       description: 'Accessible name for the nav landmark.',
+    },
+    {
+      name: 'indicator',
+      type: "'slide' | 'instant'",
+      default: "'slide'",
+      description:
+        'slide moves the marker to the new active item. instant jumps, as it does under reduced motion.',
     },
   ];
 

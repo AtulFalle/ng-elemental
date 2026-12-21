@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect } from 'storybook/test';
+import { applicationConfig } from '@storybook/angular-vite';
+import { expect, waitFor } from 'storybook/test';
+// Storybook loads the tokens globally; the vitest runner does not, and the
+// indicator takes its duration from them.
+import '../../styles/tokens.scss';
+import { provideElMotion } from '../motion/motion';
 import { ElIcon } from '../icon/icon';
 import { ElTab } from './tab';
 import { ElTabContent } from './tab-content';
@@ -37,6 +42,27 @@ const meta: Meta<TabsStoryHost> = {
 
 export default meta;
 type Story = StoryObj<TabsStoryHost>;
+
+/** The indicator covers `item` (or its bottom edge, for tabs) once it stops moving. */
+async function expectIndicatorOn(
+  root: Element,
+  indicatorClass: string,
+  item: Element,
+): Promise<void> {
+  await waitFor(() => {
+    const mark = root
+      .querySelector(`.${indicatorClass}`)
+      ?.getBoundingClientRect();
+    const box = item.getBoundingClientRect();
+    expect(Math.abs((mark?.left ?? -999) - box.left)).toBeLessThan(1);
+    expect(Math.abs((mark?.width ?? 0) - box.width)).toBeLessThan(1);
+    expect(Math.abs((mark?.bottom ?? -999) - box.bottom)).toBeLessThan(1.5);
+  });
+}
+
+const reduced = applicationConfig({
+  providers: [provideElMotion({ reducedMotion: 'always' })],
+});
 
 export const Default: Story = {};
 
@@ -175,5 +201,73 @@ export const Interactions: Story = {
       await userEvent.keyboard('{Home}');
       await expect(overview).toHaveFocus();
     });
+  },
+};
+
+/** One underline moves between the tabs, including tabs scrolled out of view. */
+export const SlidingIndicator: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const tab = (name: string) => canvas.getByRole('tab', { name });
+    const list = canvas.getByRole('tablist');
+    await expectIndicatorOn(
+      canvasElement,
+      'el-tabs__indicator',
+      tab('Overview'),
+    );
+    await expect(list).not.toHaveAttribute('data-el-sliding');
+
+    // Selecting another tab starts from the old place.
+    await userEvent.click(tab('Usage'));
+    await waitFor(() => expect(list).toHaveAttribute('data-el-sliding'));
+    await expectIndicatorOn(canvasElement, 'el-tabs__indicator', tab('Usage'));
+
+    await userEvent.keyboard('{End}');
+    await expect(tab('Audit log')).toHaveFocus();
+    await expectIndicatorOn(
+      canvasElement,
+      'el-tabs__indicator',
+      tab('Audit log'),
+    );
+
+    // A label that gets wider moves the underline without animating.
+    tab('Audit log').append(' (12 new)');
+    await waitFor(() => expect(list).not.toHaveAttribute('data-el-sliding'));
+    await expectIndicatorOn(
+      canvasElement,
+      'el-tabs__indicator',
+      tab('Audit log (12 new)'),
+    );
+  },
+};
+
+export const SlidingIndicatorRtl: Story = {
+  render: () => ({
+    props: { selected: 'one' },
+    moduleMetadata: { imports: [ElTabs, ElTab, ElTabContent] },
+    template: `<div dir="rtl" style="max-width:16rem"><el-tabs [(value)]="selected" ariaLabel="Account">
+      <el-tab value="one" label="Overview"><ng-template elTabContent>One</ng-template></el-tab>
+      <el-tab value="two" label="Members"><ng-template elTabContent>Two</ng-template></el-tab>
+      <el-tab value="three" label="Billing history"><ng-template elTabContent>Three</ng-template></el-tab>
+    </el-tabs></div>`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    for (const name of ['Members', 'Billing history', 'Overview']) {
+      const tab = canvas.getByRole('tab', { name });
+      await userEvent.click(tab);
+      await expectIndicatorOn(canvasElement, 'el-tabs__indicator', tab);
+    }
+  },
+};
+
+/** No moving element: the selected tab draws its own underline. */
+export const IndicatorReducedMotion: Story = {
+  decorators: [reduced],
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('.el-tabs__indicator')).toBeNull();
+    const [first, second] = canvas.getAllByRole('tab');
+    await expect(getComputedStyle(first).borderBottomColor).not.toBe(
+      getComputedStyle(second).borderBottomColor,
+    );
   },
 };
