@@ -1,17 +1,13 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ElButton } from '@ng-elemental/ui/button/button';
-import { ElChip } from '@ng-elemental/ui/chip/chip';
 import { ElIcon } from '@ng-elemental/ui/icon/icon';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
-import { ICON_TOKENS } from '../theme-tokens';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
 import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
-import { TokensTable } from '../ui/tokens-table';
 
 @Component({
   selector: 'app-icon-doc-page',
@@ -19,93 +15,130 @@ import { TokensTable } from '../ui/tokens-table';
   imports: [
     RouterLink,
     ElIcon,
-    ElButton,
-    ElChip,
-    ElTabs,
     ElTab,
     ElTabContent,
+    ElTabs,
     CodeBlock,
     DocsExample,
     DocsPager,
     DocsSnippet,
     PropsTable,
-    TokensTable,
   ],
   templateUrl: './icon-doc.html',
   styleUrl: './page.scss',
+  styles: `
+    .icons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+      gap: var(--el-space-5) var(--el-space-3);
+      width: 100%;
+    }
+
+    .icons__item {
+      display: grid;
+      justify-items: center;
+      gap: var(--el-space-2);
+      color: var(--el-color-on-surface-variant);
+      font-size: 0.75rem;
+    }
+
+    .icons__item el-icon {
+      color: var(--el-color-on-surface);
+    }
+
+    .icons__sizes {
+      gap: var(--el-space-5);
+    }
+
+    .icons__ok {
+      color: var(--el-color-success);
+    }
+
+    .icons__late {
+      color: var(--el-color-error);
+    }
+  `,
 })
 export class IconDocPage {
   protected readonly installTab = signal('cli');
-  protected readonly iconTokens = ICON_TOKENS;
-  protected readonly filterActive = signal(true);
-  protected readonly tags = signal(['Angular', 'Design']);
 
-  protected readonly installCode = `npm install @fortawesome/fontawesome-free`;
+  protected readonly names = [
+    'house',
+    'magnifying-glass',
+    'user',
+    'gear',
+    'bell',
+    'calendar',
+    'file',
+    'folder',
+    'trash',
+    'pen',
+    'download',
+    'check',
+  ];
 
-  protected readonly stylesCode = `@use './app/ui/theme/tokens';
+  protected readonly addCode = `npm install @fortawesome/fontawesome-free
+npx @ng-elemental/cli add icon`;
+
+  protected readonly stylesCode = `// src/styles.scss
 @use './app/ui/icon/fontawesome';`;
-
-  protected readonly addCode = `npx @ng-elemental/cli add icon`;
-
-  protected readonly manualFilesCode = `ui/icon/icon.ts
-ui/icon/icon.scss
-ui/icon/fontawesome.scss`;
 
   protected readonly importSnippet = `import { ElIcon } from './ui/icon/icon';`;
 
   protected readonly usageSnippet = `<el-icon name="check" />`;
 
-  protected readonly commonCode = `<el-icon name="check" />
-<el-icon name="xmark" />
-<el-icon name="star" />
-<el-icon name="github" variant="brands" />`;
+  protected readonly heroCode = `<el-icon name="house" />
+<el-icon name="magnifying-glass" />
+<el-icon name="user" />`;
 
-  protected readonly sizesCode = `<el-icon name="star" size="sm" />
-<el-icon name="star" size="md" />
-<el-icon name="star" size="lg" />`;
+  protected readonly sizeCode = `<el-icon name="bell" size="sm" />
+<el-icon name="bell" />
+<el-icon name="bell" size="lg" />
 
-  protected readonly buttonCode = `<el-button variant="primary" iconStart="plus">Add</el-button>
-<el-button variant="secondary" iconEnd="arrow-right">Next</el-button>`;
+<span class="paid"><el-icon name="circle-check" /> Paid</span>
 
-  protected readonly chipCode = `<el-chip type="assist" iconStart="key">Assist</el-chip>
-<el-chip type="filter" [(selected)]="active">Filter</el-chip>
-<el-chip type="suggestion" appearance="filled" [removable]="true">Tag</el-chip>`;
+/* styles */
+.paid {
+  color: var(--el-color-success);
+}`;
+
+  protected readonly labelCode = `INV-2041
+<el-icon name="lock" size="sm" [decorative]="false" label="Locked" />`;
+
+  protected readonly scopedTokensCode = `:root {
+  --el-icon-size-md: 1.25rem;
+}`;
 
   protected readonly props: PropDefinition[] = [
     {
       name: 'name',
       type: 'string',
-      default: '(required)',
-      description:
-        'Font Awesome icon name without the fa- prefix (e.g. check, xmark, user). See fontawesome.com/icons.',
-    },
-    {
-      name: 'variant',
-      type: "'solid' | 'regular' | 'brands'",
-      default: "'solid'",
-      description: 'Font Awesome icon style.',
+      default: 'required',
+      description: 'Font Awesome name without fa-.',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Icon size mapped to design tokens.',
+      description: '14, 18 or 20 pixels.',
+    },
+    {
+      name: 'variant',
+      type: "'solid' | 'regular' | 'brands'",
+      default: "'solid'",
+      description: 'The Font Awesome style the icon is in.',
     },
     {
       name: 'decorative',
       type: 'boolean',
       default: 'true',
-      description: 'When true, hides the icon from assistive technology.',
+      description: 'Hides the icon from screen readers.',
     },
     {
       name: 'label',
       type: 'string',
       default: "''",
-      description: 'Accessible label when decorative is false.',
+      description: 'Name for screen readers, with decorative off.',
     },
   ];
-
-  protected removeTag(tag: string): void {
-    this.tags.update((items) => items.filter((item) => item !== tag));
-  }
 }

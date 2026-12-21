@@ -7,36 +7,18 @@
       </div>
     </div>
     <p class="docs-lead">
-      Slide track with previous/next controls and dots. Optional loop, autoplay,
-      and a peek of adjacent slides. This is not the
-      <a routerLink="/components/slider">Slider</a>
-      range input.
+      Shows one of several slides at a time, with buttons and dots to move. Use it for pictures of one thing,
+      where missing some of them does no harm. People often see only the first slide, so don't hide anything
+      important in it. To show everything at once, use <a routerLink="/docs/components/grid">Grid</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-carousel
-      [(index)]="index"
-      ariaLabel="Screenshots"
-      style="width: 100%; max-width: 28rem"
-    >
-      <el-carousel-slide>
-        <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-primary);background:var(--el-color-primary)">One</div>
-      </el-carousel-slide>
-      <el-carousel-slide>
-        <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-secondary-container);background:var(--el-color-secondary-container)">Two</div>
-      </el-carousel-slide>
-      <el-carousel-slide>
-        <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-primary);background:var(--el-color-primary)">Three</div>
-      </el-carousel-slide>
+    <el-carousel [(index)]="photo" ariaLabel="Photos of the office" class="docs-page__full">
+      @for (item of photos; track item.alt) {
+        <el-carousel-slide><img class="slide" [src]="item.src" [alt]="item.alt" /></el-carousel-slide>
+      }
     </el-carousel>
-    <ng-template #standards>
-      <p>
-        Uses a named region with prev/next buttons and dot indicators. The active slide is
-        exposed with <code>aria-hidden</code> on inactive panels. Pass
-        <code>ariaLabel</code> to name the carousel.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -48,21 +30,25 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code> and <code>button</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>button</code> and <code>icon</code>. The CLI adds them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -74,143 +60,113 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      The parent owns <code>index</code>. Prev/next and dots live on
-      <code>el-carousel</code>. Each <code>el-carousel-slide</code> is only a
-      panel — do not put chrome inside the slide.
+      Put any content in <code>el-carousel-slide</code>. <code>[(index)]</code> is the current slide, counted
+      from 0. The carousel takes the height of the tallest slide.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="loop">Loop</h2>
-    <app-docs-example [code]="loopCode">
-      <el-carousel loop ariaLabel="Looping slides" style="width: 100%; max-width: 28rem">
-        <el-carousel-slide>
-          <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-primary);background:var(--el-color-primary)">One</div>
-        </el-carousel-slide>
-        <el-carousel-slide>
-          <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-secondary-container);background:var(--el-color-secondary-container)">Two</div>
-        </el-carousel-slide>
-        <el-carousel-slide>
-          <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-primary);background:var(--el-color-primary)">Three</div>
-        </el-carousel-slide>
-      </el-carousel>
-      <ng-template #standards>
-        <p>
-          Loop wraps from last to first. Prev/next stay enabled at the ends and include
-          visually hidden labels.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="autoplay">Autoplay</h2>
-    <app-docs-example [code]="autoplayCode">
-      <el-carousel
-        loop
-        [autoplay]="4000"
-        ariaLabel="Autoplay slides"
-        style="width: 100%; max-width: 28rem"
-      >
-        <el-carousel-slide>
-          <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-primary);background:var(--el-color-primary)">One</div>
-        </el-carousel-slide>
-        <el-carousel-slide>
-          <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-secondary-container);background:var(--el-color-secondary-container)">Two</div>
-        </el-carousel-slide>
-        <el-carousel-slide>
-          <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-primary);background:var(--el-color-primary)">Three</div>
-        </el-carousel-slide>
-      </el-carousel>
-      <ng-template #standards>
-        <p>
-          Autoplay pauses while the carousel is hovered, focused, or being dragged, and when
-          the user prefers reduced motion — meeting WCAG 2.2.2 Pause, Stop, Hide.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="peek">Peek</h2>
+    <h2 id="show-the-edges-of-the-next-slides">Show the edges of the next slides</h2>
+    <p class="docs-page__section-lead">
+      <code>peek</code> makes the slide narrower by that many pixels at both sides and shows the edges of the
+      slides next to it there, so people see that there is more.
+      <code>loop</code> goes from the last slide back to the first.
+    </p>
     <app-docs-example [code]="peekCode">
-      <el-carousel
-        loop
-        [peek]="24"
-        [(index)]="peekIndex"
-        ariaLabel="Peeking slides"
-        style="width: 100%; max-width: 28rem"
-      >
-        <el-carousel-slide>
-          <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-primary);background:var(--el-color-primary)">One</div>
-        </el-carousel-slide>
-        <el-carousel-slide>
-          <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-secondary-container);background:var(--el-color-secondary-container)">Two</div>
-        </el-carousel-slide>
-        <el-carousel-slide>
-          <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-primary);background:var(--el-color-primary)">Three</div>
-        </el-carousel-slide>
-        <el-carousel-slide>
-          <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-secondary-container);background:var(--el-color-secondary-container)">Four</div>
-        </el-carousel-slide>
-      </el-carousel>
-      <ng-template #standards>
-        <p>
-          Peek shows adjacent slides for context. Inactive slides stay hidden from assistive
-          technology with <code>aria-hidden</code>.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="many-slides">Many slides</h2>
-    <app-docs-example [code]="manyCode">
-      <el-carousel loop ariaLabel="Many slides" style="width: 100%; max-width: 28rem">
-        @for (n of many; track n) {
+      <el-carousel loop [peek]="40" ariaLabel="What customers say" class="docs-page__full">
+        @for (quote of quotes; track quote.name) {
           <el-carousel-slide>
-            <div style="display:flex;align-items:center;justify-content:center;min-height:12rem;font-weight:600;color:var(--el-color-on-primary);background:var(--el-color-primary)">{{ n }}</div>
+            <figure class="quote"><blockquote>{{ quote.text }}</blockquote><figcaption>{{ quote.name }}</figcaption></figure>
           </el-carousel-slide>
         }
       </el-carousel>
-      <ng-template #standards>
-        <p>
-          Dot indicators include an explicit slide label for screen readers. Arrow keys move
-          between slides when the carousel has focus.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-carousel</h3>
-    <app-props-table [props]="carouselProps" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>Named carousel region with labelled prev/next and dot controls.</li>
-      <li>Inactive slides hidden with <code>aria-hidden</code>.</li>
-      <li>Autoplay pauses on hover, focus, drag, and <code>prefers-reduced-motion</code>.</li>
-    </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/tutorials/carousels/" target="_blank" rel="noreferrer">W3C Carousel Tutorial</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
+    <h2 id="move-on-by-itself">Move on by itself</h2>
+    <p class="docs-page__section-lead">
+      <code>autoplay</code> is the time per slide in milliseconds. It rests while the pointer or the keyboard is
+      in the carousel, and a button pauses it for good. With
+      <code>prefers-reduced-motion: reduce</code> it does not start. Use it with <code>loop</code>, or it stops at
+      the last slide.
+    </p>
+    <app-docs-example [code]="autoplayCode">
+      <el-carousel loop [autoplay]="5000" ariaLabel="News" class="docs-page__full">
+        @for (item of news; track item.title) {
+          <el-carousel-slide>
+            <div class="news"><strong>{{ item.title }}</strong><span>{{ item.text }}</span></div>
+          </el-carousel-slide>
+        }
+      </el-carousel>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: several slides at a time, sliding from top to bottom, thumbnails instead of dots, and right-to-left
+      layouts.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p><code>indexChange</code> (<code>number</code>), the change half of <code>[(index)]</code>.</p>
+    <h3>Content</h3>
+    <p><code>el-carousel-slide</code>, one per slide. It has no inputs.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The carousel is a <code>role="region"</code> that screen readers call "carousel", named by <code>ariaLabel</code>.
+      </li>
+      <li>
+        The buttons are named "Previous slide" and "Next slide", the dots "Slide 1" and so on. The current dot has <code>aria-current</code>.
+      </li>
+      <li>
+        People can also drag or swipe. That is never the only way.
+      </li>
+      <li>
+        A change of slide is not announced.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>←</kbd> / <kbd>→</kbd></td>
+          <td>With the slides focused: previous or next slide.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>First or last slide.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Dots: <code>--el-color-outline</code>, <code>--el-color-primary</code>
+      </li>
+      <li>
+        Focus: <code>--el-color-primary</code>
+      </li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Override them on a wrapper to change everything inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

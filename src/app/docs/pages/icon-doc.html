@@ -7,167 +7,111 @@
       </div>
     </div>
     <p class="docs-lead">
-      Font Awesome 6 icons via a lightweight wrapper. Use icon names from
-      <a href="https://fontawesome.com/icons" target="_blank" rel="noopener noreferrer">fontawesome.com</a>
-      across buttons, chips, and custom layouts.
+      Draws one icon by name, in the colour of the text around it. Many components take an icon name directly,
+      such as <code>iconStart</code> on <a routerLink="/docs/components/button">Button</a>, so you need this only
+      for icons on their own.
     </p>
   </header>
 
-  <app-docs-example [code]="commonCode">
-    <div class="docs-row">
-      <el-icon name="check" />
-      <el-icon name="xmark" />
-      <el-icon name="star" />
-      <el-icon name="github" variant="brands" />
+  <app-docs-example [code]="heroCode">
+    <div class="icons">
+      @for (name of names; track name) {
+        <div class="icons__item"><el-icon [name]="name" /><span>{{ name }}</span></div>
+      }
     </div>
-    <ng-template #standards>
-      <p>
-        Standalone icons default to decorative when adjacent text carries meaning.
-        Set <code>[decorative]="false"</code> and a <code>label</code> when the icon alone conveys information.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
     <h2 id="installation">Installation</h2>
-    <el-tabs
-      [value]="installTab()"
-      (valueChange)="installTab.set($event)"
-      ariaLabel="Installation method"
-    >
-      <el-tab value="cli" label="Command">
-        <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Icons require Font Awesome 6. Theme tokens from
-            <code>init</code> are recommended for consistent typography — see
-            <a routerLink="/docs/installation">Installation</a>.
-          </p>
-          <p>Install Font Awesome and import styles once in your global stylesheet:</p>
-          <app-docs-snippet [code]="installCode" />
-          <app-code-block [code]="stylesCode" language="scss" />
-          <p>Then add the icon component:</p>
-          <app-docs-snippet [code]="addCode" />
-        </ng-template>
-      </el-tab>
-      <el-tab value="manual" label="Manual">
-        <ng-template elTabContent>
-          <ol class="docs-page__steps">
-            <li>
-              <p>
-                Copy and paste the following files into your project. Include
-                <code>fontawesome.scss</code> and import it from your global stylesheet.
-              </p>
-              <app-code-block [code]="manualFilesCode" language="text" />
-            </li>
-            <li>
-              <p>Update the import paths to match your project setup.</p>
-              <app-docs-snippet [code]="importSnippet" />
-            </li>
-          </ol>
-        </ng-template>
-      </el-tab>
-    </el-tabs>
+    <p class="docs-page__section-lead">
+      The icons come from the font Font Awesome 6 Free, which you install once.
+    </p>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="stylesCode" language="scss" />
+    <p>
+      To copy by hand, take <code>icon.ts</code>, <code>icon.scss</code> and <code>fontawesome.scss</code> from
+      <code>ui/icon</code>.
+    </p>
   </section>
 
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Import <code>ElIcon</code> and pass a Font Awesome name. Default icons are decorative.
+      <code>name</code> is the Font Awesome name without <code>fa-</code>. Find names on
+      <a href="https://fontawesome.com/search?o=r&amp;m=free" target="_blank" rel="noopener">fontawesome.com</a>;
+      a name that does not exist shows nothing.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="sizes">Sizes</h2>
-    <app-docs-example [code]="sizesCode">
-      <div class="docs-row">
-        <el-icon name="star" size="sm" />
-        <el-icon name="star" size="md" />
-        <el-icon name="star" size="lg" />
+    <h2 id="size-and-colour">Size and colour</h2>
+    <p class="docs-page__section-lead">
+      <code>sm</code> is 14, <code>md</code> 18 and <code>lg</code> 20 pixels. The colour is that of the text, so
+      set <code>color</code> on the icon or on what is around it.
+    </p>
+    <app-docs-example [code]="sizeCode">
+      <div class="docs-row icons__sizes">
+        <el-icon name="bell" size="sm" />
+        <el-icon name="bell" />
+        <el-icon name="bell" size="lg" />
+        <span class="icons__ok"><el-icon name="circle-check" /> Paid</span>
+        <span class="icons__late"><el-icon name="triangle-exclamation" /> Overdue</span>
       </div>
-      <ng-template #standards>
-        <p>
-          Size tokens align icons with adjacent text and control hit areas when icons
-          sit inside buttons or chips.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="buttons">Buttons</h2>
-    <app-docs-example [code]="buttonCode">
-      <div class="docs-row">
-        <el-button variant="primary" iconStart="plus">Add</el-button>
-        <el-button variant="secondary" iconEnd="arrow-right">Next</el-button>
+    <h2 id="give-an-icon-a-meaning">Give an icon a meaning</h2>
+    <p class="docs-page__section-lead">
+      Icons are hidden from screen readers, because most repeat the text beside them. When an icon says
+      something on its own, set <code>[decorative]="false"</code> and a <code>label</code>.
+    </p>
+    <app-docs-example [code]="labelCode">
+      <div class="docs-row icons__sizes">
+        <span>INV-2041 <el-icon name="lock" size="sm" [decorative]="false" label="Locked" /></span>
+        <span>INV-2042 <el-icon name="paperclip" size="sm" [decorative]="false" label="Has attachments" /></span>
       </div>
-      <ng-template #standards>
-        <p>
-          Button labels provide the accessible name — decorative icons inside buttons stay
-          hidden from assistive technology.
-        </p>
-      </ng-template>
     </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: other sizes (change the tokens below instead), SVG files, and other icon
+      sets.
+    </p>
   </section>
 
   <section>
-    <h2 id="chips">Chips</h2>
-    <app-docs-example [code]="chipCode">
-      <div class="docs-row">
-        <el-chip type="assist" iconStart="key">Assist</el-chip>
-        <el-chip type="filter" [(selected)]="filterActive">Filter</el-chip>
-        @for (tag of tags(); track tag) {
-          <el-chip
-            type="suggestion"
-            appearance="filled"
-            [removable]="true"
-            (removed)="removeTag(tag)"
-          >
-            {{ tag }}
-          </el-chip>
-        }
-      </div>
-      <ng-template #standards>
-        <p>
-          Chip text is the name. Icons reinforce meaning visually but do not replace visible
-          or programmatic labels.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
     <app-props-table [props]="props" />
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Icons inherit naming from their parent control unless they stand alone.
-    </p>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>Decorative default uses <code>aria-hidden="true"</code>.</li>
-      <li>Meaningful standalone icons need <code>[decorative]="false"</code> and <code>label</code>.</li>
-      <li>Do not use icons as the only error or status cue — pair with text.</li>
-      <li>Icon color inherits from context for sufficient contrast.</li>
+      <li>
+        By default the icon has <code>aria-hidden="true"</code>.
+      </li>
+      <li>
+        With <code>[decorative]="false"</code> it is a <code>role="img"</code> named by <code>label</code>.
+      </li>
+      <li>
+        An icon is not a button. For one that can be clicked, use <a routerLink="/docs/components/button">Button</a> with <code>variant="icon"</code> and an <code>ariaLabel</code>.
+      </li>
     </ul>
-    <p>
-      References:
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (1.1.1, 1.4.11).
-    </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Size: <code>--el-icon-size-sm</code>, <code>--el-icon-size-md</code>, <code>--el-icon-size-lg</code>
+      </li>
+    </ul>
     <p>
-      Icon sizes live in the density section of
-      <code>tokens.scss</code>. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Change them on <code>:root</code>, and the icons inside buttons and chips follow. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
-    <app-tokens-table [tokens]="iconTokens" />
+    <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
 </article>
