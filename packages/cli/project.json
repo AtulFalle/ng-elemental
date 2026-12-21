@@ -970,6 +970,11 @@
             "output": "registry/rotating-text"
           },
           {
+            "glob": "text-type.{ts,html,scss}",
+            "input": "packages/ui/src/lib/text-type",
+            "output": "registry/text-type"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"
