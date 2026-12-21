@@ -54,6 +54,18 @@ import { SiteMark } from './site-mark';
         display: none;
       }
     }
+
+    /* The docs header has a menu button and three more next to it. On the narrowest
+    phones the mark stands alone; the name stays for screen readers. */
+    @media (max-width: 22rem) {
+      .site-brand__name {
+        position: absolute;
+        width: 0.0625rem;
+        height: 0.0625rem;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
   `,
 })
 export class SiteBrand {
