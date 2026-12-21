@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ElTree`: a click or a key in a nested `el-tree-item` no longer counts for every item around it. `activated` reported the outermost folder, and the arrow keys jumped. Enter and Space on a button in a row now press that button
 - `ElCarousel`: `peek` shows the edges of the slides beside the current one. The space between slides was as wide as the peek, so they were just out of view
 
 ## [1.4.0] - 2026-12-21
