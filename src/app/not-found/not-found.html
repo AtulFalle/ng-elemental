@@ -11,13 +11,15 @@
   </header>
 
   <main class="not-found-main">
-    <el-empty-state icon="link-slash" title="Page not found" size="lg">
-      <p class="not-found__path">
-        There is no page at <code>{{ path() }}</code>.
+    <el-empty-state icon="link-slash" size="lg">
+      <h1 class="not-found__title">Page not found</h1>
+      <p class="not-found__message">
+        This page may have moved, or the link is out of date.
       </p>
       <a elEmptyStateActions routerLink="/docs" class="not-found__link"
         >Go to the docs</a
       >
+      <a elEmptyStateActions routerLink="/" class="not-found__link">Home</a>
     </el-empty-state>
   </main>
 </div>
