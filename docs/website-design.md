@@ -1,7 +1,7 @@
 # Website design direction
 
-How the docs site at ng-elemental.vercel.app should look, read, and be built. Every Phase W pull request (W2–W10 in
-`docs/BACKLOG.md`) follows this file. If a PR needs to break a rule, change this file in the same PR and say why.
+How the docs site at ng-elemental.vercel.app should look, read, and be built. Every pull request that changes the website
+follows this file. If a PR needs to break a rule, change this file in the same PR and say why.
 
 The short version: the site is a reference manual for people who are about to paste our code into their app. It
 should feel like a well-kept README with live examples, not a product launch page. Show real code and real
