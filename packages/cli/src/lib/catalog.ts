@@ -1414,6 +1414,34 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'dock',
+    kind: 'component',
+    title: 'Dock',
+    description:
+      'Bar of icon buttons that grow as the pointer comes near, with a label on hover and focus: an app launcher or a floating editor toolbar. A toolbar for assistive tech: one Tab stop, arrow keys, Home and End, and the focused item is the large one. Horizontal or vertical, active dot, badge slot, disabled items. No magnification for touch or under reduced motion.',
+    keywords: [
+      'dock',
+      'macos dock',
+      'app launcher',
+      'magnify',
+      'icon bar',
+      'toolbar',
+      'floating toolbar',
+      'hover scale',
+      'motion',
+    ],
+    selectors: ['el-dock', 'el-dock-item'],
+    classNames: ['ElDock', 'ElDockItem'],
+    usage: `<el-dock ariaLabel="Apps" [magnification]="1.5" [distance]="120">
+  <el-dock-item label="Inbox" icon="inbox" [active]="app() === 'inbox'" (activated)="app.set('inbox')" />
+  <el-dock-item label="Calendar" icon="calendar" (activated)="app.set('calendar')" />
+</el-dock>`,
+    registryDependencies: ['motion', 'icon', 'tooltip'],
+    npmDependencies: [],
+    docsPath: '/components/dock',
+    category: 'motion',
+  },
+  {
     name: 'text-type',
     kind: 'component',
     title: 'Text Type',

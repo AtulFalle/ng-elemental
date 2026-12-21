@@ -133,6 +133,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Click Spark', path: '/docs/components/click-spark', group: 'Motion' },
   { label: 'Count Up', path: '/docs/components/count-up', group: 'Motion' },
   { label: 'Rotating Text', path: '/docs/components/rotating-text', group: 'Motion' },
+  { label: 'Dock', path: '/docs/components/dock', group: 'Motion' },
   { label: 'Text Type', path: '/docs/components/text-type', group: 'Motion' },
   { label: 'Border Beam', path: '/docs/components/border-beam', group: 'Motion' },
 ];

@@ -203,6 +203,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/rotating-text-doc').then((m) => m.RotatingTextDocPage),
       },
       {
+        path: 'components/dock',
+        loadComponent: () =>
+          import('./docs/pages/dock-doc').then((m) => m.DockDocPage),
+      },
+      {
         path: 'components/text-type',
         loadComponent: () =>
           import('./docs/pages/text-type-doc').then((m) => m.TextTypeDocPage),
