@@ -1,0 +1,60 @@
+:host {
+  display: inline;
+}
+
+.el-text-type {
+  // What screen readers read, once; the typing is aria-hidden.
+  &__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__display {
+    white-space: pre-wrap;
+  }
+
+  &__cursor {
+    display: inline-block;
+    width: 0.12em;
+    height: 1.1em;
+    margin-inline-start: 0.06em;
+    vertical-align: text-bottom;
+    background: currentcolor;
+    animation: el-text-type-blink 1s steps(1) infinite;
+  }
+}
+
+:host(.el-text-type--block) .el-text-type__cursor {
+  width: 0.6em;
+  opacity: 0.7;
+}
+
+:host(.el-text-type--underscore) .el-text-type__cursor {
+  width: 0.6em;
+  height: 0.12em;
+  vertical-align: baseline;
+}
+
+:host(.el-text-type--none) .el-text-type__cursor {
+  display: none;
+}
+
+// Solid while characters are going in or out, like a real caret; never
+// blinking under reduced motion.
+:host(.el-text-type--active),
+:host(.el-text-type--still) {
+  .el-text-type__cursor {
+    animation: none;
+  }
+}
+
+@keyframes el-text-type-blink {
+  50% {
+    visibility: hidden;
+  }
+}

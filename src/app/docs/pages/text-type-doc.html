@@ -1,0 +1,167 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Text Type</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Types text one character at a time behind a cursor. Use it for a command
+      being entered in a terminal demo, or for example prompts cycling in an
+      empty input. It is not meant for body copy people need to read.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack" style="align-items: flex-start; gap: 1rem; width: 100%">
+      <pre
+        style="
+          margin: 0;
+          padding: 1rem 1.25rem;
+          width: 100%;
+          box-sizing: border-box;
+          border-radius: var(--el-radius-md, 0.5rem);
+          background: var(--el-color-surface-container);
+          color: var(--el-color-on-surface);
+          font: 500 0.9375rem/1.5 var(--el-font-mono, monospace);
+          white-space: pre-wrap;
+        "
+      >$ <el-text-type #cli [strings]="command" [speed]="45" cursor="block" /></pre>
+      <el-button variant="outline" size="sm" (click)="cli.play()">Replay</el-button>
+    </div>
+    <ng-template #standards>
+      <p>
+        Screen readers read the command once from a hidden copy. The characters
+        being typed and the cursor are <code>aria-hidden</code>.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project. Text Type needs the
+                <code>motion</code> base for timing and the reduced-motion
+                setting.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Text Type is inline and inherits the font, so a monospace parent gives a
+      terminal look.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="cycling-prompts">Cycling prompts</h2>
+    <p class="docs-page__section-lead">
+      With <code>loop</code>, each string is typed, held for
+      <code>pause</code> ms, deleted, and the next one starts.
+    </p>
+    <app-docs-example [code]="loopCode">
+      <div style="width: 100%; max-width: 28rem">
+        <div
+          style="
+            padding: 0.75rem 1rem;
+            border: var(--el-border-width) solid var(--el-color-outline-variant);
+            border-radius: var(--el-radius-md, 0.5rem);
+            color: var(--el-color-on-surface-variant);
+            min-height: 1.5em;
+          "
+        >
+          <el-text-type [strings]="prompts" loop [pause]="1400" />
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="cursors">Cursors</h2>
+    <app-docs-example [code]="cursorsCode">
+      <div class="docs-stack" style="gap: 0.75rem; font: 600 1.25rem/1.4 var(--el-font-sans)">
+        @for (cursor of cursors; track cursor) {
+          <p style="margin: 0">
+            <code style="font-size: 0.875rem">{{ cursor }}</code>&nbsp;
+            <el-text-type [strings]="status" [cursor]="cursor" />
+          </p>
+        }
+      </div>
+      <ng-template #standards>
+        <p>
+          The cursor blinks with a CSS <code>steps(1)</code> animation and stays
+          solid while characters are typed or deleted. Under reduced motion it
+          does not blink.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        A visually hidden copy of the strings is what assistive technology
+        reads. The typed text and the cursor are <code>aria-hidden</code>; there
+        is no <code>aria-live</code>.
+      </li>
+      <li>
+        Under <code>prefers-reduced-motion: reduce</code> the last string shows
+        at once with a cursor that does not blink. The server renders the same.
+      </li>
+      <li>
+        Characters are graphemes, so "👩🏽‍💻" or "é" is never typed in halves.
+      </li>
+      <li>
+        Typing runs on the shared frame loop and writes the text node
+        directly. It pauses off-screen and in hidden tabs.
+      </li>
+      <li>
+        Do not put a looping Text Type in front of content people need to read
+        for longer than five seconds without a way to stop it (WCAG 2.2.2).
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Text and cursor use <code>currentColor</code>, so they follow the
+      parent's colour in both themes. The cursor is sized in <code>em</code>
+      and scales with the font.
+    </p>
+  </section>
+</article>
