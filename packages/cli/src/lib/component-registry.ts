@@ -657,6 +657,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['decrypt-text'],
   },
   {
+    name: 'shiny-text',
+    assetGlobs: ['shiny-text.{ts,scss}'],
+    requiredBasenames: ['shiny-text'],
+  },
+  {
     name: 'count-up',
     assetGlobs: ['count-up.{ts,html,scss}'],
     requiredBasenames: ['count-up'],

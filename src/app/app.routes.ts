@@ -168,6 +168,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/shiny-text',
+        loadComponent: () =>
+          import('./docs/pages/shiny-text-doc').then((m) => m.ShinyTextDocPage),
+      },
+      {
         path: 'components/count-up',
         loadComponent: () =>
           import('./docs/pages/count-up-doc').then((m) => m.CountUpDocPage),

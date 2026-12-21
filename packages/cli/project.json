@@ -955,6 +955,11 @@
             "output": "registry/decrypt-text"
           },
           {
+            "glob": "shiny-text.{ts,scss}",
+            "input": "packages/ui/src/lib/shiny-text",
+            "output": "registry/shiny-text"
+          },
+          {
             "glob": "count-up.{ts,html,scss}",
             "input": "packages/ui/src/lib/count-up",
             "output": "registry/count-up"

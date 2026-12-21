@@ -435,6 +435,10 @@ export {
   type ElDecryptTextTrigger,
 } from './lib/decrypt-text/decrypt-text';
 export {
+  ElShinyText,
+  type ElShinyTextVariant,
+} from './lib/shiny-text/shiny-text';
+export {
   ElCountUp,
   type ElCountUpEasing,
   type ElCountUpFormat,
