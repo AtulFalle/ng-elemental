@@ -1,111 +1,203 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import {
+  ElIcon,
+  provideElIcons,
+  type ElIconData,
+} from '@ng-elemental/ui/icon/icon';
 import { ElButton } from '@ng-elemental/ui/button/button';
-import { ElChip } from '@ng-elemental/ui/chip/chip';
-import { ElIcon } from '@ng-elemental/ui/icon/icon';
-import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
-import { ICON_TOKENS } from '../theme-tokens';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
 import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
-import { TokensTable } from '../ui/tokens-table';
+
+const INVOICE: ElIconData = {
+  name: 'invoice',
+  shapes: [
+    { path: 'M5.75 3.75H18.25V20.25L15.1 18.25 12 20.25 8.9 18.25 5.75 20.25Z' },
+    { path: 'M9 8.25H15M9 12.25H13' },
+  ],
+};
+
+const PAID: ElIconData = {
+  name: 'paid',
+  shapes: [{ circle: [12, 12, 8.25] }, { path: 'M8.25 12.25 11 15 15.75 9.5' }],
+};
+
+const NEXT: ElIconData = {
+  name: 'next',
+  mirror: true,
+  shapes: [{ path: 'M4.5 12H19.5M13.5 6 19.5 12 13.5 18' }],
+};
 
 @Component({
   selector: 'app-icon-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
-    ElIcon,
     ElButton,
-    ElChip,
-    ElTabs,
-    ElTab,
-    ElTabContent,
+    ElIcon,
     CodeBlock,
     DocsExample,
     DocsPager,
     DocsSnippet,
     PropsTable,
-    TokensTable,
   ],
+  providers: [provideElIcons(INVOICE, PAID)],
   templateUrl: './icon-doc.html',
   styleUrl: './page.scss',
+  styles: `
+    .icons__sizes {
+      gap: var(--el-space-5);
+    }
+
+    .icons__ok {
+      color: var(--el-color-success);
+    }
+  `,
 })
 export class IconDocPage {
-  protected readonly installTab = signal('cli');
-  protected readonly iconTokens = ICON_TOKENS;
-  protected readonly filterActive = signal(true);
-  protected readonly tags = signal(['Angular', 'Design']);
+  protected readonly invoice = INVOICE;
+  protected readonly paid = PAID;
+  protected readonly next = NEXT;
 
-  protected readonly installCode = `npm install @fortawesome/fontawesome-free`;
+  protected readonly addCode = 'npx @ng-elemental/cli add icon';
 
-  protected readonly stylesCode = `@use './app/ui/theme/tokens';
+  protected readonly importSnippet = `import { ElIcon, type ElIconData } from './ui/icon/icon';`;
+
+  protected readonly usageSnippet = `<el-icon [icon]="invoice" />`;
+
+  protected readonly heroCode = `<el-icon [icon]="invoice" size="lg" />
+<el-icon [icon]="paid" size="lg" />
+<el-icon [icon]="next" size="lg" />`;
+
+  protected readonly dataCode = `// src/app/icons.ts
+import type { ElIconData } from './ui/icon/icon';
+
+export const invoice: ElIconData = {
+  name: 'invoice',
+  shapes: [
+    { path: 'M5.75 3.75H18.25V20.25L15.1 18.25 12 20.25 8.9 18.25 5.75 20.25Z' },
+    { path: 'M9 8.25H15M9 12.25H13' },
+  ],
+};
+
+export const paid: ElIconData = {
+  name: 'paid',
+  shapes: [{ circle: [12, 12, 8.25] }, { path: 'M8.25 12.25 11 15 15.75 9.5' }],
+};`;
+
+  protected readonly provideCode = `// src/app/app.config.ts
+import { provideElIcons } from './ui/icon/icon';
+import { invoice, paid } from './icons';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideElIcons(invoice, paid)],
+};`;
+
+  protected readonly nameCode = `<el-icon name="invoice" />
+<el-button variant="outline" iconStart="invoice">Open invoice</el-button>`;
+
+  protected readonly fontAwesomeCode = `// src/app/app.config.ts
+import { provideElFontAwesome } from './ui/icon/font-awesome';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideElFontAwesome()],
+};`;
+
+  protected readonly fontAwesomeStylesCode = `// src/styles.scss
 @use './app/ui/icon/fontawesome';`;
 
-  protected readonly addCode = `npx @ng-elemental/cli add icon`;
+  protected readonly sizeCode = `<el-icon [icon]="invoice" size="sm" />
+<el-icon [icon]="invoice" />
+<el-icon [icon]="invoice" size="lg" />
+<el-icon [icon]="invoice" size="lg" strokeWidth="1.25" />
 
-  protected readonly manualFilesCode = `ui/icon/icon.ts
-ui/icon/icon.scss
-ui/icon/fontawesome.scss`;
+<span class="paid"><el-icon [icon]="paid" /> Paid</span>
 
-  protected readonly importSnippet = `import { ElIcon } from './ui/icon/icon';`;
+/* styles */
+.paid {
+  color: var(--el-color-success);
+}`;
 
-  protected readonly usageSnippet = `<el-icon name="check" />`;
+  protected readonly mirrorCode = `const next: ElIconData = {
+  name: 'next',
+  mirror: true,
+  shapes: [{ path: 'M4.5 12H19.5M13.5 6 19.5 12 13.5 18' }],
+};`;
 
-  protected readonly commonCode = `<el-icon name="check" />
-<el-icon name="xmark" />
-<el-icon name="star" />
-<el-icon name="github" variant="brands" />`;
+  protected readonly labelCode = `INV-2041 <el-icon [icon]="paid" size="sm" [decorative]="false" label="Paid" />`;
 
-  protected readonly sizesCode = `<el-icon name="star" size="sm" />
-<el-icon name="star" size="md" />
-<el-icon name="star" size="lg" />`;
-
-  protected readonly buttonCode = `<el-button variant="primary" iconStart="plus">Add</el-button>
-<el-button variant="secondary" iconEnd="arrow-right">Next</el-button>`;
-
-  protected readonly chipCode = `<el-chip type="assist" iconStart="key">Assist</el-chip>
-<el-chip type="filter" [(selected)]="active">Filter</el-chip>
-<el-chip type="suggestion" appearance="filled" [removable]="true">Tag</el-chip>`;
+  protected readonly scopedTokensCode = `:root {
+  --el-icon-size-md: 1.25rem;
+}`;
 
   protected readonly props: PropDefinition[] = [
     {
-      name: 'name',
-      type: 'string',
-      default: '(required)',
-      description:
-        'Font Awesome icon name without the fa- prefix (e.g. check, xmark, user). See fontawesome.com/icons.',
+      name: 'icon',
+      type: 'ElIconData',
+      default: 'undefined',
+      description: 'The icon itself. Goes before name.',
     },
     {
-      name: 'variant',
-      type: "'solid' | 'regular' | 'brands'",
-      default: "'solid'",
-      description: 'Font Awesome icon style.',
+      name: 'name',
+      type: 'string',
+      default: "''",
+      description: 'Name of an icon registered with provideElIcons.',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Icon size mapped to design tokens.',
+      description: '14, 18 or 20 pixels.',
+    },
+    {
+      name: 'strokeWidth',
+      type: 'number',
+      default: '1.75',
+      description: 'Line width on the 24 by 24 grid.',
+    },
+    {
+      name: 'variant',
+      type: "'solid' | 'regular' | 'brands'",
+      default: "'solid'",
+      description: 'Font Awesome style. Registered icons ignore it.',
     },
     {
       name: 'decorative',
       type: 'boolean',
       default: 'true',
-      description: 'When true, hides the icon from assistive technology.',
+      description: 'Hides the icon from screen readers.',
     },
     {
       name: 'label',
       type: 'string',
       default: "''",
-      description: 'Accessible label when decorative is false.',
+      description: 'Name for screen readers, with decorative off.',
     },
   ];
 
-  protected removeTag(tag: string): void {
-    this.tags.update((items) => items.filter((item) => item !== tag));
-  }
+  protected readonly dataProps: PropDefinition[] = [
+    {
+      name: 'name',
+      type: 'string',
+      default: 'required',
+      description: 'The name to register the icon under.',
+    },
+    {
+      name: 'shapes',
+      type: 'ElIconShape[]',
+      default: 'required',
+      description:
+        'Each has path (SVG path data), circle ([cx, cy, r]) or rect ([x, y, width, height, radius]). Add fill: true to paint it solid.',
+    },
+    {
+      name: 'mirror',
+      type: 'boolean',
+      default: 'false',
+      description: 'Flips the icon in right-to-left text.',
+    },
+  ];
 }

@@ -51,6 +51,13 @@ Next steps:
 @use './app/ui/theme/typography';
 @use './app/ui/icon/fontawesome';`;
 
+  protected readonly fontAwesomeProviderCode = `// src/app/app.config.ts
+import { provideElFontAwesome } from './ui/icon/font-awesome';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideElFontAwesome()],
+};`;
+
   protected readonly addCode = `npx @ng-elemental/cli add button`;
 
   // Printed by @ng-elemental/cli 1.2.0 the first time a component needs icon.

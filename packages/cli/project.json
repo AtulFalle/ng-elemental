@@ -35,7 +35,17 @@
             "output": "."
           },
           {
-            "glob": "icon.{ts,scss}",
+            "glob": "icon.{ts,html,scss}",
+            "input": "packages/ui/src/lib/icon",
+            "output": "registry/icon"
+          },
+          {
+            "glob": "icon-data.ts",
+            "input": "packages/ui/src/lib/icon",
+            "output": "registry/icon"
+          },
+          {
+            "glob": "font-awesome.ts",
             "input": "packages/ui/src/lib/icon",
             "output": "registry/icon"
           },

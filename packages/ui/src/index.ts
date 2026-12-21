@@ -1,8 +1,12 @@
 export {
   ElIcon,
+  provideElIcons,
+  type ElIconData,
+  type ElIconShape,
   type ElIconSize,
   type ElIconVariant,
 } from './lib/icon/icon';
+export { provideElFontAwesome } from './lib/icon/font-awesome';
 export {
   ElButton,
   type ElButtonSize,
