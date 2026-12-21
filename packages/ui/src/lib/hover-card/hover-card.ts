@@ -16,6 +16,7 @@ import {
   TemplateRef,
   untracked,
 } from '@angular/core';
+import { elLeaveElement } from '../motion/motion';
 import {
   popoverPanelPosition,
   type ElPopoverPlacement,
@@ -71,7 +72,7 @@ export class ElHoverCard {
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.clearTimers();
-      this.unmount();
+      this.unmount(true);
     });
 
     afterRenderEffect(() => {
@@ -173,16 +174,29 @@ export class ElHoverCard {
     ref.changeDetectorRef.detectChanges();
   }
 
-  private unmount(): void {
+  /** The card fades out, unless its trigger is being destroyed (`now`). */
+  private unmount(now = false): void {
     window.removeEventListener('scroll', this.onReposition, true);
     window.removeEventListener('resize', this.onReposition);
-    if (!this.panelRef) {
+    const ref = this.panelRef;
+    if (!ref) {
       return;
     }
-    this.appRef.detachView(this.panelRef.hostView);
-    this.panelRef.destroy();
     this.panelRef = null;
     this.mounted.set(false);
+    const remove = () => {
+      this.appRef.detachView(ref.hostView);
+      ref.destroy();
+    };
+    const card = (ref.location.nativeElement as HTMLElement)
+      .firstElementChild as HTMLElement | null;
+    if (now || !card) {
+      remove();
+      return;
+    }
+    void elLeaveElement(card, (element) =>
+      element.classList.add('el-hover-card--leave'),
+    ).then(remove);
   }
 
   private clearTimers(): void {

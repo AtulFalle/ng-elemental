@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect } from 'storybook/test';
+import { applicationConfig } from '@storybook/angular-vite';
+import { expect, waitFor } from 'storybook/test';
+// Storybook loads the tokens globally; the vitest runner does not, and the
+// durations come from them.
+import '../../styles/tokens.scss';
+import { provideElMotion } from '../motion/motion';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ElButton } from '../button/button';
 import {
@@ -217,5 +222,51 @@ export const Interactions: Story = {
       await expect(canvas.getByRole('menu')).toBeVisible();
       await userEvent.keyboard('{Escape}');
     });
+  },
+};
+
+const reducedMotion = applicationConfig({
+  providers: [provideElMotion({ reducedMotion: 'always' })],
+});
+
+const floating = () =>
+  waitFor(() => {
+    const element = document.querySelector<HTMLElement>('.el-menu-panel');
+    expect(element).not.toBeNull();
+    return element as HTMLElement;
+  });
+
+/** Fades in, and stays for the exit: `inert`, without its id, then gone. */
+export const EnterAndLeave: Story = {
+  ...Default,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    const panel = await floating();
+    await expect(panel.getAnimations().length).toBeGreaterThan(0);
+    await waitFor(() => expect(panel.getAnimations()).toHaveLength(0));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(panel.inert).toBe(true));
+    await expect(panel.isConnected).toBe(true);
+    await expect(panel.id).toBe('');
+    await waitFor(() => expect(panel.isConnected).toBe(false));
+  },
+};
+
+/** The 150 ms fade stays; the movement does not. */
+export const ReducedMotion: Story = {
+  ...Default,
+  decorators: [reducedMotion],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
+    const panel = await floating();
+    const [enter] = panel.getAnimations();
+    enter.pause();
+    enter.currentTime = 0;
+    await expect(enter.effect?.getTiming().duration).toBe(150);
+    await expect(getComputedStyle(panel).opacity).toBe('0');
+    await expect(getComputedStyle(panel).translate).toMatch(/^(none|0px)$/);
+    enter.finish();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(panel.isConnected).toBe(false));
   },
 };

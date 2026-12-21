@@ -26,7 +26,7 @@ describe('add hover-card e2e', () => {
         'utf8',
       );
       expect(scss).toContain('.el-hover-card');
-      expect(scss).toContain('prefers-reduced-motion');
+      expect(scss).toContain('--el-motion-scale');
 
       expect(
         existsSync(componentUiPath(tmp, 'hover-card', 'hover-card.stories.ts')),

@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect, fn } from 'storybook/test';
+import { applicationConfig } from '@storybook/angular-vite';
+import { expect, fn, waitFor } from 'storybook/test';
+// Storybook loads the tokens globally; the vitest runner does not, and the
+// durations come from them.
+import '../../styles/tokens.scss';
+import { provideElMotion } from '../motion/motion';
 import { ElButton } from '../button/button';
 import { ElChip } from '../chip/chip';
 import { ElIcon } from '../icon/icon';
@@ -260,5 +265,44 @@ export const Interactions: Story = {
       await userEvent.click(disabled);
       await expect(onClick).not.toHaveBeenCalled();
     });
+  },
+};
+
+const reducedMotion = applicationConfig({
+  providers: [provideElMotion({ reducedMotion: 'always' })],
+});
+
+const panelOf = (root: Element) =>
+  root.querySelector('.el-select__panel') as HTMLElement;
+
+/** The list fades in and out; it is off the page once the fade ends. */
+export const EnterAndLeave: Story = {
+  ...SimpleList,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const panel = panelOf(canvasElement);
+    await expect(getComputedStyle(panel).display).toBe('none');
+    await userEvent.click(canvas.getByRole('combobox'));
+    await userEvent.keyboard('{ArrowDown}');
+    await waitFor(() => expect(getComputedStyle(panel).opacity).toBe('1'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(getComputedStyle(panel).pointerEvents).toBe('none'),
+    );
+    await expect(getComputedStyle(panel).display).toBe('flex');
+    await waitFor(() => expect(getComputedStyle(panel).display).toBe('none'));
+  },
+};
+
+/** The 150 ms fade stays; the movement does not. */
+export const ReducedMotion: Story = {
+  ...SimpleList,
+  decorators: [reducedMotion],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const panel = panelOf(canvasElement);
+    await expect(getComputedStyle(panel).translate).toMatch(/^(none|0px)/);
+    await expect(getComputedStyle(panel).translate).not.toContain('-');
+    await userEvent.click(canvas.getByRole('combobox'));
+    await userEvent.keyboard('{ArrowDown}');
+    await waitFor(() => expect(getComputedStyle(panel).opacity).toBe('1'));
   },
 };

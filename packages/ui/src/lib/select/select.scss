@@ -67,7 +67,9 @@
   &__chevron {
     flex-shrink: 0;
     pointer-events: none;
-    transition: transform 0.15s ease;
+    transition: transform
+      calc(var(--el-duration-fast) * var(--el-motion-scale, 1))
+      var(--el-ease-standard);
   }
 
   &__panel {
@@ -76,6 +78,7 @@
     inset-block-start: calc(100% + var(--el-space-1));
     inset-inline-start: 0;
     display: none;
+    flex-direction: column;
     box-sizing: border-box;
     width: 100%;
     max-height: 16rem;
@@ -84,11 +87,28 @@
     border-radius: var(--el-radius-xs);
     background: var(--el-color-surface);
     box-shadow: var(--el-shadow-3);
+    opacity: 0;
+    pointer-events: none;
+    translate: 0 calc(-0.25rem * var(--el-motion-scale, 1));
+
+    // 150 ms, so the fade is short enough for reduced motion too;
+    // --el-motion-scale takes out the movement.
+    transition:
+      opacity var(--el-duration-fast) var(--el-ease-standard),
+      translate var(--el-duration-fast) var(--el-ease-standard),
+      display var(--el-duration-fast) allow-discrete;
   }
 
   &__panel--open {
     display: flex;
-    flex-direction: column;
+    opacity: 1;
+    pointer-events: auto;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(-0.25rem * var(--el-motion-scale, 1));
+    }
   }
 
   &__toolbar {

@@ -1,5 +1,6 @@
 import {
   afterRenderEffect,
+  type AnimationCallbackEvent,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -9,6 +10,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { elLeave } from '../motion/motion';
 import { EL_POPOVER } from './popover.token';
 import type { ElPopoverPosition } from './popover.token';
 import { popoverPanelPosition } from './popover-position';
@@ -104,6 +106,12 @@ export class ElPopoverPanel {
   private focusable(root: HTMLElement): HTMLElement[] {
     return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
       (el) => !el.hasAttribute('disabled') && el.tabIndex !== -1,
+    );
+  }
+
+  protected onLeave(event: AnimationCallbackEvent): void {
+    void elLeave(event, (panel) =>
+      panel.classList.add('el-popover-panel--leave'),
     );
   }
 

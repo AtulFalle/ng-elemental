@@ -79,7 +79,8 @@ export class MenuDocPage {
 
   protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
 
-  protected readonly manualFilesCode = `ui/menu/menu.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the exit animation)
+ui/menu/menu.ts
 ui/menu/menu.html
 ui/menu/menu.scss
 ui/menu/menu-trigger.ts

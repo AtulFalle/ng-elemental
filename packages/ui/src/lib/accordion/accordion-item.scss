@@ -46,7 +46,7 @@
     font: inherit;
     text-align: start;
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    transition: background-color var(--el-duration-fast) var(--el-ease-standard);
 
     &:disabled {
       color: var(--el-color-disabled);
@@ -93,7 +93,8 @@
     grid-column: 3;
     justify-self: end;
     color: var(--el-color-on-surface-variant);
-    transition: transform 0.2s ease;
+    transition: transform calc(var(--el-duration-normal) * var(--el-motion-scale, 1))
+      var(--el-ease-standard);
   }
 
   &__actions {
@@ -113,7 +114,9 @@
   &__panel {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows 0.2s ease;
+    transition: grid-template-rows
+      calc(var(--el-duration-normal) * var(--el-motion-scale, 1))
+      var(--el-ease-standard);
 
     &--open {
       grid-template-rows: 1fr;
@@ -127,6 +130,9 @@
     color: var(--el-color-on-surface-variant);
     font-size: 0.875rem;
     line-height: 1.5;
+    transition: padding-bottom
+      calc(var(--el-duration-normal) * var(--el-motion-scale, 1))
+      var(--el-ease-standard);
   }
 
   &__panel--open &__panel-inner {

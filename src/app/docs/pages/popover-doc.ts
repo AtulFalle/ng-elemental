@@ -114,7 +114,8 @@ export class PopoverDocPage {
 
   protected readonly addCode = `npx @ng-elemental/cli add popover`;
 
-  protected readonly manualFilesCode = `ui/popover/popover.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the exit animation)
+ui/popover/popover.ts
 ui/popover/popover.html
 ui/popover/popover.scss
 ui/popover/popover-trigger.ts

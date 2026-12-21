@@ -5,6 +5,10 @@
   border-radius: var(--el-radius-md);
   background: var(--el-color-surface-container-low);
   overflow: hidden;
+
+  // Clip again only after a closing select list has faded out (page.scss opens
+  // the frame while the list is open).
+  transition: overflow 0s var(--el-duration-fast) allow-discrete;
 }
 
 .docs-example__toolbar {
