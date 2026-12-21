@@ -408,6 +408,11 @@ export {
 } from './lib/theme/theme';
 export { EL_TILT_MAX_ANGLE, ElTilt } from './lib/tilt/tilt';
 export {
+  ElSpotlight,
+  ElSpotlightGroup,
+  type ElSpotlightColor,
+} from './lib/spotlight/spotlight';
+export {
   EL_MOTION_OPTIONS,
   ElMotion,
   elInViewport,
@@ -429,6 +434,24 @@ export {
   type ElSplitTextPreset,
   type ElSplitTextTrigger,
 } from './lib/split-text/split-text';
+export { EL_MAGNET_MAX_OFFSET, ElMagnet } from './lib/magnet/magnet';
+export {
+  ElDecryptText,
+  type ElDecryptTextCharset,
+  type ElDecryptTextOrder,
+  type ElDecryptTextTrigger,
+} from './lib/decrypt-text/decrypt-text';
+export {
+  ElShinyText,
+  type ElShinyTextVariant,
+} from './lib/shiny-text/shiny-text';
+export {
+  ElReveal,
+  ElRevealGroup,
+  type ElRevealMode,
+  type ElRevealPreset,
+  type ElRevealStaggerFrom,
+} from './lib/reveal/reveal';
 export {
   ElCountUp,
   type ElCountUpEasing,

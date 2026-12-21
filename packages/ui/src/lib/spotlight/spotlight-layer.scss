@@ -1,0 +1,77 @@
+// Set by [elSpotlight] on this element:
+//   --el-spot-x / --el-spot-y  pointer position inside the host, in px
+//   --el-spot-size             diameter of the light, in px
+//   --el-spot-color            a --el-color-* role
+:host {
+  --spotlight-x: var(--el-spot-x, 50%);
+  --spotlight-y: var(--el-spot-y, 50%);
+  --spotlight-radius: calc(var(--el-spot-size, 320px) / 2);
+  --spotlight-color: var(--el-spot-color, var(--el-color-primary));
+
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity
+    calc(var(--el-duration-normal) * var(--el-motion-scale, 1))
+    var(--el-ease-standard);
+}
+
+:host::before,
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+// Soft fill under the pointer.
+:host::before {
+  background: radial-gradient(
+    circle var(--spotlight-radius) at var(--spotlight-x) var(--spotlight-y),
+    color-mix(in srgb, var(--spotlight-color) 10%, transparent),
+    transparent
+  );
+}
+
+// Border ring: the same light, masked to the host's border width.
+:host::after {
+  padding: var(--el-border-width, 1px);
+  background: radial-gradient(
+    circle var(--spotlight-radius) at var(--spotlight-x) var(--spotlight-y),
+    color-mix(in srgb, var(--spotlight-color) 85%, transparent),
+    transparent
+  );
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+}
+
+:host(.el-spotlight--on) {
+  opacity: 1;
+}
+
+// Reduced motion: an even ring on hover or focus, nothing follows the pointer.
+:host(.el-spotlight--static)::before {
+  background: none;
+}
+
+:host(.el-spotlight--static)::after {
+  background: color-mix(in srgb, var(--spotlight-color) 55%, transparent);
+}
+
+:host(.el-spotlight--borderless)::after {
+  display: none;
+}
+
+// Without a ring, reduced motion falls back to an even tint.
+:host(.el-spotlight--static.el-spotlight--borderless)::before {
+  background: color-mix(in srgb, var(--spotlight-color) 6%, transparent);
+}
+
+@media (forced-colors: active) {
+  :host {
+    display: none;
+  }
+}
