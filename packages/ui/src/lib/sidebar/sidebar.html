@@ -37,7 +37,16 @@
       <ng-content select="[elSidebarHeader]" />
     </div>
     <div class="el-sidebar__scroll" (scroll)="tip.set(null)">
-      <ng-content />
+      <div
+        #items
+        class="el-sidebar__items"
+        [class.el-sidebar__items--indicated]="indicated()"
+      >
+        @if (indicated()) {
+        <span class="el-sidebar__indicator" role="presentation"></span>
+        }
+        <ng-content />
+      </div>
     </div>
     <div class="el-sidebar__footer">
       <ng-content select="[elSidebarFooter]" />

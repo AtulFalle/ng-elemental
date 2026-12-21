@@ -18,6 +18,31 @@
   border-left: var(--el-border-width) solid var(--docs-border);
 }
 
+// One marker slides between the entries; the entry's own is for reduced motion.
+.docs-toc__list--indicated {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--el-border-width-thick);
+    height: var(--el-indicator-height);
+    background: var(--docs-accent);
+    transform: translate(var(--el-indicator-x), var(--el-indicator-y));
+  }
+
+  &[data-el-sliding]::before {
+    transition: transform var(--el-duration-normal) var(--el-ease-emphasized),
+      height var(--el-duration-normal) var(--el-ease-emphasized);
+  }
+
+  .docs-toc__link {
+    border-left-color: transparent;
+  }
+}
+
 .docs-toc__item {
   margin: 0;
 }

@@ -4,6 +4,8 @@ import {
 } from '@angular/core';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideElTheme } from '@ng-elemental/ui/theme/theme';
+import { provideElMotion } from '@ng-elemental/ui/motion/motion';
+import { storedMotionChoice } from './docs/ui/docs-motion-choice';
 import { appRoutes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -16,6 +18,7 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'top',
       }),
     ),
+    provideElMotion({ reducedMotion: storedMotionChoice() }),
     provideElTheme({ mode: 'light' }),
   ],
 };

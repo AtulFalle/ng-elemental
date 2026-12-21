@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+.wall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-4);
+
+  &__item {
+    display: flex;
+    gap: var(--el-space-3);
+    align-items: center;
+    height: 4rem;
+    padding-inline: var(--el-space-5);
+    border: var(--el-border-width) solid var(--docs-border);
+    border-radius: var(--el-radius-md);
+    background: var(--docs-surface);
+    box-shadow: var(--el-shadow-xs);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  el-slide-toggle,
+  el-checkbox {
+    display: flex;
+  }
+
+  &__text {
+    font-weight: 500;
+  }
+
+  &__muted {
+    color: var(--docs-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar {
+    width: 7rem;
+  }
+
+  &__ok {
+    color: var(--el-color-success);
+  }
+}
+
+// At rest the rows wrap, so they need the page's margin.
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    padding-inline: var(--el-space-6);
+  }
+}

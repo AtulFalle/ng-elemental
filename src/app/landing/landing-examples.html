@@ -1,6 +1,6 @@
-<div class="examples" elRevealGroup elSpotlightGroup [stagger]="70">
+<div class="examples" elRevealGroup elSpotlightGroup [stagger]="110">
   <div class="examples__main">
-    <el-card elReveal elSpotlight class="examples__card">
+    <el-card elReveal [revealDistance]="40" elSpotlight class="examples__card">
       <div class="examples__content" elCardContent>
         <div class="examples__row">
           <h3 class="examples__title">Invoices</h3>
@@ -42,6 +42,7 @@
       <div class="examples__column">
         <el-card
           elReveal
+          [revealDistance]="40"
           elSpotlight
           class="examples__card examples__card--grow"
         >
@@ -113,7 +114,12 @@
       </div>
 
       <div class="examples__column">
-        <el-card elReveal elSpotlight class="examples__card">
+        <el-card
+          elReveal
+          [revealDistance]="40"
+          elSpotlight
+          class="examples__card"
+        >
           <div class="examples__content" elCardContent>
             <div>
               <h3 class="examples__title">Team</h3>
@@ -147,6 +153,7 @@
 
         <el-card
           elReveal
+          [revealDistance]="40"
           elSpotlight
           class="examples__card examples__card--grow"
         >
@@ -171,7 +178,7 @@
   </div>
 
   <div class="examples__column">
-    <el-card elReveal elSpotlight class="examples__card">
+    <el-card elReveal [revealDistance]="40" elSpotlight class="examples__card">
       <div class="examples__content" elCardContent>
         <el-stat
           label="Received this month"
@@ -228,7 +235,12 @@
       </div>
     </el-card>
 
-    <el-card elReveal elSpotlight class="examples__card examples__card--grow">
+    <el-card
+      elReveal
+      [revealDistance]="40"
+      elSpotlight
+      class="examples__card examples__card--grow"
+    >
       <div class="examples__content" elCardContent>
         <div>
           <h3 class="examples__title">Time off</h3>
