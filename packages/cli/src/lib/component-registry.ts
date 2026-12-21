@@ -652,6 +652,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['split-text'],
   },
   {
+    name: 'decrypt-text',
+    assetGlobs: ['decrypt-text.{ts,html,scss}'],
+    requiredBasenames: ['decrypt-text'],
+  },
+  {
     name: 'count-up',
     assetGlobs: ['count-up.{ts,html,scss}'],
     requiredBasenames: ['count-up'],

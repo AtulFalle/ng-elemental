@@ -950,6 +950,11 @@
             "output": "registry/split-text"
           },
           {
+            "glob": "decrypt-text.{ts,html,scss}",
+            "input": "packages/ui/src/lib/decrypt-text",
+            "output": "registry/decrypt-text"
+          },
+          {
             "glob": "count-up.{ts,html,scss}",
             "input": "packages/ui/src/lib/count-up",
             "output": "registry/count-up"

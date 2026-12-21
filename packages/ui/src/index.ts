@@ -429,6 +429,12 @@ export {
   type ElSplitTextTrigger,
 } from './lib/split-text/split-text';
 export {
+  ElDecryptText,
+  type ElDecryptTextCharset,
+  type ElDecryptTextOrder,
+  type ElDecryptTextTrigger,
+} from './lib/decrypt-text/decrypt-text';
+export {
   ElCountUp,
   type ElCountUpEasing,
   type ElCountUpFormat,
