@@ -10,10 +10,42 @@
 }
 
 .el-nav {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   min-width: 0;
   margin: 0;
   padding: 0.25rem 0;
+
+  // Behind the items, over the box of the active one.
+  &__indicator {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--el-indicator-width);
+    height: var(--el-indicator-height);
+    pointer-events: none;
+    transform: translate(var(--el-indicator-x), var(--el-indicator-y));
+  }
+
+  &--rail &__indicator {
+    border-left: 2px solid var(--el-color-primary);
+  }
+
+  &--soft &__indicator {
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-secondary-container);
+  }
+
+  &[data-el-sliding] &__indicator {
+    transition-duration: calc(
+      var(--el-duration-normal) * var(--el-motion-scale, 1)
+    );
+    transition-property: transform, width, height;
+    transition-timing-function: var(--el-ease-emphasized);
+  }
 }

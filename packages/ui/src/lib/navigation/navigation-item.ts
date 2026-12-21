@@ -131,6 +131,7 @@ export class ElNavItem implements ElNavItemLevel {
     [`el-nav-item--${this.nav.size()}`]: true,
     [`el-nav-item--${this.nav.appearance()}`]: true,
     'el-nav-item--active': this.active(),
+    'el-nav-item--indicated': this.nav.indicated(),
     'el-nav-item--expanded': this.expanded(),
     'el-nav-item--disabled': this.isDisabled(),
     'el-nav-item--parent': this.canExpand(),

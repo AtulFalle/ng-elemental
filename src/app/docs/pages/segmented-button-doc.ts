@@ -66,7 +66,8 @@ filter = signal('unpaid');`;
 
   protected readonly addCode = `npx @ng-elemental/cli add segmented-button`;
 
-  protected readonly manualFilesCode = `ui/segmented-button/segmented-button.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the sliding indicator)
+ui/segmented-button/segmented-button.ts
 ui/segmented-button/segmented-button.html
 ui/segmented-button/segmented-button.scss
 ui/segmented-button/segmented-button-item.ts
@@ -150,6 +151,13 @@ ui/segmented-button/segmented-button.token.ts`;
       type: 'string',
       default: '—',
       description: 'Accessible name of the radiogroup. Set it: there is no visible label.',
+    },
+    {
+      name: 'indicator',
+      type: "'slide' | 'instant'",
+      default: "'slide'",
+      description:
+        'slide moves the highlight to the new option. instant jumps, as it does under reduced motion.',
     },
   ];
 
