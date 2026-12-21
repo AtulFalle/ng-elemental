@@ -434,3 +434,9 @@ export {
   type ElCountUpFormat,
   type ElCountUpTrigger,
 } from './lib/count-up/count-up';
+export {
+  ElRotatingText,
+  type ElRotatingTextBy,
+  type ElRotatingTextPreset,
+  type ElRotatingTextReducedMode,
+} from './lib/rotating-text/rotating-text';

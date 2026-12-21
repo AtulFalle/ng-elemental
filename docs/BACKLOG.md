@@ -57,7 +57,7 @@ Animated components for our own design system, built from scratch with CSS, the 
 | X2 | Docs: Motion section, live prop playground and replay control | #288 | X1 | done | #313 |
 | X3 | Split Text (`el-split-text`): per-letter / word / line entrance with blur and stagger | #289 | X1 | done | #316 |
 | X4 | Count Up (`el-count-up`): animated number that counts to a value when visible | #290 | X1 | done | #317 |
-| X5 | Rotating Text (`el-rotating-text`): cycle through words with enter/leave motion | #291 | X1 | todo | |
+| X5 | Rotating Text (`el-rotating-text`): cycle through words with enter/leave motion | #291 | X1 | done | #318 |
 | X6 | Text Type (`el-text-type`): typewriter with cursor, delete and loop | #292 | X1 | todo | |
 | X7 | Decrypt Text (`el-decrypt-text`): scramble-then-resolve on view or hover | #293 | X1 | todo | |
 | X8 | Shiny / Gradient Text (`el-shiny-text`): CSS-only light sweep and animated gradient | #294 | X1 | todo | |
