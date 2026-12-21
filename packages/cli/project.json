@@ -990,6 +990,11 @@
             "output": "registry/magnet"
           },
           {
+            "glob": "click-spark.ts",
+            "input": "packages/ui/src/lib/click-spark",
+            "output": "registry/click-spark"
+          },
+          {
             "glob": "count-up.{ts,html,scss}",
             "input": "packages/ui/src/lib/count-up",
             "output": "registry/count-up"

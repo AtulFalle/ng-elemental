@@ -682,6 +682,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['magnet'],
   },
   {
+    name: 'click-spark',
+    assetGlobs: ['click-spark.ts'],
+    requiredBasenames: ['click-spark'],
+  },
+  {
     name: 'count-up',
     assetGlobs: ['count-up.{ts,html,scss}'],
     requiredBasenames: ['count-up'],

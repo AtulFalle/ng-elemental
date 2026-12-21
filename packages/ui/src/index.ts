@@ -453,6 +453,10 @@ export {
   type ElRevealStaggerFrom,
 } from './lib/reveal/reveal';
 export {
+  ElClickSpark,
+  type ElClickSparkColor,
+} from './lib/click-spark/click-spark';
+export {
   ElCountUp,
   type ElCountUpEasing,
   type ElCountUpFormat,

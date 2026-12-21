@@ -1,0 +1,186 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Click Spark</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A short burst of lines from the point where a button was clicked. Use it
+      to confirm small actions that have no other visible result, such as
+      copying a command or saving a favourite. It is a directive, so it goes on
+      the button you already have.
+    </p>
+  </header>
+
+  <app-docs-motion-preview
+    label="Click spark"
+    [controls]="controls"
+    [(values)]="values"
+    [code]="heroCode()"
+  >
+    <ng-template appMotionPreviewContent>
+      <div class="docs-spark-demo__row">
+        <el-button
+          elClickSpark
+          [sparkCount]="count()"
+          [sparkSize]="size()"
+          [sparkRadius]="radius()"
+          [sparkDuration]="duration()"
+          [sparkColor]="color()"
+        >
+          Save draft
+        </el-button>
+        <span class="docs-spark-demo__status"
+          >Click the button, or focus it and press Enter.</span
+        >
+      </div>
+    </ng-template>
+  </app-docs-motion-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy this file into your project, with the
+                <a routerLink="/docs/motion">motion base</a> next to it.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Add <code>elClickSpark</code> to any element that is clicked. The burst
+      starts where the pointer was; Enter or Space on a button starts it from
+      the button's centre.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="copy">Copy button</h2>
+    <p class="docs-page__section-lead">
+      Pair the sparks with a label change. The label is what screen readers and
+      people with reduced motion get, so it has to say what happened on its own.
+    </p>
+    <app-docs-motion-preview label="Copy button" [code]="copyCode">
+      <ng-template appMotionPreviewContent>
+        <div class="docs-spark-demo__command">
+          <code>npx &#64;ng-elemental/cli add click-spark</code>
+          <el-button
+            elClickSpark
+            sparkColor="primary"
+            [sparkCount]="6"
+            [sparkRadius]="14"
+            size="sm"
+            variant="ghost"
+            (click)="copy()"
+          >
+            {{ copied() ? 'Copied' : 'Copy' }}
+          </el-button>
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="favourite">Favourite toggle</h2>
+    <p class="docs-page__section-lead">
+      More lines and a wider radius read as a bigger moment. Keep it for actions
+      people take a few times a session, not on every row of a table.
+    </p>
+    <app-docs-motion-preview label="Favourite toggle" [code]="favouriteCode">
+      <ng-template appMotionPreviewContent>
+        <div class="docs-spark-demo__row">
+          <el-button
+            elClickSpark
+            sparkColor="error"
+            [sparkCount]="12"
+            [sparkRadius]="24"
+            variant="icon"
+            iconStart="heart"
+            [iconVariant]="favourite() ? 'solid' : 'regular'"
+            [ariaLabel]="favourite() ? 'Remove from favourites' : 'Add to favourites'"
+            (click)="favourite.set(!favourite())"
+          />
+          <span class="docs-spark-demo__status" aria-live="polite">
+            {{ favourite() ? 'Saved to favourites' : 'Not in favourites' }}
+          </span>
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The canvas is <code>aria-hidden</code> and has
+        <code>pointer-events: none</code>, so it is never announced and never
+        takes a click meant for the button.
+      </li>
+      <li>
+        Enter and Space on a button produce the same burst as a click, from the
+        centre of the host.
+      </li>
+      <li>
+        With <code>prefers-reduced-motion: reduce</code> or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code> no
+        sparks are drawn; the click itself is unchanged.
+      </li>
+      <li>
+        Nothing is added to the page until the first click, and the canvas is
+        removed as soon as the last burst ends. Server rendering outputs only
+        the host.
+      </li>
+      <li>
+        A static host gets <code>position: relative</code> while a burst plays,
+        and an inline host becomes <code>inline-block</code>, so the canvas can
+        sit over it. An ancestor with <code>overflow: hidden</code> clips the
+        sparks.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Colours come from <code>--el-color-*</code> roles and are read when the
+      burst starts, so they follow the theme. With the default
+      <code>sparkColor="current"</code> the sparks use the host's text colour.
+      Frames come from the shared loop in the
+      <a routerLink="/docs/motion">motion base</a>.
+    </p>
+    <app-code-block [code]="tokensCode" language="scss" />
+  </section>
+</article>
