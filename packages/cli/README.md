@@ -140,6 +140,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `rotating-text` | `el-rotating-text` | `ElRotatingText` |
 | `dock` | `el-dock`, `el-dock-item` | `ElDock`, `ElDockItem` |
 | `text-type` | `el-text-type` | `ElTextType` |
+| `card-stack` | `el-card-stack`, `[elStackCard]` | `ElCardStack`, `ElStackCard` |
 | `border-beam` | `[elBorderBeam]` | `ElBorderBeam` |
 | `tabs` | `el-tabs`, `el-tab` | `ElTabs`, `ElTab`, `ElTabContent`, `ElTabLabel` |
 | `stepper` | `el-stepper`, `el-step` | `ElStepper`, `ElStep`, `ElStepContent` |

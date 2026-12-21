@@ -138,6 +138,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Rotating Text', path: '/docs/components/rotating-text', group: 'Motion' },
   { label: 'Dock', path: '/docs/components/dock', group: 'Motion' },
   { label: 'Text Type', path: '/docs/components/text-type', group: 'Motion' },
+  { label: 'Card Stack', path: '/docs/components/card-stack', group: 'Motion' },
   { label: 'Border Beam', path: '/docs/components/border-beam', group: 'Motion' },
 ];
 

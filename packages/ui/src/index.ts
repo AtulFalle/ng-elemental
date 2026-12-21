@@ -496,6 +496,13 @@ export {
   type ElTextTypeTrigger,
 } from './lib/text-type/text-type';
 export {
+  ElCardStack,
+  ElStackCard,
+  type ElCardStackDirection,
+  type ElCardStackMode,
+  type ElCardStackSwipe,
+} from './lib/card-stack/card-stack';
+export {
   ElBorderBeam,
   ElBorderBeamLayer,
   type ElBorderBeamColor,
