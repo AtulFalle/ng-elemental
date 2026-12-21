@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElDateRangePicker, type ElDateRange } from '@ng-elemental/ui/datepicker/date-range-picker';
+import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -15,6 +16,7 @@ import { PropsTable } from '../ui/props-table';
   imports: [
     RouterLink,
     ElDateRangePicker,
+    ElFormError,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -30,20 +32,26 @@ import { PropsTable } from '../ui/props-table';
 export class DateRangePickerDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly range = signal<ElDateRange>({
-    start: new Date(2026, 7, 14),
-    end: new Date(2026, 7, 20),
+  protected readonly period = signal<ElDateRange>({
+    start: new Date(2026, 11, 1),
+    end: new Date(2026, 11, 31),
   });
-  protected readonly emptyRange = signal<ElDateRange>({
-    start: null,
-    end: null,
+  protected readonly leave = signal<ElDateRange>({ start: null, end: null });
+  protected readonly report = signal<ElDateRange>({ start: null, end: null });
+  protected readonly firstDay = new Date(2027, 0, 4);
+  protected readonly lastDay = new Date(2027, 2, 31);
+  protected readonly leaveText = computed(() => {
+    const { start, end } = this.leave();
+    if (!start || !end) {
+      return start ? 'Now pick the last day' : 'Nothing picked yet';
+    }
+    const days = Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
+    return days === 1 ? '1 day off' : `${days} days off`;
   });
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add input
-npx @ng-elemental/cli add segmented-button
-npx @ng-elemental/cli add datepicker`;
+  protected readonly addCode = `npx @ng-elemental/cli add datepicker`;
+
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon input segmented-button`;
 
   protected readonly manualFilesCode = `ui/datepicker/date.ts
 ui/datepicker/calendar.ts
@@ -62,33 +70,44 @@ ui/datepicker/date-range-picker.ts
 ui/datepicker/date-range-picker.html
 ui/datepicker/date-range-picker.scss`;
 
-  protected readonly importSnippet = `import { ElDateRangePicker } from './ui/datepicker/date-range-picker';`;
+  protected readonly importSnippet = `import { ElDateRangePicker, type ElDateRange } from './ui/datepicker/date-range-picker';`;
 
-  protected readonly usageSnippet = `<el-date-range-picker
-  [(value)]="range"
-  placeholder="Select date range"
-  ariaLabel="Date range"
-/>`;
+  protected readonly usageSnippet = `<el-date-range-picker [(value)]="period" ariaLabel="Billing period" />
 
-  protected readonly heroCode = `<div class="docs-datepicker-demo docs-datepicker-demo--range">
-  <el-date-range-picker
-    [(value)]="range"
-    placeholder="Select date range"
-    ariaLabel="Date range"
-  />
-</div>`;
+// component
+period = signal<ElDateRange>({ start: null, end: null });`;
 
-  protected readonly emptyCode = `<div class="docs-datepicker-demo docs-datepicker-demo--range">
-  <el-date-range-picker
-    [(value)]="emptyRange"
-    placeholder="Select date range"
-    ariaLabel="Empty range"
-  />
-</div>`;
+  protected readonly heroCode = `<el-date-range-picker [(value)]="period" ariaLabel="Billing period" />`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+  protected readonly limitCode = `<el-date-range-picker
+  [(value)]="leave"
+  [min]="firstDay"
+  [max]="lastDay"
+  placeholder="First and last day off"
+  ariaLabel="Leave request"
+/>
+
+// component
+leave = signal<ElDateRange>({ start: null, end: null });
+firstDay = new Date(2027, 0, 4); // months count from 0
+lastDay = new Date(2027, 2, 31);`;
+
+  protected readonly statesCode = `<el-date-range-picker
+  [(value)]="report"
+  [error]="!report().end"
+  placeholder="Choose two days"
+  ariaLabel="Report period"
+/>
+@if (!report().end) {
+  <el-form-error>Choose the first and the last day.</el-form-error>
+}
+
+<el-date-range-picker [value]="period()" disabled ariaLabel="Closed period" />`;
+
+  protected readonly scopedTokensCode = `// Picked days follow the brand colour of this area only.
+.booking {
+  --el-color-primary: var(--el-color-info);
+  --el-color-on-primary: var(--el-color-on-info);
 }`;
 
   protected readonly rangeProps: PropDefinition[] = [
@@ -97,56 +116,56 @@ ui/datepicker/date-range-picker.scss`;
       type: '{ start: Date | null; end: Date | null }',
       default: '{ start: null, end: null }',
       description:
-        'Selected range (two-way). The panel closes when both ends are set.',
+        'The two days. Bind [(value)].',
     },
     {
       name: 'min',
       type: 'Date | null',
       default: 'null',
-      description: 'Earliest selectable day.',
+      description: 'First day that can be picked.',
     },
     {
       name: 'max',
       type: 'Date | null',
       default: 'null',
-      description: 'Latest selectable day.',
+      description: 'Last day that can be picked.',
     },
     {
       name: 'locale',
       type: 'string',
       default: 'undefined',
-      description: 'Weekday names and month title. Fields stay DD-MM-YYYY.',
+      description: 'Language of the weekday and month names, for example de-DE. Also decides the first day of the week, Sunday without it.',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Trigger size.',
+      description: 'Height and text size of the trigger.',
     },
     {
       name: 'placeholder',
       type: 'string',
       default: "'Select date range'",
-      description: 'Trigger text when both ends are empty.',
+      description: 'Text while nothing is picked.',
     },
     {
       name: 'disabled',
       type: 'boolean',
       default: 'false',
-      description: 'Disables the trigger and panel.',
+      description: 'Locks the field.',
     },
     {
       name: 'error',
       type: 'boolean',
       default: 'false',
       description:
-        'Error border on the trigger and aria-invalid. Pair with el-form-error for message text.',
+        'Error border and aria-invalid.',
     },
     {
       name: 'ariaLabel',
       type: 'string',
       default: 'undefined',
-      description: 'Accessible name for the trigger.',
+      description: 'Name of the trigger and of the panel.',
     },
   ];
 }
