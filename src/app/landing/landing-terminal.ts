@@ -9,6 +9,7 @@ import {
   ElAnimatedList,
   ElAnimatedListItem,
 } from '@ng-elemental/ui/animated-list/animated-list';
+import { ElBorderBeam } from '@ng-elemental/ui/border-beam/border-beam';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElMotion } from '@ng-elemental/ui/motion/motion';
 import { ElTextType } from '@ng-elemental/ui/text-type/text-type';
@@ -19,9 +20,20 @@ const COMMAND = 'npx @ng-elemental/cli add button card';
 @Component({
   selector: 'app-landing-terminal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ElAnimatedList, ElAnimatedListItem, ElButton, ElTextType],
+  imports: [
+    ElAnimatedList,
+    ElAnimatedListItem,
+    ElBorderBeam,
+    ElButton,
+    ElTextType,
+  ],
   template: `
-    <div class="terminal">
+    <div
+      class="terminal"
+      elBorderBeam
+      [beamDuration]="8"
+      [beamColors]="['info', 'success']"
+    >
       <div class="terminal__line">
         <span class="terminal__prompt" aria-hidden="true">$</span>
         <el-text-type

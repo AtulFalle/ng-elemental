@@ -1,0 +1,23 @@
+/// Blocks of a new page fade in and rise, one after another. Uses the motion
+/// tokens, so reduced motion switches it off.
+@mixin rise {
+  animation: page-rise calc(var(--el-duration-slow) * var(--el-motion-scale))
+    var(--el-ease-decelerate) backwards;
+
+  @for $i from 2 through 5 {
+    &:nth-child(#{$i}) {
+      animation-delay: calc(#{$i - 1} * 70ms * var(--el-motion-scale));
+    }
+  }
+
+  &:nth-child(n + 6) {
+    animation-delay: calc(350ms * var(--el-motion-scale));
+  }
+}
+
+@keyframes page-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}

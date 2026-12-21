@@ -5,6 +5,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElBackground } from '@ng-elemental/ui/background/background';
 import { ElMagnet } from '@ng-elemental/ui/magnet/magnet';
 import { ElReveal, ElRevealGroup } from '@ng-elemental/ui/reveal/reveal';
 import {
@@ -13,12 +14,14 @@ import {
 } from '@ng-elemental/ui/segmented-button/segmented-button';
 import { ElSplitText } from '@ng-elemental/ui/split-text/split-text';
 import { COMPONENT_GROUPS, COMPONENT_PAGES, DOCS_VERSION } from '../docs/nav';
+import { DocsMotionChoice } from '../docs/ui/docs-motion-choice';
 import { DocsSearch } from '../docs/ui/docs-search';
 import { DocsSnippet } from '../docs/ui/docs-snippet';
 import { DocsThemeToggle } from '../docs/ui/docs-theme-toggle';
 import { LandingExamples } from './landing-examples';
 import { LandingMotion } from './landing-motion';
 import { LandingTerminal } from './landing-terminal';
+import { LandingWall } from './landing-wall';
 
 /** `--el-color-primary`, `-on-primary` and `-primary-hover` for the examples. */
 const COLOURS: Record<string, readonly [string, string, string]> = {
@@ -44,18 +47,21 @@ const COLOURS: Record<string, readonly [string, string, string]> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    ElBackground,
     ElMagnet,
     ElReveal,
     ElRevealGroup,
     ElSegmentedButton,
     ElSegmentedButtonItem,
     ElSplitText,
+    DocsMotionChoice,
     DocsSearch,
     DocsSnippet,
     DocsThemeToggle,
     LandingExamples,
     LandingMotion,
     LandingTerminal,
+    LandingWall,
   ],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',

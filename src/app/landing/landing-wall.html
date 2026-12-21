@@ -1,0 +1,87 @@
+<div class="wall">
+  <el-marquee
+    ariaLabel="Components, first row"
+    [gap]="16"
+    [speed]="48"
+    [(paused)]="paused"
+  >
+    <div *elMarqueeItem class="wall__item">
+      <el-button size="sm">Save invoice</el-button>
+      <el-button size="sm" variant="outline">Preview</el-button>
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <el-slide-toggle [checked]="true">Email receipts</el-slide-toggle>
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <el-avatar size="sm" initials="PR" alt="Priya Raman" />
+      <span class="wall__text">Priya left a comment</span>
+      <span class="wall__muted">2 min</span>
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <el-badge size="sm" color="success" content="Paid" />
+      <el-badge size="sm" color="error" content="Overdue" />
+      <el-badge size="sm" color="neutral" content="Draft" />
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <span class="wall__text">Uploading contract.pdf</span>
+      <el-progress
+        class="wall__bar"
+        size="sm"
+        [value]="68"
+        aria-label="Upload"
+      />
+      <span class="wall__muted">68%</span>
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <el-segmented-button size="sm" value="week" ariaLabel="Period">
+        <el-segmented-button-item value="day">Day</el-segmented-button-item>
+        <el-segmented-button-item value="week">Week</el-segmented-button-item>
+        <el-segmented-button-item value="month">Month</el-segmented-button-item>
+      </el-segmented-button>
+    </div>
+  </el-marquee>
+
+  <el-marquee
+    ariaLabel="Components, second row"
+    direction="right"
+    [gap]="16"
+    [speed]="40"
+    [(paused)]="paused"
+  >
+    <div *elMarqueeItem class="wall__item">
+      <el-chip type="filter" [selected]="true">Assigned to me</el-chip>
+      <el-chip type="filter">Has pull request</el-chip>
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <el-checkbox [checked]="true">Send a copy to accounting</el-checkbox>
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <el-icon name="circle-check" size="sm" class="wall__ok" />
+      <span class="wall__text">Payment received</span>
+      <span class="wall__muted">€1,840.00</span>
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <el-button size="sm" variant="secondary" iconStart="download"
+        >Export CSV</el-button
+      >
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <el-avatar size="sm" initials="TV" alt="Tomás Vega" />
+      <el-avatar size="sm" initials="HS" alt="Hana Sato" />
+      <span class="wall__text">2 people are viewing</span>
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <el-slide-toggle>Dark mode</el-slide-toggle>
+    </div>
+    <div *elMarqueeItem class="wall__item">
+      <span class="wall__text">Storage</span>
+      <el-progress
+        class="wall__bar"
+        size="sm"
+        [value]="42"
+        aria-label="Storage used"
+      />
+      <span class="wall__muted">4.2 of 10 GB</span>
+    </div>
+  </el-marquee>
+</div>

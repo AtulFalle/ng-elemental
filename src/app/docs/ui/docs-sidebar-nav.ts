@@ -52,7 +52,7 @@ export class DocsSidebarNav {
   /** Scrolls the list, not the page, and only when the current row is out of view. */
   private showActive(): void {
     const row = this.host.querySelector('[aria-current="page"]');
-    const list = this.host.parentElement;
+    const list = this.host.closest('.el-sidebar__scroll');
     if (!row || !list) {
       return;
     }

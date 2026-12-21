@@ -323,6 +323,13 @@ ui/sidebar/sidebar.token.ts`;
         'el-sidebar. Against the edge, or a panel with space around it.',
     },
     {
+      name: 'indicator',
+      type: "'slide' | 'instant'",
+      default: "'slide'",
+      description:
+        'el-sidebar. Moves the highlight to the new current item, or jumps.',
+    },
+    {
       name: 'ariaLabel',
       type: 'string',
       default: "'Main menu'",

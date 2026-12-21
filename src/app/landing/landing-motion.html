@@ -99,4 +99,42 @@
       Move the pointer through it. It rests off screen.
     </p>
   </article>
+
+  <article class="tiles__tile" elReveal>
+    <div class="tiles__stage">
+      <p class="tiles__big">
+        Send it to
+        <el-rotating-text [words]="['your bank', 'your team', 'accounting']" />
+      </p>
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/rotating-text">Rotating Text</a>
+    </h3>
+    <p class="tiles__muted">The width follows each word.</p>
+  </article>
+
+  <article class="tiles__tile" elReveal>
+    <div class="tiles__stage">
+      <div class="tiles__beam" elTilt tiltGlare [tiltMax]="14">
+        <p class="tiles__strong">Annual plan</p>
+        <p class="tiles__muted">€290 a year, two months free</p>
+      </div>
+    </div>
+    <h3 class="tiles__name"><a routerLink="/docs/components/tilt">Tilt</a></h3>
+    <p class="tiles__muted">Move the pointer over the card.</p>
+  </article>
+
+  <article class="tiles__tile" elReveal>
+    <div class="tiles__stage">
+      <el-shiny-text class="tiles__big"
+        >Thinking about your question</el-shiny-text
+      >
+      <el-button elClickSpark sparkColor="info">Click me</el-button>
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/shiny-text">Shiny Text</a> and
+      <a routerLink="/docs/components/click-spark">Click Spark</a>
+    </h3>
+    <p class="tiles__muted">For work in progress, and a small thank you.</p>
+  </article>
 </div>

@@ -5,11 +5,14 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
+import { type ElIndicator, elSelectionIndicator } from '../motion/motion';
 import { ElSheet } from '../sheet/sheet';
 import { ElTooltipBubble } from '../tooltip/tooltip-bubble';
 import {
@@ -77,6 +80,9 @@ export class ElSidebar implements ElSidebarPanel {
   /** Names the navigation, and titles the sheet on narrow screens. */
   readonly ariaLabel = input('Main menu');
 
+  /** `slide` moves the highlight to the new current item; `instant` jumps. */
+  readonly indicator = input<ElIndicator>('slide');
+
   readonly id = `el-sidebar-${ElSidebar.nextId++}`;
 
   protected readonly context = inject(EL_SIDEBAR);
@@ -93,9 +99,35 @@ export class ElSidebar implements ElSidebarPanel {
   );
   protected readonly tip = signal<Tip | null>(null);
 
+  private readonly items = viewChild<ElementRef<HTMLElement>>('items');
+  /** The router and folded groups change attributes, which no signal reports. */
+  private readonly changes = signal(0);
+  protected readonly indicated = elSelectionIndicator({
+    container: () => this.items()?.nativeElement,
+    selector: '.el-sidebar-item[aria-current]:not([inert] *)',
+    mode: this.indicator,
+    track: () => [this.changes(), this.context.collapsed()],
+  });
+
   constructor() {
     afterNextRender(() => this.pending.set(false));
     inject(DestroyRef).onDestroy(this.context.register(this));
+
+    effect((onCleanup) => {
+      const items = this.items()?.nativeElement;
+      if (!items || typeof MutationObserver === 'undefined') {
+        return;
+      }
+      const observer = new MutationObserver(() =>
+        this.changes.update((count) => count + 1),
+      );
+      observer.observe(items, {
+        subtree: true,
+        childList: true,
+        attributeFilter: ['aria-current', 'inert'],
+      });
+      onCleanup(() => observer.disconnect());
+    });
   }
 
   contains(node: Node | null): boolean {
