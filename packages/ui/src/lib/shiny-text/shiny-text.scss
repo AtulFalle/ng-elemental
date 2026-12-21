@@ -1,0 +1,74 @@
+// Registered so the position interpolates smoothly and only a custom property
+// animates.
+@property --el-shiny-text-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+:host {
+  // Base text colour meets 4.5:1 on surface in both themes; the band is the
+  // full-contrast text colour.
+  --el-shiny-text-base: var(--el-color-on-surface-variant);
+  --el-shiny-text-highlight: var(--el-color-on-surface);
+  --el-shiny-text-x: 0%;
+
+  display: inline;
+  color: var(--el-shiny-text-base);
+  background-repeat: no-repeat;
+  background-clip: text;
+  background-position: var(--el-shiny-text-x) 0;
+  animation: el-shiny-text-sweep var(--el-shiny-text-speed, 3s) linear infinite;
+  box-decoration-break: clone;
+}
+
+:host(.el-shiny-text--shine) {
+  color: transparent;
+  background-image: linear-gradient(
+    105deg,
+    var(--el-shiny-text-base) 40%,
+    var(--el-shiny-text-highlight) 50%,
+    var(--el-shiny-text-base) 60%
+  );
+  background-size: 300% 100%;
+  animation-direction: reverse;
+}
+
+:host(.el-shiny-text--gradient) {
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(
+      --el-shiny-text-colors,
+      var(--el-color-info),
+      var(--el-color-success),
+      var(--el-color-warning),
+      var(--el-color-info)
+    )
+  );
+  background-size: 300% 100%;
+}
+
+:host(.el-shiny-text--paused) {
+  animation-play-state: paused;
+}
+
+// Reduced motion, disabled, server: static colours. Shine rests on the base
+// colour with no band in view.
+:host(.el-shiny-text--still) {
+  animation: none;
+}
+
+:host(.el-shiny-text--shine.el-shiny-text--still) {
+  --el-shiny-text-x: 100%;
+}
+
+@keyframes el-shiny-text-sweep {
+  from {
+    --el-shiny-text-x: 0%;
+  }
+
+  to {
+    --el-shiny-text-x: 100%;
+  }
+}

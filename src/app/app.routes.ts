@@ -166,6 +166,28 @@ export const appRoutes: Route[] = [
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
       },
       {
+        path: 'components/decrypt-text',
+        loadComponent: () =>
+          import('./docs/pages/decrypt-text-doc').then(
+            (m) => m.DecryptTextDocPage,
+          ),
+      },
+      {
+        path: 'components/shiny-text',
+        loadComponent: () =>
+          import('./docs/pages/shiny-text-doc').then((m) => m.ShinyTextDocPage),
+      },
+      {
+        path: 'components/reveal',
+        loadComponent: () =>
+          import('./docs/pages/reveal-doc').then((m) => m.RevealDocPage),
+      },
+      {
+        path: 'components/magnet',
+        loadComponent: () =>
+          import('./docs/pages/magnet-doc').then((m) => m.MagnetDocPage),
+      },
+      {
         path: 'components/count-up',
         loadComponent: () =>
           import('./docs/pages/count-up-doc').then((m) => m.CountUpDocPage),

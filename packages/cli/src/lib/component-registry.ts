@@ -657,6 +657,26 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['split-text'],
   },
   {
+    name: 'decrypt-text',
+    assetGlobs: ['decrypt-text.{ts,html,scss}'],
+    requiredBasenames: ['decrypt-text'],
+  },
+  {
+    name: 'shiny-text',
+    assetGlobs: ['shiny-text.{ts,scss}'],
+    requiredBasenames: ['shiny-text'],
+  },
+  {
+    name: 'reveal',
+    assetGlobs: ['reveal.ts'],
+    requiredBasenames: ['reveal'],
+  },
+  {
+    name: 'magnet',
+    assetGlobs: ['magnet.ts'],
+    requiredBasenames: ['magnet'],
+  },
+  {
     name: 'count-up',
     assetGlobs: ['count-up.{ts,html,scss}'],
     requiredBasenames: ['count-up'],

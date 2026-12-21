@@ -1414,6 +1414,121 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'decrypt-text',
+    kind: 'component',
+    title: 'Decrypt Text',
+    description:
+      'Text that starts as random glyphs and resolves into the real string one character at a time, from the start, the end, the centre or in random order. Runs on mount, when scrolled into view, or again on hover. The real text keeps the layout, so the width never changes; screen readers and reduced motion get the plain text.',
+    keywords: [
+      'decrypt',
+      'scramble',
+      'scrambled text',
+      'hacker text',
+      'glitch text',
+      'text reveal',
+      'cipher',
+      'api key reveal',
+      'terminal',
+      'motion',
+    ],
+    selectors: ['el-decrypt-text'],
+    classNames: ['ElDecryptText'],
+    usage: `<el-decrypt-text text="ACCESS GRANTED" trigger="hover" />
+
+<el-decrypt-text text="key_7f3a91c4e2b8d05f6a1c" order="random" charset="hex" />`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/decrypt-text',
+    category: 'motion',
+  },
+  {
+    name: 'shiny-text',
+    kind: 'component',
+    title: 'Shiny Text',
+    description:
+      'CSS-only text effects: a light band sweeping across muted text (shine) or an animated multi-colour fill from theme colour roles (gradient). Projected content stays real text. Stops off-screen, when disabled, and under reduced motion, where it shows static colours.',
+    keywords: [
+      'shiny text',
+      'shimmer text',
+      'shine',
+      'gradient text',
+      'animated gradient',
+      'text sweep',
+      'highlight',
+      'new badge',
+      'motion',
+    ],
+    selectors: ['el-shiny-text'],
+    classNames: ['ElShinyText'],
+    usage: `<el-shiny-text>New in 1.3</el-shiny-text>
+
+<el-shiny-text variant="gradient" [colors]="['info', 'success', 'warning']">Theme anything</el-shiny-text>`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/shiny-text',
+    category: 'motion',
+  },
+  {
+    name: 'reveal',
+    kind: 'component',
+    title: 'Reveal',
+    description:
+      'Attribute directives that animate any element in as it scrolls into view: fade, fade-up, fade-down, slide-left, slide-right, scale or blur. elRevealGroup staggers its children from the start, end or centre. Trigger mode transitions once on screen; scrub mode ties progress to the scroll position with a view timeline and falls back to trigger mode. Content stays visible on the server, under reduced motion, and as soon as focus moves into it.',
+    keywords: [
+      'reveal',
+      'scroll reveal',
+      'scroll animation',
+      'animate on scroll',
+      'fade in',
+      'slide in',
+      'stagger',
+      'entrance',
+      'view timeline',
+      'scroll driven',
+      'motion',
+    ],
+    selectors: ['[elReveal]', '[elRevealGroup]'],
+    classNames: ['ElReveal', 'ElRevealGroup'],
+    usage: `<section elRevealGroup [stagger]="60">
+  <el-card elReveal="fade-up">…</el-card>
+  <el-card elReveal="fade-up">…</el-card>
+</section>
+
+<img elReveal="blur" revealMode="scrub" src="chart.png" alt="Revenue by month" />`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/reveal',
+    category: 'motion',
+  },
+  {
+    name: 'magnet',
+    kind: 'component',
+    title: 'Magnet',
+    description:
+      'Attribute directive that pulls a button, link or icon a few pixels toward the mouse when the pointer comes within magnetRadius px, and springs it back when it leaves. Writes the CSS translate property (composes with existing transforms), capped at 12px so clicks still land. Fine pointers only; no effect on touch, under reduced motion or on the server.',
+    keywords: [
+      'magnet',
+      'magnetic button',
+      'pointer follow',
+      'cursor follow',
+      'hover effect',
+      'attract',
+      'spring',
+      'cta',
+      'micro interaction',
+      'motion',
+    ],
+    selectors: ['[elMagnet]'],
+    classNames: ['ElMagnet'],
+    usage: `<el-button elMagnet>Start free trial</el-button>
+
+<el-button elMagnet [magnetStrength]="0.4" [magnetRadius]="32" variant="icon" iconStart="bold" ariaLabel="Bold" />`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/magnet',
+    category: 'motion',
+  },
+  {
     name: 'theme',
     kind: 'theme',
     title: 'Theme',
