@@ -136,6 +136,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `count-up` | `el-count-up` | `ElCountUp` |
 | `rotating-text` | `el-rotating-text` | `ElRotatingText` |
 | `text-type` | `el-text-type` | `ElTextType` |
+| `border-beam` | `[elBorderBeam]` | `ElBorderBeam` |
 | `tabs` | `el-tabs`, `el-tab` | `ElTabs`, `ElTab`, `ElTabContent`, `ElTabLabel` |
 | `stepper` | `el-stepper`, `el-step` | `ElStepper`, `ElStep`, `ElStepContent` |
 | `accordion` | `el-accordion`, `el-accordion-item` | `ElAccordion`, `ElAccordionItem`, `ElAccordionTitle`, `ElAccordionSubtitle`, `ElAccordionContent` |

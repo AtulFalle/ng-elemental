@@ -1,0 +1,91 @@
+// Set by [elBorderBeam] on this element:
+//   --el-beam-width     ring width, in px
+//   --el-beam-duration  one lap, in s
+//   --el-beam-color     the light (a --el-color-* role)
+//   --el-beam-tail      the fading tail of `beam`
+//   --el-beam-stops     the gradient of `conic`
+
+// Registered so the angle can be animated; the gradient reads it every frame.
+@property --el-beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:host {
+  --border-beam-color: var(--el-beam-color, var(--el-color-primary));
+  --border-beam-tail: var(--el-beam-tail, var(--border-beam-color));
+
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: var(--el-beam-width, 1.5px);
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--el-beam-angle),
+    transparent 0 55%,
+    color-mix(in srgb, var(--border-beam-tail) 30%, transparent) 78%,
+    var(--border-beam-color) 96%,
+    transparent
+  );
+
+  // Only the band between the padding edge and the border edge shows.
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  animation: el-border-beam-turn var(--el-beam-duration, 6s) linear infinite;
+}
+
+:host(.el-border-beam--conic) {
+  background: conic-gradient(
+    from var(--el-beam-angle),
+    var(--el-beam-stops, var(--border-beam-color), var(--border-beam-tail))
+  );
+}
+
+:host(.el-border-beam--pulse) {
+  background: var(--border-beam-color);
+  animation: el-border-beam-pulse calc(var(--el-beam-duration, 6s) / 2)
+    var(--el-ease-standard) infinite alternate;
+}
+
+:host(.el-border-beam--paused) {
+  animation-play-state: paused;
+}
+
+// Reduced motion: a still gradient border.
+:host(.el-border-beam--static) {
+  animation: none;
+}
+
+:host(.el-border-beam--static.el-border-beam--beam) {
+  background: linear-gradient(
+    135deg,
+    var(--border-beam-color),
+    color-mix(in srgb, var(--border-beam-tail) 25%, transparent) 50%,
+    var(--border-beam-color)
+  );
+}
+
+@keyframes el-border-beam-turn {
+  to {
+    --el-beam-angle: 360deg;
+  }
+}
+
+@keyframes el-border-beam-pulse {
+  from {
+    opacity: 0.25;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  :host {
+    display: none;
+  }
+}

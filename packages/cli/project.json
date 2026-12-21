@@ -1010,6 +1010,11 @@
             "output": "registry/text-type"
           },
           {
+            "glob": "border-beam.{ts,scss}",
+            "input": "packages/ui/src/lib/border-beam",
+            "output": "registry/border-beam"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

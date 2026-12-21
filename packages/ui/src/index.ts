@@ -473,3 +473,9 @@ export {
   type ElTextTypeCursor,
   type ElTextTypeTrigger,
 } from './lib/text-type/text-type';
+export {
+  ElBorderBeam,
+  ElBorderBeamLayer,
+  type ElBorderBeamColor,
+  type ElBorderBeamVariant,
+} from './lib/border-beam/border-beam';

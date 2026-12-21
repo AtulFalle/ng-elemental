@@ -702,6 +702,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['text-type'],
   },
   {
+    name: 'border-beam',
+    assetGlobs: ['border-beam.{ts,scss}'],
+    requiredBasenames: ['border-beam'],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],
