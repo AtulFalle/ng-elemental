@@ -1,0 +1,216 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Card Stack</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A pile of cards with one on top. Use it when people should take things one
+      at a time: customer notes, onboarding tips, flash cards, a short review
+      queue. When they need to compare cards or jump to one, use Carousel or a
+      grid.
+    </p>
+  </header>
+
+  <app-docs-motion-preview
+    label="Card Stack"
+    [controls]="controls"
+    [(values)]="values"
+    [code]="heroCode()"
+  >
+    <ng-template appMotionPreviewContent>
+      <div class="docs-stack-demo">
+        <el-card-stack
+          ariaLabel="Customer notes"
+          [mode]="mode()"
+          [visible]="visible()"
+          [offset]="offset()"
+          [rotate]="rotate()"
+        >
+          @for (note of notes; track note.who) {
+          <el-card *elStackCard class="docs-stack-card">
+            <div elCardContent>
+              <p class="docs-stack-card__text">{{ note.text }}</p>
+              <p class="docs-stack-card__who">{{ note.who }}</p>
+            </div>
+          </el-card>
+          }
+          <p elStackEmpty>You have read every note.</p>
+        </el-card-stack>
+      </div>
+    </ng-template>
+  </app-docs-motion-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, with the
+                <a routerLink="/docs/motion">motion base</a> next to them.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put <code>*elStackCard</code> on every card and name the pile with
+      <code>ariaLabel</code>. The pile is as wide as its container and as tall
+      as its tallest card, so give the cards the same <code>min-height</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="two-answers">Two answers</h2>
+    <p class="docs-page__section-lead">
+      <code>swiped</code> says which way the card went, so left and right can
+      mean different things. Dragging is not available to everyone: hide the
+      built-in buttons with <code>[controls]="false"</code> only when you add
+      your own, and call <code>next('left')</code> or
+      <code>next('right')</code> from them.
+    </p>
+    <app-docs-motion-preview label="Expenses to review" [code]="dismissCode">
+      <ng-template appMotionPreviewContent>
+        <div class="docs-stack-demo">
+          <el-card-stack
+            ariaLabel="Expenses to review"
+            mode="dismiss"
+            [controls]="false"
+            (swiped)="review($event)"
+            #pile
+          >
+            @for (expense of expenses; track expense.text) {
+            <el-card *elStackCard class="docs-stack-card">
+              <div elCardContent>
+                <p class="docs-stack-card__text">{{ expense.text }}</p>
+                <p class="docs-stack-card__who">{{ expense.who }}</p>
+              </div>
+            </el-card>
+            }
+            <p elStackEmpty>Nothing left to review.</p>
+          </el-card-stack>
+          <div class="docs-stack-actions">
+            <el-button size="sm" variant="outline" (click)="pile.next('left')"
+              >Send back</el-button
+            >
+            <el-button size="sm" (click)="pile.next('right')"
+              >Approve</el-button
+            >
+          </div>
+          <p class="docs-stack-log" role="status">{{ verdict() }}</p>
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="move-on-by-itself">Move on by itself</h2>
+    <p class="docs-page__section-lead">
+      Set <code>autoAdvance</code> to the time each card stays, in ms. It waits
+      while the pointer is over the pile, while focus is inside and while the
+      pile is off-screen, and a pause button appears next to Next.
+    </p>
+    <app-docs-motion-preview
+      label="Customer notes, moving on"
+      [code]="autoCode"
+    >
+      <ng-template appMotionPreviewContent>
+        <div class="docs-stack-demo">
+          <el-card-stack ariaLabel="Customer notes" [autoAdvance]="4000">
+            @for (note of notes; track note.who) {
+            <el-card *elStackCard class="docs-stack-card">
+              <div elCardContent>
+                <p class="docs-stack-card__text">{{ note.text }}</p>
+                <p class="docs-stack-card__who">{{ note.who }}</p>
+              </div>
+            </el-card>
+            }
+          </el-card-stack>
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+    <p>
+      Not supported yet: swiping up or down, and stacks that jump to a card with
+      an animation. Setting <code>index</code> yourself changes the pile without
+      a throw.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The pile is a <code>region</code> described as "card stack". Only the
+        top card can be read, focused or clicked; the cards behind it are
+        <code>inert</code>.
+      </li>
+      <li>
+        Everything a drag does has a button and a key: Right arrow for the next
+        card, Left for the previous one, swapped in right-to-left pages. Keys
+        typed in a field inside a card stay in the field.
+      </li>
+      <li>
+        The position ("Card 2 of 5") is announced when someone changes the card,
+        and silent while the pile moves on by itself.
+      </li>
+      <li>
+        If focus was inside the thrown card it moves to the Next button. At the
+        end of a pile the button is
+        <code>aria-disabled</code> and keeps focus.
+      </li>
+      <li>
+        A card goes when it is dragged past 30% of its width or flung; otherwise
+        it goes back. A drag that ends on a link does not open it, and vertical
+        swipes still scroll the page.
+      </li>
+      <li>
+        With <code>prefers-reduced-motion: reduce</code> or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code>
+        cards cross-fade in 120 ms, do not follow the pointer and never move on
+        by themselves.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      The cards are yours, so give them an opaque background. The buttons use
+      <code>surface</code>, <code>outline</code> and <code>on-surface</code>.
+      See <a routerLink="/docs/motion">Motion</a> for the duration and easing
+      tokens.
+    </p>
+    <app-code-block [code]="tokensCode" language="scss" />
+  </section>
+</article>

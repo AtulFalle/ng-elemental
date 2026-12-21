@@ -1442,6 +1442,36 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'card-stack',
+    kind: 'component',
+    title: 'Card Stack',
+    description:
+      'Pile of cards people swipe through: testimonials, onboarding tips, flash cards, a review queue. Drag the top card sideways, or use the buttons or arrow keys, to put it at the back or take it off the pile. Optional auto-advance with a pause button. Announces the position, keeps focus, hides the cards behind from screen readers and Tab, and cross-fades under reduced motion.',
+    keywords: [
+      'card stack',
+      'swipe',
+      'swipeable cards',
+      'testimonials',
+      'flashcards',
+      'onboarding tips',
+      'card deck',
+      'tinder',
+      'drag',
+      'motion',
+    ],
+    selectors: ['el-card-stack', 'ng-template[elStackCard]'],
+    classNames: ['ElCardStack', 'ElStackCard'],
+    usage: `<el-card-stack ariaLabel="Customer notes" mode="cycle" [visible]="3" (swiped)="onSwipe($event)">
+  @for (note of notes; track note.id) {
+    <el-card *elStackCard><p elCardContent>{{ note.text }}</p></el-card>
+  }
+</el-card-stack>`,
+    registryDependencies: ['motion', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/card-stack',
+    category: 'motion',
+  },
+  {
     name: 'decrypt-text',
     kind: 'component',
     title: 'Decrypt Text',
