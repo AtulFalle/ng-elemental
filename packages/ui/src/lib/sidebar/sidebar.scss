@@ -81,8 +81,23 @@
     padding: var(--el-space-2);
     overflow: hidden auto;
     overscroll-behavior: contain;
+
+    // The scrollbar shows only while the sidebar is in use. Its space is always
+    // kept, so nothing moves.
     scrollbar-width: thin;
-    scrollbar-color: var(--el-color-outline-variant) transparent;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color
+      calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
+  }
+
+  &__nav:is(:hover, :focus-within) &__scroll {
+    scrollbar-color: color-mix(
+        in srgb,
+        var(--el-color-on-surface-variant) 45%,
+        transparent
+      )
+      transparent;
   }
 
   &__sheet {
@@ -136,4 +151,51 @@
 
 :host(.el-sidebar--collapsed) .el-sidebar__scroll {
   scrollbar-width: none;
+}
+
+// Items fade out at an edge that has more behind it. The scroll position drives
+// it, so there is no fade when everything fits.
+@property --el-sidebar-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --el-sidebar-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@supports (animation-timeline: scroll(self)) {
+  .el-sidebar__scroll {
+    mask-image: linear-gradient(
+      transparent,
+      black var(--el-sidebar-fade-start),
+      black calc(100% - var(--el-sidebar-fade-end)),
+      transparent
+    );
+    animation: el-sidebar-fade linear both;
+    animation-timeline: scroll(self);
+  }
+}
+
+@keyframes el-sidebar-fade {
+  0% {
+    --el-sidebar-fade-start: 0px;
+    --el-sidebar-fade-end: 2rem;
+  }
+
+  5% {
+    --el-sidebar-fade-start: 2rem;
+  }
+
+  95% {
+    --el-sidebar-fade-end: 2rem;
+  }
+
+  100% {
+    --el-sidebar-fade-start: 2rem;
+    --el-sidebar-fade-end: 0px;
+  }
 }

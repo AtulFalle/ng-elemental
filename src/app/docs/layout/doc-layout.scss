@@ -113,20 +113,16 @@
 }
 
 .docs-body {
+  --el-sidebar-width: 15rem;
+  --el-sidebar-item-height: 1.875rem;
+  --el-sidebar-top: 3.5rem;
+  --el-sidebar-height: calc(100dvh - 3.5rem);
+
   flex: 1 1 auto;
-  min-height: 0;
-  align-items: start;
 }
 
-.docs-sidebar {
-  position: sticky;
-  top: 3.5rem;
-  align-self: start;
-  height: calc(100vh - 3.5rem);
-  overflow-y: auto;
-  padding: var(--el-space-4) var(--el-space-3) var(--el-space-8);
-  border-right: var(--el-border-width) solid var(--docs-border);
-  background: var(--docs-sidebar-bg);
+.docs-content {
+  align-items: start;
 }
 
 .docs-main {

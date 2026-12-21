@@ -241,6 +241,7 @@ remember(open: boolean): void {
   protected readonly tokensCode = `el-sidebar-layout {
   --el-sidebar-width: 18rem;                    /* 16rem by default */
   --el-sidebar-width-icon: 3.5rem;              /* closed to icons */
+  --el-sidebar-item-height: 1.875rem;           /* 2.25rem by default */
   --el-sidebar-top: 3.5rem;                     /* below a fixed header */
   --el-sidebar-height: calc(100dvh - 3.5rem);   /* 100dvh by default */
 }`;

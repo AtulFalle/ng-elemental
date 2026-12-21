@@ -149,7 +149,8 @@
     <p class="docs-page__section-lead">
       The row with <code>aria-current="page"</code> is highlighted. The router
       can set it for you, or you set <code>active</code>. A section opens by
-      itself when one of its items has <code>active</code>; with the router, set
+      itself when one of its items has <code>active</code>, and so does a folded
+      group; with the router, set
       <code>[open]</code> on the section.
     </p>
     <app-code-block [code]="activeCode" />
@@ -266,7 +267,9 @@
     <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
     <p>
       Set the sizes on the layout. Under a fixed page header, use
-      <code>--el-sidebar-top</code> and take the header off the height.
+      <code>--el-sidebar-top</code> and take the header off the height. The
+      scrollbar shows while the pointer or the focus is in the sidebar, and items
+      fade at an edge that has more behind it.
     </p>
     <app-code-block [code]="tokensCode" language="scss" />
   </section>
