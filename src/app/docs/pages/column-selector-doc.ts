@@ -134,7 +134,7 @@ constructor() {
 />`;
 
   protected readonly scopedTokensCode = `.orders-toolbar {
-  --el-color-outline: #94a3b8;
+  --el-color-outline-variant: #94a3b8;
   --el-color-hover: #f1f5f9;
 }`;
 

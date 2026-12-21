@@ -171,8 +171,8 @@ Add `theme` (included with `init`, or `npx @ng-elemental/cli add theme`) to copy
 @use './app/ui/theme/tokens';
 
 :root {
-  --el-color-primary: light-dark(#0f172a, #f8fafc);
-  --el-color-on-primary: light-dark(#f8fafc, #0f172a);
+  --el-color-primary: light-dark(#1f1f1f, #f5f5f5);
+  --el-color-on-primary: light-dark(#fafafa, #1a1a1a);
   --el-color-surface: light-dark(#ffffff, #000000);
   --el-color-on-surface: light-dark(#000000, #ffffff);
 }

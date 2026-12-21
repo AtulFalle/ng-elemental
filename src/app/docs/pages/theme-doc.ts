@@ -21,12 +21,12 @@ export class ThemeDocPage {
 
   protected readonly brandCode = `// src/app/ui/theme/tokens.scss, BRAND block
 :root {
-  --el-color-primary: light-dark(#0f172a, #f8fafc);
-  --el-color-on-primary: light-dark(#f8fafc, #0f172a);
-  --el-color-error: light-dark(#ef4444, #7f1d1d);
-  --el-color-surface: light-dark(#ffffff, #000000);
-  --el-color-on-surface: light-dark(#000000, #ffffff);
-  --el-color-outline: light-dark(#94a3b8, #64748b);
+  --el-color-primary: light-dark(#1f1f1f, #f5f5f5);
+  --el-color-on-primary: light-dark(#fafafa, #1a1a1a);
+  --el-color-error: light-dark(#dc2626, #f87171);
+  --el-color-surface: light-dark(#ffffff, #0a0a0a);
+  --el-color-on-surface: light-dark(#171717, #fafafa);
+  --el-color-outline: light-dark(#8c8c8c, #737373);
 }`;
 
   protected readonly scopedOverrideCode = `.checkout-panel {

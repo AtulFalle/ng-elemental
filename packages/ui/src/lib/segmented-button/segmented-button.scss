@@ -63,9 +63,9 @@
 
 :host(.el-segmented-button--secondary) {
   --el-segmented-track-bg: transparent;
-  --el-segmented-track-border: var(--el-color-outline);
+  --el-segmented-track-border: var(--el-color-outline-variant);
   --el-segmented-item-color: var(--el-color-on-surface);
-  --el-segmented-item-border: var(--el-color-outline);
+  --el-segmented-item-border: var(--el-color-outline-variant);
   --el-segmented-item-hover-bg: var(--el-color-hover);
   --el-segmented-item-selected-bg: var(--el-color-secondary-container);
   --el-segmented-item-selected-color: var(--el-color-on-secondary-container);
