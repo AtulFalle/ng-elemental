@@ -100,6 +100,22 @@ The manifest in `component-registry.ts` is the single source of truth. CI fails 
 Follow existing conventions:
 
 - Encapsulated SCSS with BEM-style class names (`el-block`, `el-block__element`, `el-block--modifier`)
+- In new or rewritten SCSS, nest BEM parts with `&` instead of repeating the block name, in the same order as the HTML. Keep states and media queries inside the rule they change. Put every element directly under its block, even when the HTML nests deeper: `&__logo` inside `&__brand` would compile to `el-block__brand__logo`.
+
+  ```scss
+  .docs-page-links {
+    display: flex;
+
+    &__link {
+      color: var(--docs-muted);
+
+      &:hover {
+        color: var(--docs-fg);
+      }
+    }
+  }
+  ```
+
 - Design tokens via CSS custom properties in `packages/ui/src/lib/theme/tokens.scss` (generic MD3 color roles + density). Do not add `--el-<name>-*` widget aliases; unique sizes stay in that widget’s SCSS. Hex only in the theme file.
 - Selector prefix `el-`
 - Modern Angular patterns enforced by ESLint (`input()`, `inject()`, host metadata, `@if` control flow) and Stylelint (BEM selectors, no hex outside tokens)
