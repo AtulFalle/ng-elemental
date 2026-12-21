@@ -960,6 +960,11 @@
             "output": "registry/shiny-text"
           },
           {
+            "glob": "reveal.ts",
+            "input": "packages/ui/src/lib/reveal",
+            "output": "registry/reveal"
+          },
+          {
             "glob": "count-up.{ts,html,scss}",
             "input": "packages/ui/src/lib/count-up",
             "output": "registry/count-up"

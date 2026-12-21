@@ -173,6 +173,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/shiny-text-doc').then((m) => m.ShinyTextDocPage),
       },
       {
+        path: 'components/reveal',
+        loadComponent: () =>
+          import('./docs/pages/reveal-doc').then((m) => m.RevealDocPage),
+      },
+      {
         path: 'components/count-up',
         loadComponent: () =>
           import('./docs/pages/count-up-doc').then((m) => m.CountUpDocPage),

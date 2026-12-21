@@ -439,6 +439,13 @@ export {
   type ElShinyTextVariant,
 } from './lib/shiny-text/shiny-text';
 export {
+  ElReveal,
+  ElRevealGroup,
+  type ElRevealMode,
+  type ElRevealPreset,
+  type ElRevealStaggerFrom,
+} from './lib/reveal/reveal';
+export {
   ElCountUp,
   type ElCountUpEasing,
   type ElCountUpFormat,

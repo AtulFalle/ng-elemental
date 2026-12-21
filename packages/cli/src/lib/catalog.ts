@@ -1436,6 +1436,38 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'reveal',
+    kind: 'component',
+    title: 'Reveal',
+    description:
+      'Attribute directives that animate any element in as it scrolls into view: fade, fade-up, fade-down, slide-left, slide-right, scale or blur. elRevealGroup staggers its children from the start, end or centre. Trigger mode transitions once on screen; scrub mode ties progress to the scroll position with a view timeline and falls back to trigger mode. Content stays visible on the server, under reduced motion, and as soon as focus moves into it.',
+    keywords: [
+      'reveal',
+      'scroll reveal',
+      'scroll animation',
+      'animate on scroll',
+      'fade in',
+      'slide in',
+      'stagger',
+      'entrance',
+      'view timeline',
+      'scroll driven',
+      'motion',
+    ],
+    selectors: ['[elReveal]', '[elRevealGroup]'],
+    classNames: ['ElReveal', 'ElRevealGroup'],
+    usage: `<section elRevealGroup [stagger]="60">
+  <el-card elReveal="fade-up">…</el-card>
+  <el-card elReveal="fade-up">…</el-card>
+</section>
+
+<img elReveal="blur" revealMode="scrub" src="chart.png" alt="Revenue by month" />`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/reveal',
+    category: 'motion',
+  },
+  {
     name: 'theme',
     kind: 'theme',
     title: 'Theme',

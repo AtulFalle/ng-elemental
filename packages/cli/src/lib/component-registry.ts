@@ -662,6 +662,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['shiny-text'],
   },
   {
+    name: 'reveal',
+    assetGlobs: ['reveal.ts'],
+    requiredBasenames: ['reveal'],
+  },
+  {
     name: 'count-up',
     assetGlobs: ['count-up.{ts,html,scss}'],
     requiredBasenames: ['count-up'],

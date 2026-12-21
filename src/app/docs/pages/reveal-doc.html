@@ -1,0 +1,201 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Reveal</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Two attribute directives that bring elements in as they scroll into view.
+      Put <code>elReveal</code> on any element, and
+      <code>elRevealGroup</code> on a parent to stagger its children. No wrapper
+      components and no stylesheet to import.
+    </p>
+  </header>
+
+  <app-docs-motion-preview
+    label="Pricing cards reveal"
+    [controls]="controls"
+    [(values)]="values"
+    [code]="previewCode()"
+  >
+    <ng-template appMotionPreviewContent>
+      <div
+        style="
+          height: 20rem;
+          overflow: auto;
+          border: var(--el-border-width) dashed var(--el-color-outline-variant);
+          border-radius: var(--el-radius-md);
+          background: var(--el-color-surface);
+        "
+        tabindex="0"
+        aria-label="Scrollable pricing example"
+      >
+        <p
+          style="
+            display: grid;
+            place-items: center;
+            height: 24rem;
+            margin: 0;
+            color: var(--el-color-on-surface-variant);
+            font-size: 0.875rem;
+          "
+        >
+          Scroll down inside this box
+        </p>
+        <div
+          elRevealGroup
+          [stagger]="stagger()"
+          [staggerFrom]="from()"
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+            gap: 0.75rem;
+            padding: 0 1rem;
+          "
+        >
+          @for (plan of plans; track plan.name) {
+          <div
+            [elReveal]="preset()"
+            [revealDistance]="distance()"
+            [revealDuration]="duration()"
+            [revealMode]="mode()"
+            style="
+              display: grid;
+              gap: 0.25rem;
+              padding: 1rem;
+              border: var(--el-border-width) solid
+                var(--el-color-outline-variant);
+              border-radius: var(--el-radius-md);
+              background: var(--el-color-surface-container-low);
+              color: var(--el-color-on-surface);
+            "
+          >
+            <strong>{{ plan.name }}</strong>
+            <span style="font-size: 1.5rem; font-weight: 700"
+              >{{ plan.price }}</span
+            >
+            <span
+              style="
+                color: var(--el-color-on-surface-variant);
+                font-size: 0.8125rem;
+              "
+              >{{ plan.detail }}</span
+            >
+          </div>
+          }
+        </div>
+        <div style="height: 14rem"></div>
+      </div>
+    </ng-template>
+  </app-docs-motion-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project. Reveal uses the viewport
+                helper and the reduced-motion setting from the
+                <code>motion</code> base.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      An empty <code>elReveal</code> fades the element up 16 px when 15% of it
+      is on screen, once.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="trigger-and-scrub">Trigger and scrub</h2>
+    <p>
+      <code>trigger</code> runs a transition once the element is on screen;
+      scrolling back does nothing unless <code>[revealOnce]="false"</code>.
+      <code>scrub</code> maps the scroll position to the animation: half-way
+      through the range, the element is half-way in, and scrolling back reverses
+      it. Scrub uses a Web Animations view timeline. In browsers without one the
+      element falls back to <code>trigger</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="focus">Focus inside hidden content</h2>
+    <p class="docs-page__section-lead">
+      When keyboard focus lands inside an element that has not revealed yet, for
+      example by tabbing to its button, it shows at once without a transition.
+    </p>
+    <app-docs-snippet [code]="focusCode" />
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Only <code>opacity</code>, <code>transform</code> and
+        <code>filter</code> change. Content is never removed or hidden from
+        assistive technology, so screen readers read it whether or not it has
+        revealed.
+      </li>
+      <li>
+        The hidden state is set in the browser after Angular starts. Server
+        output and pages without JavaScript show everything.
+      </li>
+      <li>
+        Under <code>prefers-reduced-motion: reduce</code> nothing is hidden and
+        nothing moves; scrub mode is off too.
+      </li>
+      <li>Focus inside a hidden element reveals it instantly.</li>
+      <li>
+        Each element uses one IntersectionObserver through the motion base; a
+        group uses one for all of its children.
+      </li>
+      <li>
+        Reveal content people need to read; do not use it to delay calls to
+        action or form fields.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Styles are applied inline, so there is nothing to import. The default
+      duration is <code>--el-duration-slower</code>, the easing
+      <code>--el-ease-decelerate</code>, and both are multiplied by
+      <code>--el-motion-scale</code>.
+    </p>
+  </section>
+</article>
