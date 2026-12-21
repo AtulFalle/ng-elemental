@@ -1,0 +1,183 @@
+:host {
+  display: block;
+}
+
+.examples {
+  display: grid;
+  gap: var(--el-space-4);
+  text-align: start;
+
+  &__main,
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-4);
+    min-width: 0;
+  }
+
+  &__pair {
+    display: grid;
+    flex: 1;
+    gap: var(--el-space-4);
+  }
+
+  // Two classes, to win over the card's own height.
+  & &__card {
+    flex: none;
+    height: auto;
+  }
+
+  & &__card--grow {
+    flex: 1 0 auto;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-4);
+    margin: 0;
+  }
+
+  // Rows stay on one line; on phones the table scrolls.
+  &__table {
+    white-space: nowrap;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--el-space-3);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+    color: var(--docs-fg);
+  }
+
+  &__text {
+    margin: 0.125rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--docs-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  &__error {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--el-color-error);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__people {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__person,
+  &__payment {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-3);
+  }
+
+  &__payment {
+    padding-block: 0.375rem;
+  }
+
+  &__who {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name,
+  &__meta {
+    overflow: hidden;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--docs-fg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__name {
+    font-weight: 500;
+  }
+
+  &__meta {
+    font-size: 0.8125rem;
+    color: var(--docs-muted);
+  }
+
+  &__sum {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--docs-fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__role {
+    flex: 0 0 6.5rem;
+  }
+
+  &__toggles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-3);
+  }
+
+  &__feed {
+    min-height: 9.5rem;
+  }
+
+  &__note {
+    max-width: 48rem;
+    margin: var(--el-space-6) 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--docs-muted);
+
+    a {
+      color: var(--docs-fg);
+      text-decoration-color: var(--docs-border);
+      text-underline-offset: 0.25rem;
+
+      &:hover {
+        text-decoration-color: currentcolor;
+      }
+    }
+  }
+}
+
+@media (width >= 42rem) {
+  .examples__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 68rem) {
+  .examples {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

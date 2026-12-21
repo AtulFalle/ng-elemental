@@ -49,8 +49,9 @@ Theming, and two component pages (Button, Table). The screenshots are attached t
    on a page. Everything else is neutral.
 4. **Dense, not cramped.** Related things sit together (all button variants in one example row). Whitespace
    separates sections, not individual widgets.
-5. **Nothing decorative.** No gradients, glows, blurs, mask fades, drop shadows on static content, emoji, or
-   illustrations. A border or a background step is enough to separate things.
+5. **Motion comes from our own components.** Use reveal, count-up, animated-list and the others where they explain a
+   change or show the library. No other animation code, and nothing that keeps moving next to text people read. No
+   gradients behind text, blurs, emoji, or stock illustrations.
 
 ## 3. Type
 
@@ -134,23 +135,14 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
 - The TOC lists `h2` only. The active item is the last `h2` whose top has passed the line under the header; at the
   bottom of the page it is the last one.
 
-### 6.2 Landing page (W3)
+### 6.2 Landing page
 
-In order, nothing else:
-
-1. `h1`, one line: "Angular components you copy into your project." (or similar: what it is, in words a visitor
-   would search for).
-2. One sentence: what you get (TypeScript, HTML and SCSS files in `src/app/ui`, styled by CSS variables, no runtime
-   dependency).
-3. Code, side by side at 64rem and above, stacked below: the two commands (`init`, `add button`) and the markup,
-   with the rendered result under the markup. These are real El* components.
-4. "What's in the box": a plain list of facts with a number or a name in each (for example: 60+ components;
-   Angular 22, signals, OnPush; keyboard and screen reader support checked per component; MCP server for coding
-   agents). No icons and no cards.
-5. A compact component index: names grouped by category, linked. It replaces the showcase collage.
+1. `h1` that says what it is, one paragraph, two links, and the `add` command with the files it writes.
+2. Working examples made of El* components with realistic, connected data. No screenshots and no dead controls.
+3. A few motion components, each running in its own tile, loaded when they come near the viewport.
+4. How it works in three steps, then facts, each with a name or a number in it.
+5. The component index, generated from `src/app/docs/nav.ts`.
 6. Footer: licence, GitHub, npm. One line.
-
-The showcase collage (`landing-showcase.*`) is removed, not restyled.
 
 ### 6.3 Component page (W4, applied in W5–W7)
 
@@ -187,8 +179,8 @@ top in a 2-column table (Angular 22+, Node 24+). No "Overview" section that rest
 
 ### 6.6 Motion pages (X2)
 
-- Effects appear only inside an `app-docs-motion-preview` frame. The site chrome (header, sidebar, landing page)
-  stays static, and no page gets decorative motion.
+- Effects appear only inside an `app-docs-motion-preview` frame. The site chrome (header, sidebar) stays
+  static. The landing page shows a few effects, see 6.2.
 - Nothing auto-plays above the fold except the preview being documented, and loops in previews pause off-screen.
 - Every preview has Replay and a Reduced motion switch scoped to the preview, so a reader can check that the
   effect honours it. The switch must visibly change the preview.

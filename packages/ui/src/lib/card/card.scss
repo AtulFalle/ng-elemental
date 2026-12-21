@@ -13,7 +13,6 @@
   width: 100%;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
   overflow-wrap: anywhere;
   border-radius: var(--el-radius-md);
   background: var(--el-color-surface);
@@ -44,9 +43,13 @@
   }
 }
 
+// The media is clipped to the corners, not the card, so a select or menu in the
+// card can open past its edge.
 .el-card__media {
   display: block;
   overflow: hidden;
+  border-radius: calc(var(--el-radius-md) - var(--el-border-width))
+    calc(var(--el-radius-md) - var(--el-border-width)) 0 0;
 }
 
 .el-card__body {
@@ -141,6 +144,7 @@
 }
 
 .el-card--compact .el-card__media {
+  border-radius: var(--el-radius-xs);
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;

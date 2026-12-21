@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.terminal {
+  box-sizing: border-box;
+  padding: var(--el-space-3) var(--el-space-3) var(--el-space-4)
+    var(--el-space-5);
+  border: var(--el-border-width) solid var(--docs-border);
+  border-radius: var(--el-radius-md);
+  background: var(--docs-sidebar-bg);
+  font-family: var(--el-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+
+  &__line {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-3);
+    min-height: 2.25rem;
+  }
+
+  &__prompt,
+  &__file {
+    color: var(--docs-muted);
+  }
+
+  &__command {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__files {
+    display: block;
+    min-height: 12rem;
+  }
+
+  &__file {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__plus {
+    color: var(--el-color-success);
+  }
+}
