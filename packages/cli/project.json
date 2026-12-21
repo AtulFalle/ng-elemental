@@ -970,6 +970,11 @@
             "output": "registry/split-text"
           },
           {
+            "glob": "marquee.{ts,html,scss}",
+            "input": "packages/ui/src/lib/marquee",
+            "output": "registry/marquee"
+          },
+          {
             "glob": "decrypt-text.{ts,html,scss}",
             "input": "packages/ui/src/lib/decrypt-text",
             "output": "registry/decrypt-text"
