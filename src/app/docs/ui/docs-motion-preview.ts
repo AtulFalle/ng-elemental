@@ -163,7 +163,7 @@ export class DocsMotionPreview {
   /** Short option lists fit a segmented button; longer ones become a select. */
   protected useSegments(control: MotionControl): boolean {
     const options = control.options ?? [];
-    return options.length <= 4 && options.join('').length <= 24;
+    return options.length <= 4 && options.join('').length <= 22;
   }
 
   protected controlId(control: MotionControl): string {

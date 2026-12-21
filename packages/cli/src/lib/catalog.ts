@@ -1586,6 +1586,35 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'background',
+    kind: 'component',
+    title: 'Background',
+    description:
+      'Decorative backdrop that fills its parent and sits behind the content: a dot pattern, a line grid, an aurora of soft colour bands, or drifting particles joined by lines. For hero sections and empty states. Optional highlight around the pointer, fade toward the edges or the bottom, colour role, density and speed. aria-hidden, pauses off-screen, drawn once under reduced motion.',
+    keywords: [
+      'background',
+      'dot pattern',
+      'grid pattern',
+      'aurora',
+      'particles',
+      'hero background',
+      'backdrop',
+      'canvas',
+      'gradient',
+      'motion',
+    ],
+    selectors: ['el-background'],
+    classNames: ['ElBackground'],
+    usage: `<section class="hero">
+  <el-background preset="dots" color="info" fade="radial" interactive />
+  <h1>Q4 close</h1>
+</section>`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/background',
+    category: 'motion',
+  },
+  {
     name: 'shiny-text',
     kind: 'component',
     title: 'Shiny Text',

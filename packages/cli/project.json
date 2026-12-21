@@ -980,6 +980,16 @@
             "output": "registry/decrypt-text"
           },
           {
+            "glob": "background.{ts,html,scss}",
+            "input": "packages/ui/src/lib/background",
+            "output": "registry/background"
+          },
+          {
+            "glob": "background-particles.ts",
+            "input": "packages/ui/src/lib/background",
+            "output": "registry/background"
+          },
+          {
             "glob": "shiny-text.{ts,scss}",
             "input": "packages/ui/src/lib/shiny-text",
             "output": "registry/shiny-text"

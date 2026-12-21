@@ -672,6 +672,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['decrypt-text'],
   },
   {
+    name: 'background',
+    assetGlobs: ['background.{ts,html,scss}', 'background-particles.ts'],
+    requiredBasenames: ['background', 'background-particles'],
+  },
+  {
     name: 'shiny-text',
     assetGlobs: ['shiny-text.{ts,scss}'],
     requiredBasenames: ['shiny-text'],

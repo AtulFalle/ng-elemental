@@ -1,0 +1,24 @@
+@switch (preset()) { @case ('aurora') {
+<div class="el-background__band el-background__band--1"></div>
+<div class="el-background__band el-background__band--2"></div>
+<div class="el-background__band el-background__band--3"></div>
+} @case ('particles') {
+<!-- The colour has a 1ms transition, so a theme change ends in an event. -->
+<canvas
+  #canvas
+  class="el-background__canvas"
+  (transitionend)="recolor()"
+></canvas>
+} @default {
+<div
+  class="el-background__pattern"
+  [class.el-background__pattern--grid]="preset() === 'grid'"
+></div>
+<!-- Always there, so both copies of the pattern drift in step. -->
+<div class="el-background__light">
+  <div
+    class="el-background__pattern el-background__pattern--strong"
+    [class.el-background__pattern--grid]="preset() === 'grid'"
+  ></div>
+</div>
+} }

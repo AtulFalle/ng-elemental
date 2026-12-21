@@ -178,6 +178,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/background',
+        loadComponent: () =>
+          import('./docs/pages/background-doc').then((m) => m.BackgroundDocPage),
+      },
+      {
         path: 'components/shiny-text',
         loadComponent: () =>
           import('./docs/pages/shiny-text-doc').then((m) => m.ShinyTextDocPage),

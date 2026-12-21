@@ -128,6 +128,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `split-text` | `el-split-text` | `ElSplitText` |
 | `marquee` | `el-marquee`, `[elMarqueeItem]` | `ElMarquee`, `ElMarqueeItem` |
 | `decrypt-text` | `el-decrypt-text` | `ElDecryptText` |
+| `background` | `el-background` | `ElBackground` |
 | `shiny-text` | `el-shiny-text` | `ElShinyText` |
 | `reveal` | `[elReveal]`, `[elRevealGroup]` | `ElReveal`, `ElRevealGroup` |
 | `magnet` | `[elMagnet]` | `ElMagnet` |
