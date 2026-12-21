@@ -657,6 +657,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['count-up'],
   },
   {
+    name: 'rotating-text',
+    assetGlobs: ['rotating-text.{ts,html,scss}'],
+    requiredBasenames: ['rotating-text'],
+  },
+  {
     name: 'text-type',
     assetGlobs: ['text-type.{ts,html,scss}'],
     requiredBasenames: ['text-type'],
