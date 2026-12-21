@@ -434,6 +434,11 @@ export {
   type ElSplitTextPreset,
   type ElSplitTextTrigger,
 } from './lib/split-text/split-text';
+export {
+  ElMarquee,
+  ElMarqueeItem,
+  type ElMarqueeDirection,
+} from './lib/marquee/marquee';
 export { EL_MAGNET_MAX_OFFSET, ElMagnet } from './lib/magnet/magnet';
 export {
   ElDecryptText,

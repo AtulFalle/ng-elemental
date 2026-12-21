@@ -124,6 +124,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Infinite Scroll', path: '/docs/components/infinite-scroll', group: 'Utility' },
 
   { label: 'Split Text', path: '/docs/components/split-text', group: 'Motion' },
+  { label: 'Marquee', path: '/docs/components/marquee', group: 'Motion' },
   { label: 'Decrypt Text', path: '/docs/components/decrypt-text', group: 'Motion' },
   { label: 'Shiny Text', path: '/docs/components/shiny-text', group: 'Motion' },
   { label: 'Reveal', path: '/docs/components/reveal', group: 'Motion' },
