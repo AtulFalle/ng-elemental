@@ -20,6 +20,13 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  scrollbar-width: thin;
+}
+
+// Scrollbars are slim and follow the theme everywhere, without a track.
+html {
+  scrollbar-color: color-mix(in srgb, var(--docs-muted) 45%, transparent)
+    transparent;
 }
 
 html,

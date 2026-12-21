@@ -15,8 +15,11 @@ import {
 } from '@angular/router';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElContainer } from '@ng-elemental/ui/container/container';
-import { ElDrawer } from '@ng-elemental/ui/drawer/drawer';
 import { ElGrid } from '@ng-elemental/ui/grid/grid';
+import {
+  ElSidebar,
+  ElSidebarLayout,
+} from '@ng-elemental/ui/sidebar/sidebar';
 import { ElTooltip } from '@ng-elemental/ui/tooltip/tooltip';
 import { filter, map, startWith } from 'rxjs';
 import { DOCS_VERSION } from '../nav';
@@ -31,7 +34,7 @@ function stripUrl(url: string): string {
   return url.split('?')[0]?.split('#')[0] ?? url;
 }
 
-/** The sidebar collapses into a drawer below 48rem; the TOC shows from 68.75rem. */
+/** The sidebar becomes a sheet below 48rem; the TOC shows from 68.75rem. */
 const COMPACT_QUERY = '(max-width: 47.99rem)';
 const TOC_QUERY = '(min-width: 68.75rem)';
 
@@ -54,8 +57,9 @@ function mediaSignal(query: string, fallback: boolean) {
     DocsThemeToggle,
     ElButton,
     ElContainer,
-    ElDrawer,
     ElGrid,
+    ElSidebar,
+    ElSidebarLayout,
     ElTooltip,
   ],
   templateUrl: './doc-layout.html',
@@ -78,15 +82,9 @@ export class DocLayout {
   protected readonly menuOpen = signal(false);
   protected readonly compact = computed(() => this.compactMatch());
   protected readonly showToc = computed(() => this.tocMatch());
-  protected readonly bodyColumns = computed(() => {
-    if (this.compact()) {
-      return 'minmax(0, 1fr)';
-    }
-    if (!this.showToc()) {
-      return '15rem minmax(0, 1fr)';
-    }
-    return '15rem minmax(0, 1fr) 13rem';
-  });
+  protected readonly contentColumns = computed(() =>
+    this.showToc() ? 'minmax(0, 1fr) 13rem' : 'minmax(0, 1fr)',
+  );
 
   private readonly urlPath = toSignal(
     this.router.events.pipe(

@@ -1,13 +1,17 @@
-<el-nav
-  appearance="rail"
-  size="sm"
-  indicator="instant"
-  [value]="activePath()"
-  ariaLabel="Documentation"
->
-  @for (section of sections; track section.title) {
-  <el-nav-heading>{{ section.title }}</el-nav-heading>
-  @for (item of section.items; track item.value) {
-  <el-nav-item [value]="item.value" [label]="item.label" [href]="item.href" />
-  } }
-</el-nav>
+@for (section of sections; track section.title) {
+<el-sidebar-group [label]="section.title" collapsible>
+  @for (item of section.items; track item.path) {
+  <a
+    elSidebarItem
+    [routerLink]="item.path"
+    [active]="item.path === activePath()"
+    >{{ item.label }}</a
+  >
+  }
+</el-sidebar-group>
+}
+<el-sidebar-group label="Reference" collapsible>
+  @for (link of links; track link.href) {
+  <a elSidebarItem [href]="link.href">{{ link.label }}</a>
+  }
+</el-sidebar-group>

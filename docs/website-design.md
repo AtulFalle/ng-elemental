@@ -129,7 +129,7 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
 - Until the CLI, tokens, dark mode, typography and theme generator pages exist, the sidebar lists only pages that
   do, and Reference links to the files on GitHub. The header keeps the theme generator button until W9 gives it a
   route.
-- Mobile: the sidebar opens as an `el-drawer` from a "Menu" button. It closes on navigation and returns focus to
+- The sidebar is `el-sidebar`. On phones it opens as a sheet from a "Menu" button. It closes on navigation and returns focus to
   the button.
 - Sidebar rows are links (`href`), so they open in a new tab; a plain click navigates in the app.
 - The TOC lists `h2` only. The active item is the last `h2` whose top has passed the line under the header; at the

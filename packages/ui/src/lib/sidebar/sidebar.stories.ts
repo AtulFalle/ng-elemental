@@ -173,6 +173,36 @@ export const ActiveInSection: Story = {
   },
 };
 
+/** A folded group opens when the current page moves into it, and can be folded again. */
+export const ActiveInGroup: Story = {
+  render: () => ({
+    moduleMetadata: { imports },
+    props: { page: 'home' },
+    template: `
+<el-sidebar-layout [breakpoint]="0" style="--el-sidebar-height: 20rem">
+  <el-sidebar>
+    <button elSidebarItem [active]="page === 'home'" (click)="page = 'home'">Home</button>
+    <el-sidebar-group label="Workspace" collapsible [open]="false">
+      <button elSidebarItem [active]="page === 'members'">Members</button>
+    </el-sidebar-group>
+  </el-sidebar>
+  <button type="button" (click)="page = 'members'">Go to members</button>
+</el-sidebar-layout>`,
+  }),
+  play: async ({ canvas }) => {
+    const heading = canvas.getByRole('button', { name: 'Workspace' });
+    await expect(heading).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Go to members' }),
+    );
+    await waitFor(() =>
+      expect(heading).toHaveAttribute('aria-expanded', 'true'),
+    );
+    await userEvent.click(heading);
+    await expect(heading).toHaveAttribute('aria-expanded', 'false');
+  },
+};
+
 export const Collapsed: Story = story('[open]="false"');
 
 /** Closes completely. Focus inside it moves to the trigger. */

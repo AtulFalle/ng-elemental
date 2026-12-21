@@ -57,41 +57,26 @@
     </div>
   </header>
 
-  <el-grid class="docs-body" gap="0" [columnsTemplate]="bodyColumns()">
-    @if (!compact()) {
-      <aside class="docs-sidebar">
-        <app-docs-sidebar-nav [activePath]="activePath()" />
-      </aside>
-    }
-
-    <main class="docs-main">
-      <router-outlet />
-    </main>
-
-    @if (showToc()) {
-      <aside class="docs-toc-rail" aria-label="Page sections">
-        <app-docs-toc />
-      </aside>
-    }
-  </el-grid>
-</el-container>
-
-@if (compact()) {
-  <el-drawer
-    [animated]="false"
-    class="docs-menu"
-    side="left"
-    size="sm"
-    title="Documentation"
-    [(open)]="menuOpen"
-  >
-    <div elDrawerContent>
+  <el-sidebar-layout class="docs-body" shortcut="" [(openMobile)]="menuOpen">
+    <el-sidebar ariaLabel="Documentation" collapsible="none">
       <app-docs-sidebar-nav
         [activePath]="activePath()"
-        (navigated)="menuOpen.set(false)"
+        [visible]="!compact() || menuOpen()"
       />
-    </div>
-  </el-drawer>
-}
+    </el-sidebar>
+
+    <el-grid class="docs-content" gap="0" [columnsTemplate]="contentColumns()">
+      <main class="docs-main">
+        <router-outlet />
+      </main>
+
+      @if (showToc()) {
+        <aside class="docs-toc-rail" aria-label="Page sections">
+          <app-docs-toc />
+        </aside>
+      }
+    </el-grid>
+  </el-sidebar-layout>
+</el-container>
 
 <app-theme-panel [(open)]="themeOpen" />
