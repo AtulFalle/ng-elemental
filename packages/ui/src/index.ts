@@ -468,6 +468,12 @@ export {
   type ElCountUpTrigger,
 } from './lib/count-up/count-up';
 export {
+  ElAnimatedList,
+  ElAnimatedListItem,
+  type ElAnimatedListItemContext,
+  type ElAnimatedListPreset,
+} from './lib/animated-list/animated-list';
+export {
   ElRotatingText,
   type ElRotatingTextBy,
   type ElRotatingTextPreset,

@@ -1005,6 +1005,11 @@
             "output": "registry/count-up"
           },
           {
+            "glob": "animated-list.{ts,html,scss}",
+            "input": "packages/ui/src/lib/animated-list",
+            "output": "registry/animated-list"
+          },
+          {
             "glob": "rotating-text.{ts,html,scss}",
             "input": "packages/ui/src/lib/rotating-text",
             "output": "registry/rotating-text"

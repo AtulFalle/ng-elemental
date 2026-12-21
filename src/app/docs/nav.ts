@@ -133,6 +133,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Tilt', path: '/docs/components/tilt', group: 'Motion' },
   { label: 'Click Spark', path: '/docs/components/click-spark', group: 'Motion' },
   { label: 'Count Up', path: '/docs/components/count-up', group: 'Motion' },
+  { label: 'Animated List', path: '/docs/components/animated-list', group: 'Motion' },
   { label: 'Rotating Text', path: '/docs/components/rotating-text', group: 'Motion' },
   { label: 'Text Type', path: '/docs/components/text-type', group: 'Motion' },
   { label: 'Card Stack', path: '/docs/components/card-stack', group: 'Motion' },
