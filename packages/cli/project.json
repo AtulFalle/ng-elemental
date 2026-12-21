@@ -950,6 +950,11 @@
             "output": "registry/split-text"
           },
           {
+            "glob": "decrypt-text.{ts,html,scss}",
+            "input": "packages/ui/src/lib/decrypt-text",
+            "output": "registry/decrypt-text"
+          },
+          {
             "glob": "shiny-text.{ts,scss}",
             "input": "packages/ui/src/lib/shiny-text",
             "output": "registry/shiny-text"
