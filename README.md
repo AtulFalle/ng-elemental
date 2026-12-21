@@ -14,6 +14,7 @@ npx @ng-elemental/cli add dialog
 
 [![npm version](https://img.shields.io/npm/v/@ng-elemental/cli.svg)](https://www.npmjs.com/package/@ng-elemental/cli)
 [![MCP](https://img.shields.io/npm/v/@ng-elemental/mcp.svg?label=%40ng-elemental%2Fmcp)](https://www.npmjs.com/package/@ng-elemental/mcp)
+[![Glama](https://img.shields.io/badge/Glama-MCP%20server-0F766E)](https://glama.ai/mcp/servers/AtulFalle/ng-elemental)
 [![CLI monthly downloads](https://img.shields.io/npm/dm/@ng-elemental/cli.svg?label=CLI%20downloads%2Fmo)](https://www.npmjs.com/package/@ng-elemental/cli)
 [![MCP monthly downloads](https://img.shields.io/npm/dm/@ng-elemental/mcp.svg?label=MCP%20downloads%2Fmo)](https://www.npmjs.com/package/@ng-elemental/mcp)
 [![CI](https://github.com/AtulFalle/ng-elemental/actions/workflows/ci.yml/badge.svg)](https://github.com/AtulFalle/ng-elemental/actions/workflows/ci.yml)
@@ -209,10 +210,10 @@ Change `componentsDir` during `init` (`--path` or the interactive prompt) if you
 | Command | Description |
 | --- | --- |
 | `npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]` | Create config, prompt for the components path, and install theme tokens |
-| `npx @ng-elemental/cli list [--kind]` | Print the copy-paste catalog (name, title, kind) |
-| `npx @ng-elemental/cli add <name> [more names…] [--force]` | Copy one or more components, plus missing dependencies, into your project |
+| `npx @ng-elemental/cli list [--kind <kind>] [--json]` | Print the copy-paste catalog (name, title, kind), as a table or JSON |
+| `npx @ng-elemental/cli add <name> [more names…] [--force] [--dry-run]` | Copy one or more components, plus missing dependencies, into your project |
 
-Use `--force` with `add` to overwrite an existing component folder.
+Use `--force` with `add` to overwrite an existing component folder, or `--dry-run` to list the files it would write without copying anything.
 
 See [packages/cli/README.md](packages/cli/README.md) for the full CLI reference.
 
