@@ -12,7 +12,7 @@ Thank you for your interest in contributing. NgElemental is an Angular UI compon
 
 ## Your first contribution
 
-Issues labelled [`good first issue`](https://github.com/AtulFalle/ng-elemental/labels/good%20first%20issue) are small, self-contained, and say which files to change and what "done" looks like. They are not on the automated backlog in `docs/BACKLOG.md`, so nobody else will pick them up unannounced.
+Issues labelled [`good first issue`](https://github.com/AtulFalle/ng-elemental/labels/good%20first%20issue) are small, self-contained, and say which files to change and what "done" looks like. They have no milestone, so nobody else will pick them up unannounced. Planned work is in the [milestones](https://github.com/AtulFalle/ng-elemental/milestones), in order, and decisions are made in [Discussions](https://github.com/AtulFalle/ng-elemental/discussions). To take a planned issue, comment on it first.
 
 1. Comment on the issue to say you're taking it, so two people don't do the same work.
 2. Fork, then branch from `master` (`feat/cli-version-flag`, `docs/edit-links`, …).
