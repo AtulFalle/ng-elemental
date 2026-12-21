@@ -440,3 +440,8 @@ export {
   type ElRotatingTextPreset,
   type ElRotatingTextReducedMode,
 } from './lib/rotating-text/rotating-text';
+export {
+  ElTextType,
+  type ElTextTypeCursor,
+  type ElTextTypeTrigger,
+} from './lib/text-type/text-type';

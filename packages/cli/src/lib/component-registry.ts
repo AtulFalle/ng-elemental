@@ -662,6 +662,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['rotating-text'],
   },
   {
+    name: 'text-type',
+    assetGlobs: ['text-type.{ts,html,scss}'],
+    requiredBasenames: ['text-type'],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],
