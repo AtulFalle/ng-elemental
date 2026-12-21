@@ -1,5 +1,13 @@
+@use '../../page-enter';
+
 :host {
   display: block;
+}
+
+// Every page comes in with the same short rise, its first blocks one by one.
+// The page is another component's, so it needs piercing.
+.docs-main ::ng-deep .docs-page > * {
+  @include page-enter.rise;
 }
 
 .docs-shell {

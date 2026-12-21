@@ -1,7 +1,11 @@
 @if (items().length > 0) {
   <nav class="docs-toc" aria-label="On this page">
     <h2 class="docs-toc__title">On this page</h2>
-    <ul class="docs-toc__list">
+    <ul
+      #list
+      class="docs-toc__list"
+      [class.docs-toc__list--indicated]="indicated()"
+    >
       @for (item of items(); track item.id) {
         <li class="docs-toc__item">
           <a

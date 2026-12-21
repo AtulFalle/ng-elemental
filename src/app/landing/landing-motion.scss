@@ -60,6 +60,13 @@
     white-space: nowrap;
   }
 
+  &__big {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.75rem;
+  }
+
   &__key {
     margin: 0;
     font-size: 1.125rem;

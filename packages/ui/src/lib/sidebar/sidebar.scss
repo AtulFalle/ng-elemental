@@ -73,10 +73,7 @@
   }
 
   &__scroll {
-    display: flex;
     flex: 1 1 0;
-    flex-direction: column;
-    gap: 0.125rem;
     min-height: 0;
     padding: var(--el-space-2);
     overflow: hidden auto;
@@ -89,6 +86,40 @@
     transition: scrollbar-color
       calc(var(--el-duration-fast) * var(--el-motion-scale))
       var(--el-ease-standard);
+  }
+
+  &__items {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+
+    // The sliding highlight stands in for the item's own.
+    &--indicated {
+      --el-sidebar-current: transparent;
+    }
+  }
+
+  &__indicator {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: var(--el-indicator-width);
+    height: var(--el-indicator-height);
+    border-radius: var(--el-radius-sm);
+    background: var(--el-color-surface-container-high);
+    pointer-events: none;
+    transform: translate(var(--el-indicator-x), var(--el-indicator-y));
+  }
+
+  &__items[data-el-sliding] > &__indicator {
+    transition-duration: calc(
+      var(--el-duration-normal) * var(--el-motion-scale)
+    );
+    transition-property: transform, width, height;
+    transition-timing-function: var(--el-ease-emphasized);
   }
 
   &__nav:is(:hover, :focus-within) &__scroll {

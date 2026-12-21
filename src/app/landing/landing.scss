@@ -4,6 +4,8 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  // The backdrop and the wall reach the window's edges.
+  overflow-x: clip;
   background: var(--docs-surface);
   color: var(--docs-fg);
   font-size: 0.9375rem;
@@ -84,10 +86,20 @@
 }
 
 .landing-hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 3rem 4rem;
   align-items: center;
+
+  &__backdrop {
+    position: absolute;
+    z-index: -1;
+    inset: -5rem calc(50% - 50vw) -14rem;
+    isolation: isolate;
+    opacity: 0.5;
+  }
 
   &__heading {
     margin: 0 0 1.25rem;
@@ -111,6 +123,43 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+    margin: 2rem 0 0;
+  }
+}
+
+app-landing-wall {
+  margin: 4.5rem calc(50% - 50vw) 0;
+}
+
+.landing-end {
+  position: relative;
+  isolation: isolate;
+  margin-top: 7rem;
+  padding: 6rem 1.5rem;
+  border: 1px solid var(--docs-border);
+  border-radius: 1rem;
+  text-align: center;
+
+  &__title {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 650;
+    line-height: 3rem;
+    letter-spacing: -0.03em;
+  }
+
+  &__text {
+    max-width: 30rem;
+    margin: 0.75rem auto 0;
+    font-size: 1.0625rem;
+    line-height: 1.75rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
     margin: 2rem 0 0;
   }
 }
@@ -192,7 +241,7 @@ app-landing-motion,
 }
 
 .landing-motion-space {
-  height: 44rem;
+  height: 68rem;
 }
 
 .landing-steps {

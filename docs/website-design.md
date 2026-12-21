@@ -139,7 +139,7 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
 
 1. `h1` that says what it is, one paragraph, two links, and the `add` command with the files it writes.
 2. Working examples made of El* components with realistic, connected data. No screenshots and no dead controls.
-3. A few motion components, each running in its own tile, loaded when they come near the viewport.
+3. A row of components that drifts by, and motion components in tiles, loaded when they come near the viewport.
 4. How it works in three steps, then facts, each with a name or a number in it.
 5. The component index, generated from `src/app/docs/nav.ts`.
 6. Footer: licence, GitHub, npm. One line.
@@ -184,8 +184,8 @@ top in a 2-column table (Angular 22+, Node 24+). No "Overview" section that rest
 
 ### 6.6 Motion pages (X2)
 
-- Effects appear only inside an `app-docs-motion-preview` frame. The site chrome (header, sidebar) stays
-  static. The landing page shows a few effects, see 6.2.
+- Effects appear only inside an `app-docs-motion-preview` frame. Outside it, pages come in
+  with one short rise and the marker of the sidebar and page contents slides. The landing page uses more, see 6.2.
 - Nothing auto-plays above the fold except the preview being documented, and loops in previews pause off-screen.
 - Every preview has Replay and a Reduced motion switch scoped to the preview, so a reader can check that the
   effect honours it. The switch must visibly change the preview.

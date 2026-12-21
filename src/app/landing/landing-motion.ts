@@ -8,12 +8,16 @@ import {
   ElCardStack,
   ElStackCard,
 } from '@ng-elemental/ui/card-stack/card-stack';
+import { ElClickSpark } from '@ng-elemental/ui/click-spark/click-spark';
 import { ElDecryptText } from '@ng-elemental/ui/decrypt-text/decrypt-text';
 import { ElDock, ElDockItem } from '@ng-elemental/ui/dock/dock';
 import { ElMarquee, ElMarqueeItem } from '@ng-elemental/ui/marquee/marquee';
 import { ElReveal, ElRevealGroup } from '@ng-elemental/ui/reveal/reveal';
+import { ElRotatingText } from '@ng-elemental/ui/rotating-text/rotating-text';
+import { ElShinyText } from '@ng-elemental/ui/shiny-text/shiny-text';
+import { ElTilt } from '@ng-elemental/ui/tilt/tilt';
 
-/** Six motion components, each running in its own tile. */
+/** Motion components, each running in its own tile. */
 @Component({
   selector: 'app-landing-motion',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +29,7 @@ import { ElReveal, ElRevealGroup } from '@ng-elemental/ui/reveal/reveal';
     ElCard,
     ElCardStack,
     ElStackCard,
+    ElClickSpark,
     ElDecryptText,
     ElDock,
     ElDockItem,
@@ -32,6 +37,9 @@ import { ElReveal, ElRevealGroup } from '@ng-elemental/ui/reveal/reveal';
     ElMarqueeItem,
     ElReveal,
     ElRevealGroup,
+    ElRotatingText,
+    ElShinyText,
+    ElTilt,
   ],
   templateUrl: './landing-motion.html',
   styleUrl: './landing-motion.scss',

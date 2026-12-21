@@ -20,6 +20,9 @@
   text-decoration: none;
   cursor: pointer;
   user-select: none;
+  transition: background-color
+    calc(var(--el-duration-fast) * var(--el-motion-scale))
+    var(--el-ease-standard);
 }
 
 :host(:hover),
@@ -28,7 +31,7 @@
 }
 
 :host([aria-current]) {
-  background: var(--el-color-surface-container-high);
+  background: var(--el-sidebar-current, var(--el-color-surface-container-high));
   font-weight: 500;
 }
 

@@ -23,22 +23,28 @@
     </div>
   </header>
 
+  <app-docs-motion-choice />
+
   <main class="landing-main">
     <section class="landing-hero" aria-labelledby="hero-heading">
+      <div class="landing-hero__backdrop">
+        <el-background preset="grid" fade="bottom" interactive />
+      </div>
       <div class="landing-hero__copy">
         <h1 id="hero-heading" class="landing-hero__heading">
           <el-split-text
             text="Angular components that live in your code"
             trigger="mount"
-            [stagger]="45"
+            preset="blur-up"
+            [stagger]="70"
           />
         </h1>
-        <p class="landing-hero__sub">
+        <p class="landing-hero__sub" elReveal="blur" [revealDelay]="350">
           {{ total }} components and animations for Angular. One command copies
           the TypeScript, HTML and SCSS into your project, and from then on the
           files are yours to change.
         </p>
-        <p class="landing-hero__actions">
+        <p class="landing-hero__actions" elReveal [revealDelay]="500">
           <a
             elMagnet
             routerLink="/docs/installation"
@@ -50,16 +56,31 @@
           >
         </p>
       </div>
-      <app-landing-terminal class="landing-hero__terminal" />
+      <app-landing-terminal
+        class="landing-hero__terminal"
+        elReveal="scale"
+        [revealDelay]="250"
+      />
     </section>
+
+    <app-landing-wall
+      class="landing-wall"
+      elReveal="fade"
+      [revealDelay]="700"
+    />
 
     <section class="landing-section" aria-labelledby="examples-heading">
       <div class="landing-section__head">
         <div>
-          <h2 id="examples-heading" class="landing-section__title">
+          <h2
+            id="examples-heading"
+            class="landing-section__title"
+            elReveal
+            elReveal
+          >
             Try them here
           </h2>
-          <p class="landing-section__lead">
+          <p class="landing-section__lead" elReveal [revealDelay]="80">
             Send an invoice, record a payment, or pick some days off. Then
             change the colour, which only sets CSS variables.
           </p>
@@ -84,12 +105,12 @@
     </section>
 
     <section class="landing-section" aria-labelledby="motion-heading">
-      <h2 id="motion-heading" class="landing-section__title">
+      <h2 id="motion-heading" class="landing-section__title" elReveal>
         Motion included
       </h2>
-      <p class="landing-section__lead">
+      <p class="landing-section__lead" elReveal [revealDelay]="80">
         The animations are components too, written for this library without an
-        animation package. This page uses thirteen of them.
+        animation package. This page uses seventeen of them.
       </p>
       @defer (on viewport; prefetch on idle) {
       <app-landing-motion />
@@ -102,7 +123,9 @@
     </section>
 
     <section class="landing-section" aria-labelledby="how-heading">
-      <h2 id="how-heading" class="landing-section__title">How it works</h2>
+      <h2 id="how-heading" class="landing-section__title" elReveal>
+        How it works
+      </h2>
       <ol class="landing-steps" elRevealGroup>
         @for (step of steps; track step.title) {
         <li class="landing-steps__item" elReveal>
@@ -115,10 +138,12 @@
     </section>
 
     <section class="landing-section" aria-labelledby="facts-heading">
-      <h2 id="facts-heading" class="landing-section__title">What you get</h2>
-      <dl class="landing-facts">
+      <h2 id="facts-heading" class="landing-section__title" elReveal>
+        What you get
+      </h2>
+      <dl class="landing-facts" elRevealGroup>
         @for (fact of facts; track fact.term) {
-        <div>
+        <div elReveal>
           <dt>{{ fact.term }}</dt>
           <dd>{{ fact.detail }}</dd>
         </div>
@@ -127,12 +152,12 @@
     </section>
 
     <section class="landing-section" aria-labelledby="index-heading">
-      <h2 id="index-heading" class="landing-section__title">
+      <h2 id="index-heading" class="landing-section__title" elReveal>
         All {{ total }} components
       </h2>
-      <div class="landing-index">
+      <div class="landing-index" elRevealGroup>
         @for (group of groups; track group.title) {
-        <div class="landing-index__group">
+        <div class="landing-index__group" elReveal>
           <h3 class="landing-index__title">{{ group.title }}</h3>
           <ul class="landing-index__list">
             @for (item of group.items; track item.path) {
@@ -144,6 +169,28 @@
         </div>
         }
       </div>
+    </section>
+
+    <section class="landing-end" aria-labelledby="end-heading">
+      <el-background preset="aurora" color="info" />
+      <h2 id="end-heading" class="landing-end__title" elReveal="blur">
+        Start with one component
+      </h2>
+      <p class="landing-end__text" elReveal [revealDelay]="120">
+        Add a button to an app you already have. If you like the file, add the
+        next one.
+      </p>
+      <p class="landing-end__actions" elReveal [revealDelay]="220">
+        <a
+          elMagnet
+          routerLink="/docs/installation"
+          class="landing-button landing-button--primary"
+          >Get started</a
+        >
+        <a routerLink="/docs/motion" class="landing-button"
+          >See the motion guide</a
+        >
+      </p>
     </section>
   </main>
 

@@ -6,8 +6,10 @@ import {
   ElementRef,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { elSelectionIndicator } from '@ng-elemental/ui/motion/motion';
 import { filter } from 'rxjs/operators';
 
 export interface DocsTocItem {
@@ -59,6 +61,14 @@ export class DocsToc {
 
   protected readonly items = signal<DocsTocItem[]>([]);
   protected readonly activeId = signal('');
+
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+  protected readonly indicated = elSelectionIndicator({
+    container: () => this.list()?.nativeElement,
+    selector: '.docs-toc__link--active',
+    mode: () => 'slide',
+    track: () => [this.activeId(), this.items()],
+  });
 
   private headings: HTMLElement[] = [];
   private frame = 0;

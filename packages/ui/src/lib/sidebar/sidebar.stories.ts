@@ -203,6 +203,54 @@ export const ActiveInGroup: Story = {
   },
 };
 
+/** One highlight slides to the new current item and follows when a group folds. */
+export const SlidingIndicator: Story = {
+  render: () => ({
+    moduleMetadata: { imports },
+    props: { page: 'Home' },
+    template: `
+<el-sidebar-layout [breakpoint]="0" style="--el-sidebar-height: 22rem">
+  <el-sidebar>
+    <button elSidebarItem [active]="page === 'Home'" (click)="page = 'Home'">Home</button>
+    <el-sidebar-group label="Billing" collapsible>
+      <button elSidebarItem>Payouts</button>
+      <button elSidebarItem [active]="page === 'Tax'" (click)="page = 'Tax'">Tax</button>
+    </el-sidebar-group>
+    <button elSidebarItem [active]="page === 'Help'" (click)="page = 'Help'">Help</button>
+  </el-sidebar>
+</el-sidebar-layout>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const on = (name: string) =>
+      waitFor(() => {
+        const mark = canvasElement
+          .querySelector('.el-sidebar__indicator')
+          ?.getBoundingClientRect();
+        const box = canvas
+          .getByRole('button', { name })
+          .getBoundingClientRect();
+        expect(Math.abs((mark?.top ?? -99) - box.top)).toBeLessThan(1);
+        expect(Math.abs((mark?.width ?? 0) - box.width)).toBeLessThan(1);
+      });
+    await on('Home');
+    await userEvent.click(canvas.getByRole('button', { name: 'Help' }));
+    await on('Help');
+    await userEvent.click(canvas.getByRole('button', { name: 'Billing' }));
+    await on('Help');
+    await userEvent.click(canvas.getByRole('button', { name: 'Billing' }));
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Tax' })).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Tax' }));
+    await on('Tax');
+    // Folded away together with the current item.
+    await userEvent.click(canvas.getByRole('button', { name: 'Billing' }));
+    await waitFor(() =>
+      expect(canvasElement.querySelector('.el-sidebar__indicator')).toBeNull(),
+    );
+  },
+};
+
 export const Collapsed: Story = story('[open]="false"');
 
 /** Closes completely. Focus inside it moves to the trigger. */
