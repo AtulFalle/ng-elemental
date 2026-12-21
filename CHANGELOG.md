@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `ElReveal` / `ElRevealGroup` (`add reveal`, Motion) — attribute directives that animate any element in when it scrolls into view. Presets `fade`, `fade-up`, `fade-down`, `slide-left`, `slide-right`, `scale`, `blur`; `revealDistance`, `revealDuration`, `revealDelay`, `revealOnce`. `revealMode="scrub"` ties progress to the scroll position with a Web Animations view timeline (`entry 0%` to `cover 40%`) and falls back to trigger mode without one. `elRevealGroup` reveals its children together, `stagger` ms apart from the `start`, `end` or `center`. Only opacity, transform and filter change, set as inline styles, so no stylesheet is needed. Hidden state applies in the browser only (server output and reduced motion stay visible), and focus inside a hidden element reveals it at once
+- `ElRotatingText` (`add rotating-text`, Motion) — cycles through `words` every `interval` ms with `slide-up`, `blur` or `flip` presets, optionally letter by letter (`by="chars"`, grapheme-safe). Built on `animate.enter` / `animate.leave`; the width eases to each word, measured with a ResizeObserver so late-loading fonts are handled. Pauses on hover (`pauseOnHover`), on focus inside, off-screen and in hidden tabs; `paused` lets an app add its own pause control and `loop` stops on the last word. `changed` emits the new index. Screen readers read the whole list once; reduced motion and the server show the first word, or every word with `reducedMode="all"`
 
 ## [1.4.0] - 2026-12-21
 
