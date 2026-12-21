@@ -920,6 +920,26 @@
             "output": "registry/datepicker"
           },
           {
+            "glob": "spotlight.ts",
+            "input": "packages/ui/src/lib/spotlight",
+            "output": "registry/spotlight"
+          },
+          {
+            "glob": "spotlight-layer.{ts,scss}",
+            "input": "packages/ui/src/lib/spotlight",
+            "output": "registry/spotlight"
+          },
+          {
+            "glob": "tilt.ts",
+            "input": "packages/ui/src/lib/tilt",
+            "output": "registry/tilt"
+          },
+          {
+            "glob": "tilt-glare.{ts,scss}",
+            "input": "packages/ui/src/lib/tilt",
+            "output": "registry/tilt"
+          },
+          {
             "glob": "motion.ts",
             "input": "packages/ui/src/lib/motion",
             "output": "registry/motion"
@@ -948,6 +968,26 @@
             "glob": "split-text.{ts,html,scss}",
             "input": "packages/ui/src/lib/split-text",
             "output": "registry/split-text"
+          },
+          {
+            "glob": "decrypt-text.{ts,html,scss}",
+            "input": "packages/ui/src/lib/decrypt-text",
+            "output": "registry/decrypt-text"
+          },
+          {
+            "glob": "shiny-text.{ts,scss}",
+            "input": "packages/ui/src/lib/shiny-text",
+            "output": "registry/shiny-text"
+          },
+          {
+            "glob": "reveal.ts",
+            "input": "packages/ui/src/lib/reveal",
+            "output": "registry/reveal"
+          },
+          {
+            "glob": "magnet.ts",
+            "input": "packages/ui/src/lib/magnet",
+            "output": "registry/magnet"
           },
           {
             "glob": "click-spark.ts",

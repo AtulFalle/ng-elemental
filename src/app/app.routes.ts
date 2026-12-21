@@ -156,9 +156,41 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/spotlight',
+        loadComponent: () =>
+          import('./docs/pages/spotlight-doc').then((m) => m.SpotlightDocPage),
+      },
+      {
+        path: 'components/tilt',
+        loadComponent: () =>
+          import('./docs/pages/tilt-doc').then((m) => m.TiltDocPage),
+      },
+      {
         path: 'components/card',
         loadComponent: () =>
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
+      },
+      {
+        path: 'components/decrypt-text',
+        loadComponent: () =>
+          import('./docs/pages/decrypt-text-doc').then(
+            (m) => m.DecryptTextDocPage,
+          ),
+      },
+      {
+        path: 'components/shiny-text',
+        loadComponent: () =>
+          import('./docs/pages/shiny-text-doc').then((m) => m.ShinyTextDocPage),
+      },
+      {
+        path: 'components/reveal',
+        loadComponent: () =>
+          import('./docs/pages/reveal-doc').then((m) => m.RevealDocPage),
+      },
+      {
+        path: 'components/magnet',
+        loadComponent: () =>
+          import('./docs/pages/magnet-doc').then((m) => m.MagnetDocPage),
       },
       {
         path: 'components/count-up',
