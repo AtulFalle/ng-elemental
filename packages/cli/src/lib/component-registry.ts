@@ -707,6 +707,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['rotating-text'],
   },
   {
+    name: 'dock',
+    assetGlobs: ['dock.{ts,html,scss}', 'dock-item.{ts,html,scss}'],
+    requiredBasenames: ['dock', 'dock-item'],
+  },
+  {
     name: 'text-type',
     assetGlobs: ['text-type.{ts,html,scss}'],
     requiredBasenames: ['text-type'],

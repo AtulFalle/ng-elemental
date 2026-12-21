@@ -1,0 +1,48 @@
+:host {
+  --el-dock-size: 2.75rem;
+  --el-dock-gap: var(--el-space-2);
+  --el-dock-padding: var(--el-space-2);
+  --el-dock-depth: calc(
+    var(--el-dock-size) + 2 * (var(--el-dock-padding) + var(--el-border-width))
+  );
+  --el-dock-transition: calc(var(--el-duration-normal) * var(--el-motion-scale))
+    var(--el-ease-standard);
+
+  display: inline-block;
+  max-width: 100%;
+}
+
+// Short enough to stay under the pointer, long enough to hide the jump when it
+// enters the dock.
+:host(.el-dock--tracking) {
+  --el-dock-transition: calc(
+      var(--el-duration-instant) * var(--el-motion-scale)
+    )
+    linear;
+}
+
+:host(.el-dock--quiet) {
+  --el-dock-label: hidden;
+}
+
+// The bar keeps its height: items grow out of the top.
+.el-dock__bar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--el-dock-gap);
+  box-sizing: border-box;
+  height: var(--el-dock-depth);
+  padding: var(--el-dock-padding);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-lg);
+  background: var(--el-color-surface);
+  box-shadow: var(--el-shadow-2);
+}
+
+// Items grow toward the content, away from the edge the dock sits on.
+:host(.el-dock--vertical) .el-dock__bar {
+  flex-direction: column;
+  align-items: flex-start;
+  width: var(--el-dock-depth);
+  height: auto;
+}
