@@ -1,26 +1,19 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  signal,
-} from '@angular/core';
-import { ElButton } from '@ng-elemental/ui/button/button';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { CodeBlock } from './code-block';
 
+/** A code block with room above and below, for commands and short code in running text. */
 @Component({
   selector: 'app-docs-snippet',
-  imports: [ElButton],
+  imports: [CodeBlock],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './docs-snippet.html',
-  styleUrl: './docs-snippet.scss',
+  template: `<app-code-block [code]="code()" />`,
+  styles: `
+    app-code-block {
+      display: block;
+      margin-block: var(--el-space-3);
+    }
+  `,
 })
 export class DocsSnippet {
   readonly code = input.required<string>();
-
-  protected readonly copied = signal(false);
-
-  protected async copy(): Promise<void> {
-    await navigator.clipboard.writeText(this.code());
-    this.copied.set(true);
-    setTimeout(() => this.copied.set(false), 2000);
-  }
 }

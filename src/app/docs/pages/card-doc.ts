@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElAspectRatio } from '@ng-elemental/ui/aspect-ratio/aspect-ratio';
-import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElCard } from '@ng-elemental/ui/card/card';
 import { ElGrid } from '@ng-elemental/ui/grid/grid';
@@ -22,7 +21,6 @@ import { PropsTable } from '../ui/props-table';
   imports: [
     RouterLink,
     ElAspectRatio,
-    ElAvatar,
     ElButton,
     ElCard,
     ElGrid,
@@ -136,23 +134,6 @@ ui/card/card.scss`;
     </div>
   </el-card>
 </el-grid>`;
-
-  protected readonly personCode = `<el-card>
-  <div elCardHeader>
-    <el-stack direction="row" gap="3" align="center">
-      <el-avatar initials="PN" alt="" />
-      <el-stack gap="1" style="min-width: 0">
-        <div elCardTitle>Priya Natarajan</div>
-        <div elCardDescription>Support lead · on call this week</div>
-      </el-stack>
-    </el-stack>
-  </div>
-  <div elCardContent>Handles escalated tickets for the EU region until 21 December.</div>
-  <div elCardFooter>
-    <el-button size="sm" variant="secondary">Message</el-button>
-    <el-button size="sm">Assign ticket</el-button>
-  </div>
-</el-card>`;
 
   protected readonly settingsCode = `<el-card>
   <div elCardHeader>

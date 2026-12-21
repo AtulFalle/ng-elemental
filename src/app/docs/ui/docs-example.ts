@@ -7,25 +7,16 @@ import {
   model,
   TemplateRef,
 } from '@angular/core';
-import { ElIcon } from '@ng-elemental/ui/icon/icon';
-import {
-  ElSegmentedButton,
-  ElSegmentedButtonItem,
-} from '@ng-elemental/ui/segmented-button/segmented-button';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import { CodeBlock } from './code-block';
 
 export type DocsExampleMode = 'preview' | 'code' | 'standards';
 
+/** A working example with its code. The first one on a page gets a taller frame (page.scss). */
 @Component({
   selector: 'app-docs-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    NgTemplateOutlet,
-    ElIcon,
-    ElSegmentedButton,
-    ElSegmentedButtonItem,
-    CodeBlock,
-  ],
+  imports: [NgTemplateOutlet, ElTabs, ElTab, ElTabContent, CodeBlock],
   templateUrl: './docs-example.html',
   styleUrl: './docs-example.scss',
 })

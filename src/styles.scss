@@ -10,9 +10,39 @@
   --docs-sidebar-bg: var(--el-color-surface-container-low);
   --docs-accent: var(--el-color-info);
   --docs-accent-muted: var(--el-color-info-container);
-  --docs-code-bg: var(--el-color-surface-container-high);
+  --docs-code-bg: var(--el-color-surface-container-low);
   --docs-code-header-bg: var(--el-color-surface-container-highest);
   --docs-code-fg: var(--el-color-on-surface);
+
+  // Code colours, mixed from the theme's status roles with some text colour, so they
+  // follow light and dark mode and keep 4.5:1 on --docs-code-bg.
+  --docs-code-comment: var(--el-color-on-surface-variant);
+  --docs-code-punct: var(--el-color-on-surface-variant);
+  --docs-code-string: color-mix(
+    in oklab,
+    var(--el-color-success) 85%,
+    var(--el-color-on-surface)
+  );
+  --docs-code-attr: color-mix(
+    in oklab,
+    var(--el-color-warning) 85%,
+    var(--el-color-on-surface)
+  );
+  --docs-code-tag: color-mix(
+    in oklab,
+    var(--el-color-info) 85%,
+    var(--el-color-on-surface)
+  );
+  --docs-code-keyword: color-mix(
+    in oklab,
+    var(--el-color-info) 50%,
+    var(--el-color-error)
+  );
+  --docs-code-name: color-mix(
+    in oklab,
+    var(--el-color-info) 50%,
+    var(--el-color-success)
+  );
   --docs-code-inline-bg: var(--el-color-surface-container-high);
 }
 

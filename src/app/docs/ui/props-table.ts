@@ -9,10 +9,10 @@ import type { PropDefinition } from '../nav';
       <table>
         <thead>
           <tr>
-            <th>Prop</th>
-            <th>Type</th>
-            <th>Default</th>
-            <th>Description</th>
+            <th scope="col">Prop</th>
+            <th scope="col">Type</th>
+            <th scope="col">Default</th>
+            <th scope="col">Description</th>
           </tr>
         </thead>
         <tbody>
@@ -31,22 +31,24 @@ import type { PropDefinition } from '../nav';
   styles: `
     .docs-props-table {
       overflow-x: auto;
-      margin-block: 1rem;
-      border: 1px solid var(--docs-border);
-      border-radius: 0.5rem;
+      margin-block: var(--el-space-3);
+      border: var(--el-border-width) solid var(--docs-border);
+      border-radius: var(--el-radius-sm);
     }
 
     table {
       width: 100%;
+      min-width: 36rem;
       border-collapse: collapse;
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
     }
 
     th,
     td {
-      padding: 0.75rem 1rem;
-      text-align: left;
-      border-bottom: 1px solid var(--docs-border);
+      padding: var(--el-space-2) var(--el-space-3);
+      text-align: start;
+      border-bottom: var(--el-border-width) solid var(--docs-border);
       vertical-align: top;
     }
 
@@ -62,10 +64,19 @@ import type { PropDefinition } from '../nav';
 
     td code {
       font-family: var(--el-font-mono);
-      font-size: 0.8125rem;
-      background: var(--docs-code-inline-bg);
-      padding: 0.125rem 0.375rem;
-      border-radius: 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    td:first-child code {
+      font-weight: 600;
+    }
+
+    td:not(:last-child) {
+      color: var(--docs-muted);
+    }
+
+    td:first-child {
+      color: var(--docs-fg);
     }
   `,
 })

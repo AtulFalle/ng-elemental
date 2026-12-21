@@ -184,58 +184,10 @@
         <p class="docs-page__result">{{ assignResult() }}</p>
       </div>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="step-through-a-setup">Step through a setup</h2>
-    <p class="docs-page__section-lead">
-      Put a <a routerLink="/docs/components/stepper">Stepper</a> in the content area and drive it
-      from the footer with <code>previous()</code> and <code>next()</code>. Use
-      <code>size="lg"</code> so the step labels fit on one line.
-    </p>
-    <app-docs-example [code]="wizardCode">
-      <el-button variant="outline" (click)="wizardOpen.set(true)">Connect a bank account</el-button>
-      <el-dialog [(open)]="wizardOpen" title="Connect a bank account" size="lg">
-        <div elDialogContent>
-          <el-stepper
-            #wizardStepper
-            [value]="wizardStep()"
-            (valueChange)="wizardStep.set($event)"
-            ariaLabel="Connect a bank account"
-          >
-            <el-step value="bank" label="Bank" description="Where the money goes">
-              <ng-template elStepContent>
-                <p>Pick the bank that holds your payout account.</p>
-              </ng-template>
-            </el-step>
-            <el-step value="account" label="Account" description="IBAN and holder">
-              <ng-template elStepContent>
-                <p>Enter the IBAN and the name on the account.</p>
-              </ng-template>
-            </el-step>
-            <el-step value="confirm" label="Confirm">
-              <ng-template elStepContent>
-                <p>Payouts start on the next business day after the test deposit arrives.</p>
-              </ng-template>
-            </el-step>
-          </el-stepper>
-        </div>
-        <div elDialogFooter>
-          <el-button variant="ghost" [disabled]="wizardIsFirst()" (click)="wizardBack()">
-            Back
-          </el-button>
-          @if (wizardIsLast()) {
-            <el-button (click)="wizardOpen.set(false)">Connect account</el-button>
-          } @else {
-            <el-button (click)="wizardNext()">Next</el-button>
-          }
-        </div>
-      </el-dialog>
-    </app-docs-example>
     <p class="docs-page__not-supported">
       Not supported yet: a non-modal dialog, a guard that stops closing while a form has unsaved
-      changes, a full-screen size for phones, open and close animations, and passing a template
-      (not a component) to <code>ElDialogService.open()</code>.
+      changes, a full-screen size for phones, and passing a template (not a component) to
+      <code>ElDialogService.open()</code>.
     </p>
   </section>
 

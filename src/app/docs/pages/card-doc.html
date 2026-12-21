@@ -45,7 +45,7 @@
           <p>
             Card has no dependencies. The examples below also use
             <code>button</code>, <code>icon</code>, <code>grid</code>,
-            <code>stack</code>, <code>avatar</code>,
+            <code>stack</code>,
             <code>aspect-ratio</code> and <code>slide-toggle</code>. Add those
             if you copy an example.
           </p>
@@ -169,35 +169,6 @@
           </div>
         </el-card>
       </el-grid>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="put-a-person-in-the-header">Put a person in the header</h2>
-    <p class="docs-page__section-lead">
-      A header that contains <code>el-avatar</code> or
-      <code>el-stack</code> drops the default title styling. Mark the name with
-      <code>elCardTitle</code> to get it back.
-    </p>
-    <app-docs-example [code]="personCode">
-      <el-card style="width: 100%; max-width: 22rem">
-        <div elCardHeader>
-          <el-stack direction="row" gap="3" align="center">
-            <el-avatar initials="PN" alt="" />
-            <el-stack gap="1" style="min-width: 0">
-              <div elCardTitle>Priya Natarajan</div>
-              <div elCardDescription>Support lead · on call this week</div>
-            </el-stack>
-          </el-stack>
-        </div>
-        <div elCardContent>
-          Handles escalated tickets for the EU region until 21 December.
-        </div>
-        <div elCardFooter>
-          <el-button size="sm" variant="secondary">Message</el-button>
-          <el-button size="sm">Assign ticket</el-button>
-        </div>
-      </el-card>
     </app-docs-example>
   </section>
 

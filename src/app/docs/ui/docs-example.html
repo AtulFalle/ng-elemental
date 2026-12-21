@@ -1,46 +1,34 @@
-<div
-  class="docs-example"
-  [class.docs-example--code]="mode() === 'code'"
-  [class.docs-example--standards]="mode() === 'standards'"
->
-  <div class="docs-example__toolbar">
-    <el-segmented-button
-      size="sm"
-      variant="secondary"
-      [value]="mode()"
-      (valueChange)="setMode($event)"
-      ariaLabel="Example view"
-    >
-      <el-segmented-button-item value="preview" [attr.aria-label]="'Show preview'">
-        <el-icon name="eye" size="sm" />
-      </el-segmented-button-item>
-      <el-segmented-button-item value="code" [attr.aria-label]="'Show code'">
-        <el-icon name="code" size="sm" />
-      </el-segmented-button-item>
-      @if (standards()) {
-        <el-segmented-button-item
-          value="standards"
-          [attr.aria-label]="'Show standards'"
-        >
-          <el-icon name="book" size="sm" />
-        </el-segmented-button-item>
-      }
-    </el-segmented-button>
-  </div>
-
-  @if (mode() === 'preview') {
-    <div class="docs-example__canvas">
-      <ng-content />
-    </div>
-  } @else if (mode() === 'code') {
-    <div class="docs-example__code">
-      <app-code-block [code]="code()" [language]="language()" />
-    </div>
-  } @else if (mode() === 'standards') {
-    @if (standards(); as standardsTpl) {
-      <div class="docs-example__standards">
-        <ng-container [ngTemplateOutlet]="standardsTpl" />
-      </div>
+<div class="docs-example">
+  <el-tabs
+    class="docs-example__tabs"
+    [value]="mode()"
+    (valueChange)="setMode($event)"
+    ariaLabel="Example"
+  >
+    <el-tab value="preview" label="Preview">
+      <ng-template elTabContent>
+        <div class="docs-example__canvas">
+          <ng-content />
+        </div>
+      </ng-template>
+    </el-tab>
+    <el-tab value="code" label="Code">
+      <ng-template elTabContent>
+        <app-code-block
+          class="docs-example__code"
+          [code]="code()"
+          [language]="language()"
+        />
+      </ng-template>
+    </el-tab>
+    @if (standards(); as template) {
+      <el-tab value="standards" label="Standards">
+        <ng-template elTabContent>
+          <div class="docs-example__standards">
+            <ng-container [ngTemplateOutlet]="template" />
+          </div>
+        </ng-template>
+      </el-tab>
     }
-  }
+  </el-tabs>
 </div>
