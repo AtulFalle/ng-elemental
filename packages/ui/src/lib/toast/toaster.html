@@ -1,12 +1,20 @@
 <div class="el-toaster__stack">
   @for (toast of toasts(); track toast.id) {
-    <el-toast
-      [color]="toast.color"
-      [title]="toast.title"
-      [dismissible]="toast.dismissible"
-      (dismissed)="onDismissed(toast.id)"
+    <div
+      class="el-toaster__item"
+      animate.enter="el-toaster__item--enter"
+      (animate.leave)="onLeave($event)"
     >
-      {{ toast.message }}
-    </el-toast>
+      <div class="el-toaster__clip">
+        <el-toast
+          [color]="toast.color"
+          [title]="toast.title"
+          [dismissible]="toast.dismissible"
+          (dismissed)="onDismissed(toast.id)"
+        >
+          {{ toast.message }}
+        </el-toast>
+      </div>
+    </div>
   }
 </div>

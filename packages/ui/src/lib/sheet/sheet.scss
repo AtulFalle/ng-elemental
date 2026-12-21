@@ -7,6 +7,20 @@
   inset: 0;
   z-index: 1100;
   background: color-mix(in srgb, var(--el-color-on-surface) 32%, transparent);
+
+  &--enter {
+    animation: el-sheet-fade var(--el-duration-normal) var(--el-ease-standard);
+  }
+
+  &--leave {
+    pointer-events: none;
+    animation: el-sheet-fade var(--el-duration-fast) var(--el-ease-standard)
+      reverse both;
+  }
+
+  &--still {
+    animation: none;
+  }
 }
 
 .el-sheet {
@@ -23,6 +37,8 @@
   font-family: var(--el-font-sans);
 
   &--bottom {
+    --el-sheet-from: 0 100%;
+
     inset-inline: 0;
     inset-block-end: 0;
     width: 100%;
@@ -44,6 +60,8 @@
   }
 
   &--top {
+    --el-sheet-from: 0 -100%;
+
     inset-inline: 0;
     inset-block-start: 0;
     width: 100%;
@@ -65,6 +83,8 @@
   }
 
   &--left {
+    --el-sheet-from: -100% 0;
+
     inset-block: 0;
     inset-inline-start: 0;
     height: 100dvh;
@@ -85,6 +105,8 @@
   }
 
   &--right {
+    --el-sheet-from: 100% 0;
+
     inset-block: 0;
     inset-inline-end: 0;
     height: 100dvh;
@@ -102,6 +124,46 @@
     &.el-sheet--lg {
       width: 36rem;
     }
+  }
+}
+
+// The sides are logical, so they swap in right-to-left pages.
+.el-sheet--left:dir(rtl) {
+  --el-sheet-from: 100% 0;
+}
+
+.el-sheet--right:dir(rtl) {
+  --el-sheet-from: -100% 0;
+}
+
+.el-sheet--enter {
+  animation: el-sheet-slide var(--el-duration-slow) var(--el-ease-emphasized);
+}
+
+.el-sheet--leave {
+  pointer-events: none;
+  animation: el-sheet-slide var(--el-duration-normal) var(--el-ease-decelerate)
+    reverse both;
+}
+
+.el-sheet--fade {
+  animation-name: el-sheet-fade;
+  animation-duration: var(--el-duration-fast);
+}
+
+.el-sheet--still {
+  animation: none;
+}
+
+@keyframes el-sheet-slide {
+  from {
+    translate: var(--el-sheet-from);
+  }
+}
+
+@keyframes el-sheet-fade {
+  from {
+    opacity: 0;
   }
 }
 

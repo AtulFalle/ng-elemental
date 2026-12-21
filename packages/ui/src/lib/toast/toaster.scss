@@ -29,8 +29,63 @@
 .el-toaster__stack {
   display: flex;
   flex-direction: column;
-  gap: var(--el-space-2);
   width: 100%;
+
+  // The gap is part of each item, so it opens and closes with it.
+  margin-block-end: calc(var(--el-space-2) * -1);
+}
+
+// One grid row: 1fr to 0fr animates to and from the toast's height, so the
+// others move over instead of jumping.
+.el-toaster__item {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  &--enter {
+    animation: el-toaster-in var(--el-duration-normal) var(--el-ease-emphasized);
+  }
+
+  &--leave {
+    animation: el-toaster-in var(--el-duration-normal) var(--el-ease-standard)
+      reverse both;
+  }
+}
+
+.el-toaster__clip {
+  min-height: 0;
+
+  &::after {
+    content: '';
+    display: block;
+    height: var(--el-space-2);
+  }
+}
+
+.el-toaster__item--leave .el-toaster__clip {
+  overflow: hidden;
+}
+
+:host(.el-toaster--fade) .el-toaster__item {
+  animation-name: el-toaster-fade;
+  animation-duration: var(--el-duration-fast);
+}
+
+:host(.el-toaster--still) .el-toaster__item {
+  animation: none;
+}
+
+@keyframes el-toaster-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@keyframes el-toaster-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 :host(.el-toaster--top-start) .el-toaster__stack,

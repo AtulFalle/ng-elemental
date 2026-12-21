@@ -1,5 +1,6 @@
 import {
   afterRenderEffect,
+  type AnimationCallbackEvent,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -13,6 +14,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ElButton } from '../button/button';
+import { elLeave, ElMotion } from '../motion/motion';
 
 export type ElSnackbarColor = 'neutral' | 'success' | 'error' | 'warning' | 'info';
 export type ElSnackbarPosition = 'bottom' | 'top';
@@ -40,7 +42,14 @@ export class ElSnackbar {
   readonly duration = input(4000, { transform: numberAttribute });
   readonly dismissible = input(true, { transform: booleanAttribute });
   readonly position = input<ElSnackbarPosition>('bottom');
+  /** Slide and fade in and out. Off, it appears and disappears at once. */
+  readonly animated = input(true, { transform: booleanAttribute });
   readonly actionClick = output<void>();
+  /** The bar is out of the DOM. The service waits for it before it cleans up. @internal */
+  readonly left = output<void>();
+
+  /** Under reduced motion the bar only fades. */
+  private readonly reduced = inject(ElMotion).reduced;
 
   private timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -56,6 +65,8 @@ export class ElSnackbar {
     'el-snackbar': true,
     [`el-snackbar--${this.color()}`]: true,
     [`el-snackbar--${this.position()}`]: true,
+    'el-snackbar--fade': this.reduced(),
+    'el-snackbar--still': !this.animated(),
   }));
 
   constructor() {
@@ -66,6 +77,12 @@ export class ElSnackbar {
       const duration = this.duration();
       untracked(() => this.syncTimer(isOpen, duration));
     });
+  }
+
+  protected onLeave(event: AnimationCallbackEvent): void {
+    void elLeave(event, (bar) =>
+      bar.classList.add('el-snackbar--leave'),
+    ).then(() => this.left.emit());
   }
 
   protected onAction(): void {

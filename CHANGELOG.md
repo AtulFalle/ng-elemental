@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `ElDialog`, `ElSheet`, `ElDrawer`, `ElSnackbar` and `ElToaster` animate in and out with the motion tokens, also when opened from their services. Focus still moves the moment they open or close; the leaving panel is `inert` and is removed from the DOM when its animation ends, so tests that check for it right after closing need to wait. `[animated]="false"` (or `animated: false` in the service options) turns it off. Under reduced motion they fade in 150 ms without moving. The five now need the `motion` registry item; `add` copies it when it is missing
 - `ElTabs`, `ElSegmentedButton` and `ElNav` slide one indicator to the newly selected item instead of jumping. `indicator="instant"` turns it off, and it is off under reduced motion and on the server. The three now need the `motion` registry item; `add` copies it when it is missing. New `elSelectionIndicator` helper in the motion foundation
 
 ## [1.4.0] - 2026-12-21

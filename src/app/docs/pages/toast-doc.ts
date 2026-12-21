@@ -56,7 +56,8 @@ export class ToastDocPage {
 
   protected readonly manualDepsCode = `npx @ng-elemental/cli add icon button`;
 
-  protected readonly manualFilesCode = `ui/toast/toast.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the enter and leave animation)
+ui/toast/toast.ts
 ui/toast/toast.html
 ui/toast/toast.scss
 ui/toast/toaster.ts
@@ -154,6 +155,13 @@ finish(): void {
       type: "'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'",
       default: "'bottom-end'",
       description: 'Viewport corner the stack sits in, 1rem from both edges. start and end follow the text direction.',
+    },
+    {
+      name: 'animated',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Slide and fade toasts in, and close the gap when one leaves. false shows and hides at once.',
     },
   ];
 

@@ -289,6 +289,10 @@
       </li>
       <li>The page behind does not scroll while a dialog is open.</li>
       <li>The close button is a <code>&lt;button&gt;</code> named "Close".</li>
+      <li>
+        The page behind works again and focus goes back the moment the dialog closes. The panel fades out after that, already <code>inert</code>. Under
+        <code>prefers-reduced-motion: reduce</code> it fades in 150 ms and does not scale.
+      </li>
     </ul>
     <table class="docs-page__keys">
       <thead>

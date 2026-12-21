@@ -77,7 +77,8 @@ npx @ng-elemental/cli add drawer`;
   protected readonly manualIconCode = `npx @ng-elemental/cli add icon
 npx @ng-elemental/cli add button`;
 
-  protected readonly manualFilesCode = `ui/drawer/drawer.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the enter and leave animation)
+ui/drawer/drawer.ts
 ui/drawer/drawer.html
 ui/drawer/drawer.scss
 ui/drawer/drawer-close.ts
@@ -168,6 +169,13 @@ const saved = await ref.afterClosed;`;
       default: 'undefined',
       description: 'Accessible name when there is no title.',
     },
+    {
+      name: 'animated',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Slide in from its side and back out. false shows and hides at once.',
+    },
   ];
 
   protected readonly serviceProps: PropDefinition[] = [
@@ -212,6 +220,13 @@ const saved = await ref.afterClosed;`;
       type: 'boolean',
       default: 'true',
       description: 'Dismiss on Escape. Only the top stacked drawer responds.',
+    },
+    {
+      name: 'animated',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Same as the animated input.',
     },
   ];
 

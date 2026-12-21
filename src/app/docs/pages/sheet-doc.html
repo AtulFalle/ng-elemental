@@ -143,6 +143,10 @@
       <li>Modal dialog semantics with focus trap and focus restore.</li>
       <li>Named via title or <code>ariaLabel</code>.</li>
       <li>Scrollable content region with fixed header and footer slots.</li>
+      <li>
+        Focus goes back the moment the sheet closes. The panel slides out after that, already <code>inert</code>. Under
+        <code>prefers-reduced-motion: reduce</code> it fades in 150 ms and does not slide.
+      </li>
     </ul>
     <p>
       References:

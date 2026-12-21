@@ -4,7 +4,12 @@ import {
   inject,
 } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect } from 'storybook/test';
+import { applicationConfig } from '@storybook/angular-vite';
+import { expect, waitFor } from 'storybook/test';
+// Storybook loads the tokens globally; the vitest runner does not, and the
+// durations come from them.
+import '../../styles/tokens.scss';
+import { provideElMotion } from '../motion/motion';
 import { ElButton } from '../button/button';
 import { ElStack } from '../stack/stack';
 import { ElToast } from './toast';
@@ -113,7 +118,64 @@ export const Interactions: Story = {
       await expect(toast).toBeVisible();
       const dismissButtons = canvas.getAllByRole('button', { name: 'Dismiss' });
       await userEvent.click(dismissButtons[dismissButtons.length - 1]);
-      await expect(canvas.queryByText('Saved to your library.')).not.toBeInTheDocument();
+      await waitFor(() => expect(canvas.queryByText('Saved to your library.')).not.toBeInTheDocument());
     });
+  },
+};
+
+const reducedMotion = applicationConfig({
+  providers: [provideElMotion({ reducedMotion: 'always' })],
+});
+
+const items = () =>
+  Array.from(document.querySelectorAll<HTMLElement>('.el-toaster__item'));
+const interactions = {
+  render: () => ({
+    moduleMetadata: { imports: [ToastInteractionsHost] },
+    template: `<el-toast-interactions-host />`,
+  }),
+};
+
+/** A new toast pushes the others up; a dismissed one collapses before it goes. */
+export const EnterAndLeave: Story = {
+  ...interactions,
+  play: async ({ canvas, userEvent }) => {
+    const show = canvas.getByRole('button', { name: 'Show toast' });
+    await userEvent.click(show);
+    await userEvent.click(show);
+    await waitFor(() => expect(items()).toHaveLength(2));
+    await waitFor(() =>
+      expect(items()[1].getAnimations().length).toBeGreaterThan(0),
+    );
+    await waitFor(() => expect(items()[1].getAnimations()).toHaveLength(0));
+    const [first] = items();
+    const full = first.offsetHeight;
+    first.querySelector<HTMLButtonElement>('.el-toast__close button')?.click();
+    await waitFor(() => expect(first.inert).toBe(true));
+    await waitFor(() => {
+      expect(first.offsetHeight).toBeLessThan(full);
+      expect(first.isConnected).toBe(true);
+    });
+    await waitFor(() => expect(items()).toHaveLength(1));
+    items()[0]
+      .querySelector<HTMLButtonElement>('.el-toast__close button')
+      ?.click();
+    await waitFor(() => expect(items()).toHaveLength(0));
+  },
+};
+
+export const ReducedMotion: Story = {
+  ...interactions,
+  decorators: [reducedMotion],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show toast' }));
+    await waitFor(() => expect(items()).toHaveLength(1));
+    const [item] = items();
+    await expect(getComputedStyle(item).animationName).toMatch(
+      /el-toaster-fade$/,
+    );
+    await expect(getComputedStyle(item).animationDuration).toBe('0.15s');
+    item.querySelector<HTMLButtonElement>('.el-toast__close button')?.click();
+    await waitFor(() => expect(items()).toHaveLength(0));
   },
 };

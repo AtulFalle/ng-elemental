@@ -11,6 +11,8 @@ export interface ElDialogOpenOptions<D = unknown> {
   closeOnEscape?: boolean;
   ariaLabel?: string;
   ariaDescribedBy?: string;
+  /** Slide or fade in and out. Default true. */
+  animated?: boolean;
 }
 
 export interface ElDialogContext {

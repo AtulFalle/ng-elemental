@@ -1,12 +1,19 @@
 @if (open()) {
   <div
     class="el-drawer-backdrop"
+    [class.el-drawer-backdrop--still]="!animated()"
+    animate.enter="el-drawer-backdrop--enter"
+    animate.leave="el-drawer-backdrop--leave"
     [style.z-index]="zIndex()"
     (pointerdown)="onBackdrop($event)"
   ></div>
   <div
     #panel
     class="el-drawer"
+    [class.el-drawer--fade]="reduced()"
+    [class.el-drawer--still]="!animated()"
+    animate.enter="el-drawer--enter"
+    (animate.leave)="onLeave($event)"
     [class.el-drawer--sm]="size() === 'sm'"
     [class.el-drawer--md]="size() === 'md'"
     [class.el-drawer--lg]="size() === 'lg'"

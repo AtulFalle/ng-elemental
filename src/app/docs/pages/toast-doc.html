@@ -222,6 +222,10 @@
         "Dismiss". It sits in the tab order wherever <code>el-toaster</code> is
         in your shell template.
       </li>
+      <li>
+        A toast on its way out is <code>inert</code>, so its button cannot be pressed twice. Under
+        <code>prefers-reduced-motion: reduce</code> it fades in 150 ms and does not slide.
+      </li>
     </ul>
     <table class="docs-page__keys">
       <thead>

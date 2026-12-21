@@ -1,5 +1,6 @@
 import {
   afterRenderEffect,
+  type AnimationCallbackEvent,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -10,10 +11,12 @@ import {
   input,
   model,
   numberAttribute,
+  output,
   untracked,
   viewChild,
 } from '@angular/core';
 import { ElButton } from '../button/button';
+import { elLeave, ElMotion } from '../motion/motion';
 import type { ElDrawerContext, ElDrawerSide, ElDrawerSize } from './drawer.token';
 import { EL_DRAWER } from './drawer.token';
 
@@ -80,9 +83,17 @@ export class ElDrawer implements ElDrawerContext {
   readonly ariaLabel = input<string>();
   readonly ariaDescribedBy = input<string>();
   readonly zIndex = input(1100, { transform: numberAttribute });
+  /** Slide and fade in and out. Off, it appears and disappears at once. */
+  readonly animated = input(true, { transform: booleanAttribute });
+
+  /** The panel is out of the DOM. The service waits for it before it cleans up. @internal */
+  readonly left = output<void>();
 
   private readonly uid = ElDrawer.nextId++;
   readonly titleId = `el-drawer-title-${this.uid}`;
+
+  /** Under reduced motion the panel only fades. */
+  protected readonly reduced = inject(ElMotion).reduced;
 
   private sessionActive = false;
   private restoreFocusEl: HTMLElement | null = null;
@@ -119,6 +130,12 @@ export class ElDrawer implements ElDrawerContext {
     }
 
     this.open.set(false);
+  }
+
+  protected onLeave(event: AnimationCallbackEvent): void {
+    void elLeave(event, (panel) =>
+      panel.classList.add('el-drawer--leave'),
+    ).then(() => this.left.emit());
   }
 
   protected onBackdrop(event: Event): void {
