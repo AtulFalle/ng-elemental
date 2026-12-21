@@ -648,6 +648,7 @@ export const COMPONENT_REGISTRY = [
       'raf-loop.ts',
       'leave.ts',
       'split-text.ts',
+      'selection-indicator.ts',
     ],
     requiredBasenames: [
       'motion',
@@ -656,6 +657,7 @@ export const COMPONENT_REGISTRY = [
       'raf-loop',
       'leave',
       'split-text',
+      'selection-indicator',
     ],
   },
   {

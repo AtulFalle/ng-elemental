@@ -5,10 +5,13 @@ import {
   computed,
   contentChildren,
   effect,
+  type ElementRef,
   input,
   model,
   untracked,
+  viewChild,
 } from '@angular/core';
+import { type ElIndicator, elSelectionIndicator } from '../motion/motion';
 import { ElNavItem } from './navigation-item';
 import {
   EL_NAV,
@@ -53,6 +56,8 @@ export class ElNav implements ElNavContext {
   readonly autoExpand = input(true, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string>();
+  /** `slide` moves the marker to the new active item; `instant` jumps. */
+  readonly indicator = input<ElIndicator>('slide');
 
   readonly value = model('');
   readonly expanded = model<string[]>([]);
@@ -60,6 +65,20 @@ export class ElNav implements ElNavContext {
   private readonly uid = ElNav.nextId++;
   private readonly rootItems = contentChildren(ElNavItem, {
     descendants: false,
+  });
+
+  private readonly root = viewChild<ElementRef<HTMLElement>>('root');
+  readonly indicated = elSelectionIndicator({
+    container: () => this.root()?.nativeElement,
+    selector: '.el-nav-item__control--active',
+    mode: this.indicator,
+    track: () => [
+      this.value(),
+      this.expanded(),
+      this.appearance(),
+      this.size(),
+      this.rootItems(),
+    ],
   });
 
   protected readonly rootClass = computed(() => ({

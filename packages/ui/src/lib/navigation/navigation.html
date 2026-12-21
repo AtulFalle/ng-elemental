@@ -1,3 +1,6 @@
-<div [class]="rootClass()">
+<div #root [class]="rootClass()">
+  @if (indicated()) {
+    <span class="el-nav__indicator" role="presentation"></span>
+  }
   <ng-content />
 </div>
