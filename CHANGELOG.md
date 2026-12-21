@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElPopover`, `ElMenu` (and the menus of `ElMenubar`), `ElTooltip`, `ElHoverCard`, `ElSelect` and `ElAutocomplete` fade in and out over 150 ms, moving 0.25rem from the trigger; only the fade is left under reduced motion. `ElAccordion` uses the motion tokens and its padding opens with the panel. A closed panel is `inert` and leaves the DOM when the fade ends. Popover, menu, tooltip and hover card now need the `motion` registry item
 - `ElTabs`, `ElSegmentedButton` and `ElNav` slide one indicator to the newly selected item instead of jumping. `indicator="instant"` turns it off, and it is off under reduced motion and on the server. The three now need the `motion` registry item; `add` copies it when it is missing. New `elSelectionIndicator` helper in the motion foundation
 
+### Fixed
+
+- `ElResizableHandle`: `aria-orientation` is the direction of the line, `vertical` between panes that sit side by side. It was the other way round
+
 ## [1.4.0] - 2026-12-21
 
 ### Added
