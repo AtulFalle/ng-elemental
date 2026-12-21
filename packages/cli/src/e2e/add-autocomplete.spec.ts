@@ -57,7 +57,7 @@ describe('add autocomplete e2e', () => {
       );
       expect(autocompleteScss).toContain('.el-autocomplete');
       expect(autocompleteScss).toContain('--el-color-outline-variant');
-      expect(autocompleteScss).toContain('prefers-reduced-motion');
+      expect(autocompleteScss).toContain('--el-motion-scale');
 
       expect(
         existsSync(componentUiPath(tmp, 'autocomplete', 'autocomplete.stories.ts')),
