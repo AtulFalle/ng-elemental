@@ -124,8 +124,13 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Infinite Scroll', path: '/docs/components/infinite-scroll', group: 'Utility' },
 
   { label: 'Split Text', path: '/docs/components/split-text', group: 'Motion' },
+  { label: 'Decrypt Text', path: '/docs/components/decrypt-text', group: 'Motion' },
+  { label: 'Shiny Text', path: '/docs/components/shiny-text', group: 'Motion' },
+  { label: 'Reveal', path: '/docs/components/reveal', group: 'Motion' },
+  { label: 'Magnet', path: '/docs/components/magnet', group: 'Motion' },
   { label: 'Count Up', path: '/docs/components/count-up', group: 'Motion' },
   { label: 'Rotating Text', path: '/docs/components/rotating-text', group: 'Motion' },
+  { label: 'Text Type', path: '/docs/components/text-type', group: 'Motion' },
 ];
 
 function byLabel(a: DocNavItem, b: DocNavItem): number {

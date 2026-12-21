@@ -950,6 +950,26 @@
             "output": "registry/split-text"
           },
           {
+            "glob": "decrypt-text.{ts,html,scss}",
+            "input": "packages/ui/src/lib/decrypt-text",
+            "output": "registry/decrypt-text"
+          },
+          {
+            "glob": "shiny-text.{ts,scss}",
+            "input": "packages/ui/src/lib/shiny-text",
+            "output": "registry/shiny-text"
+          },
+          {
+            "glob": "reveal.ts",
+            "input": "packages/ui/src/lib/reveal",
+            "output": "registry/reveal"
+          },
+          {
+            "glob": "magnet.ts",
+            "input": "packages/ui/src/lib/magnet",
+            "output": "registry/magnet"
+          },
+          {
             "glob": "count-up.{ts,html,scss}",
             "input": "packages/ui/src/lib/count-up",
             "output": "registry/count-up"
@@ -958,6 +978,11 @@
             "glob": "rotating-text.{ts,html,scss}",
             "input": "packages/ui/src/lib/rotating-text",
             "output": "registry/rotating-text"
+          },
+          {
+            "glob": "text-type.{ts,html,scss}",
+            "input": "packages/ui/src/lib/text-type",
+            "output": "registry/text-type"
           },
           {
             "glob": "theme.ts",
