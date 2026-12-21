@@ -124,7 +124,9 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Infinite Scroll', path: '/docs/components/infinite-scroll', group: 'Utility' },
 
   { label: 'Split Text', path: '/docs/components/split-text', group: 'Motion' },
+  { label: 'Marquee', path: '/docs/components/marquee', group: 'Motion' },
   { label: 'Decrypt Text', path: '/docs/components/decrypt-text', group: 'Motion' },
+  { label: 'Background', path: '/docs/components/background', group: 'Motion' },
   { label: 'Shiny Text', path: '/docs/components/shiny-text', group: 'Motion' },
   { label: 'Reveal', path: '/docs/components/reveal', group: 'Motion' },
   { label: 'Magnet', path: '/docs/components/magnet', group: 'Motion' },
@@ -132,8 +134,11 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Tilt', path: '/docs/components/tilt', group: 'Motion' },
   { label: 'Click Spark', path: '/docs/components/click-spark', group: 'Motion' },
   { label: 'Count Up', path: '/docs/components/count-up', group: 'Motion' },
+  { label: 'Animated List', path: '/docs/components/animated-list', group: 'Motion' },
   { label: 'Rotating Text', path: '/docs/components/rotating-text', group: 'Motion' },
+  { label: 'Dock', path: '/docs/components/dock', group: 'Motion' },
   { label: 'Text Type', path: '/docs/components/text-type', group: 'Motion' },
+  { label: 'Card Stack', path: '/docs/components/card-stack', group: 'Motion' },
   { label: 'Border Beam', path: '/docs/components/border-beam', group: 'Motion' },
 ];
 

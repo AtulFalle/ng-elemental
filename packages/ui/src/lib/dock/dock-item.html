@@ -1,0 +1,21 @@
+<button
+  #button
+  type="button"
+  class="el-dock-item__button"
+  [attr.aria-label]="label()"
+  [attr.aria-current]="active() ? 'true' : null"
+  [attr.tabindex]="tabIndex()"
+  [disabled]="disabled()"
+  (click)="activated.emit()"
+>
+  <span class="el-dock-item__content">
+    @if (icon(); as name) {
+    <el-icon [name]="name" size="md" />
+    }
+    <ng-content />
+  </span>
+</button>
+<span class="el-dock-item__badge"><ng-content select="[elDockBadge]" /></span>
+<span class="el-dock-item__label" aria-hidden="true">
+  <el-tooltip-bubble [text]="label()" [position]="vertical() ? 'end' : 'top'" />
+</span>

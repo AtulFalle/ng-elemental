@@ -1355,6 +1355,35 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'marquee',
+    kind: 'component',
+    title: 'Marquee',
+    description:
+      'Row or column of items that scrolls in an endless loop: customer logos, testimonials, a notice strip. Repeats its items until they fill the box, keeps the same speed in px per second whatever the number of items, and can move left, right, up or down. Pauses on hover, on focus inside, off-screen and with a built-in pause button; copies are inert and aria-hidden; a wrapped static row under reduced motion.',
+    keywords: [
+      'marquee',
+      'ticker',
+      'logo wall',
+      'logo strip',
+      'infinite scroll row',
+      'testimonials',
+      'auto scroll',
+      'loop',
+      'motion',
+    ],
+    selectors: ['el-marquee', 'ng-template[elMarqueeItem]'],
+    classNames: ['ElMarquee', 'ElMarqueeItem'],
+    usage: `<el-marquee ariaLabel="Customers" [speed]="40" [gap]="40">
+  @for (logo of logos; track logo.name) {
+    <img *elMarqueeItem [src]="logo.src" [alt]="logo.name" />
+  }
+</el-marquee>`,
+    registryDependencies: ['motion', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/marquee',
+    category: 'motion',
+  },
+  {
     name: 'count-up',
     kind: 'component',
     title: 'Count Up',
@@ -1387,6 +1416,35 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'animated-list',
+    kind: 'component',
+    title: 'Animated List',
+    description:
+      'List whose items animate in and out: a notification feed, an activity stream, a queue. The first items enter one after another, new ones grow into place, and a removed item fades while its height collapses before it leaves the DOM. Caps the number shown, moves focus when the focused item is removed, can announce new items, and switches to instant changes under reduced motion.',
+    keywords: [
+      'animated list',
+      'notification feed',
+      'activity stream',
+      'enter animation',
+      'leave animation',
+      'stagger',
+      'list transition',
+      'insert remove',
+      'motion',
+    ],
+    selectors: ['el-animated-list', 'ng-template[elAnimatedListItem]'],
+    classNames: ['ElAnimatedList', 'ElAnimatedListItem'],
+    usage: `<el-animated-list ariaLabel="Notifications" [items]="notices()" [trackBy]="byId" [maxVisible]="5">
+  <ng-template elAnimatedListItem let-notice>
+    <el-card><p elCardContent>{{ notice.title }}</p></el-card>
+  </ng-template>
+</el-animated-list>`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/animated-list',
+    category: 'motion',
+  },
+  {
     name: 'rotating-text',
     kind: 'component',
     title: 'Rotating Text',
@@ -1411,6 +1469,34 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     registryDependencies: ['motion'],
     npmDependencies: [],
     docsPath: '/components/rotating-text',
+    category: 'motion',
+  },
+  {
+    name: 'dock',
+    kind: 'component',
+    title: 'Dock',
+    description:
+      'Bar of icon buttons that grow as the pointer comes near, with a label on hover and focus: an app launcher or a floating editor toolbar. A toolbar for assistive tech: one Tab stop, arrow keys, Home and End, and the focused item is the large one. Horizontal or vertical, active dot, badge slot, disabled items. No magnification for touch or under reduced motion.',
+    keywords: [
+      'dock',
+      'macos dock',
+      'app launcher',
+      'magnify',
+      'icon bar',
+      'toolbar',
+      'floating toolbar',
+      'hover scale',
+      'motion',
+    ],
+    selectors: ['el-dock', 'el-dock-item'],
+    classNames: ['ElDock', 'ElDockItem'],
+    usage: `<el-dock ariaLabel="Apps" [magnification]="1.5" [distance]="120">
+  <el-dock-item label="Inbox" icon="inbox" [active]="app() === 'inbox'" (activated)="app.set('inbox')" />
+  <el-dock-item label="Calendar" icon="calendar" (activated)="app.set('calendar')" />
+</el-dock>`,
+    registryDependencies: ['motion', 'icon', 'tooltip'],
+    npmDependencies: [],
+    docsPath: '/components/dock',
     category: 'motion',
   },
   {
@@ -1442,6 +1528,36 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'card-stack',
+    kind: 'component',
+    title: 'Card Stack',
+    description:
+      'Pile of cards people swipe through: testimonials, onboarding tips, flash cards, a review queue. Drag the top card sideways, or use the buttons or arrow keys, to put it at the back or take it off the pile. Optional auto-advance with a pause button. Announces the position, keeps focus, hides the cards behind from screen readers and Tab, and cross-fades under reduced motion.',
+    keywords: [
+      'card stack',
+      'swipe',
+      'swipeable cards',
+      'testimonials',
+      'flashcards',
+      'onboarding tips',
+      'card deck',
+      'tinder',
+      'drag',
+      'motion',
+    ],
+    selectors: ['el-card-stack', 'ng-template[elStackCard]'],
+    classNames: ['ElCardStack', 'ElStackCard'],
+    usage: `<el-card-stack ariaLabel="Customer notes" mode="cycle" [visible]="3" (swiped)="onSwipe($event)">
+  @for (note of notes; track note.id) {
+    <el-card *elStackCard><p elCardContent>{{ note.text }}</p></el-card>
+  }
+</el-card-stack>`,
+    registryDependencies: ['motion', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/card-stack',
+    category: 'motion',
+  },
+  {
     name: 'decrypt-text',
     kind: 'component',
     title: 'Decrypt Text',
@@ -1467,6 +1583,35 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     registryDependencies: ['motion'],
     npmDependencies: [],
     docsPath: '/components/decrypt-text',
+    category: 'motion',
+  },
+  {
+    name: 'background',
+    kind: 'component',
+    title: 'Background',
+    description:
+      'Decorative backdrop that fills its parent and sits behind the content: a dot pattern, a line grid, an aurora of soft colour bands, or drifting particles joined by lines. For hero sections and empty states. Optional highlight around the pointer, fade toward the edges or the bottom, colour role, density and speed. aria-hidden, pauses off-screen, drawn once under reduced motion.',
+    keywords: [
+      'background',
+      'dot pattern',
+      'grid pattern',
+      'aurora',
+      'particles',
+      'hero background',
+      'backdrop',
+      'canvas',
+      'gradient',
+      'motion',
+    ],
+    selectors: ['el-background'],
+    classNames: ['ElBackground'],
+    usage: `<section class="hero">
+  <el-background preset="dots" color="info" fade="radial" interactive />
+  <h1>Q4 close</h1>
+</section>`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/background',
     category: 'motion',
   },
   {
