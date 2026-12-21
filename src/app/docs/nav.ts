@@ -128,6 +128,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Shiny Text', path: '/docs/components/shiny-text', group: 'Motion' },
   { label: 'Reveal', path: '/docs/components/reveal', group: 'Motion' },
   { label: 'Magnet', path: '/docs/components/magnet', group: 'Motion' },
+  { label: 'Spotlight', path: '/docs/components/spotlight', group: 'Motion' },
   { label: 'Count Up', path: '/docs/components/count-up', group: 'Motion' },
   { label: 'Rotating Text', path: '/docs/components/rotating-text', group: 'Motion' },
   { label: 'Text Type', path: '/docs/components/text-type', group: 'Motion' },

@@ -407,6 +407,11 @@ export {
   type ElThemeOptions,
 } from './lib/theme/theme';
 export {
+  ElSpotlight,
+  ElSpotlightGroup,
+  type ElSpotlightColor,
+} from './lib/spotlight/spotlight';
+export {
   EL_MOTION_OPTIONS,
   ElMotion,
   elInViewport,

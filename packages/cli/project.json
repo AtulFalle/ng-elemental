@@ -920,6 +920,16 @@
             "output": "registry/datepicker"
           },
           {
+            "glob": "spotlight.ts",
+            "input": "packages/ui/src/lib/spotlight",
+            "output": "registry/spotlight"
+          },
+          {
+            "glob": "spotlight-layer.{ts,scss}",
+            "input": "packages/ui/src/lib/spotlight",
+            "output": "registry/spotlight"
+          },
+          {
             "glob": "motion.ts",
             "input": "packages/ui/src/lib/motion",
             "output": "registry/motion"

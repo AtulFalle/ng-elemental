@@ -630,6 +630,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'spotlight',
+    assetGlobs: ['spotlight.ts', 'spotlight-layer.{ts,scss}'],
+    requiredBasenames: ['spotlight', 'spotlight-layer'],
+  },
+  {
     name: 'motion',
     assetGlobs: [
       'motion.ts',

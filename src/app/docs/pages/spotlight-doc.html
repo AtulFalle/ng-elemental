@@ -1,0 +1,207 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Spotlight</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      An attribute for cards: a soft light follows the mouse across the surface
+      and lights up the nearest part of the border. On a grid, cards next to the
+      pointer catch the edge of the light too. Use it on one feature or pricing
+      grid per page.
+    </p>
+  </header>
+
+  <app-docs-motion-preview
+    label="Integration cards with spotlight"
+    [controls]="controls"
+    [(values)]="values"
+    [code]="gridCode()"
+  >
+    <ng-template appMotionPreviewContent>
+      <el-grid elSpotlightGroup [columns]="3" minItemWidth="12rem">
+        @for (integration of integrations; track integration.name) {
+        <el-card
+          elSpotlight
+          [spotlightColor]="color()"
+          [spotlightSize]="size()"
+          [spotlightBorder]="border()"
+        >
+          <h3 elCardHeader class="docs-spotlight-title">
+            {{ integration.name }}
+          </h3>
+          <p elCardContent class="docs-spotlight-text">
+            {{ integration.text }}
+          </p>
+        </el-card>
+        }
+      </el-grid>
+    </ng-template>
+  </app-docs-motion-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project. Spotlight needs the
+                <code>motion</code> base for the reduced-motion setting.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Add <code>elSpotlight</code> to the card. It is a directive, so the card
+      keeps its own inputs and content. For a grid, also add
+      <code>elSpotlightGroup</code> to the container.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="single-card">Single card and keyboard focus</h2>
+    <p class="docs-page__section-lead">
+      Without a group the card lights up only while the mouse is over it. When
+      focus moves to a control inside the card, the light sits in the middle of
+      the card, so keyboard users see which card they are in.
+    </p>
+    <app-docs-example [code]="singleCode">
+      <div class="docs-spotlight-single">
+        <el-card elSpotlight>
+          <h3 elCardHeader class="docs-spotlight-title">Team plan</h3>
+          <p elCardContent class="docs-spotlight-text">
+            $12 per seat each month. Unlimited projects, SSO and audit logs.
+          </p>
+          <div elCardFooter class="docs-spotlight-footer">
+            <el-button>Choose plan</el-button>
+          </div>
+        </el-card>
+      </div>
+      <ng-template #standards>
+        <p>
+          Press Tab until Choose plan is focused. The light centres on the card
+          and stays until focus leaves it.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="masonry">Masonry</h2>
+    <p class="docs-page__section-lead">
+      The group works on any container. Here it sits on
+      <code>el-masonry</code>, with the <code>info</code> role for a release
+      notes board.
+    </p>
+    <app-docs-example [code]="masonryCode">
+      <el-masonry elSpotlightGroup [columns]="3" minColumnWidth="12rem">
+        <div>
+          <el-card elSpotlight spotlightColor="info">
+            <h3 elCardHeader class="docs-spotlight-title">Release 4.2</h3>
+            <p elCardContent class="docs-spotlight-text">
+              Bulk-edit invoices, CSV export for the ledger and a faster search
+              index. Rolled out to all workspaces on 12 December.
+            </p>
+          </el-card>
+        </div>
+        <div>
+          <el-card elSpotlight spotlightColor="info">
+            <h3 elCardHeader class="docs-spotlight-title">Status</h3>
+            <p elCardContent class="docs-spotlight-text">All systems normal.</p>
+          </el-card>
+        </div>
+        <div>
+          <el-card elSpotlight spotlightColor="info">
+            <h3 elCardHeader class="docs-spotlight-title">Known issue</h3>
+            <p elCardContent class="docs-spotlight-text">
+              PDF receipts for EUR invoices show the wrong VAT label. A fix
+              ships in 4.2.1.
+            </p>
+          </el-card>
+        </div>
+        <div>
+          <el-card elSpotlight spotlightColor="info">
+            <h3 elCardHeader class="docs-spotlight-title">Roadmap</h3>
+            <p elCardContent class="docs-spotlight-text">
+              Multi-currency payouts are in beta for EU accounts. Approval flows
+              for refunds over $500 start in January.
+            </p>
+          </el-card>
+        </div>
+      </el-masonry>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Decoration only. The light is one extra element with
+        <code>aria-hidden="true"</code> and <code>pointer-events: none</code>,
+        so screen readers, clicks and text selection are unaffected.
+      </li>
+      <li>Keyboard focus inside a card centres the light on that card.</li>
+      <li>
+        Under <code>prefers-reduced-motion: reduce</code>, or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code>, the
+        light does not follow the pointer. Hover and focus show an even border
+        ring instead, and neighbouring cards stay unlit.
+      </li>
+      <li>
+        Touch input is ignored. In forced-colours mode the layer is hidden and
+        the card's own border shows.
+      </li>
+      <li>
+        Nothing runs until the pointer is over the card or group. Positions are
+        read once per animation frame, all boxes first and then all writes, and
+        are written to custom properties without running change detection.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      The layer reads <code>--el-spot-x</code>, <code>--el-spot-y</code>,
+      <code>--el-spot-size</code> and <code>--el-spot-color</code>, which the
+      directive sets on it. The fill is the role colour at 10% and the border
+      ring at 85%, mixed with <code>color-mix()</code>. The fade in and out uses
+      <code>--el-duration-normal</code> with <code>--el-ease-standard</code>,
+      multiplied by <code>--el-motion-scale</code>. A host with
+      <code>position: static</code> is set to <code>relative</code> so the layer
+      can cover it, and the layer copies the corner radius of the host or, for
+      <code>el-card</code>, of its inner surface.
+    </p>
+  </section>
+</article>

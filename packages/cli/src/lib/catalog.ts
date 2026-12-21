@@ -1232,6 +1232,39 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     category: 'components',
   },
   {
+    name: 'spotlight',
+    kind: 'component',
+    title: 'Spotlight',
+    description:
+      'Attribute directive for cards and other surfaces: a soft light follows the pointer and lights up the nearby border. Put elSpotlightGroup on the grid or masonry so neighbouring cards glow too. Keyboard focus centres the light on the card. Colour from a --el-color-* role, so it works in dark mode. Under reduced motion hover and focus show an even border ring instead; nothing renders on the server.',
+    keywords: [
+      'spotlight',
+      'glow',
+      'glowing border',
+      'card hover',
+      'cursor follow',
+      'pointer follow',
+      'radial gradient',
+      'highlight',
+      'hover effect',
+      'feature grid',
+      'motion',
+    ],
+    selectors: ['[elSpotlight]', '[elSpotlightGroup]'],
+    classNames: ['ElSpotlight', 'ElSpotlightGroup'],
+    usage: `<el-grid elSpotlightGroup [columns]="3">
+  <el-card elSpotlight>…</el-card>
+  <el-card elSpotlight>…</el-card>
+  <el-card elSpotlight>…</el-card>
+</el-grid>
+
+<el-card elSpotlight spotlightColor="info" [spotlightSize]="240">…</el-card>`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/spotlight',
+    category: 'motion',
+  },
+  {
     name: 'motion',
     kind: 'service',
     title: 'Motion',
