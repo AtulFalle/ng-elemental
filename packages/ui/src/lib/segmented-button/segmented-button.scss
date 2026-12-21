@@ -1,10 +1,32 @@
 :host {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: stretch;
   border: var(--el-border-width) solid var(--el-segmented-track-border);
   border-radius: var(--el-segmented-radius, var(--el-radius-xs));
   overflow: hidden;
   background-color: var(--el-segmented-track-bg, transparent);
+}
+
+// Behind the items, which are transparent while it shows.
+.el-segmented-button__indicator {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: var(--el-indicator-width);
+  height: var(--el-indicator-height);
+  background-color: var(--el-segmented-item-selected-bg);
+  transform: translate(var(--el-indicator-x), var(--el-indicator-y));
+}
+
+:host([data-el-sliding]) .el-segmented-button__indicator {
+  transition:
+    transform calc(var(--el-duration-normal) * var(--el-motion-scale, 1))
+      var(--el-ease-emphasized),
+    width calc(var(--el-duration-normal) * var(--el-motion-scale, 1))
+      var(--el-ease-emphasized);
 }
 
 :host(.el-segmented-button--sm) {

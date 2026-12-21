@@ -255,6 +255,30 @@ private readonly loop = elRafLoop(
   { host: this.host },
 );`;
 
+  protected readonly indicatorCode = `// The container needs position: relative
+protected readonly indicated = elSelectionIndicator({
+  container: () => this.list()?.nativeElement,
+  selector: '.step--current',
+  track: () => this.current(),
+  mode: () => 'slide',
+});
+
+// template
+@if (indicated()) { <span class="marker"></span> }
+
+// styles
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--el-indicator-width);
+  height: var(--el-indicator-height);
+  transform: translate(var(--el-indicator-x), var(--el-indicator-y));
+}
+.list[data-el-sliding] .marker {
+  transition: transform var(--el-duration-normal) var(--el-ease-emphasized);
+}`;
+
   protected readonly splitCode = `splitText('Paid on time', 'words');
 // [{ text: 'Paid', index: 0, whitespace: false },
 //  { text: ' ', index: -1, whitespace: true },

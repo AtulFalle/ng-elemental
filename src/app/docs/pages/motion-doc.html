@@ -148,6 +148,20 @@
   </section>
 
   <section>
+    <h2 id="selection-indicator">Slide a marker between items</h2>
+    <p>
+      <code>elSelectionIndicator</code> measures the selected item and writes
+      its box to <code>--el-indicator-x</code>, <code>-y</code>,
+      <code>-width</code> and <code>-height</code> on the container. Tabs,
+      Segmented Button and Navigation use it. It measures again when the item
+      or the container changes size, without animating. The signal it returns is
+      false on the server and under reduced motion, so keep a selected style on
+      the item itself for those.
+    </p>
+    <app-code-block [code]="indicatorCode" />
+  </section>
+
+  <section>
     <h2 id="performance">Keep it cheap</h2>
     <ul>
       <li>
@@ -162,10 +176,5 @@
       </li>
       <li>Nothing loops above the fold unless it is the thing on display.</li>
     </ul>
-    <p>
-      Not supported yet: the motion components themselves (split text, count
-      up, reveal, marquee and others). They arrive one at a time and will be
-      listed under Motion in the sidebar.
-    </p>
   </section>
 </article>

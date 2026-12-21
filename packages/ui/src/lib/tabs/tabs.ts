@@ -16,6 +16,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { type ElIndicator, elSelectionIndicator } from '../motion/motion';
 import { ElTab } from './tab';
 
 export { ElTab, ElTabContent, ElTabLabel } from './tab';
@@ -30,6 +31,7 @@ export { ElTab, ElTabContent, ElTabLabel } from './tab';
     class: 'el-tabs',
     '[class.el-tabs--disabled]': 'disabled()',
     '[class.el-tabs--overflow]': 'overflow()',
+    '[class.el-tabs--indicator]': 'indicated()',
     '[attr.aria-disabled]': 'disabled() || null',
   },
 })
@@ -39,12 +41,21 @@ export class ElTabs {
   readonly value = model<string>('');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string>();
+  /** `slide` moves the underline to the new tab; `instant` jumps. */
+  readonly indicator = input<ElIndicator>('slide');
 
   private readonly uid = ElTabs.nextId++;
   readonly tabs = contentChildren(ElTab);
   private readonly listRef = viewChild<ElementRef<HTMLElement>>('tabList');
   private readonly tabButtons =
     viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
+
+  protected readonly indicated = elSelectionIndicator({
+    container: () => this.listRef()?.nativeElement,
+    selector: '.el-tabs__tab--selected',
+    mode: this.indicator,
+    track: () => [this.activeTab(), this.tabButtons()],
+  });
 
   private readonly destroyRef = inject(DestroyRef);
   private watchedList: HTMLElement | null = null;

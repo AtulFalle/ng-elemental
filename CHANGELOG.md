@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElRotatingText` (`add rotating-text`, Motion) — cycles through `words` every `interval` ms with `slide-up`, `blur` or `flip` presets, optionally letter by letter (`by="chars"`, grapheme-safe). Built on `animate.enter` / `animate.leave`; the width eases to each word, measured with a ResizeObserver so late-loading fonts are handled. Pauses on hover (`pauseOnHover`), on focus inside, off-screen and in hidden tabs; `paused` lets an app add its own pause control and `loop` stops on the last word. `changed` emits the new index. Screen readers read the whole list once; reduced motion and the server show the first word, or every word with `reducedMode="all"`
 - `ElDock` (`add dock`, Motion) — `el-dock` is a bar of `el-dock-item` buttons that grow as the mouse comes near: `magnification` (1.5), `distance` in px (120) and `orientation`. Items take a `label` (accessible name, also shown on hover and focus), an `icon` or projected content, `active`, `disabled` and an `elDockBadge` slot, and emit `(activated)`. A `toolbar` with one Tab stop, arrow keys, Home and End; the focused item is enlarged and Escape hides its label. The bar keeps its height while items grow. No magnification for touch, under reduced motion or on the server
 
+### Changed
+
+- `ElTabs`, `ElSegmentedButton` and `ElNav` slide one indicator to the newly selected item instead of jumping. `indicator="instant"` turns it off, and it is off under reduced motion and on the server. The three now need the `motion` registry item; `add` copies it when it is missing. New `elSelectionIndicator` helper in the motion foundation
+
 ## [1.4.0] - 2026-12-21
 
 ### Added

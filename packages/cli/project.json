@@ -965,6 +965,11 @@
             "output": "registry/motion"
           },
           {
+            "glob": "selection-indicator.ts",
+            "input": "packages/ui/src/lib/motion",
+            "output": "registry/motion"
+          },
+          {
             "glob": "split-text.{ts,html,scss}",
             "input": "packages/ui/src/lib/split-text",
             "output": "registry/split-text"

@@ -3,9 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   contentChildren,
+  ElementRef,
+  inject,
   input,
   model,
 } from '@angular/core';
+import { type ElIndicator, elSelectionIndicator } from '../motion/motion';
 import { ElSegmentedButtonItem } from './segmented-button-item';
 import { EL_SEGMENTED_BUTTON } from './segmented-button.token';
 
@@ -42,8 +45,20 @@ export class ElSegmentedButton {
   readonly size = input<ElSegmentedButtonSize>('md');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string>();
+  /** `slide` moves the thumb to the new item; `instant` jumps. */
+  readonly indicator = input<ElIndicator>('slide');
 
   private readonly items = contentChildren(ElSegmentedButtonItem);
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** The sliding thumb is on screen, so the selected item has no background of its own. */
+  readonly indicated = elSelectionIndicator({
+    container: () => this.host,
+    selector: '.el-segmented-button-item--selected',
+    mode: () => this.indicator(),
+    track: () => [this.value(), this.items().map((item) => item.value())],
+  });
 
   select(itemValue: string): void {
     if (this.disabled()) {

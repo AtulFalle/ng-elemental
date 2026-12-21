@@ -45,6 +45,9 @@
         }
       </button>
     }
+    @if (indicated()) {
+      <span class="el-tabs__indicator" role="presentation"></span>
+    }
   </div>
 
   @if (overflow()) {

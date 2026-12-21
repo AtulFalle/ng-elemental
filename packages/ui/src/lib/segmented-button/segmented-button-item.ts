@@ -17,6 +17,7 @@ import { EL_SEGMENTED_BUTTON } from './segmented-button.token';
   host: {
     class: 'el-segmented-button-item',
     '[class.el-segmented-button-item--selected]': 'selected()',
+    '[class.el-segmented-button-item--indicated]': 'group.indicated()',
     role: 'radio',
     '[attr.aria-checked]': 'selected()',
     '[attr.tabindex]': 'tabIndex()',
@@ -27,7 +28,7 @@ import { EL_SEGMENTED_BUTTON } from './segmented-button.token';
   },
 })
 export class ElSegmentedButtonItem {
-  private readonly group = inject(EL_SEGMENTED_BUTTON);
+  protected readonly group = inject(EL_SEGMENTED_BUTTON);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   readonly value = input.required<string>();

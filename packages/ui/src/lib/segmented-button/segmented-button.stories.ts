@@ -1,5 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect, fn } from 'storybook/test';
+import { applicationConfig } from '@storybook/angular-vite';
+import { expect, fn, waitFor } from 'storybook/test';
+// Storybook loads the tokens globally; the vitest runner does not, and the
+// indicator takes its duration from them.
+import '../../styles/tokens.scss';
+import { provideElMotion } from '../motion/motion';
+import { ElSegmentedButton, ElSegmentedButtonItem } from './segmented-button';
 import { SegmentedButtonStoryHost } from '../../stories/segmented-button.story-host';
 
 const meta: Meta<SegmentedButtonStoryHost> = {
@@ -44,6 +50,27 @@ const meta: Meta<SegmentedButtonStoryHost> = {
 
 export default meta;
 type Story = StoryObj<SegmentedButtonStoryHost>;
+
+/** The indicator covers `item` (or its bottom edge, for tabs) once it stops moving. */
+async function expectIndicatorOn(
+  root: Element,
+  indicatorClass: string,
+  item: Element,
+): Promise<void> {
+  await waitFor(() => {
+    const mark = root
+      .querySelector(`.${indicatorClass}`)
+      ?.getBoundingClientRect();
+    const box = item.getBoundingClientRect();
+    expect(Math.abs((mark?.left ?? -999) - box.left)).toBeLessThan(1);
+    expect(Math.abs((mark?.width ?? 0) - box.width)).toBeLessThan(1);
+    expect(Math.abs((mark?.bottom ?? -999) - box.bottom)).toBeLessThan(1.5);
+  });
+}
+
+const reduced = applicationConfig({
+  providers: [provideElMotion({ reducedMotion: 'always' })],
+});
 
 export const Default: Story = {};
 
@@ -138,4 +165,74 @@ export const KeyboardOneStepPerPress: Story = {
     await expect(board).toHaveAttribute('tabindex', '0');
     await expect(list).toHaveAttribute('tabindex', '-1');
   },
+};
+
+const SLIDE_TEMPLATE = `<el-segmented-button [(value)]="view" [indicator]="indicator" ariaLabel="Show invoices">
+  <el-segmented-button-item value="all">All</el-segmented-button-item>
+  <el-segmented-button-item value="unpaid">Unpaid</el-segmented-button-item>
+  <el-segmented-button-item value="overdue">Overdue by 30 days</el-segmented-button-item>
+</el-segmented-button>`;
+const slide =
+  (template: string, indicator = 'slide') =>
+  () => ({
+    props: { view: 'all', indicator },
+    moduleMetadata: { imports: [ElSegmentedButton, ElSegmentedButtonItem] },
+    template,
+  });
+
+/** One thumb moves between the options and takes each one's width. */
+export const SlidingIndicator: Story = {
+  render: slide(SLIDE_TEMPLATE),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const option = (name: string) => canvas.getByRole('radio', { name });
+    const group = canvas.getByRole('radiogroup');
+    const mark = 'el-segmented-button__indicator';
+    await expectIndicatorOn(canvasElement, mark, option('All'));
+    await userEvent.click(option('Overdue by 30 days'));
+    await waitFor(() => expect(group).toHaveAttribute('data-el-sliding'));
+    await expectIndicatorOn(canvasElement, mark, option('Overdue by 30 days'));
+    await expect(
+      getComputedStyle(option('Overdue by 30 days')).backgroundColor,
+    ).toBe('rgba(0, 0, 0, 0)');
+
+    // Resizing moves it along without animating.
+    group.style.width = '36rem';
+    await waitFor(() => expect(group).not.toHaveAttribute('data-el-sliding'));
+    await expectIndicatorOn(canvasElement, mark, option('Overdue by 30 days'));
+  },
+};
+
+export const SlidingIndicatorRtl: Story = {
+  render: slide(`<div dir="rtl">${SLIDE_TEMPLATE}</div>`),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    for (const name of ['Unpaid', 'Overdue by 30 days', 'All']) {
+      const option = canvas.getByRole('radio', { name });
+      await userEvent.click(option);
+      await expectIndicatorOn(
+        canvasElement,
+        'el-segmented-button__indicator',
+        option,
+      );
+    }
+  },
+};
+
+/** `indicator="instant"`: the selected option has its own background. */
+export const InstantIndicator: Story = {
+  render: slide(SLIDE_TEMPLATE, 'instant'),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(
+      canvasElement.querySelector('.el-segmented-button__indicator'),
+    ).toBeNull();
+    await expect(
+      getComputedStyle(canvas.getByRole('radio', { name: 'All' }))
+        .backgroundColor,
+    ).not.toBe('rgba(0, 0, 0, 0)');
+  },
+};
+
+export const IndicatorReducedMotion: Story = {
+  ...InstantIndicator,
+  render: slide(SLIDE_TEMPLATE),
+  decorators: [reduced],
 };

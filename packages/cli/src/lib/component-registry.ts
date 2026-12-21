@@ -647,6 +647,7 @@ export const COMPONENT_REGISTRY = [
       'in-viewport.ts',
       'raf-loop.ts',
       'split-text.ts',
+      'selection-indicator.ts',
     ],
     requiredBasenames: [
       'motion',
@@ -654,6 +655,7 @@ export const COMPONENT_REGISTRY = [
       'in-viewport',
       'raf-loop',
       'split-text',
+      'selection-indicator',
     ],
   },
   {

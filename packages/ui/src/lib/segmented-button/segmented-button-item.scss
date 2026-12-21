@@ -44,6 +44,10 @@
   z-index: 1;
 }
 
+:host(.el-segmented-button-item--selected.el-segmented-button-item--indicated) {
+  background-color: transparent;
+}
+
 :host([aria-disabled='true']) {
   cursor: not-allowed;
   color: var(--el-color-disabled);
