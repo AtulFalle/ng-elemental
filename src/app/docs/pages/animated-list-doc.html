@@ -1,0 +1,207 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Animated List</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A list whose items animate in and out. Use it where rows come and go while
+      someone is looking: a notification feed, an activity stream, an upload
+      queue. For rows people drag into order, use Sortable List.
+    </p>
+  </header>
+
+  <app-docs-motion-preview
+    label="Animated List"
+    [controls]="controls"
+    [(values)]="values"
+    [code]="heroCode()"
+  >
+    <ng-template appMotionPreviewContent>
+      <div class="docs-feed">
+        <div class="docs-feed__bar">
+          <el-button size="sm" variant="outline" (click)="add()"
+            >New notification</el-button
+          >
+        </div>
+        <el-animated-list
+          ariaLabel="Notifications"
+          [items]="notices()"
+          [trackBy]="byId"
+          [preset]="preset()"
+          [stagger]="stagger()"
+          [maxVisible]="maxVisible()"
+        >
+          <ng-template elAnimatedListItem let-notice>
+            <div class="docs-feed__row">
+              <div>
+                <p class="docs-feed__title">{{ notice.title }}</p>
+                <p class="docs-feed__meta">{{ notice.meta }}</p>
+              </div>
+              <el-button
+                size="sm"
+                variant="ghost"
+                [ariaLabel]="'Dismiss ' + notice.title"
+                (click)="dismiss(notice.id)"
+                >Dismiss</el-button
+              >
+            </div>
+          </ng-template>
+        </el-animated-list>
+      </div>
+    </ng-template>
+  </app-docs-motion-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, with the
+                <a routerLink="/docs/motion">motion base</a> next to them.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the array and one template. Add or remove entries in the array and
+      the list animates the difference. Set
+      <code>trackBy</code> when a refetch gives you new objects: items with the
+      same key stay where they are.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="after-an-item-leaves">Do something after an item leaves</h2>
+    <p class="docs-page__section-lead">
+      <code>itemLeft</code> fires when the item is out of the DOM, not when you
+      remove it from the array. It also fires for items that
+      <code>maxVisible</code> pushed out.
+    </p>
+    <app-docs-motion-preview label="Upload queue" [code]="queueCode">
+      <ng-template appMotionPreviewContent>
+        <div class="docs-feed">
+          <div>
+            <el-button
+              size="sm"
+              variant="outline"
+              (click)="uploads().length ? finishUpload() : resetUploads()"
+            >
+              {{ uploads().length ? 'Finish next upload' : 'Start again' }}
+            </el-button>
+          </div>
+          <el-animated-list
+            ariaLabel="Uploads"
+            preset="slide-left"
+            [items]="uploads()"
+            (itemLeft)="lastDone.set($event)"
+          >
+            <ng-template elAnimatedListItem let-file>
+              <p class="docs-feed__row">{{ file }}</p>
+            </ng-template>
+          </el-animated-list>
+          <p class="docs-feed__meta">
+            {{ lastDone() ? lastDone() + ' uploaded' : 'Uploading' }}
+          </p>
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="announce-new-items">Announce new items</h2>
+    <p class="docs-page__section-lead">
+      Off by default, because a busy feed would talk over everything else. Pass
+      a function that turns an item into a short text and new items are read
+      politely. Items that are there on the first render are not read.
+    </p>
+    <app-docs-snippet [code]="announceCode" />
+  </section>
+
+  <section>
+    <h2 id="with-list-items">With el-list-item</h2>
+    <p class="docs-page__section-lead">
+      Each item gets <code>role="listitem"</code>.
+      <code>el-list-item</code> already is one, so set
+      <code>itemRole="none"</code> to avoid a list item inside a list item.
+    </p>
+    <app-docs-snippet [code]="listItemCode" />
+    <p>
+      Not supported yet: animating items to a new position when the array is
+      sorted. They jump. Virtual scrolling is not supported either; use List for
+      thousands of rows.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The markup is a <code>list</code> of <code>listitem</code>s in the order
+        of the array.
+      </li>
+      <li>
+        An item on its way out is <code>inert</code>: it cannot be clicked,
+        focused or read.
+      </li>
+      <li>
+        If focus was inside the removed item, for example on its Dismiss button,
+        it moves to the next item, or the previous one at the end of the list.
+        It does not fall back to the top of the page.
+      </li>
+      <li>
+        With <code>prefers-reduced-motion: reduce</code> or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code>
+        items appear and disappear at once.
+      </li>
+      <li>
+        Items use <code>transform</code> and <code>opacity</code>. Adding and
+        removing also animates the row height, which moves the content below;
+        keep long lists short with <code>maxVisible</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      The list has no look of its own: the template decides. Two custom
+      properties set the gap and the timing. See
+      <a routerLink="/docs/motion">Motion</a> for the duration and easing
+      tokens.
+    </p>
+    <app-code-block [code]="tokensCode" language="scss" />
+  </section>
+</article>
