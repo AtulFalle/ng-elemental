@@ -1326,6 +1326,33 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'rotating-text',
+    kind: 'component',
+    title: 'Rotating Text',
+    description:
+      'Shows one word from a list at a time and swaps to the next on an interval with a slide-up, blur or flip, letter by letter if wanted; the width eases between words. Pauses on hover, on focus, off-screen and in hidden tabs; screen readers read the whole list once, and reduced motion shows the first word or all of them.',
+    keywords: [
+      'rotating text',
+      'word rotator',
+      'text rotate',
+      'cycling words',
+      'changing word',
+      'hero headline',
+      'text animation',
+      'flip words',
+      'motion',
+    ],
+    selectors: ['el-rotating-text'],
+    classNames: ['ElRotatingText'],
+    usage: `<h1>
+  Build <el-rotating-text [words]="['forms', 'tables', 'dashboards']" [interval]="2200" preset="slide-up" />
+</h1>`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/rotating-text',
+    category: 'motion',
+  },
+  {
     name: 'decrypt-text',
     kind: 'component',
     title: 'Decrypt Text',
