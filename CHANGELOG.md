@@ -10,7 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `ElClickSpark` (`add click-spark`, Motion) — `[elClickSpark]` draws a short burst of lines where its host is clicked: `sparkCount` (8), `sparkSize` (10px), `sparkRadius` (18px), `sparkDuration` (400ms) and `sparkColor` (`current` text colour or an `--el-color-*` role). Enter or Space on a button bursts from the centre. One Canvas 2D overlay per host, DPR-scaled, added on the first click and removed when the last burst ends; `aria-hidden` and `pointer-events: none`. Runs on the shared frame loop; no sparks under reduced motion or on the server
+
+## [1.4.0] - 2026-12-21
+
+### Added
+
 - CLI: `--dry-run` flag on `add` to preview target directories and file paths without writing to disk.
+
 - `ElCountUp` (`add count-up`, Motion) — counts from `from` to `to` with the `standard` / `decelerate` easing tokens or `linear`, formatted by `Intl.NumberFormat` (`number`, `compact`, `currency`, `percent`, plus `formatOptions` and `locale`; defaults to `LOCALE_ID`). `mount` / `in-view` / `manual` triggers with `play()`, `reset()` and `finished`. Frames are written to the DOM without change detection; width is reserved from the start and end values with tabular digits, so nothing shifts. A new `to` mid-count carries on from the number on screen. Screen readers read the final value once; reduced motion and the server render it immediately. `ElStat` gains an `[elStatValue]` slot for markup such as a count
 - `ElSplitText` (`add split-text`, Motion) — splits a heading into letters, words or wrapped lines and staggers them in with CSS keyframes: `fade-up`, `blur-up`, `slide-left` (mirrored in RTL) and `scale` presets, `stagger`, `duration` (token name or ms), `delay`, and `mount` / `in-view` / `manual` triggers with `play()`, `reset()` and a `finished` output. Lines are measured after layout and re-grouped on resize; emoji, combining marks and CJK split safely. Screen readers read a hidden copy once; reduced motion and the server render the final text
 - Docs: Motion overview page (`/docs/motion`) opening a new **Motion** sidebar group: installing the base, the duration and easing tokens, reduced motion (app-wide and from a user setting), frame loops, text splitting and performance rules. New `app-docs-motion-preview` frame for motion examples with Replay, a preview-scoped Reduced motion switch, a prop panel built from El* controls and code that follows the chosen values. `website-design.md` gets a Motion pages section and the MCP guidelines say motion is opt-in and must read `ElMotion`
@@ -234,7 +240,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ElLabel` form-oriented label component (`ng-elemental add label`)
 
-[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.4.0
 [1.3.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.3.0
 [1.2.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.2.0
 [1.1.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.1.0
