@@ -955,6 +955,11 @@
             "output": "registry/count-up"
           },
           {
+            "glob": "rotating-text.{ts,html,scss}",
+            "input": "packages/ui/src/lib/rotating-text",
+            "output": "registry/rotating-text"
+          },
+          {
             "glob": "border-beam.{ts,scss}",
             "input": "packages/ui/src/lib/border-beam",
             "output": "registry/border-beam"

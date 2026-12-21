@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `ElBorderBeam` (`add border-beam`, Motion) — `[elBorderBeam]` draws light around the host's rounded border: `beam` (a short light with a fading tail), `conic` (a turning gradient ring through `beamColors`) or `pulse` (the ring fades in and out). `beamDuration` in seconds, `beamColors` as colour roles, `beamWidth` in px, and `beamActive` to remove it. CSS only: a registered `--el-beam-angle` turns a `conic-gradient` masked to the border band, so content is never covered. Follows the inner border of wrappers such as `el-card` and `el-button`. Pauses off-screen; `aria-hidden`; a still gradient border under reduced motion; nothing on the server
+- `ElRotatingText` (`add rotating-text`, Motion) — cycles through `words` every `interval` ms with `slide-up`, `blur` or `flip` presets, optionally letter by letter (`by="chars"`, grapheme-safe). Built on `animate.enter` / `animate.leave`; the width eases to each word, measured with a ResizeObserver so late-loading fonts are handled. Pauses on hover (`pauseOnHover`), on focus inside, off-screen and in hidden tabs; `paused` lets an app add its own pause control and `loop` stops on the last word. `changed` emits the new index. Screen readers read the whole list once; reduced motion and the server show the first word, or every word with `reducedMode="all"`
 
 ## [1.4.0] - 2026-12-21
 

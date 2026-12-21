@@ -125,6 +125,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
 
   { label: 'Split Text', path: '/docs/components/split-text', group: 'Motion' },
   { label: 'Count Up', path: '/docs/components/count-up', group: 'Motion' },
+  { label: 'Rotating Text', path: '/docs/components/rotating-text', group: 'Motion' },
   { label: 'Border Beam', path: '/docs/components/border-beam', group: 'Motion' },
 ];
 
