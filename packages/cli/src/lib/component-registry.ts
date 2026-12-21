@@ -30,11 +30,12 @@ export const COMPONENT_REGISTRY = [
     assetGlobs: [
       'icon.{ts,html,scss}',
       'icon-data.ts',
+      'icon-from-svg.ts',
       'icons.ts',
       'font-awesome.ts',
       'fontawesome.scss',
     ],
-    requiredBasenames: ['icon', 'icon-data', 'icons', 'font-awesome'],
+    requiredBasenames: ['icon', 'icon-data', 'icon-from-svg', 'icons', 'font-awesome'],
     requiredFiles: ['fontawesome.scss'],
   },
   {

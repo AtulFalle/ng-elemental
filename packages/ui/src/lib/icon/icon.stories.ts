@@ -5,7 +5,10 @@ import {
 } from '@storybook/angular-vite';
 import { Component } from '@angular/core';
 import { expect, spyOn } from 'storybook/test';
-import { EL_ICON_FONT, ElIcon, provideElIcons, type ElIconData } from './icon';
+import { EL_ICON_FONT, ElIcon, provideElIconOverrides, provideElIconResolver, provideElIcons, type ElIconData } from './icon';
+import { ElCheckbox } from '../checkbox/checkbox';
+import { ElPagination } from '../pagination/pagination';
+import { elIconFromSvg, elIconsFromSvg } from './icon-from-svg';
 import {
   elCoreIcons,
   elIconCalendar,
@@ -249,6 +252,114 @@ export const OldName: Story = {
     await expect(console.warn).toHaveBeenCalledWith(
       expect.stringContaining('"magnifying-glass" is another name of "search"'),
     );
+  },
+};
+
+/** Icons from SVG files: a line icon, a solid one on another grid, and an unsafe one. */
+export const FromSvg: Story = {
+  decorators: [
+    applicationConfig({
+      providers: [
+        provideElIcons(
+          ...elIconsFromSvg({
+            flag: `<svg viewBox="0 0 24 24" fill="none" stroke="#c00" stroke-width="2"><path d="M6 21V4H18L15 8L18 12H6"/></svg>`,
+            tag: `<svg viewBox="0 -960 960 960"><path fill-rule="evenodd" d="M160-800H480L840-440L520-120L160-480ZM280-680V-600H360V-680Z"/></svg>`,
+            unsafe: `<svg viewBox="0 0 24 24" onload="window.hacked = 1"><script>window.hacked = 1</script><path d="M4 12H20" stroke="red" onclick="window.hacked = 1"/></svg>`,
+          }),
+        ),
+      ],
+    }),
+  ],
+  render: () => ({
+    moduleMetadata: { imports: [ElIcon] },
+    template: `<div style="${row}">
+      <el-icon data-testid="flag" name="flag" size="lg" />
+      <el-icon data-testid="tag" name="tag" size="lg" />
+      <el-icon data-testid="wide" name="tag" size="lg" strokeWidth="1.5" />
+      <el-icon data-testid="unsafe" name="unsafe" size="lg" />
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const svg = (id: string) => part(canvasElement, id).querySelector('svg');
+    await expect(svg('flag')).toHaveAttribute('stroke-width', '2');
+    await expect(svg('flag')?.querySelector('path')).not.toHaveAttribute('stroke');
+    await expect(svg('tag')).toHaveAttribute('viewBox', '0 -960 960 960');
+    await expect(svg('tag')?.querySelector('path')).toHaveAttribute('stroke', 'none');
+    await expect(svg('tag')?.querySelector('path')).toHaveAttribute('fill-rule', 'evenodd');
+    // The line width is given for a 24 grid and scales to the grid of the icon.
+    await expect(svg('wide')).toHaveAttribute('stroke-width', '60');
+    await expect(svg('unsafe')?.innerHTML).not.toMatch(/script|onclick|red/);
+    await expect(window).not.toHaveProperty('hacked');
+  },
+};
+
+const thickCheck = elIconFromSvg(
+  'thick-check',
+  '<svg viewBox="0 0 16 16"><path d="M2 8L4 6L7 9L12.500 3L14.500 5L7 13Z"/></svg>',
+);
+const triangle = elIconFromSvg(
+  'triangle',
+  '<svg viewBox="0 0 16 16"><path d="M11 3V13L4 8Z"/></svg>',
+);
+
+/** Replacing an icon of the library changes it in every component. */
+export const Overrides: Story = {
+  decorators: [
+    applicationConfig({
+      providers: [
+        provideElIconOverrides({ check: thickCheck, 'chevron-left': triangle }),
+      ],
+    }),
+  ],
+  render: () => ({
+    moduleMetadata: { imports: [ElIcon, ElCheckbox, ElPagination] },
+    template: `<div style="${row}">
+      <el-icon data-testid="icon" name="check" />
+      <el-checkbox data-testid="checkbox" [checked]="true">Paid</el-checkbox>
+      <div dir="rtl"><el-pagination data-testid="pages" [length]="50" [pageSize]="10" /></div>
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const path = thickCheck.shapes[0].path;
+    for (const id of ['icon', 'checkbox']) {
+      await expect(
+        part(canvasElement, id).querySelector('path'),
+      ).toHaveAttribute('d', path);
+    }
+    // The replacement of a chevron still turns around in right-to-left text.
+    const previous = part(canvasElement, 'pages')
+      .querySelector(`path[d="${triangle.shapes[0].path}"]`)
+      ?.closest('.el-icon');
+    await expect(previous).toHaveClass('el-icon--mirror');
+  },
+};
+
+/** Names that are not registered can come from a whole set. */
+export const Resolver: Story = {
+  decorators: [
+    applicationConfig({
+      providers: [
+        provideElIconResolver((name) =>
+          name === 'set-flag'
+            ? elIconFromSvg(
+                name,
+                '<svg viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><path d="M6 21V4H18"/></svg>',
+              )
+            : null,
+        ),
+      ],
+    }),
+  ],
+  render: () => ({
+    moduleMetadata: { imports: [ElIcon] },
+    template: `<div style="${row}">
+      <el-icon data-testid="set" name="set-flag" />
+      <el-icon data-testid="ours" name="search" />
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await expect(part(canvasElement, 'set').querySelector('path')).toHaveAttribute('d', 'M6 21V4H18');
+    await expect(part(canvasElement, 'ours').querySelector('circle')).not.toBeNull();
   },
 };
 

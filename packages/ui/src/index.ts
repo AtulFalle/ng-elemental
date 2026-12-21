@@ -1,13 +1,21 @@
 export {
   ElIcon,
+  provideElIconOverrides,
+  provideElIconResolver,
   provideElIcons,
   type ElIconData,
+  type ElIconResolver,
   type ElIconShape,
   type ElIconSource,
   type ElIconSize,
   type ElIconVariant,
 } from './lib/icon/icon';
 export * from './lib/icon/icons';
+export {
+  elIconFromSvg,
+  elIconsFromSvg,
+  type ElIconFromSvgOptions,
+} from './lib/icon/icon-from-svg';
 export { provideElFontAwesome } from './lib/icon/font-awesome';
 export {
   ElButton,
