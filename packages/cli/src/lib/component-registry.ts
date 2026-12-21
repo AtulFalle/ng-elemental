@@ -717,6 +717,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['text-type'],
   },
   {
+    name: 'card-stack',
+    assetGlobs: ['card-stack.{ts,html,scss}'],
+    requiredBasenames: ['card-stack'],
+  },
+  {
     name: 'border-beam',
     assetGlobs: ['border-beam.{ts,scss}'],
     requiredBasenames: ['border-beam'],

@@ -1,0 +1,113 @@
+:host {
+  --el-card-stack-scale: 0.05;
+
+  display: grid;
+  gap: var(--el-space-4);
+}
+
+.el-card-stack {
+  // Every card shares one cell, so the pile is as tall as its tallest card.
+  &__pile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    // Room for the edges of the cards behind.
+    padding-block-end: calc(
+      (var(--el-card-stack-visible) - 1) * var(--el-card-stack-offset)
+    );
+    touch-action: pan-y;
+
+    &--dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+  }
+
+  &__card {
+    display: grid;
+    grid-area: 1 / 1;
+    transform: translateY(
+        calc(var(--el-card-stack-depth) * var(--el-card-stack-offset))
+      )
+      scale(calc(1 - var(--el-card-stack-depth) * var(--el-card-stack-scale)))
+      rotate(calc(var(--el-card-stack-depth) * var(--el-card-stack-rotate)));
+    transform-origin: 50% 100%;
+    transition-duration: calc(var(--el-duration-slow) * var(--el-motion-scale));
+    transition-property: transform, translate, rotate, opacity;
+    transition-timing-function: var(--el-ease-emphasized);
+
+    &--top {
+      cursor: grab;
+    }
+
+    &--hidden {
+      opacity: 0;
+    }
+  }
+
+  // The dragged card stays under the pointer.
+  &__pile--dragging &__card--top {
+    cursor: grabbing;
+    transition-duration: 0ms;
+  }
+
+  &__empty {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
+    min-height: 6rem;
+    color: var(--el-color-on-surface-variant);
+    font-family: var(--el-font-sans);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--el-space-2);
+  }
+
+  &__button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: var(--el-border-width) solid var(--el-color-outline);
+    border-radius: var(--el-radius-full);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-surface-container);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+
+    &[aria-disabled='true'] {
+      border-color: var(--el-color-outline-variant);
+      background: transparent;
+      color: var(--el-color-disabled);
+      cursor: default;
+    }
+  }
+
+  &__status {
+    min-width: 6.5rem;
+    color: var(--el-color-on-surface-variant);
+    font-family: var(--el-font-sans);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}
+
+:host(.el-card-stack--reduced) .el-card-stack__card {
+  transition: none;
+}

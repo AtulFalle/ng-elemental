@@ -1030,6 +1030,11 @@
             "output": "registry/text-type"
           },
           {
+            "glob": "card-stack.{ts,html,scss}",
+            "input": "packages/ui/src/lib/card-stack",
+            "output": "registry/card-stack"
+          },
+          {
             "glob": "border-beam.{ts,scss}",
             "input": "packages/ui/src/lib/border-beam",
             "output": "registry/border-beam"

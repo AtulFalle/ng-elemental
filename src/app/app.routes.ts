@@ -218,6 +218,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/text-type-doc').then((m) => m.TextTypeDocPage),
       },
       {
+        path: 'components/card-stack',
+        loadComponent: () =>
+          import('./docs/pages/card-stack-doc').then((m) => m.CardStackDocPage),
+      },
+      {
         path: 'components/border-beam',
         loadComponent: () =>
           import('./docs/pages/border-beam-doc').then(
