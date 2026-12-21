@@ -662,6 +662,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['split-text'],
   },
   {
+    name: 'marquee',
+    assetGlobs: ['marquee.{ts,html,scss}'],
+    requiredBasenames: ['marquee'],
+  },
+  {
     name: 'decrypt-text',
     assetGlobs: ['decrypt-text.{ts,html,scss}'],
     requiredBasenames: ['decrypt-text'],

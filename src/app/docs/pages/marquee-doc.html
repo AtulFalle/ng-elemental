@@ -1,0 +1,200 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Marquee</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A row or column of items that scrolls without an end. Use it for things
+      people glance at: customer logos, short quotes, a notice strip. Do not put
+      anything in it that a reader has to find or finish; use a list or a
+      carousel for that.
+    </p>
+  </header>
+
+  <app-docs-motion-preview
+    label="Marquee"
+    [controls]="controls"
+    [(values)]="values"
+    [code]="heroCode()"
+  >
+    <ng-template appMotionPreviewContent>
+      <el-marquee
+        ariaLabel="Customers"
+        [speed]="speed()"
+        [direction]="direction()"
+        [gap]="gap()"
+        [fadeEdges]="fadeEdges()"
+        [pauseOnHover]="pauseOnHover()"
+      >
+        @for (name of customers; track name) {
+        <span *elMarqueeItem class="docs-marquee-logo">{{ name }}</span>
+        }
+      </el-marquee>
+    </ng-template>
+  </app-docs-motion-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, with the
+                <a routerLink="/docs/motion">motion base</a> next to them.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put <code>*elMarqueeItem</code> on every item. It is a structural
+      directive because the marquee renders the item more than once: the first
+      set is real, the copies after it are hidden from screen readers and the
+      Tab key. Give the row a name with <code>ariaLabel</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="cards">Cards</h2>
+    <p class="docs-page__section-lead">
+      Items keep the size you give them. Set a width on cards, otherwise the
+      longest line of text decides.
+    </p>
+    <app-docs-motion-preview label="Customer notes" [code]="cardsCode">
+      <ng-template appMotionPreviewContent>
+        <el-marquee ariaLabel="Customer notes" [speed]="30" [gap]="16">
+          @for (quote of quotes; track quote.who) {
+          <el-card *elMarqueeItem class="docs-marquee-quote">
+            <div elCardContent>
+              <p>{{ quote.text }}</p>
+              <p>{{ quote.who }}</p>
+            </div>
+          </el-card>
+          }
+        </el-marquee>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="column">Scroll a column</h2>
+    <p class="docs-page__section-lead">
+      <code>up</code> and <code>down</code> need a height on the element.
+      Without one it is 20rem tall.
+    </p>
+    <app-docs-motion-preview label="Column of notes" [code]="verticalCode">
+      <ng-template appMotionPreviewContent>
+        <el-marquee
+          class="docs-marquee-column"
+          direction="up"
+          ariaLabel="Customer notes"
+          [speed]="30"
+          [gap]="16"
+        >
+          @for (quote of quotes; track quote.who) {
+          <el-card *elMarqueeItem class="docs-marquee-quote">
+            <div elCardContent>
+              <p>{{ quote.text }}</p>
+              <p>{{ quote.who }}</p>
+            </div>
+          </el-card>
+          }
+        </el-marquee>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="one-short-item">One short item</h2>
+    <p class="docs-page__section-lead">
+      Copies are added until the row is full, so a single sentence loops without
+      a gap. The count is worked out again when the row or an item changes size,
+      for example when an image loads.
+    </p>
+    <app-docs-motion-preview label="Notice" [code]="fewCode">
+      <ng-template appMotionPreviewContent>
+        <el-marquee ariaLabel="Notice" [speed]="30">
+          <span *elMarqueeItem class="docs-marquee-logo"
+            >Orders close at 17:00 on 23 December</span
+          >
+        </el-marquee>
+      </ng-template>
+    </app-docs-motion-preview>
+    <p>
+      Not supported yet: dragging or swiping the row, and changing speed without
+      a jump (the lap time changes, so the row moves to the matching point of
+      the new lap).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The first set is a <code>list</code> with one <code>listitem</code> per
+        item. Copies are <code>inert</code> and <code>aria-hidden</code>, so
+        each item is read once and each link is one Tab stop.
+      </li>
+      <li>
+        Content that moves for more than five seconds needs a way to stop it
+        (WCAG 2.2.2). The pause button shows on hover and keyboard focus, always
+        on touch screens, and stays visible while the row is stopped.
+      </li>
+      <li>
+        When Tab moves to a link inside, the row stops, goes back to its start
+        and scrolls that link into view. A mouse click only stops it.
+      </li>
+      <li>
+        With <code>prefers-reduced-motion: reduce</code> or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code> the
+        items are a wrapped row that does not move, with no copies and no
+        button. The server renders the same. A column becomes a scrollable list.
+      </li>
+      <li>
+        One CSS animation on <code>transform</code>. It pauses while the row is
+        off-screen.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      The pause button uses <code>surface</code>, <code>outline</code> and
+      <code>on-surface</code>. Item styles are yours. See
+      <a routerLink="/docs/motion">Motion</a> for the reduced-motion setting.
+    </p>
+    <app-code-block [code]="tokensCode" language="scss" />
+  </section>
+</article>
