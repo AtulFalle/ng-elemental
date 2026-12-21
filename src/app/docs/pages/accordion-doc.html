@@ -7,52 +7,24 @@
       </div>
     </div>
     <p class="docs-lead">
-      Stacked expandable sections. The group owns which panels are open.
-      Use <code>variant="single"</code> for one open panel, or
-      <code>variant="multiple"</code> to keep several open. Put custom
-      components in <code>ng-template</code> slots.
+      A stack of headings that open and close what is under them. Use it when people need one or two of many
+      sections, such as answers or settings. When they switch back and forth between a few views, use
+      <a routerLink="/docs/components/tabs">Tabs</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-accordion-demo">
-      <el-accordion
-        variant="single"
-        [value]="singleOpen()"
-        (valueChange)="singleOpen.set($event)"
-        ariaLabel="Order details"
-      >
-        <el-accordion-item
-          value="shipping"
-          title="Shipping"
-          subtitle="2–5 business days"
-        >
-          <ng-template elAccordionContent>
-            <p>Ships from Pune. Express options are available at checkout.</p>
-          </ng-template>
-        </el-accordion-item>
-        <el-accordion-item
-          value="billing"
-          title="Billing"
-          subtitle="Invoices and payment methods"
-        >
-          <ng-template elAccordionContent>
-            <p>Card on file ending 4242. Billing contact is finance@example.com.</p>
-          </ng-template>
-        </el-accordion-item>
-        <el-accordion-item value="team" title="Team" subtitle="Members and roles">
-          <ng-template elAccordionContent>
-            <p>Three members. Invite more people from settings.</p>
-          </ng-template>
-        </el-accordion-item>
-      </el-accordion>
-    </div>
-    <ng-template #standards>
-      <p>
-        Single variant keeps at most one panel open. Clicking the open header collapses it,
-        so every panel can close.
-      </p>
-    </ng-template>
+    <el-accordion [(value)]="open" ariaLabel="Questions about billing" class="docs-page__full">
+      <el-accordion-item value="invoice" title="When do I get my invoice?">
+        <ng-template elAccordionContent><p>On the first working day of the month, by email.</p></ng-template>
+      </el-accordion-item>
+      <el-accordion-item value="cancel" title="Can I cancel at any time?">
+        <ng-template elAccordionContent><p>Yes. The plan runs until the end of the month you paid for.</p></ng-template>
+      </el-accordion-item>
+      <el-accordion-item value="seats" title="What happens when I add a seat?">
+        <ng-template elAccordionContent><p>You pay for the days that are left in the month.</p></ng-template>
+      </el-accordion-item>
+    </el-accordion>
   </app-docs-example>
 
   <section>
@@ -64,25 +36,25 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code> for the arrow. The CLI adds it.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -94,166 +66,140 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Import the accordion, item, and content directive. Put panel markup in
-      <code>&lt;ng-template elAccordionContent&gt;</code> so collapsed panels
-      are not created. Optional title and subtitle templates replace the
-      string headers with any HTML. Header actions go in
-      <code>[elAccordionActions]</code>. They sit before the expand icon and
-      do not toggle the panel.
+      <code>[(value)]</code> is the <code>value</code> of the open item, or an empty string. One item is open at
+      a time, and a click on it closes it again. What is in <code>ng-template elAccordionContent</code> is
+      created when the item opens.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="multiple-expansion">Multiple expansion</h2>
+    <h2 id="keep-several-open">Keep several open</h2>
+    <p class="docs-page__section-lead">
+      With <code>variant="multiple"</code>, <code>value</code> is an array. <code>subtitle</code> shows a
+      second line, here the current setting, so people need not open a section to see it.
+    </p>
     <app-docs-example [code]="multipleCode">
-      <div class="docs-accordion-demo">
-        <el-accordion
-          variant="multiple"
-          [value]="multiOpen()"
-          (valueChange)="multiOpen.set($event)"
-          ariaLabel="FAQ"
-        >
-          <el-accordion-item value="payments" title="How do payments work?">
-            <ng-template elAccordionContent>
-              <p>We charge when the order ships. Several panels can stay open.</p>
-            </ng-template>
-          </el-accordion-item>
-          <el-accordion-item value="refunds" title="Can I get a refund?">
-            <ng-template elAccordionContent>
-              <p>Yes, within 30 days of delivery.</p>
-            </ng-template>
-          </el-accordion-item>
-          <el-accordion-item value="shipping" title="Where do you ship?">
-            <ng-template elAccordionContent>
-              <p>India and selected international destinations.</p>
-            </ng-template>
-          </el-accordion-item>
-        </el-accordion>
-      </div>
-      <ng-template #standards>
-        <p>
-          Multiple variant binds <code>value</code> as a <code>string[]</code>. Each header toggles
-          only its own panel.
-        </p>
-      </ng-template>
+      <el-accordion variant="multiple" [(value)]="openSections" ariaLabel="Workspace settings" class="docs-page__full">
+        <el-accordion-item value="billing" title="Billing" [subtitle]="plan()">
+          <ng-template elAccordionContent>
+            <el-segmented-button size="sm" [(value)]="plan" ariaLabel="Plan">
+              <el-segmented-button-item value="Starter">Starter</el-segmented-button-item>
+              <el-segmented-button-item value="Team">Team</el-segmented-button-item>
+            </el-segmented-button>
+          </ng-template>
+        </el-accordion-item>
+        <el-accordion-item value="alerts" title="Notifications" [subtitle]="alerts() ? 'On' : 'Off'">
+          <ng-template elAccordionContent>
+            <el-slide-toggle [(checked)]="alerts">Email me about overdue invoices</el-slide-toggle>
+          </ng-template>
+        </el-accordion-item>
+        <el-accordion-item value="sso" title="Single sign-on" subtitle="On the Business plan" disabled />
+      </el-accordion>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="custom-templates">Custom templates</h2>
-    <app-docs-example [code]="templateCode">
-      <div class="docs-accordion-demo">
-        <el-accordion
-          variant="single"
-          [value]="templateOpen()"
-          (valueChange)="templateOpen.set($event)"
-          ariaLabel="Shipment"
-        >
-          <el-accordion-item value="order">
-            <ng-template elAccordionTitle>
-              <el-icon name="box" size="sm" />
-              Order #1284
-            </ng-template>
-            <ng-template elAccordionSubtitle>
-              <el-chip>In transit</el-chip>
-            </ng-template>
-            <div elAccordionActions>
-              <el-button variant="ghost" size="sm">Edit</el-button>
-            </div>
-            <ng-template elAccordionContent>
-              <p>Left the warehouse on 12 Aug. Expected Friday.</p>
-            </ng-template>
-          </el-accordion-item>
-          <el-accordion-item value="documents">
-            <ng-template elAccordionTitle>
-              <el-icon name="file-lines" size="sm" />
-              Documents
-            </ng-template>
-            <ng-template elAccordionSubtitle>Invoice and packing list</ng-template>
-            <div elAccordionActions>
-              <el-button variant="ghost" size="sm">Download</el-button>
-            </div>
-            <ng-template elAccordionContent>
-              <p>Available after the order ships.</p>
-            </ng-template>
+    <h2 id="put-a-button-in-the-heading">Put a button in the heading</h2>
+    <p class="docs-page__section-lead">
+      Mark it with <code>elAccordionActions</code>. It sits next to the heading, not in it, so a click on it
+      does not open the item. <code>elAccordionTitle</code> and <code>elAccordionSubtitle</code> templates
+      replace the texts.
+    </p>
+    <app-docs-example [code]="actionCode">
+      <div class="docs-stack docs-page__full">
+        <el-accordion ariaLabel="Orders">
+          <el-accordion-item value="1284">
+            <ng-template elAccordionTitle>Order 1284 <el-badge content="Late" color="error" /></ng-template>
+            <ng-template elAccordionSubtitle>Oak Street Bakery, due on 12 December</ng-template>
+            <el-button elAccordionActions size="sm" variant="ghost" (click)="reminded.set('Reminder sent')">
+              Remind
+            </el-button>
+            <ng-template elAccordionContent><p>2 boxes of paper cups, 1 label printer.</p></ng-template>
           </el-accordion-item>
         </el-accordion>
+        <p class="docs-page__result">{{ reminded() }}</p>
       </div>
-      <ng-template #standards>
-        <p>
-          Header actions do not toggle the panel. They sit before the expand chevron so secondary
-          controls stay reachable without expanding the section.
-        </p>
-      </ng-template>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="disabled-item">Disabled item</h2>
-    <app-docs-example [code]="usageCode">
-      <div class="docs-accordion-demo">
-        <el-accordion
-          variant="single"
-          [value]="disabledOpen()"
-          (valueChange)="disabledOpen.set($event)"
-          ariaLabel="Account"
-        >
-          <el-accordion-item value="overview" title="Overview">
-            <ng-template elAccordionContent>
-              <p>Enabled panel.</p>
-            </ng-template>
-          </el-accordion-item>
-          <el-accordion-item value="billing" title="Billing" disabled>
-            <ng-template elAccordionContent>
-              <p>This panel cannot open.</p>
-            </ng-template>
-          </el-accordion-item>
-        </el-accordion>
-      </div>
-      <ng-template #standards>
-        <p>
-          Disabled headers expose <code>aria-disabled</code>, stay out of arrow-key moves, and
-          cannot expand their panels.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-accordion</h3>
-    <app-props-table [props]="accordionProps" />
-    <h3>el-accordion-item</h3>
-    <app-props-table [props]="itemProps" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>APG Accordion pattern with button headers and <code>aria-expanded</code>.</li>
-      <li>Arrow Up/Down, Home, and End move focus between headers.</li>
-      <li>Collapsed content is not mounted until expanded.</li>
-      <li>
-        The panel opens over <code>--el-duration-normal</code>.
-        <code>prefers-reduced-motion: reduce</code> opens it at once.
-      </li>
-    </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/accordion/" target="_blank" rel="noreferrer">APG Accordion</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
+    <p class="docs-page__not-supported">
+      Not supported yet: always keeping one item open, other heading levels (every heading is an <code>&lt;h3&gt;</code>), and
+      opening an item from a link to it.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>el-accordion inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>el-accordion-item inputs</h3>
+    <app-props-table [props]="itemProps" />
+    <h3>Outputs</h3>
+    <p><code>valueChange</code> (<code>string | string[]</code>), the change half of <code>[(value)]</code>.</p>
+    <h3>Content</h3>
+    <ul>
+      <li><code>ng-template elAccordionContent</code>: what opens.</li>
+      <li>
+        <code>ng-template elAccordionTitle</code>, <code>ng-template elAccordionSubtitle</code>: replace the
+        texts.
+      </li>
+      <li><code>[elAccordionActions]</code>: buttons next to the heading.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Each heading is an <code>&lt;h3&gt;</code> with a <code>&lt;button&gt;</code> that has <code>aria-expanded</code> and <code>aria-controls</code>.
+      </li>
+      <li>
+        The open part is a <code>role="region"</code> named by its heading.
+      </li>
+      <li>
+        Opening and closing takes 250 ms. With <code>prefers-reduced-motion: reduce</code> it is instant.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>Opens or closes the item.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd> / <kbd>↑</kbd></td>
+          <td>Next or previous heading.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>First or last heading.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Frame: <code>--el-color-surface</code>, <code>--el-color-outline-variant</code>, <code>--el-radius-md</code>
+      </li>
+      <li>
+        Text: <code>--el-color-on-surface</code>, <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>
+        Movement: <code>--el-duration-normal</code>, <code>--el-ease-standard</code>
+      </li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Override them on a wrapper to change everything inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
