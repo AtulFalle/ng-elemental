@@ -1,4 +1,4 @@
-<article class="docs-page">
+<article class="docs-page docs-page--wide">
   <header class="docs-page__header">
     <div class="docs-page__header-row">
       <h1>Table</h1>
@@ -275,26 +275,6 @@
               <span class="docs-page__num">{{ entry.amount | currency: 'EUR' }}</span>
             </ng-template>
           </el-table-column>
-        </el-table>
-      </div>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="fit-a-dense-screen">Fit a dense screen</h2>
-    <p class="docs-page__section-lead">
-      <code>size="sm"</code> tightens the cell padding and text, <code>striped</code> shades every
-      other row, and <code>appearance="plain"</code> drops the outer border and background so the
-      table sits inside a card or a panel.
-    </p>
-    <app-docs-example [code]="denseCode">
-      <div class="docs-table-demo">
-        <el-table [data]="invoices" size="sm" striped appearance="plain" ariaLabel="Invoices, compact">
-          <el-table-column name="id" label="Invoice" />
-          <el-table-column name="customer" label="Customer" />
-          <el-table-column name="issued" label="Issued" />
-          <el-table-column name="due" label="Due" />
-          <el-table-column name="status" label="Status" />
         </el-table>
       </div>
     </app-docs-example>

@@ -143,7 +143,7 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
   styleUrl: './page.scss',
   styles: `
     .docs-table-demo > el-table {
-      min-width: 34rem;
+      min-width: 40rem;
     }
 
     .docs-table-lines {
@@ -400,14 +400,6 @@ someSelected = computed(() => this.selected().size > 0 && !this.allSelected());`
   <el-table-column name="date" label="Date" width="8rem" />
   <el-table-column name="customer" label="Customer" />
   <el-table-column name="amount" label="Amount" align="end" width="8rem" />
-</el-table>`;
-
-  protected readonly denseCode = `<el-table [data]="invoices" size="sm" striped appearance="plain" ariaLabel="Invoices">
-  <el-table-column name="id" label="Invoice" />
-  <el-table-column name="customer" label="Customer" />
-  <el-table-column name="issued" label="Issued" />
-  <el-table-column name="due" label="Due" />
-  <el-table-column name="status" label="Status" />
 </el-table>`;
 
   protected readonly scopedTokensCode = `.audit-log {

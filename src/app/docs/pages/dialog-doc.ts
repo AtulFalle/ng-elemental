@@ -3,7 +3,6 @@ import {
   Component,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElButton } from '@ng-elemental/ui/button/button';
@@ -13,7 +12,6 @@ import { ElDialogService } from '@ng-elemental/ui/dialog/dialog.service';
 import { EL_DIALOG_DATA } from '@ng-elemental/ui/dialog/dialog.token';
 import { ElInput } from '@ng-elemental/ui/input/input';
 import { ElLabel } from '@ng-elemental/ui/label/label';
-import { ElStep, ElStepContent, ElStepper } from '@ng-elemental/ui/stepper/stepper';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -78,9 +76,6 @@ export class AssignTicketDialog {
     ElDialogClose,
     ElInput,
     ElLabel,
-    ElStepper,
-    ElStep,
-    ElStepContent,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -107,9 +102,6 @@ export class AssignTicketDialog {
 })
 export class DialogDocPage {
   private readonly dialog = inject(ElDialogService);
-  private readonly wizardStepper = viewChild('wizardStepper', {
-    read: ElStepper,
-  });
 
   protected readonly installTab = signal('cli');
   protected readonly contactOpen = signal(false);
@@ -121,8 +113,6 @@ export class DialogDocPage {
   protected readonly termsOpen = signal(false);
   protected readonly termsResult = signal('No answer yet');
   protected readonly assignResult = signal('Unassigned');
-  protected readonly wizardOpen = signal(false);
-  protected readonly wizardStep = signal('bank');
 
   protected readonly releaseNotes = [
     'Column Selector: a popover checklist bound to [(hidden)] for showing and hiding table columns. Locked columns stay on, and the last visible column cannot be hidden.',
@@ -258,26 +248,6 @@ export class AssignTicketDialog {
   readonly dialogRef = inject<ElDialogRef<string>>(ElDialogRef);
   readonly agents = ['Priya Nair', 'Tomás Ortega', 'Hannah Becker'];
 }`;
-
-  protected readonly wizardCode = `<el-dialog [(open)]="open" title="Connect a bank account" size="lg">
-  <div elDialogContent>
-    <el-stepper #stepper [(value)]="step" ariaLabel="Connect a bank account">
-      <el-step value="bank" label="Bank" description="Where the money goes">…</el-step>
-      <el-step value="account" label="Account" description="IBAN and holder">…</el-step>
-      <el-step value="confirm" label="Confirm">…</el-step>
-    </el-stepper>
-  </div>
-  <div elDialogFooter>
-    <el-button variant="ghost" [disabled]="stepper.isFirst()" (click)="stepper.previous()">
-      Back
-    </el-button>
-    @if (stepper.isLast()) {
-      <el-button (click)="connect()">Connect account</el-button>
-    } @else {
-      <el-button (click)="stepper.next()">Next</el-button>
-    }
-  </div>
-</el-dialog>`;
 
   protected readonly scopedTokensCode = `// Only dialogs declared inside .billing-settings.
 // Service dialogs mount on <body>, so theme those on :root.
@@ -423,21 +393,5 @@ export class AssignTicketDialog {
     );
     const agent = await ref.afterClosed;
     this.assignResult.set(agent ? `Assigned to ${agent}` : 'Dismissed, still unassigned');
-  }
-
-  protected wizardBack(): void {
-    this.wizardStepper()?.previous();
-  }
-
-  protected wizardNext(): void {
-    this.wizardStepper()?.next();
-  }
-
-  protected wizardIsFirst(): boolean {
-    return this.wizardStepper()?.isFirst() ?? true;
-  }
-
-  protected wizardIsLast(): boolean {
-    return this.wizardStepper()?.isLast() ?? false;
   }
 }

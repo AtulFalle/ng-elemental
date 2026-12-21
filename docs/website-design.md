@@ -81,9 +81,9 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
 - Between a heading and its content: `--el-space-3`.
 - Between paragraphs, or between a paragraph and an example: `--el-space-4`.
 - Between sections: `--el-space-12` (3rem). Never more; a bigger gap reads as the end of the page.
-- Page gutters: 1rem below 40rem, 2rem above. The content column is 46rem, with a 15rem sidebar and a 13rem TOC at
-  1280 px and above. Below 1280 px the TOC folds into an "On this page" disclosure under the title.
-- Page gutters: 1rem below 48rem, 2rem above. The content column is 46rem, with a 15rem sidebar from 48rem and a
+- Page gutters: 1rem below 48rem, 2rem above. The content column is 46rem, centred in the space
+  it has. A page whose component needs the room (Table) uses `docs-page--wide`, 64rem, where text stays at 46rem.
+  The sidebar is 15rem from 48rem and there is a
   13rem TOC from 68.75rem. Below 68.75rem the TOC is hidden for now; folding it into an "On this page" disclosure under
   the title belongs to the W4 page template, which owns what sits under the title.
 
@@ -102,8 +102,8 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
 
 ## 5. Colour
 
-- Surfaces: `--el-color-surface` for the page, `surface-container-low` for the sidebar and example frames,
-  `surface-container` for code. Three steps at most on any screen.
+- Surfaces: `--el-color-surface` for the page and example frames, `surface-container-low` for the sidebar
+  and code. Three steps at most on any screen.
 - Lines: `--el-color-outline-variant` at `--el-border-width`. A section never gets both a border and a background change.
 - Text: `on-surface` for body, `on-surface-variant` for leads, meta and captions.
 - Accent: `--el-color-primary` only for links, the active sidebar item (`--el-border-width-thick` start border plus text colour), focus
@@ -150,19 +150,20 @@ Fixed order. Leave a section out when it doesn't apply, but never reorder:
 
 1. Title, then a lead of 1–2 sentences: what it is and when to reach for it instead of the nearest alternative
    ("Use Select when the options are known; use Autocomplete when users type to search").
-2. Preview: one example frame showing the common case, with the code toggle.
+2. Preview: one example frame showing the common case, 18rem high or more, so the component is the first thing seen.
 3. Installation: the `npx … add <name>` command, plus the dependencies it needs ("needs `icon`").
 4. Usage: the import line and the smallest working markup.
 5. Examples: one `h2` each, named by the task ("Saving the order", "Disabled while saving"), not by the prop.
-   Variants of one prop go in one frame, in one row.
+   Variants of one prop go in one frame, in one row. Four to six examples are enough. Leave out what the API table
+   already says.
 6. API: inputs, outputs, slots/templates and methods as separate tables with Name, Type, Default and Description.
    Generated from the component source where possible.
 7. Accessibility: roles, keyboard table, what is announced. Written as facts, not promises.
 8. Tokens: which `--el-*` tokens the component reads, plus one scoped-override snippet.
 
-Example frames: `surface-container-low` background, `--el-border-width` `outline-variant` border, `--el-radius-md`, padding
-`--el-space-6`, and content left-aligned (not centred) unless the component is centred in real use. The frame's
-height is its content's height, with no minimum.
+Example frames (`app-docs-example`): `surface` background, `--el-border-width` `outline-variant` border,
+`--el-radius-md`. Preview and Code are labelled `el-tabs` on top; the content is centred, at least 8rem high. The only
+movement is the sliding tab indicator.
 
 ### 6.4 Guide pages (W8)
 
@@ -172,8 +173,12 @@ top in a 2-column table (Angular 22+, Node 24+). No "Overview" section that rest
 
 ### 6.5 Code blocks
 
-- No header bar or language label. A copy button, icon only (`el-button` ghost, `ariaLabel="Copy"`), sits top-right
-  and is visible on hover and focus, always visible on touch.
+- No header bar or language label. A copy button, icon only (`ariaLabel="Copy code"`), sits top-right and is always
+  visible.
+- Code is coloured by `src/app/docs/ui/highlight.ts`, our own small tokenizer for templates, TypeScript, SCSS and shell
+  commands. The colours are the `--docs-code-*` roles in `src/styles.scss`, mixed from theme tokens. Each keeps 4.5:1 on
+  `surface-container-low` in both modes.
+- Blocks taller than 28rem scroll.
 - Shell commands are one block per task, without `$` prompts, so copy gives a runnable command.
 - Long lines scroll horizontally inside the block; the page itself never scrolls sideways.
 

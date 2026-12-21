@@ -9,8 +9,8 @@ import type { TokenDefinition } from '../theme-tokens';
       <table>
         <thead>
           <tr>
-            <th>Token</th>
-            <th>Description</th>
+            <th scope="col">Token</th>
+            <th scope="col">Description</th>
           </tr>
         </thead>
         <tbody>
@@ -27,22 +27,23 @@ import type { TokenDefinition } from '../theme-tokens';
   styles: `
     .docs-props-table {
       overflow-x: auto;
-      margin-block: 1rem;
-      border: 1px solid var(--docs-border);
-      border-radius: 0.5rem;
+      margin-block: var(--el-space-3);
+      border: var(--el-border-width) solid var(--docs-border);
+      border-radius: var(--el-radius-sm);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
     }
 
     th,
     td {
-      padding: 0.75rem 1rem;
-      text-align: left;
-      border-bottom: 1px solid var(--docs-border);
+      padding: var(--el-space-2) var(--el-space-3);
+      text-align: start;
+      border-bottom: var(--el-border-width) solid var(--docs-border);
       vertical-align: top;
     }
 

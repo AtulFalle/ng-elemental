@@ -79,47 +79,32 @@
   </section>
 
   <section>
-    <h2 id="match-the-surrounding-controls">Match the surrounding controls</h2>
+    <h2 id="sizes-and-icons">Sizes and icons</h2>
     <p class="docs-page__section-lead">
       <code>sm</code> fits table rows and toolbars, <code>md</code> (the default) fits
-      forms, and <code>lg</code> is for a single action on an empty page. Icons are
-      <code>sm</code> on <code>sm</code> and <code>md</code> buttons and <code>md</code>
-      on <code>lg</code>.
+      forms, and <code>lg</code> is for a single action on an empty page.
+      <code>iconStart</code> and <code>iconEnd</code> take an icon name and swap sides in
+      right-to-left layouts. <code>variant="icon"</code> draws a square button with no
+      label, so give it an <code>ariaLabel</code>.
     </p>
     <app-docs-example [code]="sizeCode">
-      <el-button size="sm" variant="secondary">Small</el-button>
-      <el-button size="md" variant="secondary">Medium</el-button>
-      <el-button size="lg" variant="secondary">Large</el-button>
-      <el-button size="sm" variant="icon" iconStart="pen" ariaLabel="Edit" />
-      <el-button size="md" variant="icon" iconStart="pen" ariaLabel="Edit" />
-      <el-button size="lg" variant="icon" iconStart="pen" ariaLabel="Edit" />
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="add-an-icon-to-the-label">Add an icon to the label</h2>
-    <p class="docs-page__section-lead">
-      <code>iconStart</code> and <code>iconEnd</code> take a Font Awesome name. They are
-      logical sides, so they swap in right-to-left layouts.
-    </p>
-    <app-docs-example [code]="withIconCode">
-      <el-button variant="secondary" iconStart="code-branch">New branch</el-button>
-      <el-button variant="secondary" iconEnd="arrow-up-right-from-square">
-        Open in GitHub
-      </el-button>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="icon-only-buttons">Icon-only buttons</h2>
-    <p class="docs-page__section-lead">
-      <code>variant="icon"</code> draws a square button with no label. Give each one an
-      <code>ariaLabel</code>; it is the only name a screen reader gets.
-    </p>
-    <app-docs-example [code]="iconCode">
-      <el-button variant="icon" iconStart="pen" ariaLabel="Edit invoice" />
-      <el-button variant="icon" iconStart="copy" ariaLabel="Duplicate invoice" />
-      <el-button variant="icon" iconStart="trash" ariaLabel="Delete invoice" />
+      <div class="docs-stack">
+        <div class="docs-row">
+          <el-button size="sm" variant="secondary" iconStart="code-branch">New branch</el-button>
+          <el-button size="sm" variant="secondary">Compare</el-button>
+          <el-button size="sm" variant="icon" iconStart="pen" ariaLabel="Edit branch" />
+        </div>
+        <div class="docs-row">
+          <el-button variant="secondary" iconStart="code-branch">New branch</el-button>
+          <el-button variant="secondary">Compare</el-button>
+          <el-button variant="icon" iconStart="pen" ariaLabel="Edit branch" />
+        </div>
+        <div class="docs-row">
+          <el-button size="lg" variant="secondary" iconStart="code-branch">New branch</el-button>
+          <el-button size="lg" variant="secondary">Compare</el-button>
+          <el-button size="lg" variant="icon" iconStart="pen" ariaLabel="Edit branch" />
+        </div>
+      </div>
     </app-docs-example>
   </section>
 
@@ -138,40 +123,6 @@
       <el-button variant="secondary" [loading]="true" loadingLabel="Exporting…">
         Export PDF
       </el-button>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="pill-shaped-buttons">Pill-shaped buttons</h2>
-    <p class="docs-page__section-lead">
-      There is no rounded variant. Set <code>border-radius</code> on
-      <code>.el-button</code> from a wrapper class.
-    </p>
-    <app-docs-example [code]="roundedCode">
-      <div class="docs-page__rounded">
-        <el-button variant="primary">Start free trial</el-button>
-      </div>
-      <div class="docs-page__rounded">
-        <el-button variant="icon" iconStart="plus" ariaLabel="Add item" />
-      </div>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="right-to-left-layouts">Right-to-left layouts</h2>
-    <p class="docs-page__section-lead">
-      Inside <code>dir="rtl"</code> the row order and icon sides flip. No extra input
-      is needed.
-    </p>
-    <app-docs-example [code]="rtlCode">
-      <div dir="rtl" class="docs-row">
-        <el-button variant="secondary">زر</el-button>
-        <el-button variant="primary" iconEnd="arrow-right">إرسال</el-button>
-        <el-button variant="icon" iconStart="plus" ariaLabel="Add" />
-        <el-button variant="secondary" [loading]="true" loadingLabel="جاري التحميل">
-          جاري التحميل
-        </el-button>
-      </div>
     </app-docs-example>
   </section>
 
@@ -271,7 +222,9 @@
       </li>
     </ul>
     <p>
-      Override a token on a wrapper to change every button inside it. The full list is on
+      Override a token on a wrapper to change every button inside it. There is no rounded
+      variant: set <code>border-radius</code> on <code>.el-button</code> the same way. All
+      tokens are on
       <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />

@@ -1,9 +1,14 @@
-.docs-example {
-  position: relative;
+:host {
+  display: block;
   margin-top: var(--el-space-4);
-  border: 1px solid var(--el-color-outline-variant);
+}
+
+.docs-example {
+  // Contains visually hidden labels, which are absolutely positioned.
+  position: relative;
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
   border-radius: var(--el-radius-md);
-  background: var(--el-color-surface-container-low);
+  background: var(--el-color-surface);
   overflow: hidden;
 
   // Clip again only after a closing select list has faded out (page.scss opens
@@ -11,49 +16,38 @@
   transition: overflow 0s var(--el-duration-fast) allow-discrete;
 }
 
-.docs-example__toolbar {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  z-index: 2;
+// The panel holds a canvas or a code block with its own padding, edge to edge.
+.docs-example__tabs ::ng-deep > .el-tabs__panel {
+  padding: 0;
 }
 
-.docs-example__toolbar ::ng-deep .el-segmented-button-item {
-  flex: 0 0 auto;
-  min-width: 2rem;
-  padding-inline: 0.5rem;
+.docs-example__tabs ::ng-deep > .el-tabs__panel:focus-visible {
+  outline-offset: calc(-1 * var(--el-border-width-thick));
 }
 
 .docs-example__canvas {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
+  align-content: center;
+  justify-content: center;
   gap: var(--el-space-3);
-  padding: calc(var(--el-space-8) + var(--el-space-4)) var(--el-space-6)
-    var(--el-space-6);
+  min-height: var(--docs-example-height, 8rem);
+  padding: var(--el-space-8) var(--el-space-6);
 }
 
 .docs-example__code {
-  padding: 0.75rem;
-  padding-top: 3rem;
-}
+  --docs-code-radius: 0;
 
-.docs-example__code .docs-code-block {
-  margin: 0;
-  border: 0;
-  border-radius: 0.5rem;
+  display: block;
 }
 
 .docs-example__standards {
-  padding: 3rem 1.5rem 1.25rem;
-  line-height: 1.7;
+  padding: var(--el-space-5) var(--el-space-6);
 }
 
-.docs-example__standards p {
-  margin: 0;
-}
-
-.docs-example__standards p + p {
-  margin-top: 0.75rem;
+@media (max-width: 40rem) {
+  .docs-example__canvas {
+    padding: var(--el-space-6) var(--el-space-4);
+  }
 }

@@ -15,7 +15,7 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
-      ElButton,
+    ElButton,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -49,43 +49,24 @@ ui/button/button.scss`;
 
   protected readonly usageSnippet = `<el-button (click)="save()">Save</el-button>`;
 
-  protected readonly sizeCode = `<el-button size="sm" variant="secondary">Small</el-button>
-<el-button size="md" variant="secondary">Medium</el-button>
-<el-button size="lg" variant="secondary">Large</el-button>
-<el-button size="sm" variant="icon" iconStart="pen" ariaLabel="Edit"></el-button>
-<el-button size="md" variant="icon" iconStart="pen" ariaLabel="Edit"></el-button>
-<el-button size="lg" variant="icon" iconStart="pen" ariaLabel="Edit"></el-button>`;
+  protected readonly sizeCode = `<el-button size="sm" variant="secondary" iconStart="code-branch">New branch</el-button>
+<el-button size="sm" variant="secondary">Compare</el-button>
+<el-button size="sm" variant="icon" iconStart="pen" ariaLabel="Edit branch" />
+
+<!-- md is the default -->
+<el-button variant="secondary" iconStart="code-branch">New branch</el-button>
+<el-button variant="secondary">Compare</el-button>
+<el-button variant="icon" iconStart="pen" ariaLabel="Edit branch" />
+
+<el-button size="lg" variant="secondary" iconStart="code-branch">New branch</el-button>
+<el-button size="lg" variant="secondary">Compare</el-button>
+<el-button size="lg" variant="icon" iconStart="pen" ariaLabel="Edit branch" />`;
 
   protected readonly variantsCode = `<el-button variant="primary">Send invoice</el-button>
 <el-button variant="secondary">Save draft</el-button>
 <el-button variant="outline">Export PDF</el-button>
 <el-button variant="ghost">Cancel</el-button>
 <el-button variant="destructive">Delete invoice</el-button>`;
-
-
-
-
-
-  protected readonly iconCode = `<el-button variant="icon" iconStart="pen" ariaLabel="Edit invoice"></el-button>
-<el-button variant="icon" iconStart="copy" ariaLabel="Duplicate invoice"></el-button>
-<el-button variant="icon" iconStart="trash" ariaLabel="Delete invoice"></el-button>`;
-
-  protected readonly withIconCode = `<el-button variant="secondary" iconStart="code-branch">New branch</el-button>
-<el-button variant="secondary" iconEnd="arrow-up-right-from-square">
-  Open in GitHub
-</el-button>`;
-
-  protected readonly roundedCode = `<div class="pill">
-  <el-button variant="primary">Start free trial</el-button>
-</div>
-<div class="pill">
-  <el-button variant="icon" iconStart="plus" ariaLabel="Add item"></el-button>
-</div>
-
-/* styles */
-.pill .el-button {
-  border-radius: var(--el-radius-full);
-}`;
 
   protected readonly loadingCode = `<el-button variant="primary" [loading]="saving()" loadingLabel="Saving…">
   Save invoice
@@ -94,27 +75,13 @@ ui/button/button.scss`;
   Export PDF
 </el-button>`;
 
-
-  protected readonly rtlCode = `<div dir="rtl" class="docs-row">
-  <el-button variant="secondary">زر</el-button>
-  <el-button variant="primary" iconEnd="arrow-right">إرسال</el-button>
-  <el-button
-    variant="icon"
-    iconStart="plus"
-    ariaLabel="Add"
-  ></el-button>
-  <el-button
-    variant="secondary"
-    [loading]="true"
-    loadingLabel="جاري التحميل"
-  >
-    جاري التحميل
-  </el-button>
-</div>`;
-
   protected readonly scopedTokensCode = `.checkout-panel {
   --el-color-primary: #059669;
   --el-color-on-primary: #ffffff;
+}
+
+.checkout-panel .el-button {
+  border-radius: var(--el-radius-full);
 }`;
 
   protected readonly recipesCode = `<div class="docs-recipe">
