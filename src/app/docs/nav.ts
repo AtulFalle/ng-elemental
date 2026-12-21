@@ -101,6 +101,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Menubar', path: '/docs/components/menubar', group: 'Navigation' },
   { label: 'Navigation', path: '/docs/components/navigation', group: 'Navigation' },
   { label: 'Pagination', path: '/docs/components/pagination', group: 'Navigation' },
+  { label: 'Sidebar', path: '/docs/components/sidebar', group: 'Navigation' },
   { label: 'Stepper', path: '/docs/components/stepper', group: 'Navigation' },
   { label: 'Tabs', path: '/docs/components/tabs', group: 'Navigation' },
 

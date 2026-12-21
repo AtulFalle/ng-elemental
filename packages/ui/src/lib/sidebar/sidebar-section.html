@@ -1,0 +1,33 @@
+<button
+  elSidebarItem
+  class="el-sidebar-section__trigger"
+  [icon]="icon()"
+  [attr.aria-expanded]="shown()"
+  [attr.aria-controls]="id"
+  (click)="toggle()"
+>
+  {{ label() }}
+  <svg
+    elSidebarBadge
+    class="el-sidebar-section__chevron"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m6 3.5 4.5 4.5L6 12.5" />
+  </svg>
+</button>
+<div class="el-sidebar-section__reveal" [attr.inert]="shown() ? null : ''">
+  <div
+    class="el-sidebar-section__items"
+    role="group"
+    [id]="id"
+    [attr.aria-label]="label()"
+  >
+    <ng-content />
+  </div>
+</div>

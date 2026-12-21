@@ -1,0 +1,273 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Sidebar</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      The main menu of an app, next to its content. It closes to a strip of
+      icons on wide screens and becomes a sheet on phones. For a list of links
+      without that frame, such as a settings menu inside a page, use
+      <a routerLink="/docs/components/navigation">Navigation</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-sidebar-layout class="docs-sidebar-demo" shortcut="">
+      <el-sidebar>
+        <button elSidebarHeader elSidebarItem sublabel="Team plan, 8 members">
+          <span elSidebarLeading class="docs-sidebar-demo__logo">N</span>
+          Northwind
+        </button>
+
+        <el-sidebar-group label="Billing">
+          @for (item of billing; track item.label) {
+          <button
+            elSidebarItem
+            [icon]="item.icon"
+            [active]="page() === item.label"
+            (click)="page.set(item.label)"
+          >
+            {{ item.label }} <span elSidebarBadge>{{ item.count }}</span>
+          </button>
+          }
+          <el-sidebar-section label="Reports" icon="chart-line">
+            @for (label of reports; track label) {
+            <button
+              elSidebarItem
+              [active]="page() === label"
+              (click)="page.set(label)"
+            >
+              {{ label }}
+            </button>
+            }
+          </el-sidebar-section>
+        </el-sidebar-group>
+
+        <el-sidebar-group label="Workspace" collapsible>
+          @for (item of workspace; track item.label) {
+          <button
+            elSidebarItem
+            [icon]="item.icon"
+            [active]="page() === item.label"
+            (click)="page.set(item.label)"
+          >
+            {{ item.label }}
+          </button>
+          }
+        </el-sidebar-group>
+
+        <el-menu elSidebarFooter>
+          <button
+            elSidebarItem
+            elMenuTrigger
+            sublabel="priya@northwind.example"
+          >
+            <el-avatar elSidebarLeading size="sm" initials="PR" alt="" /> Priya
+            Raman
+          </button>
+          <el-menu-panel>
+            <el-menu-item icon="user">Profile</el-menu-item>
+            <el-menu-item icon="right-from-bracket">Sign out</el-menu-item>
+          </el-menu-panel>
+        </el-menu>
+      </el-sidebar>
+
+      <div class="docs-sidebar-demo__page">
+        <el-sidebar-trigger />
+        <strong>{{ page() }}</strong>
+      </div>
+      @if (page() === 'Invoices') {
+      <el-table
+        [data]="invoices"
+        ariaLabel="Invoices"
+        class="docs-sidebar-demo__body"
+      >
+        <el-table-column name="id" label="Invoice" />
+        <el-table-column name="customer" label="Customer" />
+        <el-table-column name="amount" label="Amount" align="end" />
+      </el-table>
+      } @else {
+      <p class="docs-sidebar-demo__body">Your {{ page() }} page goes here.</p>
+      }
+    </el-sidebar-layout>
+    <ng-template #standards>
+      <p>
+        The rows here are buttons so the example stays on this page. In an app,
+        put <code>elSidebarItem</code> on an <code>&lt;a&gt;</code> with
+        <code>routerLink</code>, as the code shows.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Wrap the page in <code>el-sidebar-layout</code>. The sidebar goes first,
+      everything else is the content. An item is your own
+      <code>&lt;a&gt;</code> or <code>&lt;button&gt;</code> with
+      <code>elSidebarItem</code> and the label as its text, so router links, new tabs and menu triggers
+      work without extra wiring.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-code-block [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="current-page">Current page</h2>
+    <p class="docs-page__section-lead">
+      The row with <code>aria-current="page"</code> is highlighted. The router
+      can set it for you, or you set <code>active</code>. A section opens by
+      itself when one of its items has <code>active</code>; with the router, set
+      <code>[open]</code> on the section.
+    </p>
+    <app-code-block [code]="activeCode" />
+  </section>
+
+  <section>
+    <h2 id="closed-state">Closed state</h2>
+    <p class="docs-page__section-lead">
+      <code>collapsible="icon"</code> leaves the icons,
+      <code>offcanvas</code> leaves nothing, and <code>none</code> keeps the
+      sidebar open. An item without an icon shows its first letter in the strip.
+    </p>
+    <app-docs-example [code]="offcanvasCode">
+      <el-sidebar-layout
+        class="docs-sidebar-demo docs-sidebar-demo--short"
+        shortcut=""
+      >
+        <el-sidebar ariaLabel="Mail" collapsible="offcanvas">
+          @for (item of mail; track item.label) {
+          <button
+            elSidebarItem
+            [icon]="item.icon"
+            [active]="folder() === item.label"
+            (click)="folder.set(item.label)"
+          >
+            {{ item.label }} <span elSidebarBadge>{{ item.count }}</span>
+          </button>
+          }
+        </el-sidebar>
+        <div class="docs-sidebar-demo__page">
+          <el-sidebar-trigger ariaLabel="Mail folders" />
+          <strong>{{ folder() }}</strong>
+        </div>
+      </el-sidebar-layout>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="floating-and-end">Floating, or on the other side</h2>
+    <p class="docs-page__section-lead">
+      <code>variant="floating"</code> draws a panel with space around it.
+      <code>side="end"</code> puts the sidebar after the content.
+    </p>
+    <app-docs-example [code]="floatingCode">
+      <el-sidebar-layout
+        class="docs-sidebar-demo docs-sidebar-demo--short"
+        shortcut=""
+      >
+        <el-sidebar ariaLabel="Document" variant="floating" side="end">
+          @for (item of documentLinks; track item.label) {
+          <button elSidebarItem [icon]="item.icon">{{ item.label }}</button>
+          }
+        </el-sidebar>
+        <div class="docs-sidebar-demo__page">
+          <strong>Contract, draft 3</strong>
+          <el-sidebar-trigger
+            class="docs-sidebar-demo__end"
+            ariaLabel="Document details"
+          />
+        </div>
+      </el-sidebar-layout>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="remember-the-state">Remember the state</h2>
+    <p class="docs-page__section-lead">
+      <code>[(open)]</code> is a plain signal, so you decide where it is kept.
+      This keeps it in the browser.
+    </p>
+    <app-code-block [code]="rememberCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The sidebar is a <code>nav</code> named by <code>ariaLabel</code>. The
+        trigger has <code>aria-expanded</code> and points to it with
+        <code>aria-controls</code>.
+      </li>
+      <li>
+        Ctrl+B, or ⌘B on a Mac, opens and closes it. The shortcut is ignored
+        inside rich text editors, where it means bold. Change the letter with
+        <code>shortcut</code>, or set it to an empty string.
+      </li>
+      <li>
+        As icons, items keep their names for screen readers and show them as
+        tooltips on hover and keyboard focus. Escape hides the tooltip.
+      </li>
+      <li>
+        On phones it is a modal dialog: focus stays inside, Escape and a tap
+        outside close it, and so does following a link. Focus then returns to
+        the trigger.
+      </li>
+      <li>
+        Closed sections, groups and an <code>offcanvas</code> sidebar are out of
+        the Tab order.
+      </li>
+      <li>With reduced motion everything opens and closes at once.</li>
+      <li>
+        On the server the wide layout is rendered, and CSS hides it on screens
+        under 768 px until the browser takes over.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      Set the sizes on the layout. Under a fixed page header, use
+      <code>--el-sidebar-top</code> and take the header off the height.
+    </p>
+    <app-code-block [code]="tokensCode" language="scss" />
+  </section>
+</article>

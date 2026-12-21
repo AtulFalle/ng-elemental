@@ -875,6 +875,41 @@
             "output": "registry/navigation"
           },
           {
+            "glob": "sidebar.{ts,html,scss}",
+            "input": "packages/ui/src/lib/sidebar",
+            "output": "registry/sidebar"
+          },
+          {
+            "glob": "sidebar-layout.{ts,html,scss}",
+            "input": "packages/ui/src/lib/sidebar",
+            "output": "registry/sidebar"
+          },
+          {
+            "glob": "sidebar-group.{ts,html,scss}",
+            "input": "packages/ui/src/lib/sidebar",
+            "output": "registry/sidebar"
+          },
+          {
+            "glob": "sidebar-section.{ts,html,scss}",
+            "input": "packages/ui/src/lib/sidebar",
+            "output": "registry/sidebar"
+          },
+          {
+            "glob": "sidebar-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/sidebar",
+            "output": "registry/sidebar"
+          },
+          {
+            "glob": "sidebar-trigger.{ts,html,scss}",
+            "input": "packages/ui/src/lib/sidebar",
+            "output": "registry/sidebar"
+          },
+          {
+            "glob": "sidebar.token.ts",
+            "input": "packages/ui/src/lib/sidebar",
+            "output": "registry/sidebar"
+          },
+          {
             "glob": "segmented-button.{ts,html,scss}",
             "input": "packages/ui/src/lib/segmented-button",
             "output": "registry/segmented-button"

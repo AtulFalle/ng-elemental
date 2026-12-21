@@ -1,0 +1,46 @@
+@if (context.mobile()) {
+<el-sheet
+  class="el-sidebar__sheet"
+  size="sm"
+  [side]="side() === 'end' ? 'right' : 'left'"
+  [title]="ariaLabel()"
+  [zIndex]="900"
+  [open]="context.expanded()"
+  (openChange)="setMobile($event)"
+>
+  <div elSheetContent class="el-sidebar__sheet-content">
+    <ng-container [ngTemplateOutlet]="content" />
+  </div>
+</el-sheet>
+} @else {
+<div class="el-sidebar__panel" [attr.inert]="hidden() ? '' : null">
+  <ng-container [ngTemplateOutlet]="content" />
+</div>
+} @if (context.collapsed() && tip(); as label) {
+<span
+  class="el-sidebar__tip"
+  aria-hidden="true"
+  [style.top.px]="label.top"
+  [style.left.px]="label.left"
+  [style.right.px]="label.right"
+>
+  <el-tooltip-bubble
+    [text]="label.text"
+    [position]="label.left === null ? 'start' : 'end'"
+  />
+</span>
+}
+
+<ng-template #content>
+  <nav class="el-sidebar__nav" [id]="id" [attr.aria-label]="ariaLabel()">
+    <div class="el-sidebar__header">
+      <ng-content select="[elSidebarHeader]" />
+    </div>
+    <div class="el-sidebar__scroll" (scroll)="tip.set(null)">
+      <ng-content />
+    </div>
+    <div class="el-sidebar__footer">
+      <ng-content select="[elSidebarFooter]" />
+    </div>
+  </nav>
+</ng-template>

@@ -1,0 +1,17 @@
+<span class="el-sidebar-item__leading">
+  <ng-content select="[elSidebarLeading]" />
+  @if (icon(); as name) {
+  <el-icon [name]="name" size="sm" />
+  } @if (initial(); as letter) {
+  <span class="el-sidebar-item__initial" aria-hidden="true">{{ letter }}</span>
+  }
+</span>
+<span class="el-sidebar-item__copy">
+  <span class="el-sidebar-item__label"><ng-content /></span>
+  @if (sublabel()) {
+  <span class="el-sidebar-item__sublabel">{{ sublabel() }}</span>
+  }
+</span>
+<span class="el-sidebar-item__trailing"
+  ><ng-content select="[elSidebarBadge]"
+/></span>

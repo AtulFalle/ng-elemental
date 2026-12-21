@@ -302,6 +302,18 @@ export {
   type ElNavSize,
 } from './lib/navigation/navigation';
 export {
+  ElSidebar,
+  ElSidebarGroup,
+  ElSidebarItem,
+  ElSidebarLayout,
+  ElSidebarLeading,
+  ElSidebarSection,
+  ElSidebarTrigger,
+  type ElSidebarCollapsible,
+  type ElSidebarSide,
+  type ElSidebarVariant,
+} from './lib/sidebar/sidebar';
+export {
   ElTooltip,
   ElTooltipBubble,
   type ElTooltipPosition,
