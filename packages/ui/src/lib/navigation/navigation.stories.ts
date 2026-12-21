@@ -327,6 +327,44 @@ export const ExpandModeSingle: Story = {
   }),
 };
 
+/** Items from a list, with the current one inside a group. */
+export const FromData: Story = {
+  render: () => ({
+    props: {
+      active: 'invoices',
+      groups: [
+        { value: 'home', label: 'Home', pages: [] },
+        {
+          value: 'billing',
+          label: 'Billing',
+          pages: [
+            { value: 'invoices', label: 'Invoices' },
+            { value: 'payouts', label: 'Payouts' },
+          ],
+        },
+      ],
+    },
+    moduleMetadata: { imports: NAV_IMPORTS },
+    template: `
+      <el-nav appearance="soft" ariaLabel="Main" [(value)]="active" style="max-width: 16rem">
+        @for (group of groups; track group.value) {
+          <el-nav-item [value]="group.value" [label]="group.label">
+            @for (page of group.pages; track page.value) {
+              <el-nav-item [value]="page.value" [label]="page.label" />
+            }
+          </el-nav-item>
+        }
+      </el-nav>
+    `,
+  }),
+  play: async ({ canvas }) => {
+    // The group around the current item opens by itself.
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Invoices' })).toBeVisible(),
+    );
+  },
+};
+
 export const Disabled: Story = {
   render: () => ({
     props: { active: 'overview' },
