@@ -442,6 +442,12 @@ export {
   type ElDecryptTextTrigger,
 } from './lib/decrypt-text/decrypt-text';
 export {
+  ElBackground,
+  type ElBackgroundColor,
+  type ElBackgroundFade,
+  type ElBackgroundPreset,
+} from './lib/background/background';
+export {
   ElShinyText,
   type ElShinyTextVariant,
 } from './lib/shiny-text/shiny-text';

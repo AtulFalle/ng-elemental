@@ -127,6 +127,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `motion` | — (services and functions) | `ElMotion`, `provideElMotion`, `elInViewport`, `elRafLoop`, `splitText` |
 | `split-text` | `el-split-text` | `ElSplitText` |
 | `decrypt-text` | `el-decrypt-text` | `ElDecryptText` |
+| `background` | `el-background` | `ElBackground` |
 | `shiny-text` | `el-shiny-text` | `ElShinyText` |
 | `reveal` | `[elReveal]`, `[elRevealGroup]` | `ElReveal`, `ElRevealGroup` |
 | `magnet` | `[elMagnet]` | `ElMagnet` |
