@@ -664,9 +664,19 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['split-text'],
   },
   {
+    name: 'marquee',
+    assetGlobs: ['marquee.{ts,html,scss}'],
+    requiredBasenames: ['marquee'],
+  },
+  {
     name: 'decrypt-text',
     assetGlobs: ['decrypt-text.{ts,html,scss}'],
     requiredBasenames: ['decrypt-text'],
+  },
+  {
+    name: 'background',
+    assetGlobs: ['background.{ts,html,scss}', 'background-particles.ts'],
+    requiredBasenames: ['background', 'background-particles'],
   },
   {
     name: 'shiny-text',
@@ -694,14 +704,29 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['count-up'],
   },
   {
+    name: 'animated-list',
+    assetGlobs: ['animated-list.{ts,html,scss}'],
+    requiredBasenames: ['animated-list'],
+  },
+  {
     name: 'rotating-text',
     assetGlobs: ['rotating-text.{ts,html,scss}'],
     requiredBasenames: ['rotating-text'],
   },
   {
+    name: 'dock',
+    assetGlobs: ['dock.{ts,html,scss}', 'dock-item.{ts,html,scss}'],
+    requiredBasenames: ['dock', 'dock-item'],
+  },
+  {
     name: 'text-type',
     assetGlobs: ['text-type.{ts,html,scss}'],
     requiredBasenames: ['text-type'],
+  },
+  {
+    name: 'card-stack',
+    assetGlobs: ['card-stack.{ts,html,scss}'],
+    requiredBasenames: ['card-stack'],
   },
   {
     name: 'border-beam',

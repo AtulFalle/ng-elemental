@@ -1,0 +1,62 @@
+<div
+  #pile
+  class="el-card-stack__pile"
+  [class.el-card-stack__pile--dragging]="dragging()"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerUp($event)"
+  (dragstart)="$event.preventDefault()"
+>
+  @for (slot of slots(); track slot.card) {
+  <div
+    class="el-card-stack__card"
+    [class.el-card-stack__card--top]="slot.depth === 0"
+    [class.el-card-stack__card--hidden]="slot.depth >= depth()"
+    [style.--el-card-stack-depth]="slot.depth"
+    [style.z-index]="depth() - slot.depth + 1"
+    [attr.inert]="slot.depth === 0 ? null : ''"
+    [attr.aria-hidden]="slot.depth === 0 ? null : 'true'"
+  >
+    <ng-container [ngTemplateOutlet]="slot.card.template" />
+  </div>
+  } @if (empty()) {
+  <div class="el-card-stack__empty"><ng-content select="[elStackEmpty]" /></div>
+  }
+</div>
+@if (controls()) {
+<div class="el-card-stack__controls">
+  <button
+    type="button"
+    class="el-card-stack__button"
+    [attr.aria-label]="previousLabel()"
+    [attr.aria-disabled]="atStart() || null"
+    (click)="previous()"
+  >
+    <el-icon name="chevron-left" size="sm" />
+  </button>
+  <span class="el-card-stack__status" [attr.aria-live]="live()"
+    >{{ status() }}</span
+  >
+  <button
+    #nextButton
+    type="button"
+    class="el-card-stack__button"
+    [attr.aria-label]="nextLabel()"
+    [attr.aria-disabled]="empty() || null"
+    (click)="next()"
+  >
+    <el-icon name="chevron-right" size="sm" />
+  </button>
+  @if (autoplay()) {
+  <button
+    type="button"
+    class="el-card-stack__button el-card-stack__toggle"
+    [attr.aria-label]="paused() ? playLabel() : pauseLabel()"
+    (click)="paused.set(!paused())"
+  >
+    <el-icon [name]="paused() ? 'play' : 'pause'" size="sm" />
+  </button>
+  }
+</div>
+}

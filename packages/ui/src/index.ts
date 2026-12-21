@@ -434,6 +434,11 @@ export {
   type ElSplitTextPreset,
   type ElSplitTextTrigger,
 } from './lib/split-text/split-text';
+export {
+  ElMarquee,
+  ElMarqueeItem,
+  type ElMarqueeDirection,
+} from './lib/marquee/marquee';
 export { EL_MAGNET_MAX_OFFSET, ElMagnet } from './lib/magnet/magnet';
 export {
   ElDecryptText,
@@ -441,6 +446,12 @@ export {
   type ElDecryptTextOrder,
   type ElDecryptTextTrigger,
 } from './lib/decrypt-text/decrypt-text';
+export {
+  ElBackground,
+  type ElBackgroundColor,
+  type ElBackgroundFade,
+  type ElBackgroundPreset,
+} from './lib/background/background';
 export {
   ElShinyText,
   type ElShinyTextVariant,
@@ -463,16 +474,34 @@ export {
   type ElCountUpTrigger,
 } from './lib/count-up/count-up';
 export {
+  ElAnimatedList,
+  ElAnimatedListItem,
+  type ElAnimatedListItemContext,
+  type ElAnimatedListPreset,
+} from './lib/animated-list/animated-list';
+export {
   ElRotatingText,
   type ElRotatingTextBy,
   type ElRotatingTextPreset,
   type ElRotatingTextReducedMode,
 } from './lib/rotating-text/rotating-text';
 export {
+  ElDock,
+  ElDockItem,
+  type ElDockOrientation,
+} from './lib/dock/dock';
+export {
   ElTextType,
   type ElTextTypeCursor,
   type ElTextTypeTrigger,
 } from './lib/text-type/text-type';
+export {
+  ElCardStack,
+  ElStackCard,
+  type ElCardStackDirection,
+  type ElCardStackMode,
+  type ElCardStackSwipe,
+} from './lib/card-stack/card-stack';
 export {
   ElBorderBeam,
   ElBorderBeamLayer,

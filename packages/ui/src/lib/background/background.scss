@@ -1,0 +1,180 @@
+:host {
+  --el-background-light: 10rem;
+
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.el-background {
+  // Overhangs by one gap on every side, so drifting never shows an edge.
+  &__pattern {
+    --el-background-ink: color-mix(
+      in srgb,
+      var(--el-background-color) 40%,
+      transparent
+    );
+
+    position: absolute;
+    inset: calc(var(--el-background-gap) * -1);
+    background-image: radial-gradient(
+      circle at center,
+      var(--el-background-ink) 1px,
+      transparent 1.5px
+    );
+    background-size: var(--el-background-gap) var(--el-background-gap);
+
+    &--grid {
+      --el-background-ink: color-mix(
+        in srgb,
+        var(--el-background-color) 12%,
+        transparent
+      );
+
+      background-image:
+        linear-gradient(
+          to right,
+          var(--el-background-ink) 1px,
+          transparent 1px
+        ),
+        linear-gradient(
+          to bottom,
+          var(--el-background-ink) 1px,
+          transparent 1px
+        );
+    }
+
+    &--strong {
+      --el-background-ink: color-mix(
+        in srgb,
+        var(--el-background-color) 80%,
+        transparent
+      );
+    }
+  }
+
+  // A second, stronger copy of the pattern, shown around the pointer.
+  &__light {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity calc(var(--el-duration-normal) * var(--el-motion-scale))
+      var(--el-ease-standard);
+    mask-image: radial-gradient(
+      circle var(--el-background-light) at var(--el-background-x, 50%)
+        var(--el-background-y, 50%),
+      black,
+      transparent
+    );
+  }
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--el-background-color);
+    transition: color 1ms;
+  }
+
+  // Soft ellipses. A gradient is already blurred, so no filter is needed.
+  &__band {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.34;
+
+    &--1 {
+      inset: -40% 30% 20% -20%;
+      background: radial-gradient(
+        closest-side,
+        var(--el-background-color),
+        transparent
+      );
+    }
+
+    // Neighbouring hues of the same colour.
+    &--2 {
+      inset: -30% -20% 10% 35%;
+      background: radial-gradient(
+        closest-side,
+        oklch(from var(--el-background-color) l c calc(h + 45)),
+        transparent
+      );
+    }
+
+    &--3 {
+      inset: 25% 5% -50% 10%;
+      background: radial-gradient(
+        closest-side,
+        oklch(from var(--el-background-color) l c calc(h - 45)),
+        transparent
+      );
+    }
+  }
+}
+
+:host(.el-background--lit) .el-background__light {
+  opacity: 1;
+}
+
+:host(.el-background--moving) {
+  .el-background__pattern {
+    animation: el-background-drift calc(10s / var(--el-background-speed)) linear
+      infinite;
+  }
+
+  .el-background__band {
+    animation: el-background-sway calc(14s / var(--el-background-speed))
+      ease-in-out infinite alternate;
+
+    &--2 {
+      animation-duration: calc(19s / var(--el-background-speed));
+      animation-direction: alternate-reverse;
+    }
+
+    &--3 {
+      animation-duration: calc(23s / var(--el-background-speed));
+    }
+  }
+}
+
+:host(.el-background--moving.el-background--halted) {
+  .el-background__pattern,
+  .el-background__band {
+    animation-play-state: paused;
+  }
+}
+
+:host(.el-background--fade-radial) {
+  mask-image: radial-gradient(ellipse at center, black 25%, transparent 72%);
+}
+
+:host(.el-background--fade-bottom) {
+  mask-image: linear-gradient(to bottom, black 30%, transparent);
+}
+
+// The pattern only gets in the way when the reader picks their own colours.
+@media (forced-colors: active) {
+  :host {
+    display: none;
+  }
+}
+
+@keyframes el-background-drift {
+  to {
+    transform: translate(var(--el-background-gap), var(--el-background-gap));
+  }
+}
+
+@keyframes el-background-sway {
+  from {
+    transform: translate(-6%, -4%) scale(0.95);
+  }
+
+  to {
+    transform: translate(8%, 6%) scale(1.15);
+  }
+}

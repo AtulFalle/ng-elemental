@@ -1,0 +1,47 @@
+<div
+  #viewport
+  class="el-marquee__viewport"
+  [attr.tabindex]="reduced() && vertical() ? 0 : null"
+  (pointerenter)="hovered.set(true)"
+  (pointerleave)="hovered.set(false)"
+  (focusin)="onFocusIn($event)"
+  (focusout)="onFocusOut($event)"
+>
+  <div class="el-marquee__track">
+    <div
+      #group
+      class="el-marquee__group"
+      role="list"
+      [attr.aria-label]="ariaLabel() || null"
+    >
+      @for (item of items(); track item) {
+      <div class="el-marquee__item" role="listitem">
+        <ng-container [ngTemplateOutlet]="item.template" />
+      </div>
+      }
+    </div>
+    @for (copy of copies(); track copy) {
+    <div
+      class="el-marquee__group el-marquee__group--copy"
+      aria-hidden="true"
+      inert
+    >
+      @for (item of items(); track item) {
+      <div class="el-marquee__item">
+        <ng-container [ngTemplateOutlet]="item.template" />
+      </div>
+      }
+    </div>
+    }
+  </div>
+</div>
+@if (ready()) {
+<button
+  type="button"
+  class="el-marquee__toggle"
+  [attr.aria-label]="paused() ? playLabel() : pauseLabel()"
+  (click)="paused.set(!paused())"
+>
+  <el-icon [name]="paused() ? 'play' : 'pause'" size="sm" />
+</button>
+}

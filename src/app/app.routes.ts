@@ -178,6 +178,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/background',
+        loadComponent: () =>
+          import('./docs/pages/background-doc').then((m) => m.BackgroundDocPage),
+      },
+      {
         path: 'components/shiny-text',
         loadComponent: () =>
           import('./docs/pages/shiny-text-doc').then((m) => m.ShinyTextDocPage),
@@ -198,14 +203,29 @@ export const appRoutes: Route[] = [
           import('./docs/pages/count-up-doc').then((m) => m.CountUpDocPage),
       },
       {
+        path: 'components/animated-list',
+        loadComponent: () =>
+          import('./docs/pages/animated-list-doc').then((m) => m.AnimatedListDocPage),
+      },
+      {
         path: 'components/rotating-text',
         loadComponent: () =>
           import('./docs/pages/rotating-text-doc').then((m) => m.RotatingTextDocPage),
       },
       {
+        path: 'components/dock',
+        loadComponent: () =>
+          import('./docs/pages/dock-doc').then((m) => m.DockDocPage),
+      },
+      {
         path: 'components/text-type',
         loadComponent: () =>
           import('./docs/pages/text-type-doc').then((m) => m.TextTypeDocPage),
+      },
+      {
+        path: 'components/card-stack',
+        loadComponent: () =>
+          import('./docs/pages/card-stack-doc').then((m) => m.CardStackDocPage),
       },
       {
         path: 'components/border-beam',
@@ -223,6 +243,11 @@ export const appRoutes: Route[] = [
         path: 'components/split-text',
         loadComponent: () =>
           import('./docs/pages/split-text-doc').then((m) => m.SplitTextDocPage),
+      },
+      {
+        path: 'components/marquee',
+        loadComponent: () =>
+          import('./docs/pages/marquee-doc').then((m) => m.MarqueeDocPage),
       },
       {
         path: 'components/click-spark',
