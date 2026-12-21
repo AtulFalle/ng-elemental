@@ -1,0 +1,26 @@
+<div
+  class="el-animated-list__items"
+  role="list"
+  [attr.aria-label]="ariaLabel() || null"
+>
+  @for (row of rows(); track row.key; let index = $index) {
+  <div
+    class="el-animated-list__item"
+    [class.el-animated-list__item--grows]="row.grows"
+    [attr.role]="itemRole()"
+    [style.--i]="row.order"
+    animate.enter="el-animated-list__item--enter"
+    (animate.leave)="onLeave($event, row.item)"
+  >
+    <div class="el-animated-list__content">
+      <ng-container
+        [ngTemplateOutlet]="template().template"
+        [ngTemplateOutletContext]="{ $implicit: row.item, index }"
+      />
+    </div>
+  </div>
+  }
+</div>
+@if (announce()) {
+<div class="el-animated-list__status" role="status">{{ message() }}</div>
+}

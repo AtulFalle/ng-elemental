@@ -1,0 +1,177 @@
+:host {
+  --el-animated-list-gap: var(--el-space-2);
+  --el-animated-list-duration: var(--el-duration-slow);
+
+  // Where items come from and go to; set by the preset.
+  --el-animated-list-from: none;
+
+  display: block;
+}
+
+:host(.el-animated-list--slide-up) {
+  --el-animated-list-from: translateY(1rem);
+}
+
+:host(.el-animated-list--slide-left) {
+  --el-animated-list-from: translateX(1.5rem);
+
+  &:dir(rtl) {
+    --el-animated-list-from: translateX(-1.5rem);
+  }
+}
+
+:host(.el-animated-list--scale) {
+  --el-animated-list-from: scale(0.92);
+}
+
+.el-animated-list {
+  // The gap is part of each item, so it opens and closes with the item's height.
+  &__items {
+    margin-block-end: calc(var(--el-animated-list-gap) * -1);
+  }
+
+  // One grid row, because 1fr to 0fr animates to and from the content's height.
+  &__item {
+    display: grid;
+    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+
+    // Focus lands here when the focused item is removed. The ring leaves out
+    // the gap, which belongs to the item's box.
+    &:focus-visible {
+      position: relative;
+      outline: none;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 0 var(--el-animated-list-gap);
+        border-radius: var(--el-radius-md);
+        outline: var(--el-border-width-thick) solid var(--el-color-primary);
+        outline-offset: 2px;
+        pointer-events: none;
+      }
+    }
+  }
+
+  &__content {
+    min-height: 0;
+    padding-block-end: var(--el-animated-list-gap);
+  }
+
+  &__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__item--enter,
+  &__item--leave,
+  &__item--enter &__content,
+  &__item--leave &__content {
+    animation-duration: calc(
+      var(--el-animated-list-duration) * var(--el-motion-scale)
+    );
+    animation-timing-function: var(--el-ease-emphasized);
+    animation-fill-mode: both;
+  }
+
+  &__item--enter,
+  &__item--enter &__content {
+    animation-delay: calc(
+      var(--i, 0) * var(--el-animated-list-stagger) * var(--el-motion-scale)
+    );
+  }
+
+  // The wrapper runs as long as the content, so animate.enter keeps the class
+  // until the content has landed. Only items that join a filled list grow.
+  &__item--enter {
+    animation-name: el-animated-list-hold;
+  }
+
+  &__item--enter &__content {
+    animation-name: el-animated-list-in;
+  }
+
+  &__item--enter#{&}__item--grows {
+    animation-name: el-animated-list-grow;
+  }
+
+  // Clip only while the height moves, so shadows and focus rings are not cut.
+  // The gap opens with the item: padding would hold the row open otherwise.
+  &__item--enter#{&}__item--grows &__content {
+    animation-name: el-animated-list-in, el-animated-list-open;
+  }
+
+  &__item--leave {
+    pointer-events: none;
+    animation-name: el-animated-list-collapse;
+    animation-delay: 0ms;
+  }
+
+  &__item--leave &__content {
+    overflow: hidden;
+    animation-name: el-animated-list-out, el-animated-list-close;
+    animation-delay: 0ms;
+  }
+}
+
+:host(.el-animated-list--reduced) {
+  .el-animated-list__item,
+  .el-animated-list__content {
+    animation: none;
+  }
+}
+
+@keyframes el-animated-list-hold {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes el-animated-list-in {
+  from {
+    opacity: 0;
+    transform: var(--el-animated-list-from);
+  }
+}
+
+@keyframes el-animated-list-out {
+  to {
+    opacity: 0;
+    transform: var(--el-animated-list-from);
+  }
+}
+
+@keyframes el-animated-list-open {
+  from {
+    overflow: hidden;
+    padding-block-end: 0;
+  }
+
+  to {
+    overflow: hidden;
+  }
+}
+
+@keyframes el-animated-list-close {
+  to {
+    padding-block-end: 0;
+  }
+}
+
+@keyframes el-animated-list-grow {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+
+@keyframes el-animated-list-collapse {
+  to {
+    grid-template-rows: 0fr;
+  }
+}

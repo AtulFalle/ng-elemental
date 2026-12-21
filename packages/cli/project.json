@@ -975,9 +975,24 @@
             "output": "registry/split-text"
           },
           {
+            "glob": "marquee.{ts,html,scss}",
+            "input": "packages/ui/src/lib/marquee",
+            "output": "registry/marquee"
+          },
+          {
             "glob": "decrypt-text.{ts,html,scss}",
             "input": "packages/ui/src/lib/decrypt-text",
             "output": "registry/decrypt-text"
+          },
+          {
+            "glob": "background.{ts,html,scss}",
+            "input": "packages/ui/src/lib/background",
+            "output": "registry/background"
+          },
+          {
+            "glob": "background-particles.ts",
+            "input": "packages/ui/src/lib/background",
+            "output": "registry/background"
           },
           {
             "glob": "shiny-text.{ts,scss}",
@@ -1005,14 +1020,34 @@
             "output": "registry/count-up"
           },
           {
+            "glob": "animated-list.{ts,html,scss}",
+            "input": "packages/ui/src/lib/animated-list",
+            "output": "registry/animated-list"
+          },
+          {
             "glob": "rotating-text.{ts,html,scss}",
             "input": "packages/ui/src/lib/rotating-text",
             "output": "registry/rotating-text"
           },
           {
+            "glob": "dock.{ts,html,scss}",
+            "input": "packages/ui/src/lib/dock",
+            "output": "registry/dock"
+          },
+          {
+            "glob": "dock-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/dock",
+            "output": "registry/dock"
+          },
+          {
             "glob": "text-type.{ts,html,scss}",
             "input": "packages/ui/src/lib/text-type",
             "output": "registry/text-type"
+          },
+          {
+            "glob": "card-stack.{ts,html,scss}",
+            "input": "packages/ui/src/lib/card-stack",
+            "output": "registry/card-stack"
           },
           {
             "glob": "border-beam.{ts,scss}",
