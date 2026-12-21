@@ -1,0 +1,23 @@
+<div class="not-found">
+  <header class="not-found-nav">
+    <a routerLink="/" class="not-found-nav__brand">
+      <span class="not-found-nav__logo">NgElemental</span>
+      <span class="not-found-nav__version">{{ version }}</span>
+    </a>
+    <div class="not-found-nav__actions">
+      <app-docs-search />
+      <app-docs-theme-toggle />
+    </div>
+  </header>
+
+  <main class="not-found-main">
+    <el-empty-state icon="link-slash" title="Page not found" size="lg">
+      <p class="not-found__path">
+        There is no page at <code>{{ path() }}</code>.
+      </p>
+      <a elEmptyStateActions routerLink="/docs" class="not-found__link"
+        >Go to the docs</a
+      >
+    </el-empty-state>
+  </main>
+</div>
