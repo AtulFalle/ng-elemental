@@ -25,51 +25,100 @@
 
   <main class="landing-main">
     <section class="landing-hero" aria-labelledby="hero-heading">
-      <h1 id="hero-heading" class="landing-hero__heading">
-        Angular components you copy into your project.
-      </h1>
-      <p class="landing-hero__sub">
-        The CLI writes each component as TypeScript, HTML and SCSS files into
-        <code>src/app/ui</code>. They are styled with CSS variables and have no
-        runtime package, so you can change any line.
-      </p>
-
-      <div class="landing-hero__demo">
-        <div class="landing-hero__step">
-          <h2 class="landing-hero__step-title">1. Add the files</h2>
-          <app-docs-snippet [code]="installCode" />
-          <p class="landing-hero__next">
-            <a routerLink="/docs/installation">Installation guide</a>
-            <a routerLink="/docs/mcp">Use it from a coding agent (MCP)</a>
-          </p>
-        </div>
-        <div class="landing-hero__step">
-          <h2 class="landing-hero__step-title">2. Use them</h2>
-          <app-docs-snippet [code]="usageCode" />
-          <div class="landing-hero__result" aria-label="Rendered result">
-            <form class="landing-invite" (submit)="$event.preventDefault()">
-              <el-label htmlFor="landing-invite-email">Work email</el-label>
-              <div class="landing-invite__row">
-                <el-input
-                  inputId="landing-invite-email"
-                  type="email"
-                  placeholder="maya@northwind.dev"
-                />
-                <el-button variant="primary" type="submit"
-                  >Send invite</el-button
-                >
-              </div>
-            </form>
-          </div>
-        </div>
+      <div class="landing-hero__copy">
+        <h1 id="hero-heading" class="landing-hero__heading">
+          <el-split-text
+            text="Angular components that live in your code"
+            trigger="mount"
+            [stagger]="45"
+          />
+        </h1>
+        <p class="landing-hero__sub">
+          {{ total }} components and animations for Angular. One command copies
+          the TypeScript, HTML and SCSS into your project, and from then on the
+          files are yours to change.
+        </p>
+        <p class="landing-hero__actions">
+          <a
+            elMagnet
+            routerLink="/docs/installation"
+            class="landing-button landing-button--primary"
+            >Get started</a
+          >
+          <a routerLink="/docs/components/button" class="landing-button"
+            >Browse components</a
+          >
+        </p>
       </div>
+      <app-landing-terminal class="landing-hero__terminal" />
     </section>
 
-    <section class="landing-facts" aria-labelledby="facts-heading">
-      <h2 id="facts-heading" class="landing-section-title">What you get</h2>
-      <dl class="landing-facts__list">
+    <section class="landing-section" aria-labelledby="examples-heading">
+      <div class="landing-section__head">
+        <div>
+          <h2 id="examples-heading" class="landing-section__title">
+            Try them here
+          </h2>
+          <p class="landing-section__lead">
+            Send an invoice, record a payment, or pick some days off. Then
+            change the colour, which only sets CSS variables.
+          </p>
+        </div>
+        <el-segmented-button
+          class="landing-section__colours"
+          [(value)]="colour"
+          ariaLabel="Colour of the examples"
+        >
+          @for (name of colours; track name) {
+          <el-segmented-button-item [value]="name"
+            >{{ name }}</el-segmented-button-item
+          >
+          }
+        </el-segmented-button>
+      </div>
+      <app-landing-examples
+        [style.--el-color-primary]="palette()[0]"
+        [style.--el-color-on-primary]="palette()[1]"
+        [style.--el-color-primary-hover]="palette()[2]"
+      />
+    </section>
+
+    <section class="landing-section" aria-labelledby="motion-heading">
+      <h2 id="motion-heading" class="landing-section__title">
+        Motion included
+      </h2>
+      <p class="landing-section__lead">
+        The animations are components too, written for this library without an
+        animation package. This page uses thirteen of them.
+      </p>
+      @defer (on viewport; prefetch on idle) {
+      <app-landing-motion />
+      } @placeholder {
+      <div class="landing-motion-space"></div>
+      }
+      <p class="landing-section__more">
+        <a routerLink="/docs/motion">How motion works</a>
+      </p>
+    </section>
+
+    <section class="landing-section" aria-labelledby="how-heading">
+      <h2 id="how-heading" class="landing-section__title">How it works</h2>
+      <ol class="landing-steps" elRevealGroup>
+        @for (step of steps; track step.title) {
+        <li class="landing-steps__item" elReveal>
+          <h3 class="landing-steps__title">{{ step.title }}</h3>
+          <p class="landing-steps__text">{{ step.text }}</p>
+          <app-docs-snippet [code]="step.code" />
+        </li>
+        }
+      </ol>
+    </section>
+
+    <section class="landing-section" aria-labelledby="facts-heading">
+      <h2 id="facts-heading" class="landing-section__title">What you get</h2>
+      <dl class="landing-facts">
         @for (fact of facts; track fact.term) {
-        <div class="landing-facts__item">
+        <div>
           <dt>{{ fact.term }}</dt>
           <dd>{{ fact.detail }}</dd>
         </div>
@@ -77,20 +126,24 @@
       </dl>
     </section>
 
-    <section class="landing-index" aria-labelledby="index-heading">
-      <h2 id="index-heading" class="landing-section-title">Component index</h2>
-      @for (group of groups; track group.title) {
-      <div class="landing-index__group">
-        <h3 class="landing-index__title">{{ group.title }}</h3>
-        <ul class="landing-index__list">
-          @for (item of group.items; track item.path) {
-          <li>
-            <a [routerLink]="item.path">{{ item.label }}</a>
-          </li>
-          }
-        </ul>
+    <section class="landing-section" aria-labelledby="index-heading">
+      <h2 id="index-heading" class="landing-section__title">
+        All {{ total }} components
+      </h2>
+      <div class="landing-index">
+        @for (group of groups; track group.title) {
+        <div class="landing-index__group">
+          <h3 class="landing-index__title">{{ group.title }}</h3>
+          <ul class="landing-index__list">
+            @for (item of group.items; track item.path) {
+            <li>
+              <a [routerLink]="item.path">{{ item.label }}</a>
+            </li>
+            }
+          </ul>
+        </div>
+        }
       </div>
-      }
     </section>
   </main>
 

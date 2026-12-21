@@ -1,84 +1,128 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ElButton } from '@ng-elemental/ui/button/button';
-import { ElInput } from '@ng-elemental/ui/input/input';
-import { ElLabel } from '@ng-elemental/ui/label/label';
-import { DOC_NAV, DOCS_VERSION } from '../docs/nav';
+import { ElMagnet } from '@ng-elemental/ui/magnet/magnet';
+import { ElReveal, ElRevealGroup } from '@ng-elemental/ui/reveal/reveal';
+import {
+  ElSegmentedButton,
+  ElSegmentedButtonItem,
+} from '@ng-elemental/ui/segmented-button/segmented-button';
+import { ElSplitText } from '@ng-elemental/ui/split-text/split-text';
+import { COMPONENT_GROUPS, COMPONENT_PAGES, DOCS_VERSION } from '../docs/nav';
 import { DocsSearch } from '../docs/ui/docs-search';
 import { DocsSnippet } from '../docs/ui/docs-snippet';
 import { DocsThemeToggle } from '../docs/ui/docs-theme-toggle';
+import { LandingExamples } from './landing-examples';
+import { LandingMotion } from './landing-motion';
+import { LandingTerminal } from './landing-terminal';
 
-interface Fact {
-  term: string;
-  detail: string;
-}
-
-const byLabel = (a: { label: string }, b: { label: string }) =>
-  a.label.localeCompare(b.label, undefined, { sensitivity: 'base' });
+/** `--el-color-primary`, `-on-primary` and `-primary-hover` for the examples. */
+const COLOURS: Record<string, readonly [string, string, string]> = {
+  Blue: [
+    'light-dark(#1d4ed8, #93c5fd)',
+    'light-dark(#ffffff, #172554)',
+    'light-dark(#1e40af, #bfdbfe)',
+  ],
+  Green: [
+    'light-dark(#047857, #6ee7b7)',
+    'light-dark(#ffffff, #022c22)',
+    'light-dark(#065f46, #a7f3d0)',
+  ],
+  Orange: [
+    'light-dark(#c2410c, #fdba74)',
+    'light-dark(#ffffff, #431407)',
+    'light-dark(#9a3412, #fed7aa)',
+  ],
+};
 
 @Component({
   selector: 'app-landing',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
-    ElButton,
-    ElInput,
-    ElLabel,
+    ElMagnet,
+    ElReveal,
+    ElRevealGroup,
+    ElSegmentedButton,
+    ElSegmentedButtonItem,
+    ElSplitText,
     DocsSearch,
     DocsSnippet,
     DocsThemeToggle,
+    LandingExamples,
+    LandingMotion,
+    LandingTerminal,
   ],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })
 export class LandingPage {
   protected readonly version = DOCS_VERSION;
+  protected readonly total = COMPONENT_PAGES.length;
 
-  protected readonly installCode = `npx @ng-elemental/cli init
-npx @ng-elemental/cli add button input label`;
+  protected readonly colours = ['Neutral', ...Object.keys(COLOURS)];
+  protected readonly colour = signal('Neutral');
+  protected readonly palette = computed(() => COLOURS[this.colour()] ?? []);
 
-  protected readonly usageCode = `<el-label htmlFor="email">Work email</el-label>
-<el-input inputId="email" type="email"
-          placeholder="maya@northwind.dev" />
-<el-button variant="primary" type="submit">Send invite</el-button>`;
-
-  protected readonly facts: Fact[] = [
+  protected readonly steps = [
     {
-      term: 'Source, not a package',
-      detail:
-        'Files land in your repo, so you can read, debug and change every line. Nothing to upgrade behind your back.',
+      title: 'Set up once',
+      text: 'Adds the colour, spacing and motion variables to your styles.',
+      code: 'npx @ng-elemental/cli init',
     },
     {
-      term: 'Angular 21+',
+      title: 'Add what you need',
+      text: 'Copies the files, and the components they build on.',
+      code: 'npx @ng-elemental/cli add card table',
+    },
+    {
+      title: 'Edit them like your own',
+      text: 'They are ordinary Angular files. Nothing overwrites your changes.',
+      code: 'src/app/ui/card/card.scss',
+    },
+  ];
+
+  protected readonly facts = [
+    {
+      term: 'No package at runtime',
       detail:
-        'Standalone components, signal inputs and models, OnPush change detection.',
+        'The library is not in your dependencies. An update never changes your app; you add a newer version when you want it.',
+    },
+    {
+      term: 'Built with current Angular',
+      detail:
+        'Standalone components, signal inputs and models, OnPush. Works in zoneless apps.',
     },
     {
       term: 'Keyboard and screen readers',
       detail:
-        'Each component page lists its roles and keys. Storybook play tests cover keyboard and pointer use.',
+        'Component pages list roles and keys, and the tests press them. Motion stops for people who ask for less.',
     },
     {
-      term: 'Theming with CSS variables',
+      term: 'Themed with CSS variables',
       detail:
-        'Change --el-color-primary once, or scope tokens to one panel. Light and dark use light-dark(), no extra CSS.',
+        'Change a colour once, or only inside one panel. Light and dark are in the same variable.',
     },
     {
-      term: 'No Tailwind, no runtime dependency',
+      term: 'Plain SCSS',
       detail:
-        'Plain SCSS per component. Font Awesome is only needed if you use icons.',
+        'No utility classes and no build plugin. Each component has one stylesheet you can read.',
     },
     {
-      term: 'MCP server for coding agents',
+      term: 'Works with coding agents',
       detail:
-        'Point Cursor, Claude Code or VS Code at /mcp and the agent can search the catalog and run the same add commands.',
+        'The MCP server lets an editor agent search the components, read their source and add them.',
     },
   ];
 
-  protected readonly groups = DOC_NAV.filter(
-    (section) => section.title === 'Layout' || section.title === 'Components',
-  ).map((section) => ({
-    title: section.title,
-    items: [...section.items].sort(byLabel),
+  protected readonly groups = COMPONENT_GROUPS.map((title) => ({
+    title,
+    items: COMPONENT_PAGES.filter((page) => page.group === title).sort((a, b) =>
+      a.label.localeCompare(b.label),
+    ),
   }));
 }

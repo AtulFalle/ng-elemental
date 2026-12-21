@@ -1,0 +1,102 @@
+<div class="tiles" elRevealGroup [stagger]="60">
+  <article class="tiles__tile" elReveal>
+    <div class="tiles__stage tiles__stage--stack">
+      <el-card-stack ariaLabel="Tips" class="tiles__stack">
+        @for (tip of tips; track tip.title) {
+        <el-card *elStackCard>
+          <div elCardContent>
+            <p class="tiles__strong">{{ tip.title }}</p>
+            <p class="tiles__muted">{{ tip.text }}</p>
+          </div>
+        </el-card>
+        }
+      </el-card-stack>
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/card-stack">Card Stack</a>
+    </h3>
+    <p class="tiles__muted">Swipe, use the arrows, or press the buttons.</p>
+  </article>
+
+  <article class="tiles__tile" elReveal>
+    <div class="tiles__stage tiles__stage--low">
+      <el-dock ariaLabel="Apps">
+        @for (app of apps; track app.label) {
+        <el-dock-item
+          [label]="app.label"
+          [icon]="app.icon"
+          [active]="openApp() === app.label"
+          (activated)="openApp.set(app.label)"
+        />
+        }
+      </el-dock>
+    </div>
+    <h3 class="tiles__name"><a routerLink="/docs/components/dock">Dock</a></h3>
+    <p class="tiles__muted">Icons grow as the pointer comes near.</p>
+  </article>
+
+  <article class="tiles__tile" elReveal>
+    <div class="tiles__stage">
+      <div class="tiles__beam" elBorderBeam [beamColors]="['info', 'success']">
+        <p class="tiles__strong">Deploying to production</p>
+        <p class="tiles__muted">Build 482, about 40 seconds left</p>
+      </div>
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/border-beam">Border Beam</a>
+    </h3>
+    <p class="tiles__muted">Shows that work is going on, without a spinner.</p>
+  </article>
+
+  <article class="tiles__tile" elReveal>
+    <div class="tiles__stage tiles__stage--wide">
+      <el-marquee ariaLabel="Customers" [gap]="12">
+        @for (name of customers; track name) {
+        <span *elMarqueeItem class="tiles__pill">{{ name }}</span>
+        }
+      </el-marquee>
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/marquee">Marquee</a>
+    </h3>
+    <p class="tiles__muted">
+      Pauses on hover and focus, and has a pause button.
+    </p>
+  </article>
+
+  <article class="tiles__tile" elReveal>
+    <div class="tiles__stage">
+      <p class="tiles__key">
+        <el-decrypt-text
+          #key
+          text="el_live_7Q2f9XkM4s"
+          charset="alphanumeric"
+        />
+      </p>
+      <el-button variant="outline" size="sm" (click)="key.play()"
+        >Show the key again</el-button
+      >
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/decrypt-text">Decrypt Text</a>
+    </h3>
+    <p class="tiles__muted">Screen readers get the real text, once.</p>
+  </article>
+
+  <article class="tiles__tile" elReveal>
+    <div class="tiles__stage tiles__stage--wide">
+      <el-background
+        preset="particles"
+        [density]="2"
+        [interactive]="true"
+        fade="radial"
+      />
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/background">Background</a>
+    </h3>
+    <p class="tiles__muted">
+      Move the pointer through it. It rests off screen.
+    </p>
+  </article>
+</div>

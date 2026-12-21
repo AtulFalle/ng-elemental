@@ -1,0 +1,255 @@
+<div class="examples" elRevealGroup elSpotlightGroup [stagger]="70">
+  <div class="examples__main">
+    <el-card elReveal elSpotlight class="examples__card">
+      <div class="examples__content" elCardContent>
+        <div class="examples__row">
+          <h3 class="examples__title">Invoices</h3>
+          <el-segmented-button
+            size="sm"
+            [(value)]="filter"
+            ariaLabel="Show invoices"
+          >
+            @for (name of ['All', 'Sent', 'Overdue', 'Paid']; track name) {
+            <el-segmented-button-item [value]="name"
+              >{{ name }}</el-segmented-button-item
+            >
+            }
+          </el-segmented-button>
+        </div>
+        <el-table [data]="rows()" ariaLabel="Invoices" class="examples__table">
+          <el-table-column name="id" label="Invoice" />
+          <el-table-column name="customer" label="Customer" />
+          <el-table-column name="status" label="Status">
+            <ng-template elTableCell let-invoice>
+              <el-badge
+                size="sm"
+                [content]="invoice.status"
+                [color]="colour(invoice.status)"
+              />
+            </ng-template>
+          </el-table-column>
+          <el-table-column name="due" label="Due" />
+          <el-table-column name="amount" label="Amount" align="end">
+            <ng-template elTableCell let-invoice>
+              {{ invoice.amount | currency: 'EUR' }}
+            </ng-template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </el-card>
+
+    <div class="examples__pair">
+      <div class="examples__column">
+        <el-card
+          elReveal
+          elSpotlight
+          class="examples__card examples__card--grow"
+        >
+          <form class="examples__content" elCardContent (submit)="send($event)">
+            <div>
+              <h3 class="examples__title">New invoice</h3>
+              <p class="examples__text">Send it and it joins the table.</p>
+            </div>
+            <div class="examples__field">
+              <el-label id="landing-customer">Customer</el-label>
+              <el-select [(value)]="customer" ariaLabelledby="landing-customer">
+                @for (name of customers; track name) {
+                <el-select-item [value]="name" [label]="name"
+                  >{{ name }}</el-select-item
+                >
+                }
+              </el-select>
+            </div>
+            <div class="examples__field">
+              <el-label htmlFor="landing-amount">Amount (EUR)</el-label>
+              <el-input
+                inputId="landing-amount"
+                type="number"
+                [(value)]="amount"
+                [error]="amountError()"
+                ariaDescribedby="landing-amount-error"
+              >
+                <span elInputPrefix aria-hidden="true">€</span>
+              </el-input>
+              <p
+                class="examples__error"
+                id="landing-amount-error"
+                aria-live="polite"
+              >
+                {{ amountError() ? 'Enter an amount above 0.' : '' }}
+              </p>
+            </div>
+            <div class="examples__field">
+              <el-label id="landing-terms">Payment terms</el-label>
+              <el-segmented-button
+                [(value)]="terms"
+                ariaLabel="Payment terms"
+                class="examples__wide"
+              >
+                <el-segmented-button-item value="7"
+                  >7 days</el-segmented-button-item
+                >
+                <el-segmented-button-item value="14"
+                  >14 days</el-segmented-button-item
+                >
+                <el-segmented-button-item value="30"
+                  >30 days</el-segmented-button-item
+                >
+              </el-segmented-button>
+            </div>
+            <div class="examples__field">
+              <el-label htmlFor="landing-note">Note to the customer</el-label>
+              <el-textarea
+                inputId="landing-note"
+                [rows]="2"
+                value="Thank you for your order."
+              />
+            </div>
+            <el-button type="submit" class="examples__submit"
+              >Send invoice</el-button
+            >
+          </form>
+        </el-card>
+      </div>
+
+      <div class="examples__column">
+        <el-card elReveal elSpotlight class="examples__card">
+          <div class="examples__content" elCardContent>
+            <div>
+              <h3 class="examples__title">Team</h3>
+              <p class="examples__text">Owners can change roles.</p>
+            </div>
+            <ul class="examples__people">
+              @for (person of team; track person.email) {
+              <li class="examples__person">
+                <el-avatar [initials]="person.initials" [alt]="person.name" />
+                <span class="examples__who">
+                  <span class="examples__name">{{ person.name }}</span>
+                  <span class="examples__meta">{{ person.email }}</span>
+                </span>
+                <el-select
+                  size="sm"
+                  class="examples__role"
+                  [value]="person.role"
+                  [ariaLabel]="'Role of ' + person.name"
+                >
+                  @for (role of roles; track role.value) {
+                  <el-select-item [value]="role.value" [label]="role.label"
+                    >{{ role.label }}</el-select-item
+                  >
+                  }
+                </el-select>
+              </li>
+              }
+            </ul>
+          </div>
+        </el-card>
+
+        <el-card
+          elReveal
+          elSpotlight
+          class="examples__card examples__card--grow"
+        >
+          <div class="examples__content" elCardContent>
+            <h3 class="examples__title">Tell me when</h3>
+            <div class="examples__toggles">
+              <el-slide-toggle [checked]="true"
+                >A payment arrives</el-slide-toggle
+              >
+              <el-slide-toggle [checked]="true"
+                >An invoice is overdue</el-slide-toggle
+              >
+              <el-slide-toggle [checked]="true"
+                >A bank transfer fails</el-slide-toggle
+              >
+              <el-slide-toggle>Someone joins the team</el-slide-toggle>
+            </div>
+          </div>
+        </el-card>
+      </div>
+    </div>
+  </div>
+
+  <div class="examples__column">
+    <el-card elReveal elSpotlight class="examples__card">
+      <div class="examples__content" elCardContent>
+        <el-stat
+          label="Received this month"
+          delta="+12%"
+          trend="up"
+          deltaLabel="on last month"
+          size="lg"
+        >
+          <el-count-up
+            elStatValue
+            [from]="38000"
+            [to]="received()"
+            [formatOptions]="euro"
+            locale="en-IE"
+          />
+        </el-stat>
+        <div>
+          <el-progress
+            size="sm"
+            [value]="progress()"
+            aria-label="Share of the monthly goal"
+          />
+          <p class="examples__text">{{ progress() }}% of the €60,000 goal</p>
+        </div>
+        <el-animated-list
+          ariaLabel="Latest payments"
+          class="examples__feed"
+          [items]="payments()"
+          [trackBy]="byId"
+          [maxVisible]="3"
+          [announce]="announce"
+        >
+          <ng-template elAnimatedListItem let-payment>
+            <div class="examples__payment">
+              <span class="examples__who">
+                <span class="examples__name">{{ payment.customer }}</span>
+                <span class="examples__meta">{{ payment.id }}</span>
+              </span>
+              <span class="examples__sum"
+                >+{{ payment.amount | currency: 'EUR' : 'symbol' : '1.0-0'
+                }}</span
+              >
+            </div>
+          </ng-template>
+        </el-animated-list>
+        <el-button
+          variant="secondary"
+          class="examples__submit"
+          [disabled]="!nextUnpaid()"
+          (click)="recordPayment()"
+          >{{ nextUnpaid() ? 'Record a payment' : 'Everything is paid'
+          }}</el-button
+        >
+      </div>
+    </el-card>
+
+    <el-card elReveal elSpotlight class="examples__card examples__card--grow">
+      <div class="examples__content" elCardContent>
+        <div>
+          <h3 class="examples__title">Time off</h3>
+          <p class="examples__text" aria-live="polite">{{ rangeText() }}</p>
+        </div>
+        <el-calendar
+          mode="range"
+          locale="en-GB"
+          [rangeStart]="range().start"
+          [rangeEnd]="range().end"
+          [hover]="hovered()"
+          (daySelected)="pick($event)"
+          (dateHover)="hovered.set($event)"
+          (mouseleave)="hovered.set(null)"
+        />
+      </div>
+    </el-card>
+  </div>
+</div>
+<p class="examples__note">
+  Every card above is made of copied files: @for (link of links; track
+  link.path; let last = $last) {
+  <a [routerLink]="link.path">{{ link.label }}</a>{{ last ? '.' : ',' }} }
+</p>
