@@ -128,6 +128,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `split-text` | `el-split-text` | `ElSplitText` |
 | `click-spark` | `[elClickSpark]` | `ElClickSpark` |
 | `count-up` | `el-count-up` | `ElCountUp` |
+| `rotating-text` | `el-rotating-text` | `ElRotatingText` |
 | `tabs` | `el-tabs`, `el-tab` | `ElTabs`, `ElTab`, `ElTabContent`, `ElTabLabel` |
 | `stepper` | `el-stepper`, `el-step` | `ElStepper`, `ElStep`, `ElStepContent` |
 | `accordion` | `el-accordion`, `el-accordion-item` | `ElAccordion`, `ElAccordionItem`, `ElAccordionTitle`, `ElAccordionSubtitle`, `ElAccordionContent` |

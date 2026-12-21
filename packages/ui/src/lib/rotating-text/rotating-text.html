@@ -1,0 +1,21 @@
+<span class="el-rotating-text__label">{{ label() }}</span>
+<span class="el-rotating-text__window" aria-hidden="true">
+  @if (showAll()) {
+  <span class="el-rotating-text__word">{{ joined() }}</span>
+  } @else {
+  <!-- One item keyed by index: a new word is a new node, so enter and leave run. -->
+  @for (i of [current()]; track i) {
+  <span
+    class="el-rotating-text__word"
+    animate.enter="el-rotating-text__word--enter"
+    animate.leave="el-rotating-text__word--leave"
+    [style.--el-rotating-text-count]="wordChars()[i]?.length ?? 0"
+  >
+    @if (by() === 'chars') { @for (char of wordChars()[i]; track $index) {<span
+      class="el-rotating-text__char"
+      [style.--i]="$index"
+      >{{ char }}</span
+    >} } @else { {{ words()[i] }} }
+  </span>
+  } }
+</span>

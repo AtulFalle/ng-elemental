@@ -166,6 +166,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/count-up-doc').then((m) => m.CountUpDocPage),
       },
       {
+        path: 'components/rotating-text',
+        loadComponent: () =>
+          import('./docs/pages/rotating-text-doc').then((m) => m.RotatingTextDocPage),
+      },
+      {
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),
