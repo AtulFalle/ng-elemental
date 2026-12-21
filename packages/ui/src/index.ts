@@ -406,6 +406,7 @@ export {
   type ElThemeMode,
   type ElThemeOptions,
 } from './lib/theme/theme';
+export { EL_TILT_MAX_ANGLE, ElTilt } from './lib/tilt/tilt';
 export {
   ElSpotlight,
   ElSpotlightGroup,

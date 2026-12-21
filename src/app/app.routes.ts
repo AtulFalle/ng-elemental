@@ -161,6 +161,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/spotlight-doc').then((m) => m.SpotlightDocPage),
       },
       {
+        path: 'components/tilt',
+        loadComponent: () =>
+          import('./docs/pages/tilt-doc').then((m) => m.TiltDocPage),
+      },
+      {
         path: 'components/card',
         loadComponent: () =>
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
