@@ -8,7 +8,7 @@
   border: var(--el-border-width) solid transparent;
   border-radius: var(--el-radius-xs);
   font-family: var(--el-font-sans);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   cursor: pointer;
   transition:
@@ -35,18 +35,18 @@
   &--sm {
     padding: var(--el-space-1) 0.625rem;
     min-height: 2rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 
   &--md {
     padding: var(--el-space-2) 0.875rem;
-    min-height: 2.25rem;
+    min-height: 2.5rem;
     font-size: 0.875rem;
   }
 
   &--lg {
     padding: var(--el-space-3) var(--el-space-5);
-    min-height: 2.75rem;
+    min-height: 3rem;
     font-size: 1rem;
   }
 
@@ -83,37 +83,34 @@
   }
 
   &--secondary {
-    background-color: var(--el-color-surface-container-highest);
+    background-color: var(--el-color-surface-container-high);
     color: var(--el-color-on-surface);
 
     &:hover:not(:disabled) {
-      background-color: var(--el-color-outline-variant);
+      background-color: var(--el-color-surface-container-highest);
     }
 
     &:active:not(:disabled) {
       background-color: color-mix(
         in srgb,
-        var(--el-color-outline-variant) 85%,
+        var(--el-color-surface-container-highest) 90%,
         var(--el-color-on-surface)
       );
     }
   }
 
   &--outline {
-    background-color: transparent;
-    border-color: var(--el-color-outline);
+    background-color: var(--el-color-surface);
+    border-color: var(--el-color-outline-variant);
+    box-shadow: var(--el-shadow-xs);
     color: var(--el-color-on-surface);
 
     &:hover:not(:disabled) {
-      background-color: var(--el-color-hover);
+      background-color: var(--el-color-surface-container);
     }
 
     &:active:not(:disabled) {
-      background-color: color-mix(
-        in srgb,
-        var(--el-color-on-surface) 10%,
-        transparent
-      );
+      background-color: var(--el-color-surface-container-high);
     }
   }
 
@@ -172,9 +169,9 @@
   }
 
   &--icon#{&}--lg {
-    width: 2.75rem;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+    width: 3rem;
+    min-width: 3rem;
+    min-height: 3rem;
   }
 
   &--icon:not(:disabled):hover {

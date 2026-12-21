@@ -1,5 +1,7 @@
 // NgElemental design tokens — semantic color roles + density + typography.
-// Defaults match shadcn/ui slate colors and Inter type scale (Figma kit).
+// Defaults are neutral greys and an Inter type scale. --el-color-outline is for
+// controls that need 3:1 contrast (checkbox, radio, switch); surfaces such as
+// cards, dialogs and outline buttons use --el-color-outline-variant.
 // Copied by `npx @ng-elemental/cli init` (or `add theme`), then @use tokens
 // and typography once in styles.scss. Load the Inter font face in the app.
 //
@@ -17,25 +19,24 @@
 :root {
   color-scheme: light;
 
-  // ── BRAND — edit these (shadcn slate defaults) ───────────────────────────
-  // Tailwind slate / red aliases from the shadcn Figma kit.
-  --el-color-primary: light-dark(#0f172a, #f8fafc);
-  --el-color-on-primary: light-dark(#f8fafc, #0f172a);
-  --el-color-primary-container: light-dark(#f1f5f9, #1e293b);
-  --el-color-on-primary-container: light-dark(#0f172a, #f8fafc);
+  // ── BRAND — edit these ───────────────────────────────────────────────────
+  --el-color-primary: light-dark(#1f1f1f, #f5f5f5);
+  --el-color-on-primary: light-dark(#fafafa, #1a1a1a);
+  --el-color-primary-container: light-dark(#f5f5f5, #262626);
+  --el-color-on-primary-container: light-dark(#171717, #fafafa);
 
-  --el-color-secondary: light-dark(#f1f5f9, #1e293b);
-  --el-color-on-secondary: light-dark(#0f172a, #f8fafc);
-  --el-color-secondary-container: light-dark(#f1f5f9, #1e293b);
-  --el-color-on-secondary-container: light-dark(#0f172a, #f8fafc);
+  --el-color-secondary: light-dark(#f5f5f5, #262626);
+  --el-color-on-secondary: light-dark(#171717, #fafafa);
+  --el-color-secondary-container: light-dark(#f2f2f2, #262626);
+  --el-color-on-secondary-container: light-dark(#171717, #fafafa);
 
-  --el-color-tertiary: light-dark(#f1f5f9, #1e293b);
-  --el-color-on-tertiary: light-dark(#0f172a, #f8fafc);
-  --el-color-tertiary-container: light-dark(#e2e8f0, #334155);
-  --el-color-on-tertiary-container: light-dark(#0f172a, #f8fafc);
+  --el-color-tertiary: light-dark(#f5f5f5, #262626);
+  --el-color-on-tertiary: light-dark(#171717, #fafafa);
+  --el-color-tertiary-container: light-dark(#ebebeb, #333333);
+  --el-color-on-tertiary-container: light-dark(#171717, #fafafa);
 
-  --el-color-error: light-dark(#ef4444, #7f1d1d);
-  --el-color-on-error: light-dark(#ffffff, #f8fafc);
+  --el-color-error: light-dark(#dc2626, #f87171);
+  --el-color-on-error: light-dark(#ffffff, #450a0a);
   --el-color-error-container: light-dark(#fee2e2, #7f1d1d);
   --el-color-on-error-container: light-dark(#7f1d1d, #fee2e2);
 
@@ -54,23 +55,23 @@
   --el-color-info-container: light-dark(#dbeafe, #1e3a8a);
   --el-color-on-info-container: light-dark(#1e3a8a, #dbeafe);
 
-  --el-color-surface: light-dark(#ffffff, #000000);
-  --el-color-on-surface: light-dark(#000000, #ffffff);
-  --el-color-on-surface-variant: light-dark(#64748b, #94a3b8);
-  --el-color-surface-container: light-dark(#f1f5f9, #0f172a);
-  --el-color-surface-container-low: light-dark(#f8fafc, #020617);
-  --el-color-surface-container-high: light-dark(#e2e8f0, #1e293b);
-  --el-color-surface-container-highest: light-dark(#cbd5e1, #334155);
+  --el-color-surface: light-dark(#ffffff, #0a0a0a);
+  --el-color-on-surface: light-dark(#171717, #fafafa);
+  --el-color-on-surface-variant: light-dark(#666666, #a3a3a3);
+  --el-color-surface-container: light-dark(#f5f5f5, #1c1c1c);
+  --el-color-surface-container-low: light-dark(#fafafa, #121212);
+  --el-color-surface-container-high: light-dark(#ededed, #262626);
+  --el-color-surface-container-highest: light-dark(#e0e0e0, #333333);
 
-  --el-color-outline: light-dark(#94a3b8, #64748b);
-  --el-color-outline-variant: light-dark(#e2e8f0, #334155);
+  --el-color-outline: light-dark(#8c8c8c, #737373);
+  --el-color-outline-variant: light-dark(#e5e5e5, #2b2b2b);
 
-  --el-color-inverse-surface: light-dark(#0f172a, #f8fafc);
-  --el-color-inverse-on-surface: light-dark(#f8fafc, #0f172a);
-  --el-color-inverse-primary: light-dark(#f8fafc, #0f172a);
+  --el-color-inverse-surface: light-dark(#1f1f1f, #f5f5f5);
+  --el-color-inverse-on-surface: light-dark(#fafafa, #171717);
+  --el-color-inverse-primary: light-dark(#fafafa, #171717);
 
   // ── Derived ──────────────────────────────────────────────────────────────
-  --el-color-primary-hover: light-dark(#1e293b, #f1f5f9);
+  --el-color-primary-hover: light-dark(#383838, #e0e0e0);
   --el-color-hover: color-mix(in srgb, var(--el-color-on-surface) 8%, transparent);
   --el-color-focus: color-mix(in srgb, var(--el-color-primary) 12%, transparent);
   --el-color-disabled: color-mix(in srgb, var(--el-color-on-surface) 38%, transparent);
@@ -99,6 +100,7 @@
   --el-radius-full: 999px;
 
   --el-shadow-color: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.28));
+  --el-shadow-xs: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), transparent);
   --el-shadow-1: 0 1px 2px var(--el-shadow-color), 0 4px 12px var(--el-shadow-color);
   --el-shadow-2:
     0 1px 1px var(--el-shadow-color),
