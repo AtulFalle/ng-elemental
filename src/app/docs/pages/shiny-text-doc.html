@@ -1,0 +1,172 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Shiny Text</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A light band that sweeps across muted text, or a slowly moving colour
+      fill. Use the shine for one short line that should catch the eye, such as
+      an announcement link or a "working on it" status. CSS only; the text stays
+      plain text.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <a
+      href="#usage"
+      style="
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        padding: 0.25rem 0.875rem;
+        border: var(--el-border-width) solid var(--el-color-outline-variant);
+        border-radius: 999px;
+        background: var(--el-color-surface-container-low);
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+        color: var(--el-color-on-surface-variant);
+      "
+    >
+      <el-shiny-text>New in 1.3: Motion components</el-shiny-text>
+      <span aria-hidden="true">→</span>
+    </a>
+    <ng-template #standards>
+      <p>
+        The link's accessible name is the plain text. The muted base colour
+        meets 4.5:1 on the surface in light and dark; the band only makes it
+        darker (light) or brighter (dark).
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project. Shiny Text reads the
+                reduced-motion setting and the viewport helper from the
+                <code>motion</code> base.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Wrap the text. It is inline and keeps the parent's font, size and weight.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="status-text">Status text</h2>
+    <p class="docs-page__section-lead">
+      A faster shine reads as "in progress" without a spinner. Replace it with
+      the result when the work is done.
+    </p>
+    <app-docs-example [code]="loadingCode">
+      <p style="margin: 0; font-size: 1rem; font-weight: 500">
+        <el-shiny-text [speed]="2">Generating summary…</el-shiny-text>
+      </p>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="gradient">Gradient</h2>
+    <p class="docs-page__section-lead">
+      <code>variant="gradient"</code> fills the text with theme colours that
+      drift across it. <code>colors</code> takes role names, so the fill follows
+      your theme and dark mode. Check the contrast of each colour you pick
+      against the background.
+    </p>
+    <app-docs-example [code]="gradientCode">
+      <div class="docs-stack" style="gap: 1rem; align-items: flex-start">
+        <p
+          style="margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.2"
+        >
+          <el-shiny-text variant="gradient" [speed]="6"
+            >Theme anything</el-shiny-text
+          >
+        </p>
+        <p style="margin: 0; font-size: 1rem; font-weight: 600">
+          <el-shiny-text variant="gradient" [colors]="['success', 'info']"
+            >All 24 checks passed</el-shiny-text
+          >
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The content is projected as is; nothing is duplicated, split or hidden
+        from assistive technology.
+      </li>
+      <li>
+        The shine base colour, <code>--el-color-on-surface-variant</code>, is
+        4.8:1 on white and 8.2:1 on black with the default theme.
+      </li>
+      <li>
+        Under <code>prefers-reduced-motion: reduce</code>, with
+        <code>disabled</code>, and on the server the animation is
+        <code>none</code>: shine rests on the base colour and gradient shows a
+        still fill.
+      </li>
+      <li>
+        Only one registered custom property animates. The animation pauses while
+        the text is off-screen.
+      </li>
+      <li>
+        Do not run more than one or two on a screen, and do not use it on body
+        copy.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>Set these on the element or a parent to change the shine colours.</p>
+    <ul>
+      @for (token of tokens; track token[0]) {
+      <li>
+        <code>{{ token[0] }}</code> (default <code>{{ token[1] }}</code>): {{
+        token[2] }}
+      </li>
+      }
+    </ul>
+  </section>
+</article>

@@ -630,6 +630,16 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'spotlight',
+    assetGlobs: ['spotlight.ts', 'spotlight-layer.{ts,scss}'],
+    requiredBasenames: ['spotlight', 'spotlight-layer'],
+  },
+  {
+    name: 'tilt',
+    assetGlobs: ['tilt.ts', 'tilt-glare.{ts,scss}'],
+    requiredBasenames: ['tilt', 'tilt-glare'],
+  },
+  {
     name: 'motion',
     assetGlobs: [
       'motion.ts',
@@ -652,6 +662,31 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['split-text'],
   },
   {
+    name: 'decrypt-text',
+    assetGlobs: ['decrypt-text.{ts,html,scss}'],
+    requiredBasenames: ['decrypt-text'],
+  },
+  {
+    name: 'shiny-text',
+    assetGlobs: ['shiny-text.{ts,scss}'],
+    requiredBasenames: ['shiny-text'],
+  },
+  {
+    name: 'reveal',
+    assetGlobs: ['reveal.ts'],
+    requiredBasenames: ['reveal'],
+  },
+  {
+    name: 'magnet',
+    assetGlobs: ['magnet.ts'],
+    requiredBasenames: ['magnet'],
+  },
+  {
+    name: 'click-spark',
+    assetGlobs: ['click-spark.ts'],
+    requiredBasenames: ['click-spark'],
+  },
+  {
     name: 'count-up',
     assetGlobs: ['count-up.{ts,html,scss}'],
     requiredBasenames: ['count-up'],
@@ -660,6 +695,11 @@ export const COMPONENT_REGISTRY = [
     name: 'rotating-text',
     assetGlobs: ['rotating-text.{ts,html,scss}'],
     requiredBasenames: ['rotating-text'],
+  },
+  {
+    name: 'text-type',
+    assetGlobs: ['text-type.{ts,html,scss}'],
+    requiredBasenames: ['text-type'],
   },
   {
     name: 'border-beam',

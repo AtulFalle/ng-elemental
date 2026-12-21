@@ -156,9 +156,41 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/spotlight',
+        loadComponent: () =>
+          import('./docs/pages/spotlight-doc').then((m) => m.SpotlightDocPage),
+      },
+      {
+        path: 'components/tilt',
+        loadComponent: () =>
+          import('./docs/pages/tilt-doc').then((m) => m.TiltDocPage),
+      },
+      {
         path: 'components/card',
         loadComponent: () =>
           import('./docs/pages/card-doc').then((m) => m.CardDocPage),
+      },
+      {
+        path: 'components/decrypt-text',
+        loadComponent: () =>
+          import('./docs/pages/decrypt-text-doc').then(
+            (m) => m.DecryptTextDocPage,
+          ),
+      },
+      {
+        path: 'components/shiny-text',
+        loadComponent: () =>
+          import('./docs/pages/shiny-text-doc').then((m) => m.ShinyTextDocPage),
+      },
+      {
+        path: 'components/reveal',
+        loadComponent: () =>
+          import('./docs/pages/reveal-doc').then((m) => m.RevealDocPage),
+      },
+      {
+        path: 'components/magnet',
+        loadComponent: () =>
+          import('./docs/pages/magnet-doc').then((m) => m.MagnetDocPage),
       },
       {
         path: 'components/count-up',
@@ -169,6 +201,11 @@ export const appRoutes: Route[] = [
         path: 'components/rotating-text',
         loadComponent: () =>
           import('./docs/pages/rotating-text-doc').then((m) => m.RotatingTextDocPage),
+      },
+      {
+        path: 'components/text-type',
+        loadComponent: () =>
+          import('./docs/pages/text-type-doc').then((m) => m.TextTypeDocPage),
       },
       {
         path: 'components/border-beam',
@@ -186,6 +223,11 @@ export const appRoutes: Route[] = [
         path: 'components/split-text',
         loadComponent: () =>
           import('./docs/pages/split-text-doc').then((m) => m.SplitTextDocPage),
+      },
+      {
+        path: 'components/click-spark',
+        loadComponent: () =>
+          import('./docs/pages/click-spark-doc').then((m) => m.ClickSparkDocPage),
       },
       {
         path: 'components/container',

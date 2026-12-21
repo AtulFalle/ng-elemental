@@ -1,0 +1,175 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Tilt</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      An attribute that turns a card or product image in 3D toward the mouse, as
+      if the pointer presses on it, and springs it back when the pointer leaves.
+      Suits a product shot or a single highlighted card, not a whole list.
+    </p>
+  </header>
+
+  <app-docs-motion-preview
+    label="Product card with tilt"
+    [controls]="controls"
+    [(values)]="values"
+    [code]="productCode()"
+  >
+    <ng-template appMotionPreviewContent>
+      <div class="docs-tilt-stage">
+        <el-card
+          class="docs-tilt-product"
+          elTilt
+          [tiltMax]="max()"
+          [tiltScale]="scale()"
+          [tiltPerspective]="perspective()"
+          [tiltGlare]="glare()"
+        >
+          <el-image
+            elCardMedia
+            [src]="shoe"
+            alt="Black trail running shoe on a grey background"
+            ratio="4/3"
+            radius="none"
+            loading="eager"
+          />
+          <h3 elCardHeader class="docs-tilt-title">Trail runner</h3>
+          <p elCardContent class="docs-tilt-text">
+            Grippy outsole for wet rock, 280 g in size 42.
+          </p>
+          <div elCardFooter class="docs-tilt-footer">
+            €129
+            <el-button size="sm">Add to cart</el-button>
+          </div>
+        </el-card>
+      </div>
+    </ng-template>
+  </app-docs-motion-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project. Tilt needs the
+                <code>motion</code> base for the reduced-motion setting.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Add <code>elTilt</code> to the element that should turn. It is a
+      directive, so the card or image keeps its own inputs and content.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="keep-the-angle">Keep the angle</h2>
+    <p class="docs-page__section-lead">
+      With <code>[tiltReset]="false"</code> the card stays at the last angle
+      after the pointer leaves, which reads like a badge on a lanyard.
+    </p>
+    <app-docs-example [code]="badgeCode">
+      <div class="docs-tilt-stage">
+        <el-card
+          class="docs-tilt-badge"
+          elTilt
+          [tiltMax]="6"
+          [tiltReset]="false"
+        >
+          <h3 elCardHeader class="docs-tilt-title">Priya Raman</h3>
+          <p elCardContent class="docs-tilt-text">
+            Platform team · Talk in Hall B at 14:30
+          </p>
+        </el-card>
+      </div>
+      <ng-template #standards>
+        <p>
+          Move the mouse off the card from one side. It keeps that angle until
+          the pointer comes back.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        Decoration only: nothing is announced and focus order does not change.
+        The glare is an <code>aria-hidden</code> element with
+        <code>pointer-events: none</code>.
+      </li>
+      <li>
+        Rotation is capped at 20° and <code>backface-visibility</code> is left
+        alone, so text stays readable at every angle.
+      </li>
+      <li>
+        Only mouse and trackpad input turns the host. On touch screens (<code
+          >pointer: coarse</code
+        >) and for pen input nothing happens.
+      </li>
+      <li>
+        Under <code>prefers-reduced-motion: reduce</code>, or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code>,
+        there is no tilt and no glare. The server renders the host flat.
+      </li>
+      <li>
+        The pointer is read only while it is over the host, at most once per
+        animation frame, and written to custom properties without running change
+        detection.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      While tilted, the host gets an inline <code>transform</code> of
+      <code>perspective()</code>, <code>rotateX(var(--el-tilt-x))</code>,
+      <code>rotateY(var(--el-tilt-y))</code> and
+      <code>scale(var(--el-tilt-scale))</code>, which replaces a
+      <code>transform</code> of its own; wrap the host if it needs one.
+      Following the pointer uses <code>--el-duration-fast</code> with
+      <code>--el-ease-decelerate</code>, the return uses
+      <code>--el-duration-slow</code> with <code>--el-ease-spring</code>, both
+      multiplied by <code>--el-motion-scale</code>. The glare is white in both
+      colour schemes (<code>--el-color-surface</code> in light mode,
+      <code>--el-color-on-surface</code> in dark mode) at up to 36% opacity.
+    </p>
+  </section>
+</article>

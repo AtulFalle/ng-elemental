@@ -126,8 +126,16 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `icon` | `el-icon` | `ElIcon` |
 | `motion` | — (services and functions) | `ElMotion`, `provideElMotion`, `elInViewport`, `elRafLoop`, `splitText` |
 | `split-text` | `el-split-text` | `ElSplitText` |
+| `decrypt-text` | `el-decrypt-text` | `ElDecryptText` |
+| `shiny-text` | `el-shiny-text` | `ElShinyText` |
+| `reveal` | `[elReveal]`, `[elRevealGroup]` | `ElReveal`, `ElRevealGroup` |
+| `magnet` | `[elMagnet]` | `ElMagnet` |
+| `spotlight` | `[elSpotlight]`, `[elSpotlightGroup]` | `ElSpotlight`, `ElSpotlightGroup` |
+| `tilt` | `[elTilt]` | `ElTilt` |
+| `click-spark` | `[elClickSpark]` | `ElClickSpark` |
 | `count-up` | `el-count-up` | `ElCountUp` |
 | `rotating-text` | `el-rotating-text` | `ElRotatingText` |
+| `text-type` | `el-text-type` | `ElTextType` |
 | `border-beam` | `[elBorderBeam]` | `ElBorderBeam` |
 | `tabs` | `el-tabs`, `el-tab` | `ElTabs`, `ElTab`, `ElTabContent`, `ElTabLabel` |
 | `stepper` | `el-stepper`, `el-step` | `ElStepper`, `ElStep`, `ElStepContent` |
