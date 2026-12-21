@@ -6,14 +6,10 @@
   min-width: 0;
 }
 
-// A column needs a height to scroll in; set your own on the element.
-:host(.el-marquee--vertical) {
-  block-size: 20rem;
-}
-
 .el-marquee {
   &__viewport {
     overflow: hidden;
+
     // Room for the focus ring of an item.
     padding-block: var(--el-space-1);
   }
@@ -72,7 +68,10 @@
   opacity: 1;
 }
 
+// A column needs a height to scroll in; set your own on the element.
 :host(.el-marquee--vertical) {
+  block-size: 20rem;
+
   .el-marquee__viewport {
     box-sizing: border-box;
     height: 100%;
@@ -88,50 +87,6 @@
     flex-direction: column;
     align-items: stretch;
   }
-}
-
-:host(.el-marquee--ready) .el-marquee__track {
-  animation: el-marquee-x var(--el-marquee-duration) linear infinite;
-}
-
-:host(.el-marquee--ready.el-marquee--vertical) .el-marquee__track {
-  animation-name: el-marquee-y;
-}
-
-:host(.el-marquee--ready.el-marquee--reverse) .el-marquee__track {
-  animation-direction: reverse;
-}
-
-:host(.el-marquee--ready.el-marquee--halted) .el-marquee__track {
-  animation-play-state: paused;
-}
-
-:host(.el-marquee--ready.el-marquee--rewound) .el-marquee__track {
-  animation: none;
-}
-
-:host(.el-marquee--ready.el-marquee--fade) .el-marquee__viewport {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black var(--el-marquee-fade) calc(100% - var(--el-marquee-fade)),
-    transparent
-  );
-}
-
-:host(.el-marquee--ready.el-marquee--fade.el-marquee--vertical)
-  .el-marquee__viewport {
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    black var(--el-marquee-fade) calc(100% - var(--el-marquee-fade)),
-    transparent
-  );
-}
-
-// A focused item can sit right at the edge; do not fade it.
-:host(.el-marquee--ready.el-marquee--rewound) .el-marquee__viewport {
-  mask-image: none;
 }
 
 // Reduced motion and server output: every item, in a wrapped row.
@@ -159,6 +114,51 @@
   .el-marquee__group {
     flex-wrap: nowrap;
   }
+}
+
+:host(.el-marquee--ready) .el-marquee__track {
+  animation: el-marquee-x var(--el-marquee-duration) linear infinite;
+}
+
+:host(.el-marquee--ready.el-marquee--vertical) .el-marquee__track {
+  animation-name: el-marquee-y;
+}
+
+:host(.el-marquee--ready.el-marquee--reverse) .el-marquee__track {
+  animation-direction: reverse;
+}
+
+:host(.el-marquee--ready.el-marquee--halted) .el-marquee__track {
+  animation-play-state: paused;
+}
+
+:host(.el-marquee--ready.el-marquee--rewound) .el-marquee__track {
+  animation: none;
+}
+
+// A focused item can sit right at the edge, so nothing fades while rewound.
+:host(.el-marquee--ready.el-marquee--fade:not(.el-marquee--rewound))
+  .el-marquee__viewport {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--el-marquee-fade) calc(100% - var(--el-marquee-fade)),
+    transparent
+  );
+}
+
+:host(
+    .el-marquee--vertical.el-marquee--ready.el-marquee--fade:not(
+        .el-marquee--rewound
+      )
+  )
+  .el-marquee__viewport {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--el-marquee-fade) calc(100% - var(--el-marquee-fade)),
+    transparent
+  );
 }
 
 @keyframes el-marquee-x {
