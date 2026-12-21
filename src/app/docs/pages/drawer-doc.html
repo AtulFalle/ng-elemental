@@ -143,6 +143,10 @@
       <li>Modal dialog with focus trap and focus restore.</li>
       <li>Named via title or <code>ariaLabel</code>.</li>
       <li>Full viewport height with scrollable content region.</li>
+      <li>
+        Focus goes back the moment the drawer closes. The panel slides out after that, already <code>inert</code>. Under
+        <code>prefers-reduced-motion: reduce</code> it fades in 150 ms and does not slide.
+      </li>
     </ul>
     <p>
       References:

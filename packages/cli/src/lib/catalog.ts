@@ -1017,7 +1017,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
   </div>
 </el-dialog>
 this.dialog.open(EditUserDialog, { data: { userId: 1 }, title: 'Edit user' });`,
-    registryDependencies: ['icon', 'button'],
+    registryDependencies: ['icon', 'button', 'motion'],
     npmDependencies: [],
     docsPath: '/components/dialog',
     category: 'components',
@@ -1049,7 +1049,7 @@ this.dialog.open(EditUserDialog, { data: { userId: 1 }, title: 'Edit user' });`,
     usage: `import { ElToaster } from './ui/toast/toaster';
 <el-toaster />
 this.toast.show('Saved', { color: 'success' });`,
-    registryDependencies: ['icon', 'button'],
+    registryDependencies: ['icon', 'button', 'motion'],
     npmDependencies: [],
     docsPath: '/components/toast',
     category: 'components',
@@ -1082,7 +1082,7 @@ this.toast.show('Saved', { color: 'success' });`,
     classNames: ['ElSnackbar', 'ElSnackbarService'],
     usage: `<el-snackbar [(open)]="open" message="File deleted" action="Undo" (actionClick)="undo()" />
 this.snackbar.open('File deleted', { action: 'Undo', duration: 4000 });`,
-    registryDependencies: ['icon', 'button'],
+    registryDependencies: ['icon', 'button', 'motion'],
     npmDependencies: [],
     docsPath: '/components/snackbar',
     category: 'components',
@@ -1102,7 +1102,7 @@ this.snackbar.open('File deleted', { action: 'Undo', duration: 4000 });`,
   </div>
 </el-sheet>
 this.sheet.open(EditFilters, { data: { userId: 1 }, title: 'Filters', side: 'bottom' });`,
-    registryDependencies: ['icon', 'button'],
+    registryDependencies: ['icon', 'button', 'motion'],
     npmDependencies: [],
     docsPath: '/components/sheet',
     category: 'components',
@@ -1119,7 +1119,7 @@ this.sheet.open(EditFilters, { data: { userId: 1 }, title: 'Filters', side: 'bot
   <div elDrawerContent>…</div>
 </el-drawer>
 this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
-    registryDependencies: ['icon', 'button'],
+    registryDependencies: ['icon', 'button', 'motion'],
     npmDependencies: [],
     docsPath: '/components/drawer',
     category: 'components',

@@ -24,10 +24,14 @@
   transform: translateX(-50%);
 
   &--bottom {
+    --el-snackbar-from: 0 1rem;
+
     inset-block-end: var(--el-space-4);
   }
 
   &--top {
+    --el-snackbar-from: 0 -1rem;
+
     inset-block-start: var(--el-space-4);
   }
 
@@ -49,6 +53,33 @@
   &--info {
     background: var(--el-color-info-container);
     color: var(--el-color-on-info-container);
+  }
+}
+
+.el-snackbar--enter {
+  animation: el-snackbar-in var(--el-duration-normal) var(--el-ease-emphasized);
+}
+
+.el-snackbar--leave {
+  pointer-events: none;
+  animation: el-snackbar-in var(--el-duration-fast) var(--el-ease-standard)
+    reverse both;
+}
+
+.el-snackbar--fade {
+  --el-snackbar-from: 0 0;
+
+  animation-duration: var(--el-duration-fast);
+}
+
+.el-snackbar--still {
+  animation: none;
+}
+
+@keyframes el-snackbar-in {
+  from {
+    opacity: 0;
+    translate: var(--el-snackbar-from);
   }
 }
 

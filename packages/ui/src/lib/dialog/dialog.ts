@@ -1,5 +1,6 @@
 import {
   afterRenderEffect,
+  type AnimationCallbackEvent,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -10,10 +11,12 @@ import {
   input,
   model,
   numberAttribute,
+  output,
   untracked,
   viewChild,
 } from '@angular/core';
 import { ElButton } from '../button/button';
+import { elLeave, ElMotion } from '../motion/motion';
 import type { ElDialogContext, ElDialogSize } from './dialog.token';
 import { EL_DIALOG } from './dialog.token';
 
@@ -75,9 +78,17 @@ export class ElDialog implements ElDialogContext {
   readonly ariaLabel = input<string>();
   readonly ariaDescribedBy = input<string>();
   readonly zIndex = input(1100, { transform: numberAttribute });
+  /** Scale and fade in and out. Off, it appears and disappears at once. */
+  readonly animated = input(true, { transform: booleanAttribute });
+
+  /** The panel is out of the DOM. The service waits for it before it cleans up. @internal */
+  readonly left = output<void>();
 
   private readonly uid = ElDialog.nextId++;
   readonly titleId = `el-dialog-title-${this.uid}`;
+
+  /** Under reduced motion the panel only fades. */
+  protected readonly reduced = inject(ElMotion).reduced;
 
   private sessionActive = false;
   private restoreFocusEl: HTMLElement | null = null;
@@ -131,6 +142,16 @@ export class ElDialog implements ElDialogContext {
     }
 
     this.close();
+  }
+
+  /**
+   * Closes the native dialog first, so the page behind works again and focus
+   * can go back; the exit then plays as a transition of the closed element.
+   */
+  protected onLeave(event: AnimationCallbackEvent): void {
+    void elLeave(event, (panel) =>
+      (panel as HTMLDialogElement).close?.(),
+    ).then(() => this.left.emit());
   }
 
   protected onCancel(event: Event): void {

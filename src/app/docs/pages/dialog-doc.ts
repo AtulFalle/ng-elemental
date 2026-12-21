@@ -157,7 +157,8 @@ export class DialogDocPage {
 
   protected readonly manualDepsCode = `npx @ng-elemental/cli add button`;
 
-  protected readonly manualFilesCode = `ui/dialog/dialog.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the enter and leave animation)
+ui/dialog/dialog.ts
 ui/dialog/dialog.html
 ui/dialog/dialog.scss
 ui/dialog/dialog-close.ts
@@ -334,6 +335,13 @@ export class AssignTicketDialog {
       default: '—',
       description: 'Ids of the text that describes the dialog.',
     },
+    {
+      name: 'animated',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Scale and fade in and out. false shows and hides at once.',
+    },
   ];
 
   protected readonly serviceProps: PropDefinition[] = [
@@ -384,6 +392,13 @@ export class AssignTicketDialog {
       type: 'string',
       default: '—',
       description: 'Ids of the text that describes the dialog.',
+    },
+    {
+      name: 'animated',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Same as the animated input.',
     },
   ];
 

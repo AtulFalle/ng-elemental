@@ -1,5 +1,9 @@
 @if (open()) {
-  <div [class]="rootClass()">
+  <div
+    [class]="rootClass()"
+    animate.enter="el-snackbar--enter"
+    (animate.leave)="onLeave($event)"
+  >
     <div class="el-snackbar__message">
       @if (message()) {
         {{ message() }}

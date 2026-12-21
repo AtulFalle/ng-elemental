@@ -77,7 +77,8 @@ npx @ng-elemental/cli add sheet`;
   protected readonly manualIconCode = `npx @ng-elemental/cli add icon
 npx @ng-elemental/cli add button`;
 
-  protected readonly manualFilesCode = `ui/sheet/sheet.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the enter and leave animation)
+ui/sheet/sheet.ts
 ui/sheet/sheet.html
 ui/sheet/sheet.scss
 ui/sheet/sheet-close.ts
@@ -170,6 +171,13 @@ const applied = await ref.afterClosed;`;
       default: 'undefined',
       description: 'Accessible name when there is no title.',
     },
+    {
+      name: 'animated',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Slide in from its side and back out. false shows and hides at once.',
+    },
   ];
 
   protected readonly serviceProps: PropDefinition[] = [
@@ -214,6 +222,13 @@ const applied = await ref.afterClosed;`;
       type: 'boolean',
       default: 'true',
       description: 'Dismiss on Escape. Only the top stacked sheet responds.',
+    },
+    {
+      name: 'animated',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Same as the animated input.',
     },
   ];
 

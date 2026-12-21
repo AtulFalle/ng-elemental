@@ -1,12 +1,19 @@
 @if (open()) {
   <div
     class="el-sheet-backdrop"
+    [class.el-sheet-backdrop--still]="!animated()"
+    animate.enter="el-sheet-backdrop--enter"
+    animate.leave="el-sheet-backdrop--leave"
     [style.z-index]="zIndex()"
     (pointerdown)="onBackdrop($event)"
   ></div>
   <div
     #panel
     class="el-sheet"
+    [class.el-sheet--fade]="reduced()"
+    [class.el-sheet--still]="!animated()"
+    animate.enter="el-sheet--enter"
+    (animate.leave)="onLeave($event)"
     [class.el-sheet--sm]="size() === 'sm'"
     [class.el-sheet--md]="size() === 'md'"
     [class.el-sheet--lg]="size() === 'lg'"

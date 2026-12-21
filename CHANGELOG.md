@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElTextType` (`add text-type`, Motion) — typewriter for one or more `strings`: `speed` with `speedJitter`, `deleteSpeed`, `pause` between strings, `loop`, `startDelay`, and `mount` / `in-view` / `manual` triggers with `play()`. Cursor `bar`, `block`, `underscore` or `none`; it blinks with a CSS `steps(1)` animation and holds still while characters go in or out. Typing is grapheme-safe and written to the DOM without change detection on the shared frame loop, so it pauses off-screen. `typed(index)` and `finished` outputs. Screen readers read the text once; reduced motion and the server show the last string with a still cursor
 - `ElRotatingText` (`add rotating-text`, Motion) — cycles through `words` every `interval` ms with `slide-up`, `blur` or `flip` presets, optionally letter by letter (`by="chars"`, grapheme-safe). Built on `animate.enter` / `animate.leave`; the width eases to each word, measured with a ResizeObserver so late-loading fonts are handled. Pauses on hover (`pauseOnHover`), on focus inside, off-screen and in hidden tabs; `paused` lets an app add its own pause control and `loop` stops on the last word. `changed` emits the new index. Screen readers read the whole list once; reduced motion and the server show the first word, or every word with `reducedMode="all"`
 
+### Changed
+
+- `ElDialog`, `ElSheet`, `ElDrawer`, `ElSnackbar` and `ElToaster` animate in and out with the motion tokens, also when opened from their services. Focus still moves the moment they open or close; the leaving panel is `inert` and is removed from the DOM when its animation ends, so tests that check for it right after closing need to wait. `[animated]="false"` (or `animated: false` in the service options) turns it off. Under reduced motion they fade in 150 ms without moving. The five now need the `motion` registry item; `add` copies it when it is missing
+
 ## [1.4.0] - 2026-12-21
 
 ### Added

@@ -7,6 +7,20 @@
   inset: 0;
   z-index: 1100;
   background: color-mix(in srgb, var(--el-color-on-surface) 32%, transparent);
+
+  &--enter {
+    animation: el-drawer-fade var(--el-duration-normal) var(--el-ease-standard);
+  }
+
+  &--leave {
+    pointer-events: none;
+    animation: el-drawer-fade var(--el-duration-fast) var(--el-ease-standard)
+      reverse both;
+  }
+
+  &--still {
+    animation: none;
+  }
 }
 
 .el-drawer {
@@ -25,12 +39,16 @@
   font-family: var(--el-font-sans);
 
   &--left {
+    --el-drawer-from: -100% 0;
+
     inset-block: 0;
     inset-inline-start: 0;
     border-inline-start: none;
   }
 
   &--right {
+    --el-drawer-from: 100% 0;
+
     inset-block: 0;
     inset-inline-end: 0;
     border-inline-end: none;
@@ -46,6 +64,46 @@
 
   &--lg {
     width: 28rem;
+  }
+}
+
+// The sides are logical, so they swap in right-to-left pages.
+.el-drawer--left:dir(rtl) {
+  --el-drawer-from: 100% 0;
+}
+
+.el-drawer--right:dir(rtl) {
+  --el-drawer-from: -100% 0;
+}
+
+.el-drawer--enter {
+  animation: el-drawer-slide var(--el-duration-slow) var(--el-ease-emphasized);
+}
+
+.el-drawer--leave {
+  pointer-events: none;
+  animation: el-drawer-slide var(--el-duration-normal) var(--el-ease-decelerate)
+    reverse both;
+}
+
+.el-drawer--fade {
+  animation-name: el-drawer-fade;
+  animation-duration: var(--el-duration-fast);
+}
+
+.el-drawer--still {
+  animation: none;
+}
+
+@keyframes el-drawer-slide {
+  from {
+    translate: var(--el-drawer-from);
+  }
+}
+
+@keyframes el-drawer-fade {
+  from {
+    opacity: 0;
   }
 }
 

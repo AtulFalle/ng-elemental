@@ -2,6 +2,10 @@
   <dialog
     #panel
     class="el-dialog"
+    [class.el-dialog--fade]="reduced()"
+    [class.el-dialog--still]="!animated()"
+    [style.z-index]="zIndex()"
+    (animate.leave)="onLeave($event)"
     [class.el-dialog--sm]="size() === 'sm'"
     [class.el-dialog--md]="size() === 'md'"
     [class.el-dialog--lg]="size() === 'lg'"

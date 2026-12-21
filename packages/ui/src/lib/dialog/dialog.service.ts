@@ -75,6 +75,7 @@ export class ElDialogService {
     outletRef.setInput('ariaLabel', options.ariaLabel);
     outletRef.setInput('ariaDescribedBy', options.ariaDescribedBy);
     outletRef.setInput('zIndex', zIndex);
+    outletRef.setInput('animated', options.animated ?? true);
     outletRef.setInput('open', true);
 
     document.body.appendChild(outletRef.location.nativeElement);
@@ -115,13 +116,16 @@ export class ElDialogService {
       this.stack.splice(index, 1);
     }
 
-    overlay.userRef?.destroy();
-    overlay.userRef = null;
-
-    if (overlay.outletRef) {
-      this.appRef.detachView(overlay.outletRef.hostView);
-      overlay.outletRef.destroy();
-    }
+    // Closing gives focus back at once. The component and its content stay
+    // until the panel has left the screen.
+    const { outletRef } = overlay;
+    outletRef.instance.left.subscribe(() => {
+      overlay.userRef?.destroy();
+      overlay.userRef = null;
+      this.appRef.detachView(outletRef.hostView);
+      outletRef.destroy();
+    });
+    outletRef.setInput('open', false);
 
     this.restoreTop();
   }

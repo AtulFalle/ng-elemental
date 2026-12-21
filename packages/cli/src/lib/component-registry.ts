@@ -646,6 +646,7 @@ export const COMPONENT_REGISTRY = [
       'reduced-motion.ts',
       'in-viewport.ts',
       'raf-loop.ts',
+      'leave.ts',
       'split-text.ts',
     ],
     requiredBasenames: [
@@ -653,6 +654,7 @@ export const COMPONENT_REGISTRY = [
       'reduced-motion',
       'in-viewport',
       'raf-loop',
+      'leave',
       'split-text',
     ],
   },

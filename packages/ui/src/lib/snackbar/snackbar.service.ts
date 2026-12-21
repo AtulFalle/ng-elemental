@@ -20,6 +20,8 @@ export interface ElSnackbarOpenOptions {
   duration?: number;
   dismissible?: boolean;
   position?: ElSnackbarPosition;
+  /** Slide in and out. Default true. */
+  animated?: boolean;
 }
 
 interface ElSnackbarOverlay {
@@ -67,6 +69,7 @@ export class ElSnackbarService {
     snackbarRef.setInput('duration', options.duration ?? 4000);
     snackbarRef.setInput('dismissible', options.dismissible ?? true);
     snackbarRef.setInput('position', options.position ?? 'bottom');
+    snackbarRef.setInput('animated', options.animated ?? true);
 
     document.body.appendChild(snackbarRef.location.nativeElement);
     this.appRef.attachView(snackbarRef.hostView);
@@ -81,9 +84,11 @@ export class ElSnackbarService {
       this.current = null;
     }
 
-    if (overlay.snackbarRef) {
-      this.appRef.detachView(overlay.snackbarRef.hostView);
-      overlay.snackbarRef.destroy();
-    }
+    const { snackbarRef } = overlay;
+    snackbarRef.instance.left.subscribe(() => {
+      this.appRef.detachView(snackbarRef.hostView);
+      snackbarRef.destroy();
+    });
+    snackbarRef.setInput('open', false);
   }
 }

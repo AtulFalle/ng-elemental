@@ -3,6 +3,13 @@
 }
 
 .el-dialog {
+  --el-dialog-from: translateY(0.5rem) scale(0.97);
+
+  // Set here because the browser only does it while the dialog is modal, and it
+  // is not any more while it fades out.
+  position: fixed;
+  inset: 0;
+  flex-direction: column;
   box-sizing: border-box;
   width: 32rem;
   max-width: calc(100vw - 2rem);
@@ -19,10 +26,45 @@
   color: var(--el-color-on-surface);
   box-shadow: var(--el-shadow-3);
   font-family: var(--el-font-sans);
+  opacity: 0;
+  transform: var(--el-dialog-from);
+
+  // display and overlay keep it on screen, above everything, until it has left.
+  transition:
+    opacity var(--el-duration-fast) var(--el-ease-standard),
+    transform var(--el-duration-fast) var(--el-ease-standard),
+    overlay var(--el-duration-fast) allow-discrete,
+    display var(--el-duration-fast) allow-discrete;
 
   &[open] {
     display: flex;
-    flex-direction: column;
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--el-duration-normal);
+    transition-timing-function: var(--el-ease-emphasized);
+
+    @starting-style {
+      opacity: 0;
+      transform: var(--el-dialog-from);
+    }
+  }
+
+  &--fade {
+    --el-dialog-from: none;
+
+    &,
+    &[open],
+    &::backdrop {
+      transition-duration: var(--el-duration-fast);
+    }
+  }
+
+  &--still {
+    &,
+    &[open],
+    &::backdrop {
+      transition: none;
+    }
   }
 
   &--sm {
@@ -39,6 +81,19 @@
 
   &::backdrop {
     background: color-mix(in srgb, var(--el-color-on-surface) 32%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--el-duration-fast) var(--el-ease-standard),
+      overlay var(--el-duration-fast) allow-discrete,
+      display var(--el-duration-fast) allow-discrete;
+  }
+
+  &[open]::backdrop {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
   }
 
   &:focus {

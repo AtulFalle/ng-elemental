@@ -1,5 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect, fn } from 'storybook/test';
+import { applicationConfig } from '@storybook/angular-vite';
+import { expect, fn, waitFor } from 'storybook/test';
+// Storybook loads the tokens globally; the vitest runner does not, and the
+// durations come from them.
+import '../../styles/tokens.scss';
+import { ElSnackbar } from './snackbar';
+import { provideElMotion } from '../motion/motion';
 import {
   SnackbarBulkStoryHost,
   SnackbarServiceStoryHost,
@@ -120,7 +126,69 @@ export const Interactions: Story = {
 
     await step('Dismiss closes the bar', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Dismiss' }));
-      await expect(canvas.queryByText('File deleted')).not.toBeInTheDocument();
+      await waitFor(() => expect(canvas.queryByText('File deleted')).not.toBeInTheDocument());
     });
+  },
+};
+
+const reducedMotion = applicationConfig({
+  providers: [provideElMotion({ reducedMotion: 'always' })],
+});
+
+const motionStory = () => ({
+  props: { open: true },
+  moduleMetadata: { imports: [ElSnackbar] },
+  template: `<el-snackbar [(open)]="open" [duration]="0" message="Invoice sent" />`,
+});
+const bar = (root: Element) =>
+  root.querySelector('.el-snackbar') as HTMLElement;
+
+export const EnterAndLeave: Story = {
+  render: motionStory,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const element = bar(canvasElement);
+    await expect(element.getAnimations().length).toBeGreaterThan(0);
+    await waitFor(() => expect(element.getAnimations()).toHaveLength(0));
+    await userEvent.click(canvas.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => expect(element.inert).toBe(true));
+    await expect(element).toBeInTheDocument();
+    await waitFor(() => expect(element).not.toBeInTheDocument());
+  },
+};
+
+export const ReducedMotion: Story = {
+  render: motionStory,
+  decorators: [reducedMotion],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const element = bar(canvasElement);
+    await expect(getComputedStyle(element).animationDuration).toBe('0.15s');
+    await expect(getComputedStyle(element).translate).toMatch(/^(none|0px)/);
+    await waitFor(() => expect(element.getAnimations()).toHaveLength(0));
+    await userEvent.click(canvas.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => expect(element).not.toBeInTheDocument());
+  },
+};
+
+/** Opened from the service: the bar animates out, then its component is destroyed. */
+export const ServiceLeave: Story = {
+  ...Service,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open with service' }),
+    );
+    const element = await waitFor(() => {
+      const found = bar(document.body);
+      expect(found).not.toBeNull();
+      return found;
+    });
+    await waitFor(() => expect(element.getAnimations()).toHaveLength(0));
+    element
+      .querySelector<HTMLButtonElement>('.el-snackbar__close button')
+      ?.click();
+    await waitFor(() => expect(element.inert).toBe(true));
+    await expect(element).toBeInTheDocument();
+    await waitFor(() =>
+      expect(document.querySelector('body > el-snackbar')).toBeNull(),
+    );
   },
 };

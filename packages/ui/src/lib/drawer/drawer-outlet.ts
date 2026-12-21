@@ -6,6 +6,7 @@ import {
   input,
   model,
   numberAttribute,
+  output,
   viewChild,
   ViewContainerRef,
 } from '@angular/core';
@@ -28,6 +29,8 @@ import type { ElDrawerSide, ElDrawerSize } from './drawer.token';
       [ariaLabel]="ariaLabel()"
       [ariaDescribedBy]="ariaDescribedBy()"
       [zIndex]="zIndex()"
+      [animated]="animated()"
+      (left)="left.emit()"
       (openChange)="onShellOpenChange($event)"
     >
       <div elDrawerContent>
@@ -54,6 +57,9 @@ export class ElDrawerOutlet {
   readonly ariaLabel = input<string>();
   readonly ariaDescribedBy = input<string>();
   readonly zIndex = input(1100, { transform: numberAttribute });
+  readonly animated = input(true, { transform: booleanAttribute });
+  /** The panel has left; the service destroys this outlet. */
+  readonly left = output<void>();
 
   readonly contentHost = viewChild.required('contentHost', {
     read: ViewContainerRef,

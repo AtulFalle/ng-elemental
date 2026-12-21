@@ -54,7 +54,8 @@ export class SnackbarDocPage {
 
   protected readonly manualDepsCode = `npx @ng-elemental/cli add icon button`;
 
-  protected readonly manualFilesCode = `ui/snackbar/snackbar.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the enter and leave animation)
+ui/snackbar/snackbar.ts
 ui/snackbar/snackbar.html
 ui/snackbar/snackbar.scss
 ui/snackbar/snackbar.service.ts
@@ -162,6 +163,13 @@ deleteDraft(draft: string): void {
       default: "'bottom'",
       description: 'Viewport edge, centred horizontally, 1rem from the edge.',
     },
+    {
+      name: 'animated',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Slide and fade in and out. false shows and hides at once.',
+    },
   ];
 
   protected readonly serviceProps: PropDefinition[] = [
@@ -194,6 +202,13 @@ deleteDraft(draft: string): void {
       type: "'bottom' | 'top'",
       default: "'bottom'",
       description: 'Viewport edge.',
+    },
+    {
+      name: 'animated',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Same as the animated input.',
     },
   ];
 
