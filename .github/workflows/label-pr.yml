@@ -1,7 +1,10 @@
 name: Label PR
 
+# pull_request runs from forks only get a read-only token, so labelling them fails.
+# pull_request_target runs this file from master with a write token. Keep it safe:
+# never check out or run code from the PR in this workflow.
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
