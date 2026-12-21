@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ElRotatingText` (`add rotating-text`, Motion) — cycles through `words` every `interval` ms with `slide-up`, `blur` or `flip` presets, optionally letter by letter (`by="chars"`, grapheme-safe). Built on `animate.enter` / `animate.leave`; the width eases to each word, measured with a ResizeObserver so late-loading fonts are handled. Pauses on hover (`pauseOnHover`), on focus inside, off-screen and in hidden tabs; `paused` lets an app add its own pause control and `loop` stops on the last word. `changed` emits the new index. Screen readers read the whole list once; reduced motion and the server show the first word, or every word with `reducedMode="all"`
+
 ## [1.4.0] - 2026-12-21
 
 ### Added
