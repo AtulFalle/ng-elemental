@@ -83,7 +83,7 @@
   </section>
 
   <section>
-    <h2 id="hold-the-space-while-a-map-loads">Hold the space while a map loads</h2>
+    <h2 id="hold-the-space-while-a-video-loads">Hold the space while a video loads</h2>
     <p class="docs-page__section-lead">
       Embeds have no size until they load. The box has its height from the start, and a
       <a routerLink="/docs/components/skeleton">Skeleton</a> can fill it until then.
@@ -92,13 +92,13 @@
       <div class="docs-stack docs-page__narrow">
         <el-aspect-ratio ratio="2/1">
           @if (loaded()) {
-            <img class="fill" [src]="sea" alt="Map of the office in Hamburg" />
+            <img class="fill" [src]="sea" alt="First frame of the product tour" />
           } @else {
             <el-skeleton class="fill" variant="rectangular" height="100%" />
           }
         </el-aspect-ratio>
         <el-button size="sm" variant="outline" (click)="loaded.set(!loaded())">
-          {{ loaded() ? 'Start again' : 'Load the map' }}
+          {{ loaded() ? 'Start again' : 'Load the video' }}
         </el-button>
       </div>
     </app-docs-example>

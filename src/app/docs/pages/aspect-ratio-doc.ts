@@ -94,7 +94,7 @@ ui/aspect-ratio/aspect-ratio.scss`;
 <el-aspect-ratio ratio="1/1">…</el-aspect-ratio>`;
 
   protected readonly embedCode = `<el-aspect-ratio ratio="2/1">
-  <iframe class="fill" [src]="mapUrl" title="Map of the office" (load)="loaded.set(true)"></iframe>
+  <iframe class="fill" [src]="videoUrl" title="Product tour" (load)="loaded.set(true)"></iframe>
   @if (!loaded()) {
     <el-skeleton class="cover" variant="rectangular" height="100%" />
   }
