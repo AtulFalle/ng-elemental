@@ -52,7 +52,7 @@ describe('add sheet e2e', () => {
       expect(sheetHtml).toContain('elSheetContent');
       expect(sheetHtml).toContain('el-sheet__content');
       expect(sheetHtml).toContain('el-button');
-      expect(sheetHtml).toContain('xmark');
+      expect(sheetHtml).toContain('closeIcon');
 
       const sheetScss = await readFile(
         componentUiPath(tmp, 'sheet', 'sheet.scss'),

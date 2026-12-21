@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconSearch } from '../icon/icons';
 import { ElCommandItem } from './command-item';
 import {
   EL_COMMAND,
@@ -58,6 +59,8 @@ export function commandMatches(text: string, query: string): boolean {
   },
 })
 export class ElCommand implements ElCommandContext {
+  protected readonly searchIcon = elIconSearch;
+
   /** Search text. Two-way bindable so the host can drive server-side search. */
   readonly query = model('');
   readonly placeholder = input('Type a command or search');

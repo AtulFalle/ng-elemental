@@ -358,10 +358,10 @@ ui/sidebar/sidebar.token.ts`;
     },
     {
       name: 'icon',
-      type: 'string',
+      type: 'string | ElIconData',
       default: '—',
       description:
-        'elSidebarItem and el-sidebar-section. Icon name for el-icon. For your own, project [elSidebarLeading].',
+        'elSidebarItem and el-sidebar-section. Icon object or name. For your own, project [elSidebarLeading].',
     },
     {
       name: 'sublabel',

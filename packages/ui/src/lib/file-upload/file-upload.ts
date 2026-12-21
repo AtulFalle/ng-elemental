@@ -20,9 +20,10 @@ import { ElAttachmentMedia } from '../attachment/attachment-media';
 import { ElAttachmentTitle } from '../attachment/attachment-title';
 import { ElButton } from '../button/button';
 import { ElFormError } from '../form-error/form-error';
-import { ElIcon, type ElIconSize } from '../icon/icon';
+import { ElIcon, type ElIconData, type ElIconSize } from '../icon/icon';
+import { elIconCloudUpload } from '../icon/icons';
 import {
-  defaultFileIconName,
+  defaultFileIcon,
   fileExtensionLabel,
   filterIncomingFiles,
   formatFileSize,
@@ -35,7 +36,7 @@ interface ElFileUploadItem {
   readonly file: File;
   readonly key: string;
   readonly previewUrl: string | null;
-  readonly iconName: string;
+  readonly icon: ElIconData;
   readonly description: string;
 }
 
@@ -61,6 +62,8 @@ interface ElFileUploadItem {
   },
 })
 export class ElFileUpload {
+  protected readonly cloudUploadIcon = elIconCloudUpload;
+
   private static nextId = 0;
 
   private readonly destroyRef = inject(DestroyRef);
@@ -112,7 +115,7 @@ export class ElFileUpload {
       file,
       key: `${file.name}-${file.size}-${file.lastModified}-${index}`,
       previewUrl: this.previewUrls.get(file) ?? null,
-      iconName: defaultFileIconName(file),
+      icon: defaultFileIcon(file),
       description: `${fileExtensionLabel(file.name)} · ${formatFileSize(file.size)}`,
     })),
   );

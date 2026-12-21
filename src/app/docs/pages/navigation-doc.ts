@@ -344,9 +344,9 @@ ui/navigation/navigation.token.ts`;
     },
     {
       name: 'icon',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
-      description: 'Font Awesome name for a leading icon when [elNavLeading] is absent.',
+      description: 'Icon object or name at the start, when [elNavLeading] is absent.',
     },
     {
       name: 'href',

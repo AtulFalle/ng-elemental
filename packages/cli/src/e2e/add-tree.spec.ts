@@ -26,7 +26,7 @@ describe('add tree e2e', () => {
       expect(itemTs).toContain("selector: 'el-tree-item'");
       expect(itemTs).toContain('export class ElTreeItem');
       expect(itemTs).toContain("role: 'treeitem'");
-      expect(itemTs).toContain('chevron-right');
+      expect(itemTs).toContain('elIconChevronRight');
 
       const treeHtml = await readFile(
         componentUiPath(tmp, 'tree', 'tree.html'),
@@ -45,7 +45,7 @@ describe('add tree e2e', () => {
       expect(itemHtml).toContain('elTreeMeta');
       expect(itemHtml).toContain('elTreeActions');
       expect(itemHtml).toContain('el-checkbox');
-      expect(itemHtml).toContain('chevronName');
+      expect(itemHtml).toContain('chevronIcon');
 
       const itemDefTs = await readFile(
         componentUiPath(tmp, 'tree', 'tree-node-def.ts'),

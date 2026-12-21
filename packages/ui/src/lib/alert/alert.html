@@ -1,7 +1,7 @@
 <div [class]="rootClass()">
   @if (iconName()) {
     <span class="el-alert__icon">
-      <el-icon [name]="iconName()!" />
+      <el-icon [icon]="iconName()!" />
     </span>
   }
   <div class="el-alert__body">
@@ -17,7 +17,7 @@
       class="el-alert__close"
       variant="icon"
       size="sm"
-      iconStart="xmark"
+      [iconStart]="closeIcon"
       ariaLabel="Dismiss"
       (click)="onDismiss()"
     />

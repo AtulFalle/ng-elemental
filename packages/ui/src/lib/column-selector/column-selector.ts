@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { ElCheckbox } from '../checkbox/checkbox';
 import { ElIcon } from '../icon/icon';
+import { elIconColumns } from '../icon/icons';
 import {
   ElPopover,
   ElPopoverPanel,
@@ -66,6 +67,8 @@ export function columnSelectorHidden(
   },
 })
 export class ElColumnSelector {
+  protected readonly columnsIcon = elIconColumns;
+
   /** Columns the user can toggle, in display order. */
   readonly columns = input.required<readonly ElColumnOption[]>();
   /** Names of hidden columns. Bind the same signal to `el-table [hiddenColumns]`. */

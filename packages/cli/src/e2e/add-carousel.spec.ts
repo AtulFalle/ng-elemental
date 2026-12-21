@@ -30,8 +30,8 @@ describe('add carousel e2e', () => {
         'utf8',
       );
       expect(carouselHtml).toContain('el-carousel-slide');
-      expect(carouselHtml).toContain('chevron-left');
-      expect(carouselHtml).toContain('chevron-right');
+      expect(carouselHtml).toContain('chevronLeftIcon');
+      expect(carouselHtml).toContain('chevronRightIcon');
       expect(carouselHtml).toContain('el-carousel__dot');
 
       const slideHtml = await readFile(

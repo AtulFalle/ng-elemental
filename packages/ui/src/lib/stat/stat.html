@@ -18,7 +18,7 @@
   [class.el-stat__delta--neutral]="tone() === 'neutral'"
 >
   <span class="el-stat__trend">
-    <el-icon [name]="trendIcon()" size="sm" />
+    <el-icon [icon]="trendIcon()" size="sm" />
     <span class="el-stat__sr-only">{{ trendText() }}</span>
     {{ delta() }}
   </span>

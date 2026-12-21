@@ -3,7 +3,7 @@
     <h1>Installation</h1>
     <p class="docs-lead">
       Set up an existing Angular app: run <code>init</code>, load a font,
-      install icons if you need them, then add components. The CLI runs with
+      then add components. The CLI runs with
       <code>npx</code> from the project root and is never added to
       <code>package.json</code>.
     </p>
@@ -80,22 +80,24 @@
   <section>
     <h2 id="add-icons">Add icons</h2>
     <p>
-      Components name their icons after Font Awesome 6. 34 of the 63 catalog
-      entries use it for chevrons, checks and spinners, including button,
-      checkbox, select and dialog, so most apps need it. Install version 6 of
-      the free package; the site and stories are built against 6.7:
+      Chevrons, checks, spinners and the other icons that components draw
+      themselves need no setup. They are part of
+      <a routerLink="/docs/components/icon">Icon</a>, which the CLI copies the
+      first time a component needs it. For your own buttons and menus, import
+      an icon and pass it on:
+    </p>
+    <app-code-block [code]="iconCode" />
+    <p>
+      The examples on this site also use names from Font Awesome 6 Free, such
+      as <code>iconStart="paperclip"</code>. To use those names, install the
+      package:
     </p>
     <app-docs-snippet [code]="fontAwesomeCode" />
     <p>
-      The CLI copies <code>icon</code> the first time a component needs it. Then
-      load its stylesheet once, below the theme lines, and add the provider:
+      Load its stylesheet once, below the theme lines, and add the provider:
     </p>
     <app-code-block [code]="fontAwesomeStylesCode" />
     <app-code-block [code]="fontAwesomeProviderCode" />
-    <p>
-      Your own icons need no package:
-      <a routerLink="/docs/components/icon">Icon</a> draws them as SVG.
-    </p>
   </section>
 
   <section>

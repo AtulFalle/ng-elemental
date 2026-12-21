@@ -21,7 +21,7 @@ describe('add checkbox e2e', () => {
       expect(checkboxHtml).toContain('el-checkbox');
       expect(checkboxHtml).toContain('<ng-content');
       expect(checkboxHtml).toContain('el-icon');
-      expect(checkboxHtml).toContain('name="check"');
+      expect(checkboxHtml).toContain('[icon]="checkIcon"');
 
       const checkboxScss = await readFile(
         componentUiPath(tmp, 'checkbox', 'checkbox.scss'),

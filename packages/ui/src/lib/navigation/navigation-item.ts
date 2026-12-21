@@ -11,7 +11,8 @@ import {
   input,
   output,
 } from '@angular/core';
-import { ElIcon } from '../icon/icon';
+import { ElIcon, type ElIconSource } from '../icon/icon';
+import { elIconChevronRight } from '../icon/icons';
 import {
   EL_NAV,
   EL_NAV_ITEM,
@@ -49,6 +50,8 @@ export class ElNavSublabelSlot {}
   },
 })
 export class ElNavItem implements ElNavItemLevel {
+  protected readonly chevronRightIcon = elIconChevronRight;
+
   private readonly nav = inject(EL_NAV);
   private readonly parentItem = inject(EL_NAV_ITEM, {
     optional: true,
@@ -58,7 +61,7 @@ export class ElNavItem implements ElNavItemLevel {
   readonly value = input.required<string>();
   readonly label = input('');
   readonly sublabel = input('');
-  readonly icon = input('');
+  readonly icon = input<ElIconSource>('');
   readonly href = input<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
 

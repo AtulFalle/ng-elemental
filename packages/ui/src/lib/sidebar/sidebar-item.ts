@@ -9,7 +9,7 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { ElIcon } from '../icon/icon';
+import { ElIcon, type ElIconSource } from '../icon/icon';
 import { EL_SIDEBAR, EL_SIDEBAR_SECTION } from './sidebar.token';
 
 /** Your own icon, logo or avatar at the start of an item. */
@@ -43,8 +43,8 @@ export class ElSidebarLeading {}
 export class ElSidebarItem {
   /** Second line, for a workspace or an account row. */
   readonly sublabel = input('');
-  /** Icon name for `el-icon`. Without one, the closed sidebar shows the first letter. */
-  readonly icon = input('');
+  /** Icon object or name for `el-icon`. Without one, the closed sidebar shows the first letter. */
+  readonly icon = input<ElIconSource>('');
   readonly active = input(false, { transform: booleanAttribute });
 
   protected readonly context = inject(EL_SIDEBAR);

@@ -15,6 +15,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElButton } from '../button/button';
+import {
+  elIconChevronLeft,
+  elIconChevronRight,
+  elIconPause,
+  elIconPlay,
+} from '../icon/icons';
 import { ElCarouselSlide } from './carousel-slide';
 import { EL_CAROUSEL, type ElCarouselContext, type ElCarouselSize } from './carousel.token';
 import {
@@ -53,6 +59,11 @@ export { ElCarouselSlide } from './carousel-slide';
   },
 })
 export class ElCarousel implements ElCarouselContext {
+  protected readonly chevronLeftIcon = elIconChevronLeft;
+  protected readonly chevronRightIcon = elIconChevronRight;
+  protected readonly playIcon = elIconPlay;
+  protected readonly pauseIcon = elIconPause;
+
   readonly index = model(0);
   readonly loop = input(false, { transform: booleanAttribute });
   readonly autoplay = input(0, { transform: numberAttribute });

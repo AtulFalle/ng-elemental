@@ -31,7 +31,7 @@
           aria-hidden="true"
         >
           @if (step.completed()) {
-            <el-icon name="check" size="sm" />
+            <el-icon [icon]="checkIcon" size="sm" />
           } @else {
             {{ i + 1 }}
           }

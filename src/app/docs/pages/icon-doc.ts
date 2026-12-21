@@ -5,6 +5,11 @@ import {
   provideElIcons,
   type ElIconData,
 } from '@ng-elemental/ui/icon/icon';
+import {
+  elCoreIcons,
+  elIconCalendar,
+  elIconCircleCheck,
+} from '@ng-elemental/ui/icon/icons';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -19,11 +24,6 @@ const INVOICE: ElIconData = {
     { path: 'M5.75 3.75H18.25V20.25L15.1 18.25 12 20.25 8.9 18.25 5.75 20.25Z' },
     { path: 'M9 8.25H15M9 12.25H13' },
   ],
-};
-
-const PAID: ElIconData = {
-  name: 'paid',
-  shapes: [{ circle: [12, 12, 8.25] }, { path: 'M8.25 12.25 11 15 15.75 9.5' }],
 };
 
 const NEXT: ElIconData = {
@@ -45,10 +45,29 @@ const NEXT: ElIconData = {
     DocsSnippet,
     PropsTable,
   ],
-  providers: [provideElIcons(INVOICE, PAID)],
+  providers: [provideElIcons(INVOICE)],
   templateUrl: './icon-doc.html',
   styleUrl: './page.scss',
   styles: `
+    .icons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+      gap: var(--el-space-5) var(--el-space-2);
+      width: 100%;
+    }
+
+    .icons__item {
+      display: grid;
+      justify-items: center;
+      gap: var(--el-space-2);
+      color: var(--el-color-on-surface-variant);
+      font-size: 0.75rem;
+    }
+
+    .icons__item el-icon {
+      color: var(--el-color-on-surface);
+    }
+
     .icons__sizes {
       gap: var(--el-space-5);
     }
@@ -60,18 +79,25 @@ const NEXT: ElIconData = {
 })
 export class IconDocPage {
   protected readonly invoice = INVOICE;
-  protected readonly paid = PAID;
+  protected readonly paid = elIconCircleCheck;
+  protected readonly calendar = elIconCalendar;
+  protected readonly coreIcons = elCoreIcons;
   protected readonly next = NEXT;
 
   protected readonly addCode = 'npx @ng-elemental/cli add icon';
 
-  protected readonly importSnippet = `import { ElIcon, type ElIconData } from './ui/icon/icon';`;
+  protected readonly importSnippet = `import { ElIcon } from './ui/icon/icon';
+import { elIconCalendar } from './ui/icon/icons';`;
 
-  protected readonly usageSnippet = `<el-icon [icon]="invoice" />`;
+  protected readonly usageSnippet = `// in the class
+protected readonly calendar = elIconCalendar;
 
-  protected readonly heroCode = `<el-icon [icon]="invoice" size="lg" />
-<el-icon [icon]="paid" size="lg" />
-<el-icon [icon]="next" size="lg" />`;
+// in the template
+<el-icon [icon]="calendar" />`;
+
+  protected readonly heroCode = `<el-icon [icon]="check" />
+<el-icon [icon]="search" />
+<el-icon [icon]="calendar" />`;
 
   protected readonly dataCode = `// src/app/icons.ts
 import type { ElIconData } from './ui/icon/icon';
@@ -83,18 +109,15 @@ export const invoice: ElIconData = {
     { path: 'M9 8.25H15M9 12.25H13' },
   ],
 };
-
-export const paid: ElIconData = {
-  name: 'paid',
-  shapes: [{ circle: [12, 12, 8.25] }, { path: 'M8.25 12.25 11 15 15.75 9.5' }],
-};`;
+`;
 
   protected readonly provideCode = `// src/app/app.config.ts
 import { provideElIcons } from './ui/icon/icon';
-import { invoice, paid } from './icons';
+import { elCoreIcons } from './ui/icon/icons';
+import { invoice } from './icons';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideElIcons(invoice, paid)],
+  providers: [provideElIcons(...elCoreIcons, invoice)],
 };`;
 
   protected readonly nameCode = `<el-icon name="invoice" />
@@ -110,10 +133,10 @@ export const appConfig: ApplicationConfig = {
   protected readonly fontAwesomeStylesCode = `// src/styles.scss
 @use './app/ui/icon/fontawesome';`;
 
-  protected readonly sizeCode = `<el-icon [icon]="invoice" size="sm" />
-<el-icon [icon]="invoice" />
-<el-icon [icon]="invoice" size="lg" />
-<el-icon [icon]="invoice" size="lg" strokeWidth="1.25" />
+  protected readonly sizeCode = `<el-icon [icon]="calendar" size="sm" />
+<el-icon [icon]="calendar" />
+<el-icon [icon]="calendar" size="lg" />
+<el-icon [icon]="calendar" size="lg" strokeWidth="1.25" />
 
 <span class="paid"><el-icon [icon]="paid" /> Paid</span>
 
@@ -137,9 +160,9 @@ export const appConfig: ApplicationConfig = {
   protected readonly props: PropDefinition[] = [
     {
       name: 'icon',
-      type: 'ElIconData',
+      type: 'ElIconData | string',
       default: 'undefined',
-      description: 'The icon itself. Goes before name.',
+      description: 'The icon itself, or a name. Goes before name.',
     },
     {
       name: 'name',
@@ -151,7 +174,7 @@ export const appConfig: ApplicationConfig = {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: '14, 18 or 20 pixels.',
+      description: '16, 18 or 20 pixels.',
     },
     {
       name: 'strokeWidth',
@@ -192,6 +215,12 @@ export const appConfig: ApplicationConfig = {
       default: 'required',
       description:
         'Each has path (SVG path data), circle ([cx, cy, r]) or rect ([x, y, width, height, radius]). Add fill: true to paint it solid.',
+    },
+    {
+      name: 'aliases',
+      type: 'string[]',
+      default: '[]',
+      description: 'Other names that find the icon, with a warning in development.',
     },
     {
       name: 'mirror',

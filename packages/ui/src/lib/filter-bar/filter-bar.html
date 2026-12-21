@@ -22,7 +22,7 @@
         [attr.aria-label]="removeLabel(filter)"
         (click)="remove(filter, $index)"
       >
-        <el-icon name="xmark" size="sm" />
+        <el-icon [icon]="closeIcon" size="sm" />
       </button>
     </li>
     }

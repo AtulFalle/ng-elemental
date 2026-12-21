@@ -1,7 +1,7 @@
 <span class="el-sidebar-item__leading">
   <ng-content select="[elSidebarLeading]" />
-  @if (icon(); as name) {
-  <el-icon [name]="name" size="sm" />
+  @if (icon(); as shown) {
+  <el-icon [icon]="shown" size="sm" />
   } @if (initial(); as letter) {
   <span class="el-sidebar-item__initial" aria-hidden="true">{{ letter }}</span>
   }

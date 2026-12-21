@@ -35,8 +35,8 @@ describe('add tabs e2e', () => {
       );
       expect(tabsHtml).toContain('el-tabs__list');
       expect(tabsHtml).toContain('el-tabs__arrow');
-      expect(tabsHtml).toContain('chevron-left');
-      expect(tabsHtml).toContain('chevron-right');
+      expect(tabsHtml).toContain('chevronLeftIcon');
+      expect(tabsHtml).toContain('chevronRightIcon');
       expect(tabsHtml).toContain('ngTemplateOutlet');
       expect(tabsHtml).toContain('<ng-content');
 

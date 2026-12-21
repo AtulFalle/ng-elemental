@@ -11,7 +11,7 @@
         [attr.aria-controls]="groupId()"
         (click)="onToggleExpand($event)"
       >
-        <el-icon name="chevron-right" size="sm" />
+        <el-icon [icon]="chevronRightIcon" size="sm" />
       </button>
     }
 
@@ -30,7 +30,7 @@
           [class.el-nav-item__chevron--expanded]="expanded()"
           aria-hidden="true"
         >
-          <el-icon name="chevron-right" size="sm" />
+          <el-icon [icon]="chevronRightIcon" size="sm" />
         </span>
         <ng-container *ngTemplateOutlet="rowBody" />
       </button>
@@ -79,7 +79,7 @@
   <span class="el-nav-item__leading">
     <ng-content select="[elNavLeading]" />
     @if (showFallbackIcon()) {
-      <el-icon [name]="icon()" size="sm" />
+      <el-icon [icon]="icon()" size="sm" />
     }
   </span>
 

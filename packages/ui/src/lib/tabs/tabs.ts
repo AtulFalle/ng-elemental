@@ -16,6 +16,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconChevronLeft, elIconChevronRight } from '../icon/icons';
 import { type ElIndicator, elSelectionIndicator } from '../motion/motion';
 import { ElTab } from './tab';
 
@@ -36,6 +37,9 @@ export { ElTab, ElTabContent, ElTabLabel } from './tab';
   },
 })
 export class ElTabs {
+  protected readonly chevronLeftIcon = elIconChevronLeft;
+  protected readonly chevronRightIcon = elIconChevronRight;
+
   private static nextId = 0;
 
   readonly value = model<string>('');

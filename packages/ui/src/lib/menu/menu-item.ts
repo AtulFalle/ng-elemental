@@ -9,7 +9,8 @@ import {
   input,
   output,
 } from '@angular/core';
-import { ElIcon } from '../icon/icon';
+import { ElIcon, type ElIconSource } from '../icon/icon';
+import { elIconCheck, elIconChevronRight } from '../icon/icons';
 import { EL_MENU } from './menu.token';
 import type { ElMenuItemType, ElMenuItemVariant } from './menu.token';
 import { ElMenuTrigger } from './menu-trigger';
@@ -36,6 +37,9 @@ import { ElMenuTrigger } from './menu-trigger';
   },
 })
 export class ElMenuItem {
+  protected readonly checkIcon = elIconCheck;
+  protected readonly chevronRightIcon = elIconChevronRight;
+
   private static nextId = 0;
 
   private readonly nearestMenu = inject(EL_MENU);
@@ -50,7 +54,7 @@ export class ElMenuItem {
 
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly checked = input(false, { transform: booleanAttribute });
-  readonly icon = input('');
+  readonly icon = input<ElIconSource>('');
   readonly shortcut = input('');
   readonly type = input<ElMenuItemType>('item');
   readonly variant = input<ElMenuItemVariant>('default');

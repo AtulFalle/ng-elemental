@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconCheck } from '../icon/icons';
 
 export type ElCheckboxLabelPosition = 'left' | 'right';
 
@@ -20,6 +21,8 @@ export type ElCheckboxLabelPosition = 'left' | 'right';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ElCheckbox {
+  protected readonly checkIcon = elIconCheck;
+
   readonly checked = model(false);
   readonly indeterminate = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });

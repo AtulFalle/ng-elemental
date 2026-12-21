@@ -41,7 +41,7 @@
                   }
                   <el-icon
                     class="el-table__sort-icon"
-                    [name]="sortIcon(column.name())"
+                    [icon]="sortIcon(column.name())"
                     size="sm"
                   />
                 </button>
@@ -78,7 +78,7 @@
               <el-empty-state
                 class="el-table__status-fallback"
                 size="sm"
-                icon="inbox"
+                [icon]="inboxIcon"
                 title="No rows"
               />
             </div>
@@ -111,7 +111,7 @@
                     <el-icon
                       class="el-table__expand-icon"
                       [class.el-table__expand-icon--open]="isExpanded(item.id)"
-                      name="chevron-down"
+                      [icon]="chevronDownIcon"
                       size="sm"
                     />
                     <span class="el-table__sr-only">

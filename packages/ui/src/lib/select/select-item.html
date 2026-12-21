@@ -5,7 +5,7 @@
     aria-hidden="true"
   >
     @if (selected()) {
-      <el-icon class="el-select-item__check-icon" name="check" size="sm" />
+      <el-icon class="el-select-item__check-icon" [icon]="checkIcon" size="sm" />
     }
   </span>
 }

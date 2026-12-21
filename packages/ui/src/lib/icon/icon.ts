@@ -10,12 +10,13 @@ import {
   isDevMode,
   numberAttribute,
 } from '@angular/core';
-import { EL_ICONS, findElIcon, type ElIconData } from './icon-data';
+import { EL_ICONS, findElIcon, type ElIconSource } from './icon-data';
 
 export {
   provideElIcons,
   type ElIconData,
   type ElIconShape,
+  type ElIconSource,
 } from './icon-data';
 
 export type ElIconVariant = 'solid' | 'regular' | 'brands';
@@ -44,8 +45,8 @@ export class ElIcon {
 
   /** Name of an icon registered with `provideElIcons`. */
   readonly name = input('');
-  /** The icon itself. Goes before `name`. */
-  readonly icon = input<ElIconData>();
+  /** The icon itself, or a name. Goes before `name`. */
+  readonly icon = input<ElIconSource>();
   /** Style of the icon font. Registered icons have one style and ignore it. */
   readonly variant = input<ElIconVariant>('solid');
   readonly size = input<ElIconSize>('md');
@@ -54,11 +55,17 @@ export class ElIcon {
   readonly label = input('');
   readonly decorative = input(true, { transform: booleanAttribute });
 
-  private readonly trimmedName = computed(() => this.name().trim());
+  private readonly trimmedName = computed(() => {
+    const icon = this.icon();
+    return (typeof icon === 'string' ? icon : this.name()).trim();
+  });
 
-  protected readonly data = computed(
-    () => this.icon() ?? findElIcon(this.sets, this.trimmedName()),
-  );
+  protected readonly data = computed(() => {
+    const icon = this.icon();
+    return icon && typeof icon !== 'string'
+      ? icon
+      : findElIcon(this.sets, this.trimmedName());
+  });
 
   protected readonly classes = computed(() => {
     const classes = ['el-icon', `el-icon--${this.size()}`];
@@ -74,12 +81,22 @@ export class ElIcon {
   constructor() {
     if (isDevMode()) {
       effect(() => {
+        const icon = this.icon();
         const name = this.trimmedName();
-        if (name && !this.data() && !this.font && !warnedNames.has(name)) {
+        if (!name || (icon && typeof icon !== 'string')) {
+          return;
+        }
+        const data = this.data();
+        if (data ? data.name === name : this.font) {
+          return;
+        }
+        if (!warnedNames.has(name)) {
           warnedNames.add(name);
           console.warn(
-            `el-icon: there is no icon named "${name}". Register it with provideElIcons(), ` +
-              'or add provideElFontAwesome() to use Font Awesome names.',
+            data
+              ? `el-icon: "${name}" is another name of "${data.name}". Use "${data.name}".`
+              : `el-icon: there is no icon named "${name}". Register it with provideElIcons(), ` +
+                  'or add provideElFontAwesome() to use Font Awesome names.',
           );
         }
       });

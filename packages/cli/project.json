@@ -45,6 +45,11 @@
             "output": "registry/icon"
           },
           {
+            "glob": "icons.ts",
+            "input": "packages/ui/src/lib/icon",
+            "output": "registry/icon"
+          },
+          {
             "glob": "font-awesome.ts",
             "input": "packages/ui/src/lib/icon",
             "output": "registry/icon"

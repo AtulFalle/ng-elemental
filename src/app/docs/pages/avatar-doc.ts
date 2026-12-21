@@ -109,10 +109,10 @@ ui/avatar/avatar.scss`;
     },
     {
       name: 'icon',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
       description:
-        "Font Awesome name without the fa- prefix. Shown when there is no image and no initials. Falls back to 'user'.",
+        "Icon object or name. Shown when there is no image and no initials. A person by default.",
     },
     {
       name: 'size',

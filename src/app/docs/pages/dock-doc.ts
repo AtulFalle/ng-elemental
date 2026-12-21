@@ -205,10 +205,10 @@ ui/dock/dock-item.scss`;
     },
     {
       name: 'icon',
-      type: 'string',
+      type: 'string | ElIconData',
       default: '—',
       description:
-        'el-dock-item. Icon name for el-icon. Leave it out to project your own content.',
+        'el-dock-item. Icon object or name. Leave it out to project your own content.',
     },
     {
       name: 'active',

@@ -9,8 +9,8 @@
   (click)="activated.emit()"
 >
   <span class="el-dock-item__content">
-    @if (icon(); as name) {
-    <el-icon [name]="name" size="md" />
+    @if (icon(); as shown) {
+    <el-icon [icon]="shown" size="md" />
     }
     <ng-content />
   </span>

@@ -7,7 +7,8 @@ import {
   model,
   output,
 } from '@angular/core';
-import { ElIcon } from '../icon/icon';
+import { ElIcon, type ElIconSource } from '../icon/icon';
+import { elIconCheck, elIconX } from '../icon/icons';
 
 export type ElChipType = 'assist' | 'filter' | 'suggestion';
 export type ElChipAppearance = 'outlined' | 'filled' | 'elevated';
@@ -24,11 +25,13 @@ export type ElChipColor = 'neutral' | 'success' | 'error' | 'warning' | 'info';
   },
 })
 export class ElChip {
+  protected readonly closeIcon = elIconX;
+
   readonly type = input<ElChipType>('assist');
   readonly appearance = input<ElChipAppearance>('outlined');
   readonly color = input<ElChipColor>('neutral');
-  /** Font Awesome icon name for the start icon (without `fa-` prefix). */
-  readonly iconStart = input('');
+  /** Icon before the label. A selected filter chip shows a check instead. */
+  readonly iconStart = input<ElIconSource>('');
   readonly selected = model(false);
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly removable = input(false, { transform: booleanAttribute });
@@ -43,9 +46,9 @@ export class ElChip {
     () => this.isFilter() && this.selected(),
   );
 
-  protected readonly startIconName = computed(() => {
+  protected readonly startIcon = computed(() => {
     if (this.isSelected()) {
-      return 'check';
+      return elIconCheck;
     }
 
     return this.iconStart() || null;
@@ -68,7 +71,7 @@ export class ElChip {
     'el-chip--elevated': this.surface() === 'elevated',
     'el-chip--selected': this.isSelected(),
     'el-chip--disabled': this.disabled(),
-    'el-chip--with-icon-start': !!this.startIconName(),
+    'el-chip--with-icon-start': !!this.startIcon(),
     [`el-chip--${this.color()}`]: this.color() !== 'neutral',
   }));
 

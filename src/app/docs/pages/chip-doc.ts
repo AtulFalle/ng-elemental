@@ -173,9 +173,9 @@ ui/chip/chip.scss`;
     },
     {
       name: 'iconStart',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
-      description: 'Font Awesome name of the start icon. A selected filter chip shows a check instead.',
+      description: 'Icon object or name at the start. A selected filter chip shows a check instead.',
     },
     {
       name: 'removable',

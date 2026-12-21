@@ -4,7 +4,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { ElIcon, type ElIconSize } from '../icon/icon';
+import { ElIcon, type ElIconSize, type ElIconSource } from '../icon/icon';
 
 export type ElEmptyStateSize = 'sm' | 'md' | 'lg';
 
@@ -23,7 +23,7 @@ export type ElEmptyStateSize = 'sm' | 'md' | 'lg';
   },
 })
 export class ElEmptyState {
-  readonly icon = input('');
+  readonly icon = input<ElIconSource>('');
   readonly title = input('');
   readonly description = input('');
   readonly size = input<ElEmptyStateSize>('md');

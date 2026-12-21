@@ -18,6 +18,7 @@ import {
   ElIcon,
   type ElIconSize,
 } from '../icon/icon';
+import { elIconChevronDown } from '../icon/icons';
 import {
   ElInput,
   ElInputSuffix,
@@ -64,6 +65,8 @@ export { ElInputPrefix, ElInputSuffix } from '../input/input';
   },
 })
 export class ElAutocomplete implements ElAutocompleteContext {
+  protected readonly chevronDownIcon = elIconChevronDown;
+
   private static nextId = 0;
 
   private readonly elementRef = inject(ElementRef<HTMLElement>);

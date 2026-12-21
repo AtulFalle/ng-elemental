@@ -5,7 +5,7 @@ import {
   Directive,
   input,
 } from '@angular/core';
-import { ElIcon } from '../icon/icon';
+import { ElIcon, type ElIconSource } from '../icon/icon';
 
 export type ElTimelineItemTone =
   'neutral' | 'primary' | 'success' | 'warning' | 'error';
@@ -39,8 +39,8 @@ export class ElTimelineItem {
   readonly time = input('');
   /** Machine-readable value for the `<time datetime>` attribute (ISO 8601). */
   readonly datetime = input('');
-  /** Font Awesome icon name for the marker. Without it the marker is a dot. */
-  readonly icon = input('');
+  /** Icon of the marker. Without it the marker is a dot. */
+  readonly icon = input<ElIconSource>('');
   /** Marker colour. Decorative only: say the status in `title` too. */
   readonly tone = input<ElTimelineItemTone>('neutral');
 

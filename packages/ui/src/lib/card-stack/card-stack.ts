@@ -23,6 +23,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import {
+  elIconChevronLeft,
+  elIconChevronRight,
+  elIconPause,
+  elIconPlay,
+} from '../icon/icons';
 import { ElMotion, elRafLoop } from '../motion/motion';
 
 export type ElCardStackMode = 'cycle' | 'dismiss';
@@ -93,6 +99,11 @@ export class ElStackCard {
   },
 })
 export class ElCardStack {
+  protected readonly chevronLeftIcon = elIconChevronLeft;
+  protected readonly chevronRightIcon = elIconChevronRight;
+  protected readonly playIcon = elIconPlay;
+  protected readonly pauseIcon = elIconPause;
+
   /** `cycle` puts the top card at the back; `dismiss` takes it off the pile. */
   readonly mode = input<ElCardStackMode>('cycle');
   /** Cards that show, including the top one. */

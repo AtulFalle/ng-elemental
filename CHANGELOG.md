@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `ElIcon` draws inline SVG from small icon objects: `[icon]="invoice"`, or `name` for icons registered with `provideElIcons(...)` in the app, a route or a component. New `strokeWidth`, icons that flip in right-to-left text (`mirror`), and only the icons an app uses are in its bundle. Decorative icons no longer have `role="img"`
+- **The library has its own icons.** 40 of them, drawn for it, are in `ui/icon/icons.ts` as consts such as `elIconCheck`. All components use them, so chevrons, checks and spinners need no Font Awesome. Icon inputs (`icon`, `iconStart`, `iconEnd`, tree nodes) take such a const as well as a name. Update `icon` first with `add icon --force`, then the components
+- `--el-icon-size-sm` is 1rem (was 0.875rem), because line icons look smaller than solid ones
+- Left and right chevrons and arrows inside components point the other way in right-to-left text
+- `ElButton`: the spinner of `loading` turns. It holds still under reduced motion
 - **Font Awesome names need a provider.** If you update your copy of `icon` with `--force`, add `provideElFontAwesome()` from `ui/icon/font-awesome` to the providers in `app.config.ts`. Without it, a name that is not registered draws nothing and warns in development
 - New default colours: neutral greys instead of blue-tinted ones, softer borders (`--el-color-outline-variant`) on cards, dialogs, chips, segmented buttons and the column selector, and a lighter secondary button. `--el-color-outline` stays for controls that need 3:1 contrast. `--el-color-error` now reaches 4.5:1 as text in both modes; in dark mode it is a light red with dark text on it, like the other status colours. New `--el-shadow-xs`. A project that already copied `tokens.scss` keeps its colours until it adds `theme` again
 - `ElButton`: medium weight (500), `md` is 2.5rem high to match inputs (was 2.25rem) and `lg` 3rem (was 2.75rem). `ElCard` has 1.25rem padding in the body and footer. The card no longer clips its content, so an `ElSelect` in it can open past its edge; media is still cut to the corners

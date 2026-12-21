@@ -15,9 +15,9 @@
     [attr.aria-label]="ariaLabel() || null"
     (click)="onChipClick()"
   >
-    @if (startIconName()) {
+    @if (startIcon()) {
       <span class="el-chip__icon-start">
-        <el-icon [name]="startIconName()!" size="sm" />
+        <el-icon [icon]="startIcon()!" size="sm" />
       </span>
     } @else {
       <span class="el-chip__icon-start">
@@ -41,7 +41,7 @@
       [attr.aria-label]="removeLabel()"
       (click)="onRemoveClick($event)"
     >
-      <el-icon name="xmark" size="sm" />
+      <el-icon [icon]="closeIcon" size="sm" />
     </button>
   }
 </span>

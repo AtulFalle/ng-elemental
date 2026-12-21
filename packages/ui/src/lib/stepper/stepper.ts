@@ -11,6 +11,7 @@ import {
   ElementRef,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconCheck } from '../icon/icons';
 import { ElStep } from './step';
 
 export { ElStep, ElStepContent, ElStepLabel } from './step';
@@ -32,6 +33,8 @@ export type ElStepperOrientation = 'horizontal' | 'vertical';
   },
 })
 export class ElStepper {
+  protected readonly checkIcon = elIconCheck;
+
   private static nextId = 0;
 
   readonly value = model<string>('');

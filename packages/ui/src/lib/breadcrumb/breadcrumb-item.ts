@@ -6,6 +6,7 @@ import {
   input,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconChevronRight } from '../icon/icons';
 
 @Component({
   selector: 'el-breadcrumb-item',
@@ -19,6 +20,8 @@ import { ElIcon } from '../icon/icon';
   },
 })
 export class ElBreadcrumbItem {
+  protected readonly chevronRightIcon = elIconChevronRight;
+
   readonly href = input<string>();
   readonly current = input(false, { transform: booleanAttribute });
 

@@ -1,3 +1,5 @@
+import type { ElIconSource } from '../icon/icon';
+
 export interface ElTreeNode {
   id: string;
   label: string;
@@ -5,7 +7,7 @@ export interface ElTreeNode {
   hasChildren?: boolean;
   hasMore?: boolean;
   disabled?: boolean;
-  icon?: string;
+  icon?: ElIconSource;
 }
 
 export type ElTreeCheckState = 'checked' | 'unchecked' | 'indeterminate';

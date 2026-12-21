@@ -24,7 +24,7 @@ describe('add snackbar e2e', () => {
       expect(snackbarHtml).toContain('elSnackbarActions');
       expect(snackbarHtml).toContain('<ng-content');
       expect(snackbarHtml).toContain('el-button');
-      expect(snackbarHtml).toContain('xmark');
+      expect(snackbarHtml).toContain('closeIcon');
 
       const snackbarScss = await readFile(
         componentUiPath(tmp, 'snackbar', 'snackbar.scss'),

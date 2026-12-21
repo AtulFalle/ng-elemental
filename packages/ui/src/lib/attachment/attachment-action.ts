@@ -6,7 +6,9 @@ import {
   input,
   output,
 } from '@angular/core';
+import type { ElIconSource } from '../icon/icon';
 import { ElButton, type ElButtonSize } from '../button/button';
+import { elIconX } from '../icon/icons';
 
 @Component({
   selector: 'el-attachment-action',
@@ -21,8 +23,8 @@ import { ElButton, type ElButtonSize } from '../button/button';
 export class ElAttachmentAction {
   /** Accessible name for icon-only actions. */
   readonly ariaLabel = input.required<string>();
-  /** Font Awesome icon name without `fa-` prefix. */
-  readonly icon = input('xmark');
+  /** Icon of the button. */
+  readonly icon = input<ElIconSource>(elIconX);
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly size = input<ElButtonSize>('sm');
 

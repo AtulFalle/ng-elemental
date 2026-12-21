@@ -19,15 +19,14 @@
 >
   @if (loading()) {
     <el-icon
-      class="el-button__icon"
-      name="spinner"
-      [variant]="iconVariant()"
+      class="el-button__icon el-button__icon--spinning"
+      [icon]="spinnerIcon"
       [size]="iconSize()"
     />
   } @else if (iconStart()) {
     <el-icon
       class="el-button__icon"
-      [name]="iconStart()"
+      [icon]="iconStart()"
       [variant]="iconVariant()"
       [size]="iconSize()"
     />
@@ -42,7 +41,7 @@
   @if (!loading() && iconEnd()) {
     <el-icon
       class="el-button__icon"
-      [name]="iconEnd()"
+      [icon]="iconEnd()"
       [variant]="iconVariant()"
       [size]="iconSize()"
     />

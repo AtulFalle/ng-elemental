@@ -49,7 +49,7 @@ describe('add autocomplete e2e', () => {
       expect(autocompleteHtml).toContain('el-input');
       expect(autocompleteHtml).toContain('role="combobox"');
       expect(autocompleteHtml).toContain('role="listbox"');
-      expect(autocompleteHtml).toContain('chevron-down');
+      expect(autocompleteHtml).toContain('chevronDownIcon');
 
       const autocompleteScss = await readFile(
         componentUiPath(tmp, 'autocomplete', 'autocomplete.scss'),

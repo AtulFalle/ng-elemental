@@ -99,6 +99,11 @@
 
     &--expanded:not(.el-tree-item__chevron--loading) {
       transform: rotate(90deg);
+
+      // The chevron already points the other way here.
+      &:dir(rtl) {
+        transform: rotate(-90deg);
+      }
     }
 
     &--loading {

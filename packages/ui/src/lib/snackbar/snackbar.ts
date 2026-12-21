@@ -14,6 +14,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ElButton } from '../button/button';
+import { elIconX } from '../icon/icons';
 import { elLeave, ElMotion } from '../motion/motion';
 
 export type ElSnackbarColor = 'neutral' | 'success' | 'error' | 'warning' | 'info';
@@ -33,6 +34,8 @@ export type ElSnackbarPosition = 'bottom' | 'top';
   },
 })
 export class ElSnackbar {
+  protected readonly closeIcon = elIconX;
+
   private readonly destroyRef = inject(DestroyRef);
 
   readonly open = model(false);

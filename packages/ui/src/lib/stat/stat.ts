@@ -6,6 +6,7 @@ import {
   input,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconArrowDown, elIconArrowUp, elIconMinus } from '../icon/icons';
 
 export type ElStatTrend = 'up' | 'down' | 'neutral';
 export type ElStatSize = 'sm' | 'md' | 'lg';
@@ -88,7 +89,7 @@ export class ElStat {
 
   protected readonly trendIcon = computed(
     () =>
-      ({ up: 'arrow-up', down: 'arrow-down', neutral: 'minus' })[
+      ({ up: elIconArrowUp, down: elIconArrowDown, neutral: elIconMinus })[
         this.resolvedTrend()
       ],
   );

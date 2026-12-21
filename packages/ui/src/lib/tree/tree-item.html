@@ -11,7 +11,7 @@
         [attr.aria-label]="expandLabel()"
         (click)="onToggleExpand($event)"
       >
-        <el-icon [name]="chevronName()" size="sm" />
+        <el-icon [icon]="chevronIcon()" size="sm" />
       </button>
     } @else {
       <span class="el-tree-item__chevron el-tree-item__chevron--leaf" aria-hidden="true"></span>
@@ -32,7 +32,7 @@
     <span class="el-tree-item__leading">
       <ng-content select="[elTreeLeading]" />
       @if (showFallbackIcon()) {
-        <el-icon [name]="icon()" size="sm" />
+        <el-icon [icon]="icon()" size="sm" />
       }
     </span>
 

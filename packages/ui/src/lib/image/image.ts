@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconImage } from '../icon/icons';
 
 export type ElImageFit = 'cover' | 'contain';
 export type ElImageRadius = 'none' | 'sm' | 'md' | 'lg';
@@ -52,6 +53,8 @@ export function resolveImageSource(
   },
 })
 export class ElImage {
+  protected readonly imageIcon = elIconImage;
+
   readonly src = input.required<string>();
   /** Describes the image. Use an empty string for decorative images. */
   readonly alt = input.required<string>();

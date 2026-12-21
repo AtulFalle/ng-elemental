@@ -237,9 +237,9 @@ ui/attachment/attachment.token.ts`;
     },
     {
       name: 'icon',
-      type: 'string',
-      default: "'xmark'",
-      description: 'Font Awesome icon name (without fa- prefix).',
+      type: 'string | ElIconData',
+      default: 'elIconX',
+      description: 'Icon object or name.',
     },
     {
       name: 'size',

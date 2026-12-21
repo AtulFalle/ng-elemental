@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { ElButton } from '../button/button';
 import { ElIcon } from '../icon/icon';
+import { elIconX } from '../icon/icons';
 
 /** One applied filter, shown as a removable chip. */
 export interface ElFilter {
@@ -78,6 +79,8 @@ export function removeFilter(
   },
 })
 export class ElFilterBar {
+  protected readonly closeIcon = elIconX;
+
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
 

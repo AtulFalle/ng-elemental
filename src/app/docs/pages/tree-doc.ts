@@ -802,9 +802,9 @@ ui/tree/tree-virtual.ts`;
     },
     {
       name: 'icon',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
-      description: 'Optional Font Awesome name when no leading slot is projected.',
+      description: 'Icon object or name, when no leading slot is projected.',
     },
     {
       name: 'hasChildren',

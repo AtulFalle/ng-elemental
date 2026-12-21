@@ -13,7 +13,7 @@
     />
   } @else if (showInitials()) {
     <span class="el-avatar__initials">{{ initials() }}</span>
-  } @else if (iconName(); as name) {
-    <el-icon class="el-avatar__icon" [name]="name" [size]="iconSize()" />
+  } @else if (shownIcon(); as shown) {
+    <el-icon class="el-avatar__icon" [icon]="shown" [size]="iconSize()" />
   }
 </span>

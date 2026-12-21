@@ -94,10 +94,10 @@ ui/empty-state/empty-state.scss`;
   protected readonly props: PropDefinition[] = [
     {
       name: 'icon',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
       description:
-        'Font Awesome name shown above the title. Left out when empty.',
+        'Icon object or name, above the title. Left out when empty.',
     },
     {
       name: 'title',

@@ -19,7 +19,7 @@
   </span>
   <el-icon
     class="el-date-range-picker__icon"
-    name="calendar"
+    [icon]="calendarIcon"
     [size]="size()"
   />
 </button>
@@ -42,7 +42,7 @@
         [disabled]="disabled() || !canGoPrev()"
         (click)="shiftMonth(-1)"
       >
-        <el-icon name="chevron-left" size="sm" />
+        <el-icon [icon]="chevronLeftIcon" size="sm" />
       </button>
 
       <div
@@ -88,7 +88,7 @@
         [disabled]="disabled() || !canGoNext()"
         (click)="shiftMonth(1)"
       >
-        <el-icon name="chevron-right" size="sm" />
+        <el-icon [icon]="chevronRightIcon" size="sm" />
       </button>
     </div>
 

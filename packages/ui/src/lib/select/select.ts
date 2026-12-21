@@ -19,6 +19,7 @@ import type {
   ElSelectOptionView,
 } from './select.token';
 import { ElIcon, type ElIconSize } from '../icon/icon';
+import { elIconChevronDown } from '../icon/icons';
 import { EL_SELECT } from './select.token';
 import { ElSelectValue } from './select-value';
 
@@ -56,6 +57,8 @@ export {
   },
 })
 export class ElSelect implements ElSelectContext {
+  protected readonly chevronDownIcon = elIconChevronDown;
+
   private static nextId = 0;
 
   private readonly elementRef = inject(ElementRef<HTMLElement>);

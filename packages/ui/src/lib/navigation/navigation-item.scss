@@ -66,6 +66,11 @@
 
     &--expanded {
       transform: rotate(90deg);
+
+      // The chevron already points the other way here.
+      &:dir(rtl) {
+        transform: rotate(-90deg);
+      }
     }
   }
 
@@ -271,15 +276,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .el-nav-item__chevron--expanded {
-    transform: none;
-  }
-
-  .el-nav-item__chevron--expanded el-icon,
-  .el-nav-item__chevron--expanded .el-icon {
-    transform: rotate(90deg);
-  }
-
   .el-nav-item__control,
   .el-nav-item__chevron {
     transition: none;

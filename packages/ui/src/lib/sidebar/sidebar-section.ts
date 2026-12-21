@@ -9,6 +9,7 @@ import {
   model,
   untracked,
 } from '@angular/core';
+import type { ElIconSource } from '../icon/icon';
 import { ElSidebarItem } from './sidebar-item';
 import { EL_SIDEBAR, EL_SIDEBAR_SECTION } from './sidebar.token';
 
@@ -33,7 +34,7 @@ export class ElSidebarSection {
   private static nextId = 0;
 
   readonly label = input.required<string>();
-  readonly icon = input('');
+  readonly icon = input<ElIconSource>('');
   readonly open = model(false);
 
   protected readonly id = `el-sidebar-section-${ElSidebarSection.nextId++}`;

@@ -7,7 +7,14 @@ import {
   output,
 } from '@angular/core';
 import { ElButton } from '../button/button';
-import { ElIcon } from '../icon/icon';
+import { ElIcon, type ElIconData, type ElIconSource } from '../icon/icon';
+import {
+  elIconCircleCheck,
+  elIconCircleInfo,
+  elIconCircleX,
+  elIconWarning,
+  elIconX,
+} from '../icon/icons';
 import type { ElToastColor } from './toast.service';
 
 export type { ElToastColor } from './toast.service';
@@ -17,12 +24,12 @@ export {
   type ElToastRecord,
 } from './toast.service';
 
-const DEFAULT_ICONS: Record<ElToastColor, string> = {
-  success: 'circle-check',
-  error: 'circle-xmark',
-  warning: 'triangle-exclamation',
-  info: 'circle-info',
-  neutral: 'circle-info',
+const DEFAULT_ICONS: Record<ElToastColor, ElIconData> = {
+  success: elIconCircleCheck,
+  error: elIconCircleX,
+  warning: elIconWarning,
+  info: elIconCircleInfo,
+  neutral: elIconCircleInfo,
 };
 
 @Component({
@@ -37,9 +44,11 @@ const DEFAULT_ICONS: Record<ElToastColor, string> = {
   },
 })
 export class ElToast {
+  protected readonly closeIcon = elIconX;
+
   readonly color = input<ElToastColor>('neutral');
   readonly title = input('');
-  readonly icon = input<string | undefined>(undefined);
+  readonly icon = input<ElIconSource | undefined>(undefined);
   readonly dismissible = input(true, { transform: booleanAttribute });
   readonly dismissed = output<void>();
 
