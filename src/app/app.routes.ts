@@ -391,6 +391,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/navigation-doc').then((m) => m.NavigationDocPage),
       },
       {
+        path: 'components/sidebar',
+        loadComponent: () =>
+          import('./docs/pages/sidebar-doc').then((m) => m.SidebarDocPage),
+      },
+      {
         path: 'components/tooltip',
         loadComponent: () =>
           import('./docs/pages/tooltip-doc').then((m) => m.TooltipDocPage),

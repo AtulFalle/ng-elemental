@@ -1,0 +1,131 @@
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--el-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--el-radius-sm);
+  background: transparent;
+  color: var(--el-color-on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+:host(:hover),
+:host([aria-expanded='true'][aria-haspopup]) {
+  background: var(--el-color-surface-container);
+}
+
+:host([aria-current]) {
+  background: var(--el-color-surface-container-high);
+  font-weight: 500;
+}
+
+:host(:focus-visible) {
+  outline: var(--el-border-width-thick) solid var(--el-color-primary);
+  outline-offset: -2px;
+}
+
+:host(:disabled),
+:host([aria-disabled='true']) {
+  color: var(--el-color-disabled);
+  cursor: not-allowed;
+}
+
+:host(.el-sidebar-item--tall) {
+  min-height: 3rem;
+  padding-inline: var(--el-space-1);
+}
+
+:host(.el-sidebar-item--nested) {
+  min-height: 2rem;
+  padding: 0.25rem var(--el-space-2);
+}
+
+.el-sidebar-item {
+  &__leading {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1rem;
+    color: var(--el-color-on-surface-variant);
+
+    &:not(:has(> *)) {
+      display: none;
+    }
+  }
+
+  &__initial {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  &__copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    transition: opacity calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
+  }
+
+  &__label,
+  &__sublabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__sublabel {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  &__trailing {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--el-space-1);
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+:host([aria-current]) .el-sidebar-item__leading,
+:host(:is(:disabled, [aria-disabled='true'])) .el-sidebar-item__leading {
+  color: inherit;
+}
+
+:host(.el-sidebar-item--tall) .el-sidebar-item__leading {
+  width: 2rem;
+}
+
+// Still in the page, so the item keeps its accessible name.
+:host(.el-sidebar-item--collapsed)
+  :is(.el-sidebar-item__copy, .el-sidebar-item__trailing) {
+  opacity: 0;
+}
+
+@media (forced-colors: active) {
+  :host([aria-current]) {
+    outline: var(--el-border-width) solid;
+    outline-offset: -1px;
+  }
+}

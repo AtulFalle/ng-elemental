@@ -1,0 +1,20 @@
+:host {
+  --el-sidebar-width: 16rem;
+  --el-sidebar-width-icon: 3.5rem;
+  --el-sidebar-height: 100dvh;
+  --el-sidebar-top: 0;
+
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--el-sidebar-height);
+  background: var(--el-color-surface);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+.el-sidebar-layout__content {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+}

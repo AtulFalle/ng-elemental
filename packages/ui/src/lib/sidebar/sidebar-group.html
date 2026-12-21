@@ -1,0 +1,48 @@
+@if (label()) {
+<div
+  class="el-sidebar-group__heading"
+  [attr.inert]="context.collapsed() ? '' : null"
+>
+  @if (collapsible()) {
+  <button
+    type="button"
+    class="el-sidebar-group__label el-sidebar-group__toggle"
+    [id]="id + '-label'"
+    [attr.aria-expanded]="shown()"
+    [attr.aria-controls]="id"
+    (click)="open.set(!open())"
+  >
+    {{ label() }}
+    <svg
+      class="el-sidebar-group__chevron"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m3.5 6 4.5 4.5L12.5 6" />
+    </svg>
+  </button>
+  } @else {
+  <span class="el-sidebar-group__label" [id]="id + '-label'"
+    >{{ label() }}</span
+  >
+  }
+  <span class="el-sidebar-group__action"
+    ><ng-content select="[elSidebarGroupAction]"
+  /></span>
+</div>
+}
+<div class="el-sidebar-group__reveal" [attr.inert]="shown() ? null : ''">
+  <div
+    class="el-sidebar-group__items"
+    role="group"
+    [id]="id"
+    [attr.aria-labelledby]="label() ? id + '-label' : null"
+  >
+    <ng-content />
+  </div>
+</div>

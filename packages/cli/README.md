@@ -153,6 +153,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `navigation` | `el-nav`, `el-nav-item`, `el-nav-heading` | `ElNav`, `ElNavItem`, `ElNavHeading` |
 | `tooltip` | `[elTooltip]` | `ElTooltip` |
 | `menu` | `el-menu`, `el-menu-panel`, `el-menu-item` | `ElMenu`, `ElMenuPanel`, `ElMenuItem`, `ElMenuTrigger` |
+| `sidebar` | `el-sidebar-layout`, `el-sidebar`, `el-sidebar-group`, `el-sidebar-section`, `[elSidebarItem]`, `el-sidebar-trigger` | `ElSidebarLayout`, `ElSidebar`, `ElSidebarGroup`, `ElSidebarSection`, `ElSidebarItem`, `ElSidebarTrigger` |
 | `menubar` | `el-menubar` | `ElMenubar` |
 | `command` | `el-command`, `el-command-group`, `el-command-item` | `ElCommand`, `ElCommandGroup`, `ElCommandItem` |
 | `popover` | `el-popover`, `el-popover-panel` | `ElPopover`, `ElPopoverPanel`, `ElPopoverTrigger` |

@@ -879,6 +879,61 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'sidebar',
+    kind: 'component',
+    title: 'Sidebar',
+    description:
+      'App shell with a sidebar next to the content: header, footer, groups, nested sections and items on your own links or buttons. Closes to a strip of icons with tooltips or goes off-screen, and is a modal sheet on phones. Trigger button and Ctrl/Cmd+B. Start or end side, docked or floating.',
+    keywords: [
+      'sidebar',
+      'app shell',
+      'sidenav',
+      'side navigation',
+      'collapsible sidebar',
+      'icon rail',
+      'offcanvas',
+      'layout',
+      'dashboard',
+      'main menu',
+    ],
+    selectors: [
+      'el-sidebar-layout',
+      'el-sidebar',
+      'el-sidebar-group',
+      'el-sidebar-section',
+      '[elSidebarItem]',
+      'el-sidebar-trigger',
+    ],
+    classNames: [
+      'ElSidebarLayout',
+      'ElSidebar',
+      'ElSidebarGroup',
+      'ElSidebarSection',
+      'ElSidebarItem',
+      'ElSidebarLeading',
+      'ElSidebarTrigger',
+    ],
+    usage: `<el-sidebar-layout>
+  <el-sidebar ariaLabel="Main menu">
+    <el-sidebar-group label="Billing">
+      <a elSidebarItem icon="file-invoice" routerLink="/invoices" routerLinkActive ariaCurrentWhenActive="page">
+        Invoices <span elSidebarBadge>12</span>
+      </a>
+      <el-sidebar-section label="Reports" icon="chart-line">
+        <a elSidebarItem routerLink="/reports/revenue">Revenue</a>
+      </el-sidebar-section>
+    </el-sidebar-group>
+  </el-sidebar>
+
+  <el-sidebar-trigger />
+  <router-outlet />
+</el-sidebar-layout>`,
+    registryDependencies: ['icon', 'button', 'motion', 'sheet', 'tooltip'],
+    npmDependencies: [],
+    docsPath: '/components/sidebar',
+    category: 'components',
+  },
+  {
     name: 'tooltip',
     kind: 'directive',
     title: 'Tooltip',

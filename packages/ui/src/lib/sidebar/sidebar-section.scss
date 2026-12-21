@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+
+.el-sidebar-section {
+  &__chevron {
+    width: 0.875rem;
+    height: 0.875rem;
+    transition: rotate calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
+
+    &:dir(rtl) {
+      transform: scaleX(-1);
+    }
+  }
+
+  &__reveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition-duration: calc(
+      var(--el-duration-normal) * var(--el-motion-scale)
+    );
+    transition-property: grid-template-rows, visibility;
+    transition-timing-function: var(--el-ease-standard);
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-height: 0;
+    margin-inline-start: 1.25rem;
+    padding-inline-start: var(--el-space-2);
+    overflow: hidden;
+    border-inline-start: var(--el-border-width) solid
+      var(--el-color-outline-variant);
+  }
+}
+
+:host(.el-sidebar-section--open) {
+  .el-sidebar-section__chevron {
+    rotate: 90deg;
+
+    &:dir(rtl) {
+      rotate: -90deg;
+    }
+  }
+
+  .el-sidebar-section__reveal {
+    grid-template-rows: 1fr;
+    visibility: inherit;
+  }
+}
+
+// The current page is inside a closed section: mark the way to it.
+:host(:not(.el-sidebar-section--open):has([aria-current]))
+  .el-sidebar-section__trigger {
+  background: var(--el-color-surface-container-high);
+  font-weight: 500;
+}

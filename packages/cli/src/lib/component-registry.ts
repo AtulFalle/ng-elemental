@@ -598,6 +598,27 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'sidebar',
+    assetGlobs: [
+      'sidebar.{ts,html,scss}',
+      'sidebar-layout.{ts,html,scss}',
+      'sidebar-group.{ts,html,scss}',
+      'sidebar-section.{ts,html,scss}',
+      'sidebar-item.{ts,html,scss}',
+      'sidebar-trigger.{ts,html,scss}',
+      'sidebar.token.ts',
+    ],
+    requiredBasenames: [
+      'sidebar',
+      'sidebar-layout',
+      'sidebar-group',
+      'sidebar-section',
+      'sidebar-item',
+      'sidebar-trigger',
+      'sidebar.token',
+    ],
+  },
+  {
     name: 'segmented-button',
     assetGlobs: [
       'segmented-button.{ts,html,scss}',
