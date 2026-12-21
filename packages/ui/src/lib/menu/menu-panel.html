@@ -2,6 +2,8 @@
   <div
     #panel
     class="el-menu-panel"
+    animate.enter="el-menu-panel--enter"
+    (animate.leave)="onLeave($event)"
     role="menu"
     [id]="menu.panelId"
     [attr.aria-label]="menu.ariaLabel() || null"

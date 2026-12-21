@@ -10,6 +10,7 @@ import {
   InjectionToken,
   makeEnvironmentProviders,
   PLATFORM_ID,
+  provideEnvironmentInitializer,
   signal,
   untracked,
 } from '@angular/core';
@@ -115,5 +116,8 @@ export function provideElMotion(
 ): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: EL_MOTION_OPTIONS, useValue: options ?? {} },
+    // Create it now: the override has to reach `<html>` for effects that are
+    // CSS only, even when no component on the page injects ElMotion.
+    provideEnvironmentInitializer(() => void inject(ElMotion)),
   ]);
 }

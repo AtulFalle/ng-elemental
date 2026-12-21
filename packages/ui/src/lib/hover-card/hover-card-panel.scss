@@ -17,7 +17,14 @@
   font-family: var(--el-font-sans);
   font-size: 0.875rem;
   line-height: 1.5;
-  animation: el-hover-card-in 120ms ease-out;
+  animation: el-hover-card-in var(--el-duration-fast) var(--el-ease-standard);
+
+  &--leave {
+    pointer-events: none;
+    animation-direction: reverse;
+    animation-fill-mode: both;
+    animation-name: el-hover-card-out;
+  }
 }
 
 .el-hover-card--top {
@@ -28,20 +35,21 @@
   --el-hover-card-shift: -0.25rem;
 }
 
+// 150 ms, so it is short enough for reduced motion too; --el-motion-scale takes
+// out the movement and leaves the fade.
 @keyframes el-hover-card-in {
   from {
     opacity: 0;
-    translate: 0 var(--el-hover-card-shift, 0);
-  }
-
-  to {
-    opacity: 1;
-    translate: 0 0;
+    translate: 0
+      calc(var(--el-hover-card-shift, 0rem) * var(--el-motion-scale, 1));
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .el-hover-card {
-    animation: none;
+// Same frames under another name, so the exit is a new animation.
+@keyframes el-hover-card-out {
+  from {
+    opacity: 0;
+    translate: 0
+      calc(var(--el-hover-card-shift, 0rem) * var(--el-motion-scale, 1));
   }
 }

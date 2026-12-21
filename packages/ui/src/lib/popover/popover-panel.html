@@ -1,10 +1,16 @@
 @if (popover.modal() && popover.open()) {
-  <div class="el-popover-backdrop"></div>
+  <div
+    class="el-popover-backdrop"
+    animate.enter="el-popover-backdrop--enter"
+    animate.leave="el-popover-backdrop--leave"
+  ></div>
 }
 @if (popover.open()) {
   <div
     #panel
     class="el-popover-panel"
+    animate.enter="el-popover-panel--enter"
+    (animate.leave)="onLeave($event)"
     [class.el-popover-panel--arrow]="popover.arrow()"
     [class.el-popover-panel--top]="resolved() === 'top'"
     [class.el-popover-panel--bottom]="resolved() === 'bottom'"

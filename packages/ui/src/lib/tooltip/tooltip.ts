@@ -14,6 +14,7 @@ import {
   numberAttribute,
   untracked,
 } from '@angular/core';
+import { elLeaveElement } from '../motion/motion';
 import {
   ElTooltipBubble,
   type ElTooltipPosition,
@@ -55,7 +56,7 @@ export class ElTooltip {
   constructor() {
     this.destroyRef.onDestroy(() => {
       this.clearShowTimer();
-      this.unmount();
+      this.unmount(true);
     });
 
     afterRenderEffect(() => {
@@ -191,16 +192,26 @@ export class ElTooltip {
     ref.changeDetectorRef.detectChanges();
   }
 
-  private unmount(): void {
+  /** The bubble fades out, unless its trigger is being destroyed (`now`). */
+  private unmount(now = false): void {
     window.removeEventListener('scroll', this.onReposition, true);
     window.removeEventListener('resize', this.onReposition);
-    if (!this.bubbleRef) {
+    const ref = this.bubbleRef;
+    if (!ref) {
       return;
     }
-
-    this.appRef.detachView(this.bubbleRef.hostView);
-    this.bubbleRef.destroy();
     this.bubbleRef = null;
+    const remove = () => {
+      this.appRef.detachView(ref.hostView);
+      ref.destroy();
+    };
+    if (now) {
+      remove();
+      return;
+    }
+    void elLeaveElement(ref.location.nativeElement as HTMLElement, (bubble) =>
+      bubble.classList.add('el-tooltip-bubble--leave'),
+    ).then(remove);
   }
 
   private clearShowTimer(): void {

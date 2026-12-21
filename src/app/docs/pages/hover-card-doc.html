@@ -163,7 +163,11 @@
         <code>body</code>), so links inside it are a shortcut for pointer users
         only. Keep them out of the card or repeat them on the target page.
       </li>
-      <li>The fade-in is removed with <code>prefers-reduced-motion</code>.</li>
+      <li>
+        The card fades in and out over 150 ms.
+        <code>prefers-reduced-motion: reduce</code> keeps the fade and drops the
+        movement.
+      </li>
       <li>
         Max width is 20rem or the viewport minus 1rem, whichever is smaller.
       </li>

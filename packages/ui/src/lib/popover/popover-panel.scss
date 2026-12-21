@@ -7,6 +7,23 @@
   inset: 0;
   z-index: 999;
   background: color-mix(in srgb, var(--el-color-on-surface) 32%, transparent);
+
+  &--enter {
+    animation: el-popover-backdrop-in var(--el-duration-fast)
+      var(--el-ease-standard);
+  }
+
+  &--leave {
+    pointer-events: none;
+    animation: el-popover-backdrop-in var(--el-duration-fast)
+      var(--el-ease-standard) reverse both;
+  }
+}
+
+@keyframes el-popover-backdrop-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .el-popover-panel {
@@ -23,6 +40,43 @@
   box-shadow: var(--el-shadow-3);
   font-family: var(--el-font-sans);
   overflow: visible;
+
+  // It comes from the side of the trigger.
+  &--top {
+    --el-popover-shift-y: 0.25rem;
+  }
+
+  &--bottom {
+    --el-popover-shift-y: -0.25rem;
+  }
+
+  &--start {
+    --el-popover-shift-x: 0.25rem;
+  }
+
+  &--end {
+    --el-popover-shift-x: -0.25rem;
+  }
+}
+
+// 150 ms, so it is short enough for reduced motion too; --el-motion-scale takes
+// out the movement and leaves the fade.
+.el-popover-panel--enter {
+  animation: el-popover-panel-in var(--el-duration-fast) var(--el-ease-standard);
+}
+
+.el-popover-panel--leave {
+  pointer-events: none;
+  animation: el-popover-panel-in var(--el-duration-fast) var(--el-ease-standard) reverse
+    both;
+}
+
+@keyframes el-popover-panel-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--el-popover-shift-x, 0rem) * var(--el-motion-scale, 1))
+      calc(var(--el-popover-shift-y, 0rem) * var(--el-motion-scale, 1));
+  }
 }
 
 .el-popover-panel:focus {

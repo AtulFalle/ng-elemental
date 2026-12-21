@@ -18,6 +18,26 @@
 :host(.el-tooltip-bubble--fixed) {
   position: fixed;
   z-index: 1000;
+
+  // A fade only, short enough for reduced motion too.
+  animation: el-tooltip-bubble-in var(--el-duration-fast) var(--el-ease-standard);
+}
+
+:host(.el-tooltip-bubble--leave) {
+  animation: el-tooltip-bubble-out var(--el-duration-fast)
+    var(--el-ease-standard) both;
+}
+
+@keyframes el-tooltip-bubble-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes el-tooltip-bubble-out {
+  to {
+    opacity: 0;
+  }
 }
 
 .el-tooltip-bubble__arrow {

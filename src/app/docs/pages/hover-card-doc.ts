@@ -35,7 +35,8 @@ export class HoverCardDocPage {
   protected readonly addCode = `npx @ng-elemental/cli add theme
 npx @ng-elemental/cli add popover hover-card`;
 
-  protected readonly manualFilesCode = `ui/hover-card/hover-card.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the exit animation)
+ui/hover-card/hover-card.ts
 ui/hover-card/hover-card-panel.ts
 ui/hover-card/hover-card-panel.scss
 ui/popover/popover-position.ts   (placement and flip logic)`;

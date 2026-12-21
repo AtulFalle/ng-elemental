@@ -1,5 +1,6 @@
 import {
   afterRenderEffect,
+  type AnimationCallbackEvent,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -9,6 +10,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { elLeave } from '../motion/motion';
 import { EL_MENU } from './menu.token';
 import { menuPanelPosition, pointerAnchor } from './menu-position';
 
@@ -50,6 +52,12 @@ export class ElMenuPanel {
         this.listen();
       });
     });
+  }
+
+  protected onLeave(event: AnimationCallbackEvent): void {
+    void elLeave(event, (panel) =>
+      panel.classList.add('el-menu-panel--leave'),
+    );
   }
 
   private position(): void {

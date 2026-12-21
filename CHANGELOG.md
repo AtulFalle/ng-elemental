@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `ElDialog`, `ElSheet`, `ElDrawer`, `ElSnackbar` and `ElToaster` animate in and out with the motion tokens, also when opened from their services. Focus still moves the moment they open or close; the leaving panel is `inert` and is removed from the DOM when its animation ends, so tests that check for it right after closing need to wait. `[animated]="false"` (or `animated: false` in the service options) turns it off. Under reduced motion they fade in 150 ms without moving. The five now need the `motion` registry item; `add` copies it when it is missing
+- `ElPopover`, `ElMenu` (and the menus of `ElMenubar`), `ElTooltip`, `ElHoverCard`, `ElSelect` and `ElAutocomplete` fade in and out over 150 ms, moving 0.25rem from the trigger; only the fade is left under reduced motion. `ElAccordion` uses the motion tokens and its padding opens with the panel. A closed panel is `inert` and leaves the DOM when the fade ends. Popover, menu, tooltip and hover card now need the `motion` registry item
 
 ## [1.4.0] - 2026-12-21
 

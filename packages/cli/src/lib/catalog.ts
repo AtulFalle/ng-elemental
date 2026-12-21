@@ -887,7 +887,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     selectors: ['[elTooltip]'],
     classNames: ['ElTooltip'],
     usage: '<el-button elTooltip="Save file">Save</el-button>',
-    registryDependencies: [],
+    registryDependencies: ['motion'],
     npmDependencies: [],
     docsPath: '/components/tooltip',
     category: 'components',
@@ -907,7 +907,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     <el-menu-item>Copy</el-menu-item>
   </el-menu-panel>
 </el-menu>`,
-    registryDependencies: ['icon'],
+    registryDependencies: ['icon', 'motion'],
     npmDependencies: [],
     docsPath: '/components/menu',
     category: 'components',
@@ -978,7 +978,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     Ada Lovelace
   </el-popover-panel>
 </el-popover>`,
-    registryDependencies: [],
+    registryDependencies: ['motion'],
     npmDependencies: [],
     docsPath: '/components/popover',
     category: 'components',
@@ -997,7 +997,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
   <strong>Priya Shah</strong>
   <p>Platform team · Leeds</p>
 </ng-template>`,
-    registryDependencies: ['popover'],
+    registryDependencies: ['popover', 'motion'],
     npmDependencies: [],
     docsPath: '/components/hover-card',
     category: 'components',

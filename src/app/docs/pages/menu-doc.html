@@ -334,6 +334,10 @@
         A pointer press outside the menu closes it. The focused item shows a
         <code>--el-color-primary</code> outline on <code>:focus-visible</code>.
       </li>
+      <li>
+        The panel fades in and out over 150 ms. While it fades out it is <code>inert</code> and focus is already back on the trigger.
+        <code>prefers-reduced-motion: reduce</code> keeps the fade and drops the movement.
+      </li>
     </ul>
     <table class="docs-page__keys">
       <thead>

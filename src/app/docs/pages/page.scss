@@ -472,6 +472,7 @@
 // the content below instead of reserving empty room for it in every frame.
 :host ::ng-deep .docs-example:has(.el-select--open) {
   overflow: visible;
+  transition: none;
 }
 
 .docs-page__tight {

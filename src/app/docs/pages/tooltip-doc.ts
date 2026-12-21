@@ -34,7 +34,8 @@ export class TooltipDocPage {
 
   protected readonly addCode = `npx @ng-elemental/cli add tooltip`;
 
-  protected readonly manualFilesCode = `ui/tooltip/tooltip.ts
+  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the exit animation)
+ui/tooltip/tooltip.ts
 ui/tooltip/tooltip-bubble.ts
 ui/tooltip/tooltip-bubble.html
 ui/tooltip/tooltip-bubble.scss`;

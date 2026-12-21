@@ -1,11 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { applicationConfig } from '@storybook/angular-vite';
+import { expect, fn, userEvent, within, waitFor } from 'storybook/test';
+// Storybook loads the tokens globally; the vitest runner does not, and the
+// durations come from them.
+import '../../styles/tokens.scss';
+import { provideElMotion } from '../motion/motion';
 import { ElAvatar } from '../avatar/avatar';
 import { ElBadge } from '../badge/badge';
 import { ElEmptyState } from '../empty-state/empty-state';
 import { ElFormError } from '../form-error/form-error';
 import { ElIcon } from '../icon/icon';
-import { ElInputSuffix } from '../input/input';
+import { ElInputPrefix, ElInputSuffix } from '../input/input';
 import { ElLabel } from '../label/label';
 import { ElProgressCircle } from '../progress/progress-circle';
 import {
@@ -569,5 +574,42 @@ export const Interactions: Story = {
       await expect(active).toBeTruthy();
       await expect(active?.hasAttribute('hidden')).toBe(false);
     });
+  },
+};
+
+const reducedMotion = applicationConfig({
+  providers: [provideElMotion({ reducedMotion: 'always' })],
+});
+
+const panelOf = (root: Element) =>
+  root.querySelector('.el-autocomplete__panel') as HTMLElement;
+
+/** The list fades in and out; it is off the page once the fade ends. */
+export const EnterAndLeave: Story = {
+  ...Default,
+  play: async ({ canvasElement }) => {
+    const panel = panelOf(canvasElement);
+    await expect(getComputedStyle(panel).display).toBe('none');
+    await openList(canvasElement.querySelector('input') as HTMLElement);
+    await waitFor(() => expect(getComputedStyle(panel).opacity).toBe('1'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(getComputedStyle(panel).pointerEvents).toBe('none'),
+    );
+    await expect(getComputedStyle(panel).display).toBe('flex');
+    await waitFor(() => expect(getComputedStyle(panel).display).toBe('none'));
+  },
+};
+
+/** The 150 ms fade stays; the movement does not. */
+export const ReducedMotion: Story = {
+  ...Default,
+  decorators: [reducedMotion],
+  play: async ({ canvasElement }) => {
+    const panel = panelOf(canvasElement);
+    await expect(getComputedStyle(panel).translate).toMatch(/^(none|0px)/);
+    await expect(getComputedStyle(panel).translate).not.toContain('-');
+    await openList(canvasElement.querySelector('input') as HTMLElement);
+    await waitFor(() => expect(getComputedStyle(panel).opacity).toBe('1'));
   },
 };

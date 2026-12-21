@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect } from 'storybook/test';
+import { applicationConfig } from '@storybook/angular-vite';
+import { expect, waitFor } from 'storybook/test';
+// Storybook loads the tokens globally; the vitest runner does not, and the
+// durations come from them.
+import '../../styles/tokens.scss';
+import { provideElMotion } from '../motion/motion';
 import { ElButton } from '../button/button';
 import { ElChip } from '../chip/chip';
 import { ElIcon } from '../icon/icon';
@@ -295,5 +300,39 @@ export const Interactions: Story = {
       await userEvent.click(locked);
       await expect(locked).toHaveAttribute('aria-expanded', 'false');
     });
+  },
+};
+
+const reducedMotion = applicationConfig({
+  providers: [provideElMotion({ reducedMotion: 'always' })],
+});
+
+/** The panel's height and padding open together, on the motion tokens. */
+export const OpenAndClose: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const panel = () =>
+      canvasElement.querySelectorAll<HTMLElement>(
+        '.el-accordion-item__panel',
+      )[1];
+    await expect(getComputedStyle(panel()).transitionDuration).toBe('0.25s');
+    const before = panel().offsetHeight;
+    await userEvent.click(canvas.getAllByRole('button')[1]);
+    await waitFor(() =>
+      expect(panel().getAnimations().length).toBeGreaterThan(0),
+    );
+    await waitFor(() => expect(panel().getAnimations()).toHaveLength(0));
+    await expect(panel().offsetHeight).not.toBe(before);
+  },
+};
+
+export const ReducedMotion: Story = {
+  decorators: [reducedMotion],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const panel = canvasElement.querySelectorAll<HTMLElement>(
+      '.el-accordion-item__panel',
+    )[1];
+    await expect(getComputedStyle(panel).transitionDuration).toBe('0s');
+    await userEvent.click(canvas.getAllByRole('button')[1]);
+    await expect(panel.getAnimations()).toHaveLength(0);
   },
 };
