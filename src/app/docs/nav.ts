@@ -127,6 +127,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Decrypt Text', path: '/docs/components/decrypt-text', group: 'Motion' },
   { label: 'Count Up', path: '/docs/components/count-up', group: 'Motion' },
   { label: 'Rotating Text', path: '/docs/components/rotating-text', group: 'Motion' },
+  { label: 'Text Type', path: '/docs/components/text-type', group: 'Motion' },
 ];
 
 function byLabel(a: DocNavItem, b: DocNavItem): number {
