@@ -667,6 +667,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['reveal'],
   },
   {
+    name: 'magnet',
+    assetGlobs: ['magnet.ts'],
+    requiredBasenames: ['magnet'],
+  },
+  {
     name: 'count-up',
     assetGlobs: ['count-up.{ts,html,scss}'],
     requiredBasenames: ['count-up'],

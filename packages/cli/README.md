@@ -129,6 +129,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `decrypt-text` | `el-decrypt-text` | `ElDecryptText` |
 | `shiny-text` | `el-shiny-text` | `ElShinyText` |
 | `reveal` | `[elReveal]`, `[elRevealGroup]` | `ElReveal`, `ElRevealGroup` |
+| `magnet` | `[elMagnet]` | `ElMagnet` |
 | `count-up` | `el-count-up` | `ElCountUp` |
 | `rotating-text` | `el-rotating-text` | `ElRotatingText` |
 | `text-type` | `el-text-type` | `ElTextType` |

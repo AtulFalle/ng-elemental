@@ -965,6 +965,11 @@
             "output": "registry/reveal"
           },
           {
+            "glob": "magnet.ts",
+            "input": "packages/ui/src/lib/magnet",
+            "output": "registry/magnet"
+          },
+          {
             "glob": "count-up.{ts,html,scss}",
             "input": "packages/ui/src/lib/count-up",
             "output": "registry/count-up"
