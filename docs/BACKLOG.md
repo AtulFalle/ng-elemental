@@ -67,14 +67,14 @@ Animated components for our own design system, built from scratch with CSS, the 
 | X12 | Tilt (`[elTilt]`): 3D tilt toward the pointer with optional glare | #298 | X1 | done | #326 |
 | X13 | Click Spark (`[elClickSpark]`): short spark burst where the user clicks | #299 | X1 | done | #327 |
 | X14 | Border Beam (`[elBorderBeam]`): light travelling around a container's border | #300 | X1 | done | #328 |
-| X15 | Marquee (`el-marquee`): infinite scrolling row of logos or cards | #301 | X1 | todo | |
-| X16 | Animated List (`el-animated-list`): staggered enter/leave for list items | #302 | X1 | todo | |
-| X17 | Dock (`el-dock`): icon bar with magnification on hover | #303 | X1 | todo | |
-| X18 | Card Stack (`el-card-stack`): swipeable stack of cards | #304 | X1 | todo | |
-| X19 | Backgrounds part 1 (`el-background`): dot grid, grid, aurora, and canvas particles | #305 | X1, X11 | todo | |
+| X15 | Marquee (`el-marquee`): infinite scrolling row of logos or cards | #301 | X1 | done | #337 |
+| X16 | Animated List (`el-animated-list`): staggered enter/leave for list items | #302 | X1 | done | #338 |
+| X17 | Dock (`el-dock`): icon bar with magnification on hover | #303 | X1 | done | #339 |
+| X18 | Card Stack (`el-card-stack`): swipeable stack of cards | #304 | X1 | done | #340 |
+| X19 | Backgrounds part 1 (`el-background`): dot grid, grid, aurora, and canvas particles | #305 | X1, X11 | done | #341 |
 | X20 | Backgrounds part 2 (spike + first slice): WebGL2 shader backgrounds without dependencies | #306 | X1, X19 | wontfix | |
-| X21 | Adopt motion tokens + `animate.enter`/`animate.leave` in existing overlays and disclosures | #307 | X1 | todo | |
-| X22 | Animated selection indicators for tabs, segmented button and navigation | #308 | X1 | todo | |
+| X21 | Adopt motion tokens + `animate.enter`/`animate.leave` in existing overlays and disclosures | #307 | X1 | done | #343 (part 1), #344 (part 2) |
+| X22 | Animated selection indicators for tabs, segmented button and navigation | #308 | X1 | done | #342 |
 
 ## Phase W — Docs website redesign (priority 3, after Phases A and X)
 
