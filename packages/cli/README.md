@@ -135,6 +135,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `tilt` | `[elTilt]` | `ElTilt` |
 | `click-spark` | `[elClickSpark]` | `ElClickSpark` |
 | `count-up` | `el-count-up` | `ElCountUp` |
+| `animated-list` | `el-animated-list`, `ng-template[elAnimatedListItem]` | `ElAnimatedList`, `ElAnimatedListItem` |
 | `rotating-text` | `el-rotating-text` | `ElRotatingText` |
 | `dock` | `el-dock`, `el-dock-item` | `ElDock`, `ElDockItem` |
 | `text-type` | `el-text-type` | `ElTextType` |
