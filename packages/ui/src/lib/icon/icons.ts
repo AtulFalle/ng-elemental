@@ -131,6 +131,16 @@ export const elIconTrash: ElIconData = {
   ],
 };
 
+export const elIconCopy: ElIconData = {
+  name: 'copy',
+  shapes: [
+    { rect: [8.75, 8.75, 11.5, 11.5, 2.25] },
+    {
+      path: 'M5.5 15.25A1.75 1.75 0 0 1 3.75 13.5V6A2.25 2.25 0 0 1 6 3.75H13.5A1.75 1.75 0 0 1 15.25 5.5',
+    },
+  ],
+};
+
 export const elIconCalendar: ElIconData = {
   name: 'calendar',
   shapes: [
@@ -297,6 +307,7 @@ export const elCoreIcons: readonly ElIconData[] = [
   elIconMore,
   elIconPen,
   elIconTrash,
+  elIconCopy,
   elIconCalendar,
   elIconClock,
   elIconPlay,

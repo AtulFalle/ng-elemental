@@ -315,7 +315,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 
 ### Icon (`el-icon`)
 
-Draws an icon as inline SVG in the text colour. 40 icons come with it, as consts in `icon/icons.ts` such as `elIconCheck`. Pass one, or register icons with `provideElIcons(...)` and use their name. `elIconFromSvg(name, svg)` turns an SVG file of any other set into an icon, and `provideElIconOverrides({ check: … })` replaces ours in every component. [Font Awesome 6](https://fontawesome.com/) names work with `provideElFontAwesome()`, the `@fortawesome/fontawesome-free` package and a one-time CSS import, see Installation.
+Draws an icon as inline SVG in the text colour. 41 icons come with it, as consts in `icon/icons.ts` such as `elIconCheck`. Pass one, or register icons with `provideElIcons(...)` and use their name. `elIconFromSvg(name, svg)` turns an SVG file of any other set into an icon, and `provideElIconOverrides({ check: … })` replaces ours in every component. [Font Awesome 6](https://fontawesome.com/) names work with `provideElFontAwesome()`, the `@fortawesome/fontawesome-free` package and a one-time CSS import, see Installation.
 
 ```html
 <el-icon [icon]="calendar" /> <!-- calendar = elIconCalendar -->
