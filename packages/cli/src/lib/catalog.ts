@@ -1387,6 +1387,35 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'animated-list',
+    kind: 'component',
+    title: 'Animated List',
+    description:
+      'List whose items animate in and out: a notification feed, an activity stream, a queue. The first items enter one after another, new ones grow into place, and a removed item fades while its height collapses before it leaves the DOM. Caps the number shown, moves focus when the focused item is removed, can announce new items, and switches to instant changes under reduced motion.',
+    keywords: [
+      'animated list',
+      'notification feed',
+      'activity stream',
+      'enter animation',
+      'leave animation',
+      'stagger',
+      'list transition',
+      'insert remove',
+      'motion',
+    ],
+    selectors: ['el-animated-list', 'ng-template[elAnimatedListItem]'],
+    classNames: ['ElAnimatedList', 'ElAnimatedListItem'],
+    usage: `<el-animated-list ariaLabel="Notifications" [items]="notices()" [trackBy]="byId" [maxVisible]="5">
+  <ng-template elAnimatedListItem let-notice>
+    <el-card><p elCardContent>{{ notice.title }}</p></el-card>
+  </ng-template>
+</el-animated-list>`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/animated-list',
+    category: 'motion',
+  },
+  {
     name: 'rotating-text',
     kind: 'component',
     title: 'Rotating Text',

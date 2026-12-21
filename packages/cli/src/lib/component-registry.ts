@@ -692,6 +692,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['count-up'],
   },
   {
+    name: 'animated-list',
+    assetGlobs: ['animated-list.{ts,html,scss}'],
+    requiredBasenames: ['animated-list'],
+  },
+  {
     name: 'rotating-text',
     assetGlobs: ['rotating-text.{ts,html,scss}'],
     requiredBasenames: ['rotating-text'],
