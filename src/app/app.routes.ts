@@ -225,6 +225,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/split-text-doc').then((m) => m.SplitTextDocPage),
       },
       {
+        path: 'components/marquee',
+        loadComponent: () =>
+          import('./docs/pages/marquee-doc').then((m) => m.MarqueeDocPage),
+      },
+      {
         path: 'components/click-spark',
         loadComponent: () =>
           import('./docs/pages/click-spark-doc').then((m) => m.ClickSparkDocPage),
