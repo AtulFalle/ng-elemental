@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `ElShinyText` (`add shiny-text`, Motion) — CSS-only text effects for projected content: `shine` sweeps a full-contrast band across muted text, `gradient` animates a fill made from theme colour roles (`colors`, mapped to `--el-color-<role>`). `speed` in seconds per cycle and `disabled`. Animates one registered custom property (`@property`), pauses off-screen, and shows static colours under reduced motion and on the server. The shine base colour (`--el-color-on-surface-variant`) meets 4.5:1 on surface in both themes
+- `ElRotatingText` (`add rotating-text`, Motion) — cycles through `words` every `interval` ms with `slide-up`, `blur` or `flip` presets, optionally letter by letter (`by="chars"`, grapheme-safe). Built on `animate.enter` / `animate.leave`; the width eases to each word, measured with a ResizeObserver so late-loading fonts are handled. Pauses on hover (`pauseOnHover`), on focus inside, off-screen and in hidden tabs; `paused` lets an app add its own pause control and `loop` stops on the last word. `changed` emits the new index. Screen readers read the whole list once; reduced motion and the server show the first word, or every word with `reducedMode="all"`
 
 ## [1.4.0] - 2026-12-21
 

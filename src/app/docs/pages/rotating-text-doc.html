@@ -1,0 +1,195 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Rotating Text</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      One word from a list at a time, swapped on an interval. Use it for the one
+      changing word in a headline. The rest of the line stays still, and the gap
+      after the word eases to fit each new one.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <p style="margin: 0; font: 600 2.25rem/1.2 var(--el-font-sans)">
+      Build
+      <el-rotating-text [words]="words" [interval]="2200" />
+      in an afternoon
+    </p>
+    <ng-template #standards>
+      <p>
+        Screen readers read "Build forms, tables, dashboards in an afternoon"
+        once. The rotating word is <code>aria-hidden</code>, so nothing is
+        announced on each swap.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project. Rotating Text needs the
+                <code>motion</code> base for timing and the reduced-motion
+                setting.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put it inside the heading or paragraph it belongs to. It is inline and
+      sits on the text baseline.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="presets">Presets</h2>
+    <app-docs-example [code]="presetsCode">
+      <div
+        class="docs-stack"
+        style="gap: 0.75rem; font: 600 1.5rem/1.3 var(--el-font-sans)"
+      >
+        <p style="margin: 0">
+          slide-up: Build <el-rotating-text [words]="words" preset="slide-up" />
+        </p>
+        <p style="margin: 0">
+          blur: Build <el-rotating-text [words]="words" preset="blur" />
+        </p>
+        <p style="margin: 0">
+          flip: Build <el-rotating-text [words]="words" preset="flip" />
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="letter-by-letter">Letter by letter</h2>
+    <app-docs-example [code]="charsCode">
+      <p style="margin: 0; font: 600 1.75rem/1.3 var(--el-font-sans)">
+        Invoices for
+        <el-rotating-text
+          [words]="roles"
+          by="chars"
+          preset="blur"
+          [stagger]="30"
+        />
+      </p>
+      <ng-template #standards>
+        <p>
+          Letters are split by grapheme, so accented letters and emoji are not
+          broken apart.
+        </p>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="pause-control">Pause control</h2>
+    <p class="docs-page__section-lead">
+      Moving content that runs longer than five seconds needs a way to stop it
+      (WCAG 2.2.2). Hover and focus already pause it; a button bound to
+      <code>paused</code> covers touch and keyboard users too.
+    </p>
+    <app-docs-example [code]="pauseCode">
+      <div class="docs-stack" style="align-items: flex-start; gap: 1rem">
+        <p style="margin: 0; font: 600 1.5rem/1.3 var(--el-font-sans)">
+          Build <el-rotating-text [words]="words" [paused]="paused()" />
+        </p>
+        <el-button variant="outline" size="sm" (click)="paused.set(!paused())">
+          {{ paused() ? 'Resume' : 'Pause' }} rotation
+        </el-button>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="stop-on-the-last-word">Stop on the last word</h2>
+    <app-docs-example [code]="noLoopCode">
+      <div class="docs-stack" style="align-items: flex-start; gap: 0.5rem">
+        <p style="margin: 0; font: 600 1.5rem/1.3 var(--el-font-sans)">
+          Step:
+          <el-rotating-text
+            [words]="steps"
+            [interval]="1400"
+            [loop]="false"
+            (changed)="lastIndex.set($event)"
+          />
+        </p>
+        <p style="margin: 0; color: var(--el-color-on-surface-variant)">
+          changed emitted {{ lastIndex() }}
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        A visually hidden copy lists every word once ("forms, tables,
+        dashboards"); the animated word is <code>aria-hidden</code> and there is
+        no live region.
+      </li>
+      <li>
+        Rotation pauses on hover, while focus is inside, when the text is
+        off-screen and when the tab is hidden. Bind <code>paused</code> to a
+        control for anything that runs longer than five seconds.
+      </li>
+      <li>
+        Under <code>prefers-reduced-motion: reduce</code> nothing rotates: the
+        first word shows, or every word with <code>reducedMode="all"</code>. The
+        server renders the same.
+      </li>
+      <li>
+        Words enter and leave with <code>animate.enter</code> /
+        <code>animate.leave</code> and CSS keyframes on <code>transform</code>,
+        <code>opacity</code> and <code>filter</code>. Durations are multiplied
+        by <code>--el-motion-scale</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <p>
+      The word inherits font and colour. Entrances use
+      <code>--el-duration-slow</code> and <code>--el-ease-emphasized</code>; the
+      width change uses <code>--el-ease-standard</code>. Override
+      <code>--el-rotating-text-duration</code> on the element for a faster swap.
+    </p>
+  </section>
+</article>
