@@ -58,15 +58,15 @@ Animated components for our own design system, built from scratch with CSS, the 
 | X3 | Split Text (`el-split-text`): per-letter / word / line entrance with blur and stagger | #289 | X1 | done | #316 |
 | X4 | Count Up (`el-count-up`): animated number that counts to a value when visible | #290 | X1 | done | #317 |
 | X5 | Rotating Text (`el-rotating-text`): cycle through words with enter/leave motion | #291 | X1 | done | #318 |
-| X6 | Text Type (`el-text-type`): typewriter with cursor, delete and loop | #292 | X1 | todo | |
-| X7 | Decrypt Text (`el-decrypt-text`): scramble-then-resolve on view or hover | #293 | X1 | todo | |
-| X8 | Shiny / Gradient Text (`el-shiny-text`): CSS-only light sweep and animated gradient | #294 | X1 | todo | |
-| X9 | Reveal (`[elReveal]` + `[elRevealGroup]`): fade / slide / blur in on scroll, with stagger | #295 | X1, X2 | todo | |
-| X10 | Magnet (`[elMagnet]`): element drifts toward the pointer | #296 | X1 | todo | |
-| X11 | Spotlight (`[elSpotlight]`): cursor-following highlight and glowing border for cards | #297 | X1 | todo | |
-| X12 | Tilt (`[elTilt]`): 3D tilt toward the pointer with optional glare | #298 | X1 | todo | |
-| X13 | Click Spark (`[elClickSpark]`): short spark burst where the user clicks | #299 | X1 | todo | |
-| X14 | Border Beam (`[elBorderBeam]`): light travelling around a container's border | #300 | X1 | todo | |
+| X6 | Text Type (`el-text-type`): typewriter with cursor, delete and loop | #292 | X1 | done | #319 |
+| X7 | Decrypt Text (`el-decrypt-text`): scramble-then-resolve on view or hover | #293 | X1 | done | #320 |
+| X8 | Shiny / Gradient Text (`el-shiny-text`): CSS-only light sweep and animated gradient | #294 | X1 | done | #321 |
+| X9 | Reveal (`[elReveal]` + `[elRevealGroup]`): fade / slide / blur in on scroll, with stagger | #295 | X1, X2 | done | #322 |
+| X10 | Magnet (`[elMagnet]`): element drifts toward the pointer | #296 | X1 | done | #323 |
+| X11 | Spotlight (`[elSpotlight]`): cursor-following highlight and glowing border for cards | #297 | X1 | done | #324 |
+| X12 | Tilt (`[elTilt]`): 3D tilt toward the pointer with optional glare | #298 | X1 | done | #325 |
+| X13 | Click Spark (`[elClickSpark]`): short spark burst where the user clicks | #299 | X1 | done | #326 |
+| X14 | Border Beam (`[elBorderBeam]`): light travelling around a container's border | #300 | X1 | done | #327 |
 | X15 | Marquee (`el-marquee`): infinite scrolling row of logos or cards | #301 | X1 | todo | |
 | X16 | Animated List (`el-animated-list`): staggered enter/leave for list items | #302 | X1 | todo | |
 | X17 | Dock (`el-dock`): icon bar with magnification on hover | #303 | X1 | todo | |
