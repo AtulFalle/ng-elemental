@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `ElIcon` draws inline SVG from small icon objects: `[icon]="invoice"`, or `name` for icons registered with `provideElIcons(...)` in the app, a route or a component. New `strokeWidth`, icons that flip in right-to-left text (`mirror`), and only the icons an app uses are in its bundle. Decorative icons no longer have `role="img"`
-- **The library has its own icons.** 40 of them, drawn for it, are in `ui/icon/icons.ts` as consts such as `elIconCheck`. All components use them, so chevrons, checks and spinners need no Font Awesome. Icon inputs (`icon`, `iconStart`, `iconEnd`, tree nodes) take such a const as well as a name. Update `icon` first with `add icon --force`, then the components
+- **The library has its own icons.** 41 of them, drawn for it, are in `ui/icon/icons.ts` as consts such as `elIconCheck`. All components use them, so chevrons, checks and spinners need no Font Awesome. Icon inputs (`icon`, `iconStart`, `iconEnd`, tree nodes) take such a const as well as a name. Update `icon` first with `add icon --force`, then the components
 - `--el-icon-size-sm` is 1rem (was 0.875rem), because line icons look smaller than solid ones
 - Left and right chevrons and arrows inside components point the other way in right-to-left text
 - `ElButton`: the spinner of `loading` turns. It holds still under reduced motion
