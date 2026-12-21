@@ -16,7 +16,7 @@
 }
 
 .docs-code-block__body:focus-visible {
-  outline: var(--el-border-width-thick) solid var(--el-color-primary);
+  outline: var(--el-border-width-thick) solid var(--docs-accent);
   outline-offset: calc(-1 * var(--el-border-width-thick));
 }
 

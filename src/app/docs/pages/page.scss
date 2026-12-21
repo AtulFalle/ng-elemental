@@ -146,11 +146,19 @@
 
 .docs-page a {
   color: var(--docs-accent);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
 }
 
 .docs-page a:hover {
-  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+
+.docs-page a:focus-visible {
+  border-radius: 0.125rem;
+  outline: var(--el-border-width-thick) solid var(--docs-accent);
+  outline-offset: 0.125rem;
 }
 
 .docs-stack {
