@@ -486,6 +486,11 @@ export {
   type ElRotatingTextReducedMode,
 } from './lib/rotating-text/rotating-text';
 export {
+  ElDock,
+  ElDockItem,
+  type ElDockOrientation,
+} from './lib/dock/dock';
+export {
   ElTextType,
   type ElTextTypeCursor,
   type ElTextTypeTrigger,

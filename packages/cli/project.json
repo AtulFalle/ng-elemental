@@ -1025,6 +1025,16 @@
             "output": "registry/rotating-text"
           },
           {
+            "glob": "dock.{ts,html,scss}",
+            "input": "packages/ui/src/lib/dock",
+            "output": "registry/dock"
+          },
+          {
+            "glob": "dock-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/dock",
+            "output": "registry/dock"
+          },
+          {
             "glob": "text-type.{ts,html,scss}",
             "input": "packages/ui/src/lib/text-type",
             "output": "registry/text-type"
