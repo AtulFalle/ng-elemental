@@ -1,0 +1,122 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <h1>Icons</h1>
+    <p class="docs-lead">
+      {{ total }} icons, drawn for the library on one 24 × 24 grid with a 1.75
+      line. Search by what an icon means, pick one, and copy its markup or its
+      import. How <code>el-icon</code> works is on the
+      <a routerLink="/docs/components/icon">Icon</a> page.
+    </p>
+  </header>
+
+  <section class="icons-browser">
+    <h2 id="find-an-icon">Find an icon</h2>
+
+    <div class="icons-browser__controls">
+      <el-input
+        class="icons-browser__search"
+        type="search"
+        [(value)]="query"
+        placeholder="Search, for example bin or invoice"
+        ariaLabel="Search icons"
+      >
+        <el-icon elInputPrefix [icon]="searchIcon" size="sm" />
+      </el-input>
+      <el-segmented-button
+        size="sm"
+        [(value)]="size"
+        ariaLabel="Size in pixels"
+      >
+        <el-segmented-button-item value="16">16</el-segmented-button-item>
+        <el-segmented-button-item value="18">18</el-segmented-button-item>
+        <el-segmented-button-item value="20">20</el-segmented-button-item>
+      </el-segmented-button>
+      <el-segmented-button size="sm" [(value)]="line" ariaLabel="Line width">
+        <el-segmented-button-item value="1.5">1.5</el-segmented-button-item>
+        <el-segmented-button-item value="1.75">1.75</el-segmented-button-item>
+        <el-segmented-button-item value="2">2</el-segmented-button-item>
+      </el-segmented-button>
+    </div>
+
+    <p class="icons-browser__count" aria-live="polite">
+      @if (results().length === total) { {{ total }} icons } @else if
+      (results().length === 1) { 1 icon matches "{{ query().trim() }}" } @else {
+      {{ results().length }} icons match "{{ query().trim() }}" }
+    </p>
+
+    @if (results().length > 0) {
+    <ul class="icons-browser__grid" aria-label="Icons">
+      @for (entry of results(); track entry.icon.name) {
+      <li>
+        <button
+          type="button"
+          class="icons-browser__item"
+          [class.icons-browser__item--selected]="entry.icon.name === selected().icon.name"
+          [attr.aria-pressed]="entry.icon.name === selected().icon.name"
+          (click)="select(entry.icon.name)"
+        >
+          <el-icon
+            [icon]="entry.icon"
+            [size]="iconSize()"
+            [strokeWidth]="lineWidth()"
+          />
+          <span class="icons-browser__name">{{ entry.icon.name }}</span>
+        </button>
+      </li>
+      }
+    </ul>
+    } @else {
+    <p class="icons-browser__empty">
+      No icon matches "{{ query().trim() }}". Try a shorter word, or add your
+      own from an SVG file, as shown under
+      <a routerLink="/docs/components/icon" fragment="use-another-icon-set"
+        >Use another icon set</a
+      >.
+    </p>
+    }
+  </section>
+
+  <section>
+    <h2 id="copy-it">Copy it</h2>
+    <h3 class="icons-browser__selected">{{ selected().icon.name }}</h3>
+    <div class="icons-browser__detail">
+      <div class="icons-browser__preview" aria-hidden="true">
+        <el-icon
+          [icon]="selected().icon"
+          size="sm"
+          [strokeWidth]="lineWidth()"
+        />
+        <el-icon
+          [icon]="selected().icon"
+          size="md"
+          [strokeWidth]="lineWidth()"
+        />
+        <el-icon
+          [icon]="selected().icon"
+          size="lg"
+          [strokeWidth]="lineWidth()"
+        />
+        <el-icon
+          class="icons-browser__large"
+          [icon]="selected().icon"
+          [strokeWidth]="lineWidth()"
+        />
+      </div>
+      <dl class="icons-browser__facts">
+        <dt>Const</dt>
+        <dd><code>{{ selected().constName }}</code></dd>
+        @if (selected().icon.aliases?.length) {
+        <dt>Other names</dt>
+        <dd>{{ otherNames(selected().icon) }}</dd>
+        } @if (selected().icon.mirror) {
+        <dt>Right to left</dt>
+        <dd>Flips, because it points back or forward</dd>
+        }
+      </dl>
+    </div>
+    <p>Markup, for an icon registered by name:</p>
+    <app-code-block [code]="markupCode()" />
+    <p>Import, so the build keeps only this icon:</p>
+    <app-code-block [code]="importCode()" />
+  </section>
+</article>

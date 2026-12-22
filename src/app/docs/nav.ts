@@ -186,6 +186,7 @@ export const DOC_NAV: DocNavSection[] = [
     items: [
       { label: 'Theming', path: '/docs/theming' },
       { label: 'Typography', path: '/docs/typography' },
+      { label: 'Icons', path: '/docs/icons' },
     ],
   },
   ...componentSections(),
