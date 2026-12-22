@@ -3,6 +3,7 @@ import { createMcpHandler } from "@modelcontextprotocol/server";
 
 // packages/mcp/src/lib/server.ts
 import { McpServer } from "@modelcontextprotocol/server";
+import { z } from "zod";
 
 // packages/cli/src/lib/add.ts
 import { copyFileSync, existsSync as existsSync3, mkdirSync as mkdirSync2, readdirSync } from "node:fs";
@@ -41,11 +42,6 @@ var COMPONENT_REGISTRY = [
     requiredBasenames: ["input"]
   },
   {
-    name: "textarea",
-    assetGlobs: ["textarea.{ts,html,scss}"],
-    requiredBasenames: ["textarea"]
-  },
-  {
     name: "checkbox",
     assetGlobs: ["checkbox.{ts,html,scss}"],
     requiredBasenames: ["checkbox"]
@@ -82,36 +78,9 @@ var COMPONENT_REGISTRY = [
     ]
   },
   {
-    name: "autocomplete",
-    assetGlobs: [
-      "autocomplete.{ts,html,scss}",
-      "autocomplete-item.{ts,html,scss}",
-      "autocomplete-empty.ts",
-      "autocomplete-loading.ts",
-      "autocomplete.token.ts"
-    ],
-    requiredBasenames: [
-      "autocomplete",
-      "autocomplete-item",
-      "autocomplete-empty",
-      "autocomplete-loading",
-      "autocomplete.token"
-    ]
-  },
-  {
     name: "chip",
     assetGlobs: ["chip.{ts,html,scss}"],
     requiredBasenames: ["chip"]
-  },
-  {
-    name: "filter-bar",
-    assetGlobs: ["filter-bar.{ts,html,scss}"],
-    requiredBasenames: ["filter-bar"]
-  },
-  {
-    name: "badge",
-    assetGlobs: ["badge.{ts,html,scss}"],
-    requiredBasenames: ["badge"]
   },
   {
     name: "progress",
@@ -148,29 +117,9 @@ var COMPONENT_REGISTRY = [
     requiredBasenames: ["avatar"]
   },
   {
-    name: "initials",
-    assetGlobs: ["initials.ts"],
-    requiredBasenames: ["initials"]
-  },
-  {
-    name: "user-profile",
-    assetGlobs: ["user-profile.{ts,html,scss}"],
-    requiredBasenames: ["user-profile"]
-  },
-  {
-    name: "key-value",
-    assetGlobs: ["key-value.{ts,scss}", "key-value-item.{ts,html,scss}"],
-    requiredBasenames: ["key-value", "key-value-item"]
-  },
-  {
     name: "card",
     assetGlobs: ["card.{ts,html,scss}"],
     requiredBasenames: ["card"]
-  },
-  {
-    name: "stat",
-    assetGlobs: ["stat.{ts,html,scss}"],
-    requiredBasenames: ["stat"]
   },
   {
     name: "container",
@@ -188,19 +137,9 @@ var COMPONENT_REGISTRY = [
     requiredBasenames: ["grid"]
   },
   {
-    name: "masonry",
-    assetGlobs: ["masonry.{ts,html,scss}"],
-    requiredBasenames: ["masonry"]
-  },
-  {
     name: "aspect-ratio",
     assetGlobs: ["aspect-ratio.{ts,html,scss}"],
     requiredBasenames: ["aspect-ratio"]
-  },
-  {
-    name: "image",
-    assetGlobs: ["image.{ts,html,scss}"],
-    requiredBasenames: ["image"]
   },
   {
     name: "scroll-area",
@@ -257,31 +196,6 @@ var COMPONENT_REGISTRY = [
       "tree-utils",
       "tree-virtual"
     ]
-  },
-  {
-    name: "sortable-list",
-    assetGlobs: [
-      "sortable-list.{ts,html,scss}",
-      "sortable-item-def.ts",
-      "sortable-list-utils.ts",
-      "sortable-group.ts"
-    ],
-    requiredBasenames: [
-      "sortable-list",
-      "sortable-item-def",
-      "sortable-list-utils",
-      "sortable-group"
-    ]
-  },
-  {
-    name: "kanban",
-    assetGlobs: ["kanban.{ts,html,scss}", "kanban-card-def.ts"],
-    requiredBasenames: ["kanban", "kanban-card-def"]
-  },
-  {
-    name: "timeline",
-    assetGlobs: ["timeline.{ts,scss}", "timeline-item.{ts,html,scss}"],
-    requiredBasenames: ["timeline", "timeline-item"]
   },
   {
     name: "infinite-scroll",
@@ -343,11 +257,6 @@ var COMPONENT_REGISTRY = [
     ]
   },
   {
-    name: "column-selector",
-    assetGlobs: ["column-selector.{ts,html,scss}"],
-    requiredBasenames: ["column-selector"]
-  },
-  {
     name: "pagination",
     assetGlobs: ["pagination.{ts,html,scss}", "pagination-utils.ts"],
     requiredBasenames: ["pagination", "pagination-utils"]
@@ -404,25 +313,6 @@ var COMPONENT_REGISTRY = [
     requiredBasenames: ["menubar"]
   },
   {
-    name: "command",
-    assetGlobs: [
-      "command.{ts,html,scss}",
-      "command-item.{ts,html,scss}",
-      "command-group.{ts,html,scss}",
-      "command-empty.ts",
-      "command-shortcut.ts",
-      "command.token.ts"
-    ],
-    requiredBasenames: [
-      "command",
-      "command-item",
-      "command-group",
-      "command-empty",
-      "command-shortcut",
-      "command.token"
-    ]
-  },
-  {
     name: "popover",
     assetGlobs: [
       "popover.{ts,html,scss}",
@@ -440,11 +330,6 @@ var COMPONENT_REGISTRY = [
       "popover-position",
       "popover.token"
     ]
-  },
-  {
-    name: "hover-card",
-    assetGlobs: ["hover-card.ts", "hover-card-panel.{ts,scss}"],
-    requiredBasenames: ["hover-card", "hover-card-panel"]
   },
   {
     name: "dialog",
@@ -571,42 +456,6 @@ var COMPONENT_REGISTRY = [
     ]
   },
   {
-    name: "navigation",
-    assetGlobs: [
-      "navigation.{ts,html,scss}",
-      "navigation-item.{ts,html,scss}",
-      "navigation-heading.{ts,html,scss}",
-      "navigation.token.ts"
-    ],
-    requiredBasenames: [
-      "navigation",
-      "navigation-item",
-      "navigation-heading",
-      "navigation.token"
-    ]
-  },
-  {
-    name: "sidebar",
-    assetGlobs: [
-      "sidebar.{ts,html,scss}",
-      "sidebar-layout.{ts,html,scss}",
-      "sidebar-group.{ts,html,scss}",
-      "sidebar-section.{ts,html,scss}",
-      "sidebar-item.{ts,html,scss}",
-      "sidebar-trigger.{ts,html,scss}",
-      "sidebar.token.ts"
-    ],
-    requiredBasenames: [
-      "sidebar",
-      "sidebar-layout",
-      "sidebar-group",
-      "sidebar-section",
-      "sidebar-item",
-      "sidebar-trigger",
-      "sidebar.token"
-    ]
-  },
-  {
     name: "segmented-button",
     assetGlobs: [
       "segmented-button.{ts,html,scss}",
@@ -637,112 +486,6 @@ var COMPONENT_REGISTRY = [
       "date-picker",
       "date-range-picker"
     ]
-  },
-  {
-    name: "spotlight",
-    assetGlobs: ["spotlight.ts", "spotlight-layer.{ts,scss}"],
-    requiredBasenames: ["spotlight", "spotlight-layer"]
-  },
-  {
-    name: "tilt",
-    assetGlobs: ["tilt.ts", "tilt-glare.{ts,scss}"],
-    requiredBasenames: ["tilt", "tilt-glare"]
-  },
-  {
-    name: "motion",
-    assetGlobs: [
-      "motion.ts",
-      "reduced-motion.ts",
-      "in-viewport.ts",
-      "raf-loop.ts",
-      "leave.ts",
-      "split-text.ts",
-      "selection-indicator.ts"
-    ],
-    requiredBasenames: [
-      "motion",
-      "reduced-motion",
-      "in-viewport",
-      "raf-loop",
-      "leave",
-      "split-text",
-      "selection-indicator"
-    ]
-  },
-  {
-    name: "split-text",
-    assetGlobs: ["split-text.{ts,html,scss}"],
-    requiredBasenames: ["split-text"]
-  },
-  {
-    name: "marquee",
-    assetGlobs: ["marquee.{ts,html,scss}"],
-    requiredBasenames: ["marquee"]
-  },
-  {
-    name: "decrypt-text",
-    assetGlobs: ["decrypt-text.{ts,html,scss}"],
-    requiredBasenames: ["decrypt-text"]
-  },
-  {
-    name: "background",
-    assetGlobs: ["background.{ts,html,scss}", "background-particles.ts"],
-    requiredBasenames: ["background", "background-particles"]
-  },
-  {
-    name: "shiny-text",
-    assetGlobs: ["shiny-text.{ts,scss}"],
-    requiredBasenames: ["shiny-text"]
-  },
-  {
-    name: "reveal",
-    assetGlobs: ["reveal.ts"],
-    requiredBasenames: ["reveal"]
-  },
-  {
-    name: "magnet",
-    assetGlobs: ["magnet.ts"],
-    requiredBasenames: ["magnet"]
-  },
-  {
-    name: "click-spark",
-    assetGlobs: ["click-spark.ts"],
-    requiredBasenames: ["click-spark"]
-  },
-  {
-    name: "count-up",
-    assetGlobs: ["count-up.{ts,html,scss}"],
-    requiredBasenames: ["count-up"]
-  },
-  {
-    name: "animated-list",
-    assetGlobs: ["animated-list.{ts,html,scss}"],
-    requiredBasenames: ["animated-list"]
-  },
-  {
-    name: "rotating-text",
-    assetGlobs: ["rotating-text.{ts,html,scss}"],
-    requiredBasenames: ["rotating-text"]
-  },
-  {
-    name: "dock",
-    assetGlobs: ["dock.{ts,html,scss}", "dock-item.{ts,html,scss}"],
-    requiredBasenames: ["dock", "dock-item"]
-  },
-  {
-    name: "text-type",
-    assetGlobs: ["text-type.{ts,html,scss}"],
-    requiredBasenames: ["text-type"]
-  },
-  {
-    name: "card-stack",
-    assetGlobs: ["card-stack.{ts,html,scss}"],
-    requiredBasenames: ["card-stack"]
-  },
-  {
-    name: "border-beam",
-    assetGlobs: ["border-beam.{ts,scss}"],
-    requiredBasenames: ["border-beam"]
   },
   {
     name: "theme",
@@ -780,15 +523,8 @@ var COMPONENT_CATALOG = [
     name: "button",
     kind: "component",
     title: "Button",
-    description: "Action button with primary, secondary, outline, ghost, destructive, and icon variants plus optional icons.",
-    keywords: [
-      "button",
-      "action",
-      "cta",
-      "submit",
-      "outline",
-      "destructive"
-    ],
+    description: "Action button with primary, secondary, and ghost variants plus optional icons.",
+    keywords: ["button", "action", "cta", "submit"],
     selectors: ["el-button"],
     classNames: ["ElButton"],
     usage: '<el-button variant="primary" iconStart="plus">Add item</el-button>',
@@ -841,20 +577,6 @@ var COMPONENT_CATALOG = [
     registryDependencies: [],
     npmDependencies: [],
     docsPath: "/components/input",
-    category: "components"
-  },
-  {
-    name: "textarea",
-    kind: "component",
-    title: "Textarea",
-    description: "Multi-line text field with autosize between min/max rows, character counter, and error state.",
-    keywords: ["textarea", "multiline", "text area", "comment", "message", "notes", "autosize"],
-    selectors: ["el-textarea"],
-    classNames: ["ElTextarea"],
-    usage: '<el-textarea [(value)]="notes" inputId="notes" autosize rows="3" maxRows="8" maxLength="500" showCount />',
-    registryDependencies: [],
-    npmDependencies: [],
-    docsPath: "/components/textarea",
     category: "components"
   },
   {
@@ -924,85 +646,17 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
-    name: "autocomplete",
-    kind: "component",
-    title: "Autocomplete",
-    description: "Editable combobox with filtered suggestions, keyboard navigation, and separate query vs value.",
-    keywords: [
-      "autocomplete",
-      "combobox",
-      "typeahead",
-      "search",
-      "filter",
-      "suggest"
-    ],
-    selectors: ["el-autocomplete", "el-autocomplete-item"],
-    classNames: ["ElAutocomplete", "ElAutocompleteItem"],
-    usage: `<el-autocomplete [(value)]="country" placeholder="Search\u2026" ariaLabel="Country">
-  <el-autocomplete-item value="in" label="India">India</el-autocomplete-item>
-  <el-autocomplete-item value="jp" label="Japan">Japan</el-autocomplete-item>
-</el-autocomplete>`,
-    registryDependencies: ["input", "icon"],
-    npmDependencies: [],
-    docsPath: "/components/autocomplete",
-    category: "components"
-  },
-  {
     name: "chip",
     kind: "component",
     title: "Chip",
     description: "Assist, filter, and suggestion chips with optional color and icons.",
-    keywords: ["chip", "tag", "filter"],
+    keywords: ["chip", "tag", "filter", "badge"],
     selectors: ["el-chip"],
     classNames: ["ElChip"],
     usage: '<el-chip type="filter" [(selected)]="active">Filter</el-chip>',
     registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/chip",
-    category: "components"
-  },
-  {
-    name: "filter-bar",
-    kind: "component",
-    title: "Filter Bar",
-    description: "Row of filter controls (select, autocomplete, input) with removable chips for applied filters, Clear all, and an announced result summary.",
-    keywords: ["filter", "filter bar", "facets", "refine", "active filters", "chips", "toolbar", "search filters"],
-    selectors: ["el-filter-bar"],
-    classNames: ["ElFilterBar"],
-    usage: `<el-filter-bar ariaLabel="Order filters" [(filters)]="filters" summary="24 of 312 orders" (filterRemoved)="onRemoved($event)">
-  <el-select [(value)]="status" ariaLabel="Status">\u2026</el-select>
-</el-filter-bar>`,
-    registryDependencies: ["icon", "button"],
-    npmDependencies: [],
-    docsPath: "/components/filter-bar",
-    category: "components"
-  },
-  {
-    name: "badge",
-    kind: "component",
-    title: "Badge",
-    description: "Notification overlay or inline count pill for unread marks, NEW labels, and filter counts. Not a chip.",
-    keywords: [
-      "badge",
-      "count",
-      "notification",
-      "dot",
-      "unread",
-      "pill",
-      "indicator"
-    ],
-    selectors: ["el-badge"],
-    classNames: ["ElBadge"],
-    usage: `<el-badge [count]="8">
-  <el-button variant="icon" iconStart="bell" ariaLabel="Notifications, 8 unread" />
-</el-badge>
-<el-button variant="outline">
-  More filters
-  <el-badge [count]="3" />
-</el-button>`,
-    registryDependencies: [],
-    npmDependencies: [],
-    docsPath: "/components/badge",
     category: "components"
   },
   {
@@ -1069,52 +723,6 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
-    name: "initials",
-    kind: "pipe",
-    title: "Initials",
-    description: "Uppercase initials from the first and last words of a name.",
-    keywords: ["initials", "name", "avatar"],
-    selectors: ["elInitials"],
-    classNames: ["ElInitialsPipe"],
-    usage: `{{ name | elInitials }}`,
-    registryDependencies: [],
-    npmDependencies: [],
-    docsPath: "/components/user-profile",
-    category: "components"
-  },
-  {
-    name: "user-profile",
-    kind: "component",
-    title: "User Profile",
-    description: "User identity with an avatar, name, optional details and projected actions.",
-    keywords: ["user", "profile", "avatar", "identity", "contact"],
-    selectors: ["el-user-profile"],
-    classNames: ["ElUserProfile"],
-    usage: `<el-user-profile name="Mara Okafor" subtitle="Engineering manager" email="mara@example.com" />`,
-    registryDependencies: ["avatar", "initials"],
-    npmDependencies: [],
-    docsPath: "/components/user-profile",
-    category: "components"
-  },
-  {
-    name: "key-value",
-    kind: "component",
-    title: "Key-Value",
-    description: "Read-only list of labelled values (order details, settings, resource metadata) with horizontal or stacked layout and an optional copy button per value.",
-    keywords: ["key value", "description list", "details", "metadata", "properties", "dl", "copy"],
-    selectors: ["el-key-value", "el-key-value-item"],
-    classNames: ["ElKeyValue", "ElKeyValueItem"],
-    usage: `<el-key-value ariaLabel="Order details" divided>
-  <el-key-value-item label="Order">#10482</el-key-value-item>
-  <el-key-value-item label="Placed">12 Dec 2026, 14:05</el-key-value-item>
-  <el-key-value-item label="Tracking number" copyable mono>1Z999AA10123456784</el-key-value-item>
-</el-key-value>`,
-    registryDependencies: ["button", "icon"],
-    npmDependencies: [],
-    docsPath: "/components/key-value",
-    category: "components"
-  },
-  {
     name: "card",
     kind: "component",
     title: "Card",
@@ -1123,10 +731,7 @@ var COMPONENT_CATALOG = [
     selectors: ["el-card"],
     classNames: ["ElCard"],
     usage: `<el-card appearance="outlined">
-  <div elCardHeader>
-    <div elCardTitle>Title</div>
-    <div elCardDescription>Optional description</div>
-  </div>
+  <div elCardHeader>Title</div>
   <div elCardContent>Body</div>
   <div elCardFooter>Actions</div>
 </el-card>
@@ -1139,21 +744,6 @@ var COMPONENT_CATALOG = [
     registryDependencies: [],
     npmDependencies: [],
     docsPath: "/components/card",
-    category: "components"
-  },
-  {
-    name: "stat",
-    kind: "component",
-    title: "Stat",
-    description: "Single metric with label, value, signed delta coloured by whether the change is good, and slots for a sparkline and an action.",
-    keywords: ["stat", "stats", "metric", "kpi", "dashboard", "delta", "trend", "sparkline"],
-    selectors: ["el-stat"],
-    classNames: ["ElStat"],
-    usage: `<el-stat label="Monthly revenue" value="$48,210" delta="+12.4%" deltaLabel="vs November" />
-<el-stat label="p95 latency" value="182 ms" delta="-38 ms" invertTrend appearance="outlined" />`,
-    registryDependencies: ["icon"],
-    npmDependencies: [],
-    docsPath: "/components/stat",
     category: "components"
   },
   {
@@ -1206,24 +796,6 @@ var COMPONENT_CATALOG = [
     category: "layout"
   },
   {
-    name: "masonry",
-    kind: "component",
-    title: "Masonry",
-    description: "Columns of uneven-height items packed without gaps (cards, notes, image tiles). Keeps DOM order, re-packs when items resize, fixed columns or minColumnWidth.",
-    keywords: ["masonry", "pinterest", "waterfall", "layout", "columns", "cards", "tiles", "gallery"],
-    selectors: ["el-masonry"],
-    classNames: ["ElMasonry"],
-    usage: `<el-masonry minColumnWidth="16rem" gap="4">
-  @for (note of notes; track note.id) {
-    <el-card>{{ note.text }}</el-card>
-  }
-</el-masonry>`,
-    registryDependencies: [],
-    npmDependencies: [],
-    docsPath: "/components/masonry",
-    category: "layout"
-  },
-  {
     name: "aspect-ratio",
     kind: "component",
     title: "Aspect Ratio",
@@ -1238,21 +810,6 @@ var COMPONENT_CATALOG = [
     npmDependencies: [],
     docsPath: "/components/aspect-ratio",
     category: "layout"
-  },
-  {
-    name: "image",
-    kind: "component",
-    title: "Image",
-    description: "Image with lazy loading, fixed aspect ratio, a loading placeholder, and a fallback source or icon when loading fails.",
-    keywords: ["image", "img", "picture", "photo", "lazy", "fallback", "thumbnail"],
-    selectors: ["el-image"],
-    classNames: ["ElImage"],
-    usage: `<el-image src="/photos/lake.jpg" alt="Lake with hills at sunrise" ratio="16/9" />
-<el-image [src]="product.photo" fallbackSrc="/img/no-photo.svg" alt="Product photo" ratio="1" fit="contain" />`,
-    registryDependencies: ["icon"],
-    npmDependencies: [],
-    docsPath: "/components/image",
-    category: "components"
   },
   {
     name: "scroll-area",
@@ -1289,8 +846,8 @@ var COMPONENT_CATALOG = [
     name: "resizable",
     kind: "component",
     title: "Resizable",
-    description: "Draggable accessible split panels. Nest groups for split-pane layouts (sidebar | editor / terminal).",
-    keywords: ["resizable", "split", "pane", "split pane", "splitter", "split view", "layout", "handle"],
+    description: "Draggable accessible split panels.",
+    keywords: ["resizable", "split", "pane", "layout", "handle"],
     selectors: ["el-resizable", "el-resizable-panel", "el-resizable-handle"],
     classNames: ["ElResizable", "ElResizablePanel", "ElResizableHandle"],
     usage: `<el-resizable>
@@ -1328,72 +885,19 @@ var COMPONENT_CATALOG = [
     name: "tree",
     kind: "component",
     title: "Tree",
-    description: "File-manager tree with expand, cascade checkboxes, row actions, and optional virtual rows.",
-    keywords: ["tree", "hierarchy", "files", "nested", "folder", "file manager"],
+    description: "Hierarchical tree with expand, cascade checkboxes, slots, and optional virtual rows.",
+    keywords: ["tree", "hierarchy", "files", "nested", "folder"],
     selectors: ["el-tree", "el-tree-item"],
     classNames: ["ElTree", "ElTreeItem", "ElTreeNodeDef"],
-    usage: `<el-tree [(expanded)]="open" ariaLabel="Project files">
-  <el-tree-item value="src" label="src">
+    usage: `<el-tree [(expanded)]="open" ariaLabel="Files">
+  <el-tree-item value="docs" label="Documents">
     <el-icon elTreeLeading name="folder" />
-    <el-tree-item value="app-ts" label="app.ts">
-      <el-icon elTreeLeading name="file-code" />
-    </el-tree-item>
+    <el-tree-item value="resume" label="Resume.pdf" />
   </el-tree-item>
 </el-tree>`,
     registryDependencies: ["icon", "checkbox", "button"],
     npmDependencies: [],
     docsPath: "/components/tree",
-    category: "components"
-  },
-  {
-    name: "sortable-list",
-    kind: "component",
-    title: "Sortable List",
-    description: "Reorderable list with a drag handle per row: pointer drag, keyboard pick-up/move/drop, and screen reader announcements. Wrap lists in [elSortableGroup] to move rows between them.",
-    keywords: ["sortable", "drag and drop", "drag", "drop", "reorder", "dnd", "priority", "order", "connected lists", "transfer"],
-    selectors: ["el-sortable-list", "[elSortableGroup]"],
-    classNames: ["ElSortableList", "ElSortableItem", "ElSortableGroup"],
-    usage: `<el-sortable-list [(items)]="steps" ariaLabel="Release checklist" (reorder)="save($event)">
-  <ng-template elSortableItem let-step>{{ step.label }}</ng-template>
-</el-sortable-list>`,
-    registryDependencies: [],
-    npmDependencies: [],
-    docsPath: "/components/sortable-list",
-    category: "components"
-  },
-  {
-    name: "kanban",
-    kind: "component",
-    title: "Kanban",
-    description: "Board of columns whose cards move within and between columns by pointer drag or keyboard (Space, arrows, Left/Right), with WIP limits (optionally enforced), locked and collapsible columns, columns you can reorder (buttons or drag), rename and remove, swimlanes (rows across the columns, cards change lane by drag or keyboard), and an empty state. Built on sortable-list.",
-    keywords: ["kanban", "board", "columns", "cards", "drag and drop", "task board", "workflow", "wip limit", "collapse column", "reorder columns", "remove column", "swimlanes", "lanes", "rows"],
-    selectors: ["el-kanban"],
-    classNames: ["ElKanban", "ElKanbanCard"],
-    usage: `<el-kanban [(columns)]="columns" ariaLabel="Payments sprint" (cardMove)="save($event)">
-  <ng-template elKanbanCard let-card>{{ card.title }}</ng-template>
-</el-kanban>`,
-    registryDependencies: ["sortable-list"],
-    npmDependencies: [],
-    docsPath: "/components/kanban",
-    category: "components"
-  },
-  {
-    name: "timeline",
-    kind: "component",
-    title: "Timeline",
-    description: "Vertical list of dated events (order history, audit log, releases) with dot, icon, or custom markers and a connecting line.",
-    keywords: ["timeline", "history", "activity", "audit log", "events", "feed", "changelog"],
-    selectors: ["el-timeline", "el-timeline-item"],
-    classNames: ["ElTimeline", "ElTimelineItem", "ElTimelineMarker"],
-    usage: `<el-timeline ariaLabel="Order history">
-  <el-timeline-item title="Order placed" time="12 Dec, 14:05" datetime="2026-12-12T14:05">
-    Paid with Visa ending 4242.
-  </el-timeline-item>
-  <el-timeline-item title="Shipped" time="13 Dec, 16:22" icon="truck" tone="success" />
-</el-timeline>`,
-    registryDependencies: ["icon"],
-    npmDependencies: [],
-    docsPath: "/components/timeline",
     category: "components"
   },
   {
@@ -1496,27 +1000,9 @@ var COMPONENT_CATALOG = [
     </ng-template>
   </el-table-column>
 </el-table>`,
-    registryDependencies: ["icon", "empty-state", "progress"],
+    registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/table",
-    category: "components"
-  },
-  {
-    name: "column-selector",
-    kind: "component",
-    title: "Column Selector",
-    description: "Popover checklist that shows or hides el-table columns; locked columns stay visible.",
-    keywords: ["column selector", "columns", "column picker", "show hide columns", "table settings", "visibility"],
-    selectors: ["el-column-selector"],
-    classNames: ["ElColumnSelector"],
-    usage: `<el-column-selector [columns]="columns" [(hidden)]="hidden" />
-<el-table [data]="orders" [hiddenColumns]="hidden()">
-  <el-table-column name="id" label="Order" />
-  <el-table-column name="customer" label="Customer" />
-</el-table>`,
-    registryDependencies: ["popover", "checkbox", "icon"],
-    npmDependencies: [],
-    docsPath: "/components/column-selector",
     category: "components"
   },
   {
@@ -1568,90 +1054,6 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
-    name: "navigation",
-    kind: "component",
-    title: "Navigation",
-    description: "Sidebar navigation with rail or soft appearance, expandable parents, and rich item slots.",
-    keywords: [
-      "navigation",
-      "nav",
-      "sidebar",
-      "sidenav",
-      "toc",
-      "menu",
-      "disclosure"
-    ],
-    selectors: ["el-nav", "el-nav-item", "el-nav-heading"],
-    classNames: ["ElNav", "ElNavItem", "ElNavHeading"],
-    usage: `<el-nav appearance="rail" [(value)]="active" [(expanded)]="open" ariaLabel="Docs">
-  <el-nav-heading>Getting started</el-nav-heading>
-  <el-nav-item value="intro" href="/docs" label="Introduction" />
-  <el-nav-item value="components">
-    <el-icon elNavLeading name="cubes" />
-    <span elNavLabel>Components</span>
-    <el-nav-item value="button" href="/docs/components/button" label="Button" />
-  </el-nav-item>
-</el-nav>`,
-    registryDependencies: ["icon", "motion"],
-    npmDependencies: [],
-    docsPath: "/components/navigation",
-    category: "components"
-  },
-  {
-    name: "sidebar",
-    kind: "component",
-    title: "Sidebar",
-    description: "App shell with a sidebar next to the content: header, footer, groups, nested sections and items on your own links or buttons. Closes to a strip of icons with tooltips or goes off-screen, and is a modal sheet on phones. Trigger button and Ctrl/Cmd+B. Start or end side, docked or floating.",
-    keywords: [
-      "sidebar",
-      "app shell",
-      "sidenav",
-      "side navigation",
-      "collapsible sidebar",
-      "icon rail",
-      "offcanvas",
-      "layout",
-      "dashboard",
-      "main menu"
-    ],
-    selectors: [
-      "el-sidebar-layout",
-      "el-sidebar",
-      "el-sidebar-group",
-      "el-sidebar-section",
-      "[elSidebarItem]",
-      "el-sidebar-trigger"
-    ],
-    classNames: [
-      "ElSidebarLayout",
-      "ElSidebar",
-      "ElSidebarGroup",
-      "ElSidebarSection",
-      "ElSidebarItem",
-      "ElSidebarLeading",
-      "ElSidebarTrigger"
-    ],
-    usage: `<el-sidebar-layout>
-  <el-sidebar ariaLabel="Main menu">
-    <el-sidebar-group label="Billing">
-      <a elSidebarItem icon="file-invoice" routerLink="/invoices" routerLinkActive ariaCurrentWhenActive="page">
-        Invoices <span elSidebarBadge>12</span>
-      </a>
-      <el-sidebar-section label="Reports" icon="chart-line">
-        <a elSidebarItem routerLink="/reports/revenue">Revenue</a>
-      </el-sidebar-section>
-    </el-sidebar-group>
-  </el-sidebar>
-
-  <el-sidebar-trigger />
-  <router-outlet />
-</el-sidebar-layout>`,
-    registryDependencies: ["icon", "button", "motion", "sheet", "tooltip"],
-    npmDependencies: [],
-    docsPath: "/components/sidebar",
-    category: "components"
-  },
-  {
     name: "tooltip",
     kind: "directive",
     title: "Tooltip",
@@ -1660,7 +1062,7 @@ var COMPONENT_CATALOG = [
     selectors: ["[elTooltip]"],
     classNames: ["ElTooltip"],
     usage: '<el-button elTooltip="Save file">Save</el-button>',
-    registryDependencies: ["motion"],
+    registryDependencies: [],
     npmDependencies: [],
     docsPath: "/components/tooltip",
     category: "components"
@@ -1680,7 +1082,7 @@ var COMPONENT_CATALOG = [
     <el-menu-item>Copy</el-menu-item>
   </el-menu-panel>
 </el-menu>`,
-    registryDependencies: ["icon", "motion"],
+    registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/menu",
     category: "components"
@@ -1707,35 +1109,6 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
-    name: "command",
-    kind: "component",
-    title: "Command",
-    description: "Searchable command list (Ctrl/Cmd+K palette) with groups, shortcuts, and keyboard navigation. Place it inside ElDialog for a modal palette.",
-    keywords: [
-      "command",
-      "command menu",
-      "command palette",
-      "cmdk",
-      "ctrl k",
-      "quick open",
-      "spotlight",
-      "launcher"
-    ],
-    selectors: ["el-command", "el-command-group", "el-command-item"],
-    classNames: ["ElCommand", "ElCommandGroup", "ElCommandItem", "ElCommandEmpty", "ElCommandShortcut"],
-    usage: `<el-command ariaLabel="Commands" (selected)="run($event)">
-  <el-command-group heading="Project">
-    <el-command-item value="new-issue">New issue <span elCommandShortcut>C</span></el-command-item>
-    <el-command-item value="settings">Settings</el-command-item>
-  </el-command-group>
-  <p elCommandEmpty>No matching commands</p>
-</el-command>`,
-    registryDependencies: ["icon"],
-    npmDependencies: [],
-    docsPath: "/components/command",
-    category: "components"
-  },
-  {
     name: "popover",
     kind: "component",
     title: "Popover",
@@ -1750,27 +1123,9 @@ var COMPONENT_CATALOG = [
     Ada Lovelace
   </el-popover-panel>
 </el-popover>`,
-    registryDependencies: ["motion"],
+    registryDependencies: [],
     npmDependencies: [],
     docsPath: "/components/popover",
-    category: "components"
-  },
-  {
-    name: "hover-card",
-    kind: "directive",
-    title: "Hover Card",
-    description: "Preview card that opens after the pointer rests on a link or keyboard focus reaches it, and stays open while the pointer is over the card.",
-    keywords: ["hover card", "hovercard", "preview", "profile card", "link preview", "peek"],
-    selectors: ["[elHoverCard]"],
-    classNames: ["ElHoverCard", "ElHoverCardPanel"],
-    usage: `<a href="/u/priya" [elHoverCard]="profile">@priya</a>
-<ng-template #profile>
-  <strong>Priya Shah</strong>
-  <p>Platform team \xB7 Leeds</p>
-</ng-template>`,
-    registryDependencies: ["popover", "motion"],
-    npmDependencies: [],
-    docsPath: "/components/hover-card",
     category: "components"
   },
   {
@@ -1788,7 +1143,7 @@ var COMPONENT_CATALOG = [
   </div>
 </el-dialog>
 this.dialog.open(EditUserDialog, { data: { userId: 1 }, title: 'Edit user' });`,
-    registryDependencies: ["icon", "button", "motion"],
+    registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/dialog",
     category: "components"
@@ -1804,7 +1159,7 @@ this.dialog.open(EditUserDialog, { data: { userId: 1 }, title: 'Edit user' });`,
     usage: `<el-alert color="success" title="Saved" dismissible (dismissed)="show.set(false)">
   Your changes were written.
 </el-alert>`,
-    registryDependencies: ["icon", "button"],
+    registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/alert",
     category: "components"
@@ -1820,7 +1175,7 @@ this.dialog.open(EditUserDialog, { data: { userId: 1 }, title: 'Edit user' });`,
     usage: `import { ElToaster } from './ui/toast/toaster';
 <el-toaster />
 this.toast.show('Saved', { color: 'success' });`,
-    registryDependencies: ["icon", "button", "motion"],
+    registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/toast",
     category: "components"
@@ -1853,7 +1208,7 @@ this.toast.show('Saved', { color: 'success' });`,
     classNames: ["ElSnackbar", "ElSnackbarService"],
     usage: `<el-snackbar [(open)]="open" message="File deleted" action="Undo" (actionClick)="undo()" />
 this.snackbar.open('File deleted', { action: 'Undo', duration: 4000 });`,
-    registryDependencies: ["icon", "button", "motion"],
+    registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/snackbar",
     category: "components"
@@ -1873,7 +1228,7 @@ this.snackbar.open('File deleted', { action: 'Undo', duration: 4000 });`,
   </div>
 </el-sheet>
 this.sheet.open(EditFilters, { data: { userId: 1 }, title: 'Filters', side: 'bottom' });`,
-    registryDependencies: ["icon", "button", "motion"],
+    registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/sheet",
     category: "components"
@@ -1890,7 +1245,7 @@ this.sheet.open(EditFilters, { data: { userId: 1 }, title: 'Filters', side: 'bot
   <div elDrawerContent>\u2026</div>
 </el-drawer>
 this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
-    registryDependencies: ["icon", "button", "motion"],
+    registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/drawer",
     category: "components"
@@ -1915,7 +1270,7 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
         </ng-template>
       </el-tab>
     </el-tabs>`,
-    registryDependencies: ["icon", "motion"],
+    registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/tabs",
     category: "components"
@@ -1982,7 +1337,7 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
   <el-segmented-button-item value="list">List</el-segmented-button-item>
   <el-segmented-button-item value="grid">Grid</el-segmented-button-item>
 </el-segmented-button>`,
-    registryDependencies: ["motion"],
+    registryDependencies: [],
     npmDependencies: [],
     docsPath: "/components/segmented-button",
     category: "components"
@@ -1997,518 +1352,10 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     classNames: ["ElDatePicker", "ElDateRangePicker"],
     usage: `<el-date-picker [(value)]="when" mode="date" />
 <el-date-range-picker [(value)]="range" />`,
-    registryDependencies: ["icon", "input", "segmented-button"],
+    registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/datepicker",
     category: "components"
-  },
-  {
-    name: "spotlight",
-    kind: "component",
-    title: "Spotlight",
-    description: "Attribute directive for cards and other surfaces: a soft light follows the pointer and lights up the nearby border. Put elSpotlightGroup on the grid or masonry so neighbouring cards glow too. Keyboard focus centres the light on the card. Colour from a --el-color-* role, so it works in dark mode. Under reduced motion hover and focus show an even border ring instead; nothing renders on the server.",
-    keywords: [
-      "spotlight",
-      "glow",
-      "glowing border",
-      "card hover",
-      "cursor follow",
-      "pointer follow",
-      "radial gradient",
-      "highlight",
-      "hover effect",
-      "feature grid",
-      "motion"
-    ],
-    selectors: ["[elSpotlight]", "[elSpotlightGroup]"],
-    classNames: ["ElSpotlight", "ElSpotlightGroup"],
-    usage: `<el-grid elSpotlightGroup [columns]="3">
-  <el-card elSpotlight>\u2026</el-card>
-  <el-card elSpotlight>\u2026</el-card>
-  <el-card elSpotlight>\u2026</el-card>
-</el-grid>
-
-<el-card elSpotlight spotlightColor="info" [spotlightSize]="240">\u2026</el-card>`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/spotlight",
-    category: "motion"
-  },
-  {
-    name: "tilt",
-    kind: "component",
-    title: "Tilt",
-    description: "Attribute directive that rotates a card or product image in 3D toward the mouse (tiltMax degrees, capped at 20), with optional scale while hovered and a glare sheen whose bright side faces the pointer. Springs back on leave unless tiltReset is false. Writes an inline transform from --el-tilt-x / --el-tilt-y. Mouse and trackpad only; no tilt or glare on touch, under reduced motion or on the server.",
-    keywords: [
-      "tilt",
-      "3d tilt",
-      "parallax card",
-      "perspective",
-      "rotate",
-      "glare",
-      "hover effect",
-      "product card",
-      "pointer follow",
-      "motion"
-    ],
-    selectors: ["[elTilt]"],
-    classNames: ["ElTilt"],
-    usage: `<el-card elTilt>\u2026</el-card>
-
-<el-image elTilt [tiltMax]="12" [tiltScale]="1.04" tiltGlare src="/shoe.jpg" alt="Trail running shoe" ratio="4/3" />`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/tilt",
-    category: "motion"
-  },
-  {
-    name: "motion",
-    kind: "service",
-    title: "Motion",
-    description: "Shared base for animated components: ElMotion reduced-motion signal (system setting or provideElMotion override, true on the server), elInViewport, a pausing elRafLoop, splitText for grapheme-safe per-letter and per-word animation, and elSelectionIndicator for a marker that slides between selected items. Duration and easing tokens live in theme tokens.scss.",
-    keywords: [
-      "motion",
-      "animation",
-      "reduced motion",
-      "prefers-reduced-motion",
-      "requestAnimationFrame",
-      "raf",
-      "intersection observer",
-      "in viewport",
-      "split text",
-      "easing",
-      "duration"
-    ],
-    selectors: [],
-    classNames: ["ElMotion", "provideElMotion", "elInViewport", "elRafLoop", "splitText", "elSelectionIndicator"],
-    usage: `// app.config.ts (optional; the default follows the system setting)
-provideElMotion({ reducedMotion: 'system' })
-
-// in a component
-private readonly motion = inject(ElMotion);
-private readonly host = inject(ElementRef);
-protected readonly seen = elInViewport(this.host, { once: true });
-protected readonly play = computed(() => this.seen() && !this.motion.reduced());
-private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
-    registryDependencies: ["theme"],
-    npmDependencies: [],
-    docsPath: "/motion",
-    category: "motion"
-  },
-  {
-    name: "split-text",
-    kind: "component",
-    title: "Split Text",
-    description: "Heading entrance that splits text into letters, words or wrapped lines and staggers each piece in with CSS keyframes (fade-up, blur-up, slide-left, scale). Plays on mount, when scrolled into view, or from play(); screen readers read the sentence once, and reduced motion shows the final text.",
-    keywords: [
-      "split text",
-      "text animation",
-      "letter animation",
-      "word animation",
-      "staggered text",
-      "blur text",
-      "heading entrance",
-      "text reveal",
-      "motion"
-    ],
-    selectors: ["el-split-text"],
-    classNames: ["ElSplitText"],
-    usage: `<h1>
-  <el-split-text text="Ship forms faster" by="words" preset="blur-up" [stagger]="40" trigger="in-view" />
-</h1>`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/split-text",
-    category: "motion"
-  },
-  {
-    name: "marquee",
-    kind: "component",
-    title: "Marquee",
-    description: "Row or column of items that scrolls in an endless loop: customer logos, testimonials, a notice strip. Repeats its items until they fill the box, keeps the same speed in px per second whatever the number of items, and can move left, right, up or down. Pauses on hover, on focus inside, off-screen and with a built-in pause button; copies are inert and aria-hidden; a wrapped static row under reduced motion.",
-    keywords: [
-      "marquee",
-      "ticker",
-      "logo wall",
-      "logo strip",
-      "infinite scroll row",
-      "testimonials",
-      "auto scroll",
-      "loop",
-      "motion"
-    ],
-    selectors: ["el-marquee", "ng-template[elMarqueeItem]"],
-    classNames: ["ElMarquee", "ElMarqueeItem"],
-    usage: `<el-marquee ariaLabel="Customers" [speed]="40" [gap]="40">
-  @for (logo of logos; track logo.name) {
-    <img *elMarqueeItem [src]="logo.src" [alt]="logo.name" />
-  }
-</el-marquee>`,
-    registryDependencies: ["motion", "icon"],
-    npmDependencies: [],
-    docsPath: "/components/marquee",
-    category: "motion"
-  },
-  {
-    name: "count-up",
-    kind: "component",
-    title: "Count Up",
-    description: "Number that counts from a start value to its target when it scrolls into view, formatted with Intl.NumberFormat (locale, currency, percent, compact). Width is reserved so the layout does not shift; a new target counts on from the number on screen. Screen readers read the final value once, and reduced motion shows it immediately.",
-    keywords: [
-      "count up",
-      "counter",
-      "animated number",
-      "number animation",
-      "odometer",
-      "ticker",
-      "kpi",
-      "metric",
-      "stat",
-      "currency",
-      "motion"
-    ],
-    selectors: ["el-count-up"],
-    classNames: ["ElCountUp"],
-    usage: `<el-count-up [to]="12400" format="compact" trigger="in-view" />
-<el-count-up [to]="0.274" format="percent" [formatOptions]="{ maximumFractionDigits: 1 }" />
-
-<el-stat label="Monthly revenue" delta="+12.4%">
-  <el-count-up elStatValue [to]="48210" format="currency" [formatOptions]="{ maximumFractionDigits: 0 }" />
-</el-stat>`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/count-up",
-    category: "motion"
-  },
-  {
-    name: "animated-list",
-    kind: "component",
-    title: "Animated List",
-    description: "List whose items animate in and out: a notification feed, an activity stream, a queue. The first items enter one after another, new ones grow into place, and a removed item fades while its height collapses before it leaves the DOM. Caps the number shown, moves focus when the focused item is removed, can announce new items, and switches to instant changes under reduced motion.",
-    keywords: [
-      "animated list",
-      "notification feed",
-      "activity stream",
-      "enter animation",
-      "leave animation",
-      "stagger",
-      "list transition",
-      "insert remove",
-      "motion"
-    ],
-    selectors: ["el-animated-list", "ng-template[elAnimatedListItem]"],
-    classNames: ["ElAnimatedList", "ElAnimatedListItem"],
-    usage: `<el-animated-list ariaLabel="Notifications" [items]="notices()" [trackBy]="byId" [maxVisible]="5">
-  <ng-template elAnimatedListItem let-notice>
-    <el-card><p elCardContent>{{ notice.title }}</p></el-card>
-  </ng-template>
-</el-animated-list>`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/animated-list",
-    category: "motion"
-  },
-  {
-    name: "rotating-text",
-    kind: "component",
-    title: "Rotating Text",
-    description: "Shows one word from a list at a time and swaps to the next on an interval with a slide-up, blur or flip, letter by letter if wanted; the width eases between words. Pauses on hover, on focus, off-screen and in hidden tabs; screen readers read the whole list once, and reduced motion shows the first word or all of them.",
-    keywords: [
-      "rotating text",
-      "word rotator",
-      "text rotate",
-      "cycling words",
-      "changing word",
-      "hero headline",
-      "text animation",
-      "flip words",
-      "motion"
-    ],
-    selectors: ["el-rotating-text"],
-    classNames: ["ElRotatingText"],
-    usage: `<h1>
-  Build <el-rotating-text [words]="['forms', 'tables', 'dashboards']" [interval]="2200" preset="slide-up" />
-</h1>`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/rotating-text",
-    category: "motion"
-  },
-  {
-    name: "dock",
-    kind: "component",
-    title: "Dock",
-    description: "Bar of icon buttons that grow as the pointer comes near, with a label on hover and focus: an app launcher or a floating editor toolbar. A toolbar for assistive tech: one Tab stop, arrow keys, Home and End, and the focused item is the large one. Horizontal or vertical, active dot, badge slot, disabled items. No magnification for touch or under reduced motion.",
-    keywords: [
-      "dock",
-      "macos dock",
-      "app launcher",
-      "magnify",
-      "icon bar",
-      "toolbar",
-      "floating toolbar",
-      "hover scale",
-      "motion"
-    ],
-    selectors: ["el-dock", "el-dock-item"],
-    classNames: ["ElDock", "ElDockItem"],
-    usage: `<el-dock ariaLabel="Apps" [magnification]="1.5" [distance]="120">
-  <el-dock-item label="Inbox" icon="inbox" [active]="app() === 'inbox'" (activated)="app.set('inbox')" />
-  <el-dock-item label="Calendar" icon="calendar" (activated)="app.set('calendar')" />
-</el-dock>`,
-    registryDependencies: ["motion", "icon", "tooltip"],
-    npmDependencies: [],
-    docsPath: "/components/dock",
-    category: "motion"
-  },
-  {
-    name: "text-type",
-    kind: "component",
-    title: "Text Type",
-    description: "Typewriter that types one or more strings character by character with a bar, block or underscore cursor, then can delete each and type the next, with speed jitter and an optional loop. Grapheme-safe; pauses off-screen. Screen readers read the text once, and reduced motion shows the last string with a still cursor.",
-    keywords: [
-      "typewriter",
-      "typing animation",
-      "text type",
-      "typed text",
-      "cursor",
-      "caret",
-      "terminal",
-      "cli demo",
-      "chat",
-      "motion"
-    ],
-    selectors: ["el-text-type"],
-    classNames: ["ElTextType"],
-    usage: `<el-text-type [strings]="['npx @ng-elemental/cli add button']" [speed]="45" cursor="block" />
-
-<el-text-type [strings]="['Summarise this ticket', 'Draft a reply']" loop cursor="bar" />`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/text-type",
-    category: "motion"
-  },
-  {
-    name: "card-stack",
-    kind: "component",
-    title: "Card Stack",
-    description: "Pile of cards people swipe through: testimonials, onboarding tips, flash cards, a review queue. Drag the top card sideways, or use the buttons or arrow keys, to put it at the back or take it off the pile. Optional auto-advance with a pause button. Announces the position, keeps focus, hides the cards behind from screen readers and Tab, and cross-fades under reduced motion.",
-    keywords: [
-      "card stack",
-      "swipe",
-      "swipeable cards",
-      "testimonials",
-      "flashcards",
-      "onboarding tips",
-      "card deck",
-      "tinder",
-      "drag",
-      "motion"
-    ],
-    selectors: ["el-card-stack", "ng-template[elStackCard]"],
-    classNames: ["ElCardStack", "ElStackCard"],
-    usage: `<el-card-stack ariaLabel="Customer notes" mode="cycle" [visible]="3" (swiped)="onSwipe($event)">
-  @for (note of notes; track note.id) {
-    <el-card *elStackCard><p elCardContent>{{ note.text }}</p></el-card>
-  }
-</el-card-stack>`,
-    registryDependencies: ["motion", "icon"],
-    npmDependencies: [],
-    docsPath: "/components/card-stack",
-    category: "motion"
-  },
-  {
-    name: "decrypt-text",
-    kind: "component",
-    title: "Decrypt Text",
-    description: "Text that starts as random glyphs and resolves into the real string one character at a time, from the start, the end, the centre or in random order. Runs on mount, when scrolled into view, or again on hover. The real text keeps the layout, so the width never changes; screen readers and reduced motion get the plain text.",
-    keywords: [
-      "decrypt",
-      "scramble",
-      "scrambled text",
-      "hacker text",
-      "glitch text",
-      "text reveal",
-      "cipher",
-      "api key reveal",
-      "terminal",
-      "motion"
-    ],
-    selectors: ["el-decrypt-text"],
-    classNames: ["ElDecryptText"],
-    usage: `<el-decrypt-text text="ACCESS GRANTED" trigger="hover" />
-
-<el-decrypt-text text="key_7f3a91c4e2b8d05f6a1c" order="random" charset="hex" />`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/decrypt-text",
-    category: "motion"
-  },
-  {
-    name: "background",
-    kind: "component",
-    title: "Background",
-    description: "Decorative backdrop that fills its parent and sits behind the content: a dot pattern, a line grid, an aurora of soft colour bands, or drifting particles joined by lines. For hero sections and empty states. Optional highlight around the pointer, fade toward the edges or the bottom, colour role, density and speed. aria-hidden, pauses off-screen, drawn once under reduced motion.",
-    keywords: [
-      "background",
-      "dot pattern",
-      "grid pattern",
-      "aurora",
-      "particles",
-      "hero background",
-      "backdrop",
-      "canvas",
-      "gradient",
-      "motion"
-    ],
-    selectors: ["el-background"],
-    classNames: ["ElBackground"],
-    usage: `<section class="hero">
-  <el-background preset="dots" color="info" fade="radial" interactive />
-  <h1>Q4 close</h1>
-</section>`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/background",
-    category: "motion"
-  },
-  {
-    name: "shiny-text",
-    kind: "component",
-    title: "Shiny Text",
-    description: "CSS-only text effects: a light band sweeping across muted text (shine) or an animated multi-colour fill from theme colour roles (gradient). Projected content stays real text. Stops off-screen, when disabled, and under reduced motion, where it shows static colours.",
-    keywords: [
-      "shiny text",
-      "shimmer text",
-      "shine",
-      "gradient text",
-      "animated gradient",
-      "text sweep",
-      "highlight",
-      "new badge",
-      "motion"
-    ],
-    selectors: ["el-shiny-text"],
-    classNames: ["ElShinyText"],
-    usage: `<el-shiny-text>New in 1.3</el-shiny-text>
-
-<el-shiny-text variant="gradient" [colors]="['info', 'success', 'warning']">Theme anything</el-shiny-text>`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/shiny-text",
-    category: "motion"
-  },
-  {
-    name: "reveal",
-    kind: "component",
-    title: "Reveal",
-    description: "Attribute directives that animate any element in as it scrolls into view: fade, fade-up, fade-down, slide-left, slide-right, scale or blur. elRevealGroup staggers its children from the start, end or centre. Trigger mode transitions once on screen; scrub mode ties progress to the scroll position with a view timeline and falls back to trigger mode. Content stays visible on the server, under reduced motion, and as soon as focus moves into it.",
-    keywords: [
-      "reveal",
-      "scroll reveal",
-      "scroll animation",
-      "animate on scroll",
-      "fade in",
-      "slide in",
-      "stagger",
-      "entrance",
-      "view timeline",
-      "scroll driven",
-      "motion"
-    ],
-    selectors: ["[elReveal]", "[elRevealGroup]"],
-    classNames: ["ElReveal", "ElRevealGroup"],
-    usage: `<section elRevealGroup [stagger]="60">
-  <el-card elReveal="fade-up">\u2026</el-card>
-  <el-card elReveal="fade-up">\u2026</el-card>
-</section>
-
-<img elReveal="blur" revealMode="scrub" src="chart.png" alt="Revenue by month" />`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/reveal",
-    category: "motion"
-  },
-  {
-    name: "magnet",
-    kind: "component",
-    title: "Magnet",
-    description: "Attribute directive that pulls a button, link or icon a few pixels toward the mouse when the pointer comes within magnetRadius px, and springs it back when it leaves. Writes the CSS translate property (composes with existing transforms), capped at 12px so clicks still land. Fine pointers only; no effect on touch, under reduced motion or on the server.",
-    keywords: [
-      "magnet",
-      "magnetic button",
-      "pointer follow",
-      "cursor follow",
-      "hover effect",
-      "attract",
-      "spring",
-      "cta",
-      "micro interaction",
-      "motion"
-    ],
-    selectors: ["[elMagnet]"],
-    classNames: ["ElMagnet"],
-    usage: `<el-button elMagnet>Start free trial</el-button>
-
-<el-button elMagnet [magnetStrength]="0.4" [magnetRadius]="32" variant="icon" iconStart="bold" ariaLabel="Bold" />`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/magnet",
-    category: "motion"
-  },
-  {
-    name: "click-spark",
-    kind: "component",
-    title: "Click Spark",
-    description: "Attribute directive that draws a short burst of lines where the host is clicked, for copy buttons, favourite toggles and save actions. Keyboard activation bursts from the centre. A Canvas 2D overlay is added on the first click and removed when the burst ends; it is aria-hidden and ignores the pointer. Colour from an --el-color-* role or the text colour. No sparks under reduced motion or on the server.",
-    keywords: [
-      "click spark",
-      "spark",
-      "burst",
-      "click effect",
-      "confetti",
-      "copy feedback",
-      "like button",
-      "favourite",
-      "micro interaction",
-      "canvas",
-      "motion"
-    ],
-    selectors: ["[elClickSpark]"],
-    classNames: ["ElClickSpark"],
-    usage: `<el-button elClickSpark>Save draft</el-button>
-
-<el-button elClickSpark sparkColor="error" [sparkCount]="12" [sparkRadius]="24" variant="icon" iconStart="heart" ariaLabel="Add to favourites" />`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/click-spark",
-    category: "motion"
-  },
-  {
-    name: "border-beam",
-    kind: "directive",
-    title: "Border Beam",
-    description: "Light that travels around a container's rounded border, for a recommended plan, an upload in progress or a focused prompt box. Variants: a short beam with a tail, a turning conic gradient ring, or a pulsing ring. CSS only (a registered --el-beam-angle turns a conic-gradient masked to the border), pauses off-screen, aria-hidden, and a still gradient border under reduced motion.",
-    keywords: [
-      "border beam",
-      "animated border",
-      "glowing border",
-      "gradient border",
-      "border animation",
-      "conic gradient",
-      "highlight card",
-      "pricing highlight",
-      "pulse",
-      "motion"
-    ],
-    selectors: ["[elBorderBeam]"],
-    classNames: ["ElBorderBeam", "ElBorderBeamLayer"],
-    usage: `<el-card elBorderBeam beamVariant="beam" [beamDuration]="6" [beamColors]="['info']">\u2026</el-card>
-<div elBorderBeam beamVariant="conic" [beamColors]="['info', 'success', 'warning']" [beamActive]="uploading()">\u2026</div>`,
-    registryDependencies: ["motion"],
-    npmDependencies: [],
-    docsPath: "/components/border-beam",
-    category: "motion"
   },
   {
     name: "theme",
@@ -2535,57 +1382,11 @@ var CATALOG_BY_NAME = new Map(
 function getCatalogEntry(name) {
   const entry = CATALOG_BY_NAME.get(name);
   if (!entry) {
-    const suggestions = suggestCatalogNames(name);
-    const hint = suggestions.length > 0 ? `Did you mean ${suggestions.map((s) => `"${s}"`).join(", ")}?
-` : "";
     throw new Error(
-      `${hint}Unknown component "${name}". Available: ${AVAILABLE_COMPONENTS.join(", ")}`
+      `Unknown component "${name}". Available: ${AVAILABLE_COMPONENTS.join(", ")}`
     );
   }
   return entry;
-}
-function suggestCatalogNames(rawQuery, limit = 3, options = {}) {
-  const needle = rawQuery.trim().toLowerCase();
-  if (!needle) {
-    return [];
-  }
-  const maxDistance = Math.max(2, Math.floor(needle.length / 2));
-  const typoMatches = listCatalog(options).map((entry) => ({
-    name: entry.name,
-    distance: levenshteinDistance(needle, entry.name.toLowerCase())
-  })).filter((item) => item.distance <= maxDistance).sort((a, b) => a.distance - b.distance || a.name.localeCompare(b.name)).map((item) => item.name);
-  const keywordMatches = searchCatalog(needle, options).map((entry) => entry.name);
-  const seen = /* @__PURE__ */ new Set();
-  const suggestions = [];
-  for (const candidate of [...typoMatches, ...keywordMatches]) {
-    if (!seen.has(candidate)) {
-      seen.add(candidate);
-      suggestions.push(candidate);
-      if (suggestions.length >= limit) {
-        break;
-      }
-    }
-  }
-  return suggestions;
-}
-function levenshteinDistance(a, b) {
-  const rows = a.length + 1;
-  const cols = b.length + 1;
-  const dp = Array.from(
-    { length: rows },
-    (_, i) => Array.from({ length: cols }, (_2, j) => i === 0 ? j : j === 0 ? i : 0)
-  );
-  for (let i = 1; i < rows; i++) {
-    for (let j = 1; j < cols; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + cost
-      );
-    }
-  }
-  return dp[a.length][b.length];
 }
 function listCatalog(query = {}) {
   return COMPONENT_CATALOG.filter((entry) => !query.kind || entry.kind === query.kind).map(
@@ -2698,8 +1499,12 @@ function getComponentRegistryDir(name) {
   return join2(getRegistryRoot(), name);
 }
 function registryDir() {
-  if (typeof __dirname === "string" && __dirname.length > 0) {
-    return __dirname;
+  try {
+    const dir = eval("__dirname");
+    if (typeof dir === "string" && dir.length > 0) {
+      return dir;
+    }
+  } catch {
   }
   return dirname(fileURLToPath(import.meta.url));
 }
@@ -2939,9 +1744,6 @@ function printThemeNextSteps(componentsDir, log) {
   log("  3. Add components: npx @ng-elemental/cli add button");
 }
 
-// packages/mcp/src/lib/server.ts
-import { z } from "zod";
-
 // packages/mcp/src/lib/actions.ts
 import { existsSync as existsSync7, readdirSync as readdirSync2, readFileSync as readFileSync4 } from "node:fs";
 import { join as join7 } from "node:path";
@@ -2964,7 +1766,12 @@ function moduleDir(importMetaUrl) {
   throw new Error("Cannot resolve module directory");
 }
 function readCjsDirname() {
-  return typeof __dirname === "string" && __dirname.length > 0 ? __dirname : void 0;
+  try {
+    const dir = eval("__dirname");
+    return typeof dir === "string" && dir.length > 0 ? dir : void 0;
+  } catch {
+    return void 0;
+  }
 }
 
 // packages/mcp/src/lib/guidelines.ts
@@ -3094,8 +1901,8 @@ function resolveUiSourceDir(name) {
     join7(here, "../../../../packages/ui/src/lib", name),
     join7(process.cwd(), "packages/ui/src/lib", name)
   ];
-  for (const dir of candidates) {
-    if (existsSync7(dir)) return dir;
+  for (const dir2 of candidates) {
+    if (existsSync7(dir2)) return dir2;
   }
   return null;
 }
@@ -3216,7 +2023,7 @@ function mcpPackageVersion() {
 }
 
 // packages/mcp/src/lib/server.ts
-var KIND = z.enum(["component", "directive", "pipe", "service", "theme"]).optional();
+var KIND = z.enum(["component", "directive", "service", "theme"]).optional();
 function createNgElementalServer() {
   const server = new McpServer(
     { name: "ng-elemental", version: mcpPackageVersion() },
@@ -3244,9 +2051,7 @@ function createNgElementalServer() {
     ({ query, kind }) => {
       const matches = searchComponents(query, kind);
       if (matches.length === 0) {
-        const suggestions = suggestCatalogNames(query, 3, { kind });
-        const hint = suggestions.length > 0 ? ` Did you mean ${suggestions.map((name) => `"${name}"`).join(", ")}?` : "";
-        return textResult(`No components match "${query}".${hint} Try a different query or call list_components.`);
+        return textResult(`No components match "${query}". Try a different query or call list_components.`);
       }
       return textResult(JSON.stringify(matches.map(compactCatalog), null, 2));
     }
