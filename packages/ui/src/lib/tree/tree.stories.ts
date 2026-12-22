@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ElBadge } from '../badge/badge';
 import { ElButton } from '../button/button';
@@ -76,6 +76,46 @@ export default meta;
 type Story = StoryObj<ElTree>;
 
 export const Default: Story = {};
+
+const activated = fn();
+const removed = fn();
+
+/** An event in a nested item is about that item, not about the ones around it. */
+export const NestedEvents: Story = {
+  render: () => ({
+    props: { open: ['src'], activated, removed },
+    moduleMetadata: { imports: TREE_IMPORTS },
+    template: `
+      <el-tree [(expanded)]="open" (activated)="activated($event)" ariaLabel="Files" style="max-width: 20rem">
+        <el-tree-item value="src" label="src">
+          <el-tree-item value="app" label="app.ts" />
+          <el-tree-item value="main" label="main.ts">
+            <el-button elTreeActions size="sm" variant="ghost" (click)="removed()">Delete</el-button>
+          </el-tree-item>
+        </el-tree-item>
+        <el-tree-item value="readme" label="README.md" />
+      </el-tree>
+    `,
+  }),
+  play: async ({ canvas, userEvent }) => {
+    activated.mockClear();
+    removed.mockClear();
+    await userEvent.click(canvas.getByText('app.ts'));
+    await expect(activated.mock.calls).toEqual([['app']]);
+
+    const item = (name: RegExp) => canvas.getByRole('treeitem', { name });
+    item(/^app\.ts/).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(item(/^main\.ts/)).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(activated.mock.calls).toEqual([['app'], ['main']]);
+
+    canvas.getByRole('button', { name: 'Delete' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(removed).toHaveBeenCalledOnce();
+    await expect(activated).toHaveBeenCalledTimes(2);
+  },
+};
 
 export const WithActions: Story = {
   render: () => ({

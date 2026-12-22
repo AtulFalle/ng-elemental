@@ -225,6 +225,9 @@ export class ElTreeItem {
   }
 
   protected onHostClick(event: Event): void {
+    if (!this.isOwn(event)) {
+      return;
+    }
     if (this.isDisabled()) {
       return;
     }
@@ -237,7 +240,27 @@ export class ElTreeItem {
   }
 
   protected onHostKeydown(event: KeyboardEvent): void {
+    if (!this.isOwn(event)) {
+      return;
+    }
+    // Enter and Space on a button in the row belong to that button.
+    const target = event.target as Element;
+    if (
+      (event.key === 'Enter' || event.key === ' ') &&
+      target.closest('button, a[href], input')
+    ) {
+      return;
+    }
     this.tree.onItemKeydown(event, this.value());
+  }
+
+  /** Items sit inside their parent, so an event also bubbles through every item above. */
+  private isOwn(event: Event): boolean {
+    const target = event.target;
+    return (
+      target instanceof Element &&
+      target.closest('el-tree-item') === this.host.nativeElement
+    );
   }
 
   protected onHostFocus(): void {

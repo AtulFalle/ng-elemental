@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ElTree`: a click or a key in a nested `el-tree-item` no longer counts for every item around it. `activated` reported the outermost folder, and the arrow keys jumped. Enter and Space on a button in a row now press that button
+- `ElCarousel`: `peek` shows the edges of the slides beside the current one. The space between slides was as wide as the peek, so they were just out of view
 - `ElList`: `divided` draws its lines between the rows again
 - `ElAttachmentGroup`: attachments are 14rem wide, as intended, and an edge only fades when there is more behind it. The first attachment always looked cut off
 - `ElResizableHandle`: `aria-orientation` is the direction of the line, `vertical` between panes that sit side by side. It was the other way round
