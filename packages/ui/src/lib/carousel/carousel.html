@@ -25,7 +25,7 @@
       <div
         class="el-carousel__track"
         [class.el-carousel__track--instant]="dragging()"
-        [style.gap.px]="peekPx()"
+        [style.gap.px]="gapPx()"
         [style.transform]="trackTransform()"
       >
         <ng-content select="el-carousel-slide" />

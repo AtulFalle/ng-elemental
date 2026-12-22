@@ -1,14 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElBadge } from '@ng-elemental/ui/badge/badge';
-import { ElButton } from '@ng-elemental/ui/button/button';
-import { ElIcon } from '@ng-elemental/ui/icon/icon';
 import {
   ElNav,
   ElNavHeading,
   ElNavItem,
   ElNavLabelSlot,
-  ElNavLeadingSlot,
 } from '@ng-elemental/ui/navigation/navigation';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -25,15 +22,12 @@ import { PropsTable } from '../ui/props-table';
     RouterLink,
     ElBadge,
     ElNav,
-    ElNavItem,
     ElNavHeading,
-    ElNavLeadingSlot,
+    ElNavItem,
     ElNavLabelSlot,
-    ElIcon,
-    ElButton,
-    ElTabs,
     ElTab,
     ElTabContent,
+    ElTabs,
     CodeBlock,
     DocsExample,
     DocsPager,
@@ -42,48 +36,26 @@ import { PropsTable } from '../ui/props-table';
   ],
   templateUrl: './navigation-doc.html',
   styleUrl: './page.scss',
+  styles: `
+    .nav-box {
+      width: 15rem;
+      max-width: 100%;
+    }
+  `,
 })
 export class NavigationDocPage {
   protected readonly installTab = signal('cli');
-  protected readonly active = signal('inbox');
-  protected readonly railActive = signal('navigation');
-  protected readonly railExpanded = signal<string[]>(['components']);
-  protected readonly softActive = signal('inbox');
-  protected readonly itemActive = signal('inbox');
-  protected readonly countActive = signal('inbox');
-  protected readonly newActive = signal('observability');
-  protected readonly nestedActive = signal('navigation');
-  protected readonly expanded = signal<string[]>(['components']);
-  protected readonly singleExpanded = signal<string[]>(['account']);
-  protected readonly singleActive = signal('profile');
 
-  protected readonly heroCode = `<el-nav
-  appearance="soft"
-  [value]="active()"
-  (valueChange)="active.set($event)"
-  ariaLabel="Mail"
-  style="max-width: 16rem"
->
-  <el-nav-heading>Favorites</el-nav-heading>
-  <el-nav-item value="inbox" icon="inbox" label="Inbox">
-    <el-badge elNavBadge [count]="24" size="sm" color="neutral" />
-  </el-nav-item>
-  <el-nav-item value="starred" icon="star" label="Starred" />
-  <el-nav-heading>Mailboxes</el-nav-heading>
-  <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-  <el-nav-item value="drafts" icon="file-lines" label="Drafts">
-    <el-badge elNavBadge [count]="3" size="sm" color="neutral" />
-  </el-nav-item>
-</el-nav>`;
+  protected readonly page = signal('invoices');
+  protected readonly setting = signal('members');
+  protected readonly groups = signal<string[]>([]);
+  protected readonly box = signal('inbox');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add navigation`;
+  protected readonly addCode = `npx @ng-elemental/cli add navigation`;
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon motion`;
 
-  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the sliding indicator)
-ui/navigation/navigation.ts
+  protected readonly manualFilesCode = `ui/navigation/navigation.ts
 ui/navigation/navigation.html
 ui/navigation/navigation.scss
 ui/navigation/navigation-item.ts
@@ -94,232 +66,103 @@ ui/navigation/navigation-heading.html
 ui/navigation/navigation-heading.scss
 ui/navigation/navigation.token.ts`;
 
-  protected readonly importSnippet = `import {
-  ElNav,
-  ElNavItem,
-  ElNavHeading,
-} from './ui/navigation/navigation';`;
+  protected readonly importSnippet = `import { ElNav, ElNavItem } from './ui/navigation/navigation';`;
 
-  protected readonly usageSnippet = `<el-nav appearance="soft" [(value)]="active" ariaLabel="Mail">
-  <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-  <el-nav-item value="sent" icon="paper-plane" label="Sent" />
+  protected readonly usageSnippet = `<el-nav [(value)]="page" ariaLabel="Main">
+  <el-nav-item value="invoices" label="Invoices" />
+  <el-nav-item value="help" label="Help" href="https://help.example" />
 </el-nav>`;
 
-  protected readonly softCode = `<el-nav
-  appearance="soft"
-  [value]="softActive()"
-  (valueChange)="softActive.set($event)"
-  ariaLabel="Mail"
-  style="max-width: 16rem"
->
-  <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-  <el-nav-item value="starred" icon="star" label="Starred" />
-  <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-  <el-nav-item value="drafts" icon="file-lines" label="Drafts" />
+  protected readonly heroCode = `<el-nav appearance="soft" [(value)]="page" ariaLabel="Main">
+  <el-nav-item value="invoices" icon="file-invoice" label="Invoices" />
+  <el-nav-item value="customers" icon="users" label="Customers" />
+  <el-nav-item value="reports" icon="chart-line" label="Reports" />
 </el-nav>`;
 
-  protected readonly railCode = `<el-nav
-  appearance="rail"
-  [value]="railActive()"
-  (valueChange)="railActive.set($event)"
-  [expanded]="railExpanded()"
-  (expandedChange)="railExpanded.set($event)"
-  ariaLabel="Documentation"
-  style="max-width: 16rem"
->
-  <el-nav-heading>Getting started</el-nav-heading>
-  <el-nav-item value="intro" label="Introduction" />
-  <el-nav-item value="installation" label="Installation" />
-  <el-nav-item value="components">
-    <el-icon elNavLeading name="cubes" />
-    <span elNavLabel>Components</span>
-    <el-nav-item value="button" label="Button" />
-    <el-nav-item value="input" label="Input" />
-    <el-nav-item value="navigation" label="Navigation" />
-  </el-nav-item>
-</el-nav>`;
-
-  protected readonly sizeCode = `<div class="docs-page__nav-demo">
-  <el-nav appearance="soft" size="sm" value="inbox" ariaLabel="Small" style="max-width: 14rem">
-    <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-    <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-  </el-nav>
-  <el-nav appearance="soft" size="md" value="inbox" ariaLabel="Medium" style="max-width: 14rem">
-    <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-    <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-  </el-nav>
-  <el-nav appearance="soft" size="lg" value="inbox" ariaLabel="Large" style="max-width: 14rem">
-    <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-    <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-  </el-nav>
-</div>`;
-
-  protected readonly itemContentCode = `<el-nav
-  appearance="soft"
-  [value]="itemActive()"
-  (valueChange)="itemActive.set($event)"
-  ariaLabel="Mail"
-  style="max-width: 16rem"
->
-  <el-nav-item value="inbox">
-    <el-icon elNavLeading name="inbox" />
-    <span elNavLabel>Inbox</span>
-    <el-badge elNavBadge [count]="24" size="sm" color="neutral" />
-    <el-button
-      elNavActions
-      variant="ghost"
-      size="sm"
-      iconStart="ellipsis-vertical"
-      ariaLabel="Inbox actions"
-    />
-  </el-nav-item>
-  <el-nav-item value="starred" icon="star" label="Starred" />
-  <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-  <el-nav-item value="drafts" icon="file-lines" label="Drafts">
-    <el-badge elNavBadge [count]="3" size="sm" color="neutral" />
-  </el-nav-item>
-</el-nav>`;
-
-  protected readonly badgesCode = `<div class="docs-page__nav-demo">
-  <div class="docs-page__nav-pane">
-    <p class="docs-page__nav-pane-label">Unread counts</p>
-    <el-nav
-      appearance="soft"
-      [value]="countActive()"
-      (valueChange)="countActive.set($event)"
-      ariaLabel="Mail"
-    >
-      <el-nav-item value="inbox" icon="inbox" label="Inbox">
-        <el-badge elNavBadge [count]="24" size="sm" color="neutral" />
-      </el-nav-item>
-      <el-nav-item value="starred" icon="star" label="Starred" />
-      <el-nav-item value="drafts" icon="file-lines" label="Drafts">
-        <el-badge elNavBadge [count]="3" size="sm" color="neutral" />
-      </el-nav-item>
-    </el-nav>
-  </div>
-  <div class="docs-page__nav-pane">
-    <p class="docs-page__nav-pane-label">New</p>
-    <el-nav
-      appearance="soft"
-      [value]="newActive()"
-      (valueChange)="newActive.set($event)"
-      ariaLabel="Project"
-    >
-      <el-nav-item value="overview" icon="house" label="Overview" />
-      <el-nav-item value="analytics" icon="chart-line" label="Analytics" />
-      <el-nav-item value="observability" icon="bell" label="Observability">
-        <el-badge elNavBadge content="NEW" size="sm" />
-      </el-nav-item>
-    </el-nav>
-  </div>
-</div>`;
-
-  protected readonly nestedCode = `<el-nav
-  appearance="soft"
-  [value]="nestedActive()"
-  (valueChange)="nestedActive.set($event)"
-  [expanded]="expanded()"
-  (expandedChange)="expanded.set($event)"
-  ariaLabel="Documentation"
-  style="max-width: 16rem"
->
-  <el-nav-heading>Getting started</el-nav-heading>
-  <el-nav-item value="intro" label="Introduction" />
-  <el-nav-item value="installation" label="Installation" />
-  <el-nav-item value="components">
-    <el-icon elNavLeading name="cubes" />
-    <span elNavLabel>Components</span>
-    <el-nav-item value="button" label="Button" />
-    <el-nav-item value="input" label="Input" />
-    <el-nav-item value="navigation" label="Navigation" />
-  </el-nav-item>
-</el-nav>`;
-
-  protected readonly expandModeCode = `<el-nav
-  appearance="soft"
-  expandMode="single"
-  [value]="singleActive()"
-  (valueChange)="singleActive.set($event)"
-  [expanded]="singleExpanded()"
-  (expandedChange)="singleExpanded.set($event)"
-  ariaLabel="Settings"
-  style="max-width: 16rem"
->
-  <el-nav-item value="account">
-    <span elNavLabel>Account</span>
-    <el-nav-item value="profile" icon="user" label="Profile" />
-    <el-nav-item value="password" label="Password" />
-  </el-nav-item>
-  <el-nav-item value="organization">
-    <span elNavLabel>Organization</span>
+  protected readonly nestCode = `<el-nav [(value)]="setting" [(expanded)]="groups" ariaLabel="Settings">
+  <el-nav-item value="workspace" label="Workspace">
+    <el-nav-item value="general" label="General" />
     <el-nav-item value="members" label="Members" />
-    <el-nav-item value="billing" label="Billing" />
   </el-nav-item>
+  <el-nav-item value="billing" label="Billing">
+    <el-nav-item value="plan" label="Plan" />
+    <el-nav-item value="history" label="Payment history" />
+  </el-nav-item>
+</el-nav>
+
+// component
+setting = signal('members');
+groups = signal<string[]>([]);`;
+
+  protected readonly richCode = `<el-nav appearance="soft" [(value)]="box" ariaLabel="Mailboxes">
+  <el-nav-heading>Mailboxes</el-nav-heading>
+  <el-nav-item value="inbox" icon="inbox">
+    <span elNavLabel>Inbox <el-badge content="12" color="neutral" size="sm" /></span>
+  </el-nav-item>
+  <el-nav-item value="sent" icon="paper-plane" label="Sent" />
+  <el-nav-heading>Shared</el-nav-heading>
+  <el-nav-item value="billing" icon="folder" label="Billing" sublabel="billing@northfield.example" />
 </el-nav>`;
 
-  protected readonly disabledCode = `<el-nav appearance="soft" value="overview" ariaLabel="Account" style="max-width: 16rem">
-  <el-nav-item value="overview" icon="house" label="Overview" />
-  <el-nav-item value="billing" icon="file-lines" label="Billing" disabled />
-</el-nav>`;
+  protected readonly scopedTokensCode = `.settings-nav {
+  --el-color-secondary-container: var(--el-color-info-container);
+  --el-color-on-secondary-container: var(--el-color-on-info-container);
+}`;
 
   protected readonly navProps: PropDefinition[] = [
-    {
-      name: 'appearance',
-      type: "'rail' | 'soft'",
-      default: "'rail'",
-      description:
-        'Soft fills the current row. Rail is the no-fill style with a left accent bar.',
-    },
-    {
-      name: 'size',
-      type: "'sm' | 'md' | 'lg'",
-      default: "'md'",
-      description: 'Row padding and type scale.',
-    },
     {
       name: 'value',
       type: 'string',
       default: "''",
-      description: 'Two-way current item id. Bind with [(value)].',
-    },
-    {
-      name: 'expanded',
-      type: 'string[]',
-      default: '[]',
-      description: 'Two-way open parent ids. Bind with [(expanded)].',
-    },
-    {
-      name: 'expandMode',
-      type: "'multiple' | 'single'",
-      default: "'multiple'",
-      description: 'When single, opening one parent closes siblings at the same level.',
-    },
-    {
-      name: 'autoExpand',
-      type: 'boolean',
-      default: 'true',
-      description:
-        'When value changes, expands ancestors of the current item. Does not block collapsing those sections.',
-    },
-    {
-      name: 'disabled',
-      type: 'boolean',
-      default: 'false',
-      description: 'Disables the whole navigation region.',
+      description: 'The current item. Bind [(value)].',
     },
     {
       name: 'ariaLabel',
       type: 'string',
       default: '—',
-      description: 'Accessible name for the nav landmark.',
+      description: 'Name of the navigation.',
+    },
+    {
+      name: 'appearance',
+      type: "'rail' | 'soft'",
+      default: "'rail'",
+      description: 'A line at the side, or a filled row.',
+    },
+    {
+      name: 'size',
+      type: "'sm' | 'md' | 'lg'",
+      default: "'md'",
+      description: 'Row padding and text size.',
+    },
+    {
+      name: 'expanded',
+      type: 'string[]',
+      default: '[]',
+      description: 'The open groups. Bind [(expanded)].',
+    },
+    {
+      name: 'expandMode',
+      type: "'multiple' | 'single'",
+      default: "'multiple'",
+      description: 'single closes the other groups on the same level.',
+    },
+    {
+      name: 'autoExpand',
+      type: 'boolean',
+      default: 'true',
+      description: 'Opens the group around the current item.',
     },
     {
       name: 'indicator',
       type: "'slide' | 'instant'",
       default: "'slide'",
-      description:
-        'slide moves the marker to the new active item. instant jumps, as it does under reduced motion.',
+      description: 'Whether the highlight slides or jumps.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Turns off every item.',
     },
   ];
 
@@ -328,44 +171,37 @@ ui/navigation/navigation.token.ts`;
       name: 'value',
       type: 'string',
       default: 'required',
-      description: 'Stable id used for value, expanded, and activation.',
+      description: 'Identifies the item in value and expanded.',
     },
     {
       name: 'label',
       type: 'string',
       default: "''",
-      description: 'Fallback title when [elNavLabel] is not projected.',
+      description: 'Text of the item.',
     },
     {
       name: 'sublabel',
       type: 'string',
       default: "''",
-      description: 'Fallback description when [elNavSublabel] is not projected.',
+      description: 'Second line.',
     },
     {
       name: 'icon',
       type: 'string | ElIconData',
       default: "''",
-      description: 'Icon object or name at the start, when [elNavLeading] is absent.',
+      description: 'Icon object or name in front of the text.',
     },
     {
       name: 'href',
       type: 'string',
       default: '—',
-      description:
-        'Renders the row as a link in your app. Live docs examples omit href so clicks stay on this page. On a parent, the chevron stays a separate disclosure button.',
+      description: 'Makes the item a link.',
     },
     {
       name: 'disabled',
       type: 'boolean',
       default: 'false',
-      description: 'Disables this item.',
-    },
-    {
-      name: 'activated',
-      type: 'output<void>',
-      default: '—',
-      description: 'Emits when a leaf or link row is activated.',
+      description: 'Turns off this item.',
     },
   ];
 }

@@ -7,54 +7,51 @@
       </div>
     </div>
     <p class="docs-lead">
-      Horizontal application menu bar. The bar owns which top-level
-      <a routerLink="/components/menu">Menu</a> is open. After one menu is
-      open, hovering another trigger switches to it.
+      A row of menus that stays on screen, as in a desktop app. Use it for an editor with more commands
+      than a toolbar can hold. For a single button with actions, use
+      <a routerLink="/docs/components/menu">Menu</a>. For links between pages, use
+      <a routerLink="/docs/components/navigation">Navigation</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="usageSnippet">
-    <div style="min-height: 12rem; width: 100%">
-      <el-menubar ariaLabel="Application">
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-page__full">
+      <el-menubar ariaLabel="Invoice editor">
         <el-menu>
           <el-button elMenuTrigger variant="ghost" size="sm">File</el-button>
           <el-menu-panel>
-            <el-menu-item icon="file">New</el-menu-item>
-            <el-menu-item icon="folder-open">Open</el-menu-item>
+            <el-menu-item icon="file" shortcut="Alt+N" (selected)="last.set('New invoice')">New invoice</el-menu-item>
+            <el-menu-item icon="copy" (selected)="last.set('Duplicate')">Duplicate</el-menu-item>
+            <el-menu>
+              <el-menu-item elMenuTrigger icon="download">Export</el-menu-item>
+              <el-menu-panel>
+                <el-menu-item (selected)="last.set('Export as PDF')">PDF</el-menu-item>
+                <el-menu-item (selected)="last.set('Export as CSV')">CSV</el-menu-item>
+              </el-menu-panel>
+            </el-menu>
             <el-menu-separator />
-            <el-menu-item>Save</el-menu-item>
+            <el-menu-item icon="trash" variant="danger" (selected)="last.set('Delete draft')">Delete draft</el-menu-item>
           </el-menu-panel>
         </el-menu>
         <el-menu>
           <el-button elMenuTrigger variant="ghost" size="sm">Edit</el-button>
           <el-menu-panel>
-            <el-menu-item shortcut="Ctrl+Z">Undo</el-menu-item>
-            <el-menu-item shortcut="Ctrl+Y">Redo</el-menu-item>
-            <el-menu>
-              <el-menu-item elMenuTrigger>Find</el-menu-item>
-              <el-menu-panel>
-                <el-menu-item>Find in file</el-menu-item>
-                <el-menu-item>Find in project</el-menu-item>
-              </el-menu-panel>
-            </el-menu>
+            <el-menu-item shortcut="Ctrl+Z" (selected)="last.set('Undo')">Undo</el-menu-item>
+            <el-menu-item shortcut="Ctrl+Y" (selected)="last.set('Redo')">Redo</el-menu-item>
+            <el-menu-separator />
+            <el-menu-item (selected)="last.set('Add line item')">Add line item</el-menu-item>
           </el-menu-panel>
         </el-menu>
         <el-menu>
-          <el-button elMenuTrigger variant="ghost" size="sm">View</el-button>
+          <el-button elMenuTrigger variant="ghost" size="sm">Send</el-button>
           <el-menu-panel>
-            <el-menu-item>Command palette</el-menu-item>
-            <el-menu-item>Appearance</el-menu-item>
+            <el-menu-item icon="paper-plane" (selected)="last.set('Send to customer')">Send to customer</el-menu-item>
+            <el-menu-item (selected)="last.set('Send a test to me')">Send a test to me</el-menu-item>
           </el-menu-panel>
         </el-menu>
       </el-menubar>
+      <p class="docs-page__result">Last command: {{ last() }}</p>
     </div>
-    <ng-template #standards>
-      <p>
-        Follows the APG menubar pattern: Arrow Down opens and focuses the first item, Arrow Up
-        opens and focuses the last item, and Arrow Left/Right move between top-level menus while
-        one is open.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -66,25 +63,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>menu</code>, <code>icon</code>, and <code>button</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>menu</code> for the menus, <code>button</code> for the triggers and <code>icon</code>. The
+            CLI adds them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency if you use menu icons.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -96,74 +94,177 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Project <code>el-menu</code> children into the bar. Arrow Left/Right move
-      between triggers. The menubar writes each menu’s open window; nested
-      submenus keep their own open state.
+      Put one <code>el-menu</code> per top-level entry in the bar, each with an <code>elMenuTrigger</code>
+      and an <code>el-menu-panel</code>. Everything inside a panel works as on
+      <a routerLink="/docs/components/menu">Menu</a>. Once one menu is open, moving the pointer over another
+      trigger switches to it.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="sizes">Sizes</h2>
-    <app-docs-example [code]="sizesCode">
-      <div style="display: grid; gap: 1rem; min-height: 8rem">
-        <el-menubar size="sm" ariaLabel="Small">
+    <h2 id="switch-things-on-and-off">Switch things on and off</h2>
+    <p class="docs-page__section-lead">
+      <code>type="checkbox"</code> and <code>type="radio"</code> items show <code>checked</code> and keep the
+      menu open. They don't change it themselves: update your state in <code>(selected)</code>.
+    </p>
+    <app-docs-example [code]="checkCode">
+      <div class="docs-stack docs-page__full">
+        <el-menubar ariaLabel="Invoice view">
           <el-menu>
-            <el-button elMenuTrigger variant="ghost" size="sm">File</el-button>
+            <el-button elMenuTrigger variant="ghost" size="sm">View</el-button>
             <el-menu-panel>
-              <el-menu-item>New</el-menu-item>
+              <el-menu-item type="checkbox" [checked]="showTax()" (selected)="showTax.set(!showTax())">Tax per line</el-menu-item>
+              <el-menu-item type="checkbox" [checked]="showNotes()" (selected)="showNotes.set(!showNotes())">Internal notes</el-menu-item>
             </el-menu-panel>
           </el-menu>
           <el-menu>
-            <el-button elMenuTrigger variant="ghost" size="sm">Edit</el-button>
+            <el-button elMenuTrigger variant="ghost" size="sm">Currency</el-button>
             <el-menu-panel>
-              <el-menu-item>Undo</el-menu-item>
+              @for (code of currencies; track code) {
+                <el-menu-item type="radio" [checked]="currency() === code" (selected)="currency.set(code)">{{ code }}</el-menu-item>
+              }
             </el-menu-panel>
+          </el-menu>
+        </el-menubar>
+        <p class="docs-page__result">
+          tax per line: {{ showTax() }}, notes: {{ showNotes() }}, currency: {{ currency() }}
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="set-the-height-of-the-bar">Set the height of the bar</h2>
+    <p class="docs-page__section-lead">
+      <code>size</code> sets the smallest height of the bar: 2, 2.5 or 3rem. The triggers are your own
+      buttons, so give them a matching <code>size</code>.
+    </p>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-stack docs-page__full">
+        <el-menubar size="sm" ariaLabel="Small">
+          <el-menu>
+            <el-button elMenuTrigger variant="ghost" size="sm">File</el-button>
+            <el-menu-panel><el-menu-item>New invoice</el-menu-item></el-menu-panel>
+          </el-menu>
+          <el-menu>
+            <el-button elMenuTrigger variant="ghost" size="sm">Edit</el-button>
+            <el-menu-panel><el-menu-item>Undo</el-menu-item></el-menu-panel>
+          </el-menu>
+        </el-menubar>
+        <el-menubar ariaLabel="Medium">
+          <el-menu>
+            <el-button elMenuTrigger variant="ghost" size="sm">File</el-button>
+            <el-menu-panel><el-menu-item>New invoice</el-menu-item></el-menu-panel>
+          </el-menu>
+          <el-menu>
+            <el-button elMenuTrigger variant="ghost" size="sm">Edit</el-button>
+            <el-menu-panel><el-menu-item>Undo</el-menu-item></el-menu-panel>
           </el-menu>
         </el-menubar>
         <el-menubar size="lg" ariaLabel="Large">
           <el-menu>
             <el-button elMenuTrigger variant="ghost">File</el-button>
-            <el-menu-panel>
-              <el-menu-item>New</el-menu-item>
-            </el-menu-panel>
+            <el-menu-panel><el-menu-item>New invoice</el-menu-item></el-menu-panel>
+          </el-menu>
+          <el-menu>
+            <el-button elMenuTrigger variant="ghost">Edit</el-button>
+            <el-menu-panel><el-menu-item>Undo</el-menu-item></el-menu-panel>
           </el-menu>
         </el-menubar>
       </div>
-      <ng-template #standards>
-        <p>
-          Size adjusts bar density. Home and End jump to the first and last top-level menu
-          triggers while a menu is open.
-        </p>
-      </ng-template>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>APG Menubar with <code>role="menubar"</code> and named via <code>ariaLabel</code>.</li>
-      <li>Arrow keys, Home, and End move between top-level triggers.</li>
-      <li>Hover switches menus once one menu is already open.</li>
-    </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/menubar/" target="_blank" rel="noreferrer">APG Menubar</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
+    <p class="docs-page__not-supported">
+      Not supported yet: shortcuts that work (<code>shortcut</code> only prints the text, so listen for the keys yourself), an
+      overflow menu when the entries do not fit (they wrap onto a second line), and a vertical bar.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Content</h3>
     <p>
-      Colors come from generic theme tokens. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>el-menu</code>, one per entry. Its inputs, items and outputs are on
+      <a routerLink="/docs/components/menu">Menu</a>.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>closeAll()</code> closes the open menu. Reach it with a template reference.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The bar is <code>role="menubar"</code>, named by <code>ariaLabel</code>. The panels are
+        <code>role="menu"</code>.
+      </li>
+      <li>
+        The triggers are native buttons with <code>aria-haspopup="menu"</code> and <code>aria-expanded</code>.
+        They are not <code>role="menuitem"</code> yet, which the ARIA pattern for menu bars asks for, and each
+        one is a tab stop.
+      </li>
+      <li>
+        <kbd>Escape</kbd> closes the menu and puts focus back on its trigger.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>←</kbd> / <kbd>→</kbd></td>
+          <td>On a trigger: the previous or next one, wrapping at the ends. If a menu is open, the next one opens instead.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd>, <kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>Opens the menu on its first item.</td>
+        </tr>
+        <tr>
+          <td><kbd>↑</kbd></td>
+          <td>Opens the menu on its last item.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>On a trigger: the first or last one. In a menu: the first or last item.</td>
+        </tr>
+        <tr>
+          <td><kbd>→</kbd> / <kbd>←</kbd></td>
+          <td>On an item with a submenu: opens it. In a submenu: closes it.</td>
+        </tr>
+        <tr>
+          <td>Letters</td>
+          <td>In a menu: jumps to the item that starts with them.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd>, <kbd>Tab</kbd></td>
+          <td>Closes the menu.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Bar: <code>--el-color-surface</code>, <code>--el-color-outline-variant</code>, <code>--el-radius-xs</code>, <code>--el-border-width</code>
+      </li>
+      <li>
+        Menus: see <a routerLink="/docs/components/menu">Menu</a>
+      </li>
+    </ul>
+    <p>
+      Override them on a wrapper to change the bar inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

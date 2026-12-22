@@ -7,33 +7,22 @@
       </div>
     </div>
     <p class="docs-lead">
-      Native overflow with a styled scrollbar. Set a height or width on the host
-      so content can scroll. No JavaScript scrollbar.
+      A box with its own slim scrollbar, for content that is longer than the space it has. It uses the
+      browser's scrolling, so wheel, touch and keys work as usual. For long lists of data,
+      <a routerLink="/docs/components/list">List</a> and
+      <a routerLink="/docs/components/table">Table</a> can render only the rows in view.
     </p>
   </header>
 
-  <app-docs-example [code]="verticalCode">
-    <el-scroll-area
-      ariaLabel="Example notes"
-      style="height: 10rem; width: 100%; max-width: 20rem; border: var(--el-border-width) solid var(--el-color-outline-variant); border-radius: var(--el-radius-sm); padding: var(--el-space-3)"
-    >
-      <p>Line 1</p>
-      <p>Line 2</p>
-      <p>Line 3</p>
-      <p>Line 4</p>
-      <p>Line 5</p>
-      <p>Line 6</p>
-      <p>Line 7</p>
-      <p>Line 8</p>
-      <p>Line 9</p>
-      <p>Line 10</p>
+  <app-docs-example [code]="heroCode">
+    <el-scroll-area class="box box--tall docs-page__narrow" ariaLabel="Release notes" tabindex="0">
+      @for (note of notes; track note.version) {
+        <div class="note">
+          <strong>{{ note.version }}</strong>
+          <span>{{ note.text }}</span>
+        </div>
+      }
     </el-scroll-area>
-    <ng-template #standards>
-      <p>
-        Native scrolling keeps platform scroll gestures and keyboard support.
-        Name the region when users cannot infer purpose from visible headings alone.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -46,17 +35,20 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No other components needed.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -68,43 +60,103 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Give the host a fixed height or width and label the region with
-      <code>ariaLabel</code> when the scrollable content is not self-describing.
+      Give it a <code>height</code> or <code>max-height</code>; without one it grows with its content and
+      never scrolls. Name it with <code>ariaLabel</code>, and add <code>tabindex="0"</code> so that every
+      browser lets the keyboard scroll it.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
+    <h2 id="scroll-sideways">Scroll sideways</h2>
+    <p class="docs-page__section-lead">
+      <code>orientation="horizontal"</code> scrolls from left to right and hides what is too tall.
+      <code>both</code> scrolls in both directions. The content has to be wider than the box: here the row
+      does not wrap.
+    </p>
+    <app-docs-example [code]="sidewaysCode">
+      <el-scroll-area
+        class="box docs-page__full"
+        orientation="horizontal"
+        ariaLabel="Revenue by month"
+        tabindex="0"
+      >
+        <div class="months">
+          @for (month of months; track month.name) {
+            <div class="month">
+              <span>{{ month.name }}</span>
+              <strong>{{ month.total }}</strong>
+            </div>
+          }
+        </div>
+      </el-scroll-area>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: buttons to scroll, a shadow at an edge that has more behind it, and events when the end is reached. Use
+      <a routerLink="/docs/components/infinite-scroll">Infinite Scroll</a> on the same element to load
+      more.
+    </p>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Scroll area is a labeled region with native overflow — not a custom scrollbar widget.
-    </p>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Content</h3>
+    <p>Anything. It is rendered as it is.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li><code>role="region"</code> with <code>aria-label</code> when needed.</li>
-      <li>Keyboard users can scroll with arrow keys and Page Up/Down inside the region.</li>
-      <li>No zoom blocking — content reflows inside the fixed frame.</li>
-      <li>Thumb color meets 3:1 against the track for visibility.</li>
+      <li>
+        Has <code>role="region"</code>, so it shows up in the list of landmarks. Always set
+        <code>ariaLabel</code>.
+      </li>
+      <li>
+        The component does not make itself focusable. Chrome and Firefox focus a scrolling box with
+        <kbd>Tab</kbd> by themselves, Safari does not. <code>tabindex="0"</code> covers all of them.
+      </li>
+      <li>
+        The thumb is a light grey line, <code>--el-color-outline-variant</code>. If people have to notice it,
+        use a darker colour as below.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>←</kbd>, <kbd>→</kbd></td>
+          <td>Scrolls a little.</td>
+        </tr>
+        <tr>
+          <td><kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Space</kbd></td>
+          <td>Scrolls by one screen.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>Goes to the start or the end.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Thumb: <code>--el-color-outline-variant</code>. The track is transparent.
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/" target="_blank" rel="noreferrer">APG Landmarks</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (1.4.10, 1.4.11).
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Thumb color is <code>--el-color-outline-variant</code>. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Override it on a wrapper to change every scroll area inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

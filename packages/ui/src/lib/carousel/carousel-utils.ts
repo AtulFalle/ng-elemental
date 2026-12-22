@@ -50,8 +50,8 @@ export function indexFromDrag(
   return loop ? wrapIndex(current, count) : clampIndex(current, count);
 }
 
-export function slideStride(slideWidth: number, peek: number): number {
-  return Math.max(0, slideWidth) + Math.max(0, peek);
+export function slideStride(slideWidth: number, gap: number): number {
+  return Math.max(0, slideWidth) + Math.max(0, gap);
 }
 
 export function trackOffset(

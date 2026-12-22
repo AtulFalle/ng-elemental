@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ElCarousel, ElCarouselSlide } from './carousel';
 
@@ -113,6 +113,16 @@ export const Peek: Story = {
       </el-carousel>
     `,
   }),
+  play: async ({ canvasElement }) => {
+    const viewport = canvasElement.querySelector('.el-carousel__viewport');
+    const next = canvasElement.querySelectorAll('el-carousel-slide')[1];
+    // The start of the next slide is in view.
+    await waitFor(() =>
+      expect(next.getBoundingClientRect().left).toBeLessThan(
+        (viewport?.getBoundingClientRect().right ?? 0) - 8,
+      ),
+    );
+  },
 };
 
 export const ManySlides: Story = {
