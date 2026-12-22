@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  findIcons,
   compactCatalog,
   describeComponent,
   getComponentExamples,
@@ -143,5 +144,18 @@ describe('MCP component source and examples', () => {
     const examples = getComponentExamples('button');
     expect(examples).toContain('# Button — Examples');
     expect(examples).toContain('stories');
+  });
+});
+
+describe('findIcons', () => {
+  it('lists icons by meaning with the const to import', () => {
+    const text = findIcons('bin');
+    expect(text).toContain('- trash');
+    expect(text).toContain('elIconTrash');
+    expect(text).toContain('npx @ng-elemental/cli add icon/trash');
+  });
+
+  it('says when nothing matches', () => {
+    expect(findIcons('no such thing at all')).toContain('No icon matches');
   });
 });

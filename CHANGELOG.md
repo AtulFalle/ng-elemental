@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- CLI: `add icon/<name>` (`add icon/calendar`, several at once, or next to components) copies `icon` when it is missing, and adds the icon to an older `icons.ts` without touching the rest of the file. Font Awesome names such as `icon/gear` find our icon. `searchIcons`, `findIcon` and `listIcons` are exported
+- MCP: `search_icons` finds icons by name or meaning ("bin" finds trash) and returns the const to import and the CLI command
 - Docs: `/docs/icons` lists every icon of the set. Search finds an icon by name, other name or meaning ("bin" finds trash), size and line width controls show it at 16, 18 or 20 px, and the selected icon shows its markup and its import to copy
 - Docs: unknown URLs show a "Page not found" page with links to the docs and home, instead of redirecting to the landing page
 - `ElSidebar` (`add sidebar`) — app shell with a sidebar next to the content. `el-sidebar-layout` owns `[(open)]`, `[(openMobile)]`, `breakpoint` (768) and `shortcut` (Ctrl/⌘+B); `el-sidebar` has `collapsible` (`icon`, `offcanvas`, `none`), `side`, `variant` (`docked`, `floating`) and header and footer slots. Items go on your own `<a>` or `<button>` with `elSidebarItem`, so `routerLink` works; `el-sidebar-section` nests them, `el-sidebar-group` adds a heading that can fold, and `el-sidebar-trigger` goes anywhere in the layout. As icons, labels show as tooltips and stay readable for screen readers; on phones it is a modal sheet that closes when a link is followed. The scrollbar shows only while the sidebar is in use, and items fade at an edge that has more behind it. One highlight slides to the new current item (`indicator="instant"` turns that off)

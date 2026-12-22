@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { addComponents } from './add';
+import { addIcons } from './icons';
 import {
   formatCatalogJson,
   formatCatalogList,
@@ -30,12 +31,19 @@ export async function run(argv: string[]): Promise<void> {
 
   if (command === 'add') {
     const flags = parseAddArgv(rest);
-    addComponents({
-      cwd: process.cwd(),
-      names: flags.names,
-      force: flags.force,
-      dryRun: flags.dryRun,
-    });
+    const icons = flags.names.filter((name) => name.startsWith('icon/'));
+    const components = flags.names.filter((name) => !name.startsWith('icon/'));
+    if (components.length > 0) {
+      addComponents({
+        cwd: process.cwd(),
+        names: components,
+        force: flags.force,
+        dryRun: flags.dryRun,
+      });
+    }
+    if (icons.length > 0) {
+      addIcons({ cwd: process.cwd(), names: icons, dryRun: flags.dryRun });
+    }
     return;
   }
 
@@ -141,6 +149,7 @@ Commands:
                 Pass --dry-run to preview files without writing.
   add theme             Copy design tokens (installed automatically by init)
   add icon              Copy the Icon component into your project
+  add icon/calendar     Add one icon of the set (copies icon first if it is missing)
   add button            Copy the Button component into your project
   add chip              Copy the Chip component into your project
   add badge             Copy the Badge component into your project

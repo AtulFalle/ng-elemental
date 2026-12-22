@@ -76,6 +76,7 @@ describe('MCP server', () => {
     expect(server.toolInputSchemaJson('get_component_source')).toBeDefined();
     expect(server.toolInputSchemaJson('get_component_examples')).toBeDefined();
     expect(server.toolInputSchemaJson('init_project')).toBeDefined();
+    expect(server.toolInputSchemaJson('search_icons')).toBeDefined();
   });
 
   it('ships a Vercel .mjs handler so Node loads the function as ESM', () => {

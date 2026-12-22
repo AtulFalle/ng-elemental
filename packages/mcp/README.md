@@ -34,6 +34,7 @@ This sits beside Angular CLI MCP (`npx @angular/cli mcp`). Use Angular MCP for w
 - `install_components` — get CLI commands for the user to run (does NOT copy files automatically)
 - `get_component_source` — full source code (TS, HTML, SCSS) to understand the component API
 - `get_component_examples` — Storybook stories showing real usage patterns
+- `search_icons` — find icons by name or meaning ("bin" finds trash), with the const to import
 - `init_project` — create `elemental.json` and theme tokens
 
 Also exposes resource `ng-elemental://guidelines`.
