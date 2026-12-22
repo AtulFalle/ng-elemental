@@ -160,7 +160,7 @@
       touched when focus leaves it. Press Update plan with one seat: focus moves to the thumb.
     </p>
     <app-docs-example [code]="formCode">
-      <form class="docs-stack" novalidate (submit)="updatePlan($event)">
+      <form class="docs-stack docs-page__narrow" novalidate (submit)="updatePlan($event)">
         <el-slider [formField]="plan.seats" showValue ariaLabel="Seats on the team plan" />
         @if (seatsError(); as message) {
           <el-form-error>{{ message }}</el-form-error>
