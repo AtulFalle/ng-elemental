@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Docs: unknown URLs show a "Page not found" page with links to the docs and home, instead of redirecting to the landing page
 - `ElSidebar` (`add sidebar`) — app shell with a sidebar next to the content. `el-sidebar-layout` owns `[(open)]`, `[(openMobile)]`, `breakpoint` (768) and `shortcut` (Ctrl/⌘+B); `el-sidebar` has `collapsible` (`icon`, `offcanvas`, `none`), `side`, `variant` (`docked`, `floating`) and header and footer slots. Items go on your own `<a>` or `<button>` with `elSidebarItem`, so `routerLink` works; `el-sidebar-section` nests them, `el-sidebar-group` adds a heading that can fold, and `el-sidebar-trigger` goes anywhere in the layout. As icons, labels show as tooltips and stay readable for screen readers; on phones it is a modal sheet that closes when a link is followed. The scrollbar shows only while the sidebar is in use, and items fade at an edge that has more behind it. One highlight slides to the new current item (`indicator="instant"` turns that off)
 - `ElSheet`: `--el-sheet-padding` and `--el-sheet-max-width` (left and right sides) custom properties
 - `ElBorderBeam` (`add border-beam`, Motion) — `[elBorderBeam]` draws light around the host's rounded border: `beam` (a short light with a fading tail), `conic` (a turning gradient ring through `beamColors`) or `pulse` (the ring fades in and out). `beamDuration` in seconds, `beamColors` as colour roles, `beamWidth` in px, and `beamActive` to remove it. CSS only: a registered `--el-beam-angle` turns a `conic-gradient` masked to the border band, so content is never covered. Follows the inner border of wrappers such as `el-card` and `el-button`. Pauses off-screen; `aria-hidden`; a still gradient border under reduced motion; nothing on the server
@@ -38,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `ElNav` no longer throws when its items come from a loop (`@for`) and `value` is set
+- `add datepicker` also copies `input` and `segmented-button`, which the calendar fields and the clock import. Before, a project without them did not compile
+- `ElAutocomplete` shows what you put in `elInputPrefix` and `elInputSuffix`. Both slots were dropped before. The `combobox` role is on the input only, no longer on `el-input` too
+- `ElDateRangePicker` stacks its two months on screens narrower than 48rem. The panel was 43.5rem wide on phones, so the second month was out of reach. `ElDatePicker` fits a 320 px screen
 
 ## [1.4.0] - 2026-12-21
 

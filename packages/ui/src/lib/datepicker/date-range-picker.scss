@@ -140,6 +140,37 @@
   }
 }
 
+// No room for two months side by side: stack them, with the arrows in the
+// corners above the first one.
+@media (width < 48rem) {
+  .el-date-range-picker {
+    &__panel {
+      width: max(100%, min(20.5rem, 100vw - 4rem));
+    }
+
+    &__pair {
+      position: relative;
+    }
+
+    &__nav {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      margin-block-start: 0;
+    }
+
+    &__nav:last-child {
+      inset-inline: auto 0;
+    }
+
+    &__month {
+      flex-basis: 100%;
+      min-width: 0;
+    }
+  }
+}
+
 :host(.el-date-range-picker--sm) {
   --el-datepicker-trigger-min-height: 2rem;
   --el-datepicker-trigger-padding: 0.25rem 0.625rem;

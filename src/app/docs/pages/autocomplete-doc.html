@@ -7,42 +7,26 @@
       </div>
     </div>
     <p class="docs-lead">
-      Editable combobox with a filtered suggestion list. Keep
-      <strong>query</strong> (what the user typed) separate from
-      <strong>value</strong> (the committed option id). Compose
-      <a routerLink="/docs/components/input">Input</a> chrome via prefix/suffix
-      slots, and drop
-      <a routerLink="/docs/components/empty-state">Empty State</a> /
-      <a routerLink="/docs/components/progress">Progress</a> into status slots —
-      Autocomplete does not invent its own spinner or empty copy.
+      A text field that suggests options while people type. Use it for long lists people know by name,
+      such as countries or customers. For a short list without typing, use
+      <a routerLink="/docs/components/select">Select</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-stack docs-field-demo docs-select-demo">
-      <el-label htmlFor="docs-ac-hero">Country</el-label>
+    <div class="docs-stack docs-page__narrow">
+      <el-label htmlFor="ac-country">Billing country</el-label>
       <el-autocomplete
-        inputId="docs-ac-hero"
+        inputId="ac-country"
         [(value)]="country"
-        [(query)]="countryQuery"
-        placeholder="Search countries…"
+        placeholder="Start typing"
+        ariaLabel="Billing country"
       >
         @for (c of countries; track c.value) {
-          <el-autocomplete-item [value]="c.value" [label]="c.label">
-            {{ c.label }}
-          </el-autocomplete-item>
+          <el-autocomplete-item [value]="c.value" [label]="c.label">{{ c.label }}</el-autocomplete-item>
         }
       </el-autocomplete>
     </div>
-    <ng-template #standards>
-      <p>
-        Native <code>input</code> with <code>role="combobox"</code>,
-        <code>aria-autocomplete="list"</code>, <code>aria-expanded</code>,
-        <code>aria-controls</code>, and <code>aria-activedescendant</code>.
-        Focus stays on the field while arrows move the active option. Escape
-        closes without changing the committed value.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -54,23 +38,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Registry dependencies: <code>input</code> and <code>icon</code>
-            (default chevron). Add empty-state, progress, avatar, badge, label,
-            or form-error only when your examples compose them.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>input</code> for the field and <code>icon</code> for the chevron. The CLI adds
+            them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -81,265 +68,226 @@
 
   <section>
     <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      <code>[(value)]</code> is the <code>value</code> of the picked option, an empty string while
+      nothing is picked. The text in the field is <code>[(query)]</code>, which you only need for your
+      own search. Leaving the field without picking puts the last picked label back.
+    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="filtering">Filtering</h2>
+    <h2 id="search-on-the-server">Search on the server</h2>
     <p class="docs-page__section-lead">
-      With <code>filter</code> (default), typing hides non-matching options by
-      label. Prefix an <code>el-icon</code> with <code>elInputPrefix</code> for
-      a search affordance.
-    </p>
-    <app-docs-example [code]="filterCode">
-      <div class="docs-page__field-demo docs-select-demo">
-        <el-autocomplete
-          inputId="docs-ac-filter"
-          [(value)]="filterCountry"
-          [(query)]="filterQuery"
-          placeholder="Type to filter…"
-          ariaLabel="Country"
-        >
-          <el-icon elInputPrefix name="magnifying-glass" size="sm" />
-          @for (c of countries; track c.value) {
-            <el-autocomplete-item [value]="c.value" [label]="c.label">
-              {{ c.label }}
-            </el-autocomplete-item>
-          }
-        </el-autocomplete>
-      </div>
-      <ng-template #standards>
-        <p>
-          Filtering is client-side substring match on
-          <code>label || value</code>. For remote data, set
-          <code>[filter]="false"</code> and project only the results you fetched.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="async">Async suggestions</h2>
-    <p class="docs-page__section-lead">
-      Autocomplete never performs HTTP. Bind <code>[(query)]</code>, set
-      <code>[loading]</code>, and project filtered items with
-      <code>[filter]="false"</code>. Compose progress and empty-state into the
-      status slots.
+      The component sends no requests. Set <code>[filter]="false"</code>, listen to
+      <code>queryChange</code>, and render the options you get back. While <code>loading</code> is on,
+      <code>elAutocompleteLoading</code> shows. <code>elAutocompleteEmpty</code> shows when there are no
+      options.
     </p>
     <app-docs-example [code]="asyncCode">
-      <div class="docs-page__field-demo docs-select-demo">
+      <div class="docs-stack docs-page__narrow">
+        <el-label htmlFor="ac-assignee">Assign ticket to</el-label>
         <el-autocomplete
-          inputId="docs-ac-async"
+          inputId="ac-assignee"
           [(value)]="userId"
           [query]="userQuery()"
           (queryChange)="onUserQuery($event)"
           [filter]="false"
           [loading]="busy()"
-          placeholder="Search people…"
-          ariaLabel="Person"
+          placeholder="Search the team"
+          ariaLabel="Assign ticket to"
         >
-          <el-progress-circle
-            elAutocompleteLoading
-            size="sm"
-            indeterminate
-          />
-          <el-empty-state
-            elAutocompleteEmpty
-            icon="magnifying-glass"
-            title="No people"
-            description="Try a different name."
-          />
+          <el-icon elInputPrefix name="magnifying-glass" size="sm" />
+          <el-progress-circle elAutocompleteLoading size="sm" indeterminate aria-label="Searching" />
+          <ng-template elAutocompleteEmpty let-query>
+            <p class="docs-page__result">Nobody called "{{ query }}"</p>
+          </ng-template>
           @for (person of asyncResults(); track person.id) {
             <el-autocomplete-item [value]="person.id" [label]="person.name">
-              <el-avatar
-                [initials]="person.initials"
-                [alt]="person.name"
-                size="sm"
-              />
+              <el-avatar [initials]="person.initials" alt="" size="sm" />
               {{ person.name }}
-              <el-badge [content]="person.team" />
+              <el-badge [content]="person.team" color="neutral" />
             </el-autocomplete-item>
           }
         </el-autocomplete>
       </div>
-      <ng-template #standards>
-        <p>
-          <code>aria-busy</code> follows <code>loading</code>. Status content
-          uses <code>role="status"</code> and is never an option. Rich rows are
-          free-form projection inside <code>el-autocomplete-item</code>.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="slots">Slots and composition</h2>
+    <h2 id="add-a-clear-button">Add a clear button</h2>
     <p class="docs-page__section-lead">
-      Prefix/suffix re-project into <code>ElInput</code>. A custom suffix
-      replaces the default chevron. Loading and empty accept an attribute node
-      or <code>ng-template</code> with <code>let-query</code>.
+      <code>elInputPrefix</code> and <code>elInputSuffix</code> go into the field, as on
+      <a routerLink="/docs/components/input">Input</a>. A suffix replaces the chevron. Deleting all the
+      text also clears the value.
     </p>
     <app-docs-example [code]="slotsCode">
-      <div class="docs-page__field-demo docs-select-demo">
+      <div class="docs-stack docs-page__narrow">
+        <el-label htmlFor="ac-ship">Ship to</el-label>
         <el-autocomplete
-          inputId="docs-ac-slots"
+          inputId="ac-ship"
           [(value)]="slotsCountry"
           [(query)]="slotsQuery"
-          placeholder="Search…"
-          ariaLabel="Country"
+          placeholder="Any country"
+          ariaLabel="Ship to"
         >
           <el-icon elInputPrefix name="magnifying-glass" size="sm" />
           <button
             elInputSuffix
             type="button"
-            aria-label="Clear"
+            class="docs-page__field-button"
+            aria-label="Clear country"
             (click)="clearCountry()"
-            style="
-              border: 0;
-              background: transparent;
-              cursor: pointer;
-              color: var(--el-color-on-surface-variant);
-            "
           >
             <el-icon name="xmark" size="sm" />
           </button>
-          <ng-template elAutocompleteEmpty let-query>
-            <el-empty-state
-              icon="magnifying-glass"
-              title="No matches"
-              [description]="'Nothing for “' + query + '”'"
-            />
-          </ng-template>
           @for (c of countries; track c.value) {
-            <el-autocomplete-item [value]="c.value" [label]="c.label">
-              {{ c.label }}
-            </el-autocomplete-item>
+            <el-autocomplete-item [value]="c.value" [label]="c.label">{{ c.label }}</el-autocomplete-item>
           }
         </el-autocomplete>
       </div>
-      <ng-template #standards>
-        <p>
-          Prefer existing El* widgets in slots over custom chrome. Templates win
-          when both an attribute node and <code>ng-template</code> are provided
-          for the same slot.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="disabled">Disabled</h2>
-    <app-docs-example [code]="disabledCode">
-      <div class="docs-page__field-demo docs-select-demo">
-        <el-autocomplete
-          disabled
-          [(value)]="disabledCountry"
-          [(query)]="disabledQuery"
-          placeholder="Disabled"
-          ariaLabel="Disabled country"
-        >
-          <el-autocomplete-item value="in" label="India">India</el-autocomplete-item>
-        </el-autocomplete>
-      </div>
-      <ng-template #standards>
-        <p>Native <code>disabled</code> on the input. Panel cannot open.</p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="error">Error and forms</h2>
+    <h2 id="flag-a-missing-choice">Flag a missing choice</h2>
     <p class="docs-page__section-lead">
-      Pair with <code>el-label</code> and <code>el-form-error</code>. Bind
-      <code>[(value)]</code> for committed selection; use
-      <code>[value]</code> / <code>(valueChange)</code> with Reactive Forms if
-      needed. There is no ControlValueAccessor.
+      <code>error</code> turns the border <code>--el-color-error</code> and sets
+      <code>aria-invalid</code>. Link the message with <code>ariaDescribedby</code>.
+      <code>disabled</code> locks the field and keeps the list closed.
     </p>
     <app-docs-example [code]="errorCode">
-      <div class="docs-stack docs-field-demo docs-select-demo">
-        <el-label htmlFor="docs-ac-error" variant="error">Country</el-label>
-        <el-autocomplete
-          error
-          inputId="docs-ac-error"
-          [(value)]="errorCountry"
-          [(query)]="errorQuery"
-          placeholder="Search…"
-          ariaDescribedby="docs-ac-error-msg"
-        >
-          @for (c of countries; track c.value) {
-            <el-autocomplete-item [value]="c.value" [label]="c.label">
-              {{ c.label }}
-            </el-autocomplete-item>
+      <div class="docs-page__field-grid">
+        <div class="docs-stack">
+          <el-label htmlFor="ac-tax" required>Tax residence</el-label>
+          <el-autocomplete
+            inputId="ac-tax"
+            [(value)]="errorCountry"
+            [error]="!errorCountry()"
+            [ariaDescribedby]="errorCountry() ? '' : 'ac-tax-error'"
+            placeholder="Start typing"
+            ariaLabel="Tax residence"
+          >
+            @for (c of countries; track c.value) {
+              <el-autocomplete-item [value]="c.value" [label]="c.label">{{ c.label }}</el-autocomplete-item>
+            }
+          </el-autocomplete>
+          @if (!errorCountry()) {
+            <el-form-error id="ac-tax-error">Pick a country from the list.</el-form-error>
           }
-        </el-autocomplete>
-        <el-form-error id="docs-ac-error-msg"
-          >Country is required</el-form-error
-        >
+        </div>
+        <div class="docs-stack">
+          <el-label htmlFor="ac-locked">Country of registration</el-label>
+          <el-autocomplete inputId="ac-locked" value="de" disabled ariaLabel="Country of registration">
+            <el-autocomplete-item value="de" label="Germany">Germany</el-autocomplete-item>
+          </el-autocomplete>
+        </div>
       </div>
-      <ng-template #standards>
-        <p>
-          Error is not color-only: invalid border plus
-          <code>aria-invalid</code> and a linked
-          <code>aria-describedby</code> message.
-        </p>
-      </ng-template>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="keyboard">Keyboard</h2>
-    <p class="docs-page__section-lead">
-      Follows the WAI-ARIA editable combobox pattern (list autocomplete, manual
-      selection). DOM focus stays on the input.
+    <p class="docs-page__not-supported">
+      Not supported yet: values that are not in the list, picking several values, grouped options, highlighting the
+      matching letters, and Angular forms. Bind <code>[(value)]</code> instead.
     </p>
-    <app-code-block [code]="keyboardCode" language="text" />
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3 id="api-autocomplete">ElAutocomplete</h3>
+    <h2 id="api">API</h2>
+    <h3>el-autocomplete inputs</h3>
     <app-props-table [props]="props" />
-    <h3 id="api-item">ElAutocompleteItem</h3>
+    <h3>el-autocomplete-item inputs</h3>
     <app-props-table [props]="itemProps" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul class="docs-page__list">
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code>, <code>queryChange</code> and <code>openChange</code>, the change halves
+      of the two-way bindings. <code>queryChange</code> also fires when picking or leaving the field
+      rewrites the text.
+    </p>
+    <h3>Content</h3>
+    <ul>
+      <li><code>el-autocomplete-item</code>: the options. Any markup can go inside one.</li>
+      <li><code>[elInputPrefix]</code>, <code>[elInputSuffix]</code>: in the field, before and after the text.</li>
       <li>
-        <strong>Standards used:</strong> WCAG 2.2 AA; WAI-ARIA Combobox Pattern
-        (editable, list autocomplete).
-      </li>
-      <li>
-        <strong>Why:</strong> Select is select-only. Autocomplete needs an
-        editable field, query vs value, and activedescendant while typing.
-      </li>
-      <li>
-        <strong>Success checks:</strong> named combobox; keyboard-only select;
-        Escape restores query; outside click closes; disabled not operable;
-        loading exposes busy; empty/loading are status, not options; focus ring
-        on keyboard; reduced motion honored.
-      </li>
-      <li>
-        <strong>References:</strong>
-        <a
-          href="https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"
-          rel="noopener noreferrer"
-          target="_blank"
-          >APG Combobox</a
-        >,
-        <a
-          href="https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/"
-          rel="noopener noreferrer"
-          target="_blank"
-          >List autocomplete example</a
-        >.
-      </li>
-      <li>
-        The list fades in and out over 150 ms.
-        <code>prefers-reduced-motion: reduce</code> keeps the fade and drops the movement.
+        <code>[elAutocompleteLoading]</code>, <code>[elAutocompleteEmpty]</code>: an element or an
+        <code>ng-template let-query</code>. Without them nothing is shown in that state.
       </li>
     </ul>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The field is a native <code>&lt;input role="combobox"&gt;</code> with
+        <code>aria-autocomplete="list"</code>, <code>aria-expanded</code> and <code>aria-controls</code>.
+        Name it with <code>el-label</code> and <code>inputId</code>.
+      </li>
+      <li>
+        Set <code>ariaLabel</code> as well. The list (<code>role="listbox"</code>) is named by
+        <code>ariaLabel</code> only.
+      </li>
+      <li>
+        Focus stays in the field. The arrow keys move <code>aria-activedescendant</code>, so screen readers
+        read each option as it is reached.
+      </li>
+      <li>
+        Loading and empty content is in a <code>role="status"</code>, not in the list.
+        <code>loading</code> also sets <code>aria-busy</code> on the field.
+      </li>
+      <li>
+        The list fades in and out over 150 ms. <code>prefers-reduced-motion: reduce</code> keeps the fade
+        and drops the movement.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>↓</kbd> / <kbd>↑</kbd></td>
+          <td>Closed: opens the list on the first or last option. Open: next or previous option, wrapping at the ends.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>With the list open: first or last option.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd></td>
+          <td>Picks the active option and closes the list.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the list and puts the last picked label back.</td>
+        </tr>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Leaves the field without picking.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        List: <code>--el-color-surface</code>, <code>--el-color-outline-variant</code>, <code>--el-radius-xs</code>, <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Options: <code>--el-color-hover</code>, <code>--el-color-primary-container</code>, <code>--el-color-on-surface</code>, <code>--el-color-disabled</code>
+      </li>
+      <li>
+        Field: the tokens of <a routerLink="/docs/components/input">Input</a>
+      </li>
+    </ul>
+    <p>
+      Override them on a wrapper to change every autocomplete inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
 </article>

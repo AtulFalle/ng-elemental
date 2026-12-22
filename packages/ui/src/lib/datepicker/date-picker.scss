@@ -76,7 +76,7 @@
     inset-inline-start: 0;
     display: none;
     box-sizing: border-box;
-    width: max(100%, 20.5rem);
+    width: max(100%, 17.75rem, min(20.5rem, 100vw - 4rem));
     padding: var(--el-space-3);
     overflow: auto;
     border: var(--el-border-width) solid var(--el-color-outline-variant);
