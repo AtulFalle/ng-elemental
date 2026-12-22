@@ -60,6 +60,22 @@ export const Disabled: Story = {
   },
 };
 
+/** The months stack on a phone, and the panel is never wider than the screen. */
+export const Narrow: Story = {
+  globals: { viewport: { value: 'mobile1' } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Date range' }));
+    const panel = canvas.getByRole('dialog', { name: 'Date range' });
+    await expect(panel.getBoundingClientRect().right).toBeLessThanOrEqual(
+      window.innerWidth,
+    );
+    const [first, second] = canvas
+      .getAllByRole('grid')
+      .map((grid) => grid.getBoundingClientRect());
+    await expect(second.top).toBeGreaterThan(first.bottom);
+  },
+};
+
 export const Interactions: Story = {
   name: 'Interactions',
   tags: ['!test'],

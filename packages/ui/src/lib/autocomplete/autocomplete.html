@@ -10,7 +10,7 @@
   [ariaLabel]="ariaLabel()"
   [ariaLabelledby]="ariaLabelledby()"
   [ariaDescribedby]="ariaDescribedby()"
-  role="combobox"
+  [role]="'combobox'"
   [ariaExpanded]="open()"
   [ariaControls]="listboxId"
   [ariaActivedescendant]="activeDescendant()"
@@ -19,21 +19,22 @@
   [autocomplete]="'off'"
   (keydown)="onInputKeydown($event)"
 >
-  <ng-content select="[elInputPrefix]" />
+  <ng-content select="[elInputPrefix]" ngProjectAs="[elInputPrefix]" />
 
-  @if (hasCustomSuffix()) {
-    <ng-content select="[elInputSuffix]" />
-  } @else {
-    <span
-      elInputSuffix
-      class="el-autocomplete__chevron"
-      [class.el-autocomplete__chevron--open]="open()"
-      aria-hidden="true"
-      (click)="onChevronClick($event)"
-    >
-      <el-icon name="chevron-down" [size]="iconSize()" />
-    </span>
-  }
+  <ng-container ngProjectAs="[elInputSuffix]">
+    @if (hasCustomSuffix()) {
+      <ng-content select="[elInputSuffix]" />
+    } @else {
+      <span
+        class="el-autocomplete__chevron"
+        [class.el-autocomplete__chevron--open]="open()"
+        aria-hidden="true"
+        (click)="onChevronClick($event)"
+      >
+        <el-icon name="chevron-down" [size]="iconSize()" />
+      </span>
+    }
+  </ng-container>
 </el-input>
 
 <div
