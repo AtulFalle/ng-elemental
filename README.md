@@ -315,9 +315,10 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 
 ### Icon (`el-icon`)
 
-[Font Awesome 6](https://fontawesome.com/) icons by name. Requires `@fortawesome/fontawesome-free` and a one-time CSS import — see Installation.
+Draws an icon as inline SVG in the text colour. Pass the icon object, or register icons with `provideElIcons(...)` and use their name. [Font Awesome 6](https://fontawesome.com/) names work with `provideElFontAwesome()`, the `@fortawesome/fontawesome-free` package and a one-time CSS import, see Installation.
 
 ```html
+<el-icon [icon]="invoiceIcon" />
 <el-icon name="check" />
 <el-icon name="github" variant="brands" />
 <el-icon name="heart" variant="regular" size="lg" />
@@ -325,7 +326,9 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 
 | Input | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | (required) | Icon name without `fa-` prefix |
+| `icon` | `ElIconData` | | The icon as an object. Goes before `name` |
+| `name` | `string` | `''` | Name of a registered icon, or a Font Awesome name without `fa-` |
+| `strokeWidth` | `number` | `1.75` | Line width on the 24 × 24 grid |
 | `variant` | `solid` \| `regular` \| `brands` | `solid` | Font Awesome style |
 | `size` | `sm` \| `md` \| `lg` | `md` | Icon size |
 | `decorative` | `boolean` | `true` | Hide from assistive tech when true |

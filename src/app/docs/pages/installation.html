@@ -80,7 +80,7 @@
   <section>
     <h2 id="add-icons">Add icons</h2>
     <p>
-      <code>el-icon</code> renders Font Awesome 6 glyphs. 34 of the 63 catalog
+      Components name their icons after Font Awesome 6. 34 of the 63 catalog
       entries use it for chevrons, checks and spinners, including button,
       checkbox, select and dialog, so most apps need it. Install version 6 of
       the free package; the site and stories are built against 6.7:
@@ -88,9 +88,14 @@
     <app-docs-snippet [code]="fontAwesomeCode" />
     <p>
       The CLI copies <code>icon</code> the first time a component needs it. Then
-      load its stylesheet once, below the theme lines:
+      load its stylesheet once, below the theme lines, and add the provider:
     </p>
     <app-code-block [code]="fontAwesomeStylesCode" />
+    <app-code-block [code]="fontAwesomeProviderCode" />
+    <p>
+      Your own icons need no package:
+      <a routerLink="/docs/components/icon">Icon</a> draws them as SVG.
+    </p>
   </section>
 
   <section>

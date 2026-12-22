@@ -1,0 +1,40 @@
+<span
+  [class]="classes()"
+  [attr.role]="decorative() ? null : 'img'"
+  [attr.aria-hidden]="decorative() ? 'true' : null"
+  [attr.aria-label]="decorative() ? null : label() || null"
+>
+  @if (data(); as icon) {
+    <svg
+      class="el-icon__svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      [attr.stroke-width]="strokeWidth()"
+    >
+      @for (shape of icon.shapes; track $index) {
+        @if (shape.path) {
+          <path [attr.d]="shape.path" [attr.fill]="shape.fill ? 'currentColor' : null" />
+        } @else if (shape.circle; as circle) {
+          <circle
+            [attr.cx]="circle[0]"
+            [attr.cy]="circle[1]"
+            [attr.r]="circle[2]"
+            [attr.fill]="shape.fill ? 'currentColor' : null"
+          />
+        } @else if (shape.rect; as rect) {
+          <rect
+            [attr.x]="rect[0]"
+            [attr.y]="rect[1]"
+            [attr.width]="rect[2]"
+            [attr.height]="rect[3]"
+            [attr.rx]="rect[4]"
+            [attr.fill]="shape.fill ? 'currentColor' : null"
+          />
+        }
+      }
+    </svg>
+  }
+</span>

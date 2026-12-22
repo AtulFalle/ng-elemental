@@ -32,8 +32,9 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     name: 'icon',
     kind: 'component',
     title: 'Icon',
-    description: 'Font Awesome 6 icon by name. Use for chevrons, checks, close, and any glyph.',
-    keywords: ['icon', 'font awesome', 'glyph', 'chevron', 'check', 'close'],
+    description: 
+      'Draws an icon as inline SVG in the text colour, from an icon object or by registered name. Font Awesome 6 names work with provideElFontAwesome().',
+    keywords: ['icon', 'svg', 'font awesome', 'glyph', 'chevron', 'check', 'close'],
     selectors: ['el-icon'],
     classNames: ['ElIcon'],
     usage: '<el-icon name="check" />',

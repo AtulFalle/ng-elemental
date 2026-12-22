@@ -11,6 +11,11 @@ describe('add icon e2e', () => {
       expect(iconTs).toContain("selector: 'el-icon'");
       expect(iconTs).toContain('export class ElIcon');
 
+      const dataTs = await readFile(componentUiPath(tmp, 'icon', 'icon-data.ts'), 'utf8');
+      expect(dataTs).toContain('export function provideElIcons');
+      expect(existsSync(componentUiPath(tmp, 'icon', 'icon.html'))).toBe(true);
+      expect(existsSync(componentUiPath(tmp, 'icon', 'font-awesome.ts'))).toBe(true);
+
       const iconScss = await readFile(componentUiPath(tmp, 'icon', 'icon.scss'), 'utf8');
       expect(iconScss).toContain('.el-icon');
 

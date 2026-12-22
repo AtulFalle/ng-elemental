@@ -44,7 +44,7 @@ NgElemental is copy-paste source, not an npm UI import. Never `import { ElButton
 2. Theme must exist under `componentsDir/theme`. `init` installs it; otherwise add `theme`.
 3. Search (`search_components`) then inspect (`get_component`). Do not guess names.
 4. Install with `install_components` to get CLI commands for the user to run. This handles `registryDependencies` from the catalog (often `icon`).
-5. If the catalog lists `npmDependencies` (Font Awesome for icons), install that package and `@use` `fontawesome.scss` in global styles after tokens.
+5. If the catalog lists `npmDependencies` (Font Awesome for icons), install that package, `@use` `fontawesome.scss` in global styles after tokens, and add `provideElFontAwesome()` from `ui/icon/font-awesome` to the providers in `app.config.ts`.
 6. Import from the copied path, not from a package name:
    `import { ElButton } from './ui/button/button';`
    (replace `ui` with `elemental.json` `componentsDir` relative to the page).
@@ -54,7 +54,7 @@ NgElemental is copy-paste source, not an npm UI import. Never `import { ElButton
    two-way: `[(value)]`, `[(checked)]`, `[(open)]`.
 9. Compose layout with `ElContainer` / `ElStack` / `ElGrid`. Compose forms with
    `ElLabel` + control + `ElFormError`. Compose actions with `ElButton`.
-10. Icons: only `<el-icon name="check">` (no `fa-` prefix). Never inline SVG, data-URI, CSS triangles, or unicode glyphs for icons.
+10. Icons: only `<el-icon name="check">` (no `fa-` prefix) or `<el-icon [icon]="myIcon">` with an `ElIconData` object. For a drawing that does not exist, write an `ElIconData`. Never inline SVG, data-URI, CSS triangles, or unicode glyphs for icons.
 11. Overlays: put `<el-toaster />` once in the app shell for toasts; dialogs use `[(open)]` or `ElDialogService` as in the catalog example.
 12. After adding, customize tokens in `theme/tokens.scss` (BRAND block) or scoped `var(--el-*)` on a wrapper. Do not restyle El* internals with new CSS.
 

@@ -7,57 +7,95 @@
       </div>
     </div>
     <p class="docs-lead">
-      Draws one icon by name, in the colour of the text around it. Many components take an icon name directly,
-      such as <code>iconStart</code> on <a routerLink="/docs/components/button">Button</a>, so you need this only
-      for icons on their own.
+      Draws one icon as inline SVG, in the colour of the text around it. An icon is a small object in your own
+      code, so there is no font to load and the build leaves out the icons you do not use.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="icons">
-      @for (name of names; track name) {
-        <div class="icons__item"><el-icon [name]="name" /><span>{{ name }}</span></div>
-      }
+    <div class="docs-row icons__sizes">
+      <el-icon [icon]="invoice" size="lg" />
+      <el-icon [icon]="paid" size="lg" />
+      <el-icon [icon]="next" size="lg" />
     </div>
   </app-docs-example>
 
   <section>
     <h2 id="installation">Installation</h2>
-    <p class="docs-page__section-lead">
-      The icons come from the font Font Awesome 6 Free, which you install once.
-    </p>
     <app-docs-snippet [code]="addCode" />
-    <app-code-block [code]="stylesCode" language="scss" />
     <p>
-      To copy by hand, take <code>icon.ts</code>, <code>icon.scss</code> and <code>fontawesome.scss</code> from
-      <code>ui/icon</code>.
+      To copy by hand, take <code>icon.ts</code>, <code>icon.html</code>, <code>icon.scss</code> and
+      <code>icon-data.ts</code> from <code>ui/icon</code>.
     </p>
   </section>
 
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      <code>name</code> is the Font Awesome name without <code>fa-</code>. Find names on
-      <a href="https://fontawesome.com/search?o=r&amp;m=free" target="_blank" rel="noopener">fontawesome.com</a>;
-      a name that does not exist shows nothing.
+      Describe the icon on a grid of 24 by 24, and pass it to <code>icon</code>.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
+    <app-code-block [code]="dataCode" />
   </section>
 
   <section>
-    <h2 id="size-and-colour">Size and colour</h2>
+    <h2 id="use-an-icon-by-name">Use an icon by name</h2>
+    <p class="docs-page__section-lead">
+      Components such as <a routerLink="/docs/components/button">Button</a> take the name of an icon. Register your
+      icons once, and the name works everywhere.
+    </p>
+    <app-docs-example [code]="nameCode">
+      <div class="docs-row icons__sizes">
+        <el-icon name="invoice" />
+        <el-button variant="outline" iconStart="invoice">Open invoice</el-button>
+      </div>
+    </app-docs-example>
+    <app-code-block [code]="provideCode" />
+    <p>
+      <code>provideElIcons</code> also works in the <code>providers</code> of a route or a component, and adds to
+      the icons of the app. A name that is not registered draws nothing, with a warning in the console during
+      development.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="font-awesome">Font Awesome names</h2>
+    <p class="docs-page__section-lead">
+      The library still names its own icons, such as the chevron of a select, after Font Awesome 6 Free. Install
+      <code>&#64;fortawesome/fontawesome-free</code>, load its styles and add one provider. Names you did not
+      register then come from the font.
+    </p>
+    <app-code-block [code]="fontAwesomeStylesCode" language="scss" />
+    <app-code-block [code]="fontAwesomeCode" />
+  </section>
+
+  <section>
+    <h2 id="size-and-colour">Size, line and colour</h2>
     <p class="docs-page__section-lead">
       <code>sm</code> is 14, <code>md</code> 18 and <code>lg</code> 20 pixels. The colour is that of the text, so
       set <code>color</code> on the icon or on what is around it.
     </p>
     <app-docs-example [code]="sizeCode">
       <div class="docs-row icons__sizes">
-        <el-icon name="bell" size="sm" />
-        <el-icon name="bell" />
-        <el-icon name="bell" size="lg" />
-        <span class="icons__ok"><el-icon name="circle-check" /> Paid</span>
-        <span class="icons__late"><el-icon name="triangle-exclamation" /> Overdue</span>
+        <el-icon [icon]="invoice" size="sm" />
+        <el-icon [icon]="invoice" />
+        <el-icon [icon]="invoice" size="lg" />
+        <el-icon [icon]="invoice" size="lg" strokeWidth="1.25" />
+        <span class="icons__ok"><el-icon [icon]="paid" /> Paid</span>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="right-to-left">Right to left</h2>
+    <p class="docs-page__section-lead">
+      Set <code>mirror</code> on arrows that mean "back" or "next". They point the other way in right-to-left text.
+    </p>
+    <app-docs-example [code]="mirrorCode">
+      <div class="docs-row icons__sizes">
+        <span>Next <el-icon [icon]="next" size="sm" /></span>
+        <span dir="rtl" lang="ar">التالي <el-icon [icon]="next" size="sm" /></span>
       </div>
     </app-docs-example>
   </section>
@@ -70,13 +108,12 @@
     </p>
     <app-docs-example [code]="labelCode">
       <div class="docs-row icons__sizes">
-        <span>INV-2041 <el-icon name="lock" size="sm" [decorative]="false" label="Locked" /></span>
-        <span>INV-2042 <el-icon name="paperclip" size="sm" [decorative]="false" label="Has attachments" /></span>
+        <span>INV-2041 <el-icon [icon]="paid" size="sm" [decorative]="false" label="Paid" /></span>
       </div>
     </app-docs-example>
     <p class="docs-page__not-supported">
-      Not supported yet: other sizes (change the tokens below instead), SVG files, and other icon
-      sets.
+      Not supported yet: other sizes (change the tokens below instead), SVG files, and icons in more than one
+      colour.
     </p>
   </section>
 
@@ -84,6 +121,8 @@
     <h2 id="api">API</h2>
     <h3>Inputs</h3>
     <app-props-table [props]="props" />
+    <h3><code>ElIconData</code></h3>
+    <app-props-table [props]="dataProps" />
   </section>
 
   <section>

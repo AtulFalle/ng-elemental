@@ -27,8 +27,13 @@ export interface ComponentRegistryEntry {
 export const COMPONENT_REGISTRY = [
   {
     name: 'icon',
-    assetGlobs: ['icon.{ts,scss}', 'fontawesome.scss'],
-    requiredBasenames: ['icon'],
+    assetGlobs: [
+      'icon.{ts,html,scss}',
+      'icon-data.ts',
+      'font-awesome.ts',
+      'fontawesome.scss',
+    ],
+    requiredBasenames: ['icon', 'icon-data', 'font-awesome'],
     requiredFiles: ['fontawesome.scss'],
   },
   {
