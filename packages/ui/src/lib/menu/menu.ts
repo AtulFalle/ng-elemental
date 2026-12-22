@@ -1,10 +1,12 @@
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
   inject,
+  Injector,
   input,
   model,
   signal,
@@ -41,6 +43,7 @@ export { ElMenuLabel } from './menu-label';
 export class ElMenu implements ElMenuContext, ElMenubarMenu {
   private static nextId = 0;
 
+  private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly parentMenu = inject(EL_MENU, {
@@ -320,11 +323,29 @@ export class ElMenu implements ElMenuContext, ElMenubarMenu {
       return;
     }
     this.parentMenu?.closeOtherSubmenus(this);
+    const wasOpen = this.isOpen();
     if (this.menubar && !this.parentMenu) {
       this.menubar.open(this.menuId);
     } else {
       this.open.set(true);
     }
+    if (wasOpen) {
+      this.focusEdgeItem(focus);
+      return;
+    }
+    // The items are only in the page once the panel has rendered, so focus the first (or
+    // last) one after that render. A microtask can run before it, and then nothing gets focus.
+    afterNextRender(
+      () => {
+        if (this.isOpen()) {
+          this.focusEdgeItem(focus);
+        }
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private focusEdgeItem(focus: 'first' | 'last'): void {
     const enabled = this.enabledItems();
     const target =
       focus === 'last' ? enabled[enabled.length - 1] : enabled[0];

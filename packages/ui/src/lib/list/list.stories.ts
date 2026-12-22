@@ -172,7 +172,7 @@ export const WithActions: Story = {
             variant="ghost"
             size="sm"
             iconStart="x"
-            aria-label="Remove report.pdf"
+            ariaLabel="Remove report.pdf"
           />
         </el-list-item>
         <el-list-item>
@@ -184,7 +184,7 @@ export const WithActions: Story = {
             variant="ghost"
             size="sm"
             iconStart="x"
-            aria-label="Remove cover.png"
+            ariaLabel="Remove cover.png"
           />
         </el-list-item>
       </el-list>

@@ -53,7 +53,7 @@
           [size]="size()"
           [iconStart]="userPaused() ? playIcon : pauseIcon"
           [ariaLabel]="userPaused() ? 'Resume autoplay' : 'Pause autoplay'"
-          [attr.aria-pressed]="userPaused()"
+          [ariaPressed]="userPaused()"
           (click)="toggleAutoplayPause()"
         />
       }

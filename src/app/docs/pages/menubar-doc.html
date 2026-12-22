@@ -204,9 +204,13 @@
         <code>role="menu"</code>.
       </li>
       <li>
-        The triggers are native buttons with <code>aria-haspopup="menu"</code> and <code>aria-expanded</code>.
-        They are not <code>role="menuitem"</code> yet, which the ARIA pattern for menu bars asks for, and each
-        one is a tab stop.
+        The triggers are the bar's <code>role="menuitem"</code> entries, with <code>aria-haspopup="menu"</code>,
+        <code>aria-expanded</code> and, while open, <code>aria-controls</code>. On <code>el-button</code> they
+        go on its native button.
+      </li>
+      <li>
+        The bar is one tab stop. <kbd>←</kbd> and <kbd>→</kbd> move between the triggers, and
+        <kbd>Tab</kbd> comes back to the one you used last.
       </li>
       <li>
         <kbd>Escape</kbd> closes the menu and puts focus back on its trigger.

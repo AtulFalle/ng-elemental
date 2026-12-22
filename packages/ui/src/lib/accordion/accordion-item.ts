@@ -60,6 +60,10 @@ export class ElAccordionItem {
     this.accordion.isExpanded(this.value()),
   );
 
+  protected readonly headingLevel = computed(() =>
+    this.accordion.headingLevel(),
+  );
+
   protected readonly isDisabled = computed(() =>
     this.accordion.isItemDisabled(this.disabled()),
   );

@@ -283,3 +283,41 @@ export const ReducedMotion: Story = {
     await waitFor(() => expect(panel.isConnected).toBe(false));
   },
 };
+
+export const TriggerState: Story = {
+  name: 'Trigger state on el-button',
+  render: () => ({
+    moduleMetadata: { imports: IMPORTS },
+    template: `
+      <div style="min-height: 12rem; padding: 1rem">
+        <el-popover ariaLabel="Shipping">
+          <el-button elPopoverTrigger variant="outline">Shipping</el-button>
+          <el-popover-panel>
+            <p style="margin: 0">Ships in 2 working days from Rotterdam.</p>
+          </el-popover-panel>
+        </el-popover>
+      </div>
+    `,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const trigger = canvas.getByRole('button', { name: 'Shipping' });
+    const host = canvasElement.querySelector('el-button');
+
+    await step('The native button carries the popover state', async () => {
+      await expect(trigger.localName).toBe('button');
+      await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(host).not.toHaveAttribute('aria-expanded');
+    });
+
+    await step('Open and close', async () => {
+      await userEvent.click(trigger);
+      const dialog = await canvas.findByRole('dialog', { name: 'Shipping' });
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      await expect(trigger).toHaveAttribute('aria-controls', dialog.id);
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+      await expect(trigger).not.toHaveAttribute('aria-controls');
+    });
+  },
+};

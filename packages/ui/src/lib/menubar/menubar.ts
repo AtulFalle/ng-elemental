@@ -28,6 +28,7 @@ export class ElMenubar implements ElMenubarContext {
 
   private readonly menus = signal<ElMenubarMenu[]>([]);
   private readonly activeMenuId = signal<string | null>(null);
+  private readonly tabStopId = signal<string | null>(null);
 
   protected readonly rootClass = computed(() => ({
     'el-menubar': true,
@@ -124,8 +125,22 @@ export class ElMenubar implements ElMenubarContext {
     }
   }
 
+  isTabStop(menuId: string): boolean {
+    const menus = this.menus();
+    const current = this.tabStopId();
+    if (current && menus.some((menu) => menu.menuId === current)) {
+      return current === menuId;
+    }
+    return menus[0]?.menuId === menuId;
+  }
+
+  setTabStop(menuId: string): void {
+    this.tabStopId.set(menuId);
+  }
+
   private moveTo(menus: readonly ElMenubarMenu[], index: number): void {
     const next = menus[index];
+    this.tabStopId.set(next.menuId);
     if (this.activeMenuId() !== null) {
       this.open(next.menuId);
     }

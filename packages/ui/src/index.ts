@@ -128,6 +128,7 @@ export {
   ElAccordionContent,
   type ElAccordionVariant,
   type ElAccordionValue,
+  type ElAccordionHeadingLevel,
 } from './lib/accordion/accordion';
 export { ElProgress, type ElProgressSize } from './lib/progress/progress';
 export { ElProgressCircle } from './lib/progress/progress-circle';

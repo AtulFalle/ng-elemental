@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `ElInput` and `ElTextarea` work with Angular forms: signal forms (`[formField]`), reactive forms (`formControlName`, `[formControl]`) and template-driven forms (`ngModel`), with no `ControlValueAccessor`. Both are signal forms `FormValueControl`s: `value` stays a `model()`, so `[(value)]` keeps working. New inputs the forms set: `invalid`, `touched`, `dirty`, `errors`, `readonly` and, on `el-input`, `required`. A `touch` output fires on blur, and `focus()` lets signal forms focus the first invalid control. The error border and `aria-invalid` show when the control is invalid and touched, or when `error` is set
+- `ElButton`: `ariaCurrent` and `ariaPressed` set `aria-current` and `aria-pressed` on the native button, for the current page in pagination and for toggle buttons
+- `ElAccordion`: `headingLevel` (2–6, default 3) sets the level of the item titles, so an accordion right under the page title does not skip a level
 - CLI: `add icon/<name>` (`add icon/calendar`, several at once, or next to components) copies `icon` when it is missing, and adds the icon to an older `icons.ts` without touching the rest of the file. Font Awesome names such as `icon/gear` find our icon. `searchIcons`, `findIcon` and `listIcons` are exported
 - MCP: `search_icons` finds icons by name or meaning ("bin" finds trash) and returns the const to import and the CLI command
 - Docs: `/docs/icons` lists every icon of the set. Search finds an icon by name, other name or meaning ("bin" finds trash), size and line width controls show it at 16, 18 or 20 px, and the selected icon shows its markup and its import to copy
@@ -52,6 +54,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `ElInput`: typing in an `email` field no longer throws "setSelectionRange … does not support selection"; the caret is only restored for types that have one
+- `ElMenu` and `ElPopover` triggers on `el-button`: `aria-haspopup`, `aria-expanded`, `aria-controls` and `aria-disabled` go on the native button inside it, so screen readers announce the open state, and Escape puts focus back on that button. They were set on the `el-button` element, which screen readers do not treat as the button
+- `ElMenu`: opening a menu from the keyboard for the first time (ArrowDown, Enter, Space) focuses its first item. Focus used to stay on the trigger until the menu had been opened once
+- `ElMenubar`: the triggers are the bar's `menuitem`s and the bar is one tab stop; arrow keys move between them and Tab comes back to the last one used, as in the ARIA menu bar pattern
+- `ElPagination`: page buttons are named "Page 2" and the current one has `aria-current="page"` on the native button. Both were on the `el-button` element, so the button was announced as "2" with no current state
+- `ElCarousel`: the pause button's `aria-pressed` is on the native button
 - `ElTree`: a click or a key in a nested `el-tree-item` no longer counts for every item around it. `activated` reported the outermost folder, and the arrow keys jumped. Enter and Space on a button in a row now press that button
 - `ElCarousel`: `peek` shows the edges of the slides beside the current one. The space between slides was as wide as the peek, so they were just out of view
 - `ElList`: `divided` draws its lines between the rows again

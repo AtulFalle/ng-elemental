@@ -82,7 +82,7 @@ ui/accordion/accordion.token.ts`;
   </el-accordion-item>
 </el-accordion>`;
 
-  protected readonly heroCode = `<el-accordion [(value)]="open" ariaLabel="Questions about billing">
+  protected readonly heroCode = `<el-accordion [(value)]="open" ariaLabel="Questions about billing" headingLevel="2">
   <el-accordion-item value="invoice" title="When do I get my invoice?">
     <ng-template elAccordionContent>On the first working day of the month, by email.</ng-template>
   </el-accordion-item>
@@ -152,6 +152,13 @@ openSections = signal<ElAccordionValue>(['billing']);`;
       type: 'string',
       default: '—',
       description: 'Name of the group for screen readers.',
+    },
+    {
+      name: 'headingLevel',
+      type: '2 | 3 | 4 | 5 | 6',
+      default: '3',
+      description:
+        'Heading level of the item titles. Use 2 when the accordion sits right under the page title, so the page outline has no gap.',
     },
   ];
 

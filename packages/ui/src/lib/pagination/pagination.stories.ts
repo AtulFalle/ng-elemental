@@ -113,7 +113,6 @@ export const PrevNext: Story = {
 
 export const Interactions: Story = {
   name: 'Interactions',
-  tags: ['!test'],
   render: () => ({
     moduleMetadata: { imports: [PaginationStoryHost] },
     template: `<el-pagination-story-host [total]="120" showPageSize />`,
@@ -138,6 +137,31 @@ export const Interactions: Story = {
       await expect(canvas.getByRole('button', { name: 'Page 3' })).toHaveAttribute(
         'aria-current',
         'page',
+      );
+    });
+  },
+};
+
+export const CurrentPage: Story = {
+  name: 'Current page',
+  render: () => ({
+    moduleMetadata: { imports: [PaginationStoryHost] },
+    template: `<el-pagination-story-host [total]="120" />`,
+  }),
+  play: async ({ canvas, userEvent, step }) => {
+    await step('The current page button is named and marked on the native button', async () => {
+      const first = canvas.getByRole('button', { name: 'Page 1' });
+      await expect(first.localName).toBe('button');
+      await expect(first).toHaveAttribute('aria-current', 'page');
+      await expect(first.closest('el-button')).not.toHaveAttribute('aria-current');
+    });
+
+    await step('Moving to another page moves the mark', async () => {
+      const second = canvas.getByRole('button', { name: 'Page 2' });
+      await userEvent.click(second);
+      await expect(second).toHaveAttribute('aria-current', 'page');
+      await expect(canvas.getByRole('button', { name: 'Page 1' })).not.toHaveAttribute(
+        'aria-current',
       );
     });
   },

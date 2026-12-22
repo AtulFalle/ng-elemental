@@ -14,7 +14,7 @@
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-accordion [(value)]="open" ariaLabel="Questions about billing" class="docs-page__full">
+    <el-accordion [(value)]="open" ariaLabel="Questions about billing" headingLevel="2" class="docs-page__full">
       <el-accordion-item value="invoice" title="When do I get my invoice?">
         <ng-template elAccordionContent><p>On the first working day of the month, by email.</p></ng-template>
       </el-accordion-item>
@@ -151,7 +151,7 @@
     <h2 id="accessibility">Accessibility</h2>
     <ul>
       <li>
-        Each heading is an <code>&lt;h3&gt;</code> with a <code>&lt;button&gt;</code> that has <code>aria-expanded</code> and <code>aria-controls</code>.
+        Each heading is an <code>&lt;h3&gt;</code> with a <code>&lt;button&gt;</code> that has <code>aria-expanded</code> and <code>aria-controls</code>. Set <code>headingLevel</code> when the accordion sits under a different heading level; the example above uses 2 because it follows the page title.
       </li>
       <li>
         The open part is a <code>role="region"</code> named by its heading.
