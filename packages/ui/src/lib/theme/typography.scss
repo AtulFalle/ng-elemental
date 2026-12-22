@@ -1,9 +1,10 @@
 // Typography utilities — shadcn / Inter scale from Figma Typography page.
 // Values come only from tokens.scss (--el-text-*, --el-font-*, --el-color-*).
+// Headings read --el-font-heading and fall back to --el-font-sans.
 // @use after tokens.scss.
 
 .el-text-h1 {
-  font-family: var(--el-font-sans);
+  font-family: var(--el-font-heading, var(--el-font-sans));
   font-size: var(--el-text-h1-size);
   font-weight: var(--el-text-h1-weight);
   line-height: var(--el-text-h1-line-height);
@@ -14,7 +15,7 @@
 }
 
 .el-text-h2 {
-  font-family: var(--el-font-sans);
+  font-family: var(--el-font-heading, var(--el-font-sans));
   font-size: var(--el-text-h2-size);
   font-weight: var(--el-text-h2-weight);
   line-height: var(--el-text-h2-line-height);
@@ -26,7 +27,7 @@
 }
 
 .el-text-h3 {
-  font-family: var(--el-font-sans);
+  font-family: var(--el-font-heading, var(--el-font-sans));
   font-size: var(--el-text-h3-size);
   font-weight: var(--el-text-h3-weight);
   line-height: var(--el-text-h3-line-height);
@@ -36,7 +37,7 @@
 }
 
 .el-text-h4 {
-  font-family: var(--el-font-sans);
+  font-family: var(--el-font-heading, var(--el-font-sans));
   font-size: var(--el-text-h4-size);
   font-weight: var(--el-text-h4-weight);
   line-height: var(--el-text-h4-line-height);

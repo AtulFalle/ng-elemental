@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `--el-font-heading`: typography headings and the titles of `el-card`, `el-dialog`, `el-sheet`, `el-drawer` and `el-empty-state` read it, falling back to `--el-font-sans`. It is unset by default, so setting `--el-font-sans` on one section also changes that section's headings
+- Stylelint rejects a `font-family` or `font` in component styles that does not come from `--el-font-sans`, `--el-font-mono`, `--el-font-heading` or `inherit`
+- Storybook `Foundations/Fonts`: the components in a serif, a wide and a monospace font, with play tests that check each one follows the section's font and that no control cuts its text, plus a story that sets the token on one panel only
 - `ElInput` and `ElTextarea` work with Angular forms: signal forms (`[formField]`), reactive forms (`formControlName`, `[formControl]`) and template-driven forms (`ngModel`), with no `ControlValueAccessor`. Both are signal forms `FormValueControl`s: `value` stays a `model()`, so `[(value)]` keeps working. New inputs the forms set: `invalid`, `touched`, `dirty`, `errors`, `readonly` and, on `el-input`, `required`. A `touch` output fires on blur, and `focus()` lets signal forms focus the first invalid control. The error border and `aria-invalid` show when the control is invalid and touched, or when `error` is set
 - `ElButton`: `ariaCurrent` and `ariaPressed` set `aria-current` and `aria-pressed` on the native button, for the current page in pagination and for toggle buttons
 - `ElAccordion`: `headingLevel` (2–6, default 3) sets the level of the item titles, so an accordion right under the page title does not skip a level
