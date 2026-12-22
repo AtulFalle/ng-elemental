@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElDatePicker` and `ElDateRangePicker` work with Angular forms: signal forms (`[formField]`), reactive forms (`formControlName`, `[formControl]`) and template-driven forms (`ngModel`), with no `ControlValueAccessor`. Both are signal forms `FormValueControl`s (`value` stays a `model()`): a `Date | null` at local midnight, and `{ start, end }` for the range, where `null` from `reset()` reads as an empty range. Day, month and year text that is not a date (`31-02-2026`, `12--2026`) is a `parse` error for the form, in all three kinds of forms, and the value stays as it was instead of becoming `null`. Signal forms' `minDate()` and `maxDate()` grey out the days outside them. New inputs on both: `invalid`, `touched`, `dirty`, `errors`, `required` and `readonly`. The `touch` output fires when the panel closes or focus leaves the picker, not when it opens, and `focus()` lets signal forms focus the first invalid control. `reset()` clears the shown text too. New exported types `ElDatePickerError`, `ElDateFieldsBound` and `ElDateFieldsInvalid`
+- `ElDateFields`: `text`, `startText` and `endText` inputs, and `entryInvalid` and `entryCleared` outputs
 - `ElInput` and `ElTextarea` work with Angular forms: signal forms (`[formField]`), reactive forms (`formControlName`, `[formControl]`) and template-driven forms (`ngModel`), with no `ControlValueAccessor`. Both are signal forms `FormValueControl`s: `value` stays a `model()`, so `[(value)]` keeps working. New inputs the forms set: `invalid`, `touched`, `dirty`, `errors`, `readonly` and, on `el-input`, `required`. A `touch` output fires on blur, and `focus()` lets signal forms focus the first invalid control. The error border and `aria-invalid` show when the control is invalid and touched, or when `error` is set
 - `ElButton`: `ariaCurrent` and `ariaPressed` set `aria-current` and `aria-pressed` on the native button, for the current page in pagination and for toggle buttons
 - `ElAccordion`: `headingLevel` (2–6, default 3) sets the level of the item titles, so an accordion right under the page title does not skip a level
@@ -36,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `ElDatePicker` and `ElDateRangePicker`: typing a day, month and year that is not a date keeps the text and shows the error state. It used to be replaced by the last value, and `31-02-2026` used to become `28-02-2026`. Emptying all three fields clears the value (or that end of the range); it used to bring the last value back
+
 - `ElIcon` draws inline SVG from small icon objects: `[icon]="invoice"`, or `name` for icons registered with `provideElIcons(...)` in the app, a route or a component. New `strokeWidth`, icons that flip in right-to-left text (`mirror`), and only the icons an app uses are in its bundle. Decorative icons no longer have `role="img"`
 - **The library has its own icons.** 151 of them, drawn for it, are in `ui/icon/icons.ts` as consts such as `elIconCheck`. Components use 41 of them, so chevrons, checks and spinners need no Font Awesome. Icon inputs (`icon`, `iconStart`, `iconEnd`, tree nodes) take such a const as well as a name. Update `icon` first with `add icon --force`, then the components
 - 35 more icons: `circle-user`, `clipboard`, `clipboard-list`, `history`, `merge`, `list`, `list-ordered`, `headset`, `bot`, `swap`, `ban`, `bank`, `puzzle`, `palette`, `file-download`, `banknote`, `messages`, `pointer`, `type`, `square`, `flag`, `eye`, `eye-off`, `globe`, `map-pin`, `phone`, `briefcase`, `chart-bar`, `chart-pie`, `upload`, `external-link`, `bookmark`, `archive`, `sun` and `moon`. The Font Awesome names the docs used (`clock-rotate-left`, `code-merge`, `list-ul`, `robot`, `building-columns`, `comments`, …) find them as other names
@@ -52,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElTabs`, `ElSegmentedButton` and `ElNav` slide one indicator to the newly selected item instead of jumping. `indicator="instant"` turns it off, and it is off under reduced motion and on the server. The three now need the `motion` registry item; `add` copies it when it is missing. New `elSelectionIndicator` helper in the motion foundation
 
 ### Fixed
+
+- `ElDatePicker` and `ElDateRangePicker`: picking a day or a time, picking the second day of a range, or closing the panel with Escape puts focus back on the trigger. Focus used to drop to the page when the panel closed
 
 - `ElInput`: typing in an `email` field no longer throws "setSelectionRange … does not support selection"; the caret is only restored for types that have one
 - `ElMenu` and `ElPopover` triggers on `el-button`: `aria-haspopup`, `aria-expanded`, `aria-controls` and `aria-disabled` go on the native button inside it, so screen readers announce the open state, and Escape puts focus back on that button. They were set on the `el-button` element, which screen readers do not treat as the button

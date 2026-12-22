@@ -114,6 +114,14 @@
   --el-datepicker-trigger-font-size: 1rem;
 }
 
+:host(.el-date-picker--readonly) .el-date-picker__trigger {
+  cursor: default;
+}
+
+:host(.el-date-picker--readonly) .el-date-picker__icon {
+  opacity: 0.5;
+}
+
 :host(.el-date-picker--error) .el-date-picker__trigger {
   border-color: var(--el-color-error);
 }
