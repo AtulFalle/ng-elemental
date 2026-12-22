@@ -21,6 +21,10 @@
     cursor: not-allowed;
   }
 
+  &--readonly {
+    cursor: default;
+  }
+
   &__input {
     position: absolute;
     inset-block-start: 0;

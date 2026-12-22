@@ -50,17 +50,20 @@ export {
 export {
   ElCheckbox,
   type ElCheckboxLabelPosition,
+  type ElCheckboxError,
 } from './lib/checkbox/checkbox';
 export {
   ElSlideToggle,
   type ElSlideToggleLabelPosition,
   type ElSlideToggleSize,
+  type ElSlideToggleError,
 } from './lib/slide-toggle/slide-toggle';
 export {
   ElRadio,
   ElRadioGroup,
   type ElRadioLabelPosition,
   type ElRadioGroupDirection,
+  type ElRadioGroupError,
 } from './lib/radio/radio-group';
 export {
   ElChip,

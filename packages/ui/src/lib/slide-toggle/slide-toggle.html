@@ -7,7 +7,8 @@
   [class.el-slide-toggle--label-right]="labelPosition() === 'right'"
   [class.el-slide-toggle--checked]="checked()"
   [class.el-slide-toggle--disabled]="disabled()"
-  [class.el-slide-toggle--error]="error()"
+  [class.el-slide-toggle--readonly]="readonly()"
+  [class.el-slide-toggle--error]="showError()"
 >
   <input
     #input
@@ -18,9 +19,13 @@
     [attr.name]="name() || null"
     [attr.value]="value() || null"
     [disabled]="disabled()"
+    [required]="required()"
     [attr.aria-checked]="checked()"
-    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-readonly]="readonly() ? true : null"
+    [attr.aria-invalid]="showError() ? true : null"
+    (click)="onInputClick($event)"
     (change)="onInputChange($event)"
+    (blur)="onBlur()"
   />
 
   <span class="el-slide-toggle__track" aria-hidden="true">

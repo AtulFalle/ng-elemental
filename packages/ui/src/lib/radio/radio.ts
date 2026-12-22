@@ -39,6 +39,10 @@ export class ElRadio {
 
   protected readonly groupName = computed(() => this.group.groupName());
 
+  protected readonly required = computed(() => this.group.required());
+
+  protected readonly readonly = computed(() => this.group.readonly());
+
   constructor() {
     effect(() => {
       const input = this.inputRef()?.nativeElement;
@@ -50,15 +54,21 @@ export class ElRadio {
     });
   }
 
+  protected onInputClick(event: Event): void {
+    if (this.group.readonly()) {
+      event.preventDefault();
+    }
+  }
+
   protected onInputChange(): void {
-    if (this.isDisabled()) {
+    if (this.isDisabled() || this.group.readonly()) {
       return;
     }
 
     this.group.select(this.value());
   }
 
-  focus(): void {
-    this.inputRef()?.nativeElement.focus();
+  focus(options?: FocusOptions): void {
+    this.inputRef()?.nativeElement.focus(options);
   }
 }
