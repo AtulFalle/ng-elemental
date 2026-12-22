@@ -1281,7 +1281,7 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     usage: `<el-date-picker [(value)]="when" mode="date" />
 <el-date-range-picker [(value)]="range" />`,
     registryDependencies: ['icon', 'input', 'segmented-button'],
-    npmDependencies: [],
+    npmDependencies: ['@angular/forms'],
     docsPath: '/components/datepicker',
     category: 'components',
   },
