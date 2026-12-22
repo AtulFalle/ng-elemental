@@ -2,6 +2,8 @@ import { computed, Injectable, signal } from '@angular/core';
 import type { ElThemeMode } from '@ng-elemental/ui/theme/theme';
 import {
   BRAND_TOKENS,
+  cleanFontStack,
+  DEFAULT_FONT_SANS,
   defaultPalette,
   toRootOverrideCss,
   type ThemePalette,
@@ -9,11 +11,14 @@ import {
 
 const STYLE_ID = 'el-docs-custom-theme';
 const STORAGE_KEY = 'el-docs-theme';
+const FONT_STORAGE_KEY = 'el-docs-theme-font';
 
 @Injectable({ providedIn: 'root' })
 export class DocsThemeService {
   readonly draft = signal<ThemePalette>(defaultPalette());
   readonly applied = signal<ThemePalette | null>(null);
+  /** The `--el-font-sans` stack being edited; tokens.scss's value until changed. */
+  readonly fontSans = signal(DEFAULT_FONT_SANS);
   readonly isCustom = computed(() => this.applied() !== null);
 
   constructor() {
@@ -31,22 +36,27 @@ export class DocsThemeService {
     }));
   }
 
+  setFontSans(value: string): void {
+    this.fontSans.set(cleanFontStack(value) || DEFAULT_FONT_SANS);
+  }
+
   apply(): void {
     const palette = this.draft();
     this.applied.set(palette);
-    this.writeStyle(toRootOverrideCss(palette));
+    this.writeStyle(this.toCss());
     this.writeSession(palette);
   }
 
   reset(): void {
     this.draft.set(defaultPalette());
+    this.fontSans.set(DEFAULT_FONT_SANS);
     this.applied.set(null);
     this.removeStyle();
     this.clearSession();
   }
 
   toCss(): string {
-    return toRootOverrideCss(this.draft());
+    return toRootOverrideCss(this.draft(), this.fontSans());
   }
 
   private restore(): void {
@@ -56,8 +66,9 @@ export class DocsThemeService {
     }
 
     this.draft.set(stored);
+    this.fontSans.set(this.readSessionFont());
     this.applied.set(stored);
-    this.writeStyle(toRootOverrideCss(stored));
+    this.writeStyle(this.toCss());
   }
 
   private writeStyle(css: string): void {
@@ -87,6 +98,7 @@ export class DocsThemeService {
       return;
     }
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(palette));
+    sessionStorage.setItem(FONT_STORAGE_KEY, this.fontSans());
   }
 
   private clearSession(): void {
@@ -94,6 +106,14 @@ export class DocsThemeService {
       return;
     }
     sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(FONT_STORAGE_KEY);
+  }
+
+  private readSessionFont(): string {
+    if (typeof sessionStorage === 'undefined') {
+      return DEFAULT_FONT_SANS;
+    }
+    return cleanFontStack(sessionStorage.getItem(FONT_STORAGE_KEY) ?? '') || DEFAULT_FONT_SANS;
   }
 
   private readSession(): ThemePalette | null {

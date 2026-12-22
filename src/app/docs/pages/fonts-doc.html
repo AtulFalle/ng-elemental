@@ -1,0 +1,218 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <h1>Fonts</h1>
+    <p class="docs-lead">
+      Components never name a font. They read <code>--el-font-sans</code> and
+      <code>--el-font-mono</code>, so after your app loads a font, one line
+      switches every component to it.
+    </p>
+  </header>
+
+  <app-docs-example [code]="previewCode()" language="scss">
+    <div class="docs-fonts-demo">
+      <el-segmented-button
+        size="sm"
+        [value]="previewFont()"
+        (valueChange)="setPreviewFont($event)"
+        ariaLabel="Font of the invoice card"
+      >
+        @for (font of previewFonts; track font.value) {
+        <el-segmented-button-item [value]="font.value"
+          >{{ font.label }}</el-segmented-button-item
+        >
+        }
+      </el-segmented-button>
+      <div
+        class="docs-fonts-demo__target"
+        [style.--el-font-sans]="previewStack()"
+      >
+        <el-card>
+          <div elCardHeader>
+            <div elCardTitle>Invoice INV-2041</div>
+            <div elCardDescription>Northwind Traders · due 15 January</div>
+          </div>
+          <div elCardContent class="docs-fonts-demo__content">
+            <el-input
+              size="sm"
+              value="accounts@northwind.example"
+              ariaLabel="Send to"
+            />
+            <el-chip>Overdue 6 days</el-chip>
+          </div>
+          <div elCardFooter>
+            <el-button size="sm" variant="secondary">Download PDF</el-button>
+            <el-button size="sm">Send reminder</el-button>
+          </div>
+        </el-card>
+      </div>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="font-tokens">The font tokens</h2>
+    <div class="docs-guide-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Token</th>
+            <th scope="col">Default</th>
+            <th scope="col">Read by</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--el-font-sans</code></td>
+            <td>Inter, then the system font</td>
+            <td>Every component</td>
+          </tr>
+          <tr>
+            <td><code>--el-font-mono</code></td>
+            <td>The system monospace font</td>
+            <td>Code, keyboard shortcuts, inline code</td>
+          </tr>
+          <tr>
+            <td><code>--el-font-heading</code></td>
+            <td>Not set, so <code>--el-font-sans</code></td>
+            <td>
+              Heading classes; card, dialog, sheet, drawer and empty state
+              titles
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Keep a generic family such as <code>sans-serif</code> at the end of each
+      stack. It is used while the file loads and if it fails to load.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="load-a-file">Load a font file from your project</h2>
+    <p>
+      Put the <code>.woff2</code> file in <code>public/fonts</code>, declare it
+      with <code>&#64;font-face</code> and point the token at the family name.
+      The browser fetches it from your own server, so no request goes to another
+      domain.
+    </p>
+    <app-code-block [code]="localFileCode" />
+    <p>
+      <code>font-display: swap</code> shows the fallback font until the file
+      arrives. The variable file covers every weight from 200 to 900, which is
+      what components use (400 to 700).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="npm-package">Install a font from npm</h2>
+    <p>
+      Fontsource publishes most open fonts as npm packages that contain the
+      files and the <code>&#64;font-face</code> rules. Install one and add it to
+      the <code>styles</code> array, before your own stylesheet:
+    </p>
+    <app-code-block [code]="npmInstallCode" />
+    <app-code-block [code]="npmStylesCode" language="json" />
+    <p>
+      The build copies the files into your app. Use the family name from the
+      package's <code>index.css</code>; variable packages add
+      <code>Variable</code> to it.
+    </p>
+    <app-code-block [code]="npmTokenCode" />
+  </section>
+
+  <section>
+    <h2 id="hosted-font">Use a hosted font</h2>
+    <p>
+      Add the provider's <code>&lt;link&gt;</code> tags to
+      <code>src/index.html</code>, then set the token. This site loads Inter
+      this way.
+    </p>
+    <app-code-block [code]="hostedLinkCode" />
+    <app-code-block [code]="hostedTokenCode" />
+  </section>
+
+  <section>
+    <h2 id="heading-font">Give headings their own font</h2>
+    <p>
+      Set <code>--el-font-heading</code>. Body text and controls keep
+      <code>--el-font-sans</code>.
+    </p>
+    <app-docs-example [code]="headingCode" language="scss">
+      <div class="docs-fonts-demo__target docs-fonts-demo__target--heading">
+        <el-card>
+          <div elCardHeader>
+            <div elCardTitle>Quarterly report</div>
+            <div elCardDescription>October to December</div>
+          </div>
+          <div elCardContent>
+            Revenue rose 12% on the previous quarter. Two invoices are still
+            open.
+          </div>
+        </el-card>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="one-component">Change the font of one component</h2>
+    <p>
+      Tokens are inherited. Set one on a class and only that element and what is
+      inside it change. Here a receipt uses the monospace font so the amounts
+      line up:
+    </p>
+    <app-docs-example [code]="scopedCode">
+      <el-card class="docs-fonts-receipt">
+        <div elCardHeader>
+          <div elCardTitle>Receipt 0193</div>
+          <div elCardDescription>Paid by card, 2 December</div>
+        </div>
+        <div elCardContent class="docs-fonts-receipt__lines">
+          <span>Team plan × 4</span><span>€96.00</span> <span>VAT 21%</span
+          ><span>€20.16</span> <span>Total</span><span>€116.16</span>
+        </div>
+      </el-card>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="overlays">Fonts in dialogs, tooltips and snackbars</h2>
+    <p>
+      Dialogs, sheets and drawers opened from a service, tooltips and snackbars
+      are added at the end of <code>body</code>, outside the element that set
+      the token. They read the token from <code>:root</code>. Set fonts on
+      <code>:root</code> when overlays should match. A token on a section
+      reaches menus and selects inside it, because those open in place.
+    </p>
+    <app-docs-example [code]="overlayCode">
+      <div class="docs-fonts-demo__target docs-fonts-demo__target--serif">
+        <el-button
+          size="sm"
+          variant="secondary"
+          elTooltip="Sends the PDF to accounts@northwind.example"
+          >Email invoice</el-button
+        >
+      </div>
+    </app-docs-example>
+    <p>
+      The button above is in a section set to a serif font. Hover or focus it:
+      the tooltip uses the page font, because it is rendered in
+      <code>body</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="try-a-font">Try a font on this site</h2>
+    <p>
+      The palette button in the header opens <strong>Customize theme</strong>.
+      Under <strong>Font</strong>, pick a preset or type a font stack, and every
+      page updates. <strong>Copy CSS</strong> includes the
+      <code>--el-font-sans</code> line. The site only shows fonts installed on
+      your computer; your app still loads the file with one of the recipes
+      above.
+    </p>
+    <p>
+      <a routerLink="/docs/typography">Typography</a> lists the text classes and
+      their size tokens.
+    </p>
+  </section>
+</article>

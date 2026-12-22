@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Docs: a Fonts page (`/docs/fonts`) with recipes for a font file in your project, an npm font package, a hosted font, a separate heading font and a font for one component, and how overlays read the font from `:root`. The theme generator has a Font field: pick a preset or type a stack, see it across the site, and Copy CSS includes the `--el-font-sans` line
 - `--el-font-heading`: typography headings and the titles of `el-card`, `el-dialog`, `el-sheet`, `el-drawer` and `el-empty-state` read it, falling back to `--el-font-sans`. It is unset by default, so setting `--el-font-sans` on one section also changes that section's headings
 - Stylelint rejects a `font-family` or `font` in component styles that does not come from `--el-font-sans`, `--el-font-mono`, `--el-font-heading` or `inherit`
 - Storybook `Foundations/Fonts`: the components in a serif, a wide and a monospace font, with play tests that check each one follows the section's font and that no control cuts its text, plus a story that sets the token on one panel only
