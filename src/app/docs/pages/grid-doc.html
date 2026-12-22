@@ -7,28 +7,18 @@
       </div>
     </div>
     <p class="docs-lead">
-      CSS grid wrapper. Use a column count, <code>minItemWidth</code> for
-      responsive auto-fit, or <code>columnsTemplate</code> for a custom
-      track list. Children are projected as-is.
+      Lays items out in equal columns, or in columns you define. Use it for cards, tiles and forms. For
+      items in a single row or column, use <a routerLink="/docs/components/stack">Stack</a>. For tiles of
+      different heights without gaps, use <a routerLink="/docs/components/masonry">Masonry</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="columnsCode">
-    <el-grid [columns]="3" gap="3" style="width: 100%">
-      @for (item of columnItems; track item) {
-        <div
-          style="padding: 0.75rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-        >
-          {{ item }}
-        </div>
-      }
+  <app-docs-example [code]="heroCode">
+    <el-grid minItemWidth="11rem" gap="4">
+      <el-card><div elCardContent><el-stat label="Outstanding" value="€38,410" /></div></el-card>
+      <el-card><div elCardContent><el-stat label="Overdue" value="€9,120" /></div></el-card>
+      <el-card><div elCardContent><el-stat label="Paid in December" value="€51,900" /></div></el-card>
     </el-grid>
-    <ng-template #standards>
-      <p>
-        Fixed columns suit dashboards with predictable tile counts. Reading order follows
-        DOM order left-to-right, top-to-bottom.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -41,17 +31,20 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No other components needed.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -63,101 +56,105 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Prefer <code>minItemWidth</code> when the grid should reflow without a
-      breakpoint map.
+      Set how many <code>columns</code> you want. On a phone three columns are three narrow columns, so use
+      <code>minItemWidth</code> when the number should follow the screen.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="auto-fit">Auto-fit</h2>
-    <app-docs-example [code]="autoFitCode">
-      <el-grid minItemWidth="8rem" gap="3" style="width: 100%">
-        @for (item of autoFitItems; track item) {
-          <div
-            style="padding: 0.75rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-          >
-            {{ item }}
+    <h2 id="fit-as-many-columns-as-there-is-room">Fit as many columns as there is room</h2>
+    <p class="docs-page__section-lead">
+      <code>minItemWidth</code> starts a new row when a column would get narrower than that. The columns
+      share the space that is left. On screens narrower than one item, use
+      <code>min(100%, 16rem)</code> so that it can still shrink.
+    </p>
+    <app-docs-example [code]="autoCode">
+      <el-grid minItemWidth="min(100%, 9rem)" gap="3">
+        @for (team of teams; track team.name) {
+          <div class="tile">
+            <strong>{{ team.name }}</strong>
+            <span>{{ team.open }} open tickets</span>
           </div>
         }
       </el-grid>
-      <ng-template #standards>
-        <p>
-          Auto-fit reflows tiles without JavaScript breakpoints. Tiles stay readable when
-          users zoom or narrow the viewport.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="custom-columns">Custom columns</h2>
+    <h2 id="lay-out-a-form">Lay out a form</h2>
     <p class="docs-page__section-lead">
-      <code>columnsTemplate</code> sets <code>grid-template-columns</code>
-      directly. Use it for unequal tracks such as a sidebar plus reading
-      column.
+      Two equal columns, with a field across both. <code>grid-column</code> on a child makes it span; the
+      grid has no input for that.
     </p>
-    <app-docs-example [code]="columnsTemplateCode">
-      <el-grid
-        columnsTemplate="8rem minmax(0, 1fr) 8rem"
-        gap="3"
-        style="width: 100%"
-      >
-        <div
-          style="padding: 0.75rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-        >
-          One
+    <app-docs-example [code]="formCode">
+      <el-grid [columns]="2" gap="4" class="docs-page__narrow">
+        <div class="docs-stack">
+          <el-label htmlFor="grid-first">First name</el-label>
+          <el-input inputId="grid-first" value="Marta" />
         </div>
-        <div
-          style="padding: 0.75rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-        >
-          Two
+        <div class="docs-stack">
+          <el-label htmlFor="grid-last">Last name</el-label>
+          <el-input inputId="grid-last" value="Lindqvist" />
         </div>
-        <div
-          style="padding: 0.75rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-        >
-          Three
+        <div class="docs-stack wide">
+          <el-label htmlFor="grid-mail">Invoice email</el-label>
+          <el-input inputId="grid-mail" type="email" value="ap@northfield.example" />
         </div>
       </el-grid>
-      <ng-template #standards>
-        <p>
-          Named tracks stay in DOM order. Prefer this over fighting equal
-          columns with extra wrappers when the layout is a real app shell.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
+    <h2 id="set-the-columns-yourself">Set the columns yourself</h2>
+    <p class="docs-page__section-lead">
+      <code>columnsTemplate</code> takes any value of the CSS property
+      <code>grid-template-columns</code> and wins over the other two inputs. Write
+      <code>minmax(0, 1fr)</code>, not <code>1fr</code>, so that long content cannot push the grid
+      wider.
+    </p>
+    <app-docs-example [code]="templateCode">
+      <el-grid columnsTemplate="8rem minmax(0, 1fr)" gap="3">
+        <div class="tile">Folders</div>
+        <div class="tile">Message list, takes the rest</div>
+      </el-grid>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: inputs for spanning, different gaps for rows and columns, and a column count per screen size.
+    </p>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Grid is presentational layout. It does not define landmarks or interactive behavior.
-    </p>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Content</h3>
+    <p>Each direct child is one cell, placed in the order of your template.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>No widget <code>role</code> — structure comes from child content.</li>
-      <li>DOM order defines screen-reader sequence.</li>
-      <li>Gap tokens replace brittle margin hacks between cells.</li>
-      <li>Cards and buttons inside cells keep their own semantics.</li>
+      <li>
+        Renders no role. It is a layout, not a data grid. For records in rows and columns, use <a routerLink="/docs/components/table">Table</a>.
+      </li>
+      <li>
+        Don't change the order of cells with the CSS property <code>order</code>. <kbd>Tab</kbd> and screen readers follow the template.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Gap: <code>--el-space-1</code> to <code>--el-space-6</code>, and <code>--el-space-8</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (1.4.10).
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Gap uses <code>--el-space-*</code>. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Change a step on a wrapper to change every gap that uses it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

@@ -89,6 +89,8 @@ export const Interactions: Story = {
 
     await step('Splitter exposes valuenow and keyboard resize', async () => {
       await expect(handle).toHaveAttribute('aria-valuenow');
+      // Panes side by side have an upright line between them.
+      await expect(handle).toHaveAttribute('aria-orientation', 'vertical');
       await expect(handle).toHaveAttribute('aria-valuetext', expect.stringContaining('percent'));
       handle.focus();
       await userEvent.keyboard('{ArrowRight}');

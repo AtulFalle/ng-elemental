@@ -17,23 +17,68 @@
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 0.125rem;
   scrollbar-width: thin;
+}
 
-  /* Soft edge fade without covering interactive controls */
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    rgb(0 0 0) 1.25rem,
-    rgb(0 0 0) calc(100% - 1.25rem),
-    transparent
-  );
+/* The attachments are projected, so their own styles have to be pierced. */
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+:host ::ng-deep .el-attachment-group__scroller > * {
+  display: block;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 14rem;
+  scroll-snap-align: start;
+}
 
-  > * {
-    display: block;
-    flex: 0 0 auto;
-    box-sizing: border-box;
-    width: 14rem;
-    min-width: 14rem;
-    max-width: 14rem;
-    scroll-snap-align: start;
+// Items fade out at an edge that has more behind it. The scroll position drives
+// it, so there is no fade when everything fits.
+@property --el-attachment-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --el-attachment-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+  .el-attachment-group__scroller {
+    --el-attachment-fade-to: right;
+
+    mask-image: linear-gradient(
+      to var(--el-attachment-fade-to),
+      transparent,
+      black var(--el-attachment-fade-start),
+      black calc(100% - var(--el-attachment-fade-end)),
+      transparent
+    );
+    animation: el-attachment-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+
+  .el-attachment-group__scroller:dir(rtl) {
+    --el-attachment-fade-to: left;
+  }
+}
+
+@keyframes el-attachment-fade {
+  0% {
+    --el-attachment-fade-start: 0px;
+    --el-attachment-fade-end: 1.25rem;
+  }
+
+  5% {
+    --el-attachment-fade-start: 1.25rem;
+  }
+
+  95% {
+    --el-attachment-fade-end: 1.25rem;
+  }
+
+  100% {
+    --el-attachment-fade-start: 1.25rem;
+    --el-attachment-fade-end: 0px;
   }
 }

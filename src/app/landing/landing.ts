@@ -22,6 +22,8 @@ import { LandingExamples } from './landing-examples';
 import { LandingMotion } from './landing-motion';
 import { LandingTerminal } from './landing-terminal';
 import { LandingWall } from './landing-wall';
+import { SiteBrand } from '../ui/site-brand';
+import { SiteMark } from '../ui/site-mark';
 
 /** `--el-color-primary`, `-on-primary` and `-primary-hover` for the examples. */
 const COLOURS: Record<string, readonly [string, string, string]> = {
@@ -46,6 +48,8 @@ const COLOURS: Record<string, readonly [string, string, string]> = {
   selector: 'app-landing',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SiteBrand,
+    SiteMark,
     RouterLink,
     ElBackground,
     ElMagnet,

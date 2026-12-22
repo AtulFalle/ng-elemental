@@ -7,41 +7,24 @@
       </div>
     </div>
     <p class="docs-lead">
-      Vertical collection of rows with optional leading media, title,
-      description, and trailing meta. Pair with
-      <a routerLink="/components/infinite-scroll">Infinite Scroll</a>
-      for paginated feeds. Pass <code>virtual</code> with
-      <code>[items]</code> and <code>elListItemDef</code> for long lists.
+      A column of rows, each with a picture, a title, a line of text and an action. Use it to pick one record
+      or to read through a short set. When people compare values between records, use
+      <a routerLink="/docs/components/table">Table</a>. To let people change the order, use
+      <a routerLink="/docs/components/sortable-list">Sortable List</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-list ariaLabel="Inbox" style="max-width: 24rem; width: 100%">
-      <el-list-item>
-        <el-avatar elListLeading initials="AL" alt="Ada Lovelace" />
-        <span elListTitle>Ada Lovelace</span>
-        <span elListDescription>Notes on the Analytical Engine</span>
-        <span elListTrailing>09:12</span>
-      </el-list-item>
-      <el-list-item>
-        <el-avatar elListLeading initials="GH" alt="Grace Hopper" />
-        <span elListTitle>Grace Hopper</span>
-        <span elListDescription>Compiler progress update</span>
-        <span elListTrailing>Yesterday</span>
-      </el-list-item>
-      <el-list-item>
-        <el-icon elListLeading name="file-lines" />
-        <span elListTitle>Quarterly report</span>
-        <span elListDescription>PDF · 2.4 MB</span>
-        <el-chip elListTrailing>Review</el-chip>
-      </el-list-item>
+    <el-list ariaLabel="Team" class="docs-page__narrow">
+      @for (person of people; track person.id) {
+        <el-list-item>
+          <el-avatar elListLeading [initials]="person.initials" alt="" />
+          <span elListTitle>{{ person.name }}</span>
+          <span elListDescription>{{ person.role }}</span>
+          <el-badge elListTrailing [content]="person.status" color="neutral" />
+        </el-list-item>
+      }
     </el-list>
-    <ng-template #standards>
-      <p>
-        Uses a semantic list with named slots for title, description, and trailing meta.
-        Pass <code>ariaLabel</code> when the list purpose is not obvious from context.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -54,17 +37,20 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No other components needed. The examples also use <code>avatar</code>, <code>badge</code> and <code>button</code>.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -76,190 +62,182 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Project row content into
-      <code>elListLeading</code>,
-      <code>elListTitle</code>,
-      <code>elListDescription</code>, and
-      <code>elListTrailing</code>. Plain text without slots works too.
+      Mark what goes where with <code>elListLeading</code>, <code>elListTitle</code>,
+      <code>elListDescription</code> and <code>elListTrailing</code>. Leave out what you don't need; plain
+      text works too.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="plain-text-rows">Plain text rows</h2>
-    <app-docs-example [code]="plainCode">
-      <el-list ariaLabel="Folders" style="max-width: 20rem; width: 100%">
-        <el-list-item>Inbox</el-list-item>
-        <el-list-item>Starred</el-list-item>
-        <el-list-item>Sent</el-list-item>
-        <el-list-item disabled>Archive (unavailable)</el-list-item>
-      </el-list>
-      <ng-template #standards>
-        <p>
-          Plain text rows work without slots. Disabled rows expose
-          <code>aria-disabled</code> and are skipped by keyboard activation.
-        </p>
-      </ng-template>
+    <h2 id="pick-a-row">Pick a row</h2>
+    <p class="docs-page__section-lead">
+      <code>interactive</code> makes a row react to a click, <kbd>Enter</kbd> and <kbd>Space</kbd>, and
+      <code>activated</code> tells you. Highlight the current one with <code>selected</code>. The list keeps
+      no selection of its own.
+    </p>
+    <app-docs-example [code]="pickCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-list ariaLabel="Invoices">
+          @for (invoice of invoices; track invoice.id) {
+            <el-list-item
+              interactive
+              [selected]="current() === invoice.id"
+              [disabled]="invoice.locked"
+              (activated)="current.set(invoice.id)"
+            >
+              <span elListTitle>{{ invoice.id }}</span>
+              <span elListDescription>{{ invoice.customer }}</span>
+              <span elListTrailing>{{ invoice.amount }}</span>
+            </el-list-item>
+          }
+        </el-list>
+        <p class="docs-page__result">Open: {{ current() }}</p>
+      </div>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="interactive-selection">Interactive selection</h2>
-    <app-docs-example [code]="interactiveCode">
-      <el-list ariaLabel="People" style="max-width: 24rem; width: 100%">
-        @for (person of people; track person.id) {
-          <el-list-item
-            interactive
-            [selected]="person.id === selectedId()"
-            (activated)="selectedId.set(person.id)"
-          >
-            <el-avatar
-              elListLeading
-              [initials]="person.initials"
-              [alt]="person.name"
-            />
-            <span elListTitle>{{ person.name }}</span>
-            <span elListDescription>{{ person.role }}</span>
-          </el-list-item>
-        }
-      </el-list>
-      <ng-template #standards>
-        <p>
-          The parent owns which row is selected. Items emit <code>activated</code> on
-          click, Enter, or Space. Selected rows expose <code>aria-selected="true"</code>.
-        </p>
-      </ng-template>
+    <h2 id="add-a-button-to-each-row">Add a button to each row</h2>
+    <p class="docs-page__section-lead">
+      Buttons and links in <code>elListTrailing</code> work on their own, also in an
+      <code>interactive</code> row: a click on them does not count as a click on the row. Name the record in
+      <code>ariaLabel</code>.
+    </p>
+    <app-docs-example [code]="actionCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-list ariaLabel="Connected apps" appearance="plain">
+          @for (app of apps(); track app) {
+            <el-list-item>
+              <span elListTitle>{{ app }}</span>
+              <el-button
+                elListTrailing
+                variant="ghost"
+                size="sm"
+                [ariaLabel]="'Disconnect ' + app"
+                (click)="disconnect(app)"
+                >Disconnect</el-button
+              >
+            </el-list-item>
+          } @empty {
+            <el-list-item>No apps connected</el-list-item>
+          }
+        </el-list>
+      </div>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="virtual">Virtual</h2>
+    <h2 id="scroll-thousands-of-rows">Scroll thousands of rows</h2>
+    <p class="docs-page__section-lead">
+      <code>virtual</code> draws only the rows in view. Pass the records to <code>items</code>, describe one
+      row in an <code>elListItemDef</code> template, and limit the height. Every row must be
+      <code>itemHeight</code> pixels high.
+    </p>
     <app-docs-example [code]="virtualCode">
       <el-list
         virtual
-        [items]="virtualPeople"
-        track="id"
+        class="docs-page__narrow list-scroll"
+        size="sm"
+        ariaLabel="Payments"
+        [items]="payments"
         [itemHeight]="56"
-        ariaLabel="Virtual people"
-        style="max-height: 16rem; max-width: 24rem; width: 100%"
       >
-        <ng-template elListItemDef let-person>
-          <el-list-item interactive>
-            <el-avatar
-              elListLeading
-              [initials]="person.initials"
-              [alt]="person.name"
-            />
-            <span elListTitle>{{ person.name }}</span>
-            <span elListDescription>{{ person.role }}</span>
+        <ng-template elListItemDef let-payment>
+          <el-list-item>
+            <span elListTitle>{{ asPayment(payment).id }}</span>
+            <span elListDescription>{{ asPayment(payment).customer }}</span>
+            <span elListTrailing>{{ asPayment(payment).amount }}</span>
           </el-list-item>
         </ng-template>
       </el-list>
-      <ng-template #standards>
-        <p>
-          Set a max-height on <code>el-list</code>. Rows use a fixed <code>itemHeight</code>.
-          Keyboard focus still moves through the rendered window.
-        </p>
-      </ng-template>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="trailing-actions">Trailing actions</h2>
-    <app-docs-example [code]="actionsCode">
-      <el-list ariaLabel="Files" style="max-width: 28rem; width: 100%">
-        <el-list-item>
-          <el-icon elListLeading name="file-lines" />
-          <span elListTitle>report.pdf</span>
-          <span elListDescription>2.4 MB</span>
-          <el-button
-            elListTrailing
-            variant="ghost"
-            size="sm"
-            iconStart="xmark"
-            aria-label="Remove report.pdf"
-          />
-        </el-list-item>
-        <el-list-item>
-          <el-icon elListLeading name="image" />
-          <span elListTitle>cover.png</span>
-          <span elListDescription>840 KB</span>
-          <el-button
-            elListTrailing
-            variant="ghost"
-            size="sm"
-            iconStart="xmark"
-            aria-label="Remove cover.png"
-          />
-        </el-list-item>
-      </el-list>
-      <ng-template #standards>
-        <p>
-          Trailing actions in <code>elListTrailing</code> do not activate the row. Each
-          icon button needs a descriptive <code>aria-label</code>.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="sizes">Sizes</h2>
-    <app-docs-example [code]="usageCode">
-      <div style="display: grid; gap: 1rem; width: 100%; max-width: 24rem">
-        @for (size of sizes; track size) {
-          <el-list [size]="size" [ariaLabel]="size + ' list'">
-            <el-list-item>
-              <el-icon elListLeading name="inbox" />
-              <span elListTitle>{{ size }} density</span>
-              <span elListDescription>Title, description, trailing meta</span>
-              <span elListTrailing>2</span>
-            </el-list-item>
-          </el-list>
-        }
-      </div>
-      <ng-template #standards>
-        <p>
-          Size adjusts padding and type scale. Interactive and selection behavior is unchanged
-          across densities.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-list</h3>
-    <app-props-table [props]="listProps" />
-    <h3>el-list-item</h3>
-    <app-props-table [props]="itemProps" />
-    <h3>Outputs</h3>
-    <app-props-table [props]="itemOutputs" />
-    <h3>Slots</h3>
-    <app-props-table [props]="slots" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>Semantic list structure with labelled title and description slots.</li>
-      <li>Interactive rows are focusable and activate on Enter or Space.</li>
-      <li>Selected rows expose <code>aria-selected</code>; disabled rows use <code>aria-disabled</code>.</li>
-    </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/listbox/" target="_blank" rel="noreferrer">APG Listbox (selection)</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
+    <p class="docs-page__not-supported">
+      Not supported yet: arrow keys between rows, picking several rows, headings between groups, and rows of different heights
+      with <code>virtual</code>.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>el-list inputs</h3>
+    <app-props-table [props]="listProps" />
+    <h3>el-list-item inputs</h3>
+    <app-props-table [props]="itemProps" />
+    <h3>Outputs</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>activated</code> on <code>el-list-item</code>: an <code>interactive</code> row was clicked, or
+      <kbd>Enter</kbd> or <kbd>Space</kbd> was pressed on it.
+    </p>
+    <h3>Content</h3>
+    <ul>
+      <li>
+        In a row: <code>[elListLeading]</code>, <code>[elListTitle]</code>,
+        <code>[elListDescription]</code>, <code>[elListTrailing]</code>, or plain text.
+      </li>
+      <li>
+        In the list: <code>el-list-item</code>, or <code>ng-template elListItemDef let-row</code> with
+        <code>virtual</code>. The template also gets <code>index</code> and <code>last</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Rows are <code>&lt;li&gt;</code> in a <code>&lt;ul&gt;</code>, so screen readers announce the list and
+        how many rows it has. Name it with <code>ariaLabel</code>.
+      </li>
+      <li>
+        An <code>interactive</code> row is a tab stop, but it has no button role yet. When a row leads
+        somewhere, a link or button in it is clearer for screen readers.
+      </li>
+      <li>
+        <code>selected</code> sets <code>aria-current</code>, <code>disabled</code> sets
+        <code>aria-disabled</code> and takes the row out of the tab order.
+      </li>
+      <li>
+        With <code>virtual</code>, only the rows in view exist, so the count is not the full one.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Next interactive row, or the next control in a row.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>On an interactive row: activates it.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Frame: <code>--el-color-surface</code>, <code>--el-color-outline-variant</code>, <code>--el-radius-md</code>
+      </li>
+      <li>
+        Text: <code>--el-color-on-surface</code>, <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>
+        Hover and current row: <code>--el-color-hover</code>, <code>--el-color-primary-container</code>
+      </li>
+    </ul>
+    <p>
+      Override them on a wrapper to change everything inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
