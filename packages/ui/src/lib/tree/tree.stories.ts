@@ -65,7 +65,7 @@ const meta: Meta<ElTree> = {
           </el-tree-item>
         </el-tree-item>
         <el-tree-item value="readme" label="README.md">
-          <el-icon elTreeLeading name="file-lines" />
+          <el-icon elTreeLeading name="file-text" />
         </el-tree-item>
       </el-tree>
     `,
@@ -129,7 +129,7 @@ export const WithActions: Story = {
               elMenuTrigger
               variant="ghost"
               size="sm"
-              iconStart="ellipsis-vertical"
+              iconStart="more-vertical"
               ariaLabel="src actions"
             />
             <el-menu-panel>
@@ -146,7 +146,7 @@ export const WithActions: Story = {
                 elMenuTrigger
                 variant="ghost"
                 size="sm"
-                iconStart="ellipsis-vertical"
+                iconStart="more-vertical"
                 ariaLabel="app.ts actions"
               />
               <el-menu-panel>
@@ -190,7 +190,7 @@ export const WithSlots: Story = {
             <el-badge elTreeMeta content="Disconnected" size="sm" color="error" />
             <el-icon
               elTreeMeta
-              name="link-slash"
+              name="unlink"
               size="sm"
               [decorative]="false"
               label="No network"
@@ -202,14 +202,14 @@ export const WithSlots: Story = {
             <el-badge elTreeMeta content="Broken" size="sm" color="warning" />
             <el-icon
               elTreeMeta
-              name="triangle-exclamation"
+              name="warning"
               size="sm"
               [decorative]="false"
               label="Broken upstream"
             />
           </el-tree-item>
           <el-tree-item value="workers" label="workers">
-            <el-icon elTreeLeading name="gear" />
+            <el-icon elTreeLeading name="settings" />
             <el-badge
               elTreeMeta
               [count]="12"
@@ -366,8 +366,8 @@ class TreeLazyStoryHost {
       icon: 'folder',
       hasMore: true,
       children: [
-        { id: 'q4', label: 'Q4-2025.zip', icon: 'file-zipper' },
-        { id: 'q3', label: 'Q3-2025.zip', icon: 'file-zipper' },
+        { id: 'q4', label: 'Q4-2025.zip', icon: 'file-archive' },
+        { id: 'q3', label: 'Q3-2025.zip', icon: 'file-archive' },
       ],
     },
   ]);
@@ -382,7 +382,7 @@ class TreeLazyStoryHost {
                 ...item,
                 children: [
                   { id: `${node.id}-src`, label: 'src', icon: 'folder' },
-                  { id: `${node.id}-readme`, label: 'README.md', icon: 'file-lines' },
+                  { id: `${node.id}-readme`, label: 'README.md', icon: 'file-text' },
                 ],
               }
             : item,
@@ -406,7 +406,7 @@ class TreeLazyStoryHost {
                 hasMore: false,
                 children: [
                   ...(item.children ?? []),
-                  { id: 'q2', label: 'Q2-2025.zip', icon: 'file-zipper' },
+                  { id: 'q2', label: 'Q2-2025.zip', icon: 'file-archive' },
                 ],
               }
             : item,

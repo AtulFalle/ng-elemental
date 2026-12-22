@@ -8,7 +8,6 @@ export {
   type ElIconShape,
   type ElIconSource,
   type ElIconSize,
-  type ElIconVariant,
 } from './lib/icon/icon';
 export * from './lib/icon/icons';
 export {
@@ -16,7 +15,6 @@ export {
   elIconsFromSvg,
   type ElIconFromSvgOptions,
 } from './lib/icon/icon-from-svg';
-export { provideElFontAwesome } from './lib/icon/font-awesome';
 export {
   ElButton,
   type ElButtonSize,

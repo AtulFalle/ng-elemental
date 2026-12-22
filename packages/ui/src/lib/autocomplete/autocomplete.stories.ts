@@ -126,7 +126,7 @@ export const Prefix: Story = {
         inputId="autocomplete-prefix"
         ariaLabel="Country"
       >
-        <el-icon elInputPrefix name="magnifying-glass" size="sm" />
+        <el-icon elInputPrefix name="search" size="sm" />
         ${countries
           .map(
             (c) =>
@@ -240,7 +240,7 @@ export const Empty: Story = {
       >
         <el-empty-state
           elAutocompleteEmpty
-          icon="magnifying-glass"
+          icon="search"
           title="No countries"
           description="Try a different spelling."
         />
@@ -280,7 +280,7 @@ export const EmptyTemplate: Story = {
       >
         <ng-template elAutocompleteEmpty let-query>
           <el-empty-state
-            icon="magnifying-glass"
+            icon="search"
             title="No matches"
             [description]="'Nothing for “' + query + '”'"
           />
@@ -333,7 +333,7 @@ export const CustomSuffix: Story = {
           (click)="value = ''; query = ''"
           style="border:0;background:transparent;cursor:pointer;color:var(--el-color-on-surface-variant)"
         >
-          <el-icon name="xmark" size="sm" />
+          <el-icon name="x" size="sm" />
         </button>
         ${countries
           .map(

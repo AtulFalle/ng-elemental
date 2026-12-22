@@ -97,7 +97,7 @@ export const CustomLabels: Story = {
         </el-tab>
         <el-tab value="security">
           <ng-template elTabLabel>
-            <el-icon name="shield-halved" size="sm" />
+            <el-icon name="shield" size="sm" />
             Security
           </ng-template>
           <ng-template elTabContent>
@@ -124,7 +124,7 @@ export const Overflow: Story = {
         >
           <el-tab value="one">
             <ng-template elTabLabel>
-              <el-icon name="house" size="sm" />
+              <el-icon name="home" size="sm" />
               Overview
             </ng-template>
             <ng-template elTabContent><p>One</p></ng-template>
@@ -145,14 +145,14 @@ export const Overflow: Story = {
           </el-tab>
           <el-tab value="four">
             <ng-template elTabLabel>
-              <el-icon name="puzzle-piece" size="sm" />
+              <el-icon name="puzzle" size="sm" />
               Integrations
             </ng-template>
             <ng-template elTabContent><p>Four</p></ng-template>
           </el-tab>
           <el-tab value="five">
             <ng-template elTabLabel>
-              <el-icon name="file-invoice" size="sm" />
+              <el-icon name="receipt" size="sm" />
               Billing history
             </ng-template>
             <ng-template elTabContent><p>Five</p></ng-template>

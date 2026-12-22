@@ -29,7 +29,7 @@ const ITEMS = `
   <button elSidebarHeader elSidebarItem sublabel="Team plan">Northwind ${LOGO}</button>
   <el-sidebar-group label="Billing">
     <span elSidebarGroupAction>4</span>
-    <a elSidebarItem href="#invoices" icon="file-invoice" active>Invoices <el-badge elSidebarBadge content="12" size="sm" color="neutral" /></a>
+    <a elSidebarItem href="#invoices" icon="receipt" active>Invoices <el-badge elSidebarBadge content="12" size="sm" color="neutral" /></a>
     <a elSidebarItem href="#customers" icon="users">Customers</a>
     <a elSidebarItem href="#payouts">Payouts</a>
     <el-sidebar-section label="Reports" icon="chart-line">
@@ -39,7 +39,7 @@ const ITEMS = `
   </el-sidebar-group>
   <el-sidebar-group label="Workspace" collapsible>
     <a elSidebarItem href="#members" icon="user">Members</a>
-    <a elSidebarItem href="#settings" icon="gear">Settings</a>
+    <a elSidebarItem href="#settings" icon="settings">Settings</a>
   </el-sidebar-group>
   <button elSidebarFooter elSidebarItem sublabel="atul@northwind.example"><span elSidebarLeading aria-hidden="true">AF</span> Atul Falle</button>`;
 

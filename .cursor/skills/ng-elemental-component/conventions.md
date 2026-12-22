@@ -26,7 +26,7 @@
 
 ## Icons and composition
 
-- Font Awesome 6 is required for any icon
+- Icons come from our own set in `icon/icons.ts`; components import the consts they draw
 - `<el-icon name="check" size="sm" />` — name without `fa-` prefix
 - Decorative icons stay decorative (ElIcon default)
 - Do not draw icons in SCSS (`url()`, `mask-image`, CSS chevrons)

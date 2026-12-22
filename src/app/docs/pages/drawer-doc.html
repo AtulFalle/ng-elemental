@@ -15,7 +15,7 @@
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-button variant="secondary" iconStart="bars" (click)="menuOpen.set(true)">Menu</el-button>
+    <el-button variant="secondary" iconStart="menu" (click)="menuOpen.set(true)">Menu</el-button>
     <p class="docs-page__result">Current page: {{ pageLabel() }}</p>
     <el-drawer [(open)]="menuOpen" title="Northfield Billing" size="sm">
       <div elDrawerContent>

@@ -51,19 +51,19 @@ export const IconsAndTones: Story = {
     moduleMetadata: { imports },
     template: `<div style="max-width: 32rem">
       <el-timeline ariaLabel="Deployment log">
-        <el-timeline-item icon="code-branch" title="Build started" time="09:12">
+        <el-timeline-item icon="branch" title="Build started" time="09:12">
           Commit a41c9e2 on main.
         </el-timeline-item>
         <el-timeline-item icon="check" tone="success" title="Tests passed" time="09:15">
           412 tests in 2m 48s.
         </el-timeline-item>
-        <el-timeline-item icon="triangle-exclamation" tone="warning" title="Bundle over budget" time="09:16">
+        <el-timeline-item icon="warning" tone="warning" title="Bundle over budget" time="09:16">
           Initial bundle is 812 kB against a 500 kB budget.
         </el-timeline-item>
-        <el-timeline-item icon="xmark" tone="error" title="Deploy failed" time="09:18">
+        <el-timeline-item icon="x" tone="error" title="Deploy failed" time="09:18">
           Health check on /api/status timed out after 30 s.
         </el-timeline-item>
-        <el-timeline-item icon="rotate-left" tone="primary" title="Rolled back to v1.1.0" time="09:19" />
+        <el-timeline-item icon="undo" tone="primary" title="Rolled back to v1.1.0" time="09:19" />
       </el-timeline>
     </div>`,
   }),

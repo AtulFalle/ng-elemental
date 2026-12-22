@@ -166,14 +166,14 @@ export const Compact: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 0.5rem; max-width: 28rem">
         <el-card size="compact">
-          <el-icon elCardMedia name="file-lines" />
+          <el-icon elCardMedia name="file-text" />
           <div elCardHeader>report.pdf</div>
           <div elCardContent>2.4 MB</div>
           <div elCardFooter>
             <el-button
               variant="ghost"
               size="sm"
-              iconStart="xmark"
+              iconStart="x"
               ariaLabel="Remove report.pdf"
             />
           </div>
@@ -189,7 +189,7 @@ export const Compact: Story = {
             <el-button
               variant="ghost"
               size="sm"
-              iconStart="xmark"
+              iconStart="x"
               ariaLabel="Remove quarterly-financial-summary-final-v12.png"
             />
           </div>

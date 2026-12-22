@@ -63,7 +63,7 @@ const meta: Meta<ElList> = {
           <span elListTrailing>Yesterday</span>
         </el-list-item>
         <el-list-item>
-          <el-icon elListLeading name="file-lines" />
+          <el-icon elListLeading name="file-text" />
           <span elListTitle>Quarterly report</span>
           <span elListDescription>PDF · 2.4 MB</span>
           <el-chip elListTrailing>Review</el-chip>
@@ -164,14 +164,14 @@ export const WithActions: Story = {
     template: `
       <el-list ariaLabel="Files" style="max-width: 28rem">
         <el-list-item>
-          <el-icon elListLeading name="file-lines" />
+          <el-icon elListLeading name="file-text" />
           <span elListTitle>report.pdf</span>
           <span elListDescription>2.4 MB</span>
           <el-button
             elListTrailing
             variant="ghost"
             size="sm"
-            iconStart="xmark"
+            iconStart="x"
             aria-label="Remove report.pdf"
           />
         </el-list-item>
@@ -183,7 +183,7 @@ export const WithActions: Story = {
             elListTrailing
             variant="ghost"
             size="sm"
-            iconStart="xmark"
+            iconStart="x"
             aria-label="Remove cover.png"
           />
         </el-list-item>

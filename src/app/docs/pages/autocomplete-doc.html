@@ -98,7 +98,7 @@
           placeholder="Search the team"
           ariaLabel="Assign ticket to"
         >
-          <el-icon elInputPrefix name="magnifying-glass" size="sm" />
+          <el-icon elInputPrefix name="search" size="sm" />
           <el-progress-circle elAutocompleteLoading size="sm" indeterminate aria-label="Searching" />
           <ng-template elAutocompleteEmpty let-query>
             <p class="docs-page__result">Nobody called "{{ query }}"</p>
@@ -132,7 +132,7 @@
           placeholder="Any country"
           ariaLabel="Ship to"
         >
-          <el-icon elInputPrefix name="magnifying-glass" size="sm" />
+          <el-icon elInputPrefix name="search" size="sm" />
           <button
             elInputSuffix
             type="button"
@@ -140,7 +140,7 @@
             aria-label="Clear country"
             (click)="clearCountry()"
           >
-            <el-icon name="xmark" size="sm" />
+            <el-icon name="x" size="sm" />
           </button>
           @for (c of countries; track c.value) {
             <el-autocomplete-item [value]="c.value" [label]="c.label">{{ c.label }}</el-autocomplete-item>

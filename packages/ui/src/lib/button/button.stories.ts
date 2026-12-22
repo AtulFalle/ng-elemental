@@ -125,7 +125,7 @@ export const IconOnly: Story = {
     template: `<el-button
       variant="icon"
       size="md"
-      iconStart="ellipsis-vertical"
+      iconStart="more-vertical"
       ariaLabel="More actions"
     ></el-button>`,
   }),
@@ -171,7 +171,7 @@ export const Interactions: Story = {
       <el-button loading loadingLabel="Saving">Save</el-button>
       <el-button
         variant="icon"
-        iconStart="ellipsis-vertical"
+        iconStart="more-vertical"
         ariaLabel="More actions"
       ></el-button>
     </div>`,
