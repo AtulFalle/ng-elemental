@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ElResizableHandle`: `aria-orientation` is the direction of the line, `vertical` between panes that sit side by side. It was the other way round
 - `ElNav` no longer throws when its items come from a loop (`@for`) and `value` is set
 - `add datepicker` also copies `input` and `segmented-button`, which the calendar fields and the clock import. Before, a project without them did not compile
 - `ElAutocomplete` shows what you put in `elInputPrefix` and `elInputSuffix`. Both slots were dropped before. The `combobox` role is on the input only, no longer on `el-input` too

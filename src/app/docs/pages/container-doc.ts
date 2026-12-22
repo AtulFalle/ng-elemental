@@ -15,9 +15,9 @@ import { PropsTable } from '../ui/props-table';
   imports: [
     RouterLink,
     ElContainer,
-    ElTabs,
     ElTab,
     ElTabContent,
+    ElTabs,
     CodeBlock,
     DocsExample,
     DocsPager,
@@ -26,12 +26,42 @@ import { PropsTable } from '../ui/props-table';
   ],
   templateUrl: './container-doc.html',
   styleUrl: './page.scss',
+  styles: `
+    .page {
+      width: 100%;
+      border-radius: var(--el-radius-sm);
+      background: var(--el-color-surface-container);
+      font-size: 0.875rem;
+    }
+
+    .page p {
+      margin: var(--el-space-2) 0 0;
+    }
+
+    .page:has(.page__band) {
+      border: var(--el-border-width) solid var(--el-color-outline-variant);
+      background: none;
+    }
+
+    .page__body {
+      padding-block: var(--el-space-6);
+    }
+
+    .page__sheet {
+      padding: var(--el-space-6);
+      background: var(--el-color-surface);
+    }
+
+    .page__band {
+      padding-block: var(--el-space-3);
+      background: var(--el-color-surface-container);
+    }
+  `,
 })
 export class ContainerDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add container`;
+  protected readonly addCode = `npx @ng-elemental/cli add container`;
 
   protected readonly manualFilesCode = `ui/container/container.ts
 ui/container/container.html
@@ -39,18 +69,38 @@ ui/container/container.scss`;
 
   protected readonly importSnippet = `import { ElContainer } from './ui/container/container';`;
 
-  protected readonly usageSnippet = `<el-container size="lg">Page content</el-container>`;
+  protected readonly usageSnippet = `<main>
+  <el-container size="md">
+    <h1>Invoices</h1>
+    …
+  </el-container>
+</main>`;
 
-  protected readonly defaultCode = `<el-container size="sm">
-  Constrained to 40rem
+  protected readonly heroCode = `<el-container size="sm">
+  <article>
+    <strong>Payment terms</strong>
+    <p>Invoices are due 30 days after they are sent. …</p>
+  </article>
 </el-container>`;
 
-  protected readonly fullCode = `<el-container size="full" [padded]="false">
-  Bleed to the edges
-</el-container>`;
+  protected readonly bandCode = `<header class="band">
+  <el-container size="sm"><strong>Northfield Billing</strong></el-container>
+</header>
+<el-container size="sm">
+  <p>3 invoices are overdue.</p>
+</el-container>
+<footer class="band">
+  <el-container size="sm">Support: Monday to Friday, 9 to 17</el-container>
+</footer>
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-space-4: 1.25rem;
+/* styles */
+.band {
+  padding-block: var(--el-space-3);
+  background: var(--el-color-surface-container);
+}`;
+
+  protected readonly scopedTokensCode = `.report-pages {
+  --el-space-4: 1.5rem;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -58,13 +108,13 @@ ui/container/container.scss`;
       name: 'size',
       type: "'sm' | 'md' | 'lg' | 'xl' | 'full'",
       default: "'lg'",
-      description: 'Max width: 40rem, 48rem, 64rem, 80rem, or none.',
+      description: 'Largest width: 40, 48, 64 or 80rem, or no limit.',
     },
     {
       name: 'padded',
       type: 'boolean',
       default: 'true',
-      description: 'Horizontal padding using --el-space-4.',
+      description: 'Keeps --el-space-4 free at both sides.',
     },
   ];
 }
