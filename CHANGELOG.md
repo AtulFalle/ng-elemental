@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ElList`: `divided` draws its lines between the rows again
+- `ElAttachmentGroup`: attachments are 14rem wide, as intended, and an edge only fades when there is more behind it. The first attachment always looked cut off
 - `ElResizableHandle`: `aria-orientation` is the direction of the line, `vertical` between panes that sit side by side. It was the other way round
 - `ElNav` no longer throws when its items come from a loop (`@for`) and `value` is set
 - `add datepicker` also copies `input` and `segmented-button`, which the calendar fields and the clock import. Before, a project without them did not compile

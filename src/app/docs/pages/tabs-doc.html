@@ -7,42 +7,25 @@
       </div>
     </div>
     <p class="docs-lead">
-      Switch between related views in one panel. Tab content is an
-      <code>ng-template</code>, so you can pass any HTML. When tabs overflow,
-      chevrons scroll the strip so remaining tabs can be selected.
+      Switches between views of the same thing, in the same place. Use it when people look at one view at a
+      time and move between them. For settings that apply at once, such as list or grid, use
+      <a routerLink="/docs/components/segmented-button">Segmented Button</a>. For links to other pages, use
+      <a routerLink="/docs/components/navigation">Navigation</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-tabs-demo">
-      <el-tabs
-        [value]="selected()"
-        (valueChange)="selected.set($event)"
-        ariaLabel="Account"
-      >
-        <el-tab value="overview" label="Overview">
-          <ng-template elTabContent>
-            <p>Project overview, status, and recent activity.</p>
-          </ng-template>
-        </el-tab>
-        <el-tab value="billing" label="Billing">
-          <ng-template elTabContent>
-            <p>Invoices, payment methods, and billing contacts.</p>
-          </ng-template>
-        </el-tab>
-        <el-tab value="team" label="Team">
-          <ng-template elTabContent>
-            <p>Members, roles, and pending invitations.</p>
-          </ng-template>
-        </el-tab>
-      </el-tabs>
-    </div>
-    <ng-template #standards>
-      <p>
-        Tabs follow the APG tabs pattern: roving tabindex on tab buttons, arrow-key navigation,
-        and <code>aria-selected</code> on the active tab.
-      </p>
-    </ng-template>
+    <el-tabs [(value)]="tab" ariaLabel="Customer" class="docs-page__full">
+      <el-tab value="invoices" label="Invoices">
+        <ng-template elTabContent><p>3 open invoices, €5,500.00 in total. The oldest is 16 days late.</p></ng-template>
+      </el-tab>
+      <el-tab value="contacts" label="Contacts">
+        <ng-template elTabContent><p>Marta Lindqvist gets the invoices, Jonas Weber the reminders.</p></ng-template>
+      </el-tab>
+      <el-tab value="notes" label="Notes">
+        <ng-template elTabContent><p>Prefers bank transfer. Needs a purchase order number.</p></ng-template>
+      </el-tab>
+    </el-tabs>
   </app-docs-example>
 
   <section>
@@ -54,25 +37,25 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code> for the scroll arrows and <code>motion</code> for the moving line. The CLI adds them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -84,181 +67,128 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Import the tabs, tab, and content directive. Put panel markup in
-      <code>&lt;ng-template elTabContent&gt;</code> so inactive panels are not
-      created. Optional <code>elTabLabel</code> templates let the tab header
-      contain any HTML (icons, badges, and so on).
+      <code>[(value)]</code> is the <code>value</code> of the open tab, and the first one if you leave it
+      empty. Only the open view exists: what is in <code>ng-template elTabContent</code> is created when its
+      tab opens and removed when it closes. Keep state that must survive in your component.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="custom-labels">Custom labels</h2>
-    <app-docs-example [code]="labelTemplateCode">
-      <div class="docs-tabs-demo">
-        <el-tabs
-          [value]="iconDemo()"
-          (valueChange)="iconDemo.set($event)"
-          ariaLabel="Settings"
-        >
-          <el-tab value="profile">
-            <ng-template elTabLabel>
-              <el-icon name="user" size="sm" />
-              Profile
-            </ng-template>
-            <ng-template elTabContent>
-              <p>Name, email, and avatar settings.</p>
-            </ng-template>
-          </el-tab>
-          <el-tab value="security">
-            <ng-template elTabLabel>
-              <el-icon name="shield-halved" size="sm" />
-              Security
-            </ng-template>
-            <ng-template elTabContent>
-              <p>Password, sessions, and two-factor authentication.</p>
-            </ng-template>
-          </el-tab>
-        </el-tabs>
-      </div>
-      <ng-template #standards>
-        <p>
-          Custom labels can include icons and badges while the tab button keeps a single
-          accessible name from its visible text.
-        </p>
-      </ng-template>
+    <h2 id="add-an-icon-or-a-count">Add an icon or a count</h2>
+    <p class="docs-page__section-lead">
+      An <code>ng-template elTabLabel</code> replaces the text. Keep a word in it: the label is the name of the
+      tab for screen readers.
+    </p>
+    <app-docs-example [code]="labelCode">
+      <el-tabs [(value)]="box" ariaLabel="Tickets" class="docs-page__full">
+        <el-tab value="open">
+          <ng-template elTabLabel><el-icon name="inbox" size="sm" /> Open <el-badge content="12" color="neutral" /></ng-template>
+          <ng-template elTabContent><p>12 tickets wait for an answer.</p></ng-template>
+        </el-tab>
+        <el-tab value="done">
+          <ng-template elTabLabel><el-icon name="check" size="sm" /> Solved</ng-template>
+          <ng-template elTabContent><p>48 tickets were solved this week.</p></ng-template>
+        </el-tab>
+        <el-tab value="spam" label="Spam" disabled />
+      </el-tabs>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="disabled">Disabled</h2>
-    <app-docs-example [code]="usageCode">
-      <div class="docs-tabs-demo">
-        <el-tabs value="overview" disabled ariaLabel="Disabled tabs">
-          <el-tab value="overview" label="Overview">
-            <ng-template elTabContent><p>Disabled group.</p></ng-template>
-          </el-tab>
-          <el-tab value="billing" label="Billing">
-            <ng-template elTabContent><p>Not shown.</p></ng-template>
-          </el-tab>
-        </el-tabs>
-        <el-tabs
-          [value]="disabledTabDemo()"
-          (valueChange)="disabledTabDemo.set($event)"
-          ariaLabel="Disabled tab"
-        >
-          <el-tab value="overview" label="Overview">
-            <ng-template elTabContent><p>Overview is available.</p></ng-template>
-          </el-tab>
-          <el-tab value="billing" label="Billing" disabled>
-            <ng-template elTabContent><p>Billing is locked.</p></ng-template>
-          </el-tab>
-          <el-tab value="team" label="Team">
-            <ng-template elTabContent><p>Team members.</p></ng-template>
-          </el-tab>
-        </el-tabs>
-      </div>
-      <ng-template #standards>
-        <p>
-          Disable the whole group or individual tabs. Disabled tabs are skipped by arrow-key
-          navigation and removed from the tab order.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="overflow">Overflow</h2>
+    <h2 id="more-tabs-than-fit">More tabs than fit</h2>
+    <p class="docs-page__section-lead">
+      The tabs scroll sideways, with an arrow at each end. The open tab is brought into view.
+    </p>
     <app-docs-example [code]="overflowCode">
-      <div class="docs-tabs-demo docs-tabs-demo--narrow">
-        <el-tabs
-          [value]="overflowDemo()"
-          (valueChange)="overflowDemo.set($event)"
-          ariaLabel="Many sections"
-        >
-          <el-tab value="overview">
-            <ng-template elTabLabel>
-              <el-icon name="house" size="sm" />
-              Overview
-            </ng-template>
-            <ng-template elTabContent><p>Overview</p></ng-template>
-          </el-tab>
-          <el-tab value="usage">
-            <ng-template elTabLabel>
-              <el-icon name="chart-line" size="sm" />
-              Usage
-            </ng-template>
-            <ng-template elTabContent><p>Usage</p></ng-template>
-          </el-tab>
-          <el-tab value="members">
-            <ng-template elTabLabel>
-              <el-icon name="users" size="sm" />
-              Members
-            </ng-template>
-            <ng-template elTabContent><p>Members</p></ng-template>
-          </el-tab>
-          <el-tab value="integrations">
-            <ng-template elTabLabel>
-              <el-icon name="puzzle-piece" size="sm" />
-              Integrations
-            </ng-template>
-            <ng-template elTabContent><p>Integrations</p></ng-template>
-          </el-tab>
-          <el-tab value="history">
-            <ng-template elTabLabel>
-              <el-icon name="file-invoice" size="sm" />
-              Billing history
-            </ng-template>
-            <ng-template elTabContent><p>Billing history</p></ng-template>
-          </el-tab>
-          <el-tab value="audit">
-            <ng-template elTabLabel>
-              <el-icon name="clipboard-list" size="sm" />
-              Audit log
-            </ng-template>
-            <ng-template elTabContent><p>Audit log</p></ng-template>
-          </el-tab>
+      <div class="docs-page__narrow">
+        <el-tabs [(value)]="month" ariaLabel="Month">
+          @for (name of months; track name) {
+            <el-tab [value]="name" [label]="name">
+              <ng-template elTabContent><p>Report for {{ name }} 2026</p></ng-template>
+            </el-tab>
+          }
         </el-tabs>
       </div>
-      <ng-template #standards>
-        <p>
-          Chevrons scroll the tab strip when tabs overflow. Arrow keys, Home, and End still move
-          between enabled tabs and scroll the active tab into view.
-        </p>
-      </ng-template>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-tabs</h3>
-    <app-props-table [props]="tabsProps" />
-    <h3>el-tab</h3>
-    <app-props-table [props]="tabProps" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>APG Tabs pattern with manual activation on click.</li>
-      <li>Roving tabindex and arrow-key navigation across enabled tabs.</li>
-      <li><code>ariaLabel</code> names the tablist when no visible label exists.</li>
-    </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/tabs/" target="_blank" rel="noreferrer">APG Tabs</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
+    <p class="docs-page__not-supported">
+      Not supported yet: tabs on the left side, closing a tab, tabs that are links with their own address, and keeping hidden views
+      alive.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>el-tabs inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>el-tab inputs</h3>
+    <app-props-table [props]="tabProps" />
+    <h3>Outputs</h3>
+    <p><code>valueChange</code> (<code>string</code>), the change half of <code>[(value)]</code>.</p>
+    <h3>Content</h3>
+    <ul>
+      <li><code>ng-template elTabContent</code>: the view.</li>
+      <li><code>ng-template elTabLabel</code>: replaces <code>label</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Roles are <code>tablist</code>, <code>tab</code> and <code>tabpanel</code>. Name the list with <code>ariaLabel</code>.
+      </li>
+      <li>
+        The tabs are one tab stop. The arrow keys move and open in one step, so keep what a view loads light.
+      </li>
+      <li>
+        The view is focusable, so <kbd>Tab</kbd> goes from the tab to its content.
+      </li>
+      <li>
+        The line slides in 250 ms. With <code>prefers-reduced-motion: reduce</code> it jumps.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>→</kbd> / <kbd>←</kbd></td>
+          <td>Opens the next or previous tab, wrapping at the ends. <kbd>↓</kbd> and <kbd>↑</kbd> do the same.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>Opens the first or last tab.</td>
+        </tr>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Goes to the view.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Text: <code>--el-color-on-surface-variant</code>, and <code>--el-color-primary</code> for the open tab
+      </li>
+      <li>
+        Line: <code>--el-color-primary</code>, <code>--el-color-outline-variant</code>, <code>--el-border-width-thick</code>
+      </li>
+      <li>
+        Movement: <code>--el-duration-normal</code>, <code>--el-ease-emphasized</code>
+      </li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Override them on a wrapper to change everything inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

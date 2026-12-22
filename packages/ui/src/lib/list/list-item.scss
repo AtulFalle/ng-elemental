@@ -119,10 +119,11 @@
     outline: var(--el-border-width-thick) solid var(--el-color-primary);
     outline-offset: -2px;
   }
+}
 
-  &:last-child {
-    --el-list-item-border: none;
-  }
+// The row is always the last child of its own host, so ask the host.
+:host(:last-child) .el-list-item {
+  border-bottom: none;
 }
 
 :host(.el-list-item-host--interactive) .el-list-item {
