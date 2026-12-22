@@ -49,6 +49,11 @@ describe('add datepicker e2e', () => {
       expect(clockTs).toContain("selector: 'el-clock'");
       expect(clockTs).toContain('ElSegmentedButton');
 
+      // Imported by the clock and the typed fields.
+      for (const name of ['icon', 'input', 'segmented-button']) {
+        expect(existsSync(componentUiPath(tmp, name, `${name}.ts`))).toBe(true);
+      }
+
       const datePickerHtml = await readFile(
         componentUiPath(tmp, 'datepicker', 'date-picker.html'),
         'utf8',

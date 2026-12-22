@@ -172,16 +172,6 @@
   align-self: flex-start;
 }
 
-.docs-datepicker-demo {
-  width: 24rem;
-  min-height: 32rem;
-  align-self: flex-start;
-}
-
-.docs-datepicker-demo--range {
-  max-width: 48rem;
-}
-
 .docs-field-demo {
   width: 100%;
   align-self: flex-start;
@@ -398,9 +388,44 @@
   align-items: center;
 }
 
-// Frames clip their content. While a select list is open, let it hang over
+.docs-page__field-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.docs-page__field-button {
+  display: inline-flex;
+  align-self: center;
+  padding: var(--el-space-1);
+  border: 0;
+  border-radius: var(--el-radius-xs);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: calc(-1 * var(--el-border-width-thick));
+  }
+}
+
+.docs-page__meter-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--el-space-4);
+  font-size: 0.875rem;
+}
+
+// Frames clip their content. While a list or a calendar is open, let it hang over
 // the content below instead of reserving empty room for it in every frame.
-:host ::ng-deep .docs-example:has(.el-select--open) {
+:host
+  ::ng-deep
+  .docs-example:has(
+    .el-select--open,
+    .el-autocomplete__panel--open,
+    .el-date-picker--open,
+    .el-date-range-picker--open
+  ) {
   overflow: visible;
   transition: none;
 }
