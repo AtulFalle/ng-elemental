@@ -7,25 +7,25 @@
       </div>
     </div>
     <p class="docs-lead">
-      Centered max-width wrapper. Project any content — the container is not
-      interactive.
+      Centres content and stops it from getting too wide to read. Use it once per page or per band, around
+      everything that should line up. To place items next to each other inside it, use
+      <a routerLink="/docs/components/grid">Grid</a> or
+      <a routerLink="/docs/components/stack">Stack</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="defaultCode">
-    <el-container size="sm" style="width: 100%">
-      <div
-        style="padding: 1rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-      >
-        Constrained to 40rem
-      </div>
-    </el-container>
-    <ng-template #standards>
-      <p>
-        Max-width keeps line length readable for body copy. Horizontal padding prevents
-        content from touching viewport edges on small screens.
-      </p>
-    </ng-template>
+  <app-docs-example [code]="heroCode">
+    <div class="page">
+      <el-container size="sm">
+        <article class="page__sheet">
+          <strong>Payment terms</strong>
+          <p>
+            Invoices are due 30 days after they are sent. After the due date we send two reminders, one
+            week apart. The account is paused when an invoice is 60 days late.
+          </p>
+        </article>
+      </el-container>
+    </div>
   </app-docs-example>
 
   <section>
@@ -38,17 +38,20 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No other components needed.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -60,59 +63,108 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Sizes are hardcoded max-widths. Use <code>full</code> to drop the cap.
+      Wrap the content of a page. The container takes the full width up to its largest size, and keeps
+      <code>--el-space-4</code> free at both sides on a small screen.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="full-bleed">Full bleed</h2>
-    <app-docs-example [code]="fullCode">
-      <el-container size="full" [padded]="false" style="width: 100%">
-        <div
-          style="padding: 1rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-        >
-          Edge-to-edge content
-        </div>
-      </el-container>
-      <ng-template #standards>
-        <p>
-          Full width is for hero bands and media rails. Disable padding only when the
-          child already handles inset spacing.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Container centers content and caps width. It is not a landmark or interactive region.
+    <h2 id="pick-a-width">Pick a width</h2>
+    <p class="docs-page__section-lead">
+      <code>sm</code> suits text, <code>md</code> forms, <code>lg</code> (the default) most pages, and
+      <code>xl</code> wide tables.
     </p>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">size</th>
+          <th scope="col">Largest width</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>sm</code></td>
+          <td>40rem, 640 px</td>
+        </tr>
+        <tr>
+          <td><code>md</code></td>
+          <td>48rem, 768 px</td>
+        </tr>
+        <tr>
+          <td><code>lg</code></td>
+          <td>64rem, 1024 px</td>
+        </tr>
+        <tr>
+          <td><code>xl</code></td>
+          <td>80rem, 1280 px</td>
+        </tr>
+        <tr>
+          <td><code>full</code></td>
+          <td>No limit</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="colour-the-full-width">Colour the full width</h2>
+    <p class="docs-page__section-lead">
+      Put the background on an element around the container. The colour then runs to the edges while the
+      content of every band lines up.
+    </p>
+    <app-docs-example [code]="bandCode">
+      <div class="page">
+        <div class="page__band">
+          <el-container size="sm"><strong>Northfield Billing</strong></el-container>
+        </div>
+        <el-container size="sm">
+          <div class="page__body">3 invoices are overdue.</div>
+        </el-container>
+        <div class="page__band">
+          <el-container size="sm">Support: Monday to Friday, 9 to 17</el-container>
+        </div>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: other widths (set <code>max-width</code> on <code>el-container</code> in your own styles) and a
+      different width per screen size.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Content</h3>
+    <p>Anything. It is rendered as it is.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>No <code>role</code> on the host — use landmarks on inner sections when needed.</li>
-      <li>Readable line length supports WCAG reflow at 200% zoom.</li>
-      <li>Padding uses density tokens for consistent gutters.</li>
+      <li>
+        Renders no role. Put <code>&lt;main&gt;</code>, <code>&lt;header&gt;</code> or another landmark
+        around or inside it yourself.
+      </li>
+      <li>
+        A line of text is about 90 characters long at <code>sm</code>. For long articles set a smaller
+        <code>max-width</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Space at the sides: <code>--el-space-4</code>, only with <code>padded</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (1.4.8, 1.4.10).
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Padding uses <code>--el-space-4</code>. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Change it on a wrapper to move the sides of the containers inside. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

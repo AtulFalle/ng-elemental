@@ -1281,7 +1281,7 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     classNames: ['ElDatePicker', 'ElDateRangePicker'],
     usage: `<el-date-picker [(value)]="when" mode="date" />
 <el-date-range-picker [(value)]="range" />`,
-    registryDependencies: ['icon'],
+    registryDependencies: ['icon', 'input', 'segmented-button'],
     npmDependencies: [],
     docsPath: '/components/datepicker',
     category: 'components',

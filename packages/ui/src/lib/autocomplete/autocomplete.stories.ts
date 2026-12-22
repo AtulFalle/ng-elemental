@@ -136,6 +136,13 @@ export const Prefix: Story = {
       </el-autocomplete>
     </div>`,
   }),
+  play: async ({ canvas, canvasElement }) => {
+    const icon = canvasElement.querySelector('el-icon[elInputPrefix]');
+    await expect(icon).toBeVisible();
+    await expect(
+      icon?.compareDocumentPosition(canvas.getByRole('combobox')),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  },
 };
 
 export const CustomRows: Story = {
@@ -337,6 +344,12 @@ export const CustomSuffix: Story = {
       </el-autocomplete>
     </div>`,
   }),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    // The button takes the place of the chevron.
+    await expect(canvasElement.querySelector('.el-autocomplete__chevron')).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
+    await expect(canvas.getByRole('combobox')).toHaveValue('');
+  },
 };
 
 export const Disabled: Story = {
