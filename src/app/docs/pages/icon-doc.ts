@@ -11,9 +11,9 @@ import { ElAccordion, ElAccordionItem } from '@ng-elemental/ui/accordion/accordi
 import { ElCheckbox } from '@ng-elemental/ui/checkbox/checkbox';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import {
-  elCoreIcons,
   elIconCalendar,
   elIconCircleCheck,
+  elIcons,
 } from '@ng-elemental/ui/icon/icons';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import type { PropDefinition } from '../nav';
@@ -93,9 +93,18 @@ class IconOverrideDemo {}
   styles: `
     .icons {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
       gap: var(--el-space-5) var(--el-space-2);
+      box-sizing: border-box;
       width: 100%;
+      max-height: 24rem;
+      padding: var(--el-space-2);
+      overflow-y: auto;
+    }
+
+    .icons:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      border-radius: var(--el-radius-sm);
     }
 
     .icons__item {
@@ -123,7 +132,7 @@ export class IconDocPage {
   protected readonly invoice = INVOICE;
   protected readonly paid = elIconCircleCheck;
   protected readonly calendar = elIconCalendar;
-  protected readonly coreIcons = elCoreIcons;
+  protected readonly icons = elIcons;
   protected readonly next = NEXT;
 
   protected readonly addCode = 'npx @ng-elemental/cli add icon';
@@ -155,11 +164,11 @@ export const invoice: ElIconData = {
 
   protected readonly provideCode = `// src/app/app.config.ts
 import { provideElIcons } from './ui/icon/icon';
-import { elCoreIcons } from './ui/icon/icons';
+import { elIcons } from './ui/icon/icons';
 import { invoice } from './icons';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideElIcons(...elCoreIcons, invoice)],
+  providers: [provideElIcons(...elIcons, invoice)],
 };`;
 
   protected readonly nameCode = `<el-icon name="invoice" />

@@ -7,14 +7,14 @@
       </div>
     </div>
     <p class="docs-lead">
-      Draws one icon as inline SVG, in the colour of the text around it. The library comes with 41 of its own.
+      Draws one icon as inline SVG, in the colour of the text around it. The library comes with 83 of its own.
       There is no font to load, and the build leaves out the icons you do not use.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="icons">
-      @for (icon of coreIcons; track icon.name) {
+    <div class="icons" role="region" aria-label="All icons" tabindex="0">
+      @for (icon of icons; track icon.name) {
         <div class="icons__item"><el-icon [icon]="icon" size="lg" /><span>{{ icon.name }}</span></div>
       }
     </div>
@@ -53,8 +53,8 @@
     <h2 id="use-an-icon-by-name">Use an icon by name</h2>
     <p class="docs-page__section-lead">
       Register icons once, and their names work in <code>el-icon</code> and in components such as
-      <a routerLink="/docs/components/button">Button</a>. <code>elCoreIcons</code> is all of ours, about 5 kB;
-      list single icons instead to keep the app smaller.
+      <a routerLink="/docs/components/button">Button</a>. <code>elIcons</code> is all of ours, about 14 kB, and
+      <code>elCoreIcons</code> the 41 that components use. List single icons instead to keep the app smaller.
     </p>
     <app-docs-example [code]="nameCode">
       <div class="docs-row icons__sizes">

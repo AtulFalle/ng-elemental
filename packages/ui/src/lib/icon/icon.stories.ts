@@ -5,7 +5,14 @@ import {
 } from '@storybook/angular-vite';
 import { Component } from '@angular/core';
 import { expect, spyOn } from 'storybook/test';
-import { EL_ICON_FONT, ElIcon, provideElIconOverrides, provideElIconResolver, provideElIcons, type ElIconData } from './icon';
+import {
+  EL_ICON_FONT,
+  ElIcon,
+  provideElIconOverrides,
+  provideElIconResolver,
+  provideElIcons,
+  type ElIconData,
+} from './icon';
 import { ElCheckbox } from '../checkbox/checkbox';
 import { ElPagination } from '../pagination/pagination';
 import { elIconFromSvg, elIconsFromSvg } from './icon-from-svg';
@@ -14,6 +21,7 @@ import {
   elIconCalendar,
   elIconCheck,
   elIconSearch,
+  elIcons,
 } from './icons';
 
 const invoice: ElIconData = {
@@ -92,9 +100,9 @@ export const Default: Story = {
 };
 
 /** All icons that come with the library. */
-export const CoreSet: Story = {
+export const AllIcons: Story = {
   render: () => ({
-    props: { icons: elCoreIcons },
+    props: { icons: elIcons },
     moduleMetadata: { imports: [ElIcon] },
     template: `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 1.5rem 0.5rem; color: var(--el-color-on-surface); font: 0.75rem var(--el-font-sans);">
       @for (icon of icons; track icon.name) {
@@ -106,7 +114,7 @@ export const CoreSet: Story = {
   }),
   play: async ({ canvasElement }) => {
     const drawings = Array.from(canvasElement.querySelectorAll('svg'));
-    await expect(drawings).toHaveLength(elCoreIcons.length);
+    await expect(drawings).toHaveLength(elIcons.length);
     // Every drawing keeps to the grid: 3 units free on each side for the line.
     const outside = drawings.filter((svg) => {
       const box = svg.getBBox();
@@ -118,7 +126,7 @@ export const CoreSet: Story = {
       );
     });
     await expect(
-      outside.map((svg) => elCoreIcons[drawings.indexOf(svg)].name),
+      outside.map((svg) => elIcons[drawings.indexOf(svg)].name),
     ).toEqual([]);
   },
 };
@@ -282,10 +290,18 @@ export const FromSvg: Story = {
   play: async ({ canvasElement }) => {
     const svg = (id: string) => part(canvasElement, id).querySelector('svg');
     await expect(svg('flag')).toHaveAttribute('stroke-width', '2');
-    await expect(svg('flag')?.querySelector('path')).not.toHaveAttribute('stroke');
+    await expect(svg('flag')?.querySelector('path')).not.toHaveAttribute(
+      'stroke',
+    );
     await expect(svg('tag')).toHaveAttribute('viewBox', '0 -960 960 960');
-    await expect(svg('tag')?.querySelector('path')).toHaveAttribute('stroke', 'none');
-    await expect(svg('tag')?.querySelector('path')).toHaveAttribute('fill-rule', 'evenodd');
+    await expect(svg('tag')?.querySelector('path')).toHaveAttribute(
+      'stroke',
+      'none',
+    );
+    await expect(svg('tag')?.querySelector('path')).toHaveAttribute(
+      'fill-rule',
+      'evenodd',
+    );
     // The line width is given for a 24 grid and scales to the grid of the icon.
     await expect(svg('wide')).toHaveAttribute('stroke-width', '60');
     await expect(svg('unsafe')?.innerHTML).not.toMatch(/script|onclick|red/);
@@ -358,8 +374,12 @@ export const Resolver: Story = {
     </div>`,
   }),
   play: async ({ canvasElement }) => {
-    await expect(part(canvasElement, 'set').querySelector('path')).toHaveAttribute('d', 'M6 21V4H18');
-    await expect(part(canvasElement, 'ours').querySelector('circle')).not.toBeNull();
+    await expect(
+      part(canvasElement, 'set').querySelector('path'),
+    ).toHaveAttribute('d', 'M6 21V4H18');
+    await expect(
+      part(canvasElement, 'ours').querySelector('circle'),
+    ).not.toBeNull();
   },
 };
 

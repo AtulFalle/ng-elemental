@@ -45,9 +45,9 @@ describe('icons in a production bundle', () => {
   });
 });
 
-describe('the core icon set', () => {
+describe('the icon set', () => {
   const source = readFileSync(join(iconDir, 'icons.ts'), 'utf8');
-  const list = source.slice(source.indexOf('export const elCoreIcons'));
+  const list = source.slice(source.indexOf('export const elIcons:'));
   const icons = [
     ...source.matchAll(
       /export const (elIcon\w+): ElIconData = \{\s*name: '([a-z-]+)',(?:\s*aliases: \[([^\]]*)\])?/g,
@@ -55,7 +55,7 @@ describe('the core icon set', () => {
   ];
 
   it('lists every icon once', () => {
-    expect(icons.length).toBeGreaterThanOrEqual(40);
+    expect(icons.length).toBeGreaterThanOrEqual(83);
     for (const [, constant] of icons) {
       expect(list.split(`  ${constant},`)).toHaveLength(2);
     }
@@ -70,5 +70,25 @@ describe('the core icon set', () => {
       return [name, ...(aliases?.match(/[a-z-]+/g) ?? [])];
     });
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('has words to search for each icon', async () => {
+    const code = await bundle(`
+      import { EL_ICON_KEYWORDS } from './icon-keywords';
+      export default EL_ICON_KEYWORDS;
+    `);
+    const url = `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
+    const words: Record<string, string[]> = (
+      await import(/* @vite-ignore */ url)
+    ).default;
+    expect(Object.keys(words).sort()).toEqual(
+      icons.map(([, , name]) => name).sort(),
+    );
+    expect(Object.values(words).every((list) => list.length > 0)).toBe(true);
+    expect(words['trash']).toContain('bin');
+  });
+
+  it('keeps to one grid and one line width', () => {
+    expect(source).not.toMatch(/viewBox:|strokeWidth:|stroke: false/);
   });
 });
