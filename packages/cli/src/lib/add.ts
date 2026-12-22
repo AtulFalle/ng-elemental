@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { getCatalogEntry } from './catalog';
 import { isRegistryFilenameAllowed } from './component-registry';
 import { readConfig } from './config';
+import { formatImport, formatSnippet, wrapText } from './format';
 import { getComponentRegistryDir } from './registry';
 
 export interface AddOptions {
@@ -27,6 +28,9 @@ export interface AddResult {
   warnings: string[];
 }
 
+const THEME_WARNING =
+  'Warning: theme is not installed. Widgets will look unstyled. Run `npx @ng-elemental/cli add theme` or re-run init.';
+
 export function addCommand(options: AddOptions): AddResult {
   const { cwd, name, force, quiet } = options;
   const entry = getCatalogEntry(name);
@@ -35,11 +39,10 @@ export function addCommand(options: AddOptions): AddResult {
   const warnings: string[] = [];
 
   if (name !== 'theme' && !existsSync(join(cwd, config.componentsDir, 'theme'))) {
-    const warning =
-      'Warning: theme is not installed. Widgets will look unstyled. Run `npx @ng-elemental/cli add theme` or re-run init.';
+    const warning = THEME_WARNING;
     warnings.push(warning);
     if (!quiet) {
-      console.warn(warning);
+      console.warn(wrapText(warning));
     }
   }
 
@@ -67,13 +70,35 @@ export function addCommand(options: AddOptions): AddResult {
 function printAddedDetailed(result: AddResult): void {
   console.log(`Added ${result.name} to ${result.destDir}`);
   console.log('');
-  console.log('Import it in your component:');
+  console.log(wrapText(`Import it in a component${importBase(result.destDir)}:`));
   console.log('');
-  console.log(`  import { ${result.classNames.join(', ')} } from '${result.importPath}';`);
+  console.log(formatImport(result.classNames, result.importPath));
   console.log('');
-  console.log('Then use:');
+  console.log(wrapText(usageHeading(result)));
   console.log('');
-  console.log(`  ${result.usage}`);
+  console.log(formatSnippet(result.usage));
+}
+
+/** Where the printed import path starts from, when the components live under src/app. */
+function importBase(destDir: string): string {
+  return /^src\/app(\/|$)/.test(destDir.replace(/\\/g, '/'))
+    ? ' (the path is relative to src/app)'
+    : '';
+}
+
+function usageHeading(result: AddResult): string {
+  const kind = getCatalogEntry(result.name).kind;
+  if (kind === 'component' || kind === 'directive' || kind === 'pipe') {
+    return `Add ${listNames(result.classNames)} to the component's imports, then use it in the template:`;
+  }
+  return 'Then use it:';
+}
+
+function listNames(names: readonly string[]): string {
+  if (names.length <= 1) {
+    return names.join('');
+  }
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 export interface AddManyOptions {
@@ -132,11 +157,10 @@ export function addComponents(options: AddManyOptions): AddManyResult {
   const themeInstalled =
     requested.has('theme') || existsSync(join(cwd, config.componentsDir, 'theme'));
   if (!themeInstalled) {
-    const warning =
-      'Warning: theme is not installed. Widgets will look unstyled. Run `npx @ng-elemental/cli add theme` or re-run init.';
+    const warning = THEME_WARNING;
     warnings.push(warning);
     if (!quiet) {
-      console.warn(warning);
+      console.warn(wrapText(warning));
     }
   }
 
@@ -184,10 +208,14 @@ export function addComponents(options: AddManyOptions): AddManyResult {
         console.log(`  ${filePath}`);
       }
       if (dependencies.length > 0) {
-        console.log(`Component dependencies: ${dependencies.join(', ')}`);
+        console.log(
+          wrapText(`Component dependencies: ${dependencies.join(', ')}`, { hangingIndent: '  ' }),
+        );
       }
       if (npmPackages.size > 0) {
-        console.log(`npm dependencies: ${[...npmPackages].join(', ')}`);
+        console.log(
+          wrapText(`npm dependencies: ${[...npmPackages].join(', ')}`, { hangingIndent: '  ' }),
+        );
       }
     }
 
@@ -201,7 +229,12 @@ export function addComponents(options: AddManyOptions): AddManyResult {
   for (const name of dependencies) {
     copyRegistryComponent(cwd, name, { skipIfExists: true });
     if (!quiet) {
-      console.log(`Added ${name} to ${config.componentsDir}/${name} (needed by ${dependents(name, names).join(', ')})`);
+      console.log(
+        wrapText(
+          `Added ${name} to ${config.componentsDir}/${name} (needed by ${dependents(name, names).join(', ')})`,
+          { hangingIndent: '  ' },
+        ),
+      );
     }
   }
 
@@ -259,8 +292,8 @@ function printAdded(result: AddResult, detailed: boolean): void {
   }
   console.log('');
   console.log(`Added ${result.name} to ${result.destDir}`);
-  console.log(`  import { ${result.classNames.join(', ')} } from '${result.importPath}';`);
-  console.log(`  ${result.usage.split('\n').join('\n  ')}`);
+  console.log(formatImport(result.classNames, result.importPath));
+  console.log(formatSnippet(result.usage));
 }
 
 export function copyRegistryComponent(

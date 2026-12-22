@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { addComponents, toAppImportPath } from './add';
 import { readConfig } from './config';
 import { getComponentRegistryDir, getRegistryRoot } from './registry';
+import { formatImport, wrapText } from './format';
 
 /** One icon of the set in the registry's `icons.ts`. */
 export interface IconInfo {
@@ -230,26 +231,34 @@ function printIcons(result: AddIconsResult, dryRun?: boolean): void {
   }
   if (result.componentAdded) {
     console.log(
-      `${dryRun ? 'Would copy' : 'Copied'} icon, which has every icon of the set, to ${result.file.replace(/\/icons\.ts$/, '')}`,
+      wrapText(
+        `${dryRun ? 'Would copy' : 'Copied'} icon, which has every icon of the set, to ${result.file.replace(/\/icons\.ts$/, '')}`,
+      ),
     );
   }
   if (result.added.length > 0) {
     console.log(
-      `${dryRun ? 'Would add' : 'Added'} ${names(result.added)} to ${result.file}`,
+      wrapText(`${dryRun ? 'Would add' : 'Added'} ${names(result.added)} to ${result.file}`, {
+        hangingIndent: '  ',
+      }),
     );
   }
   if (!result.componentAdded && result.present.length > 0) {
-    console.log(`${result.file} already has ${names(result.present)}`);
+    console.log(
+      wrapText(`${result.file} already has ${names(result.present)}`, { hangingIndent: '  ' }),
+    );
   }
   const all = [...result.added, ...result.present];
   console.log('');
-  console.log('Import it in your component:');
-  console.log('');
   console.log(
-    `  import { ${all.map((icon) => icon.constName).join(', ')} } from '${result.importPath}';`,
+    wrapText(
+      `Import it in a component${/^src\/app(\/|$)/.test(result.file) ? ' (the path is relative to src/app)' : ''}:`,
+    ),
   );
   console.log('');
-  console.log('Then use:');
+  console.log(formatImport(all.map((icon) => icon.constName), result.importPath));
+  console.log('');
+  console.log('Pass it to el-icon:');
   console.log('');
   console.log(`  <el-icon [icon]="${all[0].constName}" />`);
 }
