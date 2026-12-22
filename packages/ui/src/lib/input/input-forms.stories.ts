@@ -14,12 +14,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import {
-  disabled,
-  form,
-  FormField,
-  required,
-} from '@angular/forms/signals';
+import { disabled, form, FormField, required } from '@angular/forms/signals';
 import { ElTextarea } from '../textarea/textarea';
 import { ElInput } from './input';
 
@@ -33,12 +28,19 @@ interface Ticket {
   imports: [ElInput, ElTextarea, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form (submit)="$event.preventDefault(); send()" style="display: grid; gap: 0.75rem; max-width: 24rem">
+    <form
+      (submit)="$event.preventDefault(); send()"
+      style="display: grid; gap: 0.75rem; max-width: 24rem"
+    >
       <el-input [formField]="ticket.email" ariaLabel="Email" type="email" />
       <el-textarea [formField]="ticket.details" ariaLabel="Details" />
-      <label><input type="checkbox" (change)="locked.set(!locked())" /> Lock</label>
+      <label
+        ><input type="checkbox" (change)="locked.set(!locked())" /> Lock</label
+      >
       <button type="submit">Send</button>
-      <output data-testid="model">{{ model().email }}|{{ model().details }}</output>
+      <output data-testid="model"
+        >{{ model().email }}|{{ model().details }}</output
+      >
     </form>
   `,
 })
@@ -62,7 +64,11 @@ class SignalFormStory {
   imports: [ElInput, ElTextarea, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form [formGroup]="ticket" (ngSubmit)="send()" style="display: grid; gap: 0.75rem; max-width: 24rem">
+    <form
+      [formGroup]="ticket"
+      (ngSubmit)="send()"
+      style="display: grid; gap: 0.75rem; max-width: 24rem"
+    >
       <el-input formControlName="email" ariaLabel="Email" type="email" #email />
       <el-textarea formControlName="details" ariaLabel="Details" #details />
       <button type="submit">Send</button>
@@ -73,8 +79,14 @@ class SignalFormStory {
 })
 class ReactiveFormStory {
   readonly ticket = new FormGroup({
-    email: new FormControl('', { nonNullable: true, validators: Validators.required }),
-    details: new FormControl('', { nonNullable: true, validators: Validators.required }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
+    details: new FormControl('', {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
   });
   private readonly email = viewChild.required<ElInput>('email');
   private readonly details = viewChild.required<ElTextarea>('details');
@@ -96,7 +108,12 @@ class ReactiveFormStory {
   template: `
     <form #f="ngForm" style="display: grid; gap: 0.75rem; max-width: 24rem">
       <el-input name="email" [(ngModel)]="email" required ariaLabel="Email" />
-      <el-textarea name="details" [(ngModel)]="details" [disabled]="locked()" ariaLabel="Details" />
+      <el-textarea
+        name="details"
+        [(ngModel)]="details"
+        [disabled]="locked()"
+        ariaLabel="Details"
+      />
       <output data-testid="model">{{ email }}|{{ f.valid }}</output>
     </form>
   `,
@@ -126,19 +143,24 @@ export const SignalForms: Story = {
     const details = canvas.getByRole('textbox', { name: 'Details' });
     const model = canvas.getByTestId('model');
 
-    await step('Typing writes to the form model; required reaches the native control', async () => {
-      await expect(email).toBeRequired();
-      await userEvent.type(email, 'ana@example.com');
-      await expect(model).toHaveTextContent('ana@example.com|');
-      await expect(email).not.toHaveAttribute('aria-invalid');
-    });
+    await step(
+      'Typing writes to the form model; required reaches the native control',
+      async () => {
+        await expect(email).toBeRequired();
+        await userEvent.type(email, 'ana@example.com');
+        await expect(model).toHaveTextContent('ana@example.com|');
+        await expect(email).not.toHaveAttribute('aria-invalid');
+      },
+    );
 
     await step('The error shows once the invalid control is left', async () => {
       await userEvent.click(details);
       await expect(details).not.toHaveAttribute('aria-invalid');
       await userEvent.tab();
       await expect(details).toHaveAttribute('aria-invalid', 'true');
-      await expect(canvasElement.querySelector('el-textarea')).toHaveClass('el-textarea--error');
+      await expect(canvasElement.querySelector('el-textarea')).toHaveClass(
+        'el-textarea--error',
+      );
     });
 
     await step('Submit focuses the first invalid control', async () => {
@@ -165,13 +187,16 @@ export const ReactiveForms: Story = {
     const email = canvas.getByRole('textbox', { name: 'Email' });
     const details = canvas.getByRole('textbox', { name: 'Details' });
 
-    await step('Submit marks the controls touched and focuses the first invalid one', async () => {
-      await userEvent.type(email, 'ana@example.com');
-      await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
-      await waitFor(() => expect(details).toHaveFocus());
-      await expect(details).toHaveAttribute('aria-invalid', 'true');
-      await expect(email).not.toHaveAttribute('aria-invalid');
-    });
+    await step(
+      'Submit marks the controls touched and focuses the first invalid one',
+      async () => {
+        await userEvent.type(email, 'ana@example.com');
+        await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
+        await waitFor(() => expect(details).toHaveFocus());
+        await expect(details).toHaveAttribute('aria-invalid', 'true');
+        await expect(email).not.toHaveAttribute('aria-invalid');
+      },
+    );
 
     await step('Reset clears the value and the error state', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
@@ -194,7 +219,9 @@ export const ReactiveFormsDisabled: Story = {
       await waitFor(() =>
         expect(canvas.getByRole('textbox', { name: 'Email' })).toBeDisabled(),
       );
-      await expect(canvas.getByRole('textbox', { name: 'Details' })).toBeDisabled();
+      await expect(
+        canvas.getByRole('textbox', { name: 'Details' }),
+      ).toBeDisabled();
     });
   },
 };
@@ -210,21 +237,31 @@ export const TemplateDrivenForms: Story = {
     const details = canvas.getByRole('textbox', { name: 'Details' });
     const model = canvas.getByTestId('model');
 
-    await step('ngModel writes the initial value and reads typing back', async () => {
-      await waitFor(() => expect(details).toHaveValue('Printer on floor 3 is jammed'));
-      await expect(model).toHaveTextContent('|false');
-      await userEvent.type(email, 'ana@example.com');
-      await waitFor(() => expect(model).toHaveTextContent('ana@example.com|true'));
-    });
+    await step(
+      'ngModel writes the initial value and reads typing back',
+      async () => {
+        await waitFor(() =>
+          expect(details).toHaveValue('Printer on floor 3 is jammed'),
+        );
+        await expect(model).toHaveTextContent('|false');
+        await userEvent.type(email, 'ana@example.com');
+        await waitFor(() =>
+          expect(model).toHaveTextContent('ana@example.com|true'),
+        );
+      },
+    );
 
     await step('Disabled reaches the native control', async () => {
       await expect(details).toBeDisabled();
     });
 
-    await step('The required error shows after leaving the control empty', async () => {
-      await userEvent.clear(email);
-      await userEvent.tab();
-      await expect(email).toHaveAttribute('aria-invalid', 'true');
-    });
+    await step(
+      'The required error shows after leaving the control empty',
+      async () => {
+        await userEvent.clear(email);
+        await userEvent.tab();
+        await expect(email).toHaveAttribute('aria-invalid', 'true');
+      },
+    );
   },
 };
