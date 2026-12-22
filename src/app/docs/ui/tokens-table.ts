@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ScrollFocus } from './scroll-focus';
 import type { TokenDefinition } from '../theme-tokens';
 
 @Component({
   selector: 'app-tokens-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ScrollFocus],
   template: `
-    <div class="docs-props-table">
+    <div class="docs-props-table" appScrollFocus="Tokens">
       <table>
         <thead>
           <tr>

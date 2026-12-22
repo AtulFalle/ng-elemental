@@ -28,6 +28,11 @@
     min-width: 0;
     min-height: 0;
     overflow: auto;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: calc(var(--el-border-width-thick) * -1);
+    }
   }
 
   &__table {

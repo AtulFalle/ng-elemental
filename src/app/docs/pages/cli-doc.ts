@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CodeBlock } from '../ui/code-block';
 import { DocsSnippet } from '../ui/docs-snippet';
+import { ScrollFocus } from '../ui/scroll-focus';
 
 @Component({
   selector: 'app-cli-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, DocsSnippet],
+  imports: [CodeBlock, DocsSnippet, ScrollFocus],
   templateUrl: './cli-doc.html',
   styleUrls: ['./page.scss', './guide.scss'],
 })

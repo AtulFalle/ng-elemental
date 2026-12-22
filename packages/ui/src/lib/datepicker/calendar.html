@@ -82,7 +82,11 @@
     </div>
 
     @for (row of weeks(); track $index) {
-      <div class="el-calendar__row" role="row">
+      <div
+        class="el-calendar__row"
+        role="row"
+        [attr.aria-hidden]="isEmptyWeek(row) ? true : null"
+      >
         @for (cell of row; track cell.iso) {
           <button
             type="button"

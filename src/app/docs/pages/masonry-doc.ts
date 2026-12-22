@@ -54,9 +54,10 @@ interface Recipe {
       line-height: 1.375rem;
     }
 
-    .docs-masonry-demo__author {
-      margin-top: 0.5rem;
+    .docs-masonry-demo__note .docs-masonry-demo__author {
+      margin: 0.5rem 0 0;
       font-size: 0.75rem;
+      line-height: 1.25rem;
       color: var(--el-color-on-surface-variant);
     }
 
@@ -184,10 +185,10 @@ ui/masonry/masonry.scss`;
 
   protected readonly heroCode = `<el-masonry minColumnWidth="14rem" gap="3" role="list" aria-label="Customer feedback">
   @for (note of notes; track note.id) {
-    <figure class="note" role="listitem">
+    <div class="note" role="listitem">
       <blockquote>{{ note.text }}</blockquote>
-      <figcaption>{{ note.author }}</figcaption>
-    </figure>
+      <p>{{ note.author }}</p>
+    </div>
   }
 </el-masonry>`;
 

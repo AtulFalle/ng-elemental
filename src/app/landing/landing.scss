@@ -110,6 +110,12 @@ app-landing-wall {
   margin: 4.5rem calc(50% - 50vw) 0;
 }
 
+// Placeholders hold the space of the deferred parts, so the page does not jump when they load.
+.landing-wall-space {
+  height: 10rem;
+  margin-top: 4.5rem;
+}
+
 .landing-end {
   position: relative;
   isolation: isolate;
@@ -215,8 +221,17 @@ app-landing-wall {
 
 app-landing-examples,
 app-landing-motion,
-.landing-motion-space {
+.landing-motion-space,
+.landing-examples-space {
   margin-top: 2rem;
+}
+
+.landing-examples-space {
+  height: 150rem;
+
+  @media (width >= 68rem) {
+    height: 63rem;
+  }
 }
 
 .landing-motion-space {

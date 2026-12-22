@@ -188,6 +188,9 @@ top in a 2-column table (Angular 22+, Node 24+). No "Overview" section that rest
 
 - Effects appear only inside an `app-docs-motion-preview` frame. Outside it, pages come in
   with one short rise and the marker of the sidebar and page contents slides. The landing page uses more, see 6.2.
+- Text on the first screen is never faded in from transparent: a fade holds back Largest Contentful Paint by the length
+  of the animation. The docs page rise moves blocks 0.5rem without a fade, and leaves the header and the block under it
+  still. On the landing page the paragraph under the `h1` and its two links are there from the start.
 - Nothing auto-plays above the fold except the preview being documented, and loops in previews pause off-screen.
 - Every preview has Replay and a Reduced motion switch scoped to the preview, so a reader can check that the
   effect honours it. The switch must visibly change the preview.

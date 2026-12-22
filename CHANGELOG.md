@@ -54,6 +54,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `add datepicker` also copies `input` and `segmented-button`, which the calendar fields and the clock import. Before, a project without them did not compile
 - `ElAutocomplete` shows what you put in `elInputPrefix` and `elInputSuffix`. Both slots were dropped before. The `combobox` role is on the input only, no longer on `el-input` too
 - `ElDateRangePicker` stacks its two months on screens narrower than 48rem. The panel was 43.5rem wide on phones, so the second month was out of reach. `ElDatePicker` fits a 320 px screen
+- `ElButton`: the `destructive` label is light in dark mode too. The fill is darkened in both modes, but the label used the dark `--el-color-on-error` of the dark theme, at 2.2:1
+- `ElDatePicker` and `ElDateRangePicker`: with `ariaLabel`, the trigger's name is the label followed by the date it shows ("Invoice date, 14-12-2026"). Before, screen readers did not hear the picked date
+- `ElList`: each `el-list-item` is the list item (`role="listitem"`) and the row inside it a `div`, and `el-list` no longer has a second `list` role around its `ul`. Screen readers counted a list inside a list, and items outside a list. A `virtual` list can be scrolled with the keyboard
+- `ElFileUpload`: the drop box is a named group with one tab stop inside it, the browse button. It was a `role="button"` around another button
+- `ElTable` and `ElAttachmentGroup` get a tab stop when their content is wider or taller than the box, so the keyboard can scroll them
+- `ElCalendar`: a sixth week made only of next month's (hidden) days is hidden from screen readers too. It was an empty row in the grid
+- `ElAttachmentAction` and the pause button of `ElCarousel` have their names on the button itself. They were on the `el-button` element around it, so the button had no name
+- `ElSlider`: the track no longer has `aria-orientation`, which is only allowed on the thumbs
+- `ElMenu`: a context-menu area (`trigger="contextmenu"`) no longer gets `aria-expanded`, which is not allowed on it
+- Docs: the landing page renders its examples and the row of components when they scroll near, and the paragraph and links under its heading no longer fade in. On docs pages the blocks rise into place without fading from transparent, and the header and the first block stand still. Largest Contentful Paint on a phone drops from 4–5 s to 1.4 s; Lighthouse performance (mobile, measured on a local production build) goes from 56 to 74 on the landing page, 70 to 82 on Installation and 64 to 80 on Button, and on desktop to 98, 98 and 97
+- Docs: code blocks, prop and token tables and command output get a tab stop only when they scroll, named for what they hold. Scrolling code blocks were all landmarks named "Code"
+- Docs: `/robots.txt` exists. It returned the app's HTML
 
 ## [1.4.0] - 2026-12-21
 

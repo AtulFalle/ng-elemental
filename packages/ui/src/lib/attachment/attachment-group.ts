@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 @Component({
   selector: 'el-attachment-group',
@@ -13,4 +21,24 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class ElAttachmentGroup {
   readonly ariaLabel = input('Attachments');
+
+  /** More attachments than fit, so the keyboard needs a tab stop to scroll the row. */
+  protected readonly scrollable = signal(false);
+
+  private readonly scroller =
+    viewChild.required<ElementRef<HTMLElement>>('scroller');
+
+  constructor() {
+    afterRenderEffect((onCleanup) => {
+      const el = this.scroller().nativeElement;
+      if (typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      const observer = new ResizeObserver(() =>
+        this.scrollable.set(el.scrollWidth > el.clientWidth),
+      );
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
+    });
+  }
 }

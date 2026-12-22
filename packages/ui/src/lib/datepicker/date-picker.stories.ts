@@ -136,10 +136,10 @@ export const Interactions: Story = {
     </div>`,
   }),
   play: async ({ canvas, userEvent, step }) => {
-    const dateTrigger = canvas.getByRole('button', { name: 'Pickup date' });
-    const timeTrigger = canvas.getByRole('button', { name: 'Pickup time' });
+    const dateTrigger = canvas.getByRole('button', { name: /^Pickup date, / });
+    const timeTrigger = canvas.getByRole('button', { name: /^Pickup time, / });
     const disabledTrigger = canvas.getByRole('button', {
-      name: 'Disabled picker',
+      name: /^Disabled picker, /,
     });
 
     await step('Pointer opens and closes date panel', async () => {

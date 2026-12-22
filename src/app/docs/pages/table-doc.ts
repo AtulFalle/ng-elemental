@@ -21,6 +21,7 @@ import { DocsExample } from '../ui/docs-example';
 import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
+import { ScrollFocus } from '../ui/scroll-focus';
 
 type InvoiceStatus = 'Paid' | 'Sent' | 'Overdue' | 'Draft';
 
@@ -133,6 +134,7 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
     ElTabs,
     ElTab,
     ElTabContent,
+    ScrollFocus,
     CodeBlock,
     DocsExample,
     DocsPager,

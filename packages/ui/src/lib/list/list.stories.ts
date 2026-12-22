@@ -79,7 +79,7 @@ type Story = StoryObj<ElList>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     // A line under every row but the last.
-    const lines = [...canvasElement.querySelectorAll('li')].map(
+    const lines = [...canvasElement.querySelectorAll('.el-list-item')].map(
       (row) => getComputedStyle(row).borderBottomStyle,
     );
     await expect(lines.slice(0, -1).every((line) => line === 'solid')).toBe(true);
@@ -249,11 +249,16 @@ export const Interactions: Story = {
   play: async ({ canvas, userEvent, step }) => {
     const list = canvas.getByRole('list', { name: 'People' });
     const nativeList = canvas.getByRole('list', { name: 'Native list semantics' });
-    const grace = canvas.getByRole('listitem', { name: /Grace Hopper/i });
+    const graceItem = canvas
+      .getAllByRole('listitem')
+      .find((item) => /Grace Hopper/i.test(item.textContent ?? ''));
+    const grace = graceItem?.querySelector('.el-list-item') as HTMLElement;
 
-    await step('List uses native ul/li semantics', async () => {
+    await step('The list is a ul, and each row host is its list item', async () => {
       await expect(list.tagName).toBe('UL');
-      await expect(nativeList.querySelectorAll('li').length).toBe(2);
+      await expect(
+        [...nativeList.children].every((item) => item.getAttribute('role') === 'listitem'),
+      ).toBe(true);
     });
 
     await step('Interactive item activates with Enter', async () => {

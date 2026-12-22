@@ -1,5 +1,9 @@
 <div class="el-attachment-group">
-  <div class="el-attachment-group__scroller">
+  <div
+    #scroller
+    class="el-attachment-group__scroller"
+    [attr.tabindex]="scrollable() ? 0 : null"
+  >
     <ng-content />
   </div>
 </div>

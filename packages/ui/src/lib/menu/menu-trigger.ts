@@ -5,7 +5,10 @@ import { EL_MENU, EL_MENUBAR } from './menu.token';
   selector: '[elMenuTrigger]',
   host: {
     '[attr.aria-haspopup]': '"menu"',
-    '[attr.aria-expanded]': 'menu.isOpen()',
+    // A context-menu area is not a button, and `aria-expanded` is only allowed on roles that
+    // can expand (button, menuitem, combobox…), so the area does not get it.
+    '[attr.aria-expanded]':
+      'menu.trigger() === "contextmenu" && !menu.isSubmenu() ? null : menu.isOpen()',
     '[attr.aria-controls]': 'menu.isOpen() ? menu.panelId : null',
     '[attr.aria-disabled]': 'menu.disabled() || null',
     '[attr.tabindex]':

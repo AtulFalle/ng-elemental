@@ -107,6 +107,8 @@ export class ElTable implements ElTableContext {
   private readonly viewportHeight = signal(0);
   private resizeObserver: ResizeObserver | null = null;
   private watchedViewport: HTMLElement | null = null;
+  /** The rows are wider or taller than the viewport, so the keyboard has to be able to scroll it. */
+  protected readonly scrollable = signal(false);
 
   protected readonly columns = computed(() => {
     const hidden = this.hiddenColumns();
@@ -183,6 +185,23 @@ export class ElTable implements ElTableContext {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.disconnectViewport());
+
+    afterRenderEffect((onCleanup) => {
+      const el = this.viewportRef()?.nativeElement;
+      if (!el || typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      const measure = () =>
+        this.scrollable.set(
+          el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+        );
+      const observer = new ResizeObserver(measure);
+      observer.observe(el);
+      if (el.firstElementChild) {
+        observer.observe(el.firstElementChild);
+      }
+      onCleanup(() => observer.disconnect());
+    });
 
     afterRenderEffect(() => {
       if (!this.virtual()) {

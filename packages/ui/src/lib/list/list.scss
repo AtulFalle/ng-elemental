@@ -5,6 +5,11 @@
 
 :host(.el-list-host--virtual) {
   overflow: auto;
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
 }
 
 .el-list__defs {

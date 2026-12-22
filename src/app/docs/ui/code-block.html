@@ -3,7 +3,7 @@
     #pre
     class="docs-code-block__body"
     [attr.tabindex]="scrolls() ? 0 : null"
-    [attr.role]="scrolls() ? 'region' : null"
+    [attr.role]="scrolls() ? 'group' : null"
     [attr.aria-label]="scrolls() ? 'Code' : null"
   ><code class="docs-code-block__text">@for (token of tokens(); track $index) {@if (token.kind === 'plain') {{{ token.text }}} @else {<span [class]="'docs-code-block__' + token.kind">{{ token.text }}</span>}}</code></pre>
   <el-button

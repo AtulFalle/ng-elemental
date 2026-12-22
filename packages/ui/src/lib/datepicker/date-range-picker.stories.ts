@@ -64,7 +64,7 @@ export const Disabled: Story = {
 export const Narrow: Story = {
   globals: { viewport: { value: 'mobile1' } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Date range' }));
+    await userEvent.click(canvas.getByRole('button', { name: /^Date range, / }));
     const panel = canvas.getByRole('dialog', { name: 'Date range' });
     await expect(panel.getBoundingClientRect().right).toBeLessThanOrEqual(
       window.innerWidth,
@@ -97,9 +97,9 @@ export const Interactions: Story = {
     </div>`,
   }),
   play: async ({ canvas, userEvent, step }) => {
-    const rangeTrigger = canvas.getByRole('button', { name: 'Travel dates' });
+    const rangeTrigger = canvas.getByRole('button', { name: /^Travel dates, / });
     const disabledTrigger = canvas.getByRole('button', {
-      name: 'Disabled travel dates',
+      name: /^Disabled travel dates, /,
     });
 
     await step('Pointer opens and closes date range panel', async () => {

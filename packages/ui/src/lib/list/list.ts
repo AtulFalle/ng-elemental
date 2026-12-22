@@ -29,9 +29,10 @@ export { ElListItemDef, type ElListItemContext } from './list-item-def';
   styleUrl: './list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    role: 'list',
     class: 'el-list-host',
     '[class.el-list-host--virtual]': 'virtual()',
+    // A virtual list scrolls inside a fixed height, so the keyboard needs a tab stop on it.
+    '[attr.tabindex]': 'virtual() ? 0 : null',
     '(scroll)': 'onHostScroll($event)',
   },
 })

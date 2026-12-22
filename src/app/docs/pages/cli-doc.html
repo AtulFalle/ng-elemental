@@ -19,7 +19,7 @@
       lines to your global stylesheet. Running it again keeps the existing
       <code>elemental.json</code> and does not copy the theme twice.
     </p>
-    <div class="docs-guide-table">
+    <div class="docs-guide-table" appScrollFocus="Table">
       <table>
         <thead>
           <tr>
@@ -72,12 +72,12 @@
       <code>icon</code>, which checkbox and select both use.
     </p>
     <p class="docs-guide-label">Output</p>
-    <pre class="docs-guide-output">{{ addManyOutput }}</pre>
+    <pre class="docs-guide-output" appScrollFocus="Command output">{{ addManyOutput }}</pre>
     <p>
       The CLI checks every name before writing anything. If one name is unknown,
       or one folder already exists, it stops and copies nothing:
     </p>
-    <pre class="docs-guide-output">{{ existsOutput }}</pre>
+    <pre class="docs-guide-output" appScrollFocus="Command output">{{ existsOutput }}</pre>
   </section>
 
   <section>
@@ -103,7 +103,7 @@
       Filter by kind with <code>--kind component</code>, <code>directive</code>,
       <code>service</code> or <code>theme</code>.
     </p>
-    <pre class="docs-guide-output">{{ listOutput }}</pre>
+    <pre class="docs-guide-output" appScrollFocus="Command output">{{ listOutput }}</pre>
   </section>
 
   <section>

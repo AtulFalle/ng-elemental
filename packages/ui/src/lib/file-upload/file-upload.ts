@@ -132,11 +132,6 @@ export class ElFileUpload {
     this.fileInput()?.nativeElement.click();
   }
 
-  protected onDropzoneKeydown(event: Event): void {
-    event.preventDefault();
-    this.openFilePicker(event);
-  }
-
   protected onFileInputChange(event: Event): void {
     const inputEl = event.target as HTMLInputElement;
     const list = inputEl.files;

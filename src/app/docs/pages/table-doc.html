@@ -15,7 +15,7 @@
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-table-demo">
+    <div class="docs-table-demo" appScrollFocus="Table">
       <el-table [data]="invoices" ariaLabel="Invoices">
         <el-table-column name="id" label="Invoice" width="7rem" />
         <el-table-column name="customer" label="Customer" />
@@ -97,7 +97,7 @@
       <code>data</code>.
     </p>
     <app-docs-example [code]="sortCode">
-      <div class="docs-table-demo">
+      <div class="docs-table-demo" appScrollFocus="Table">
         <el-table [data]="sortedInvoices()" [(sort)]="sort" ariaLabel="Invoices, sortable">
           <el-table-column name="id" label="Invoice" width="7rem" />
           <el-table-column name="customer" label="Customer" sortable />
@@ -122,7 +122,7 @@
       <code>expandVariant="multiple"</code> lets several rows stay open.
     </p>
     <app-docs-example [code]="expandCode">
-      <div class="docs-table-demo">
+      <div class="docs-table-demo" appScrollFocus="Table">
         <el-table
           [data]="invoices.slice(0, 3)"
           [(expanded)]="expanded"
@@ -159,7 +159,7 @@
       the rows for the current page yourself and give the full count to <code>total</code>.
     </p>
     <app-docs-example [code]="paginationCode">
-      <div class="docs-table-demo">
+      <div class="docs-table-demo" appScrollFocus="Table">
         <el-table [data]="pagedInvoices()" size="sm" ariaLabel="All invoices">
           <el-table-column name="id" label="Invoice" width="7rem" />
           <el-table-column name="customer" label="Customer" />
@@ -190,7 +190,7 @@
       specific instead.
     </p>
     <app-docs-example [code]="statesCode">
-      <div class="docs-table-demo docs-stack">
+      <div class="docs-table-demo docs-stack" appScrollFocus="Table">
         <el-table [data]="invoices" loading size="sm" ariaLabel="Invoices, loading">
           <el-table-column name="id" label="Invoice" />
           <el-table-column name="customer" label="Customer" />
@@ -215,7 +215,7 @@
       "checkbox" with no name.
     </p>
     <app-docs-example [code]="selectionCode">
-      <div class="docs-stack docs-table-demo">
+      <div class="docs-stack docs-table-demo" appScrollFocus="Table">
         <el-table [data]="invoices" ariaLabel="Invoices to send reminders for">
           <el-table-column name="select" width="3rem">
             <ng-template elTableHeader>
@@ -259,7 +259,7 @@
       this mode.
     </p>
     <app-docs-example [code]="virtualCode">
-      <div class="docs-table-demo">
+      <div class="docs-table-demo" appScrollFocus="Table">
         <el-table
           [data]="ledger"
           virtual

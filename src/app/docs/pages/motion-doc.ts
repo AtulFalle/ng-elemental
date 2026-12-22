@@ -12,6 +12,7 @@ import {
   type MotionControl,
   type MotionControlValue,
 } from '../ui/docs-motion-preview';
+import { ScrollFocus } from '../ui/scroll-focus';
 
 interface Token {
   name: string;
@@ -34,6 +35,7 @@ const EASING: Record<string, string> = {
     DocsSnippet,
     DocsMotionPreview,
     DocsMotionPreviewContent,
+    ScrollFocus,
   ],
   templateUrl: './motion-doc.html',
   styleUrls: ['./page.scss', './guide.scss'],

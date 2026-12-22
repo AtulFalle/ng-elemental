@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CodeBlock } from '../ui/code-block';
 import { DocsSnippet } from '../ui/docs-snippet';
+import { ScrollFocus } from '../ui/scroll-focus';
 
 @Component({
   selector: 'app-installation-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CodeBlock, DocsSnippet],
+  imports: [RouterLink, CodeBlock, DocsSnippet, ScrollFocus],
   templateUrl: './installation.html',
   styleUrls: ['./page.scss', './guide.scss'],
 })
