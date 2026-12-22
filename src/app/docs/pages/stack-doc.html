@@ -7,35 +7,27 @@
       </div>
     </div>
     <p class="docs-lead">
-      Flex row or column with a token gap. Children are projected as-is —
-      grow and span are consumer CSS.
+      Puts items in a column or a row with the same gap between them. Use it for anything that runs in one
+      direction: a form, a toolbar, a list of chips. For rows and columns at once, use
+      <a routerLink="/docs/components/grid">Grid</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="columnCode">
-    <el-stack gap="3" style="width: 16rem">
-      <div
-        style="padding: 0.75rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-      >
-        One
-      </div>
-      <div
-        style="padding: 0.75rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-      >
-        Two
-      </div>
-      <div
-        style="padding: 0.75rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-      >
-        Three
-      </div>
+  <app-docs-example [code]="heroCode">
+    <el-stack gap="4" class="docs-page__narrow">
+      <el-stack gap="1">
+        <strong>Card charged twice for March</strong>
+        <span class="muted">SUP-1042, opened 2 hours ago by Marta Lindqvist</span>
+      </el-stack>
+      <el-stack direction="row" gap="2">
+        <el-badge content="Billing" color="neutral" />
+        <el-badge content="Urgent" color="error" />
+      </el-stack>
+      <el-stack direction="row" gap="3">
+        <el-button size="sm">Reply</el-button>
+        <el-button size="sm" variant="outline">Assign</el-button>
+      </el-stack>
     </el-stack>
-    <ng-template #standards>
-      <p>
-        Column stacks preserve document order for screen readers. Gap tokens keep spacing
-        consistent at larger zoom levels without manual margins on every child.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -48,17 +40,20 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No other components needed.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -70,66 +65,82 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Import <code>ElStack</code> and project children. Set direction, gap, and alignment as needed.
+      A column with <code>gap="4"</code> unless you say otherwise. The gap is a step of the spacing scale,
+      so <code>gap="4"</code> is <code>--el-space-4</code>, or 1rem.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="row">Row</h2>
+    <h2 id="push-items-apart">Push items apart</h2>
+    <p class="docs-page__section-lead">
+      <code>justify="between"</code> puts the first item at the start and the last at the end.
+      <code>align="center"</code> lines up items of different heights. Children that hold long text need
+      <code>min-width: 0</code> to be able to shrink.
+    </p>
     <app-docs-example [code]="rowCode">
-      <el-stack direction="row" gap="3" align="center">
-        <div
-          style="padding: 0.75rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-        >
-          One
-        </div>
-        <div
-          style="padding: 0.75rem; background: var(--el-color-surface-container); border-radius: var(--el-radius-sm)"
-        >
-          Two
-        </div>
+      <el-stack direction="row" justify="between" align="center" gap="3" class="docs-page__full">
+        <el-stack gap="1" class="shrink">
+          <strong>Invoices</strong>
+          <span class="muted">14 open, 3 overdue</span>
+        </el-stack>
+        <el-button iconStart="plus">New invoice</el-button>
       </el-stack>
-      <ng-template #standards>
-        <p>
-          Row layout is for horizontal grouping only — not a toolbar or tablist. Put real
-          controls inside when actions are needed.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
+    <h2 id="let-a-row-wrap">Let a row wrap</h2>
+    <p class="docs-page__section-lead">
+      A row stays on one line. Add <code>wrap</code> when the items may not fit. The gap then also applies
+      between the lines.
+    </p>
+    <app-docs-example [code]="wrapCode">
+      <el-stack direction="row" gap="2" wrap class="docs-page__narrow">
+        @for (label of labels; track label) {
+          <el-chip type="suggestion">{{ label }}</el-chip>
+        }
+      </el-stack>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a direction that changes with the screen size (use <code>wrap</code>, or
+      <a routerLink="/docs/components/grid">Grid</a> with <code>minItemWidth</code>), gaps outside the
+      spacing scale, and lines between the items (add
+      <a routerLink="/docs/components/separator">Separator</a> yourself).
+    </p>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Stack is a layout primitive with no widget role. Spacing and alignment follow flexbox
-      semantics and survive 200% text zoom.
-    </p>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Content</h3>
+    <p>Each direct child is one item.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>No <code>role</code> on the host — order comes from projected DOM.</li>
-      <li>Gap uses density tokens instead of ad-hoc margins.</li>
-      <li>Interactive controls inside the stack keep their native semantics.</li>
-      <li>Wrap is opt-in so long labels can reflow without overflow clipping.</li>
+      <li>
+        Renders no role. For a list of things, use <code>&lt;ul&gt;</code> or <a routerLink="/docs/components/list">List</a>, so that screen readers announce how many there are.
+      </li>
+      <li>
+        Items keep the order of your template, for the eye and for <kbd>Tab</kbd>.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Gap: <code>--el-space-1</code> to <code>--el-space-6</code>, and <code>--el-space-8</code>
+      </li>
     </ul>
     <p>
-      References:
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>,
-      <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noreferrer">WCAG 2.2</a>
-      (1.4.4, 1.4.10).
-    </p>
-  </section>
-
-  <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
-    <p>
-      Gap uses <code>--el-space-*</code>. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Change a step on a wrapper to change every gap that uses it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

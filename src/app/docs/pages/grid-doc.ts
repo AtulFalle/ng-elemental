@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElCard } from '@ng-elemental/ui/card/card';
 import { ElGrid } from '@ng-elemental/ui/grid/grid';
+import { ElInput } from '@ng-elemental/ui/input/input';
+import { ElLabel } from '@ng-elemental/ui/label/label';
+import { ElStat } from '@ng-elemental/ui/stat/stat';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -14,10 +18,14 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    ElCard,
     ElGrid,
-    ElTabs,
+    ElInput,
+    ElLabel,
+    ElStat,
     ElTab,
     ElTabContent,
+    ElTabs,
     CodeBlock,
     DocsExample,
     DocsPager,
@@ -26,15 +34,38 @@ import { PropsTable } from '../ui/props-table';
   ],
   templateUrl: './grid-doc.html',
   styleUrl: './page.scss',
+  styles: `
+    .tile {
+      display: grid;
+      gap: var(--el-space-1);
+      align-content: start;
+      padding: var(--el-space-3);
+      border: var(--el-border-width) solid var(--el-color-outline-variant);
+      border-radius: var(--el-radius-sm);
+      font-size: 0.875rem;
+    }
+
+    .tile span {
+      color: var(--el-color-on-surface-variant);
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+  `,
 })
 export class GridDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly columnItems = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'];
-  protected readonly autoFitItems = ['A', 'B', 'C', 'D'];
+  protected readonly teams = [
+    { name: 'Billing', open: 12 },
+    { name: 'Onboarding', open: 4 },
+    { name: 'Platform', open: 21 },
+    { name: 'Mobile', open: 7 },
+    { name: 'Partners', open: 2 },
+  ];
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add grid`;
+  protected readonly addCode = `npx @ng-elemental/cli add grid`;
 
   protected readonly manualFilesCode = `ui/grid/grid.ts
 ui/grid/grid.html
@@ -43,29 +74,54 @@ ui/grid/grid.scss`;
   protected readonly importSnippet = `import { ElGrid } from './ui/grid/grid';`;
 
   protected readonly usageSnippet = `<el-grid [columns]="3" gap="4">
-  <div>One</div>
-  <div>Two</div>
-  <div>Three</div>
+  <el-card>…</el-card>
+  <el-card>…</el-card>
+  <el-card>…</el-card>
 </el-grid>`;
 
-  protected readonly columnsCode = `<el-grid [columns]="3" gap="3">
-  <div>One</div>
-  <div>Two</div>
-  <div>Three</div>
+  protected readonly heroCode = `<el-grid minItemWidth="11rem" gap="4">
+  <el-card>
+    <div elCardContent><el-stat label="Outstanding" value="€38,410" /></div>
+  </el-card>
+  <el-card>
+    <div elCardContent><el-stat label="Overdue" value="€9,120" /></div>
+  </el-card>
+  <el-card>
+    <div elCardContent><el-stat label="Paid in December" value="€51,900" /></div>
+  </el-card>
 </el-grid>`;
 
-  protected readonly autoFitCode = `<el-grid minItemWidth="8rem" gap="3">
-  <div>Responsive tile</div>
+  protected readonly autoCode = `<el-grid minItemWidth="min(100%, 9rem)" gap="3">
+  @for (team of teams; track team.name) {
+    <div class="tile">
+      <strong>{{ team.name }}</strong>
+      <span>{{ team.open }} open tickets</span>
+    </div>
+  }
 </el-grid>`;
 
-  protected readonly columnsTemplateCode = `<el-grid columnsTemplate="8rem minmax(0, 1fr) 8rem" gap="3">
-  <div>One</div>
-  <div>Two</div>
-  <div>Three</div>
+  protected readonly formCode = `<el-grid [columns]="2" gap="4">
+  <div>
+    <el-label htmlFor="first">First name</el-label>
+    <el-input inputId="first" />
+  </div>
+  <div>
+    <el-label htmlFor="last">Last name</el-label>
+    <el-input inputId="last" />
+  </div>
+  <div style="grid-column: 1 / -1">
+    <el-label htmlFor="email">Invoice email</el-label>
+    <el-input inputId="email" type="email" />
+  </div>
 </el-grid>`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-space-4: 1.25rem;
+  protected readonly templateCode = `<el-grid columnsTemplate="8rem minmax(0, 1fr)" gap="3">
+  <nav>Folders</nav>
+  <section>Message list, takes the rest</section>
+</el-grid>`;
+
+  protected readonly scopedTokensCode = `.dashboard {
+  --el-space-4: 1.5rem;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -73,27 +129,25 @@ ui/grid/grid.scss`;
       name: 'columns',
       type: 'number',
       default: '1',
-      description: 'Column count when minItemWidth and columnsTemplate are unset.',
-    },
-    {
-      name: 'gap',
-      type: "'0' | '1' | '2' | '3' | '4' | '5' | '6' | '8'",
-      default: "'4'",
-      description: 'Maps to --el-space-* density tokens.',
+      description: 'Number of equal columns.',
     },
     {
       name: 'minItemWidth',
       type: 'string',
       default: '—',
-      description:
-        'When set, uses auto-fit minmax and ignores columns (responsive). Ignored when columnsTemplate is set.',
+      description: 'Narrowest column, for example 16rem. Wins over columns.',
     },
     {
       name: 'columnsTemplate',
       type: 'string',
       default: "''",
-      description:
-        'Raw CSS grid-template-columns. Wins over columns and minItemWidth.',
+      description: 'A grid-template-columns value. Wins over both.',
+    },
+    {
+      name: 'gap',
+      type: "'0' | '1' | '2' | '3' | '4' | '5' | '6' | '8'",
+      default: "'4'",
+      description: 'Step of the spacing scale between the cells.',
     },
   ];
 }

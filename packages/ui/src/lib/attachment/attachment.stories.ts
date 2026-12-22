@@ -223,6 +223,13 @@ export const Group: Story = {
       </el-attachment-group>
     `,
   }),
+  play: async ({ canvasElement }) => {
+    // All the same width, whatever the name.
+    const widths = [...canvasElement.querySelectorAll('el-attachment')].map(
+      (item) => item.getBoundingClientRect().width,
+    );
+    await expect(new Set(widths)).toEqual(new Set([224]));
+  },
 };
 
 export const Interactions: Story = {

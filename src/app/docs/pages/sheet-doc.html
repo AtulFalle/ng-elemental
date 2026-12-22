@@ -7,38 +7,31 @@
       </div>
     </div>
     <p class="docs-lead">
-      Edge panel with header, scrolling content, and footer slots. Open it in
-      the template with
-      <code>[(open)]</code>
-      or from
-      <code>ElSheetService.open()</code>
-      with a custom component and injected data.
+      A panel that slides in from any edge and blocks the page, for a side task such as filters or a short
+      form. For a question that needs an answer, use <a routerLink="/docs/components/dialog">Dialog</a>.
+      For navigation, use <a routerLink="/docs/components/drawer">Drawer</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="usageSnippet">
-    <el-button (click)="open.set(true)">Open sheet</el-button>
-    <el-sheet
-      [open]="open()"
-      (openChange)="open.set($event)"
-      title="Filters"
-      side="bottom"
-      size="md"
-    >
+  <app-docs-example [code]="heroCode">
+    <el-button variant="secondary" iconStart="filter" (click)="filtersOpen.set(true)">
+      Filter invoices
+    </el-button>
+    <p class="docs-page__result">{{ filterText() }}</p>
+    <el-sheet [(open)]="filtersOpen" title="Filter invoices" side="right" size="sm">
       <div elSheetContent>
-        Header and footer stay put. Long content scrolls inside the panel.
+        <div class="docs-stack">
+          <el-label htmlFor="sheet-customer">Customer</el-label>
+          <el-input [(value)]="customer" inputId="sheet-customer" placeholder="Any customer" />
+          <el-checkbox [(checked)]="overdueOnly">Overdue only</el-checkbox>
+          <el-checkbox [(checked)]="withDrafts">Include drafts</el-checkbox>
+        </div>
       </div>
       <div elSheetFooter>
-        <el-button elSheetClose variant="ghost">Cancel</el-button>
-        <el-button (click)="open.set(false)">Apply</el-button>
+        <el-button variant="ghost" (click)="resetFilters()">Reset</el-button>
+        <el-button elSheetClose>Show invoices</el-button>
       </div>
     </el-sheet>
-    <ng-template #standards>
-      <p>
-        Sheets trap focus while open, restore it on dismiss, and expose a named dialog role.
-        Escape and backdrop clicks dismiss unless disabled.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -50,25 +43,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code> and <code>button</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>button</code> and <code>icon</code> for the close button and <code>motion</code> for the
+            slide. The CLI adds them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install icon and button for the close control.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -80,87 +74,168 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Mark projected nodes with <code>elSheetHeader</code>,
-      <code>elSheetContent</code>, or <code>elSheetFooter</code>. Empty slots
-      collapse. Use <code>elSheetClose</code> on a button to dismiss.
+      Put content in <code>elSheetContent</code> and buttons in <code>elSheetFooter</code>. A button with
+      <code>elSheetClose</code> closes the sheet it sits in.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="left-side">Left side</h2>
+    <h2 id="choose-the-edge">Choose the edge</h2>
+    <p class="docs-page__section-lead">
+      <code>side</code> is <code>bottom</code> by default, within reach of a thumb on a phone.
+      <code>left</code> and <code>right</code> swap in right-to-left pages. For those two
+      <code>size</code> is a width: 20, 28 or 36rem. For <code>top</code> and <code>bottom</code> it is the
+      largest height: 40, 60 or 90% of the screen.
+    </p>
     <app-docs-example [code]="sideCode">
-      <el-button (click)="sideOpen.set(true)">Open from the left</el-button>
-      <el-sheet
-        [open]="sideOpen()"
-        (openChange)="sideOpen.set($event)"
-        title="Details"
-        side="left"
-        size="sm"
-      >
-        <div elSheetContent>A left sheet uses width sizes instead of height.</div>
+      @for (option of sides; track option) {
+        <el-button variant="outline" (click)="openSide(option)">{{ option }}</el-button>
+      }
+      <el-sheet [(open)]="sideOpen" title="Invoice INV-2041" [side]="side()" size="sm">
+        <div elSheetContent>
+          Harbour &amp; Pike Legal, €4,250.00, due on 5 December. Sent twice, not paid yet.
+        </div>
         <div elSheetFooter>
-          <el-button elSheetClose variant="ghost">Close</el-button>
+          <el-button elSheetClose>Close</el-button>
         </div>
       </el-sheet>
-      <ng-template #standards>
-        <p>
-          Side controls which viewport edge the panel attaches to. Size maps to width for
-          left/right sheets and max-height for top/bottom sheets.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="open-with-a-service">Open with a service</h2>
+    <h2 id="keep-the-buttons-in-reach">Keep the buttons in reach</h2>
+    <p class="docs-page__section-lead">
+      Only the content scrolls. The title, the close button and the footer stay in view, however long the
+      content is.
+    </p>
+    <app-docs-example [code]="scrollCode">
+      <el-button variant="outline" (click)="historyOpen.set(true)">Show the history</el-button>
+      <el-sheet [(open)]="historyOpen" title="History of INV-2041" side="right" size="md">
+        <div elSheetContent>
+          <ul class="docs-page__history">
+            @for (entry of history; track entry) {
+              <li>{{ entry }}</li>
+            }
+          </ul>
+        </div>
+        <div elSheetFooter>
+          <el-button elSheetClose variant="ghost">Close</el-button>
+          <el-button elSheetClose>Send a reminder</el-button>
+        </div>
+      </el-sheet>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="open-from-code-and-read-the-result">Open from code and read the result</h2>
+    <p class="docs-page__section-lead">
+      <code>ElSheetService.open(component, options)</code> puts your component in the content area. It reads
+      <code>EL_SHEET_DATA</code> and calls <code>ElSheetRef.close(result)</code>.
+      <code>afterClosed</code> resolves with that result, or <code>undefined</code> when people dismiss it.
+      A second <code>open()</code> stacks on top; only the top sheet reacts to <kbd>Escape</kbd>.
+    </p>
     <app-docs-example [code]="serviceCode">
-      <el-button (click)="openService()">Open with service</el-button>
-      @if (serviceResult(); as result) {
-        <span style="margin-inline-start: 0.75rem">Result: {{ result }}</span>
-      }
-      <ng-template #standards>
-        <p>
-          Service-opened sheets mount on <code>document.body</code> and inject
-          <code>EL_SHEET_DATA</code> plus <code>ElSheetRef</code> into the custom component.
-        </p>
-      </ng-template>
+      <div class="docs-row">
+        <el-button variant="outline" (click)="addNote()">Add a note</el-button>
+        <p class="docs-page__result">{{ note() }}</p>
+      </div>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-sheet</h3>
-    <app-props-table [props]="sheetProps" />
-    <h3>ElSheetService.open()</h3>
-    <app-props-table [props]="serviceProps" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>Modal dialog semantics with focus trap and focus restore.</li>
-      <li>Named via title or <code>ariaLabel</code>.</li>
-      <li>Scrollable content region with fixed header and footer slots.</li>
-      <li>
-        Focus goes back the moment the sheet closes. The panel slides out after that, already <code>inert</code>. Under
-        <code>prefers-reduced-motion: reduce</code> it fades in 150 ms and does not slide.
-      </li>
-    </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" target="_blank" rel="noreferrer">APG Dialog Modal</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
+    <p class="docs-page__not-supported">
+      Not supported yet: dragging the panel to close or resize it, a panel that leaves the page behind usable, a guard that
+      stops closing while a form has unsaved changes, and passing a template (not a component) to the
+      service.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>el-sheet inputs</h3>
+    <app-props-table [props]="sheetProps" />
+    <h3>Outputs</h3>
     <p>
-      Colors come from generic theme tokens. See
-      <a routerLink="/docs/theming">Theming</a>
-      for the full token list.
+      <code>openChange</code> (<code>boolean</code>) fires when the sheet closes itself: the close button,
+      <code>elSheetClose</code>, <kbd>Escape</kbd> or a click on the backdrop. It is the change half of
+      <code>[(open)]</code>.
+    </p>
+    <h3>Content</h3>
+    <ul>
+      <li><code>[elSheetHeader]</code>: replaces <code>title</code>.</li>
+      <li><code>[elSheetContent]</code>: the scrolling body.</li>
+      <li><code>[elSheetFooter]</code>: buttons, aligned to the end. Collapses when empty.</li>
+      <li>
+        <code>[elSheetClose]</code> on any element inside: closes the sheet, with no result when it was
+        opened by the service.
+      </li>
+    </ul>
+    <h3>ElSheetService.open(component, options)</h3>
+    <app-props-table [props]="serviceProps" />
+    <p>
+      Returns <code>ElSheetRef&lt;R&gt;</code>: <code>close(result?: R)</code> and
+      <code>afterClosed: Promise&lt;R | undefined&gt;</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The panel is a <code>role="dialog"</code> with <code>aria-modal="true"</code>, named by
+        <code>title</code>. Without a title, set <code>ariaLabel</code>.
+      </li>
+      <li>
+        On open, focus goes to the first control, which is the close button when <code>closable</code> is on.
+        <kbd>Tab</kbd> stays inside. On close, focus returns to the element that had it before.
+      </li>
+      <li>
+        The page behind does not scroll while a sheet is open.
+      </li>
+      <li>
+        The close button is named "Close".
+      </li>
+      <li>
+        Focus returns the moment the sheet closes. The panel slides out after that, already
+        <code>inert</code>. Under <code>prefers-reduced-motion: reduce</code> it fades in 150 ms and does not
+        slide.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+          <td>Next or previous control in the sheet. Wraps at the ends.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the sheet, unless <code>closeOnEscape</code> is <code>false</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Panel: <code>--el-color-surface</code>, <code>--el-color-on-surface</code>, <code>--el-color-outline-variant</code>, <code>--el-radius-md</code>, <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Backdrop: <code>--el-color-on-surface</code> at 32%
+      </li>
+      <li>
+        Size: <code>--el-sheet-padding</code> around the content, <code>--el-sheet-max-width</code> for left and right
+      </li>
+    </ul>
+    <p>
+      Sheets from the service are added to <code>&lt;body&gt;</code>, so set their tokens on <code>:root</code>. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

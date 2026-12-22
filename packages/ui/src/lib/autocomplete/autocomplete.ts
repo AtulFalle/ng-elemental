@@ -46,7 +46,7 @@ export { ElInputPrefix, ElInputSuffix } from '../input/input';
 
 @Component({
   selector: 'el-autocomplete',
-  imports: [NgTemplateOutlet, ElInput, ElInputSuffix, ElIcon],
+  imports: [NgTemplateOutlet, ElInput, ElIcon],
   templateUrl: './autocomplete.html',
   styleUrl: './autocomplete.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

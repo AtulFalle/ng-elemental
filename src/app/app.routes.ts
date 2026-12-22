@@ -469,5 +469,9 @@ export const appRoutes: Route[] = [
       },
     ],
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    loadComponent: () =>
+      import('./not-found/not-found').then((m) => m.NotFoundPage),
+  },
 ];
