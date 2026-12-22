@@ -54,7 +54,7 @@ NgElemental is copy-paste source, not an npm UI import. Never `import { ElButton
    two-way: `[(value)]`, `[(checked)]`, `[(open)]`.
 9. Compose layout with `ElContainer` / `ElStack` / `ElGrid`. Compose forms with
    `ElLabel` + control + `ElFormError`. Compose actions with `ElButton`.
-10. Icons: only `<el-icon name="check">` (no `fa-` prefix) or, better, `<el-icon [icon]="calendar">` with a const from `ui/icon/icons` (`elIconCalendar`, `elIconSearch`, `elIconX`, …). Icon inputs such as `iconStart` take the same consts. For a drawing that does not exist, write an `ElIconData`. Never inline SVG, data-URI, CSS triangles, or unicode glyphs for icons.
+10. Icons: only `<el-icon name="check">` (no `fa-` prefix) or, better, `<el-icon [icon]="calendar">` with a const from `ui/icon/icons` (`elIconCalendar`, `elIconSearch`, `elIconX`, …). Icon inputs such as `iconStart` take the same consts. If the app uses another icon set, convert its SVG files with `elIconFromSvg` from `ui/icon/icon-from-svg`. For a drawing that does not exist, write an `ElIconData`. Never inline SVG, data-URI, CSS triangles, or unicode glyphs for icons.
 11. Overlays: put `<el-toaster />` once in the app shell for toasts; dialogs use `[(open)]` or `ElDialogService` as in the catalog example.
 12. After adding, customize tokens in `theme/tokens.scss` (BRAND block) or scoped `var(--el-*)` on a wrapper. Do not restyle El* internals with new CSS.
 

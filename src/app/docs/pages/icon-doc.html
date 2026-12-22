@@ -25,7 +25,8 @@
     <app-docs-snippet [code]="addCode" />
     <p>
       To copy by hand, take <code>icon.ts</code>, <code>icon.html</code>, <code>icon.scss</code>,
-      <code>icon-data.ts</code> and <code>icons.ts</code> from <code>ui/icon</code>.
+      <code>icon-data.ts</code> and <code>icons.ts</code> from <code>ui/icon</code>, and
+      <code>icon-from-svg.ts</code> for other icon sets.
     </p>
   </section>
 
@@ -70,9 +71,63 @@
   </section>
 
   <section>
-    <h2 id="font-awesome">Font Awesome names</h2>
+    <h2 id="other-icon-sets">Use another icon set</h2>
     <p class="docs-page__section-lead">
-      Names that are not registered can come from Font Awesome 6 Free. Install
+      <code>elIconFromSvg</code> turns the text of an SVG file into an icon. It reads the shapes and drops the rest,
+      such as scripts, event handlers and styles. Register the result like any other icon.
+    </p>
+    <el-tabs [value]="setTab()" (valueChange)="setTab.set($event)" ariaLabel="Icon set">
+      <el-tab value="lucide" label="Lucide">
+        <ng-template elTabContent>
+          <app-docs-snippet code="npm install lucide-static" />
+          <app-code-block [code]="lucideCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="material" label="Material Symbols">
+        <ng-template elTabContent>
+          <app-docs-snippet code="npm install @material-symbols/svg-400" />
+          <app-code-block [code]="materialCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="fontawesome" label="Font Awesome">
+        <ng-template elTabContent>
+          <app-docs-snippet code="npm install @fortawesome/fontawesome-free" />
+          <app-code-block [code]="fontAwesomeSvgCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="files" label="Your own files">
+        <ng-template elTabContent>
+          <app-code-block [code]="filesCode" />
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+    <p>
+      Importing an <code>.svg</code> file as text needs its type once, in <code>src/svg.d.ts</code>:
+    </p>
+    <app-code-block [code]="svgTypeCode" />
+    <p>
+      To use every name of a set without listing them, give <code>provideElIconResolver</code> a function that finds
+      the icon for a name. The whole set is then part of your app, more than a megabyte for Lucide, so this suits
+      internal tools.
+    </p>
+    <app-code-block [code]="resolverCode" />
+  </section>
+
+  <section>
+    <h2 id="replace-our-icons">Replace our icons</h2>
+    <p class="docs-page__section-lead">
+      <code>provideElIconOverrides</code> changes an icon in every component, by the name it has in our set. Here the
+      check mark and the chevron are replaced.
+    </p>
+    <app-docs-example [code]="overrideCode">
+      <app-icon-override-demo />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="font-awesome">Font Awesome as a font</h2>
+    <p class="docs-page__section-lead">
+      If your app already loads the font of Font Awesome 6 Free, names that are not registered can come from it. Install
       <code>&#64;fortawesome/fontawesome-free</code>, load its styles and add one provider. Its names for icons
       that we have too, such as <code>xmark</code> for our <code>x</code>, find ours when they are registered.
     </p>
@@ -122,8 +177,8 @@
       </div>
     </app-docs-example>
     <p class="docs-page__not-supported">
-      Not supported yet: other sizes (change the tokens below instead), SVG files, and icons in more than one
-      colour.
+      Not supported yet: other sizes (change the tokens below instead), icons in more than one colour, and SVG
+      files that use <code>transform</code>, <code>use</code> or masks.
     </p>
   </section>
 
@@ -131,6 +186,8 @@
     <h2 id="api">API</h2>
     <h3>Inputs</h3>
     <app-props-table [props]="props" />
+    <h3>Providers and functions</h3>
+    <app-props-table [props]="functionProps" />
     <h3><code>ElIconData</code></h3>
     <app-props-table [props]="dataProps" />
   </section>

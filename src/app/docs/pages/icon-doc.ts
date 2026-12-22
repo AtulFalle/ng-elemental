@@ -1,10 +1,15 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   ElIcon,
+  provideElIconOverrides,
   provideElIcons,
   type ElIconData,
 } from '@ng-elemental/ui/icon/icon';
+import { elIconFromSvg } from '@ng-elemental/ui/icon/icon-from-svg';
+import { ElAccordion, ElAccordionItem } from '@ng-elemental/ui/accordion/accordion';
+import { ElCheckbox } from '@ng-elemental/ui/checkbox/checkbox';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import {
   elCoreIcons,
   elIconCalendar,
@@ -32,12 +37,49 @@ const NEXT: ElIconData = {
   shapes: [{ path: 'M4.5 12H19.5M13.5 6 19.5 12 13.5 18' }],
 };
 
+const BOLD_CHECK =
+  '<svg viewBox="0 0 16 16"><path d="M1.75 8.25 4 6 6.750 8.750 12.250 3.250 14.500 5.500 6.750 13.250Z"/></svg>';
+const TRIANGLE =
+  '<svg viewBox="0 0 16 16"><path d="M3 5.500H13L8 11.500Z"/></svg>';
+
+@Component({
+  selector: 'app-icon-override-demo',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ElAccordion, ElAccordionItem, ElCheckbox],
+  providers: [
+    provideElIconOverrides({
+      check: elIconFromSvg('bold-check', BOLD_CHECK),
+      'chevron-down': elIconFromSvg('triangle', TRIANGLE),
+    }),
+  ],
+  template: `
+    <el-checkbox [checked]="true">Send a reminder after 14 days</el-checkbox>
+    <el-accordion>
+      <el-accordion-item value="terms" title="Payment terms">
+        30 days after the invoice date.
+      </el-accordion-item>
+    </el-accordion>
+  `,
+  styles: `
+    :host {
+      display: grid;
+      gap: var(--el-space-5);
+      width: min(22rem, 100%);
+    }
+  `,
+})
+class IconOverrideDemo {}
+
 @Component({
   selector: 'app-icon-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
     ElButton,
+    ElTab,
+    ElTabContent,
+    ElTabs,
+    IconOverrideDemo,
     ElIcon,
     CodeBlock,
     DocsExample,
@@ -123,6 +165,113 @@ export const appConfig: ApplicationConfig = {
   protected readonly nameCode = `<el-icon name="invoice" />
 <el-button variant="outline" iconStart="invoice">Open invoice</el-button>`;
 
+  protected readonly setTab = signal('lucide');
+
+  protected readonly lucideCode = `// src/app/app.config.ts
+import { Bell, Truck } from 'lucide-static';
+import { provideElIcons } from './ui/icon/icon';
+import { elIconFromSvg } from './ui/icon/icon-from-svg';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideElIcons(elIconFromSvg('bell', Bell), elIconFromSvg('truck', Truck)),
+  ],
+};`;
+
+  protected readonly materialCode = `// src/app/app.config.ts
+import bell from '@material-symbols/svg-400/outlined/notifications.svg' with { loader: 'text' };
+import truck from '@material-symbols/svg-400/outlined/local_shipping.svg' with { loader: 'text' };
+import { provideElIcons } from './ui/icon/icon';
+import { elIconsFromSvg } from './ui/icon/icon-from-svg';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideElIcons(...elIconsFromSvg({ bell, truck }))],
+};`;
+
+  protected readonly fontAwesomeSvgCode = `// src/app/app.config.ts
+import bell from '@fortawesome/fontawesome-free/svgs/regular/bell.svg' with { loader: 'text' };
+import truck from '@fortawesome/fontawesome-free/svgs/solid/truck.svg' with { loader: 'text' };
+import { provideElIcons } from './ui/icon/icon';
+import { elIconsFromSvg } from './ui/icon/icon-from-svg';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideElIcons(...elIconsFromSvg({ bell, truck }))],
+};`;
+
+  protected readonly filesCode = `// src/icons/index.ts lists the files of the folder
+import contract from './contract.svg' with { loader: 'text' };
+import warehouse from './warehouse.svg' with { loader: 'text' };
+import { elIconsFromSvg } from '../app/ui/icon/icon-from-svg';
+
+export const appIcons = elIconsFromSvg({ contract, warehouse });
+
+// src/app/app.config.ts
+import { appIcons } from '../icons';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideElIcons(...appIcons)],
+};`;
+
+  protected readonly svgTypeCode = `declare module '*.svg' {
+  const text: string;
+  export default text;
+}`;
+
+  protected readonly resolverCode = `import * as lucide from 'lucide-static';
+
+const set = lucide as Record<string, string>;
+
+provideElIconResolver((name) => {
+  // 'circle-user' is CircleUser in Lucide
+  const key = name.replace(/(^|-)(\\w)/g, (_, __, letter) => letter.toUpperCase());
+  return set[key] ? elIconFromSvg(name, set[key]) : null;
+});`;
+
+  protected readonly overrideCode = `// src/app/app.config.ts
+import { Check, ChevronDown } from 'lucide-static';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideElIconOverrides({
+      check: elIconFromSvg('check', Check),
+      'chevron-down': elIconFromSvg('chevron-down', ChevronDown),
+    }),
+  ],
+};`;
+
+  protected readonly functionProps: PropDefinition[] = [
+    {
+      name: 'provideElIcons(...icons)',
+      type: 'Provider',
+      default: '—',
+      description: 'Registers icons by name.',
+    },
+    {
+      name: 'provideElIconOverrides(icons)',
+      type: 'Provider',
+      default: '—',
+      description: 'Replaces icons by name, also inside components.',
+    },
+    {
+      name: 'provideElIconResolver(resolve)',
+      type: 'Provider',
+      default: '—',
+      description: 'Finds names that are not registered. Called once for each name.',
+    },
+    {
+      name: 'elIconFromSvg(name, svg, { mirror })',
+      type: 'ElIconData',
+      default: '—',
+      description: 'One icon from the text of an SVG file.',
+    },
+    {
+      name: 'elIconsFromSvg(files)',
+      type: 'ElIconData[]',
+      default: '—',
+      description: 'Several at once, with the names as keys.',
+    },
+  ];
+
   protected readonly fontAwesomeCode = `// src/app/app.config.ts
 import { provideElFontAwesome } from './ui/icon/font-awesome';
 
@@ -179,8 +328,8 @@ export const appConfig: ApplicationConfig = {
     {
       name: 'strokeWidth',
       type: 'number',
-      default: '1.75',
-      description: 'Line width on the 24 by 24 grid.',
+      default: 'undefined',
+      description: 'Line width on a grid of 24 by 24. By default that of the icon, 1.75 for ours.',
     },
     {
       name: 'variant',
@@ -214,7 +363,19 @@ export const appConfig: ApplicationConfig = {
       type: 'ElIconShape[]',
       default: 'required',
       description:
-        'Each has path (SVG path data), circle ([cx, cy, r]) or rect ([x, y, width, height, radius]). Add fill: true to paint it solid.',
+        'Each has path (SVG path data), circle ([cx, cy, r]) or rect ([x, y, width, height, radius]). fill: true paints it, stroke: false leaves out the line.',
+    },
+    {
+      name: 'viewBox',
+      type: '[number, number, number, number]',
+      default: '[0, 0, 24, 24]',
+      description: 'Grid of the icon.',
+    },
+    {
+      name: 'strokeWidth',
+      type: 'number',
+      default: '1.75',
+      description: 'Line width on that grid.',
     },
     {
       name: 'aliases',
