@@ -7,16 +7,23 @@ import {
   output,
 } from '@angular/core';
 import { ElButton } from '../button/button';
-import { ElIcon } from '../icon/icon';
+import { ElIcon, type ElIconData, type ElIconSource } from '../icon/icon';
+import {
+  elIconCircleCheck,
+  elIconCircleInfo,
+  elIconCircleX,
+  elIconWarning,
+  elIconX,
+} from '../icon/icons';
 
 export type ElAlertColor = 'neutral' | 'success' | 'error' | 'warning' | 'info';
 
-const DEFAULT_ICONS: Record<ElAlertColor, string> = {
-  success: 'circle-check',
-  error: 'circle-xmark',
-  warning: 'triangle-exclamation',
-  info: 'circle-info',
-  neutral: 'circle-info',
+const DEFAULT_ICONS: Record<ElAlertColor, ElIconData> = {
+  success: elIconCircleCheck,
+  error: elIconCircleX,
+  warning: elIconWarning,
+  info: elIconCircleInfo,
+  neutral: elIconCircleInfo,
 };
 
 @Component({
@@ -31,9 +38,11 @@ const DEFAULT_ICONS: Record<ElAlertColor, string> = {
   },
 })
 export class ElAlert {
+  protected readonly closeIcon = elIconX;
+
   readonly color = input<ElAlertColor>('info');
   readonly title = input('');
-  readonly icon = input<string | undefined>(undefined);
+  readonly icon = input<ElIconSource | undefined>(undefined);
   readonly dismissible = input(false, { transform: booleanAttribute });
   readonly dismissed = output<void>();
 

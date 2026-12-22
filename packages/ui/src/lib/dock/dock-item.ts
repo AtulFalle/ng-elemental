@@ -11,7 +11,7 @@ import {
   type Signal,
   viewChild,
 } from '@angular/core';
-import { ElIcon } from '../icon/icon';
+import { ElIcon, type ElIconSource } from '../icon/icon';
 import { ElTooltipBubble } from '../tooltip/tooltip-bubble';
 
 export type ElDockOrientation = 'horizontal' | 'vertical';
@@ -43,8 +43,8 @@ export const EL_DOCK = new InjectionToken<ElDockContext>('EL_DOCK');
 })
 export class ElDockItem {
   readonly label = input.required<string>();
-  /** Icon name for `el-icon`. Leave it out to project your own content. */
-  readonly icon = input<string>();
+  /** Icon object or name for `el-icon`. Leave it out to project your own content. */
+  readonly icon = input<ElIconSource>();
   /** Marks the open app or current page with a dot and `aria-current`. */
   readonly active = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });

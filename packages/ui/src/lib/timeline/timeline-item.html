@@ -2,7 +2,7 @@
   <span class="el-timeline-item__marker">
     <ng-content select="[elTimelineMarker]" />
     @if (icon() && !customMarker()) {
-    <el-icon [name]="icon()" size="sm" />
+    <el-icon [icon]="icon()" size="sm" />
     }
   </span>
   <span class="el-timeline-item__line"></span>

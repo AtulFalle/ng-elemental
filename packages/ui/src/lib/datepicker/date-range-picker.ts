@@ -10,6 +10,11 @@ import {
   signal,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import {
+  elIconCalendar,
+  elIconChevronLeft,
+  elIconChevronRight,
+} from '../icon/icons';
 import { ElCalendar } from './calendar';
 import { ElDateFields } from './date-fields';
 import {
@@ -49,6 +54,10 @@ export type { ElDateRange } from './date';
   },
 })
 export class ElDateRangePicker {
+  protected readonly calendarIcon = elIconCalendar;
+  protected readonly chevronLeftIcon = elIconChevronLeft;
+  protected readonly chevronRightIcon = elIconChevronRight;
+
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   readonly value = model<ElDateRange>({ start: null, end: null });

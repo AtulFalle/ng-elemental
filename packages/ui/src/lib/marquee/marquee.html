@@ -42,6 +42,6 @@
   [attr.aria-label]="paused() ? playLabel() : pauseLabel()"
   (click)="paused.set(!paused())"
 >
-  <el-icon [name]="paused() ? 'play' : 'pause'" size="sm" />
+  <el-icon [icon]="paused() ? playIcon : pauseIcon" size="sm" />
 </button>
 }

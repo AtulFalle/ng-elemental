@@ -187,9 +187,9 @@ groups = signal<string[]>([]);`;
     },
     {
       name: 'icon',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
-      description: 'Icon name in front of the text.',
+      description: 'Icon object or name in front of the text.',
     },
     {
       name: 'href',

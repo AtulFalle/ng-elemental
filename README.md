@@ -315,10 +315,10 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 
 ### Icon (`el-icon`)
 
-Draws an icon as inline SVG in the text colour. Pass the icon object, or register icons with `provideElIcons(...)` and use their name. [Font Awesome 6](https://fontawesome.com/) names work with `provideElFontAwesome()`, the `@fortawesome/fontawesome-free` package and a one-time CSS import, see Installation.
+Draws an icon as inline SVG in the text colour. 41 icons come with it, as consts in `icon/icons.ts` such as `elIconCheck`. Pass one, or register icons with `provideElIcons(...)` and use their name. [Font Awesome 6](https://fontawesome.com/) names work with `provideElFontAwesome()`, the `@fortawesome/fontawesome-free` package and a one-time CSS import, see Installation.
 
 ```html
-<el-icon [icon]="invoiceIcon" />
+<el-icon [icon]="calendar" /> <!-- calendar = elIconCalendar -->
 <el-icon name="check" />
 <el-icon name="github" variant="brands" />
 <el-icon name="heart" variant="regular" size="lg" />
@@ -326,7 +326,7 @@ Draws an icon as inline SVG in the text colour. Pass the icon object, or registe
 
 | Input | Type | Default | Description |
 | --- | --- | --- | --- |
-| `icon` | `ElIconData` | | The icon as an object. Goes before `name` |
+| `icon` | `ElIconData` \| `string` | | The icon as an object, or a name. Goes before `name` |
 | `name` | `string` | `''` | Name of a registered icon, or a Font Awesome name without `fa-` |
 | `strokeWidth` | `number` | `1.75` | Line width on the 24 × 24 grid |
 | `variant` | `solid` \| `regular` \| `brands` | `solid` | Font Awesome style |
@@ -349,8 +349,8 @@ Draws an icon as inline SVG in the text colour. Pass the icon object, or registe
 | `size` | `sm` \| `md` \| `lg` | `md` | Button size |
 | `disabled` | `boolean` | `false` | Disabled state |
 | `type` | `button` \| `submit` \| `reset` | `button` | Native button type |
-| `iconStart` | `string` | `''` | Font Awesome icon before label |
-| `iconEnd` | `string` | `''` | Font Awesome icon after label |
+| `iconStart` | `string` \| `ElIconData` | `''` | Icon before label |
+| `iconEnd` | `string` \| `ElIconData` | `''` | Icon after label |
 | `iconVariant` | `solid` \| `regular` \| `brands` | `solid` | Icon style |
 
 ### Label (`el-label`)

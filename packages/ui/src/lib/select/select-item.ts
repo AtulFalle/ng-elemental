@@ -9,6 +9,7 @@ import {
   input,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconCheck } from '../icon/icons';
 import { EL_SELECT } from './select.token';
 
 @Component({
@@ -35,6 +36,8 @@ import { EL_SELECT } from './select.token';
   },
 })
 export class ElSelectItem {
+  protected readonly checkIcon = elIconCheck;
+
   private static nextId = 0;
 
   private readonly select = inject(EL_SELECT);

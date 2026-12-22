@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElButton } from '../button/button';
+import { elIconCheck, elIconCopy } from '../icon/icons';
 import { ElKeyValue } from './key-value';
 
 let nextKeyValueItemId = 0;
@@ -38,6 +39,9 @@ export const EL_KEY_VALUE_COPIED_MS = 2000;
   },
 })
 export class ElKeyValueItem {
+  protected readonly checkIcon = elIconCheck;
+  protected readonly copyIcon = elIconCopy;
+
   /** The key text. */
   readonly label = input.required<string>();
   /** Show a copy button next to the value. */

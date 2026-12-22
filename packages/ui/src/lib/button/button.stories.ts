@@ -136,6 +136,15 @@ export const Loading: Story = {
     loading: true,
     loadingLabel: 'Saving',
   },
+  play: async ({ canvasElement }) => {
+    const spinner = canvasElement.querySelector('.el-button__icon');
+    await expect(spinner?.querySelector('svg')).not.toBeNull();
+    // It holds still for people who prefer reduced motion.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    await expect(spinner && getComputedStyle(spinner).animationName).toMatch(
+      still ? 'none' : 'el-button-spin',
+    );
+  },
 };
 
 export const LongLabel: Story = {

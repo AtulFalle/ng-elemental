@@ -4,7 +4,7 @@
       class="el-carousel__arrow el-carousel__arrow--prev"
       variant="ghost"
       [size]="size()"
-      iconStart="chevron-left"
+      [iconStart]="chevronLeftIcon"
       [disabled]="!canPrev()"
       (click)="prev()"
     >
@@ -36,7 +36,7 @@
       class="el-carousel__arrow el-carousel__arrow--next"
       variant="ghost"
       [size]="size()"
-      iconStart="chevron-right"
+      [iconStart]="chevronRightIcon"
       [disabled]="!canNext()"
       (click)="next()"
     >
@@ -51,7 +51,7 @@
           class="el-carousel__pause"
           variant="ghost"
           [size]="size()"
-          [iconStart]="userPaused() ? 'play' : 'pause'"
+          [iconStart]="userPaused() ? playIcon : pauseIcon"
           [attr.aria-label]="userPaused() ? 'Resume autoplay' : 'Pause autoplay'"
           [attr.aria-pressed]="userPaused()"
           (click)="toggleAutoplayPause()"

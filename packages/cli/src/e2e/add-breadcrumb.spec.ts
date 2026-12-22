@@ -34,7 +34,7 @@ describe('add breadcrumb e2e', () => {
         'utf8',
       );
       expect(itemHtml).toContain('el-breadcrumb-item__sep');
-      expect(itemHtml).toContain('chevron-right');
+      expect(itemHtml).toContain('chevronRightIcon');
 
       const itemScss = await readFile(
         componentUiPath(tmp, 'breadcrumb', 'breadcrumb-item.scss'),

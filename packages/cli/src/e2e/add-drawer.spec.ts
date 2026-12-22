@@ -52,7 +52,7 @@ describe('add drawer e2e', () => {
       expect(drawerHtml).toContain('elDrawerContent');
       expect(drawerHtml).toContain('el-drawer__content');
       expect(drawerHtml).toContain('el-button');
-      expect(drawerHtml).toContain('xmark');
+      expect(drawerHtml).toContain('closeIcon');
 
       const drawerScss = await readFile(
         componentUiPath(tmp, 'drawer', 'drawer.scss'),

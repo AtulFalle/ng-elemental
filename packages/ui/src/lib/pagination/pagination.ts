@@ -8,6 +8,12 @@ import {
   numberAttribute,
 } from '@angular/core';
 import { ElButton, type ElButtonSize } from '../button/button';
+import {
+  elIconChevronLeft,
+  elIconChevronRight,
+  elIconChevronsLeft,
+  elIconChevronsRight,
+} from '../icon/icons';
 import { ElSelect, ElSelectItem } from '../select/select';
 import {
   paginationItems,
@@ -32,6 +38,11 @@ export type ElPaginationSize = ElButtonSize;
   },
 })
 export class ElPagination {
+  protected readonly chevronsLeftIcon = elIconChevronsLeft;
+  protected readonly chevronLeftIcon = elIconChevronLeft;
+  protected readonly chevronRightIcon = elIconChevronRight;
+  protected readonly chevronsRightIcon = elIconChevronsRight;
+
   readonly page = model(1);
   readonly pageSize = model(20);
   readonly total = input(0, { transform: numberAttribute });

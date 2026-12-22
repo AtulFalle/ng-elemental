@@ -3,7 +3,7 @@
     <el-button
       variant="ghost"
       [size]="size()"
-      iconStart="angles-left"
+      [iconStart]="chevronsLeftIcon"
       [disabled]="disabled() || atStart()"
       (click)="first()"
     >
@@ -13,7 +13,7 @@
   <el-button
     variant="ghost"
     [size]="size()"
-    iconStart="chevron-left"
+    [iconStart]="chevronLeftIcon"
     [disabled]="disabled() || atStart()"
     (click)="prev()"
   >
@@ -41,7 +41,7 @@
   <el-button
     variant="ghost"
     [size]="size()"
-    iconStart="chevron-right"
+    [iconStart]="chevronRightIcon"
     [disabled]="disabled() || atEnd()"
     (click)="next()"
   >
@@ -51,7 +51,7 @@
     <el-button
       variant="ghost"
       [size]="size()"
-      iconStart="angles-right"
+      [iconStart]="chevronsRightIcon"
       [disabled]="disabled() || atEnd()"
       (click)="last()"
     >

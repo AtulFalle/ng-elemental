@@ -10,7 +10,8 @@ import {
   input,
 } from '@angular/core';
 import { ElCheckbox } from '../checkbox/checkbox';
-import { ElIcon } from '../icon/icon';
+import { ElIcon, type ElIconSource } from '../icon/icon';
+import { elIconChevronRight, elIconSpinner } from '../icon/icons';
 import { EL_TREE, EL_TREE_ITEM } from './tree.token';
 import { type ElTreeNode } from './tree-utils';
 
@@ -52,7 +53,7 @@ export class ElTreeItem {
 
   readonly value = input.required<string>();
   readonly label = input('');
-  readonly icon = input('');
+  readonly icon = input<ElIconSource>('');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly hasChildren = input(false, { transform: booleanAttribute });
   readonly level = input<number | undefined>(undefined);
@@ -150,8 +151,8 @@ export class ElTreeItem {
     return state === 'checked';
   });
 
-  protected readonly chevronName = computed(() =>
-    this.loading() ? 'spinner' : 'chevron-right',
+  protected readonly chevronIcon = computed(() =>
+    this.loading() ? elIconSpinner : elIconChevronRight,
   );
 
   protected readonly nodeLabel = computed(

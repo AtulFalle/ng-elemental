@@ -16,6 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElButton } from '../button/button';
+import { elIconX } from '../icon/icons';
 import { elLeave, ElMotion } from '../motion/motion';
 import type { ElSheetContext, ElSheetSide, ElSheetSize } from './sheet.token';
 import { EL_SHEET } from './sheet.token';
@@ -68,6 +69,8 @@ function unlockBody(): void {
   },
 })
 export class ElSheet implements ElSheetContext {
+  protected readonly closeIcon = elIconX;
+
   private static nextId = 0;
 
   private readonly destroyRef = inject(DestroyRef);

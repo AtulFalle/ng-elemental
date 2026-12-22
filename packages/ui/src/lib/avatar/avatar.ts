@@ -5,7 +5,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { ElIcon, type ElIconSize } from '../icon/icon';
+import { ElIcon, type ElIconSize, type ElIconSource } from '../icon/icon';
+import { elIconUser } from '../icon/icons';
 
 export type ElAvatarSize = 'sm' | 'md' | 'lg';
 
@@ -23,8 +24,8 @@ export class ElAvatar {
   readonly src = input('');
   readonly alt = input('');
   readonly initials = input('');
-  /** Font Awesome icon name without `fa-` prefix. Used when no image/initials. */
-  readonly icon = input('');
+  /** Shown when there is no image and no initials. A person by default. */
+  readonly icon = input<ElIconSource>('');
   readonly size = input<ElAvatarSize>('md');
 
   private readonly failedSrc = signal<string | null>(null);
@@ -40,12 +41,12 @@ export class ElAvatar {
     () => !this.showImage() && !!this.initials().trim(),
   );
 
-  protected readonly iconName = computed(() => {
+  protected readonly shownIcon = computed(() => {
     if (this.showImage() || this.showInitials()) {
       return null;
     }
 
-    return this.icon().trim() || 'user';
+    return this.icon() || elIconUser;
   });
 
   protected readonly iconSize = computed((): ElIconSize => this.size());

@@ -221,9 +221,9 @@ details = computed(() => {
     },
     {
       name: 'icon',
-      type: 'string',
-      default: "'xmark'",
-      description: 'Icon name.',
+      type: 'string | ElIconData',
+      default: 'elIconX',
+      description: 'Icon object or name.',
     },
     {
       name: 'size',

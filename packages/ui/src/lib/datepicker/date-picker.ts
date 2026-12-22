@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconCalendar, elIconClock } from '../icon/icons';
 import {
   ElSegmentedButton,
   ElSegmentedButtonItem,
@@ -96,7 +97,7 @@ export class ElDatePicker {
   protected readonly viewMonth = signal(startOfMonth(new Date()));
 
   protected readonly triggerIcon = computed(() =>
-    this.mode() === 'time' ? 'clock' : 'calendar',
+    this.mode() === 'time' ? elIconClock : elIconCalendar,
   );
 
   protected readonly isPlaceholder = computed(() => this.value() === null);

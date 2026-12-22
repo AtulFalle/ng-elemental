@@ -17,7 +17,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElEmptyState } from '../empty-state/empty-state';
-import { ElIcon } from '../icon/icon';
+import { ElIcon, type ElIconSource } from '../icon/icon';
+import {
+  elIconChevronDown,
+  elIconChevronUp,
+  elIconInbox,
+  elIconSort,
+} from '../icon/icons';
 import { ElProgress } from '../progress/progress';
 import { ElTableColumn } from './table-column';
 import { ElTableExpand } from './table-expand';
@@ -65,6 +71,9 @@ export { ElTableExpand } from './table-expand';
   },
 })
 export class ElTable implements ElTableContext {
+  protected readonly chevronDownIcon = elIconChevronDown;
+  protected readonly inboxIcon = elIconInbox;
+
   private static nextId = 0;
 
   readonly data = input<readonly object[]>([]);
@@ -238,12 +247,12 @@ export class ElTable implements ElTableContext {
     return tableCellText(row, name);
   }
 
-  protected sortIcon(name: string): string {
+  protected sortIcon(name: string): ElIconSource {
     const current = this.sort();
     if (!current || current.name !== name) {
-      return 'sort';
+      return elIconSort;
     }
-    return current.direction === 'asc' ? 'chevron-up' : 'chevron-down';
+    return current.direction === 'asc' ? elIconChevronUp : elIconChevronDown;
   }
 
   protected ariaSort(name: string): string | null {

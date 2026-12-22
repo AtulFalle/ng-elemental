@@ -230,10 +230,10 @@ ui/menu/menu.token.ts`;
     },
     {
       name: 'icon',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
       description:
-        'Font Awesome name of a leading icon. Ignored on checkbox and radio items, which show the check mark there.',
+        'Icon object or name at the start. Ignored on checkbox and radio items, which show the check mark there.',
     },
     {
       name: 'shortcut',

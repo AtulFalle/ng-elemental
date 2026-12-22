@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconChevronDown } from '../icon/icons';
 import { ElAccordionContent } from './accordion-content';
 import { ElAccordionSubtitle } from './accordion-subtitle';
 import { ElAccordionTitle } from './accordion-title';
@@ -36,6 +37,8 @@ export { ElAccordionTitle } from './accordion-title';
   },
 })
 export class ElAccordionItem {
+  protected readonly chevronDownIcon = elIconChevronDown;
+
   private readonly accordion = inject(EL_ACCORDION);
 
   readonly value = input.required<string>();

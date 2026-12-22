@@ -1,3 +1,13 @@
+import type { ElIconData } from '../icon/icon';
+import {
+  elIconFileArchive,
+  elIconFileCode,
+  elIconFileImage,
+  elIconFilePdf,
+  elIconFileSheet,
+  elIconFileText,
+} from '../icon/icons';
+
 /** Human-readable file size (e.g. `2.4 MB`). */
 export function formatFileSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) {
@@ -30,21 +40,21 @@ export function isImageFile(file: File): boolean {
   return file.type.startsWith('image/');
 }
 
-export function defaultFileIconName(file: File): string {
+export function defaultFileIcon(file: File): ElIconData {
   const type = file.type;
   const name = file.name.toLowerCase();
   if (type.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/.test(name)) {
-    return 'file-image';
+    return elIconFileImage;
   }
   if (type === 'application/pdf' || name.endsWith('.pdf')) {
-    return 'file-pdf';
+    return elIconFilePdf;
   }
   if (
     type.includes('zip') ||
     type.includes('compressed') ||
     /\.(zip|rar|7z|gz|tar)$/.test(name)
   ) {
-    return 'file-zipper';
+    return elIconFileArchive;
   }
   if (
     type.includes('javascript') ||
@@ -52,12 +62,12 @@ export function defaultFileIconName(file: File): string {
     type.includes('json') ||
     /\.(tsx?|jsx?|json|css|scss|html)$/.test(name)
   ) {
-    return 'file-code';
+    return elIconFileCode;
   }
   if (type.includes('sheet') || /\.(xlsx?|csv)$/.test(name)) {
-    return name.endsWith('.csv') ? 'file-csv' : 'file-excel';
+    return elIconFileSheet;
   }
-  return 'file-lines';
+  return elIconFileText;
 }
 
 /**

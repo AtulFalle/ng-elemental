@@ -5,7 +5,13 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { ElIcon, type ElIconSize, type ElIconVariant } from '../icon/icon';
+import {
+  ElIcon,
+  type ElIconSize,
+  type ElIconVariant,
+  type ElIconSource,
+} from '../icon/icon';
+import { elIconSpinner } from '../icon/icons';
 
 export type ElButtonVariant =
   | 'primary'
@@ -25,13 +31,15 @@ export type ElButtonType = 'button' | 'submit' | 'reset';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ElButton {
+  protected readonly spinnerIcon = elIconSpinner;
+
   readonly variant = input<ElButtonVariant>('primary');
   readonly size = input<ElButtonSize>('md');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
   readonly type = input<ElButtonType>('button');
-  readonly iconStart = input('');
-  readonly iconEnd = input('');
+  readonly iconStart = input<ElIconSource>('');
+  readonly iconEnd = input<ElIconSource>('');
   readonly iconVariant = input<ElIconVariant>('solid');
   readonly ariaLabel = input('');
   readonly loadingLabel = input('Loading');

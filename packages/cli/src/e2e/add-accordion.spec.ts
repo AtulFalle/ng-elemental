@@ -58,7 +58,7 @@ describe('add accordion e2e', () => {
       );
       expect(itemHtml).toContain('el-accordion-item__header');
       expect(itemHtml).toContain('el-accordion-item__panel');
-      expect(itemHtml).toContain('chevron-down');
+      expect(itemHtml).toContain('chevronDownIcon');
       expect(itemHtml).toContain('ngTemplateOutlet');
       expect(itemHtml).toContain('elAccordionActions');
       expect(itemHtml).toContain('<ng-content');

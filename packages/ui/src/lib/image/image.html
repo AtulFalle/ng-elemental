@@ -21,6 +21,6 @@
   [attr.aria-label]="hasAlt() ? alt() : null"
   [attr.aria-hidden]="hasAlt() ? null : 'true'"
 >
-  <el-icon name="image" variant="regular" size="lg" />
+  <el-icon [icon]="imageIcon" size="lg" />
 </span>
 }

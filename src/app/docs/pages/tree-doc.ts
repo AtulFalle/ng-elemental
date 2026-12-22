@@ -276,9 +276,9 @@ async load(node: ElTreeNode): Promise<void> {
     },
     {
       name: 'icon',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
-      description: 'Icon name, when nothing is in elTreeLeading.',
+      description: 'Icon object or name, when nothing is in elTreeLeading.',
     },
     {
       name: 'hasChildren',

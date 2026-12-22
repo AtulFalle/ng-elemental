@@ -44,6 +44,18 @@ Next steps:
   --el-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
 }`;
 
+  protected readonly iconCode = `import { ElButton } from './ui/button/button';
+import { elIconPlus } from './ui/icon/icons';
+
+@Component({
+  selector: 'app-members',
+  imports: [ElButton],
+  template: \`<el-button [iconStart]="plus">Add member</el-button>\`,
+})
+export class Members {
+  protected readonly plus = elIconPlus;
+}`;
+
   protected readonly fontAwesomeCode = `npm install @fortawesome/fontawesome-free@6`;
 
   protected readonly fontAwesomeStylesCode = `// src/styles.scss

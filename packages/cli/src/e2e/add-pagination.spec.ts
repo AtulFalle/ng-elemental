@@ -32,7 +32,7 @@ describe('add pagination e2e', () => {
         'utf8',
       );
       expect(paginationHtml).toContain('el-button');
-      expect(paginationHtml).toContain('chevron-left');
+      expect(paginationHtml).toContain('chevronLeftIcon');
       expect(paginationHtml).toContain('aria-current');
       expect(paginationHtml).toContain('el-select');
 

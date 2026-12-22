@@ -40,7 +40,7 @@ describe('add select e2e', () => {
       expect(selectHtml).toContain('<ng-content');
       expect(selectHtml).toContain('Select all');
       expect(selectHtml).toContain('el-icon');
-      expect(selectHtml).toContain('chevron-down');
+      expect(selectHtml).toContain('chevronDownIcon');
 
       const selectScss = await readFile(
         componentUiPath(tmp, 'select', 'select.scss'),

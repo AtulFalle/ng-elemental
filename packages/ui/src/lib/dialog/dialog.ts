@@ -16,6 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElButton } from '../button/button';
+import { elIconX } from '../icon/icons';
 import { elLeave, ElMotion } from '../motion/motion';
 import type { ElDialogContext, ElDialogSize } from './dialog.token';
 import { EL_DIALOG } from './dialog.token';
@@ -64,6 +65,8 @@ function unlockBody(): void {
   },
 })
 export class ElDialog implements ElDialogContext {
+  protected readonly closeIcon = elIconX;
+
   private static nextId = 0;
 
   private readonly destroyRef = inject(DestroyRef);

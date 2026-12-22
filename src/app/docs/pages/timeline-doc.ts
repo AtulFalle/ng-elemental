@@ -127,10 +127,10 @@ import { ElTimelineItem } from './ui/timeline/timeline-item';`;
     },
     {
       name: 'icon',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
       description:
-        'Font Awesome icon in a larger marker. Without it the marker is a dot.',
+        'Icon object or name, in a larger marker. Without it the marker is a dot.',
     },
     {
       name: 'tone',

@@ -54,7 +54,7 @@ describe('add dialog e2e', () => {
       expect(dialogHtml).toContain('el-dialog__content');
       expect(dialogHtml).toContain('tabindex="0"');
       expect(dialogHtml).toContain('el-button');
-      expect(dialogHtml).toContain('xmark');
+      expect(dialogHtml).toContain('closeIcon');
 
       const dialogScss = await readFile(
         componentUiPath(tmp, 'dialog', 'dialog.scss'),

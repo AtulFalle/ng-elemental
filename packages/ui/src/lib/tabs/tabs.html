@@ -11,7 +11,7 @@
       [disabled]="disabled() || !canScrollStart()"
       (click)="scrollTabs(-1)"
     >
-      <el-icon name="chevron-left" size="sm" />
+      <el-icon [icon]="chevronLeftIcon" size="sm" />
     </button>
   }
 
@@ -59,7 +59,7 @@
       [disabled]="disabled() || !canScrollEnd()"
       (click)="scrollTabs(1)"
     >
-      <el-icon name="chevron-right" size="sm" />
+      <el-icon [icon]="chevronRightIcon" size="sm" />
     </button>
   }
 </div>

@@ -5,49 +5,36 @@ import {
 } from '@storybook/angular-vite';
 import { Component } from '@angular/core';
 import { expect, spyOn } from 'storybook/test';
+import { EL_ICON_FONT, ElIcon, provideElIcons, type ElIconData } from './icon';
 import {
-  EL_ICON_FONT,
-  ElIcon,
-  provideElIcons,
-  type ElIconData,
-} from './icon';
+  elCoreIcons,
+  elIconCalendar,
+  elIconCheck,
+  elIconSearch,
+} from './icons';
 
-const check: ElIconData = {
-  name: 'demo-check',
-  shapes: [{ path: 'M4.75 12.75 9.5 17.5 19.25 6.75' }],
-};
-const search: ElIconData = {
-  name: 'demo-search',
-  shapes: [{ circle: [10.75, 10.75, 6.5] }, { path: 'M15.5 15.5 20.25 20.25' }],
-};
-const calendar: ElIconData = {
-  name: 'demo-calendar',
+const invoice: ElIconData = {
+  name: 'invoice',
   shapes: [
-    { rect: [3.75, 5.25, 16.5, 15, 2.25] },
-    { path: 'M3.75 10H20.25M8 3V7M16 3V7' },
-    { circle: [12, 15, 1.25], fill: true },
+    {
+      path: 'M5.75 3.75H18.25V20.25L15.1 18.25 12 20.25 8.9 18.25 5.75 20.25Z',
+    },
+    { path: 'M9 8.25H15M9 12.25H13' },
+    { circle: [15, 12.25, 0.6], fill: true },
   ],
 };
-const forward: ElIconData = {
-  name: 'demo-forward',
-  mirror: true,
-  shapes: [{ path: 'M4.5 12H19.5M13.5 6 19.5 12 13.5 18' }],
-};
 
-const all = [check, search, calendar, forward];
 const row =
   'display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; color: var(--el-color-on-surface);';
 
 @Component({
   selector: 'el-icon-nested-host',
   imports: [ElIcon],
-  providers: [
-    provideElIcons({ ...calendar, name: 'demo-check' }, forward),
-  ],
+  providers: [provideElIcons({ ...elIconCalendar, name: 'check' }, invoice)],
   template: `
-    <el-icon data-testid="replaced" name="demo-check" />
-    <el-icon data-testid="added" name="demo-forward" />
-    <el-icon data-testid="inherited" name="demo-search" />
+    <el-icon data-testid="replaced" name="check" />
+    <el-icon data-testid="added" name="invoice" />
+    <el-icon data-testid="inherited" name="search" />
   `,
 })
 class NestedHost {}
@@ -55,16 +42,18 @@ class NestedHost {}
 const meta: Meta<ElIcon> = {
   title: 'Components/Icon',
   component: ElIcon,
-  decorators: [applicationConfig({ providers: [provideElIcons(...all)] })],
+  decorators: [
+    applicationConfig({ providers: [provideElIcons(...elCoreIcons)] }),
+  ],
   argTypes: {
-    name: { control: 'select', options: all.map((icon) => icon.name) },
+    name: { control: 'select', options: elCoreIcons.map((icon) => icon.name) },
     size: { control: 'select', options: ['sm', 'md', 'lg'] },
     strokeWidth: { control: { type: 'range', min: 1, max: 3, step: 0.25 } },
     decorative: { control: 'boolean' },
     label: { control: 'text' },
   },
   args: {
-    name: 'demo-check',
+    name: 'check',
     size: 'md',
     strokeWidth: 1.75,
     decorative: true,
@@ -94,25 +83,56 @@ export const Default: Story = {
     const path = canvasElement.querySelector('svg path');
     await expect(icon).toHaveAttribute('aria-hidden', 'true');
     await expect(icon).not.toHaveAttribute('role');
-    await expect(path).toHaveAttribute('d', check.shapes[0].path);
+    await expect(path).toHaveAttribute('d', elIconCheck.shapes[0].path);
     await expect(path?.namespaceURI).toBe('http://www.w3.org/2000/svg');
+  },
+};
+
+/** All icons that come with the library. */
+export const CoreSet: Story = {
+  render: () => ({
+    props: { icons: elCoreIcons },
+    moduleMetadata: { imports: [ElIcon] },
+    template: `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 1.5rem 0.5rem; color: var(--el-color-on-surface); font: 0.75rem var(--el-font-sans);">
+      @for (icon of icons; track icon.name) {
+        <div style="display: grid; justify-items: center; gap: 0.5rem;">
+          <el-icon [icon]="icon" size="lg" />{{ icon.name }}
+        </div>
+      }
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const drawings = Array.from(canvasElement.querySelectorAll('svg'));
+    await expect(drawings).toHaveLength(elCoreIcons.length);
+    // Every drawing keeps to the grid: 3 units free on each side for the line.
+    const outside = drawings.filter((svg) => {
+      const box = svg.getBBox();
+      return (
+        box.x < 3 ||
+        box.y < 3 ||
+        box.x + box.width > 21 ||
+        box.y + box.height > 21
+      );
+    });
+    await expect(
+      outside.map((svg) => elCoreIcons[drawings.indexOf(svg)].name),
+    ).toEqual([]);
   },
 };
 
 /** The icon as an object: no registration, and the build checks that it exists. */
 export const FromData: Story = {
   render: () => ({
-    props: { calendar, search },
+    props: { invoice, search: elIconSearch },
     moduleMetadata: { imports: [ElIcon] },
     template: `<div style="${row}">
-      <el-icon data-testid="calendar" [icon]="calendar" />
-      <el-icon data-testid="both" [icon]="search" name="demo-check" />
+      <el-icon data-testid="invoice" [icon]="invoice" />
+      <el-icon data-testid="both" [icon]="search" name="check" />
     </div>`,
   }),
   play: async ({ canvasElement }) => {
-    const host = part(canvasElement, 'calendar');
-    await expect(host.querySelector('rect')).toHaveAttribute('rx', '2.25');
-    await expect(host.querySelector('rect')).not.toHaveAttribute('fill');
+    const host = part(canvasElement, 'invoice');
+    await expect(host.querySelector('path')).not.toHaveAttribute('fill');
     await expect(host.querySelector('circle')).toHaveAttribute(
       'fill',
       'currentColor',
@@ -127,9 +147,9 @@ export const Sizes: Story = {
   render: () => ({
     moduleMetadata: { imports: [ElIcon] },
     template: `<div style="${row} --el-icon-size-sm: 14px; --el-icon-size-md: 18px; --el-icon-size-lg: 20px">
-      <el-icon data-testid="sm" name="demo-calendar" size="sm" />
-      <el-icon data-testid="md" name="demo-calendar" />
-      <el-icon data-testid="lg" name="demo-calendar" size="lg" />
+      <el-icon data-testid="sm" name="calendar" size="sm" />
+      <el-icon data-testid="md" name="calendar" />
+      <el-icon data-testid="lg" name="calendar" size="lg" />
     </div>`,
   }),
   play: async ({ canvasElement }) => {
@@ -146,10 +166,10 @@ export const LineWidthAndColour: Story = {
   render: () => ({
     moduleMetadata: { imports: [ElIcon] },
     template: `<div style="${row}">
-      <el-icon name="demo-search" size="lg" strokeWidth="1.25" />
-      <el-icon name="demo-search" size="lg" />
-      <el-icon name="demo-search" size="lg" strokeWidth="2.5" />
-      <span data-testid="colour" style="color: rgb(20, 110, 60)"><el-icon name="demo-check" size="lg" /></span>
+      <el-icon name="search" size="lg" strokeWidth="1.25" />
+      <el-icon name="search" size="lg" />
+      <el-icon name="search" size="lg" strokeWidth="2.5" />
+      <span data-testid="colour" style="color: rgb(20, 110, 60)"><el-icon name="check" size="lg" /></span>
     </div>`,
   }),
   play: async ({ canvasElement }) => {
@@ -178,8 +198,8 @@ export const RightToLeft: Story = {
   render: () => ({
     moduleMetadata: { imports: [ElIcon] },
     template: `<div dir="rtl" style="${row}">
-      <el-icon data-testid="mirrored" name="demo-forward" size="lg" />
-      <el-icon data-testid="same" name="demo-check" size="lg" />
+      <el-icon data-testid="mirrored" name="arrow-right" size="lg" />
+      <el-icon data-testid="same" name="check" size="lg" />
     </div>`,
   }),
   play: async ({ canvasElement }) => {
@@ -208,6 +228,27 @@ export const NestedRegistration: Story = {
     await expect(
       part(canvasElement, 'inherited').querySelector('circle'),
     ).not.toBeNull();
+  },
+};
+
+/** Font Awesome names of the icons in the set still work, with a warning. */
+export const OldName: Story = {
+  beforeEach: () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
+    return () => warn.mockRestore();
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ElIcon] },
+    template: `<el-icon name="magnifying-glass" />`,
+  }),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('circle')).toHaveAttribute(
+      'r',
+      '7',
+    );
+    await expect(console.warn).toHaveBeenCalledWith(
+      expect.stringContaining('"magnifying-glass" is another name of "search"'),
+    );
   },
 };
 
@@ -241,14 +282,14 @@ export const FontAwesome: Story = {
   render: () => ({
     moduleMetadata: { imports: [ElIcon] },
     template: `<div style="${row}">
-      <el-icon name="magnifying-glass" />
+      <el-icon name="truck" />
       <el-icon name="heart" variant="regular" />
       <el-icon name="github" variant="brands" />
     </div>`,
   }),
   play: async ({ canvasElement }) => {
     const icons = canvasElement.querySelectorAll('.el-icon');
-    await expect(icons[0]).toHaveClass('fa-solid', 'fa-magnifying-glass');
+    await expect(icons[0]).toHaveClass('fa-solid', 'fa-truck');
     await expect(icons[1]).toHaveClass('fa-regular', 'fa-heart');
     await expect(icons[2]).toHaveClass('fa-brands', 'fa-github');
   },

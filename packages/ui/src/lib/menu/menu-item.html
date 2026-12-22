@@ -3,11 +3,11 @@
     <el-icon
       class="el-menu-item__check"
       [class.el-menu-item__check--on]="checked()"
-      name="check"
+      [icon]="checkIcon"
       size="sm"
     />
   } @else if (icon()) {
-    <el-icon class="el-menu-item__icon" [name]="icon()" size="sm" />
+    <el-icon class="el-menu-item__icon" [icon]="icon()" size="sm" />
   } @else {
     <span class="el-menu-item__icon-slot"></span>
   }
@@ -16,6 +16,6 @@
     <kbd class="el-menu-item__shortcut">{{ shortcut() }}</kbd>
   }
   @if (isSubmenuTrigger()) {
-    <el-icon class="el-menu-item__chevron" name="chevron-right" size="sm" />
+    <el-icon class="el-menu-item__chevron" [icon]="chevronRightIcon" size="sm" />
   }
 </div>

@@ -33,7 +33,7 @@
     [attr.aria-disabled]="atStart() || null"
     (click)="previous()"
   >
-    <el-icon name="chevron-left" size="sm" />
+    <el-icon [icon]="chevronLeftIcon" size="sm" />
   </button>
   <span class="el-card-stack__status" [attr.aria-live]="live()"
     >{{ status() }}</span
@@ -46,7 +46,7 @@
     [attr.aria-disabled]="empty() || null"
     (click)="next()"
   >
-    <el-icon name="chevron-right" size="sm" />
+    <el-icon [icon]="chevronRightIcon" size="sm" />
   </button>
   @if (autoplay()) {
   <button
@@ -55,7 +55,7 @@
     [attr.aria-label]="paused() ? playLabel() : pauseLabel()"
     (click)="paused.set(!paused())"
   >
-    <el-icon [name]="paused() ? 'play' : 'pause'" size="sm" />
+    <el-icon [icon]="paused() ? playIcon : pauseIcon" size="sm" />
   </button>
   }
 </div>

@@ -10,8 +10,7 @@
     class="el-key-value-item__copy"
     variant="icon"
     size="sm"
-    [iconStart]="justCopied() ? 'check' : 'copy'"
-    iconVariant="regular"
+    [iconStart]="justCopied() ? checkIcon : copyIcon"
     [ariaLabel]="copyAriaLabel()"
     (click)="copy()"
   />

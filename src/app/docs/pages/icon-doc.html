@@ -7,16 +7,16 @@
       </div>
     </div>
     <p class="docs-lead">
-      Draws one icon as inline SVG, in the colour of the text around it. An icon is a small object in your own
-      code, so there is no font to load and the build leaves out the icons you do not use.
+      Draws one icon as inline SVG, in the colour of the text around it. The library comes with 41 of its own.
+      There is no font to load, and the build leaves out the icons you do not use.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-row icons__sizes">
-      <el-icon [icon]="invoice" size="lg" />
-      <el-icon [icon]="paid" size="lg" />
-      <el-icon [icon]="next" size="lg" />
+    <div class="icons">
+      @for (icon of coreIcons; track icon.name) {
+        <div class="icons__item"><el-icon [icon]="icon" size="lg" /><span>{{ icon.name }}</span></div>
+      }
     </div>
   </app-docs-example>
 
@@ -24,26 +24,36 @@
     <h2 id="installation">Installation</h2>
     <app-docs-snippet [code]="addCode" />
     <p>
-      To copy by hand, take <code>icon.ts</code>, <code>icon.html</code>, <code>icon.scss</code> and
-      <code>icon-data.ts</code> from <code>ui/icon</code>.
+      To copy by hand, take <code>icon.ts</code>, <code>icon.html</code>, <code>icon.scss</code>,
+      <code>icon-data.ts</code> and <code>icons.ts</code> from <code>ui/icon</code>.
     </p>
   </section>
 
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Describe the icon on a grid of 24 by 24, and pass it to <code>icon</code>.
+      Each icon is a const, named <code>elIcon</code> and then its name: <code>elIconFileText</code> is
+      <code>file-text</code>. Components with an icon input take the same const.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="draw-your-own">Draw your own</h2>
+    <p class="docs-page__section-lead">
+      An icon is a small object with shapes on a grid of 24 by 24. Ours use a line of 1.75, round ends and a corner
+      radius of 2.25.
+    </p>
     <app-code-block [code]="dataCode" />
   </section>
 
   <section>
     <h2 id="use-an-icon-by-name">Use an icon by name</h2>
     <p class="docs-page__section-lead">
-      Components such as <a routerLink="/docs/components/button">Button</a> take the name of an icon. Register your
-      icons once, and the name works everywhere.
+      Register icons once, and their names work in <code>el-icon</code> and in components such as
+      <a routerLink="/docs/components/button">Button</a>. <code>elCoreIcons</code> is all of ours, about 5 kB;
+      list single icons instead to keep the app smaller.
     </p>
     <app-docs-example [code]="nameCode">
       <div class="docs-row icons__sizes">
@@ -62,9 +72,9 @@
   <section>
     <h2 id="font-awesome">Font Awesome names</h2>
     <p class="docs-page__section-lead">
-      The library still names its own icons, such as the chevron of a select, after Font Awesome 6 Free. Install
-      <code>&#64;fortawesome/fontawesome-free</code>, load its styles and add one provider. Names you did not
-      register then come from the font.
+      Names that are not registered can come from Font Awesome 6 Free. Install
+      <code>&#64;fortawesome/fontawesome-free</code>, load its styles and add one provider. Its names for icons
+      that we have too, such as <code>xmark</code> for our <code>x</code>, find ours when they are registered.
     </p>
     <app-code-block [code]="fontAwesomeStylesCode" language="scss" />
     <app-code-block [code]="fontAwesomeCode" />
@@ -73,15 +83,15 @@
   <section>
     <h2 id="size-and-colour">Size, line and colour</h2>
     <p class="docs-page__section-lead">
-      <code>sm</code> is 14, <code>md</code> 18 and <code>lg</code> 20 pixels. The colour is that of the text, so
+      <code>sm</code> is 16, <code>md</code> 18 and <code>lg</code> 20 pixels. The colour is that of the text, so
       set <code>color</code> on the icon or on what is around it.
     </p>
     <app-docs-example [code]="sizeCode">
       <div class="docs-row icons__sizes">
-        <el-icon [icon]="invoice" size="sm" />
-        <el-icon [icon]="invoice" />
-        <el-icon [icon]="invoice" size="lg" />
-        <el-icon [icon]="invoice" size="lg" strokeWidth="1.25" />
+        <el-icon [icon]="calendar" size="sm" />
+        <el-icon [icon]="calendar" />
+        <el-icon [icon]="calendar" size="lg" />
+        <el-icon [icon]="calendar" size="lg" strokeWidth="1.25" />
         <span class="icons__ok"><el-icon [icon]="paid" /> Paid</span>
       </div>
     </app-docs-example>

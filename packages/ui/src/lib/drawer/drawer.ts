@@ -16,6 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElButton } from '../button/button';
+import { elIconX } from '../icon/icons';
 import { elLeave, ElMotion } from '../motion/motion';
 import type { ElDrawerContext, ElDrawerSide, ElDrawerSize } from './drawer.token';
 import { EL_DRAWER } from './drawer.token';
@@ -68,6 +69,8 @@ function unlockBody(): void {
   },
 })
 export class ElDrawer implements ElDrawerContext {
+  protected readonly closeIcon = elIconX;
+
   private static nextId = 0;
 
   private readonly destroyRef = inject(DestroyRef);

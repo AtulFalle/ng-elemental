@@ -42,7 +42,7 @@ describe('add navigation e2e', () => {
       );
       expect(itemHtml).toContain('el-nav-item__control');
       expect(itemHtml).toContain('el-nav-item__chevron');
-      expect(itemHtml).toContain('chevron-right');
+      expect(itemHtml).toContain('chevronRightIcon');
       expect(itemHtml).toContain('aria-current');
       expect(itemHtml).toContain('aria-expanded');
       expect(itemHtml).toContain('el-nav-item__group');

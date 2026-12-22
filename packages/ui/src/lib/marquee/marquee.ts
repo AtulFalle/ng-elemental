@@ -20,6 +20,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { elIconPause, elIconPlay } from '../icon/icons';
 import { elInViewport, ElMotion } from '../motion/motion';
 
 export type ElMarqueeDirection = 'left' | 'right' | 'up' | 'down';
@@ -66,6 +67,9 @@ export class ElMarqueeItem {
   },
 })
 export class ElMarquee {
+  protected readonly playIcon = elIconPlay;
+  protected readonly pauseIcon = elIconPause;
+
   /** Pixels per second. */
   readonly speed = input(40, { transform: numberAttribute });
   readonly direction = input<ElMarqueeDirection>('left');

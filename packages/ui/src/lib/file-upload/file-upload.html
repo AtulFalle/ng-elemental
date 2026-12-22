@@ -15,7 +15,7 @@
   >
     <el-icon
       class="el-file-upload__icon"
-      name="cloud-arrow-up"
+      [icon]="cloudUploadIcon"
       [size]="iconSize()"
     />
     <div class="el-file-upload__copy">
@@ -65,7 +65,7 @@
               </el-attachment-media>
             } @else {
               <el-attachment-media>
-                <el-icon [name]="item.iconName" />
+                <el-icon [icon]="item.icon" />
               </el-attachment-media>
             }
             <el-attachment-content>

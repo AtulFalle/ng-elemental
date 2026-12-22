@@ -15,7 +15,7 @@
     [disabled]="disabled()"
     [attr.aria-label]="triggerLabel()"
   >
-    <el-icon class="el-column-selector__icon" name="table-columns" size="sm" />
+    <el-icon class="el-column-selector__icon" [icon]="columnsIcon" size="sm" />
     <span class="el-column-selector__label">{{ label() }}</span>
     <span class="el-column-selector__count" aria-hidden="true"
       >{{ visibleCount() }}/{{ total() }}</span

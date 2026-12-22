@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -7,14 +8,7 @@ const iconDir = join(
   '../../../ui/src/lib/icon',
 );
 
-const ICONS = `
-  import type { ElIconData } from './icon-data';
-  export const used: ElIconData = { name: 'used', shapes: [{ path: 'M1 1H2' }] };
-  export const registered: ElIconData = { name: 'registered', shapes: [{ circle: [3, 3, 3] }] };
-  export const unused: ElIconData = { name: 'unused', shapes: [{ path: 'M9 9H8' }] };
-`;
-
-/** Bundles an app entry for production, with `./icons` as the icon file above. */
+/** Bundles an app entry for production, next to the icon files. */
 async function bundle(entry: string): Promise<string> {
   const result = await build({
     stdin: { contents: entry, resolveDir: iconDir, loader: 'ts' },
@@ -23,22 +17,6 @@ async function bundle(entry: string): Promise<string> {
     write: false,
     format: 'esm',
     external: ['@angular/core'],
-    plugins: [
-      {
-        name: 'icons',
-        setup(plugin) {
-          plugin.onResolve({ filter: /^\.\/icons$/ }, () => ({
-            path: 'icons',
-            namespace: 'icons',
-          }));
-          plugin.onLoad({ filter: /.*/, namespace: 'icons' }, () => ({
-            contents: ICONS,
-            loader: 'ts',
-            resolveDir: iconDir,
-          }));
-        },
-      },
-    ],
   });
   return result.outputFiles[0].text;
 }
@@ -47,22 +25,50 @@ describe('icons in a production bundle', () => {
   it('holds only the icons that the app uses', async () => {
     const code = await bundle(`
       import { provideElIcons } from './icon-data';
-      import { used, registered } from './icons';
-      console.log(used, provideElIcons(registered));
+      import { elIconCheck, elIconSearch } from './icons';
+      console.log(elIconCheck, provideElIcons(elIconSearch));
     `);
-    expect(code).toContain('M1 1H2');
-    expect(code).toContain('registered');
-    expect(code).not.toContain('unused');
-    expect(code).not.toContain('M9 9H8');
+    expect(code).toContain('"check"');
+    expect(code).toContain('"search"');
+    expect(code.match(/shapes:/g)).toHaveLength(2);
+    expect(code).not.toContain('M13.25 3.75H7');
   });
 
   it('does not pull in Font Awesome', async () => {
     const code = await bundle(`
       import { ElIcon } from './icon';
-      import { used } from './icons';
-      console.log(ElIcon, used);
+      console.log(ElIcon);
     `);
     expect(code).toContain('el-icon');
     expect(code).not.toContain('fa-solid');
+    expect(code).not.toContain('shapes:');
+  });
+});
+
+describe('the core icon set', () => {
+  const source = readFileSync(join(iconDir, 'icons.ts'), 'utf8');
+  const list = source.slice(source.indexOf('export const elCoreIcons'));
+  const icons = [
+    ...source.matchAll(
+      /export const (elIcon\w+): ElIconData = \{\s*name: '([a-z-]+)',(?:\s*aliases: \[([^\]]*)\])?/g,
+    ),
+  ];
+
+  it('lists every icon once', () => {
+    expect(icons.length).toBeGreaterThanOrEqual(40);
+    for (const [, constant] of icons) {
+      expect(list.split(`  ${constant},`)).toHaveLength(2);
+    }
+  });
+
+  it('names each const after its icon, with no name used twice', () => {
+    const names = icons.flatMap(([, constant, name, aliases]) => {
+      const pascal = name.replace(/(^|-)([a-z])/g, (_, __, c: string) =>
+        c.toUpperCase(),
+      );
+      expect(constant).toBe(`elIcon${pascal}`);
+      return [name, ...(aliases?.match(/[a-z-]+/g) ?? [])];
+    });
+    expect(new Set(names).size).toBe(names.length);
   });
 });

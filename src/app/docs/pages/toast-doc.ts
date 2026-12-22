@@ -182,7 +182,7 @@ finish(): void {
       name: 'icon',
       type: 'string | undefined',
       default: 'undefined',
-      description: "Font Awesome name. Undefined uses the tone's icon, an empty string hides it.",
+      description: "Icon object or name. Undefined uses the tone's icon, an empty string hides it.",
     },
     {
       name: 'dismissible',

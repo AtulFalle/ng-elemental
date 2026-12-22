@@ -264,17 +264,17 @@ ui/button/button.scss`;
     },
     {
       name: 'iconStart',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
       description:
-        'Font Awesome icon name shown before the label (requires icon component).',
+        'Icon object or name before the label.',
     },
     {
       name: 'iconEnd',
-      type: 'string',
+      type: 'string | ElIconData',
       default: "''",
       description:
-        'Font Awesome icon name shown after the label (requires icon component).',
+        'Icon object or name after the label.',
     },
     {
       name: 'ariaLabel',
@@ -300,7 +300,7 @@ ui/button/button.scss`;
       name: 'iconVariant',
       type: "'solid' | 'regular' | 'brands'",
       default: "'solid'",
-      description: 'Font Awesome style for button icons.',
+      description: 'Font Awesome style, for names from that font.',
     },
   ];
 }
