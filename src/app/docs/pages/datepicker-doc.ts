@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElDatePicker } from '@ng-elemental/ui/datepicker/date-picker';
+import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -15,6 +16,7 @@ import { PropsTable } from '../ui/props-table';
   imports: [
     RouterLink,
     ElDatePicker,
+    ElFormError,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -30,25 +32,17 @@ import { PropsTable } from '../ui/props-table';
 export class DatepickerDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly dateValue = signal<Date | null>(new Date(2026, 7, 14));
-  protected readonly timeValue = signal<Date | null>(
-    new Date(2026, 7, 14, 14, 30),
-  );
-  protected readonly dateTimeValue = signal<Date | null>(
-    new Date(2026, 7, 14, 9, 15),
-  );
-  protected readonly hour24Value = signal<Date | null>(
-    new Date(2026, 7, 14, 18, 45),
-  );
-  protected readonly smValue = signal<Date | null>(new Date(2026, 7, 14));
-  protected readonly mdValue = signal<Date | null>(new Date(2026, 7, 15));
-  protected readonly lgValue = signal<Date | null>(new Date(2026, 7, 16));
+  protected readonly invoiceDate = signal<Date | null>(new Date(2026, 11, 14));
+  protected readonly callAt = signal<Date | null>(new Date(2026, 11, 14, 14, 30));
+  protected readonly backupAt = signal<Date | null>(new Date(2026, 11, 14, 23, 0));
+  protected readonly publishAt = signal<Date | null>(new Date(2027, 0, 5, 9, 15));
+  protected readonly delivery = signal<Date | null>(null);
+  protected readonly firstDay = new Date(2027, 0, 4);
+  protected readonly lastDay = new Date(2027, 0, 22);
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add input
-npx @ng-elemental/cli add segmented-button
-npx @ng-elemental/cli add datepicker`;
+  protected readonly addCode = `npx @ng-elemental/cli add datepicker`;
+
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon input segmented-button`;
 
   protected readonly manualFilesCode = `ui/datepicker/date.ts
 ui/datepicker/calendar.ts
@@ -69,71 +63,39 @@ ui/datepicker/date-range-picker.scss`;
 
   protected readonly importSnippet = `import { ElDatePicker } from './ui/datepicker/date-picker';`;
 
-  protected readonly usageSnippet = `<el-date-picker [(value)]="when" mode="date" placeholder="Select date" />
-<el-date-picker [(value)]="when" mode="time" hourCycle="h12" />
-<el-date-picker [(value)]="when" mode="datetime" hourCycle="h23" />`;
+  protected readonly usageSnippet = `<el-date-picker [(value)]="invoiceDate" ariaLabel="Invoice date" />
 
-  protected readonly heroCode = `<div class="docs-datepicker-demo">
-  <el-date-picker
-    [(value)]="dateValue"
-    mode="date"
-    placeholder="Select date"
-    ariaLabel="Date"
-  />
-</div>`;
+// component
+invoiceDate = signal<Date | null>(null);`;
 
-  protected readonly timeCode = `<div class="docs-datepicker-demo">
-  <el-date-picker
-    [(value)]="timeValue"
-    mode="time"
-    placeholder="Select time"
-    ariaLabel="Time"
-  />
-</div>`;
+  protected readonly heroCode = `<el-date-picker [(value)]="invoiceDate" ariaLabel="Invoice date" />`;
 
-  protected readonly dateTimeCode = `<div class="docs-datepicker-demo">
-  <el-date-picker
-    [(value)]="dateTimeValue"
-    mode="datetime"
-    placeholder="Select date and time"
-    ariaLabel="Date and time"
-  />
-</div>`;
+  protected readonly timeCode = `<el-date-picker [(value)]="callAt" mode="time" ariaLabel="Call at" />
+<el-date-picker [(value)]="backupAt" mode="time" hourCycle="h23" ariaLabel="Backup at" />`;
 
-  protected readonly hour24Code = `<div class="docs-datepicker-demo">
-  <el-date-picker
-    [(value)]="hour24Value"
-    mode="time"
-    hourCycle="h23"
-    placeholder="Select time"
-    ariaLabel="Time 24-hour"
-  />
-</div>`;
+  protected readonly dateTimeCode = `<el-date-picker [(value)]="publishAt" mode="datetime" hourCycle="h23" ariaLabel="Publish on" />`;
 
-  protected readonly sizesCode = `<div class="docs-stack docs-datepicker-demo">
-  <el-date-picker
-    [(value)]="smValue"
-    size="sm"
-    placeholder="Small"
-    ariaLabel="Small"
-  />
-  <el-date-picker
-    [(value)]="mdValue"
-    size="md"
-    placeholder="Medium"
-    ariaLabel="Medium"
-  />
-  <el-date-picker
-    [(value)]="lgValue"
-    size="lg"
-    placeholder="Large"
-    ariaLabel="Large"
-  />
-</div>`;
+  protected readonly limitCode = `<el-date-picker
+  [(value)]="delivery"
+  [min]="firstDay"
+  [max]="lastDay"
+  [error]="!delivery()"
+  placeholder="Choose a day"
+  ariaLabel="Delivery day"
+/>
+@if (!delivery()) {
+  <el-form-error>We deliver from 4 to 22 January.</el-form-error>
+}
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+// component
+delivery = signal<Date | null>(null);
+firstDay = new Date(2027, 0, 4); // months count from 0
+lastDay = new Date(2027, 0, 22);`;
+
+  protected readonly scopedTokensCode = `// Picked days follow the brand colour of this area only.
+.booking {
+  --el-color-primary: var(--el-color-info);
+  --el-color-on-primary: var(--el-color-on-info);
 }`;
 
   protected readonly pickerProps: PropDefinition[] = [
@@ -142,74 +104,74 @@ ui/datepicker/date-range-picker.scss`;
       type: 'Date | null',
       default: 'null',
       description:
-        'Selected local date/time (two-way). Date-only values use local midnight.',
+        'The picked day and time. Bind [(value)].',
     },
     {
       name: 'mode',
       type: "'date' | 'time' | 'datetime'",
       default: "'date'",
-      description: 'Shows the calendar, analog clock, or both.',
+      description: 'Calendar, clock, or both.',
     },
     {
       name: 'hourCycle',
       type: "'h12' | 'h23'",
       default: "'h12'",
-      description: '12-hour clock with AM/PM, or 24-hour inner/outer rings.',
+      description: '12 hours with AM and PM, or 24 hours.',
     },
     {
       name: 'minuteStep',
       type: 'number',
       default: '5',
-      description: 'Minute ticks on the analog dial. Typed minutes stay 0–59.',
+      description: 'Minutes between two marks on the clock.',
     },
     {
       name: 'min',
       type: 'Date | null',
       default: 'null',
-      description: 'Earliest selectable day.',
+      description: 'First day that can be picked.',
     },
     {
       name: 'max',
       type: 'Date | null',
       default: 'null',
-      description: 'Latest selectable day.',
+      description: 'Last day that can be picked.',
     },
     {
       name: 'locale',
       type: 'string',
       default: 'undefined',
-      description: 'Weekday names and month title. Date fields stay DD-MM-YYYY.',
+      description: 'Language of the weekday and month names, for example de-DE. Also decides the first day of the week, Sunday without it.',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Trigger size.',
+      description: 'Height and text size of the trigger.',
     },
     {
       name: 'placeholder',
       type: 'string',
       default: "'Select date'",
-      description: 'Trigger text when value is null.',
+      description: 'Text while nothing is picked.',
     },
     {
       name: 'disabled',
       type: 'boolean',
       default: 'false',
-      description: 'Disables the trigger and panel.',
+      description: 'Locks the field.',
     },
     {
       name: 'error',
       type: 'boolean',
       default: 'false',
       description:
-        'Error border on the trigger and aria-invalid. Pair with el-form-error for message text.',
+        'Error border and aria-invalid.',
     },
     {
       name: 'ariaLabel',
       type: 'string',
       default: 'undefined',
-      description: 'Accessible name for the trigger.',
+      description: 'Name of the trigger and of the panel.',
     },
   ];
 }

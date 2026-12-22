@@ -24,7 +24,9 @@ import { EL_RESIZABLE } from './resizable.token';
       'group.orientation() === "vertical"',
     '[class.el-resizable-handle--disabled]': 'disabled()',
     '[class.el-resizable-handle--dragging]': 'dragging()',
-    '[attr.aria-orientation]': 'group.orientation()',
+    // The direction of the line, not of the group.
+    '[attr.aria-orientation]':
+      'group.orientation() === "horizontal" ? "vertical" : "horizontal"',
     '[attr.aria-valuenow]': 'valueNow()',
     '[attr.aria-valuemin]': 'valueMin()',
     '[attr.aria-valuemax]': 'valueMax()',

@@ -7,48 +7,35 @@
       </div>
     </div>
     <p class="docs-lead">
-      Attribute directive that emits <code>loadMore</code> when the user
-      reaches the end of a scroll container. Your parent owns pages, loading,
-      and completion — this demo uses
-      <a routerLink="/components/list">List</a> for the rows.
+      A directive that tells you when people get near the end of a list, so you can load more. Use it for feeds
+      that people read from top to bottom. When they look for one record or want to come back to a place, use
+      <a routerLink="/docs/components/pagination">Pagination</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div
-      elInfiniteScroll
-      [disabled]="loading()"
-      [complete]="complete()"
-      (loadMore)="onLoadMore()"
-      style="width: 100%; max-width: 28rem; max-height: 24rem; overflow: auto"
-    >
-      <el-list appearance="plain" ariaLabel="Notifications">
-        @for (item of items(); track item.id) {
-          <el-list-item>
-            <span elListTitle>{{ item.title }}</span>
-            <span elListDescription>{{ item.description }}</span>
-          </el-list-item>
+    <div class="docs-stack docs-page__narrow">
+      <div
+        class="feed"
+        elInfiniteScroll
+        tabindex="0"
+        role="region"
+        aria-label="Payments"
+        [disabled]="loading()"
+        [complete]="rows().length >= 60"
+        (loadMore)="load()"
+      >
+        <el-list appearance="plain" size="sm" ariaLabel="Payments">
+          @for (row of rows(); track row) {
+            <el-list-item><span elListTitle>PAY-{{ row }}</span><span elListTrailing>€{{ 40 + (row * 37) % 900 }}</span></el-list-item>
+          }
+        </el-list>
+        @if (loading()) {
+          <p class="feed__note">Loading…</p>
         }
-      </el-list>
-      @if (loading()) {
-        <div style="padding: 0.5rem 1rem 1rem">
-          <el-progress indeterminate size="sm" />
-        </div>
-      } @else if (complete()) {
-        <p
-          style="margin: 0; padding: 0.75rem 1rem 1rem; text-align: center; font-size: 0.75rem; color: var(--el-color-on-surface-variant)"
-        >
-          End of list
-        </p>
-      }
+      </div>
+      <p class="docs-page__result" aria-live="polite">{{ rows().length }} of 60 loaded</p>
     </div>
-    <ng-template #standards>
-      <p>
-        The sentinel fires <code>loadMore</code> when near the scroll bottom. Bind
-        <code>[disabled]</code> while fetching and show a progress indicator so users know
-        more content is loading.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -61,17 +48,20 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No other components needed.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -83,46 +73,70 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Put <code>elInfiniteScroll</code> on a wrapper with
-      <code>overflow: auto</code> and a max height (default
-      <code>root="host"</code>). Bind
-      <code>[disabled]</code> to your in-flight flag and
-      <code>[complete]</code> when there is no next page. Append items in
-      <code>(loadMore)</code>.
+      Put it on the element that scrolls and give that element a height. Set <code>disabled</code> while a page
+      is on its way, or you get several requests for the same one, and <code>complete</code> after the last
+      page.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
+    <h2 id="scroll-with-the-page">Scroll with the page</h2>
+    <p class="docs-page__section-lead">
+      <code>root="viewport"</code> watches the window instead, for a list that is part of the page.
+      <code>rootMargin</code> is how far from the end it reacts: a larger one loads earlier, so people wait less.
+      After a few pages, let a button take over, as in this example, so that people can reach the footer.
+    </p>
+    <app-docs-example [code]="buttonCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-list size="sm" ariaLabel="Tickets">
+          @for (ticket of tickets(); track ticket) {
+            <el-list-item><span elListTitle>SUP-{{ ticket }}</span></el-list-item>
+          }
+        </el-list>
+        <el-button variant="outline" [disabled]="tickets().length >= 15" (click)="moreTickets()">
+          {{ tickets().length >= 15 ? 'That is all' : 'Load more' }}
+        </el-button>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: loading earlier items at the top, removing items that are far away (use <code>virtual</code> on
+      <a routerLink="/docs/components/list">List</a>), and going back to the same place after leaving the
+      page.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
     <h3>Inputs</h3>
     <app-props-table [props]="props" />
     <h3>Outputs</h3>
-    <app-props-table [props]="outputs" />
+    <p>
+      <code>loadMore</code> fires once when the end comes near, and again after <code>disabled</code> was
+      <code>true</code> and is <code>false</code> again while the end is still near.
+    </p>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>Loading state is visible — progress indicator while fetching the next page.</li>
-      <li><code>[complete]</code> stops further requests and shows an end-of-list message.</li>
-      <li>Scroll container has a max height and <code>overflow: auto</code> for keyboard scroll.</li>
+      <li>
+        Sets <code>aria-busy</code> while <code>disabled</code> is on. It announces nothing, so say how many items there are in an <code>aria-live="polite"</code> element, as above.
+      </li>
+      <li>
+        What comes after the list is hard to reach with the keyboard while more keeps loading. Stop after a few pages and offer a button.
+      </li>
+      <li>
+        Give a box that scrolls <code>tabindex="0"</code>, a role and a name.
+      </li>
     </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/WCAG21/Understanding/status-messages.html" target="_blank" rel="noreferrer">WCAG Status Messages</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
-    </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="tokens">Tokens</h2>
     <p>
-      The directive has no chrome of its own. Row colors come from
-      <a routerLink="/components/list">List</a> (or whatever you project).
-      See <a routerLink="/docs/theming">Theming</a> for the full token list.
+      None. The directive adds one empty element, 1 pixel high, at the end of its host and nothing you can see.
     </p>
-    <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
 </article>

@@ -7,20 +7,26 @@
       </div>
     </div>
     <p class="docs-lead">
-      Horizontal value picker with a single thumb or a dual-thumb range. Supports
-      step snapping, optional tick marks, and value labels.
+      Picks a number, or a lower and an upper number, by dragging along a track. Use it when the
+      rough position matters more than the exact figure. When people know the number they want, use
+      <a routerLink="/docs/components/input">Input</a> with <code>type="number"</code>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-slider [(value)]="volume" showValue ariaLabel="Volume" />
-    <ng-template #standards>
-      <p>
-        Thumbs use <code>role="slider"</code> with localizable
-        <code>aria-label</code>, value min/max/now, and
-        <code>aria-orientation</code>.
-      </p>
-    </ng-template>
+    <div class="docs-stack docs-page__narrow">
+      <div class="docs-page__meter-row">
+        <span>Credit limit</span>
+        <span class="docs-page__num">{{ limit() | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>
+      </div>
+      <el-slider
+        [(value)]="limit"
+        [min]="500"
+        [max]="10000"
+        [step]="500"
+        ariaLabel="Credit limit in euros"
+      />
+    </div>
   </app-docs-example>
 
   <section>
@@ -33,17 +39,20 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No other components needed.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -55,65 +64,164 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Bind <code>[(value)]</code> for a single thumb. Set
-      <code>range</code> and bind <code>[(start)]</code> /
-      <code>[(end)]</code> for a range. Customize thumb names with
-      <code>ariaLabel</code> inputs.
+      Bind <code>[(value)]</code> and name the thumb with <code>ariaLabel</code>. Without
+      <code>min</code> and <code>max</code> the track runs from 0 to 100.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="range">Range</h2>
+    <h2 id="pick-a-range">Pick a range</h2>
+    <p class="docs-page__section-lead">
+      <code>range</code> draws two thumbs, bound to <code>[(start)]</code> and <code>[(end)]</code>.
+      They can meet but not cross. A click on the track moves the nearest one.
+      <code>showValue</code> puts the number above each thumb.
+    </p>
     <app-docs-example [code]="rangeCode">
-      <el-slider
-        range
-        [(start)]="minPrice"
-        [(end)]="maxPrice"
-        [step]="5"
-        showTicks
-        showValue
-        ariaLabelStart="Minimum price"
-        ariaLabelEnd="Maximum price"
-      />
-      <ng-template #standards>
-        <p>
-          Range mode exposes two independently named thumbs. Arrow keys, Home,
-          End, and Page Up/Down adjust values per APG slider guidance.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="disabled-error">Disabled / error</h2>
-    <app-docs-example [code]="statesCode">
-      <div class="docs-stack" style="gap: 1.5rem; width: 100%;">
-        <el-slider [value]="45" disabled showValue ariaLabel="Disabled" />
-        <el-slider [value]="20" error showValue ariaLabel="Amount" />
+      <div class="docs-stack docs-page__narrow">
+        <el-slider
+          range
+          [(start)]="minAmount"
+          [(end)]="maxAmount"
+          [max]="5000"
+          [step]="50"
+          showValue
+          ariaLabelStart="Lowest invoice amount"
+          ariaLabelEnd="Highest invoice amount"
+        />
+        <p class="docs-page__result">{{ minAmount() }} to {{ maxAmount() }}</p>
       </div>
-      <ng-template #standards>
-        <p>
-          Disabled thumbs use the native <code>disabled</code> attribute.
-          Error styling adds a non-color-only border cue on the thumb.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <app-props-table [props]="props" />
+    <h2 id="snap-to-steps">Snap to steps</h2>
+    <p class="docs-page__section-lead">
+      Values snap to <code>step</code>, counted from <code>min</code>. <code>showTicks</code> marks the
+      steps. With more than 25 of them it marks every second, third and so on.
+    </p>
+    <app-docs-example [code]="stepCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-slider
+          [(value)]="seats"
+          [min]="5"
+          [max]="50"
+          [step]="5"
+          showTicks
+          showValue
+          ariaLabel="Seats"
+        />
+        <p class="docs-page__result">{{ seats() }} seats, {{ seats() * 12 | currency: 'EUR' : 'symbol' : '1.0-0' }} a month</p>
+      </div>
+    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="sizes-and-states">Sizes and states</h2>
+    <p class="docs-page__section-lead">
+      <code>size</code> changes the track and the thumb. <code>error</code> colours the fill and the
+      thumb border, but adds no message and no ARIA attribute, so write the problem next to it.
+    </p>
+    <app-docs-example [code]="statesCode">
+      <div class="docs-page__field-grid">
+        <div class="docs-stack">
+          <el-slider [value]="30" size="sm" ariaLabel="Small" />
+          <el-slider [value]="50" ariaLabel="Medium" />
+          <el-slider [value]="70" size="lg" ariaLabel="Large" />
+        </div>
+        <div class="docs-stack">
+          <el-slider [value]="40" disabled ariaLabel="Discount, locked by the contract" />
+          <el-slider [(value)]="discount" [error]="discount() > 20" ariaLabel="Discount in percent" />
+          @if (discount() > 20) {
+            <el-form-error>Discounts over 20% need approval.</el-form-error>
+          } @else {
+            <p class="docs-page__result">Discount: {{ discount() }}%</p>
+          }
+        </div>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a vertical track (<code>orientation</code> only sets <code>aria-orientation</code>), dragging in
+      right-to-left layouts, text such as "5 seats" for screen readers (<code>aria-valuetext</code>),
+      and Angular forms. Bind <code>[(value)]</code> instead.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>valueChange</code>, <code>startChange</code> and <code>endChange</code> fire on every step
+      while dragging. They are the change halves of the two-way bindings.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Each thumb is a <code>&lt;button role="slider"&gt;</code> with <code>aria-valuemin</code>,
+        <code>aria-valuemax</code> and <code>aria-valuenow</code>. In a range, the other thumb is the
+        limit.
+      </li>
+      <li>
+        Name every thumb: <code>ariaLabel</code>, or <code>ariaLabelStart</code> and
+        <code>ariaLabelEnd</code>. Put the unit in the name, because only the number is read out.
+      </li>
+      <li>
+        <code>disabled</code> takes the thumbs out of the tab order.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>→</kbd>, <kbd>↑</kbd></td>
+          <td>One <code>step</code> up.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd>, <kbd>↓</kbd></td>
+          <td>One <code>step</code> down.</td>
+        </tr>
+        <tr>
+          <td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td>
+          <td>Ten steps up or down.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>The lowest or highest value. In a range, a thumb stops at the other one.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Fill and thumb border: <code>--el-color-primary</code>, <code>--el-color-error</code>
+      </li>
+      <li>
+        Track and ticks: <code>--el-color-surface-container</code>, <code>--el-color-outline</code>, <code>--el-color-outline-variant</code>
+      </li>
+      <li>
+        Value label: <code>--el-color-inverse-surface</code>, <code>--el-color-inverse-on-surface</code>
+      </li>
+      <li>
+        Size: <code>--el-slider-track-height</code>, <code>--el-slider-thumb-size</code>, <code>--el-slider-value-size</code> (set per <code>size</code>)
+      </li>
+    </ul>
+    <p>
+      Override a colour on a wrapper to change every slider inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

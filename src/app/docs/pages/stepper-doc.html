@@ -7,44 +7,31 @@
       </div>
     </div>
     <p class="docs-lead">
-      Tab-like step list that shows one
-      <code>ng-template</code>
-      at a time. Click any enabled step, or call
-      <code>next()</code>
-      /
-      <code>previous()</code>
-      from buttons you compose yourself.
+      Splits a long form or a setup into steps and shows where people are. Use it for tasks with a fixed order
+      that takes a few minutes. For views without an order, use
+      <a routerLink="/docs/components/tabs">Tabs</a>. To show the history of something, use
+      <a routerLink="/docs/components/timeline">Timeline</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-stepper
-      [value]="selected()"
-      (valueChange)="selected.set($event)"
-      ariaLabel="Onboarding"
-    >
-      <el-step value="account" label="Account" description="Name and email">
-        <ng-template elStepContent>
-          <p>Create the account used to sign in.</p>
-        </ng-template>
-      </el-step>
-      <el-step value="plan" label="Plan" description="Billing period" completed>
-        <ng-template elStepContent>
-          <p>Choose a plan.</p>
-        </ng-template>
-      </el-step>
-      <el-step value="review" label="Review">
-        <ng-template elStepContent>
-          <p>Review and finish.</p>
-        </ng-template>
-      </el-step>
-    </el-stepper>
-    <ng-template #standards>
-      <p>
-        Step buttons use <code>aria-current="step"</code> on the active step. Inactive panel
-        content is not mounted until its step is selected.
-      </p>
-    </ng-template>
+    <div class="docs-stack docs-page__full">
+      <el-stepper #setup [(value)]="step" ariaLabel="Connect a bank account">
+        <el-step value="bank" label="Bank" [completed]="step() !== 'bank'">
+          <ng-template elStepContent><p>Pick the bank that holds your payout account.</p></ng-template>
+        </el-step>
+        <el-step value="account" label="Account" [completed]="step() === 'confirm'">
+          <ng-template elStepContent><p>Enter the IBAN and the name on the account.</p></ng-template>
+        </el-step>
+        <el-step value="confirm" label="Confirm">
+          <ng-template elStepContent><p>Payouts start on the next working day.</p></ng-template>
+        </el-step>
+      </el-stepper>
+      <div class="docs-row">
+        <el-button variant="outline" [disabled]="setup.isFirst()" (click)="setup.previous()">Back</el-button>
+        <el-button [disabled]="setup.isLast()" (click)="setup.next()">Next</el-button>
+      </div>
+    </div>
   </app-docs-example>
 
   <section>
@@ -56,25 +43,25 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code> for the check mark. The CLI adds it.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -86,211 +73,171 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Import the stepper, step, and content directive. Put panel markup in
-      <code>&lt;ng-template elStepContent&gt;</code>
-      so inactive steps are not created. Optional
-      <code>elStepLabel</code>
-      templates replace the text label.
+      <code>[(value)]</code> is the <code>value</code> of the current step. The stepper has no buttons of its
+      own: take a template reference and call <code>next()</code> and <code>previous()</code> from yours. Only
+      the current step's <code>elStepContent</code> exists.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="vertical">Vertical</h2>
-    <app-docs-example [code]="verticalCode">
-      <el-stepper
-        [value]="vertical()"
-        (valueChange)="vertical.set($event)"
-        orientation="vertical"
-        ariaLabel="Onboarding"
-      >
-        <el-step value="account" label="Account" description="Name and email">
-          <ng-template elStepContent>
-            <p>Account details.</p>
-          </ng-template>
-        </el-step>
-        <el-step value="plan" label="Plan">
-          <ng-template elStepContent>
-            <p>Plan selection.</p>
-          </ng-template>
-        </el-step>
-        <el-step value="review" label="Review">
-          <ng-template elStepContent>
-            <p>Summary.</p>
-          </ng-template>
-        </el-step>
-      </el-stepper>
-      <ng-template #standards>
-        <p>
-          Vertical layout places the panel beside the step list. Arrow Up/Down move between
-          step buttons when the list has focus.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="linear">Linear</h2>
+    <h2 id="check-a-step-before-going-on">Check a step before going on</h2>
+    <p class="docs-page__section-lead">
+      <code>linear</code> lets people go back, or one step ahead, but not skip. Whether a step is finished is up
+      to you: turn off your "Next" button until it is, and set <code>completed</code> to show a check
+      mark.
+    </p>
     <app-docs-example [code]="linearCode">
-      <el-stepper
-        [value]="linear()"
-        (valueChange)="linear.set($event)"
-        linear
-        ariaLabel="Linear onboarding"
-      >
-        <el-step value="account" label="Account">
-          <ng-template elStepContent>
-            <p>Start here. Next is allowed; Review is not yet.</p>
-          </ng-template>
-        </el-step>
-        <el-step value="plan" label="Plan">
-          <ng-template elStepContent>
-            <p>Plan is the next step.</p>
-          </ng-template>
-        </el-step>
-        <el-step value="review" label="Review">
-          <ng-template elStepContent>
-            <p>Review unlocks after Plan.</p>
-          </ng-template>
-        </el-step>
-      </el-stepper>
-      <ng-template #standards>
-        <p>
-          With <code>linear</code>, you can only move to the current step, previous steps, or
-          the next one. Skipped steps stay disabled and expose <code>aria-disabled</code>.
-        </p>
-      </ng-template>
+      <div class="docs-stack docs-page__full">
+        <el-stepper #order linear [(value)]="orderStep" ariaLabel="Invite a colleague">
+          <el-step value="email" label="Email" [completed]="validEmail()">
+            <ng-template elStepContent>
+              <div class="docs-stack docs-page__narrow">
+                <el-label htmlFor="step-email">Work email</el-label>
+                <el-input inputId="step-email" type="email" [(value)]="email" placeholder="name@northfield.example" />
+              </div>
+            </ng-template>
+          </el-step>
+          <el-step value="role" label="Role" [disabled]="!validEmail()">
+            <ng-template elStepContent><p>{{ email() }} can read invoices, but not send them.</p></ng-template>
+          </el-step>
+        </el-stepper>
+        <div class="docs-row">
+          <el-button variant="outline" [disabled]="order.isFirst()" (click)="order.previous()">Back</el-button>
+          <el-button [disabled]="order.isLast() || !validEmail()" (click)="order.next()">Next</el-button>
+        </div>
+      </div>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="custom-labels">Custom labels</h2>
-    <app-docs-example [code]="customLabelsCode">
-      <el-stepper
-        [value]="iconDemo()"
-        (valueChange)="iconDemo.set($event)"
-        ariaLabel="Checkout"
-      >
-        <el-step value="account">
-          <ng-template elStepLabel>
-            <el-icon name="user" size="sm" />
-            Account
-          </ng-template>
-          <ng-template elStepContent>
-            <p>Sign-in details.</p>
-          </ng-template>
+    <h2 id="put-the-steps-on-the-side">Put the steps on the side</h2>
+    <p class="docs-page__section-lead">
+      <code>orientation="vertical"</code> suits steps with a <code>description</code> or long names. The arrow
+      keys then are <kbd>↓</kbd> and <kbd>↑</kbd>.
+    </p>
+    <app-docs-example [code]="verticalCode">
+      <el-stepper orientation="vertical" [(value)]="importStep" ariaLabel="Import customers" class="docs-page__full">
+        <el-step value="file" label="File" description="CSV or Excel" completed>
+          <ng-template elStepContent><p>customers.csv, 214 rows</p></ng-template>
         </el-step>
-        <el-step value="shipping">
-          <ng-template elStepLabel>
-            <el-icon name="truck" size="sm" />
-            Shipping
-          </ng-template>
-          <ng-template elStepContent>
-            <p>Delivery address.</p>
-          </ng-template>
+        <el-step value="columns" label="Columns" description="Match them to fields">
+          <ng-template elStepContent><p>5 of 6 columns were matched by name.</p></ng-template>
+        </el-step>
+        <el-step value="import" label="Import" description="Takes about a minute">
+          <ng-template elStepContent><p>Nothing is saved until you start the import.</p></ng-template>
         </el-step>
       </el-stepper>
-      <ng-template #standards>
-        <p>
-          Custom label templates replace the string label. Decorative icons should be
-          <code>aria-hidden</code>; the step button still needs visible text.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="inside-a-dialog">Inside a dialog</h2>
-    <app-docs-example [code]="wizardCode">
-      <el-button (click)="wizardOpen.set(true)">Open wizard</el-button>
-      <el-dialog
-        [open]="wizardOpen()"
-        (openChange)="wizardOpen.set($event)"
-        title="Workspace setup"
-        size="lg"
-      >
+    <h2 id="use-it-in-a-dialog">Use it in a dialog</h2>
+    <p class="docs-page__section-lead">
+      Put the buttons in <code>elDialogFooter</code>, so they stay in view.
+      <code>size="lg"</code> leaves room for the labels.
+    </p>
+    <app-docs-example [code]="dialogCode">
+      <el-button variant="outline" (click)="wizardOpen.set(true)">Set up the workspace</el-button>
+      <el-dialog [(open)]="wizardOpen" title="Set up the workspace" size="lg">
         <div elDialogContent>
-          <el-stepper
-            #stepper
-            [value]="wizardStep()"
-            (valueChange)="wizardStep.set($event)"
-            ariaLabel="Workspace setup"
-          >
-            <el-step value="account" label="Account">
-              <ng-template elStepContent>
-                <p>Account details.</p>
-              </ng-template>
+          <el-stepper #wizard [(value)]="wizardStep" ariaLabel="Set up the workspace">
+            <el-step value="name" label="Name">
+              <ng-template elStepContent><p>The name is on every invoice you send.</p></ng-template>
             </el-step>
-            <el-step value="plan" label="Plan">
-              <ng-template elStepContent>
-                <p>Plan selection.</p>
-              </ng-template>
+            <el-step value="logo" label="Logo">
+              <ng-template elStepContent><p>PNG or SVG, at least 200 pixels wide.</p></ng-template>
             </el-step>
-            <el-step value="review" label="Review">
-              <ng-template elStepContent>
-                <p>Summary.</p>
-              </ng-template>
+            <el-step value="team" label="Team">
+              <ng-template elStepContent><p>You can invite people later.</p></ng-template>
             </el-step>
           </el-stepper>
         </div>
         <div elDialogFooter>
-          <el-button
-            variant="ghost"
-            [disabled]="stepper.isFirst()"
-            (click)="stepper.previous()"
-          >
-            Back
-          </el-button>
-          @if (stepper.isLast()) {
-            <el-button (click)="wizardOpen.set(false)">Create</el-button>
+          <el-button variant="ghost" [disabled]="wizard.isFirst()" (click)="wizard.previous()">Back</el-button>
+          @if (wizard.isLast()) {
+            <el-button (click)="wizardOpen.set(false)">Create workspace</el-button>
           } @else {
-            <el-button (click)="stepper.next()">Next</el-button>
+            <el-button (click)="wizard.next()">Next</el-button>
           }
         </div>
       </el-dialog>
-      <ng-template #standards>
-        <p>
-          Compose with <a routerLink="/components/dialog">Dialog</a> for a wizard. Focus stays
-          trapped in the dialog; Back/Next buttons in the footer drive
-          <code>previous()</code> and <code>next()</code>.
-        </p>
-      </ng-template>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-stepper</h3>
-    <app-props-table [props]="stepperProps" />
-    <h3>el-step</h3>
-    <app-props-table [props]="stepProps" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>Step list uses tab-like buttons with <code>aria-current="step"</code> on the active step.</li>
-      <li>Inactive step panels are not mounted until selected.</li>
-      <li>Linear mode disables steps more than one ahead with <code>aria-disabled</code>.</li>
-    </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/tabs/" target="_blank" rel="noreferrer">APG Tabs (step pattern)</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
+    <p class="docs-page__not-supported">
+      Not supported yet: an error state for a step, optional steps, and checking a form for you.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>el-stepper inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>el-step inputs</h3>
+    <app-props-table [props]="stepProps" />
+    <h3>Outputs</h3>
+    <p><code>valueChange</code> (<code>string</code>), the change half of <code>[(value)]</code>.</p>
+    <h3>Content</h3>
+    <ul>
+      <li><code>ng-template elStepContent</code>: the step.</li>
+      <li><code>ng-template elStepLabel</code>: replaces <code>label</code>.</li>
+    </ul>
+    <h3>Methods</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code>
-      and edit the BRAND block, or override
-      <code>--el-color-primary</code>
-      on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a>
-      for the full token list.
+      <code>next()</code>, <code>previous()</code>, <code>isFirst()</code>, <code>isLast()</code>. Steps that
+      are <code>disabled</code> are skipped.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The steps are buttons in a <code>role="group"</code> named by <code>ariaLabel</code>. The current one has <code>aria-current="step"</code>.
+      </li>
+      <li>
+        The content is a <code>role="region"</code> named by its step.
+      </li>
+      <li>
+        <code>next()</code> does not move focus. After a click on your own button, focus stays on that button.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>→</kbd> / <kbd>←</kbd></td>
+          <td>Goes to the next or previous step. <kbd>↓</kbd> and <kbd>↑</kbd> when vertical.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>Goes to the first or last step that is open.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Current and finished steps: <code>--el-color-primary</code>, <code>--el-color-on-primary</code>
+      </li>
+      <li>
+        Other steps and lines: <code>--el-color-outline-variant</code>, <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>
+        Skipped steps: <code>--el-color-disabled</code>
+      </li>
+    </ul>
+    <p>
+      Override them on a wrapper to change everything inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

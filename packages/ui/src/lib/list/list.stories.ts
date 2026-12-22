@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect } from 'storybook/test';
+// Storybook loads the tokens globally; the vitest runner does not, and the
+// lines between rows take their width from them.
+import '../../styles/tokens.scss';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ElAvatar } from '../avatar/avatar';
 import { ElButton } from '../button/button';
@@ -73,7 +76,16 @@ const meta: Meta<ElList> = {
 export default meta;
 type Story = StoryObj<ElList>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    // A line under every row but the last.
+    const lines = [...canvasElement.querySelectorAll('li')].map(
+      (row) => getComputedStyle(row).borderBottomStyle,
+    );
+    await expect(lines.slice(0, -1).every((line) => line === 'solid')).toBe(true);
+    await expect(lines.at(-1)).toBe('none');
+  },
+};
 
 export const PlainText: Story = {
   render: () => ({
