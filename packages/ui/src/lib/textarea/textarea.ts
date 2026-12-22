@@ -11,10 +11,20 @@ import {
   input,
   model,
   numberAttribute,
+  output,
   viewChild,
 } from '@angular/core';
 
 export type ElTextareaSize = 'sm' | 'md' | 'lg';
+
+/**
+ * A validation error as Angular signal forms pass it to a control: a `kind` such as
+ * `required`, and an optional `message`.
+ */
+export interface ElTextareaError {
+  readonly kind: string;
+  readonly message?: string;
+}
 export type ElTextareaResize = 'none' | 'vertical' | 'horizontal' | 'both';
 
 let nextTextareaId = 0;
@@ -44,12 +54,17 @@ export function clampTextareaHeight(
     '[class.el-textarea--md]': 'size() === "md"',
     '[class.el-textarea--lg]': 'size() === "lg"',
     '[class.el-textarea--disabled]': 'disabled()',
-    '[class.el-textarea--readonly]': 'readOnly()',
-    '[class.el-textarea--error]': 'error()',
+    '[class.el-textarea--readonly]': 'isReadOnly()',
+    '[class.el-textarea--error]': 'showError()',
     '[class.el-textarea--autosize]': 'autosize()',
   },
 })
 export class ElTextarea {
+  /**
+   * The text. Two-way with `[(value)]`, and the value Angular forms read and write: the
+   * component is a signal forms `FormValueControl`, so `[formField]`, `formControlName`,
+   * `[formControl]` and `ngModel` bind to it without a `ControlValueAccessor`.
+   */
   readonly value = model('');
   readonly size = input<ElTextareaSize>('md');
   readonly placeholder = input('');
@@ -68,13 +83,36 @@ export class ElTextarea {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly readOnly = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
+  /** Shows the error state now, whatever the form says. */
   readonly error = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms. The error state shows once the control is also `touched`. */
+  readonly invalid = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms: the user has left the control at least once. */
+  readonly touched = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms: the value was changed by the user. */
+  readonly dirty = input(false, { transform: booleanAttribute });
+  /** Set by Angular signal forms; read them with `errors()` to show messages. */
+  readonly errors = input<readonly ElTextareaError[]>([]);
+  /** Same as `readOnly`; the name Angular signal forms bind. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   readonly inputId = input('');
   readonly name = input('');
   readonly autocomplete = input('');
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input('');
   readonly ariaDescribedby = input('');
+
+  /** Fires when focus leaves the control, so forms mark it touched. */
+  readonly touch = output<void>();
+
+  protected readonly isReadOnly = computed(
+    () => this.readOnly() || this.readonly(),
+  );
+
+  /** `error`, or an invalid value the user has already left. */
+  readonly showError = computed(
+    () => this.error() || (this.invalid() && this.touched()),
+  );
 
   private readonly textareaRef =
     viewChild<ElementRef<HTMLTextAreaElement>>('textarea');
@@ -131,7 +169,7 @@ export class ElTextarea {
   }
 
   protected onInput(event: Event): void {
-    if (this.disabled() || this.readOnly()) {
+    if (this.disabled() || this.isReadOnly()) {
       return;
     }
     const el = event.target as HTMLTextAreaElement;
@@ -141,8 +179,13 @@ export class ElTextarea {
     }
   }
 
-  focus(): void {
-    this.textareaRef()?.nativeElement.focus();
+  protected onBlur(): void {
+    this.touch.emit();
+  }
+
+  /** Focuses the native textarea. Signal forms call this to focus the first invalid control. */
+  focus(options?: FocusOptions): void {
+    this.textareaRef()?.nativeElement.focus(options);
   }
 
   private fitToContent(el: HTMLTextAreaElement): void {

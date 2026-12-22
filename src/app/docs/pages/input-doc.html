@@ -183,6 +183,42 @@
   </section>
 
   <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-input</code> works with Angular signal forms (<code>[formField]</code>), reactive
+      forms (<code>formControlName</code>, <code>[formControl]</code>) and template-driven forms
+      (<code>ngModel</code>) without a value accessor. The form sets the value,
+      <code>disabled</code>, <code>required</code>, <code>readonly</code> and the validation state;
+      the error border and <code>aria-invalid</code> appear once an invalid field has been left.
+      Press Send with the field empty: focus moves to it. <code>novalidate</code> on the form
+      keeps the browser's own bubbles out of the way, because the form shows the messages.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-field-demo docs-page__narrow" novalidate (submit)="sendInvite($event)">
+        <el-label htmlFor="ex-invite" required>Invite by email</el-label>
+        <el-input
+          [formField]="invite.email"
+          type="email"
+          placeholder="name@company.com"
+          inputId="ex-invite"
+          [ariaDescribedby]="inviteError() ? 'ex-invite-error' : ''"
+        />
+        @if (inviteError(); as message) {
+          <el-form-error id="ex-invite-error">{{ message }}</el-form-error>
+        }
+        <div>
+          <el-button type="submit" size="sm">Send invite</el-button>
+        </div>
+        @if (invited()) {
+          <p class="docs-page__section-lead" role="status">Invite sent to {{ invited() }}.</p>
+        }
+      </form>
+    </app-docs-example>
+    <p>The same field in the other two kinds of forms:</p>
+    <app-code-block [code]="otherFormsCode" language="html" />
+  </section>
+
+  <section>
     <h2 id="lock-a-value">Lock a value</h2>
     <p class="docs-page__section-lead">
       <code>readOnly</code> keeps the field focusable and its text selectable, which suits values
@@ -233,6 +269,12 @@
       <code>valueChange</code> (<code>string</code>) fires on every keystroke with the masked text.
       It is the change half of <code>[(value)]</code> and doesn't fire while
       <code>disabled</code> or <code>readOnly</code>.
+      <code>touch</code> fires when focus leaves the field; forms use it to mark it touched.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the native input. Signal forms call it from
+      <code>focusBoundControl()</code>.
     </p>
     <h3>Content</h3>
     <ul>

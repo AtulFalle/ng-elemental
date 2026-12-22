@@ -76,6 +76,15 @@ ui/textarea/textarea.scss`;
   protected readonly autosizeCode = `<el-label htmlFor="reply">Reply to ticket #4182</el-label>
 <el-textarea [(value)]="reply" autosize [rows]="2" [maxRows]="6" inputId="reply" />`;
 
+  protected readonly formsCode = `<!-- Signal forms: form(model, (path) => required(path.reason)) -->
+<el-textarea [formField]="cancel.reason" ariaLabel="Why are you cancelling?" />
+
+<!-- Reactive forms -->
+<el-textarea formControlName="reason" ariaLabel="Why are you cancelling?" />
+
+<!-- Template-driven forms -->
+<el-textarea name="reason" [(ngModel)]="reason" required ariaLabel="Why are you cancelling?" />`;
+
   protected readonly validationCode = `<el-label htmlFor="cancel" required>Why are you cancelling?</el-label>
 <el-textarea
   [(value)]="reason"
@@ -189,7 +198,27 @@ invalid = computed(() => this.reason().trim().length === 0);`;
       type: 'boolean',
       default: 'false',
       description:
-        'Error border and aria-invalid. Pair with el-form-error for the message.',
+        'Error border and aria-invalid now, whatever the form says. Pair with el-form-error for the message.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the control is invalid and touched.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElTextareaError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind and an optional message.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'Same as readOnly; the name signal forms bind.',
     },
     {
       name: 'inputId',

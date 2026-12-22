@@ -5,6 +5,8 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { email, form, FormField, required } from '@angular/forms/signals';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import { ElIcon } from '@ng-elemental/ui/icon/icon';
 import { ElInput, ElInputPrefix, ElInputSuffix } from '@ng-elemental/ui/input/input';
@@ -22,6 +24,8 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    FormField,
+    ElButton,
     ElFormError,
     ElIcon,
     ElInput,
@@ -54,6 +58,30 @@ export class InputDocPage {
   protected readonly customerSearch = signal('');
   protected readonly phone = signal('');
   protected readonly vat = signal('DE12345');
+
+  private readonly inviteModel = signal({ email: '' });
+  protected readonly invite = form(this.inviteModel, (path) => {
+    required(path.email, { message: 'Enter an email address.' });
+    email(path.email, { message: 'Enter an address like name@company.com.' });
+  });
+  protected readonly invited = signal('');
+  protected readonly inviteError = computed(() => {
+    const field = this.invite.email();
+    return field.touched() && field.invalid()
+      ? (field.errors()[0]?.message ?? '')
+      : '';
+  });
+
+  protected sendInvite(event: Event): void {
+    event.preventDefault();
+    this.invite().markAsTouched();
+    const first = this.invite().errorSummary()[0];
+    if (first) {
+      first.fieldTree().focusBoundControl();
+      return;
+    }
+    this.invited.set(this.inviteModel().email);
+  }
 
   protected readonly vatInvalid = computed(
     () => !/^[A-Z]{2}\d{8,12}$/.test(this.vat().trim()),
@@ -137,6 +165,50 @@ ui/input/input.scss`;
 // component
 vatInvalid = computed(() => !/^[A-Z]{2}\\d{8,12}$/.test(this.vat().trim()));`;
 
+  protected readonly formCode = `<form novalidate (submit)="send($event)">
+  <el-label htmlFor="invite" required>Invite by email</el-label>
+  <el-input
+    [formField]="invite.email"
+    type="email"
+    inputId="invite"
+    [ariaDescribedby]="error() ? 'invite-error' : ''"
+  />
+  @if (error(); as message) {
+    <el-form-error id="invite-error">{{ message }}</el-form-error>
+  }
+  <el-button type="submit" size="sm">Send invite</el-button>
+</form>
+
+// component
+import { email, form, FormField, required } from '@angular/forms/signals';
+
+model = signal({ email: '' });
+invite = form(this.model, (path) => {
+  required(path.email, { message: 'Enter an email address.' });
+  email(path.email, { message: 'Enter an address like name@company.com.' });
+});
+error = computed(() => {
+  const field = this.invite.email();
+  return field.touched() && field.invalid() ? field.errors()[0]?.message ?? '' : '';
+});
+
+send(event: Event) {
+  event.preventDefault();
+  this.invite().markAsTouched();
+  // Focus the first invalid field
+  this.invite().errorSummary()[0]?.fieldTree().focusBoundControl();
+}`;
+
+  protected readonly otherFormsCode = `<!-- Reactive forms -->
+<form [formGroup]="team">
+  <el-input formControlName="email" type="email" ariaLabel="Invite by email" />
+</form>
+
+<!-- Template-driven forms -->
+<form>
+  <el-input name="email" [(ngModel)]="email" required type="email" ariaLabel="Invite by email" />
+</form>`;
+
   protected readonly statesCode = `<el-label htmlFor="invoice">Invoice number</el-label>
 <el-input value="INV-2026-0418" readOnly inputId="invoice" />
 
@@ -201,7 +273,33 @@ vatInvalid = computed(() => !/^[A-Z]{2}\\d{8,12}$/.test(this.vat().trim()));`;
       name: 'error',
       type: 'boolean',
       default: 'false',
-      description: 'Error border and aria-invalid="true".',
+      description: 'Error border and aria-invalid="true" now, whatever the form says.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'Native required. Forms set it from their required rule or validator.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the control is invalid and touched.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElInputError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind and an optional message.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'Same as readOnly; the name signal forms bind.',
     },
     {
       name: 'inputId',

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElInput` and `ElTextarea` work with Angular forms: signal forms (`[formField]`), reactive forms (`formControlName`, `[formControl]`) and template-driven forms (`ngModel`), with no `ControlValueAccessor`. Both are signal forms `FormValueControl`s: `value` stays a `model()`, so `[(value)]` keeps working. New inputs the forms set: `invalid`, `touched`, `dirty`, `errors`, `readonly` and, on `el-input`, `required`. A `touch` output fires on blur, and `focus()` lets signal forms focus the first invalid control. The error border and `aria-invalid` show when the control is invalid and touched, or when `error` is set
 - CLI: `add icon/<name>` (`add icon/calendar`, several at once, or next to components) copies `icon` when it is missing, and adds the icon to an older `icons.ts` without touching the rest of the file. Font Awesome names such as `icon/gear` find our icon. `searchIcons`, `findIcon` and `listIcons` are exported
 - MCP: `search_icons` finds icons by name or meaning ("bin" finds trash) and returns the const to import and the CLI command
 - Docs: `/docs/icons` lists every icon of the set. Search finds an icon by name, other name or meaning ("bin" finds trash), size and line width controls show it at 16, 18 or 20 px, and the selected icon shows its markup and its import to copy
@@ -50,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ElInput`: typing in an `email` field no longer throws "setSelectionRange … does not support selection"; the caret is only restored for types that have one
 - `ElTree`: a click or a key in a nested `el-tree-item` no longer counts for every item around it. `activated` reported the outermost folder, and the arrow keys jumped. Enter and Space on a button in a row now press that button
 - `ElCarousel`: `peek` shows the edges of the slides beside the current one. The space between slides was as wide as the peek, so they were just out of view
 - `ElList`: `divided` draws its lines between the rows again
