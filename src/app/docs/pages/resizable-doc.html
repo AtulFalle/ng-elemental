@@ -7,37 +7,29 @@
       </div>
     </div>
     <p class="docs-lead">
-      Split panes with a draggable, keyboard-accessible handle. The group owns
-      sizes; panels expose min/max; the handle emits pointer and key deltas.
+      Panes next to or on top of each other, with a handle between them that people can drag. Use it where
+      the best split depends on the content, such as a list beside its detail. For a menu that only folds
+      away, use <a routerLink="/docs/components/sidebar">Sidebar</a>.
     </p>
   </header>
 
-  <app-docs-example [code]="defaultCode">
-    <el-resizable
-      style="width: 100%; height: 12rem; border: var(--el-border-width) solid var(--el-color-outline-variant); border-radius: var(--el-radius-sm)"
-    >
-      <el-resizable-panel [defaultSize]="32" [min]="15">
-        <div
-          style="display: flex; align-items: center; justify-content: center; height: 100%; background: var(--el-color-surface-container)"
-        >
-          Sidebar
-        </div>
+  <app-docs-example [code]="heroCode">
+    <el-resizable class="frame">
+      <el-resizable-panel [defaultSize]="38" [min]="25" [max]="60">
+        <ul class="pane pane--list">
+          @for (ticket of tickets; track ticket.id) {
+            <li><strong>{{ ticket.id }}</strong><span>{{ ticket.subject }}</span></li>
+          }
+        </ul>
       </el-resizable-panel>
-      <el-resizable-handle />
-      <el-resizable-panel [min]="20">
-        <div
-          style="display: flex; align-items: center; justify-content: center; height: 100%; background: var(--el-color-surface-container-low)"
-        >
-          Main
+      <el-resizable-handle ariaLabel="Width of the ticket list" />
+      <el-resizable-panel [min]="30">
+        <div class="pane">
+          <strong>Card charged twice for March</strong>
+          <p>I see two payments of €49.00 on 3 March. Can you return one of them?</p>
         </div>
       </el-resizable-panel>
     </el-resizable>
-    <ng-template #standards>
-      <p>
-        The handle is a focusable separator with <code>role="separator"</code> and
-        <code>aria-orientation</code>. Arrow keys resize; Home and End jump to min/max.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -50,17 +42,20 @@
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            No other components needed.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -72,213 +67,158 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Place a handle between two panels. Arrow keys nudge 2%; Home and End jump
-      to that split’s min and max. Sizes stay in percents — they are not
-      persisted.
+      Put a handle between two panels. Sizes are percentages of the group: <code>defaultSize</code> is
+      where a panel starts, and panels without one share the rest. The group is 12rem high unless you set
+      a <code>height</code>.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="vertical">Vertical</h2>
-    <app-docs-example [code]="verticalCode">
-      <el-resizable
-        orientation="vertical"
-        style="width: 100%; height: 16rem; border: var(--el-border-width) solid var(--el-color-outline-variant); border-radius: var(--el-radius-sm)"
-      >
-        <el-resizable-panel [defaultSize]="40" [min]="20">
-          <div
-            style="display: flex; align-items: center; justify-content: center; height: 100%; background: var(--el-color-surface-container)"
-          >
-            Top
-          </div>
-        </el-resizable-panel>
-        <el-resizable-handle />
-        <el-resizable-panel [min]="20">
-          <div
-            style="display: flex; align-items: center; justify-content: center; height: 100%; background: var(--el-color-surface-container-low)"
-          >
-            Bottom
-          </div>
-        </el-resizable-panel>
-      </el-resizable>
-      <ng-template #standards>
-        <p>
-          Vertical orientation swaps the resize axis. Up/Down arrows nudge the split instead
-          of Left/Right.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="min-max">Min / max</h2>
-    <app-docs-example [code]="minMaxCode">
-      <p>The first pane cannot shrink below 25% or grow above 60%.</p>
-      <el-resizable
-        style="width: 100%; height: 12rem; border: var(--el-border-width) solid var(--el-color-outline-variant); border-radius: var(--el-radius-sm)"
-      >
-        <el-resizable-panel [defaultSize]="40" [min]="25" [max]="60">
-          <div
-            style="display: flex; align-items: center; justify-content: center; height: 100%; background: var(--el-color-surface-container)"
-          >
-            25–60%
-          </div>
-        </el-resizable-panel>
-        <el-resizable-handle />
-        <el-resizable-panel [min]="20">
-          <div
-            style="display: flex; align-items: center; justify-content: center; height: 100%; background: var(--el-color-surface-container-low)"
-          >
-            Rest
-          </div>
-        </el-resizable-panel>
-      </el-resizable>
-      <ng-template #standards>
-        <p>
-          Min and max clamp keyboard and pointer resizing so panes never collapse below a
-          usable size.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="split-pane-layout">Split pane layout</h2>
+    <h2 id="set-limits">Set limits</h2>
     <p class="docs-page__section-lead">
-      There is no separate split-pane component: a split pane is a resizable
-      group, and a three-pane layout is a group inside a panel of another
-      group. Give each handle its own <code>ariaLabel</code> so the separators
-      can be told apart. Sizes reset on reload; the group does not persist them.
+      Dragging stops at <code>min</code> and <code>max</code> of the panels on both sides. Every panel has a
+      <code>min</code> of 10 by default, so none can disappear.
     </p>
-    <app-docs-example [code]="splitPaneCode">
-      <el-resizable
-        style="width: 100%; height: 18rem; border: var(--el-border-width) solid var(--el-color-outline-variant); border-radius: var(--el-radius-sm); font-size: 0.8125rem"
-      >
-        <el-resizable-panel [defaultSize]="30" [min]="15" [max]="45">
-          <nav
-            aria-label="Changed files"
-            style="flex: 1; box-sizing: border-box; padding: 0.75rem; overflow: auto; background: var(--el-color-surface-container-low)"
-          >
-            <ul style="margin: 0; padding: 0; list-style: none; display: grid; gap: 0.375rem">
-              @for (file of changedFiles; track file) {
-                <li
-                  [title]="file"
-                  style="font-family: var(--el-font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"
-                >
-                  {{ file }}
-                </li>
-              }
-            </ul>
-          </nav>
+    <app-docs-example [code]="limitCode">
+      <el-resizable class="frame frame--low">
+        <el-resizable-panel [defaultSize]="40" [min]="25" [max]="60">
+          <div class="pane pane--center">25 to 60%</div>
         </el-resizable-panel>
-        <el-resizable-handle ariaLabel="Resize file list" />
+        <el-resizable-handle ariaLabel="Width of the first pane" />
         <el-resizable-panel [min]="40">
-          <el-resizable orientation="vertical" style="flex: 1">
-            <el-resizable-panel [defaultSize]="62" [min]="30">
-              <div
-                role="region"
-                aria-label="Diff"
-                style="flex: 1; box-sizing: border-box; padding: 0.75rem; overflow: auto; font-family: var(--el-font-mono)"
-              >
-                <div style="padding: 0 0.25rem; background: var(--el-color-error-container); color: var(--el-color-on-error-container)">
-                  - const total = items.reduce((s, i) =&gt; s + i.price, 0);
-                </div>
-                <div style="padding: 0 0.25rem; background: var(--el-color-success-container); color: var(--el-color-on-success-container)">
-                  + const total = sumMoney(items.map((i) =&gt; i.price));
-                </div>
+          <div class="pane pane--center pane--muted">At least 40%</div>
+        </el-resizable-panel>
+      </el-resizable>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="nest-groups-for-three-panes">Nest groups for three panes</h2>
+    <p class="docs-page__section-lead">
+      A panel can hold another group. <code>orientation="vertical"</code> stacks its panes. Give each handle
+      its own <code>ariaLabel</code>.
+    </p>
+    <app-docs-example [code]="nestedCode">
+      <el-resizable class="frame frame--tall">
+        <el-resizable-panel [defaultSize]="30" [min]="20" [max]="45">
+          <ul class="pane pane--files pane--muted">
+            @for (file of changedFiles; track file) {
+              <li [title]="file">{{ file }}</li>
+            }
+          </ul>
+        </el-resizable-panel>
+        <el-resizable-handle ariaLabel="Width of the file list" />
+        <el-resizable-panel [min]="40">
+          <el-resizable orientation="vertical" class="fill">
+            <el-resizable-panel [defaultSize]="60" [min]="30">
+              <div class="pane pane--code">
+                <div class="removed">- const total = items.reduce((s, i) =&gt; s + i.price, 0);</div>
+                <div class="added">+ const total = sumMoney(items.map((i) =&gt; i.price));</div>
               </div>
             </el-resizable-panel>
-            <el-resizable-handle ariaLabel="Resize comments" />
+            <el-resizable-handle ariaLabel="Height of the comments" />
             <el-resizable-panel [min]="20">
-              <div
-                role="region"
-                aria-label="Comments"
-                style="flex: 1; box-sizing: border-box; padding: 0.75rem; overflow: auto; background: var(--el-color-surface-container-low)"
-              >
-                <strong>Lena:</strong> sumMoney rounds per item. Is that what
-                finance expects for discounts?
+              <div class="pane pane--muted">
+                <strong>Lena</strong>
+                <p>sumMoney rounds per item. Is that what finance expects for discounts?</p>
               </div>
             </el-resizable-panel>
           </el-resizable>
         </el-resizable-panel>
       </el-resizable>
-      <ng-template #standards>
-        <p>
-          Each handle is its own separator in the Tab order, named "Resize file
-          list" and "Resize comments". Left/Right move the outer split and
-          Up/Down the inner one.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="custom-handle">Custom handle</h2>
-    <app-docs-example [code]="handleSlotCode">
-      <p>Project into the handle to replace the default line.</p>
-      <el-resizable
-        style="width: 100%; height: 12rem; border: var(--el-border-width) solid var(--el-color-outline-variant); border-radius: var(--el-radius-sm)"
-      >
-        <el-resizable-panel [defaultSize]="30" [min]="15">
-          <div
-            style="display: flex; align-items: center; justify-content: center; height: 100%; background: var(--el-color-surface-container)"
-          >
-            A
-          </div>
+    <h2 id="show-a-grip">Show a grip</h2>
+    <p class="docs-page__section-lead">
+      Content in <code>el-resizable-handle</code> is drawn on the line. Use it to show that the line can be
+      moved. <code>disabled</code> on the handle locks the split.
+    </p>
+    <app-docs-example [code]="gripCode">
+      <el-resizable class="frame frame--low">
+        <el-resizable-panel [defaultSize]="50">
+          <div class="pane pane--center">Before</div>
         </el-resizable-panel>
-        <el-resizable-handle ariaLabel="Resize panes">
-          <span
-            style="display: inline-block; width: 0.25rem; height: 1.5rem; border-radius: var(--el-radius-full); background: var(--el-color-outline)"
-          ></span>
-        </el-resizable-handle>
-        <el-resizable-panel [min]="20">
-          <div
-            style="display: flex; align-items: center; justify-content: center; height: 100%; background: var(--el-color-surface-container-low)"
-          >
-            B
-          </div>
+        <el-resizable-handle ariaLabel="Compare before and after"><span class="grip"></span></el-resizable-handle>
+        <el-resizable-panel>
+          <div class="pane pane--center pane--muted">After</div>
         </el-resizable-panel>
       </el-resizable>
-      <ng-template #standards>
-        <p>
-          Custom handle visuals are decorative. Pass <code>ariaLabel</code> on the handle so
-          the separator keeps an accessible name.
-        </p>
-      </ng-template>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>ElResizable</h3>
-    <app-props-table [props]="groupProps" />
-    <h3>ElResizablePanel</h3>
-    <app-props-table [props]="panelProps" />
-    <h3>ElResizableHandle</h3>
-    <app-props-table [props]="handleProps" />
-  </section>
-
-  <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <ul>
-      <li>Handle uses <code>role="separator"</code> with <code>aria-orientation</code>.</li>
-      <li>Arrow keys nudge 2%; Home and End jump to min and max.</li>
-      <li>Pointer drag and keyboard resize share the same min/max constraints.</li>
-    </ul>
-    <p>
-      References:
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/" target="_blank" rel="noreferrer">APG Window Splitter</a>,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer">A11Y Project Checklist</a>.
+    <p class="docs-page__not-supported">
+      Not supported yet: remembering the sizes (they go back to <code>defaultSize</code> on reload, and there is no output for
+      them), sizes in pixels, folding a pane away, and dragging in right-to-left layouts.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>el-resizable inputs</h3>
+    <app-props-table [props]="groupProps" />
+    <h3>el-resizable-panel inputs</h3>
+    <app-props-table [props]="panelProps" />
+    <h3>el-resizable-handle inputs</h3>
+    <app-props-table [props]="handleProps" />
+    <h3>Outputs</h3>
+    <p>None.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Each handle is a focusable <code>role="separator"</code> named by <code>ariaLabel</code>, "Resize" by
+        default. Its value is the size of the pane before it, read as "38 percent", with
+        <code>aria-valuemin</code> and <code>aria-valuemax</code> from the limits.
+      </li>
+      <li>
+        <code>aria-orientation</code> is the direction of the line: <code>vertical</code> between panes that
+        sit side by side.
+      </li>
+      <li>
+        The line is thin, but 0.75rem around it can be grabbed.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>←</kbd> / <kbd>→</kbd></td>
+          <td>Panes side by side: moves the line by 2%.</td>
+        </tr>
+        <tr>
+          <td><kbd>↑</kbd> / <kbd>↓</kbd></td>
+          <td>Panes on top of each other: moves the line by 2%.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>Makes the first pane as small or as large as the limits allow.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Line: <code>--el-color-outline-variant</code>, <code>--el-border-width</code>
+      </li>
+      <li>
+        Focus: <code>--el-color-primary</code>
+      </li>
+    </ul>
     <p>
-      The handle line uses <code>--el-color-outline-variant</code>. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Panes have no background or border. Style them yourself. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElBadge } from '@ng-elemental/ui/badge/badge';
 import { ElIcon } from '@ng-elemental/ui/icon/icon';
 import { ElTab, ElTabContent, ElTabLabel, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -14,11 +15,12 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    ElBadge,
     ElIcon,
-    ElTabs,
     ElTab,
     ElTabContent,
     ElTabLabel,
+    ElTabs,
     CodeBlock,
     DocsExample,
     DocsPager,
@@ -31,19 +33,25 @@ import { PropsTable } from '../ui/props-table';
 export class TabsDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly selected = signal('overview');
-  protected readonly iconDemo = signal('profile');
-  protected readonly disabledTabDemo = signal('overview');
-  protected readonly overflowDemo = signal('overview');
+  protected readonly tab = signal('invoices');
+  protected readonly box = signal('open');
+  protected readonly month = signal('January');
+  protected readonly months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+  ];
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add tabs`;
+  protected readonly addCode = `npx @ng-elemental/cli add tabs`;
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon motion`;
 
-  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the sliding indicator)
-ui/tabs/tabs.ts
+  protected readonly manualFilesCode = `ui/tabs/tabs.ts
 ui/tabs/tabs.html
 ui/tabs/tabs.scss
 ui/tabs/tab.ts
@@ -52,111 +60,79 @@ ui/tabs/tab.scss
 ui/tabs/tab-content.ts
 ui/tabs/tab-label.ts`;
 
-  protected readonly importSnippet = `import {
-  ElTabs,
-  ElTab,
-  ElTabContent,
-} from './ui/tabs/tabs'`;
+  protected readonly importSnippet = `import { ElTab, ElTabContent, ElTabs } from './ui/tabs/tabs';`;
 
-  protected readonly usageSnippet = `<el-tabs [(value)]="selected" ariaLabel="Account">
-  <el-tab value="overview" label="Overview">
-    <ng-template elTabContent>
-      <p>Any HTML goes here.</p>
-    </ng-template>
+  protected readonly usageSnippet = `<el-tabs [(value)]="tab" ariaLabel="Customer">
+  <el-tab value="invoices" label="Invoices">
+    <ng-template elTabContent>…</ng-template>
   </el-tab>
-  <el-tab value="billing" label="Billing">
-    <ng-template elTabContent>
-      <p>Billing details.</p>
-    </ng-template>
+  <el-tab value="contacts" label="Contacts">
+    <ng-template elTabContent>…</ng-template>
   </el-tab>
 </el-tabs>`;
 
-  protected readonly heroCode = `<div class="docs-tabs-demo">
-  <el-tabs
-    [value]="selected()"
-    (valueChange)="selected.set($event)"
-    ariaLabel="Account"
-  >
-    <el-tab value="overview" label="Overview">
-      <ng-template elTabContent>
-        <p>Project overview, status, and recent activity.</p>
-      </ng-template>
-    </el-tab>
-    <el-tab value="billing" label="Billing">
-      <ng-template elTabContent>
-        <p>Invoices, payment methods, and billing contacts.</p>
-      </ng-template>
-    </el-tab>
-    <el-tab value="team" label="Team">
-      <ng-template elTabContent>
-        <p>Members, roles, and pending invitations.</p>
-      </ng-template>
-    </el-tab>
-  </el-tabs>
-</div>`;
-
-  protected readonly usageCode = `<el-tabs [(value)]="selected" ariaLabel="Account">
-  <el-tab value="overview" label="Overview">
-    <ng-template elTabContent>
-      <p>Any HTML, components, or forms.</p>
-    </ng-template>
+  protected readonly heroCode = `<el-tabs [(value)]="tab" ariaLabel="Customer">
+  <el-tab value="invoices" label="Invoices">
+    <ng-template elTabContent>3 open invoices, €5,500.00 in total.</ng-template>
   </el-tab>
-  <el-tab value="billing" label="Billing">
-    <ng-template elTabContent>
-      <p>Billing details.</p>
-    </ng-template>
+  <el-tab value="contacts" label="Contacts">
+    <ng-template elTabContent>Marta Lindqvist gets the invoices.</ng-template>
+  </el-tab>
+  <el-tab value="notes" label="Notes">
+    <ng-template elTabContent>Prefers bank transfer.</ng-template>
   </el-tab>
 </el-tabs>`;
 
-  protected readonly labelTemplateCode = `<el-tabs [(value)]="selected" ariaLabel="Settings">
-  <el-tab value="profile">
+  protected readonly labelCode = `<el-tabs [(value)]="box" ariaLabel="Tickets">
+  <el-tab value="open">
     <ng-template elTabLabel>
-      <el-icon name="user" size="sm" />
-      Profile
+      <el-icon name="inbox" size="sm" /> Open <el-badge content="12" color="neutral" />
     </ng-template>
-    <ng-template elTabContent>
-      <p>Profile settings.</p>
-    </ng-template>
+    <ng-template elTabContent>…</ng-template>
   </el-tab>
+  <el-tab value="done">
+    <ng-template elTabLabel><el-icon name="check" size="sm" /> Solved</ng-template>
+    <ng-template elTabContent>…</ng-template>
+  </el-tab>
+  <el-tab value="spam" label="Spam" disabled />
 </el-tabs>`;
 
-  protected readonly overflowCode = `<div style="max-width: 16rem">
-  <el-tabs [(value)]="selected" ariaLabel="Many sections">
-    <!-- many el-tab children -->
-  </el-tabs>
-</div>`;
+  protected readonly overflowCode = `<el-tabs [(value)]="month" ariaLabel="Month">
+  @for (name of months; track name) {
+    <el-tab [value]="name" [label]="name">
+      <ng-template elTabContent>Report for {{ name }} 2026</ng-template>
+    </el-tab>
+  }
+</el-tabs>`;
 
-  protected readonly scopedTokensCode = `.settings-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+  protected readonly scopedTokensCode = `.customer-page {
+  --el-color-primary: var(--el-color-info);
 }`;
 
-  protected readonly tabsProps: PropDefinition[] = [
+  protected readonly props: PropDefinition[] = [
     {
       name: 'value',
       type: 'string',
       default: "''",
-      description:
-        'Active tab value. Supports two-way binding. Falls back to the first enabled tab when empty or invalid.',
-    },
-    {
-      name: 'disabled',
-      type: 'boolean',
-      default: 'false',
-      description: 'Disables every tab.',
+      description: 'The open tab. Bind [(value)].',
     },
     {
       name: 'ariaLabel',
       type: 'string',
-      default: 'undefined',
-      description: 'Accessible name for the tablist when no visible label exists.',
+      default: '—',
+      description: 'Name of the row of tabs.',
     },
     {
       name: 'indicator',
       type: "'slide' | 'instant'",
       default: "'slide'",
-      description:
-        'slide moves the underline to the new tab. instant jumps, as it does under reduced motion.',
+      description: 'Whether the line slides to the open tab or jumps.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Turns off every tab.',
     },
   ];
 
@@ -164,21 +140,20 @@ ui/tabs/tab-label.ts`;
     {
       name: 'value',
       type: 'string',
-      default: '(required)',
-      description: 'Unique value for this tab.',
+      default: 'required',
+      description: 'Identifies the tab in value of the tabs.',
     },
     {
       name: 'label',
       type: 'string',
       default: "''",
-      description:
-        'Tab header text. Falls back to value when omitted. Ignored when elTabLabel is provided.',
+      description: 'Text of the tab. Falls back to value.',
     },
     {
       name: 'disabled',
       type: 'boolean',
       default: 'false',
-      description: 'Disables this tab only.',
+      description: 'Turns off this tab.',
     },
   ];
 }

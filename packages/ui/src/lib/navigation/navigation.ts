@@ -1,10 +1,10 @@
 import {
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   contentChildren,
-  effect,
   type ElementRef,
   input,
   model,
@@ -89,7 +89,8 @@ export class ElNav implements ElNavContext {
   }));
 
   constructor() {
-    effect(() => {
+    // After rendering: items made by a loop have no value before that.
+    afterRenderEffect(() => {
       if (!this.autoExpand()) {
         return;
       }

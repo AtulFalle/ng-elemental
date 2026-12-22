@@ -40,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ElTree`: a click or a key in a nested `el-tree-item` no longer counts for every item around it. `activated` reported the outermost folder, and the arrow keys jumped. Enter and Space on a button in a row now press that button
 - `ElCarousel`: `peek` shows the edges of the slides beside the current one. The space between slides was as wide as the peek, so they were just out of view
+- `ElList`: `divided` draws its lines between the rows again
+- `ElAttachmentGroup`: attachments are 14rem wide, as intended, and an edge only fades when there is more behind it. The first attachment always looked cut off
+- `ElResizableHandle`: `aria-orientation` is the direction of the line, `vertical` between panes that sit side by side. It was the other way round
+- `ElNav` no longer throws when its items come from a loop (`@for`) and `value` is set
 - `add datepicker` also copies `input` and `segmented-button`, which the calendar fields and the clock import. Before, a project without them did not compile
 - `ElAutocomplete` shows what you put in `elInputPrefix` and `elInputSuffix`. Both slots were dropped before. The `combobox` role is on the input only, no longer on `el-input` too
 - `ElDateRangePicker` stacks its two months on screens narrower than 48rem. The panel was 43.5rem wide on phones, so the second month was out of reach. `ElDatePicker` fits a 320 px screen

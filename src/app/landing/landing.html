@@ -1,9 +1,6 @@
 <div class="landing">
   <header class="landing-nav">
-    <a routerLink="/" class="landing-nav__brand">
-      <span class="landing-nav__logo">NgElemental</span>
-      <span class="landing-nav__version">{{ version }}</span>
-    </a>
+    <app-site-brand />
     <nav class="landing-nav__links" aria-label="Site">
       <a routerLink="/docs" class="landing-nav__link">Docs</a>
       <a routerLink="/docs/components/button" class="landing-nav__link"
@@ -196,7 +193,10 @@
 
   <footer class="landing-footer">
     <div class="landing-footer__inner">
-      <span>MIT licence. Version {{ version }}.</span>
+      <span class="landing-footer__brand">
+        <app-site-mark />
+        NgElemental {{ version }}, MIT licence
+      </span>
       <nav class="landing-footer__links" aria-label="Footer">
         <a
           href="https://github.com/AtulFalle/ng-elemental"
