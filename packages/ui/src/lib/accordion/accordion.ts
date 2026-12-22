@@ -10,11 +10,16 @@ import { ElAccordionItem } from './accordion-item';
 import {
   EL_ACCORDION,
   type ElAccordionContext,
+  type ElAccordionHeadingLevel,
   type ElAccordionValue,
   type ElAccordionVariant,
 } from './accordion.token';
 
-export type { ElAccordionValue, ElAccordionVariant } from './accordion.token';
+export type {
+  ElAccordionHeadingLevel,
+  ElAccordionValue,
+  ElAccordionVariant,
+} from './accordion.token';
 export { EL_ACCORDION, type ElAccordionContext } from './accordion.token';
 export { ElAccordionItem } from './accordion-item';
 export { ElAccordionTitle } from './accordion-title';
@@ -44,6 +49,14 @@ export class ElAccordion implements ElAccordionContext {
   readonly variant = input<ElAccordionVariant>('single');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string>();
+  /**
+   * Heading level of each item title, so the accordion fits the outline of the page.
+   * Use 2 when it sits right under the page title.
+   */
+  readonly headingLevel = input<
+    ElAccordionHeadingLevel,
+    ElAccordionHeadingLevel | `${ElAccordionHeadingLevel}`
+  >(3, { transform: toHeadingLevel });
 
   private readonly uid = ElAccordion.nextId++;
   private readonly items = contentChildren(ElAccordionItem);
@@ -139,4 +152,13 @@ export class ElAccordion implements ElAccordionContext {
   private idPart(itemValue: string): string {
     return itemValue.replace(/[^a-zA-Z0-9_-]/g, '-') || 'item';
   }
+}
+
+function toHeadingLevel(
+  value: ElAccordionHeadingLevel | `${ElAccordionHeadingLevel}`,
+): ElAccordionHeadingLevel {
+  const level = Number(value);
+  return level >= 2 && level <= 6
+    ? (Math.round(level) as ElAccordionHeadingLevel)
+    : 3;
 }

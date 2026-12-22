@@ -1,5 +1,8 @@
 <div class="el-accordion-item__header">
-  <h3 class="el-accordion-item__heading">
+  <h3
+    class="el-accordion-item__heading"
+    [attr.aria-level]="headingLevel() === 3 ? null : headingLevel()"
+  >
     <button
       #trigger
       type="button"

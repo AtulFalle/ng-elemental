@@ -70,6 +70,10 @@ export interface ElMenubarContext {
   unregisterMenu(menuId: string): void;
   onTriggerEnter(menuId: string): void;
   onTriggerKeydown(event: KeyboardEvent, menuId: string): void;
+  /** The bar is one tab stop: true for the trigger that takes it. */
+  isTabStop(menuId: string): boolean;
+  /** Makes this trigger the tab stop, after it got focus. */
+  setTabStop(menuId: string): void;
 }
 
 export const EL_MENU = new InjectionToken<ElMenuContext>('ElMenu');

@@ -33,7 +33,7 @@ describe('add pagination e2e', () => {
       );
       expect(paginationHtml).toContain('el-button');
       expect(paginationHtml).toContain('chevronLeftIcon');
-      expect(paginationHtml).toContain('aria-current');
+      expect(paginationHtml).toContain('[ariaCurrent]');
       expect(paginationHtml).toContain('el-select');
 
       const paginationScss = await readFile(

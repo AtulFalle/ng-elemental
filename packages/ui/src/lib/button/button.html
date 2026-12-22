@@ -16,6 +16,8 @@
   [type]="type()"
   [attr.aria-label]="ariaLabel() || null"
   [attr.aria-busy]="loading() ? 'true' : null"
+  [attr.aria-current]="ariaCurrent() || null"
+  [attr.aria-pressed]="ariaPressed() === undefined ? null : ariaPressed()"
 >
   @if (loading()) {
     <el-icon
