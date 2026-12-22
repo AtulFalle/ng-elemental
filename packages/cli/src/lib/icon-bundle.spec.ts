@@ -55,7 +55,7 @@ describe('the icon set', () => {
   ];
 
   it('lists every icon once', () => {
-    expect(icons.length).toBeGreaterThanOrEqual(118);
+    expect(icons.length).toBeGreaterThanOrEqual(151);
     for (const [, constant] of icons) {
       expect(list.split(`  ${constant},`)).toHaveLength(2);
     }
