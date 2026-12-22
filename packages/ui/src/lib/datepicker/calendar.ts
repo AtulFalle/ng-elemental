@@ -194,6 +194,14 @@ export class ElCalendar {
     return rows;
   });
 
+  /**
+   * A sixth week made only of next month's days shows nothing (those days are hidden), so it is
+   * taken out of the accessibility tree too: a grid row must contain cells.
+   */
+  protected isEmptyWeek(row: ElCalendarDayCell[]): boolean {
+    return row.every((cell) => !cell.inCurrentMonth);
+  }
+
   protected openMonthView(): void {
     if (!this.disabled()) {
       this.view.set('month');

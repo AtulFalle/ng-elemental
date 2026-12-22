@@ -19,7 +19,8 @@ describe('add list e2e', () => {
       expect(listTs).toContain("export { ElListItem }");
       expect(listTs).toContain('ElListItemDef');
       expect(listTs).toContain('virtual');
-      expect(listTs).toContain("role: 'list'");
+      // The inner <ul> is the list; the host adds no second list role.
+      expect(listTs).not.toContain("role: 'list'");
       expect(listTs).toContain("'el-list': true");
 
       const itemTs = await readFile(
@@ -30,6 +31,7 @@ describe('add list e2e', () => {
       expect(itemTs).toContain('export class ElListItem');
       expect(itemTs).toContain('interactive');
       expect(itemTs).toContain('activated');
+      expect(itemTs).toContain("role: 'listitem'");
 
       const listHtml = await readFile(
         componentUiPath(tmp, 'list', 'list.html'),

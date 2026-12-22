@@ -16,7 +16,7 @@
   <app-docs-example [code]="heroCode">
     <el-resizable class="frame">
       <el-resizable-panel [defaultSize]="38" [min]="25" [max]="60">
-        <ul class="pane pane--list">
+        <ul class="pane pane--list" appScrollFocus="Tickets">
           @for (ticket of tickets; track ticket.id) {
             <li><strong>{{ ticket.id }}</strong><span>{{ ticket.subject }}</span></li>
           }
@@ -113,14 +113,14 @@
         <el-resizable-panel [min]="40">
           <el-resizable orientation="vertical" class="fill">
             <el-resizable-panel [defaultSize]="60" [min]="30">
-              <div class="pane pane--code">
+              <div class="pane pane--code" appScrollFocus="Diff">
                 <div class="removed">- const total = items.reduce((s, i) =&gt; s + i.price, 0);</div>
                 <div class="added">+ const total = sumMoney(items.map((i) =&gt; i.price));</div>
               </div>
             </el-resizable-panel>
             <el-resizable-handle ariaLabel="Height of the comments" />
             <el-resizable-panel [min]="20">
-              <div class="pane pane--muted">
+              <div class="pane pane--muted" appScrollFocus="Comments">
                 <strong>Lena</strong>
                 <p>sumMoney rounds per item. Is that what finance expects for discounts?</p>
               </div>

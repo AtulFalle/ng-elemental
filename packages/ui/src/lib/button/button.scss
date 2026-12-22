@@ -144,6 +144,10 @@
     background-color: oklch(from var(--el-color-error) min(l, 0.47) c h);
     color: var(--el-color-on-error);
 
+    // The fill is held at lightness 0.47 or darker in both modes, so the label must stay light
+    // even where the theme's on-error is dark (the default dark theme): 2.2:1 before, 6:1 now.
+    color: oklch(from var(--el-color-on-error) max(l, 0.985) min(c, 0.02) h);
+
     &:hover:not(:disabled) {
       background-color: oklch(
         from var(--el-color-error) calc(min(l, 0.47) - 0.05) c h

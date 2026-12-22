@@ -17,7 +17,8 @@ const NESTED_CONTROL =
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'el-list-item-host',
-    '[style.display]': '"contents"',
+    // The host is the list item, so the list's direct children are list items.
+    role: 'listitem',
     '[class.el-list-item-host--interactive]': 'interactive()',
     '[class.el-list-item-host--selected]': 'selected()',
     '[class.el-list-item-host--disabled]': 'disabled()',

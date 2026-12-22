@@ -150,8 +150,17 @@
     padding-inline: var(--el-space-3);
   }
 
-  .docs-search__trigger-label,
   .docs-search__trigger-kbd {
     display: none;
+  }
+
+  // Hidden from view but still the button's name, so the visible text and the name match.
+  .docs-search__trigger-label {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

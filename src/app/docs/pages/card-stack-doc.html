@@ -142,7 +142,7 @@
     >
       <ng-template appMotionPreviewContent>
         <div class="docs-stack-demo">
-          <el-card-stack ariaLabel="Customer notes" [autoAdvance]="4000">
+          <el-card-stack ariaLabel="Customer notes, moving on" [autoAdvance]="4000">
             @for (note of notes; track note.who) {
             <el-card *elStackCard class="docs-stack-card">
               <div elCardContent>

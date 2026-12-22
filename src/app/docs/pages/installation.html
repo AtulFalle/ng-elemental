@@ -9,7 +9,7 @@
     </p>
   </header>
 
-  <div class="docs-guide-table">
+  <div class="docs-guide-table" appScrollFocus="Table">
     <table>
       <tbody>
         <tr>
@@ -36,7 +36,7 @@
       <code>project.json</code>.
     </p>
     <p class="docs-guide-label">Output</p>
-    <pre class="docs-guide-output">{{ initOutput }}</pre>
+    <pre class="docs-guide-output" appScrollFocus="Command output">{{ initOutput }}</pre>
     <p>
       Sass only accepts <code>&#64;use</code> before other rules. If your
       stylesheet already had rules, move the two new lines to the top of the
@@ -99,7 +99,7 @@
     <h2 id="add-a-component">Add a component</h2>
     <app-docs-snippet [code]="addCode" />
     <p class="docs-guide-label">Output</p>
-    <pre class="docs-guide-output">{{ addOutput }}</pre>
+    <pre class="docs-guide-output" appScrollFocus="Command output">{{ addOutput }}</pre>
     <p>
       The folder now holds <code>button.ts</code>, <code>button.html</code> and
       <code>button.scss</code>. Import <code>ElButton</code> from that path in

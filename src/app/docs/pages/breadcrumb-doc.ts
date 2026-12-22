@@ -55,7 +55,7 @@ ui/breadcrumb/breadcrumb-item.scss`;
   <el-breadcrumb-item current>INV-2041 · Northpeak Logistics</el-breadcrumb-item>
 </el-breadcrumb>`;
 
-  protected readonly longCode = `<el-breadcrumb>
+  protected readonly longCode = `<el-breadcrumb ariaLabel="Project breadcrumb">
   <el-breadcrumb-item href="/projects">Projects</el-breadcrumb-item>
   <el-breadcrumb-item href="/projects/website-relaunch-2027-emea-and-north-america">
     Website relaunch 2027 for EMEA and North America

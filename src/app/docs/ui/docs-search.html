@@ -1,7 +1,7 @@
 <button
   type="button"
   class="docs-search__trigger"
-  aria-label="Search documentation"
+  aria-keyshortcuts="Control+K Meta+K"
   (click)="openSearch()"
 >
   <el-icon
@@ -10,7 +10,7 @@
     class="docs-search__trigger-icon"
   />
   <span class="docs-search__trigger-label">Search documentation…</span>
-  <kbd class="docs-search__trigger-kbd">{{ shortcutHint }}</kbd>
+  <kbd class="docs-search__trigger-kbd" aria-hidden="true">{{ shortcutHint }}</kbd>
 </button>
 
 <el-dialog

@@ -1,5 +1,7 @@
-/// Blocks of a new page fade in and rise, one after another. Uses the motion
-/// tokens, so reduced motion switches it off.
+/// Blocks of a new page rise into place, one after another. Uses the motion
+/// tokens, so reduced motion switches it off. They move but do not fade: text
+/// that starts transparent is not counted as painted, so a fade held back
+/// Largest Contentful Paint by the length of the animation.
 @mixin rise {
   animation: page-rise calc(var(--el-duration-slow) * var(--el-motion-scale))
     var(--el-ease-decelerate) backwards;
@@ -17,7 +19,6 @@
 
 @keyframes page-rise {
   from {
-    opacity: 0;
-    translate: 0 1rem;
+    translate: 0 0.5rem;
   }
 }

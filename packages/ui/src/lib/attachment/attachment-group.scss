@@ -17,6 +17,11 @@
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 0.125rem;
   scrollbar-width: thin;
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
 }
 
 /* The attachments are projected, so their own styles have to be pierced. */

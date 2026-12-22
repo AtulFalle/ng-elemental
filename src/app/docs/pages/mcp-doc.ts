@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import { CodeBlock } from '../ui/code-block';
 import { DocsSnippet } from '../ui/docs-snippet';
+import { ScrollFocus } from '../ui/scroll-focus';
 
 interface McpClientSetup {
   id: string;
@@ -114,7 +115,7 @@ const TOOLS: McpToolRow[] = [
 @Component({
   selector: 'app-mcp-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, DocsSnippet, ElTab, ElTabContent, ElTabs],
+  imports: [CodeBlock, DocsSnippet, ElTab, ElTabContent, ElTabs, ScrollFocus],
   templateUrl: './mcp-doc.html',
   styleUrls: ['./page.scss', './guide.scss'],
 })

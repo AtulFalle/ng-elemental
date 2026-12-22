@@ -4,9 +4,11 @@
   display: block;
 }
 
-// Every page comes in with the same short rise, its first blocks one by one.
+// Every page comes in with the same short rise, its blocks one by one. The
+// header (title and lead) and the block under it (the preview, or a guide's
+// first section) stand still, so the first thing read does not move.
 // The page is another component's, so it needs piercing.
-.docs-main ::ng-deep .docs-page > * {
+.docs-main ::ng-deep .docs-page > :nth-child(n + 3) {
   @include page-enter.rise;
 }
 

@@ -164,6 +164,22 @@ export const ContextMenu: Story = {
       </el-menu>
     `,
   }),
+  play: async ({ canvas, userEvent, step }) => {
+    const area = canvas.getByText('Right-click or Shift+F10');
+
+    await step('The area announces a menu but has no expanded state', async () => {
+      await expect(area).toHaveAttribute('aria-haspopup', 'menu');
+      await expect(area).not.toHaveAttribute('aria-expanded');
+    });
+
+    await step('Right-click opens the menu; the area still has no aria-expanded', async () => {
+      await userEvent.pointer({ keys: '[MouseRight]', target: area });
+      const menu = await canvas.findByRole('menu');
+      await waitFor(() => expect(menu).toBeVisible());
+      await expect(area).not.toHaveAttribute('aria-expanded');
+      await userEvent.keyboard('{Escape}');
+    });
+  },
 };
 
 export const Interactions: Story = {

@@ -31,7 +31,10 @@ export class CodeBlock {
     highlight(this.code(), this.language()),
   );
   protected readonly copied = signal(false);
-  /** The code is wider or taller than its box, so the keyboard has to reach it. */
+  /**
+   * The code is wider or taller than its box, so the keyboard has to reach it. The box is then a
+   * named `group`, not a `region`: a page has many code blocks, and landmarks need unique names.
+   */
   protected readonly scrolls = signal(false);
 
   private readonly pre = viewChild.required<ElementRef<HTMLElement>>('pre');

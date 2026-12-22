@@ -52,7 +52,7 @@
           variant="ghost"
           [size]="size()"
           [iconStart]="userPaused() ? playIcon : pauseIcon"
-          [attr.aria-label]="userPaused() ? 'Resume autoplay' : 'Pause autoplay'"
+          [ariaLabel]="userPaused() ? 'Resume autoplay' : 'Pause autoplay'"
           [attr.aria-pressed]="userPaused()"
           (click)="toggleAutoplayPause()"
         />

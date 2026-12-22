@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ScrollFocus } from './scroll-focus';
 import type { PropDefinition } from '../nav';
 
 @Component({
   selector: 'app-props-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ScrollFocus],
   template: `
-    <div class="docs-props-table">
+    <div class="docs-props-table" appScrollFocus="Props">
       <table>
         <thead>
           <tr>

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { COMPONENT_GROUPS, COMPONENT_PAGES, type ComponentPage } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsSnippet } from '../ui/docs-snippet';
+import { ScrollFocus } from '../ui/scroll-focus';
 
 interface ComponentGroupLinks {
   title: string;
@@ -12,7 +13,7 @@ interface ComponentGroupLinks {
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, DocsSnippet, RouterLink],
+  imports: [CodeBlock, DocsSnippet, RouterLink, ScrollFocus],
   templateUrl: './home.html',
   styleUrls: ['./page.scss', './guide.scss'],
 })

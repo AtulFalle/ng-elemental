@@ -210,7 +210,7 @@ review({ index, direction }: ElCardStackSwipe) {
   this.decide(this.expenses[index], direction === 'right');
 }`;
 
-  protected readonly autoCode = `<el-card-stack ariaLabel="Customer notes" [autoAdvance]="4000">
+  protected readonly autoCode = `<el-card-stack ariaLabel="Customer notes, moving on" [autoAdvance]="4000">
   @for (note of notes; track note.id) {
     <el-card *elStackCard>…</el-card>
   }

@@ -272,13 +272,12 @@ export const Interactions: Story = {
     };
   },
   play: async ({ canvas, userEvent, step }) => {
-    const dropzone = canvas.getByRole('button', { name: 'Drop files here' });
+    const dropzone = canvas.getByRole('group', { name: 'Drop files here' });
     const browse = canvas.getByRole('button', { name: 'Browse files' });
 
-    await step('Dropzone is named and keyboard focusable', async () => {
-      await expect(dropzone).toHaveAttribute('aria-label', 'Drop files here');
-      dropzone.focus();
-      await expect(dropzone).toHaveFocus();
+    await step('Dropzone is a named group; the browse button is the keyboard path', async () => {
+      await expect(dropzone).not.toHaveAttribute('tabindex');
+      await expect(dropzone).toContainElement(browse);
     });
 
     await step('Browse label associates with hidden file input', async () => {

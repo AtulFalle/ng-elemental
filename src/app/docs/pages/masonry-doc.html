@@ -22,14 +22,12 @@
         aria-label="Customer feedback"
       >
         @for (note of notes; track note.id) {
-        <figure class="docs-masonry-demo__note" role="listitem">
+        <div class="docs-masonry-demo__note" role="listitem">
           <blockquote class="docs-masonry-demo__quote">
             {{ note.text }}
           </blockquote>
-          <figcaption class="docs-masonry-demo__author">
-            {{ note.author }}
-          </figcaption>
-        </figure>
+          <p class="docs-masonry-demo__author">{{ note.author }}</p>
+        </div>
         }
       </el-masonry>
     </div>
@@ -139,7 +137,8 @@
       <li>
         <code>el-masonry</code> adds no role. For a list of cards, put
         <code>role="list"</code> and an <code>aria-label</code> on it and
-        <code>role="listitem"</code> on each item, as in the example above.
+        <code>role="listitem"</code> on each item, as in the example above. Use a <code>div</code> for
+        the item: <code>figure</code> and <code>article</code> do not allow the <code>listitem</code> role.
       </li>
       <li>
         <code>minColumnWidth</code> is capped at the container width, so a

@@ -12,6 +12,7 @@ import { DocsExample } from '../ui/docs-example';
 import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
+import { ScrollFocus } from '../ui/scroll-focus';
 
 @Component({
   selector: 'app-resizable-doc-page',
@@ -29,6 +30,7 @@ import { PropsTable } from '../ui/props-table';
     DocsPager,
     DocsSnippet,
     PropsTable,
+    ScrollFocus,
   ],
   templateUrl: './resizable-doc.html',
   styleUrl: './page.scss',

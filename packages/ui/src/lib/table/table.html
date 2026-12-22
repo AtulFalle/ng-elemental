@@ -2,6 +2,7 @@
   <div
     #viewport
     class="el-table__viewport"
+    [attr.tabindex]="scrollable() ? 0 : null"
     (scroll)="onViewportScroll($event)"
   >
     <table

@@ -36,12 +36,12 @@
             [stagger]="70"
           />
         </h1>
-        <p class="landing-hero__sub" elReveal="blur" [revealDelay]="350">
+        <p class="landing-hero__sub">
           {{ total }} components and animations for Angular. One command copies
           the TypeScript, HTML and SCSS into your project, and from then on the
           files are yours to change.
         </p>
-        <p class="landing-hero__actions" elReveal [revealDelay]="500">
+        <p class="landing-hero__actions">
           <a
             elMagnet
             routerLink="/docs/installation"
@@ -60,11 +60,11 @@
       />
     </section>
 
-    <app-landing-wall
-      class="landing-wall"
-      elReveal="fade"
-      [revealDelay]="700"
-    />
+    @defer (on viewport; prefetch on idle) {
+    <app-landing-wall class="landing-wall" elReveal="fade" />
+    } @placeholder {
+    <div class="landing-wall-space"></div>
+    }
 
     <section class="landing-section" aria-labelledby="examples-heading">
       <div class="landing-section__head">
@@ -72,7 +72,6 @@
           <h2
             id="examples-heading"
             class="landing-section__title"
-            elReveal
             elReveal
           >
             Try them here
@@ -94,11 +93,15 @@
           }
         </el-segmented-button>
       </div>
+      @defer (on viewport; prefetch on idle) {
       <app-landing-examples
         [style.--el-color-primary]="palette()[0]"
         [style.--el-color-on-primary]="palette()[1]"
         [style.--el-color-primary-hover]="palette()[2]"
       />
+      } @placeholder {
+      <div class="landing-examples-space"></div>
+      }
     </section>
 
     <section class="landing-section" aria-labelledby="motion-heading">

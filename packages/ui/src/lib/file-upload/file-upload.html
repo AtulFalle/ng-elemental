@@ -1,13 +1,12 @@
 <div [class]="rootClass()">
+  <!-- A click anywhere in the box is a pointer shortcut. The keyboard path is the browse button inside it. -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
   <div
     [class]="dropzoneClass()"
-    role="button"
-    tabindex="0"
-    [attr.aria-label]="dropTitle()"
+    role="group"
+    [attr.aria-labelledby]="dropzoneTitleId"
     [attr.aria-disabled]="disabled() ? 'true' : null"
     (click)="openFilePicker()"
-    (keydown.enter)="onDropzoneKeydown($event)"
-    (keydown.space)="onDropzoneKeydown($event)"
     (dragenter)="onDragEnter($event)"
     (dragover)="onDragOver($event)"
     (dragleave)="onDragLeave($event)"

@@ -1,5 +1,6 @@
 :host(.el-list-item-host) {
-  display: contents;
+  display: block;
+  min-width: 0;
 }
 
 .el-list-item {
