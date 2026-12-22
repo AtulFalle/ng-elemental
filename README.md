@@ -275,6 +275,7 @@ A production MCP server is deployed at `https://ng-elemental.vercel.app/mcp` wit
 | `install_components` | Returns CLI commands for the agent to suggest to the user |
 | `get_component_source` | Full source (TS, HTML, SCSS) to understand the API |
 | `get_component_examples` | Storybook stories showing real usage patterns |
+| `search_icons` | Find icons by name or meaning, with the const to import |
 | `init_project` | Creates `elemental.json` and theme tokens |
 
 The MCP server also exposes a resource `ng-elemental://guidelines`.

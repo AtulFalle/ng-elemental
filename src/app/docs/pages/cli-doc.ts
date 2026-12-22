@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CodeBlock } from '../ui/code-block';
 import { DocsSnippet } from '../ui/docs-snippet';
 
 @Component({
   selector: 'app-cli-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeBlock, DocsSnippet],
+  imports: [CodeBlock, DocsSnippet, RouterLink],
   templateUrl: './cli-doc.html',
   styleUrls: ['./page.scss', './guide.scss'],
 })
@@ -33,6 +34,18 @@ Added select to src/app/ui/select
   protected readonly existsOutput = `src/app/ui/select already exists. Use --force to overwrite. Nothing was added.`;
 
   protected readonly forceCode = `npx @ng-elemental/cli add select --force`;
+
+  protected readonly addIconCode = `npx @ng-elemental/cli add icon/calendar-check`;
+
+  protected readonly addIconOutput = `Added calendar-check to src/app/ui/icon/icons.ts
+
+Import it in your component:
+
+  import { elIconCalendarCheck } from './ui/icon/icons';
+
+Then use:
+
+  <el-icon [icon]="elIconCalendarCheck" />`;
 
   protected readonly listCode = `npx @ng-elemental/cli list --kind directive`;
 

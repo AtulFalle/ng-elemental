@@ -11,6 +11,7 @@ import {
   resolveCwd,
   searchComponents,
   compactCatalog,
+  findIcons,
 } from './actions';
 import { GET_GUIDELINES_DESCRIPTION, SERVER_INSTRUCTIONS } from './guidelines';
 import { initProject } from './init-project';
@@ -123,6 +124,19 @@ export function createNgElementalServer(): McpServer {
       }),
     },
     ({ name }) => textResult(getComponentExamples(name)),
+  );
+
+  server.registerTool(
+    'search_icons',
+    {
+      title: 'Search icons',
+      description:
+        'Find icons of the NgElemental set by name or meaning ("bin" finds trash, "checkout" finds cart). Returns icon names, the const to import from ui/icon/icons, and the CLI command for one icon. Use these instead of drawing SVG.',
+      inputSchema: z.object({
+        query: z.string().describe('What the icon shows or means, such as invoice, delete or settings'),
+      }),
+    },
+    ({ query }) => textResult(findIcons(query)),
   );
 
   server.registerTool(
