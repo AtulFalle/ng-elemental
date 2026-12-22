@@ -7,20 +7,15 @@
       </div>
     </div>
     <p class="docs-lead">
-      Two months side by side, without time. Click a start day then an end day,
-      or type From / To as <code>DD-MM-YYYY</code>. Use the arrows or the month
-      and year labels to move either calendar. In-between days highlight as a
-      series.
+      Picks a start and an end day from two months, side by side or stacked on a phone, or by typing them. For one day, or for a
+      time, use <a routerLink="/docs/components/datepicker">Date Picker</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-datepicker-demo docs-datepicker-demo--range">
-      <el-date-range-picker
-        [(value)]="range"
-        placeholder="Select date range"
-        ariaLabel="Date range"
-      />
+    <div class="docs-stack docs-page__narrow">
+      <span class="docs-page__field-label">Billing period</span>
+      <el-date-range-picker [(value)]="period" ariaLabel="Billing period" />
     </div>
   </app-docs-example>
 
@@ -33,23 +28,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>theme</code>, <code>icon</code>, <code>input</code>,
-            and <code>segmented-button</code>. Same CLI as Date Picker
-            (<code>add datepicker</code>).
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Adds both pickers. They need <code>icon</code>, <code>input</code> for the typed fields and
+            <code>segmented-button</code> for the AM and PM switch. The CLI adds them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -61,53 +59,150 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Bind a <code>start</code> / <code>end</code> object with
-      <code>[(value)]</code>. Two months are shown at once. Click the month or
-      year in either header to jump, or use the previous / next arrows. The first
-      click (or complete From fields) sets start; the second sets end and closes
-      the panel. If the second day is before the first, the ends swap. Hover
-      previews the range after start is chosen.
+      <code>[(value)]</code> is <code>&#123; start, end &#125;</code>. The first click sets the start and
+      clears the end, the second sets the end and closes the panel. If the second day is earlier, the two
+      are swapped.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="accessibility">Accessibility &amp; keyboard</h2>
-    <p>
-      The trigger is a native <code>button</code> with a clear accessible name.
-      Press Enter, Space, ArrowDown, or ArrowUp to open, then Escape to close.
-      Previous and next month controls are labeled buttons, and both calendars
-      expose a single continuous range selection with hover preview feedback.
+    <h2 id="limit-the-days">Limit the days</h2>
+    <p class="docs-page__section-lead">
+      <code>min</code> and <code>max</code> grey out the days outside them, in both months and in the
+      typed fields. Check <code>end</code> before you use the value: after the first click it is
+      <code>null</code>.
     </p>
-  </section>
-
-  <section>
-    <h2 id="empty">Empty</h2>
-    <app-docs-example [code]="emptyCode">
-      <div class="docs-datepicker-demo docs-datepicker-demo--range">
+    <app-docs-example [code]="limitCode">
+      <div class="docs-stack docs-page__narrow">
+        <span class="docs-page__field-label">Leave request</span>
         <el-date-range-picker
-          [(value)]="emptyRange"
-          placeholder="Select date range"
-          ariaLabel="Empty range"
+          [(value)]="leave"
+          [min]="firstDay"
+          [max]="lastDay"
+          placeholder="First and last day off"
+          ariaLabel="Leave request"
         />
+        <p class="docs-page__result">{{ leaveText() }}</p>
       </div>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-date-range-picker</h3>
-    <app-props-table [props]="rangeProps" />
+    <h2 id="show-an-error">Show an error</h2>
+    <p class="docs-page__section-lead">
+      <code>error</code> colours the border and sets <code>aria-invalid</code>. The message is your own.
+      <code>disabled</code> locks the field.
+    </p>
+    <app-docs-example [code]="statesCode">
+      <div class="docs-page__field-grid">
+        <div class="docs-stack">
+          <span class="docs-page__field-label">Report period</span>
+          <el-date-range-picker
+            [(value)]="report"
+            [error]="!report().end"
+            placeholder="Choose two days"
+            ariaLabel="Report period"
+          />
+          @if (!report().end) {
+            <el-form-error>Choose the first and the last day.</el-form-error>
+          }
+        </div>
+        <div class="docs-stack">
+          <span class="docs-page__field-label">Closed period</span>
+          <el-date-range-picker [value]="period()" disabled ariaLabel="Closed period" />
+        </div>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: presets such as "Last 30 days", a shortest or longest range, times, a clear button, and Angular forms. Bind <code>[(value)]</code> instead.
+    </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="rangeProps" />
+    <h3>Outputs</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>valueChange</code> (<code>ElDateRange</code>), the change half of <code>[(value)]</code>. It
+      fires after the first click too.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The trigger is a <code>&lt;button&gt;</code> with <code>aria-haspopup="dialog"</code> and
+        <code>aria-expanded</code>. <code>ariaLabel</code> replaces its text, so screen readers do not hear
+        the picked days.
+      </li>
+      <li>
+        Each month is a <code>role="grid"</code> with one tab stop. The arrows beside them are buttons named
+        "Previous month" and "Next month", and the typed fields are named one by one ("Start day").
+      </li>
+      <li>
+        Opening does not move focus into the panel, <kbd>Tab</kbd> does. Closing does not move it back to
+        the trigger yet.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>↓</kbd>, <kbd>↑</kbd></td>
+          <td>On the trigger: opens the panel.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd>, <kbd>→</kbd>, <kbd>↑</kbd>, <kbd>↓</kbd></td>
+          <td>One day or one week back or on.</td>
+        </tr>
+        <tr>
+          <td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td>
+          <td>Previous or next month.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>First or last day of the month.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>Picks the day.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the panel and keeps what is picked so far.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Trigger and panel: <code>--el-color-surface</code>, <code>--el-color-outline-variant</code>, <code>--el-radius-xs</code>, <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Picked days and the days between: <code>--el-color-primary</code>, <code>--el-color-on-primary</code>, <code>--el-color-primary-container</code>
+      </li>
+      <li>
+        Days: <code>--el-color-on-surface</code>, <code>--el-color-hover</code>, <code>--el-color-disabled</code>
+      </li>
+      <li>
+        Error: <code>--el-color-error</code>
+      </li>
+    </ul>
+    <p>
+      Override them on a wrapper to change every picker inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
