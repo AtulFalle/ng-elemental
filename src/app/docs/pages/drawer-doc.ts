@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -10,6 +11,8 @@ import { ElDrawer, ElDrawerClose } from '@ng-elemental/ui/drawer/drawer';
 import { ElDrawerRef } from '@ng-elemental/ui/drawer/drawer-ref';
 import { ElDrawerService } from '@ng-elemental/ui/drawer/drawer.service';
 import { EL_DRAWER_DATA } from '@ng-elemental/ui/drawer/drawer.token';
+import { ElNav, ElNavItem } from '@ng-elemental/ui/navigation/navigation';
+import { ElSlideToggle } from '@ng-elemental/ui/slide-toggle/slide-toggle';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -18,27 +21,36 @@ import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
 
-interface WorkspaceDrawerData {
-  workspace: string;
+interface WorkspaceData {
+  current: string;
 }
 
 @Component({
   selector: 'app-workspace-drawer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ElButton, ElDrawerClose],
+  imports: [ElButton],
   template: `
-    <p>{{ data.workspace }} settings.</p>
-    <div
-      style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1rem"
-    >
-      <el-button elDrawerClose variant="ghost">Cancel</el-button>
-      <el-button (click)="drawerRef.close(true)">Save</el-button>
-    </div>
+    @for (name of workspaces; track name) {
+      <el-button
+        [variant]="name === data.current ? 'secondary' : 'ghost'"
+        [iconEnd]="name === data.current ? 'check' : ''"
+        (click)="drawerRef.close(name)"
+        >{{ name }}</el-button
+      >
+    }
+  `,
+  styles: `
+    :host {
+      display: grid;
+      justify-items: start;
+      gap: var(--el-space-2);
+    }
   `,
 })
 export class WorkspaceDrawer {
-  readonly data = inject<WorkspaceDrawerData>(EL_DRAWER_DATA);
-  readonly drawerRef = inject(ElDrawerRef);
+  protected readonly data = inject<WorkspaceData>(EL_DRAWER_DATA);
+  protected readonly drawerRef = inject<ElDrawerRef<string>>(ElDrawerRef);
+  protected readonly workspaces = ['Northfield Dental', 'Harbour & Pike', 'Lumen Physio'];
 }
 
 @Component({
@@ -49,6 +61,9 @@ export class WorkspaceDrawer {
     ElButton,
     ElDrawer,
     ElDrawerClose,
+    ElNav,
+    ElNavItem,
+    ElSlideToggle,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -65,58 +80,117 @@ export class DrawerDocPage {
   private readonly drawer = inject(ElDrawerService);
 
   protected readonly installTab = signal('cli');
-  protected readonly open = signal(false);
-  protected readonly rightOpen = signal(false);
-  protected readonly serviceResult = signal<string | null>(null);
+  protected readonly menuOpen = signal(false);
+  protected readonly page = signal('invoices');
+  protected readonly pages = [
+    { value: 'invoices', label: 'Invoices', icon: 'file-invoice' },
+    { value: 'customers', label: 'Customers', icon: 'users' },
+    { value: 'payouts', label: 'Payouts', icon: 'building-columns' },
+    { value: 'settings', label: 'Settings', icon: 'gear' },
+  ];
+  protected readonly pageLabel = computed(
+    () => this.pages.find((item) => item.value === this.page())?.label,
+  );
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add drawer`;
+  protected readonly accountOpen = signal(false);
+  protected readonly dailySummary = signal(true);
+  protected readonly mentions = signal(false);
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button`;
+  protected readonly workspace = signal('Northfield Dental');
 
-  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the enter and leave animation)
-ui/drawer/drawer.ts
+  protected readonly addCode = `npx @ng-elemental/cli add drawer`;
+
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add button icon motion`;
+
+  protected readonly manualFilesCode = `ui/drawer/drawer.ts
 ui/drawer/drawer.html
 ui/drawer/drawer.scss
 ui/drawer/drawer-close.ts
-ui/drawer/drawer.token.ts
 ui/drawer/drawer-ref.ts
+ui/drawer/drawer-outlet.ts
 ui/drawer/drawer.service.ts
-ui/drawer/drawer-outlet.ts`;
+ui/drawer/drawer.token.ts`;
 
-  protected readonly importSnippet = `import { ElDrawer, ElDrawerClose } from './ui/drawer/drawer';
-import { ElButton } from './ui/button/button';`;
+  protected readonly importSnippet = `import { ElDrawer, ElDrawerClose } from './ui/drawer/drawer';`;
 
-  protected readonly usageSnippet = `<el-drawer [(open)]="open" title="Navigation" side="left" size="md">
-  <div elDrawerContent>Any HTML or components.</div>
+  protected readonly usageSnippet = `<el-button iconStart="bars" (click)="open.set(true)">Menu</el-button>
+<el-drawer [(open)]="open" title="Menu">
+  <div elDrawerContent>…</div>
+</el-drawer>
+
+// component
+open = signal(false);`;
+
+  protected readonly heroCode = `<el-button variant="secondary" iconStart="bars" (click)="open.set(true)">Menu</el-button>
+
+<el-drawer [(open)]="open" title="Northfield Billing" size="sm">
+  <div elDrawerContent>
+    <el-nav appearance="soft" ariaLabel="Main" [value]="page()" (valueChange)="goTo($event)">
+      @for (item of pages; track item.value) {
+        <el-nav-item [value]="item.value" [icon]="item.icon" [label]="item.label" />
+      }
+    </el-nav>
+  </div>
+</el-drawer>
+
+// component
+goTo(page: string): void {
+  this.page.set(page);
+  this.open.set(false);
+}`;
+
+  protected readonly sideCode = `<el-drawer [(open)]="open" title="Priya Nair" side="right">
+  <div elDrawerContent>
+    <span>priya@northfield.example</span>
+    <el-slide-toggle [(checked)]="dailySummary">Email me a daily summary</el-slide-toggle>
+    <el-slide-toggle [(checked)]="mentions">Notify me when I am mentioned</el-slide-toggle>
+  </div>
   <div elDrawerFooter>
-    <el-button elDrawerClose variant="ghost">Close</el-button>
+    <el-button variant="outline" (click)="signOut()">Sign out</el-button>
   </div>
 </el-drawer>`;
 
-  protected readonly sideCode = `<el-drawer [(open)]="open" title="Account" side="right" size="sm">
-  <div elDrawerContent>Profile and sign out.</div>
-  <div elDrawerFooter>
-    <el-button elDrawerClose variant="ghost">Close</el-button>
-  </div>
-</el-drawer>`;
+  protected readonly serviceCode = `import { inject } from '@angular/core';
+import { ElDrawerRef } from './ui/drawer/drawer-ref';
+import { ElDrawerService } from './ui/drawer/drawer.service';
+import { EL_DRAWER_DATA } from './ui/drawer/drawer.token';
 
-  protected readonly serviceCode = `import { ElDrawerService, ElDrawerRef, EL_DRAWER_DATA } from './ui/drawer/drawer.service';
+// The page
+private readonly drawer = inject(ElDrawerService);
 
-const ref = this.drawer.open(WorkspaceDrawer, {
-  data: { workspace: 'Acme' },
-  title: 'Workspace',
-  side: 'left',
-  size: 'sm',
-});
-const saved = await ref.afterClosed;`;
+async switchWorkspace(): Promise<void> {
+  const ref = this.drawer.open<WorkspaceDrawer, WorkspaceData, string>(WorkspaceDrawer, {
+    title: 'Switch workspace',
+    data: { current: this.workspace() },
+  });
+  const name = await ref.afterClosed; // undefined when dismissed
+  if (name) this.workspace.set(name);
+}
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+// The content of the drawer
+@Component({
+  selector: 'app-workspace-drawer',
+  imports: [ElButton],
+  template: \`
+    @for (name of workspaces; track name) {
+      <el-button
+        [variant]="name === data.current ? 'secondary' : 'ghost'"
+        (click)="drawerRef.close(name)"
+      >
+        {{ name }}
+      </el-button>
+    }
+  \`,
+})
+export class WorkspaceDrawer {
+  readonly data = inject<WorkspaceData>(EL_DRAWER_DATA);
+  readonly drawerRef = inject<ElDrawerRef<string>>(ElDrawerRef);
+  readonly workspaces = ['Northfield Dental', 'Harbour & Pike', 'Lumen Physio'];
+}`;
+
+  protected readonly scopedTokensCode = `// Drawers in the header's template take the header's colours.
+.app-header {
+  --el-color-surface: var(--el-color-surface-container-low);
 }`;
 
   protected readonly drawerProps: PropDefinition[] = [
@@ -124,72 +198,84 @@ const saved = await ref.afterClosed;`;
       name: 'open',
       type: 'boolean',
       default: 'false',
-      description: 'Open state. Bind [(open)] to control it.',
+      description: 'Shows the drawer. Bind [(open)].',
     },
     {
       name: 'title',
       type: 'string',
       default: "''",
       description:
-        'Header text when elDrawerHeader is omitted. Sets aria-labelledby.',
+        'Heading in the header. Names the drawer.',
     },
     {
       name: 'side',
       type: "'left' | 'right'",
       default: "'left'",
-      description: 'Edge the panel attaches to.',
+      description: 'Edge the panel slides in from.',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Panel width. Height is always the viewport.',
+      description: 'Width: 16, 20 or 28rem.',
     },
     {
       name: 'closable',
       type: 'boolean',
       default: 'true',
-      description: 'Shows a close button in the header.',
+      description: 'Shows the close button.',
     },
     {
       name: 'closeOnBackdrop',
       type: 'boolean',
       default: 'true',
-      description: 'Dismiss when the backdrop is clicked.',
+      description: 'Closes on a click outside the panel.',
     },
     {
       name: 'closeOnEscape',
       type: 'boolean',
       default: 'true',
-      description: 'Dismiss on Escape.',
+      description: 'Closes on Escape.',
     },
     {
       name: 'ariaLabel',
       type: 'string',
-      default: 'undefined',
-      description: 'Accessible name when there is no title.',
+      default: '—',
+      description: 'Name when there is no title.',
+    },
+    {
+      name: 'ariaDescribedBy',
+      type: 'string',
+      default: '—',
+      description: 'Ids of the text that describes the drawer.',
+    },
+    {
+      name: 'zIndex',
+      type: 'number',
+      default: '1100',
+      description: 'Stacking order of the backdrop. The panel is one above it.',
     },
     {
       name: 'animated',
       type: 'boolean',
       default: 'true',
       description:
-        'Slide in from its side and back out. false shows and hides at once.',
+        'Slides in and out. false shows and hides at once.',
     },
   ];
 
   protected readonly serviceProps: PropDefinition[] = [
     {
       name: 'data',
-      type: 'unknown',
-      default: 'undefined',
+      type: 'D',
+      default: '—',
       description: 'Injected as EL_DRAWER_DATA in the opened component.',
     },
     {
       name: 'title',
       type: 'string',
       default: "''",
-      description: 'Shell title for service-opened drawers.',
+      description: 'Heading text.',
     },
     {
       name: 'side',
@@ -207,19 +293,31 @@ const saved = await ref.afterClosed;`;
       name: 'closable',
       type: 'boolean',
       default: 'true',
-      description: 'Header close button.',
+      description: 'Shows the close button.',
     },
     {
       name: 'closeOnBackdrop',
       type: 'boolean',
       default: 'true',
-      description: 'Dismiss when the backdrop is clicked.',
+      description: 'Closes on a click outside the panel.',
     },
     {
       name: 'closeOnEscape',
       type: 'boolean',
       default: 'true',
-      description: 'Dismiss on Escape. Only the top stacked drawer responds.',
+      description: 'Closes on Escape. Only the top drawer reacts.',
+    },
+    {
+      name: 'ariaLabel',
+      type: 'string',
+      default: '—',
+      description: 'Name when there is no title.',
+    },
+    {
+      name: 'ariaDescribedBy',
+      type: 'string',
+      default: '—',
+      description: 'Ids of the text that describes the drawer.',
     },
     {
       name: 'animated',
@@ -230,14 +328,22 @@ const saved = await ref.afterClosed;`;
     },
   ];
 
-  protected async openService(): Promise<void> {
-    const ref = this.drawer.open(WorkspaceDrawer, {
-      data: { workspace: 'Acme' },
-      title: 'Workspace',
-      size: 'sm',
-      side: 'left',
-    });
-    const saved = await ref.afterClosed;
-    this.serviceResult.set(saved ? 'saved' : 'dismissed');
+  protected goTo(page: string): void {
+    this.page.set(page);
+    this.menuOpen.set(false);
+  }
+
+  protected async switchWorkspace(): Promise<void> {
+    const ref = this.drawer.open<WorkspaceDrawer, WorkspaceData, string>(
+      WorkspaceDrawer,
+      {
+        title: 'Switch workspace',
+        data: { current: this.workspace() },
+      },
+    );
+    const name = await ref.afterClosed;
+    if (name) {
+      this.workspace.set(name);
+    }
   }
 }

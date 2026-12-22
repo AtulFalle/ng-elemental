@@ -7,40 +7,22 @@
       </div>
     </div>
     <p class="docs-lead">
-      Sidebar navigation for app shells and docs sidebars. Use
-      <code>el-tree</code> for selectable hierarchies with checkboxes — navigation
-      is for destinations, current page state, and expandable section links.
+      A column of links or buttons that shows where people are. Use it inside a page or a panel, such as the
+      sections of the settings. For the whole frame of an app, with a menu that folds, use
+      <a routerLink="/docs/components/sidebar">Sidebar</a>. For files and folders, use
+      <a routerLink="/docs/components/tree">Tree</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-page__nav-demo">
-      <el-nav
-        appearance="soft"
-        [value]="active()"
-        (valueChange)="active.set($event)"
-        ariaLabel="Mail"
-        style="max-width: 16rem"
-      >
-        <el-nav-heading>Favorites</el-nav-heading>
-        <el-nav-item value="inbox" icon="inbox" label="Inbox">
-          <el-badge elNavBadge [count]="24" size="sm" color="neutral" />
-        </el-nav-item>
-        <el-nav-item value="starred" icon="star" label="Starred" />
-        <el-nav-heading>Mailboxes</el-nav-heading>
-        <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-        <el-nav-item value="drafts" icon="file-lines" label="Drafts">
-          <el-badge elNavBadge [count]="3" size="sm" color="neutral" />
-        </el-nav-item>
+    <div class="nav-box">
+      <el-nav appearance="soft" [(value)]="page" ariaLabel="Main">
+        <el-nav-item value="invoices" icon="file-invoice" label="Invoices" />
+        <el-nav-item value="customers" icon="users" label="Customers" />
+        <el-nav-item value="reports" icon="chart-line" label="Reports" />
       </el-nav>
     </div>
-    <ng-template #standards>
-      <p>
-        Live examples omit <code>href</code> so the row is a button and stays on
-        this page. Bind <code>[(value)]</code> to the current destination. In an
-        app, pass <code>href</code> when the row should be a real link.
-      </p>
-    </ng-template>
+    <p class="docs-page__result">Page: {{ page() }}</p>
   </app-docs-example>
 
   <section>
@@ -52,25 +34,25 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code> for chevrons and optional item icons.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code> for the arrows and <code>motion</code> for the moving highlight. The CLI adds them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -81,269 +63,32 @@
 
   <section>
     <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      <code>[(value)]</code> is the <code>value</code> of the current item. Items are buttons; give one an
+      <code>href</code> to make it a link. A link loads the page anew, so in an app with a router leave
+      <code>href</code> out and navigate when <code>value</code> changes.
+    </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="soft">Soft</h2>
+    <h2 id="group-items-that-fold">Group items that fold</h2>
     <p class="docs-page__section-lead">
-      <code>appearance="soft"</code> fills the current row. Use it for app
-      sidebars.
+      Put items in an item. A parent without <code>href</code> only opens and closes.
+      <code>[(expanded)]</code> holds the open groups, and the group of the current item opens by itself unless
+      you turn <code>autoExpand</code> off.
     </p>
-    <app-docs-example [code]="softCode">
-      <div class="docs-page__nav-demo">
-        <el-nav
-          appearance="soft"
-          [value]="softActive()"
-          (valueChange)="softActive.set($event)"
-          ariaLabel="Mail"
-          style="max-width: 16rem"
-        >
-          <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-          <el-nav-item value="starred" icon="star" label="Starred" />
-          <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-          <el-nav-item value="drafts" icon="file-lines" label="Drafts" />
-        </el-nav>
-      </div>
-      <ng-template #standards>
-        <p>
-          Active state uses a filled background and heavier weight, not color
-          alone.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="rail">Rail</h2>
-    <p class="docs-page__section-lead">
-      <code>appearance="rail"</code> is the no-fill style. The current item gets
-      a left accent bar, like a docs table of contents.
-    </p>
-    <app-docs-example [code]="railCode">
-      <div class="docs-page__nav-demo">
-        <el-nav
-          appearance="rail"
-          [value]="railActive()"
-          (valueChange)="railActive.set($event)"
-          [expanded]="railExpanded()"
-          (expandedChange)="railExpanded.set($event)"
-          ariaLabel="Documentation"
-          style="max-width: 16rem"
-        >
-          <el-nav-heading>Getting started</el-nav-heading>
-          <el-nav-item value="intro" label="Introduction" />
-          <el-nav-item value="installation" label="Installation" />
-          <el-nav-item value="components">
-            <el-icon elNavLeading name="cubes" />
-            <span elNavLabel>Components</span>
-            <el-nav-item value="button" label="Button" />
-            <el-nav-item value="input" label="Input" />
-            <el-nav-item value="navigation" label="Navigation" />
-          </el-nav-item>
-        </el-nav>
-      </div>
-      <ng-template #standards>
-        <p>
-          Active state uses a 2px primary bar and heavier weight, not color
-          alone.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="size">Size</h2>
-    <p class="docs-page__section-lead">
-      Use <code>size</code> on <code>el-nav</code> to scale row padding and type.
-    </p>
-    <app-docs-example [code]="sizeCode">
-      <div class="docs-page__nav-demo">
-        <el-nav appearance="soft" size="sm" value="inbox" ariaLabel="Small" style="max-width: 14rem">
-          <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-          <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-        </el-nav>
-        <el-nav appearance="soft" size="md" value="inbox" ariaLabel="Medium" style="max-width: 14rem">
-          <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-          <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-        </el-nav>
-        <el-nav appearance="soft" size="lg" value="inbox" ariaLabel="Large" style="max-width: 14rem">
-          <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-          <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-        </el-nav>
-      </div>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="item-content">Item content</h2>
-    <p class="docs-page__section-lead">
-      Use string inputs for simple rows, or project
-      <code>elNavLeading</code>,
-      <code>elNavLabel</code>,
-      <code>elNavBadge</code>, and
-      <code>elNavActions</code>.
-      Mail clients put the unread count on Inbox and a folder menu outside the row control.
-    </p>
-    <app-docs-example [code]="itemContentCode">
-      <div class="docs-page__nav-demo">
-        <el-nav
-          appearance="soft"
-          [value]="itemActive()"
-          (valueChange)="itemActive.set($event)"
-          ariaLabel="Mail"
-          style="max-width: 16rem"
-        >
-          <el-nav-item value="inbox">
-            <el-icon elNavLeading name="inbox" />
-            <span elNavLabel>Inbox</span>
-            <el-badge elNavBadge [count]="24" size="sm" color="neutral" />
-            <el-button
-              elNavActions
-              variant="ghost"
-              size="sm"
-              iconStart="ellipsis-vertical"
-              ariaLabel="Inbox actions"
-            />
-          </el-nav-item>
-          <el-nav-item value="starred" icon="star" label="Starred" />
-          <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-          <el-nav-item value="drafts" icon="file-lines" label="Drafts">
-            <el-badge elNavBadge [count]="3" size="sm" color="neutral" />
-          </el-nav-item>
-        </el-nav>
-      </div>
-      <ng-template #standards>
-        <p>
-          Actions sit outside the row control so a folder menu does not activate
-          the item. Each action control needs its own accessible name.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="badges">Badges</h2>
-    <p class="docs-page__section-lead">
-      Project <code>el-badge</code> with <code>elNavBadge</code> for unread
-      counts or a NEW pill. Keep the mark non-interactive so it stays in the
-      row name. Install <code>badge</code> if you use this slot.
-    </p>
-    <app-docs-example [code]="badgesCode">
-      <div class="docs-page__nav-demo">
-        <div class="docs-page__nav-pane">
-          <p class="docs-page__nav-pane-label">Unread counts</p>
-          <el-nav
-            appearance="soft"
-            [value]="countActive()"
-            (valueChange)="countActive.set($event)"
-            ariaLabel="Mail"
-          >
-            <el-nav-item value="inbox" icon="inbox" label="Inbox">
-              <el-badge elNavBadge [count]="24" size="sm" color="neutral" />
-            </el-nav-item>
-            <el-nav-item value="starred" icon="star" label="Starred" />
-            <el-nav-item value="drafts" icon="file-lines" label="Drafts">
-              <el-badge elNavBadge [count]="3" size="sm" color="neutral" />
-            </el-nav-item>
-          </el-nav>
-        </div>
-        <div class="docs-page__nav-pane">
-          <p class="docs-page__nav-pane-label">New</p>
-          <el-nav
-            appearance="soft"
-            [value]="newActive()"
-            (valueChange)="newActive.set($event)"
-            ariaLabel="Project"
-          >
-            <el-nav-item value="overview" icon="house" label="Overview" />
-            <el-nav-item value="analytics" icon="chart-line" label="Analytics" />
-            <el-nav-item value="observability" icon="bell" label="Observability">
-              <el-badge elNavBadge content="NEW" size="sm" />
-            </el-nav-item>
-          </el-nav>
-        </div>
-      </div>
-      <ng-template #standards>
-        <p>
-          Counts are visible text in the row, so screen readers include them in
-          the name. Color is not the only cue: New also uses the word
-          <code>NEW</code>. Prefer <code>el-badge</code> in this slot.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="nested">Nested</h2>
-    <p class="docs-page__section-lead">
-      Nest <code>el-nav-item</code> elements for expandable sections. Bind
-      <code>[(expanded)]</code> to control open parents.
-      <code>autoExpand</code> reveals ancestors when
-      <code>value</code> changes; you can still collapse those sections.
-    </p>
-    <app-docs-example [code]="nestedCode">
-      <div class="docs-page__nav-demo">
-        <el-nav
-          appearance="soft"
-          [value]="nestedActive()"
-          (valueChange)="nestedActive.set($event)"
-          [expanded]="expanded()"
-          (expandedChange)="expanded.set($event)"
-          ariaLabel="Documentation"
-          style="max-width: 16rem"
-        >
-          <el-nav-heading>Getting started</el-nav-heading>
-          <el-nav-item value="intro" label="Introduction" />
-          <el-nav-item value="installation" label="Installation" />
-          <el-nav-item value="components">
-            <el-icon elNavLeading name="cubes" />
-            <span elNavLabel>Components</span>
-            <el-nav-item value="button" label="Button" />
-            <el-nav-item value="input" label="Input" />
-            <el-nav-item value="navigation" label="Navigation" />
-          </el-nav-item>
-        </el-nav>
-      </div>
-      <ng-template #standards>
-        <p>
-          Parent rows without <code>href</code> are disclosure buttons.
-          With <code>href</code> and children, the label is a link and the
-          chevron is a separate named disclosure control.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="expand-mode">Expand mode</h2>
-    <p class="docs-page__section-lead">
-      <code>expandMode="single"</code> keeps one sibling section open at each
-      level, like GitHub settings (Account or Organization). Ancestors of the
-      current item stay open.
-    </p>
-    <app-docs-example [code]="expandModeCode">
-      <div class="docs-page__nav-demo">
-        <el-nav
-          appearance="soft"
-          expandMode="single"
-          [value]="singleActive()"
-          (valueChange)="singleActive.set($event)"
-          [expanded]="singleExpanded()"
-          (expandedChange)="singleExpanded.set($event)"
-          ariaLabel="Settings"
-          style="max-width: 16rem"
-        >
-          <el-nav-item value="account">
-            <span elNavLabel>Account</span>
-            <el-nav-item value="profile" icon="user" label="Profile" />
-            <el-nav-item value="password" label="Password" />
-          </el-nav-item>
-          <el-nav-item value="organization">
-            <span elNavLabel>Organization</span>
+    <app-docs-example [code]="nestCode">
+      <div class="nav-box">
+        <el-nav [(value)]="setting" [(expanded)]="groups" ariaLabel="Settings">
+          <el-nav-item value="workspace" label="Workspace">
+            <el-nav-item value="general" label="General" />
             <el-nav-item value="members" label="Members" />
-            <el-nav-item value="billing" label="Billing" />
+          </el-nav-item>
+          <el-nav-item value="billing" label="Billing">
+            <el-nav-item value="plan" label="Plan" />
+            <el-nav-item value="history" label="Payment history" />
           </el-nav-item>
         </el-nav>
       </div>
@@ -351,58 +96,106 @@
   </section>
 
   <section>
-    <h2 id="disabled">Disabled</h2>
-    <app-docs-example [code]="disabledCode">
-      <div class="docs-page__nav-demo">
-        <el-nav appearance="soft" value="overview" ariaLabel="Account" style="max-width: 16rem">
-          <el-nav-item value="overview" icon="house" label="Overview" />
-          <el-nav-item value="billing" icon="file-lines" label="Billing" disabled />
+    <h2 id="add-headings-counts-and-a-second-line">Add headings, counts and a second line</h2>
+    <p class="docs-page__section-lead">
+      <code>el-nav-heading</code> names a set of items. <code>elNavLabel</code> takes your own markup, and
+      <code>sublabel</code> adds a line under it. The two looks are <code>soft</code>, with a filled row, and
+      <code>rail</code>, with a line at the side.
+    </p>
+    <app-docs-example [code]="richCode">
+      <div class="nav-box">
+        <el-nav appearance="soft" [(value)]="box" ariaLabel="Mailboxes">
+          <el-nav-heading>Mailboxes</el-nav-heading>
+          <el-nav-item value="inbox" icon="inbox">
+            <span elNavLabel>Inbox <el-badge content="12" color="neutral" size="sm" /></span>
+          </el-nav-item>
+          <el-nav-item value="sent" icon="paper-plane" label="Sent" />
+          <el-nav-heading>Shared</el-nav-heading>
+          <el-nav-item value="billing" icon="folder" label="Billing" sublabel="billing@northfield.example" />
         </el-nav>
       </div>
-      <ng-template #standards>
-        <p>
-          Disabled items expose <code>aria-disabled</code> on links and native
-          <code>disabled</code> on buttons.
-        </p>
-      </ng-template>
     </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: <code>routerLink</code> on an item, a horizontal bar (use <a routerLink="/docs/components/tabs">Tabs</a> or
+      <a routerLink="/docs/components/menubar">Menubar</a>), and folding down to icons (use
+      <a routerLink="/docs/components/sidebar">Sidebar</a>).
+    </p>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-nav</h3>
+    <h2 id="api">API</h2>
+    <h3>el-nav inputs</h3>
     <app-props-table [props]="navProps" />
-    <h3>el-nav-item</h3>
+    <h3>el-nav-item inputs</h3>
     <app-props-table [props]="itemProps" />
-    <p class="docs-page__section-lead">
-      Item slots:
-      <code>elNavLeading</code>,
-      <code>elNavLabel</code>,
-      <code>elNavSublabel</code>,
-      <code>elNavBadge</code>,
-      <code>elNavActions</code>.
-      See <a routerLink="/docs/theming">Theming</a> for token overrides.
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> and <code>expandedChange</code> on <code>el-nav</code>, the change halves of the
+      two-way bindings. <code>activated</code> on <code>el-nav-item</code>: this item was chosen.
     </p>
+    <h3>Content</h3>
+    <ul>
+      <li><code>el-nav-item</code>, <code>el-nav-heading</code>: in the navigation. Items also in an item.</li>
+      <li>
+        <code>[elNavLeading]</code>, <code>[elNavLabel]</code>, <code>[elNavSublabel]</code>,
+        <code>[elNavActions]</code>: in an item. Actions are buttons beside the row.
+      </li>
+    </ul>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <p>
-      Navigation follows the native
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/" target="_blank" rel="noreferrer">nav landmark</a>
-      and
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/" target="_blank" rel="noreferrer">disclosure navigation</a>
-      patterns. Current page uses <code>aria-current="page"</code>. Parent rows
-      use <code>aria-expanded</code> and hide collapsed children with
-      <code>hidden</code> and <code>inert</code>. A parent with both
-      <code>href</code> and children follows
-      <a href="https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation-hybrid/" target="_blank" rel="noreferrer">disclosure navigation with top-level links</a>:
-      the link navigates, the chevron discloses.
-    </p>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
-      <li>Keyboard: Tab between links and buttons; Enter/Space toggles the disclosure control.</li>
-      <li>Focus-visible rings on interactive controls.</li>
-      <li>Chevron rotation honors <code>prefers-reduced-motion</code>.</li>
+      <li>
+        Renders a <code>&lt;nav&gt;</code>. Name it with <code>ariaLabel</code>, above all when a page has more than one.
+      </li>
+      <li>
+        The current item has <code>aria-current="page"</code>. A parent has <code>aria-expanded</code> and <code>aria-controls</code>.
+      </li>
+      <li>
+        What is in a closed group is hidden from the keyboard and from screen readers.
+      </li>
+      <li>
+        The highlight slides in 250 ms. With <code>prefers-reduced-motion: reduce</code> it jumps.
+      </li>
     </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Next item. Each one is a tab stop.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>On an item: chooses it. On a parent: opens or closes it. A link reacts to <kbd>Enter</kbd> only.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Current item: <code>--el-color-secondary-container</code>, <code>--el-color-on-secondary-container</code>, and <code>--el-color-primary</code> for the line
+      </li>
+      <li>
+        Others: <code>--el-color-on-surface-variant</code>, <code>--el-color-hover</code>
+      </li>
+      <li>
+        Rows: <code>--el-nav-row-padding</code>, <code>--el-nav-indent</code>, <code>--el-nav-label-size</code> (set per <code>size</code>)
+      </li>
+    </ul>
+    <p>
+      Override them on a wrapper to change everything inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
 </article>

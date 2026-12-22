@@ -47,7 +47,7 @@ describe('add autocomplete e2e', () => {
         'utf8',
       );
       expect(autocompleteHtml).toContain('el-input');
-      expect(autocompleteHtml).toContain('role="combobox"');
+      expect(autocompleteHtml).toContain(`[role]="'combobox'"`);
       expect(autocompleteHtml).toContain('role="listbox"');
       expect(autocompleteHtml).toContain('chevronDownIcon');
 

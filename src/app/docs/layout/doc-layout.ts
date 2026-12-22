@@ -22,13 +22,13 @@ import {
 } from '@ng-elemental/ui/sidebar/sidebar';
 import { ElTooltip } from '@ng-elemental/ui/tooltip/tooltip';
 import { filter, map, startWith } from 'rxjs';
-import { DOCS_VERSION } from '../nav';
 import { DocsThemeService } from '../theme-generator/docs-theme.service';
 import { ThemePanel } from '../theme-generator/theme-panel';
 import { DocsSearch } from '../ui/docs-search';
 import { DocsSidebarNav } from '../ui/docs-sidebar-nav';
 import { DocsThemeToggle } from '../ui/docs-theme-toggle';
 import { DocsToc } from '../ui/docs-toc';
+import { SiteBrand } from '../../ui/site-brand';
 
 function stripUrl(url: string): string {
   return url.split('?')[0]?.split('#')[0] ?? url;
@@ -48,6 +48,7 @@ function mediaSignal(query: string, fallback: boolean) {
   selector: 'app-doc-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SiteBrand,
     DocsSidebarNav,
     RouterOutlet,
     RouterLink,
@@ -71,7 +72,6 @@ export class DocLayout {
   private readonly compactMatch = mediaSignal(COMPACT_QUERY, false);
   private readonly tocMatch = mediaSignal(TOC_QUERY, true);
 
-  protected readonly version = DOCS_VERSION;
   protected readonly docsTheme = inject(DocsThemeService);
   protected readonly themeOpen = signal(false);
   protected readonly themeTriggerLabel = computed(() =>

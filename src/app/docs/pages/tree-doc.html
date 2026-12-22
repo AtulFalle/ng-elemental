@@ -7,75 +7,29 @@
       </div>
     </div>
     <p class="docs-lead">
-      File-manager hierarchy: folders expand, files activate, and row
-      actions stay out of the way. Project nested
-      <code>el-tree-item</code>
-      rows, or pass
-      <code>[nodes]</code>
-      for checkboxes, virtualization, lazy children, and load more.
+      Shows things inside other things, such as folders and files, and lets people open one level at a time. Use
+      it when the depth is not fixed. For the menu of an app, use
+      <a routerLink="/docs/components/navigation">Navigation</a>. For a flat set, use
+      <a routerLink="/docs/components/list">List</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-tree-explorer">
-      <div class="docs-tree-explorer__sidebar">
-        <p class="docs-tree-explorer__caption">ng-elemental</p>
-        <el-tree
-          [(expanded)]="explorerExpanded"
-          (activated)="selectExplorer($event)"
-          ariaLabel="Project files"
-        >
-          <el-tree-item value="src" label="src">
-            <el-icon elTreeLeading [name]="folderIcon('src', explorerExpanded())" />
-            <el-tree-item value="app" label="app">
-              <el-icon elTreeLeading [name]="folderIcon('app', explorerExpanded())" />
-              <el-tree-item value="app-ts" label="app.ts">
-                <el-icon elTreeLeading name="file-code" />
-              </el-tree-item>
-              <el-tree-item value="app-html" label="app.html">
-                <el-icon elTreeLeading name="file-code" />
-              </el-tree-item>
-              <el-tree-item value="app-scss" label="app.scss">
-                <el-icon elTreeLeading name="file-lines" />
-              </el-tree-item>
-            </el-tree-item>
-            <el-tree-item value="assets" label="assets">
-              <el-icon elTreeLeading [name]="folderIcon('assets', explorerExpanded())" />
-              <el-tree-item value="logo" label="logo.svg">
-                <el-icon elTreeLeading name="image" />
-              </el-tree-item>
-            </el-tree-item>
+    <div class="docs-stack docs-page__narrow">
+      <el-tree [(expanded)]="open" (activated)="file.set($event)" ariaLabel="Project files">
+        <el-tree-item value="src" label="src">
+          <el-icon elTreeLeading name="folder" />
+          <el-tree-item value="src/app.ts" label="app.ts"><el-icon elTreeLeading name="file-code" /></el-tree-item>
+          <el-tree-item value="src/app.html" label="app.html"><el-icon elTreeLeading name="file-code" /></el-tree-item>
+          <el-tree-item value="src/ui" label="ui">
+            <el-icon elTreeLeading name="folder" />
+            <el-tree-item value="src/ui/button.ts" label="button.ts"><el-icon elTreeLeading name="file-code" /></el-tree-item>
           </el-tree-item>
-          <el-tree-item value="pkg" label="package.json">
-            <el-icon elTreeLeading name="file-lines" />
-          </el-tree-item>
-          <el-tree-item value="readme" label="README.md">
-            <el-icon elTreeLeading name="file-lines" />
-          </el-tree-item>
-        </el-tree>
-      </div>
-      <div class="docs-tree-explorer__pane">
-        @if (selectedEntry(); as file) {
-          <el-icon
-            class="docs-tree-explorer__icon"
-            [name]="file.icon"
-            size="lg"
-          />
-          <p class="docs-tree-explorer__name">{{ file.label }}</p>
-          <p class="docs-tree-explorer__meta">{{ file.kind }}</p>
-          <p class="docs-tree-explorer__meta">
-            {{ file.size }} · {{ file.modified }}
-          </p>
-        }
-      </div>
+        </el-tree-item>
+        <el-tree-item value="README.md" label="README.md"><el-icon elTreeLeading name="file" /></el-tree-item>
+      </el-tree>
+      <p class="docs-page__result">Opened: {{ file() }}</p>
     </div>
-    <ng-template #standards>
-      <p>
-        Follows the APG tree pattern with <code>role="tree"</code> and
-        <code>aria-expanded</code> on parent rows. Arrow keys move between items;
-        Left collapses, Right expands. Enter activates the focused file.
-      </p>
-    </ng-template>
   </app-docs-example>
 
   <section>
@@ -87,27 +41,25 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>icon</code>, <code>checkbox</code>, and
-            <code>button</code>. Add <code>badge</code> for row counts and
-            status pills.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>icon</code>, <code>checkbox</code> and <code>button</code>. The CLI adds them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -119,466 +71,190 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      The parent owns <code>expanded</code> and <code>checked</code>. Project
-      leading media with <code>elTreeLeading</code>, always-visible badges or
-      status with <code>elTreeMeta</code>, and row actions with
-      <code>elTreeActions</code>. Each slot accepts as many matching nodes as
-      you pass. Nested <code>el-tree-item</code> children form the hierarchy.
-      Rows are flush by default — set <code>appearance="outlined"</code> only
-      when the tree itself should be a boxed picker.
+      Nest <code>el-tree-item</code> as deep as you need. <code>[(expanded)]</code> holds the
+      <code>value</code> of every open item. <code>activated</code> fires when an item is clicked or
+      <kbd>Enter</kbd> is pressed on it.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="file-actions">File actions</h2>
+    <h2 id="pick-files-and-folders">Pick files and folders</h2>
     <p class="docs-page__section-lead">
-      Put a
-      <a routerLink="/components/menu">Menu</a>
-      in <code>elTreeActions</code>. Clicks on the trailing control do not
-      activate the row. Actions appear on hover, keyboard focus, and the
-      selected file.
+      <code>checkbox</code> adds a box to every row. Checking a folder checks what is in it, and a folder with
+      only some of its files checked shows a dash. <code>[(checked)]</code> holds the fewest values that say it:
+      a whole folder is one value.
     </p>
-    <app-docs-example [code]="actionsCode">
-      <div class="docs-tree-demo">
-        <el-tree
-          [(expanded)]="actionsExpanded"
-          ariaLabel="Workspace files"
-        >
-          @for (folder of actionFolders; track folder.id) {
-            <el-tree-item [value]="folder.id" [label]="folder.label">
-              <el-icon elTreeLeading [name]="folderIcon(folder.id, actionsExpanded())" />
-              <span elTreeActions>
-                <ng-container
-                  [ngTemplateOutlet]="rowMenu"
-                    [ngTemplateOutletContext]="{ name: folder.label, kind: 'folder' }"
-                />
-              </span>
-              @for (file of folder.children; track file.id) {
-                <el-tree-item [value]="file.id" [label]="file.label">
-                  <el-icon elTreeLeading [name]="file.icon" />
-                  <span elTreeActions>
-                    <ng-container
-                      [ngTemplateOutlet]="rowMenu"
-                      [ngTemplateOutletContext]="{ name: file.label, kind: 'file' }"
-                    />
-                  </span>
-                </el-tree-item>
-              }
-            </el-tree-item>
-          }
-        </el-tree>
-        <p class="docs-tree-demo__status">{{ lastAction() }}</p>
-      </div>
-      <ng-template
-        #rowMenu
-        let-name="name"
-        let-kind="kind"
-      >
-        <el-menu [ariaLabel]="name + ' actions'">
-          <el-button
-            elMenuTrigger
-            variant="ghost"
-            size="sm"
-            iconStart="ellipsis-vertical"
-            [ariaLabel]="name + ' actions'"
-          />
-          <el-menu-panel>
-            @if (kind === 'folder') {
-              <el-menu-item
-                icon="file"
-                (selected)="runAction('New file in', name)"
-              >
-                New file
-              </el-menu-item>
-              <el-menu-item
-                icon="folder-plus"
-                (selected)="runAction('New folder in', name)"
-              >
-                New folder
-              </el-menu-item>
-            } @else {
-              <el-menu-item
-                icon="folder-open"
-                (selected)="runAction('Opened', name)"
-              >
-                Open
-              </el-menu-item>
-              <el-menu-item
-                icon="download"
-                (selected)="runAction('Downloaded', name)"
-              >
-                Download
-              </el-menu-item>
-            }
-            <el-menu-item
-              icon="pen"
-              (selected)="runAction('Rename', name)"
-            >
-              Rename
-            </el-menu-item>
-            <el-menu-separator />
-            <el-menu-item
-              variant="danger"
-              icon="trash"
-              (selected)="runAction('Deleted', name)"
-            >
-              Delete
-            </el-menu-item>
-          </el-menu-panel>
-        </el-menu>
-      </ng-template>
-      <ng-template #standards>
-        <p>
-          Trailing actions sit in <code>elTreeActions</code> and do not activate
-          the row. Each overflow button needs its own accessible name. Hover
-          concealment is visual only — keyboard focus still reveals the control.
-        </p>
-      </ng-template>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="row-slots">Row slots</h2>
-    <p class="docs-page__section-lead">
-      Matching <code>elTreeLeading</code> and <code>elTreeMeta</code> nodes
-      all project — overlay a count on the icon, add a second lock glyph, then
-      hang status pills and extra icons after the name. Meta stays visible;
-      <code>elTreeActions</code> still hide until hover or focus.
-    </p>
-    <app-docs-example [code]="slotsCode">
-      <div class="docs-tree-demo docs-tree-demo--meta">
-        <el-tree [(expanded)]="slotsExpanded" ariaLabel="Service health">
-          <el-tree-item value="prod" label="production">
-            <el-icon
-              elTreeLeading
-              [name]="folderIcon('prod', slotsExpanded())"
-            />
-            <el-badge
-              elTreeMeta
-              [count]="2"
-              size="sm"
-              color="error"
-              ariaLabel="2 unhealthy services"
-            />
-            <el-tree-item value="api" label="api-gateway">
-              <el-badge
-                elTreeLeading
-                [count]="3"
-                size="sm"
-                color="error"
-                ariaLabel="3 failing checks"
-              >
-                <el-icon name="server" />
-              </el-badge>
-              <el-badge
-                elTreeMeta
-                content="Disconnected"
-                size="sm"
-                color="error"
-              />
-              <span elTreeMeta class="docs-tree-status docs-tree-status--error">
-                <el-icon
-                  name="link-slash"
-                  size="sm"
-                  [decorative]="false"
-                  label="No network"
-                />
-              </span>
-            </el-tree-item>
-            <el-tree-item value="checkout" label="checkout-api">
-              <el-icon elTreeLeading name="server" />
-              <el-icon elTreeLeading name="lock" />
-              <el-badge
-                elTreeMeta
-                content="Broken"
-                size="sm"
-                color="warning"
-              />
-              <span
-                elTreeMeta
-                class="docs-tree-status docs-tree-status--warning"
-              >
-                <el-icon
-                  name="triangle-exclamation"
-                  size="sm"
-                  [decorative]="false"
-                  label="Broken upstream"
-                />
-              </span>
-            </el-tree-item>
-            <el-tree-item value="workers" label="workers">
-              <el-icon elTreeLeading name="gear" />
-              <el-badge
-                elTreeMeta
-                [count]="12"
-                size="sm"
-                color="neutral"
-                ariaLabel="12 jobs"
-              />
-              <el-badge elTreeMeta content="Live" size="sm" color="success" />
-              <span
-                elTreeMeta
-                class="docs-tree-status docs-tree-status--success"
-              >
-                <el-icon
-                  name="circle-check"
-                  size="sm"
-                  [decorative]="false"
-                  label="Healthy"
-                />
-              </span>
-            </el-tree-item>
+    <app-docs-example [code]="checkCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-tree checkbox [(expanded)]="shareOpen" [(checked)]="shared" ariaLabel="Files to share">
+          <el-tree-item value="contracts" label="Contracts">
+            <el-icon elTreeLeading name="folder" />
+            <el-tree-item value="harbour" label="harbour-pike.pdf"><el-icon elTreeLeading name="file" /></el-tree-item>
+            <el-tree-item value="lumen" label="lumen-physio.pdf"><el-icon elTreeLeading name="file" /></el-tree-item>
           </el-tree-item>
+          <el-tree-item value="prices" label="prices-2027.xlsx"><el-icon elTreeLeading name="file" /></el-tree-item>
         </el-tree>
+        <p class="docs-page__result">checked: {{ shared().join(', ') || 'nothing' }}</p>
       </div>
-      <ng-template #standards>
-        <p>
-          Status is text plus an icon, not color alone. Name count badges and
-          status icons; keep meta out of <code>elTreeActions</code> so it does
-          not disappear on hover.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="select-to-share">Select to share</h2>
+    <h2 id="add-buttons-and-labels-to-a-row">Add buttons and labels to a row</h2>
     <p class="docs-page__section-lead">
-      Cascade checkboxes for bulk file operations. Checking a folder checks
-      descendants. A mixed folder shows indeterminate via
-      <code>aria-checked="mixed"</code>.
+      <code>elTreeMeta</code> is always visible. <code>elTreeActions</code> shows on hover, on keyboard focus and
+      on the current row, and a click on it does not open the item. Both can be used more than once in a
+      row.
     </p>
-    <app-docs-example [code]="checkboxCode">
-      <div class="docs-tree-demo">
-        <div class="docs-tree-demo__bar">
-          <p class="docs-tree-demo__status">{{ shareLabel() }}</p>
-          <el-button
-            size="sm"
-            [disabled]="shareChecked().length === 0"
-          >
-            Share
-          </el-button>
-        </div>
-        <el-tree
-          checkbox
-          [(expanded)]="shareExpanded"
-          [(checked)]="shareChecked"
-          ariaLabel="Files to share"
-        >
-          <el-tree-item value="docs" label="Documents">
-            <el-icon elTreeLeading [name]="folderIcon('docs', shareExpanded())" />
-            <el-tree-item value="q3" label="Q3-report.pdf">
+    <app-docs-example [code]="actionCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-tree [(expanded)]="actionOpen" ariaLabel="Uploads">
+          <el-tree-item value="uploads" label="Uploads">
+            <el-icon elTreeLeading name="folder" />
+            <el-badge elTreeMeta content="2 new" size="sm" color="neutral" />
+            <el-tree-item value="scan-1" label="scan-1.pdf">
               <el-icon elTreeLeading name="file" />
+              <el-button elTreeActions variant="ghost" size="sm" iconStart="trash" ariaLabel="Delete scan-1.pdf" (click)="last.set('Delete scan-1.pdf')" />
             </el-tree-item>
-            <el-tree-item value="contract" label="Contract.pdf">
+            <el-tree-item value="scan-2" label="scan-2.pdf">
               <el-icon elTreeLeading name="file" />
+              <el-button elTreeActions variant="ghost" size="sm" iconStart="trash" ariaLabel="Delete scan-2.pdf" (click)="last.set('Delete scan-2.pdf')" />
             </el-tree-item>
-          </el-tree-item>
-          <el-tree-item value="photos" label="Photos">
-            <el-icon elTreeLeading [name]="folderIcon('photos', shareExpanded())" />
-            <el-tree-item value="headshot" label="headshot.jpg">
-              <el-icon elTreeLeading name="image" />
-            </el-tree-item>
-          </el-tree-item>
-          <el-tree-item value="readme" label="README.md">
-            <el-icon elTreeLeading name="file-lines" />
           </el-tree-item>
         </el-tree>
+        <p class="docs-page__result">Last action: {{ last() }}</p>
       </div>
-      <ng-template #standards>
-        <p>
-          The checked model stores subtree roots only. Space toggles the focused
-          row; the native checkbox stays named for assistive tech.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="remote-folders">Remote folders</h2>
+    <h2 id="load-folders-when-they-open">Load folders when they open</h2>
     <p class="docs-page__section-lead">
-      Expanding a node with <code>hasChildren</code> and no
-      <code>children</code> emits <code>loadChildren</code>. Folders with
-      <code>hasMore</code> page extra files. For a long root feed, wrap the
-      tree in
-      <a routerLink="/components/infinite-scroll">Infinite Scroll</a>.
+      Pass the data to <code>nodes</code> instead of writing items. An item with <code>hasChildren</code> and no
+      <code>children</code> fires <code>loadChildren</code> when it opens. Put its id in
+      <code>loadingIds</code> until you have added them.
     </p>
     <app-docs-example [code]="lazyCode">
-      <div class="docs-tree-demo">
-        <p class="docs-tree-demo__status">Team Drive</p>
+      <div class="docs-page__narrow">
         <el-tree
-          [nodes]="driveNodes()"
-          [loadingIds]="driveLoading()"
-          [(expanded)]="driveExpanded"
-          (loadChildren)="onLoadChildren($event)"
-          (loadMore)="onLoadMore($event)"
-          ariaLabel="Team Drive"
-        >
-          <ng-template elTreeNodeDef let-node>
-            <el-icon [name]="node.icon ?? 'folder'" size="sm" />
-            {{ node.label }}
-          </ng-template>
-        </el-tree>
+          [nodes]="drive()"
+          [(expanded)]="driveOpen"
+          [loadingIds]="loading()"
+          (loadChildren)="load($event)"
+          ariaLabel="Team drive"
+        />
       </div>
-      <ng-template #standards>
-        <p>
-          Loading rows expose <code>aria-busy</code> while children fetch. Keep
-          <code>loadingIds</code> in the parent — the tree does not own the
-          request.
-        </p>
-      </ng-template>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="large-libraries">Large libraries</h2>
+    <h2 id="show-thousands-of-items">Show thousands of items</h2>
     <p class="docs-page__section-lead">
-      Virtual mode flattens expanded rows and requires
-      <code>[nodes]</code> plus a max-height. Keyboard focus still moves through
-      the visible window.
+      With <code>virtual</code> only the rows in view exist. It needs <code>nodes</code>, a height, and rows that
+      are all <code>itemHeight</code> pixels high. An <code>elTreeNodeDef</code> template replaces the text of a
+      row.
     </p>
     <app-docs-example [code]="virtualCode">
-      <div class="docs-tree-demo docs-tree-demo--wide">
-        <el-tree
-          virtual
-          [nodes]="libraryNodes"
-          [(expanded)]="libraryExpanded"
-          [itemHeight]="36"
-          ariaLabel="Photo library"
-          style="max-height: 18rem; width: 100%"
-        >
-          <ng-template elTreeNodeDef let-node>
-            <el-icon [name]="node.icon ?? 'file'" size="sm" />
-            {{ node.label }}
-          </ng-template>
-        </el-tree>
-      </div>
-      <ng-template #standards>
-        <p>
-          Give the tree a max-height so the host can scroll. Row height must
-          stay fixed for the window math.
-        </p>
-      </ng-template>
+      <el-tree virtual class="docs-page__narrow tree-scroll" [nodes]="years" [(expanded)]="yearsOpen" ariaLabel="Invoices by month">
+        <ng-template elTreeNodeDef let-node>{{ node.label }}</ng-template>
+      </el-tree>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="density">Density</h2>
-    <p class="docs-page__section-lead">
-      Size adjusts row padding and type scale. Keyboard and ARIA behavior is
-      unchanged across densities.
+    <p class="docs-page__not-supported">
+      Not supported yet: dragging items to another folder (see <a routerLink="/docs/components/sortable-list">Sortable List</a> for
+      one level), renaming in place, jumping to an item by typing, and picking several rows without check
+      boxes.
     </p>
-    <app-docs-example [code]="densityCode">
-      <div class="docs-tree-demo">
-        <el-segmented-button
-          size="sm"
-          [value]="density()"
-          (valueChange)="onDensity($event)"
-          ariaLabel="Tree density"
-        >
-          <el-segmented-button-item value="sm">Compact</el-segmented-button-item>
-          <el-segmented-button-item value="md">Default</el-segmented-button-item>
-          <el-segmented-button-item value="lg">
-            Comfortable
-          </el-segmented-button-item>
-        </el-segmented-button>
-        <el-tree
-          [size]="density()"
-          [(expanded)]="densityExpanded"
-          ariaLabel="Density preview"
-        >
-          <el-tree-item value="src" label="src">
-            <el-icon elTreeLeading [name]="folderIcon('src', densityExpanded())" />
-            <el-tree-item value="app-ts" label="app.ts">
-              <el-icon elTreeLeading name="file-code" />
-            </el-tree-item>
-            <el-tree-item value="app-html" label="app.html">
-              <el-icon elTreeLeading name="file-code" />
-            </el-tree-item>
-          </el-tree-item>
-          <el-tree-item value="readme" label="README.md">
-            <el-icon elTreeLeading name="file-lines" />
-          </el-tree-item>
-        </el-tree>
-      </div>
-      <ng-template #standards>
-        <p>
-          Compact rows still keep a 24px minimum target on the expand chevron.
-          Pick density from the parent, not per row.
-        </p>
-      </ng-template>
-    </app-docs-example>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-tree</h3>
+    <h2 id="api">API</h2>
+    <h3>el-tree inputs</h3>
     <app-props-table [props]="treeProps" />
-    <h3>Outputs</h3>
-    <app-props-table [props]="treeOutputs" />
-    <h3>el-tree-item</h3>
+    <h3>el-tree-item inputs</h3>
     <app-props-table [props]="itemProps" />
-    <h3>Slots</h3>
-    <app-props-table [props]="slots" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+    <h3>Content</h3>
+    <ul>
+      <li><code>el-tree-item</code>: in the tree or in another item.</li>
+      <li><code>[elTreeLeading]</code>, <code>[elTreeMeta]</code>, <code>[elTreeActions]</code>: in an item.</li>
+      <li>
+        <code>ng-template elTreeNodeDef let-node</code>: the text of a row with <code>nodes</code>. Also gets
+        <code>level</code>, <code>index</code> and <code>last</code>.
+      </li>
+    </ul>
   </section>
 
   <section>
-    <h2 id="standards-and-checks">Standards and checks</h2>
-    <h3>Standards used</h3>
+    <h2 id="accessibility">Accessibility</h2>
     <ul>
       <li>
-        APG Tree View with <code>role="tree"</code>, <code>treeitem</code>, and
-        <code>group</code>.
-      </li>
-      <li>WCAG 2.2 AA for focus-visible, name, and contrast.</li>
-    </ul>
-    <h3>Why decisions were made</h3>
-    <ul>
-      <li>
-        Expand lives on the chevron; row activation opens the file. That matches
-        file managers and keeps arrow-key expand separate from Enter.
+        Roles are <code>tree</code> and <code>treeitem</code>, with <code>aria-expanded</code> and the level of each item. Name the tree with <code>ariaLabel</code>.
       </li>
       <li>
-        Trailing menus are excluded from row activation so Delete cannot fire
-        when the user meant to select the file.
+        The tree is one tab stop. The arrow keys move inside it.
       </li>
       <li>
-        Default appearance is flush. A boxed outline is opt-in so the tree can
-        sit in a sidebar without a second border.
+        A half-checked folder has <code>aria-checked="mixed"</code>.
+      </li>
+      <li>
+        With <code>virtual</code>, screen readers only see the rows in view.
       </li>
     </ul>
-    <h3>Success checks covered</h3>
-    <ul>
-      <li>Arrow keys, Home, and End move focus between rows.</li>
-      <li>
-        Parent rows expose <code>aria-expanded</code>; checkboxes use
-        <code>aria-checked</code>.
-      </li>
-      <li>Each overflow action has its own accessible name.</li>
-    </ul>
-    <p>
-      References:
-      <a
-        href="https://www.w3.org/WAI/ARIA/apg/patterns/treeview/"
-        target="_blank"
-        rel="noreferrer"
-        >APG Tree View</a
-      >,
-      <a href="https://www.a11yproject.com/checklist" target="_blank" rel="noreferrer"
-        >A11Y Project Checklist</a
-      >.
-    </p>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>↓</kbd> / <kbd>↑</kbd></td>
+          <td>Next or previous visible item.</td>
+        </tr>
+        <tr>
+          <td><kbd>→</kbd></td>
+          <td>Opens the item. If it is open: goes to its first child.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd></td>
+          <td>Closes the item. If it is closed: goes to its parent.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>First or last visible item.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd></td>
+          <td>Activates the item.</td>
+        </tr>
+        <tr>
+          <td><kbd>Space</kbd></td>
+          <td>Checks the item with <code>checkbox</code>, otherwise activates it.</td>
+        </tr>
+      </tbody>
+    </table>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Rows: <code>--el-color-on-surface</code>, <code>--el-color-hover</code>, <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>
+        Frame with <code>appearance="outlined"</code>: <code>--el-color-outline-variant</code>, <code>--el-color-surface</code>
+      </li>
+      <li>
+        Focus: <code>--el-color-primary</code>
+      </li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Override them on a wrapper to change everything inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

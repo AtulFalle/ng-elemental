@@ -101,6 +101,9 @@ export class ElCarousel implements ElCarouselContext {
 
   protected readonly peekPx = computed(() => Math.max(0, this.peek()));
 
+  /** Space between slides. Less than `peek`, or the next slide would start out of view. */
+  protected readonly gapPx = computed(() => Math.min(16, this.peekPx() / 2));
+
   protected readonly slideWidth = computed(() => {
     const width = this.viewportWidth();
     const peek = this.peekPx();
@@ -113,7 +116,7 @@ export class ElCarousel implements ElCarouselContext {
   });
 
   protected readonly stride = computed(() =>
-    slideStride(this.slideWidth(), this.peekPx()),
+    slideStride(this.slideWidth(), this.gapPx()),
   );
 
   protected readonly trackTransform = computed(() => {

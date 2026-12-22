@@ -1,12 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElInfiniteScroll } from '@ng-elemental/ui/infinite-scroll/infinite-scroll';
 import { ElList, ElListItem } from '@ng-elemental/ui/list/list';
-import { ElProgress } from '@ng-elemental/ui/progress/progress';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -15,23 +11,18 @@ import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
 
-type FeedItem = { id: number; title: string; description: string };
-
-const PAGE_SIZE = 8;
-const TOTAL_ITEMS = 40;
-
 @Component({
   selector: 'app-infinite-scroll-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    ElButton,
     ElInfiniteScroll,
     ElList,
     ElListItem,
-    ElProgress,
-    ElTabs,
     ElTab,
     ElTabContent,
+    ElTabs,
     CodeBlock,
     DocsExample,
     DocsPager,
@@ -40,75 +31,94 @@ const TOTAL_ITEMS = 40;
   ],
   templateUrl: './infinite-scroll-doc.html',
   styleUrl: './page.scss',
+  styles: `
+    .feed {
+      height: 14rem;
+      overflow: auto;
+      border: var(--el-border-width) solid var(--el-color-outline-variant);
+      border-radius: var(--el-radius-sm);
+    }
+
+    .feed:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: var(--el-border-width-thick);
+    }
+
+    .feed .feed__note {
+      margin: 0;
+      padding: var(--el-space-3);
+      color: var(--el-color-on-surface-variant);
+      font-size: 0.8125rem;
+      text-align: center;
+    }
+  `,
 })
 export class InfiniteScrollDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly items = signal<FeedItem[]>([]);
+  protected readonly rows = signal(Array.from({ length: 12 }, (_, i) => 10_001 + i));
   protected readonly loading = signal(false);
-  protected readonly complete = signal(false);
-  private nextId = 1;
+  protected readonly tickets = signal([1042, 1043, 1045, 1046, 1049]);
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add infinite-scroll
-# demo uses list; add it when rendering rows:
-npx @ng-elemental/cli add list`;
+  protected readonly addCode = `npx @ng-elemental/cli add infinite-scroll`;
 
   protected readonly manualFilesCode = `ui/infinite-scroll/infinite-scroll.ts`;
 
-  protected readonly importSnippet = `import { ElInfiniteScroll } from './ui/infinite-scroll/infinite-scroll'`;
+  protected readonly importSnippet = `import { ElInfiniteScroll } from './ui/infinite-scroll/infinite-scroll';`;
 
   protected readonly usageSnippet = `<div
   elInfiniteScroll
+  style="max-height: 20rem; overflow: auto"
   [disabled]="loading()"
   [complete]="done()"
-  (loadMore)="loadPage()"
-  style="max-height: 24rem; overflow: auto"
+  (loadMore)="load()"
 >
-  <el-list>
-    @for (item of items(); track item.id) {
-      <el-list-item>{{ item.title }}</el-list-item>
-    }
-  </el-list>
+  …
 </div>`;
 
   protected readonly heroCode = `<div
+  class="feed"
   elInfiniteScroll
-  [disabled]="loading()"
-  [complete]="complete()"
-  (loadMore)="onLoadMore()"
-  style="width: 100%; max-width: 28rem; max-height: 24rem; overflow: auto"
->
-  <el-list appearance="plain" ariaLabel="Notifications">
-    @for (item of items(); track item.id) {
-      <el-list-item>
-        <span elListTitle>{{ item.title }}</span>
-        <span elListDescription>{{ item.description }}</span>
-      </el-list-item>
-    }
-  </el-list>
-</div>`;
-
-  protected readonly usageCode = `<div
-  elInfiniteScroll
+  tabindex="0"
+  role="region"
+  aria-label="Payments"
   [disabled]="loading()"
   [complete]="done()"
-  (loadMore)="loadPage()"
-  style="max-height: 24rem; overflow: auto"
+  (loadMore)="load()"
 >
-  <el-list appearance="plain">
-    @for (item of items(); track item.id) {
-      <el-list-item>
-        <span elListTitle>{{ item.title }}</span>
-        <span elListDescription>{{ item.description }}</span>
-      </el-list-item>
+  <el-list appearance="plain" ariaLabel="Payments">
+    @for (row of rows(); track row.id) {
+      <el-list-item>{{ row.id }}</el-list-item>
     }
   </el-list>
-</div>`;
+</div>
+<p aria-live="polite">{{ rows().length }} loaded</p>
 
-  protected readonly scopedTokensCode = `.feed-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+// component
+rows = signal<Payment[]>([]);
+loading = signal(false);
+done = signal(false);
+
+async load(): Promise<void> {
+  this.loading.set(true);
+  const page = await this.payments.after(this.rows().at(-1)?.id);
+  this.rows.update((rows) => [...rows, ...page.items]);
+  this.done.set(page.last);
+  this.loading.set(false);
+}`;
+
+  protected readonly buttonCode = `<div
+  elInfiniteScroll
+  root="viewport"
+  rootMargin="400px"
+  [disabled]="loading()"
+  [complete]="done() || pages() >= 3"
+  (loadMore)="load()"
+>
+  <el-list ariaLabel="Tickets">…</el-list>
+</div>
+@if (pages() >= 3 && !done()) {
+  <el-button variant="outline" (click)="load()">Load more</el-button>
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -116,65 +126,50 @@ npx @ng-elemental/cli add list`;
       name: 'disabled',
       type: 'boolean',
       default: 'false',
-      description:
-        'Skip loadMore while a page is in flight. Bind to your loading flag.',
+      description: 'No requests while this is on. Bind it to your loading state.',
     },
     {
       name: 'complete',
       type: 'boolean',
       default: 'false',
-      description: 'Stop requesting when the last page is already loaded.',
-    },
-    {
-      name: 'rootMargin',
-      type: 'string',
-      default: "'160px'",
-      description: 'IntersectionObserver rootMargin for prefetch.',
-    },
-    {
-      name: 'threshold',
-      type: 'number',
-      default: '0',
-      description: 'IntersectionObserver threshold.',
+      description: 'No more requests. Set it after the last page.',
     },
     {
       name: 'root',
       type: "'host' | 'viewport'",
       default: "'host'",
-      description:
-        'host uses this element as the scroll root (set overflow + max-height). viewport observes the window.',
+      description: 'What scrolls: this element or the window.',
     },
-  ];
-
-  protected readonly outputs: PropDefinition[] = [
     {
-      name: 'loadMore',
-      type: 'void',
-      default: '—',
-      description:
-        'Fires when the sentinel is visible and disabled/complete are false. Parent owns pages.',
+      name: 'rootMargin',
+      type: 'string',
+      default: "'160px'",
+      description: 'How far from the end it reacts.',
+    },
+    {
+      name: 'threshold',
+      type: 'number',
+      default: '0',
+      description: 'How much of the end mark has to be in view, 0 to 1.',
     },
   ];
 
-  protected onLoadMore(): void {
-    if (this.loading() || this.complete()) {
-      return;
-    }
+  /** Stands in for a request. */
+  protected load(): void {
     this.loading.set(true);
-    window.setTimeout(() => {
-      const page: FeedItem[] = [];
-      for (let i = 0; i < PAGE_SIZE && this.nextId <= TOTAL_ITEMS; i += 1) {
-        const id = this.nextId;
-        this.nextId += 1;
-        page.push({
-          id,
-          title: `Notification ${id}`,
-          description: `Paginated row ${id} of ${TOTAL_ITEMS}`,
-        });
-      }
-      this.items.update((current) => [...current, ...page]);
-      this.complete.set(this.nextId > TOTAL_ITEMS);
+    setTimeout(() => {
+      this.rows.update((rows) => [
+        ...rows,
+        ...Array.from({ length: 12 }, (_, i) => 10_001 + rows.length + i),
+      ]);
       this.loading.set(false);
-    }, 500);
+    }, 700);
+  }
+
+  protected moreTickets(): void {
+    this.tickets.update((ids) => [
+      ...ids,
+      ...Array.from({ length: 5 }, (_, i) => ids[ids.length - 1] + 1 + i),
+    ]);
   }
 }

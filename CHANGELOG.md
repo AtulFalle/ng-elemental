@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Docs: unknown URLs show a "Page not found" page with links to the docs and home, instead of redirecting to the landing page
 - `ElSidebar` (`add sidebar`) — app shell with a sidebar next to the content. `el-sidebar-layout` owns `[(open)]`, `[(openMobile)]`, `breakpoint` (768) and `shortcut` (Ctrl/⌘+B); `el-sidebar` has `collapsible` (`icon`, `offcanvas`, `none`), `side`, `variant` (`docked`, `floating`) and header and footer slots. Items go on your own `<a>` or `<button>` with `elSidebarItem`, so `routerLink` works; `el-sidebar-section` nests them, `el-sidebar-group` adds a heading that can fold, and `el-sidebar-trigger` goes anywhere in the layout. As icons, labels show as tooltips and stay readable for screen readers; on phones it is a modal sheet that closes when a link is followed. The scrollbar shows only while the sidebar is in use, and items fade at an edge that has more behind it. One highlight slides to the new current item (`indicator="instant"` turns that off)
 - `ElSheet`: `--el-sheet-padding` and `--el-sheet-max-width` (left and right sides) custom properties
 - `ElBorderBeam` (`add border-beam`, Motion) — `[elBorderBeam]` draws light around the host's rounded border: `beam` (a short light with a fading tail), `conic` (a turning gradient ring through `beamColors`) or `pulse` (the ring fades in and out). `beamDuration` in seconds, `beamColors` as colour roles, `beamWidth` in px, and `beamActive` to remove it. CSS only: a registered `--el-beam-angle` turns a `conic-gradient` masked to the border band, so content is never covered. Follows the inner border of wrappers such as `el-card` and `el-button`. Pauses off-screen; `aria-hidden`; a still gradient border under reduced motion; nothing on the server
@@ -40,6 +41,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElDialog`, `ElSheet`, `ElDrawer`, `ElSnackbar` and `ElToaster` animate in and out with the motion tokens, also when opened from their services. Focus still moves the moment they open or close; the leaving panel is `inert` and is removed from the DOM when its animation ends, so tests that check for it right after closing need to wait. `[animated]="false"` (or `animated: false` in the service options) turns it off. Under reduced motion they fade in 150 ms without moving. The five now need the `motion` registry item; `add` copies it when it is missing
 - `ElPopover`, `ElMenu` (and the menus of `ElMenubar`), `ElTooltip`, `ElHoverCard`, `ElSelect` and `ElAutocomplete` fade in and out over 150 ms, moving 0.25rem from the trigger; only the fade is left under reduced motion. `ElAccordion` uses the motion tokens and its padding opens with the panel. A closed panel is `inert` and leaves the DOM when the fade ends. Popover, menu, tooltip and hover card now need the `motion` registry item
 - `ElTabs`, `ElSegmentedButton` and `ElNav` slide one indicator to the newly selected item instead of jumping. `indicator="instant"` turns it off, and it is off under reduced motion and on the server. The three now need the `motion` registry item; `add` copies it when it is missing. New `elSelectionIndicator` helper in the motion foundation
+
+### Fixed
+
+- `ElTree`: a click or a key in a nested `el-tree-item` no longer counts for every item around it. `activated` reported the outermost folder, and the arrow keys jumped. Enter and Space on a button in a row now press that button
+- `ElCarousel`: `peek` shows the edges of the slides beside the current one. The space between slides was as wide as the peek, so they were just out of view
+- `ElList`: `divided` draws its lines between the rows again
+- `ElAttachmentGroup`: attachments are 14rem wide, as intended, and an edge only fades when there is more behind it. The first attachment always looked cut off
+- `ElResizableHandle`: `aria-orientation` is the direction of the line, `vertical` between panes that sit side by side. It was the other way round
+- `ElNav` no longer throws when its items come from a loop (`@for`) and `value` is set
+- `add datepicker` also copies `input` and `segmented-button`, which the calendar fields and the clock import. Before, a project without them did not compile
+- `ElAutocomplete` shows what you put in `elInputPrefix` and `elInputSuffix`. Both slots were dropped before. The `combobox` role is on the input only, no longer on `el-input` too
+- `ElDateRangePicker` stacks its two months on screens narrower than 48rem. The panel was 43.5rem wide on phones, so the second month was out of reach. `ElDatePicker` fits a 320 px screen
 
 ## [1.4.0] - 2026-12-21
 
