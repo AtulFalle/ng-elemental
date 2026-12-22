@@ -15,7 +15,7 @@
 
   <app-docs-example [code]="heroCode">
     <div class="docs-stack docs-page__narrow">
-      <el-file-upload [(files)]="contract" accept=".pdf" [maxSize]="5242880" dropTitle="Drop the signed contract here">
+      <el-file-upload [(value)]="contract" accept=".pdf" [maxSize]="5242880" dropTitle="Drop the signed contract here">
         One PDF, up to 5 MB
       </el-file-upload>
     </div>
@@ -60,7 +60,7 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      <code>[(files)]</code> is an array of <code>File</code>, also when only one is allowed. The text you put
+      <code>[(value)]</code> is an array of <code>File</code>, also when only one is allowed. The text you put
       inside is the hint under the title: say which files you take and how large they can be.
     </p>
     <app-docs-snippet [code]="importSnippet" />
@@ -78,7 +78,7 @@
       <div class="docs-stack docs-page__narrow">
         <el-file-upload
           multiple
-          [(files)]="receipts"
+          [(value)]="receipts"
           accept="image/*,.pdf"
           [maxFiles]="3"
           [maxSize]="2097152"
@@ -99,7 +99,7 @@
     </p>
     <app-docs-example [code]="sendCode">
       <div class="docs-stack docs-page__narrow">
-        <el-file-upload multiple [(files)]="invoices" [disabled]="sending()" size="sm" dropTitle="Drop invoices here">
+        <el-file-upload multiple [(value)]="invoices" [disabled]="sending()" size="sm" dropTitle="Drop invoices here">
           Any type
         </el-file-upload>
         <el-button
@@ -115,8 +115,49 @@
     <p class="docs-page__not-supported">
       Not supported yet: progress per file (show your own list of
       <a routerLink="/docs/components/attachment">Attachments</a> while you upload), folders, pasting from the
-      clipboard, your own error texts, and Angular forms. Bind <code>[(files)]</code> instead.
+      clipboard, and your own error texts.
     </p>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-file-upload</code> works with Angular signal forms (<code>[formField]</code>),
+      reactive forms (<code>formControlName</code>, <code>[formControl]</code>) and template-driven
+      forms (<code>ngModel</code>) without a value accessor. The value is the <code>File[]</code>
+      list. The form sets <code>disabled</code>, <code>readonly</code> and the validation state;
+      the control counts as touched when focus leaves it. Press Submit claim with no receipt: focus
+      moves to the browse button.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-page__narrow" novalidate (submit)="submitClaim($event)">
+        <el-file-upload
+          [formField]="claim.receipts"
+          multiple
+          accept="image/*,.pdf"
+          size="sm"
+          dropTitle="Drop receipts here"
+        >
+          Images or PDFs
+        </el-file-upload>
+        @if (receiptsError(); as message) {
+          <el-form-error>{{ message }}</el-form-error>
+        }
+        <div>
+          <el-button type="submit" size="sm">Submit claim</el-button>
+        </div>
+        @if (claimSent()) {
+          <p class="docs-page__section-lead" role="status">Claim submitted.</p>
+        }
+      </form>
+    </app-docs-example>
+    <p>
+      In signal forms, <code>required()</code> does not count an empty list as missing; use
+      <code>minLength(path, 1)</code>. <code>Validators.required</code> in reactive forms and the
+      <code>required</code> attribute with <code>ngModel</code> do count it. The same control in
+      the other two kinds of forms:
+    </p>
+    <app-code-block [code]="otherFormsCode" language="html" />
   </section>
 
   <section>
@@ -125,8 +166,15 @@
     <app-props-table [props]="props" />
     <h3>Outputs</h3>
     <p>
-      <code>filesChange</code> (<code>File[]</code>), the change half of <code>[(files)]</code>. Rejected
-      files are not in it.
+      <code>valueChange</code> (<code>File[]</code>), the change half of <code>[(value)]</code>.
+      Rejected files are not in it. <code>filesChange</code> fires with the same list for existing
+      <code>[(files)]</code> bindings. <code>touch</code> fires when focus leaves the control;
+      forms use it to mark it touched.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the browse button. Signal forms call it from
+      <code>focusBoundControl()</code>.
     </p>
     <h3>Content</h3>
     <p>The hint under the title.</p>
@@ -141,6 +189,8 @@
       </li>
       <li>
         Errors are shown with <a routerLink="/docs/components/form-error">Form Error</a> and announced.
+        The error state from a form sets <code>aria-invalid</code> on the box and the file input;
+        <code>required</code> sets native <code>required</code> on the input while the list is empty.
       </li>
       <li>
         The chosen files are a list named "Selected files". Each has a button named "Remove" and the file

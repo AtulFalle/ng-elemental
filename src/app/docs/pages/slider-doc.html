@@ -121,7 +121,8 @@
     <h2 id="sizes-and-states">Sizes and states</h2>
     <p class="docs-page__section-lead">
       <code>size</code> changes the track and the thumb. <code>error</code> colours the fill and the
-      thumb border, but adds no message and no ARIA attribute, so write the problem next to it.
+      thumb border and sets <code>aria-invalid</code> on the thumbs, but adds no message, so write
+      the problem next to it.
     </p>
     <app-docs-example [code]="statesCode">
       <div class="docs-page__field-grid">
@@ -143,8 +144,42 @@
     </app-docs-example>
     <p class="docs-page__not-supported">
       Not supported yet: a vertical track (<code>orientation</code> only sets <code>aria-orientation</code>), dragging in
-      right-to-left layouts, text such as "5 seats" for screen readers (<code>aria-valuetext</code>),
-      and Angular forms. Bind <code>[(value)]</code> instead.
+      right-to-left layouts, and text such as "5 seats" for screen readers
+      (<code>aria-valuetext</code>).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      A single slider works with Angular signal forms (<code>[formField]</code>), reactive forms
+      (<code>formControlName</code>, <code>[formControl]</code>) and template-driven forms
+      (<code>ngModel</code>) without a value accessor. The value is a number. The form sets
+      <code>disabled</code>, <code>readonly</code> and the validation state, and a signal forms
+      <code>min()</code> or <code>max()</code> rule sets the end of the track. The slider counts as
+      touched when focus leaves it. Press Update plan with one seat: focus moves to the thumb.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack" novalidate (submit)="updatePlan($event)">
+        <el-slider [formField]="plan.seats" showValue ariaLabel="Seats on the team plan" />
+        @if (seatsError(); as message) {
+          <el-form-error>{{ message }}</el-form-error>
+        } @else {
+          <p class="docs-page__result">Seats: {{ plan.seats().value() }}</p>
+        }
+        <div>
+          <el-button type="submit" size="sm">Update plan</el-button>
+        </div>
+        @if (planUpdated()) {
+          <p class="docs-page__section-lead" role="status">Plan updated.</p>
+        }
+      </form>
+    </app-docs-example>
+    <p>The same slider in the other two kinds of forms:</p>
+    <app-code-block [code]="otherFormsCode" language="html" />
+    <p class="docs-page__not-supported">
+      Not supported yet: binding a form to a <code>range</code> slider. Bind
+      <code>[(start)]</code> and <code>[(end)]</code> instead.
     </p>
   </section>
 
@@ -155,7 +190,13 @@
     <h3>Outputs</h3>
     <p>
       <code>valueChange</code>, <code>startChange</code> and <code>endChange</code> fire on every step
-      while dragging. They are the change halves of the two-way bindings.
+      while dragging. They are the change halves of the two-way bindings. <code>touch</code> fires
+      when focus leaves the slider; forms use it to mark it touched.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the first thumb. Signal forms call it from
+      <code>focusBoundControl()</code>.
     </p>
   </section>
 
@@ -172,7 +213,12 @@
         <code>ariaLabelEnd</code>. Put the unit in the name, because only the number is read out.
       </li>
       <li>
-        <code>disabled</code> takes the thumbs out of the tab order.
+        <code>disabled</code> takes the thumbs out of the tab order. <code>readonly</code> keeps
+        them in it with <code>aria-readonly</code>, but keys and the pointer do not move them.
+      </li>
+      <li>
+        The error state sets <code>aria-invalid</code> on the thumbs. Put the message in
+        <code>el-form-error</code> right under the slider.
       </li>
     </ul>
     <table class="docs-page__keys">

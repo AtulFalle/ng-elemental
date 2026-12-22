@@ -27,7 +27,7 @@
   border-right: none;
 }
 
-:host(:hover:not(.el-segmented-button-item--selected):not([aria-disabled='true'])) {
+:host(:hover:not(.el-segmented-button-item--selected):not(.el-segmented-button-item--readonly):not([aria-disabled='true'])) {
   background-color: var(--el-segmented-item-hover-bg);
 }
 
@@ -52,4 +52,8 @@
   cursor: not-allowed;
   color: var(--el-color-disabled);
   pointer-events: none;
+}
+
+:host(.el-segmented-button-item--readonly) {
+  cursor: default;
 }
