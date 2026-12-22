@@ -1,16 +1,21 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElButton } from '@ng-elemental/ui/button/button';
-import { ElSheet, ElSheetClose } from '@ng-elemental/ui/sheet/sheet';
+import { ElCheckbox } from '@ng-elemental/ui/checkbox/checkbox';
+import { ElInput } from '@ng-elemental/ui/input/input';
+import { ElLabel } from '@ng-elemental/ui/label/label';
+import { ElSheet, ElSheetClose, type ElSheetSide } from '@ng-elemental/ui/sheet/sheet';
 import { ElSheetRef } from '@ng-elemental/ui/sheet/sheet-ref';
 import { ElSheetService } from '@ng-elemental/ui/sheet/sheet.service';
 import { EL_SHEET_DATA } from '@ng-elemental/ui/sheet/sheet.token';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
+import { ElTextarea } from '@ng-elemental/ui/textarea/textarea';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsExample } from '../ui/docs-example';
@@ -18,27 +23,41 @@ import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
 
-interface EditFiltersData {
-  userId: number;
+interface NoteData {
+  invoice: string;
 }
 
 @Component({
-  selector: 'app-edit-filters-sheet',
+  selector: 'app-note-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ElButton, ElSheetClose],
+  imports: [ElButton, ElLabel, ElSheetClose, ElTextarea],
   template: `
-    <p>Filters for user {{ data.userId }}.</p>
-    <div
-      style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1rem"
-    >
+    <el-label htmlFor="note-text">Note on {{ data.invoice }}</el-label>
+    <el-textarea [(value)]="text" inputId="note-text" [rows]="3" />
+    <div class="actions">
       <el-button elSheetClose variant="ghost">Cancel</el-button>
-      <el-button (click)="sheetRef.close(true)">Apply</el-button>
+      <el-button [disabled]="!text().trim()" (click)="sheetRef.close(text().trim())">
+        Save note
+      </el-button>
     </div>
   `,
+  styles: `
+    :host {
+      display: grid;
+      gap: var(--el-space-3);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--el-space-3);
+    }
+  `,
 })
-export class EditFiltersSheet {
-  readonly data = inject<EditFiltersData>(EL_SHEET_DATA);
-  readonly sheetRef = inject(ElSheetRef);
+export class NoteSheet {
+  protected readonly data = inject<NoteData>(EL_SHEET_DATA);
+  protected readonly sheetRef = inject<ElSheetRef<string>>(ElSheetRef);
+  protected readonly text = signal('');
 }
 
 @Component({
@@ -47,6 +66,9 @@ export class EditFiltersSheet {
   imports: [
     RouterLink,
     ElButton,
+    ElCheckbox,
+    ElInput,
+    ElLabel,
     ElSheet,
     ElSheetClose,
     ElTabs,
@@ -60,64 +82,158 @@ export class EditFiltersSheet {
   ],
   templateUrl: './sheet-doc.html',
   styleUrl: './page.scss',
+  styles: `
+    .docs-page__history {
+      display: grid;
+      gap: var(--el-space-3);
+      margin: 0;
+      padding-inline-start: var(--el-space-5);
+    }
+  `,
 })
 export class SheetDocPage {
   private readonly sheet = inject(ElSheetService);
 
   protected readonly installTab = signal('cli');
-  protected readonly open = signal(false);
+  protected readonly filtersOpen = signal(false);
+  protected readonly customer = signal('');
+  protected readonly overdueOnly = signal(true);
+  protected readonly withDrafts = signal(false);
+  protected readonly filterText = computed(() =>
+    [
+      this.customer().trim() || 'All customers',
+      this.overdueOnly() ? 'overdue only' : 'any status',
+      this.withDrafts() ? 'with drafts' : 'no drafts',
+    ].join(', '),
+  );
+
+  protected readonly sides: ElSheetSide[] = ['bottom', 'right', 'left', 'top'];
+  protected readonly side = signal<ElSheetSide>('bottom');
   protected readonly sideOpen = signal(false);
-  protected readonly serviceResult = signal<string | null>(null);
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add sheet`;
+  protected readonly historyOpen = signal(false);
+  protected readonly history = [
+    '5 Nov, 09:12. Draft created by Priya Nair.',
+    '5 Nov, 09:40. Data export added, €500.00.',
+    '5 Nov, 10:05. Approved by Tomás Ortega.',
+    '5 Nov, 10:06. Sent to accounts@harbourpike.example.',
+    '7 Nov, 14:31. Opened by the customer.',
+    '7 Nov, 14:33. PDF downloaded.',
+    '14 Nov, 11:20. Customer asked for a purchase order number.',
+    '14 Nov, 13:02. PO-7731 added by Priya Nair.',
+    '14 Nov, 13:03. Sent again.',
+    '20 Nov, 08:00. Automatic reminder: due in 15 days.',
+    '28 Nov, 08:00. Automatic reminder: due in 7 days.',
+    '5 Dec, 00:00. Due date.',
+    '6 Dec, 08:00. Marked as overdue.',
+    '8 Dec, 16:45. Call with Marta Lindqvist. Payment is planned for this week.',
+    '12 Dec, 09:15. Payment of €1,000.00 received.',
+    '12 Dec, 09:16. Remaining amount: €3,250.00.',
+  ];
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button`;
+  protected readonly note = signal('No note yet');
 
-  protected readonly manualFilesCode = `ui/motion/          (the motion base, for the enter and leave animation)
-ui/sheet/sheet.ts
+  protected readonly addCode = `npx @ng-elemental/cli add sheet`;
+
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add button icon motion`;
+
+  protected readonly manualFilesCode = `ui/sheet/sheet.ts
 ui/sheet/sheet.html
 ui/sheet/sheet.scss
 ui/sheet/sheet-close.ts
-ui/sheet/sheet.token.ts
 ui/sheet/sheet-ref.ts
+ui/sheet/sheet-outlet.ts
 ui/sheet/sheet.service.ts
-ui/sheet/sheet-outlet.ts`;
+ui/sheet/sheet.token.ts`;
 
-  protected readonly importSnippet = `import { ElSheet, ElSheetClose } from './ui/sheet/sheet';
-import { ElButton } from './ui/button/button';`;
+  protected readonly importSnippet = `import { ElSheet, ElSheetClose } from './ui/sheet/sheet';`;
 
-  protected readonly usageSnippet = `<el-sheet [(open)]="open" title="Filters" side="bottom" size="md">
-  <div elSheetContent>Any HTML or components.</div>
+  protected readonly usageSnippet = `<el-button (click)="open.set(true)">Filter</el-button>
+<el-sheet [(open)]="open" title="Filter invoices" side="right">
+  <div elSheetContent>…</div>
   <div elSheetFooter>
-    <el-button elSheetClose variant="ghost">Cancel</el-button>
-    <el-button>Apply</el-button>
+    <el-button elSheetClose>Show invoices</el-button>
+  </div>
+</el-sheet>
+
+// component
+open = signal(false);`;
+
+  protected readonly heroCode = `<el-button variant="secondary" iconStart="filter" (click)="open.set(true)">
+  Filter invoices
+</el-button>
+
+<el-sheet [(open)]="open" title="Filter invoices" side="right" size="sm">
+  <div elSheetContent>
+    <el-label htmlFor="customer">Customer</el-label>
+    <el-input [(value)]="customer" inputId="customer" placeholder="Any customer" />
+    <el-checkbox [(checked)]="overdueOnly">Overdue only</el-checkbox>
+    <el-checkbox [(checked)]="withDrafts">Include drafts</el-checkbox>
+  </div>
+  <div elSheetFooter>
+    <el-button variant="ghost" (click)="reset()">Reset</el-button>
+    <el-button elSheetClose>Show invoices</el-button>
   </div>
 </el-sheet>`;
 
-  protected readonly sideCode = `<el-sheet [(open)]="open" title="Details" side="left" size="sm">
-  <div elSheetContent>A left sheet uses width sizes instead of height.</div>
+  protected readonly sideCode = `<el-sheet [(open)]="open" title="Invoice INV-2041" side="bottom" size="sm">
+  <div elSheetContent>…</div>
+  <div elSheetFooter>
+    <el-button elSheetClose>Close</el-button>
+  </div>
+</el-sheet>`;
+
+  protected readonly scrollCode = `<el-sheet [(open)]="open" title="History of INV-2041" side="right">
+  <div elSheetContent>
+    <ul>
+      @for (entry of history; track entry) {
+        <li>{{ entry }}</li>
+      }
+    </ul>
+  </div>
   <div elSheetFooter>
     <el-button elSheetClose variant="ghost">Close</el-button>
+    <el-button (click)="remind()">Send a reminder</el-button>
   </div>
 </el-sheet>`;
 
-  protected readonly serviceCode = `import { ElSheetService, ElSheetRef, EL_SHEET_DATA } from './ui/sheet/sheet.service';
+  protected readonly serviceCode = `import { inject } from '@angular/core';
+import { ElSheetRef } from './ui/sheet/sheet-ref';
+import { ElSheetService } from './ui/sheet/sheet.service';
+import { EL_SHEET_DATA } from './ui/sheet/sheet.token';
 
-const ref = this.sheet.open(EditFiltersSheet, {
-  data: { userId: 1 },
-  title: 'Filters',
-  side: 'bottom',
-  size: 'sm',
-});
-const applied = await ref.afterClosed;`;
+// The page
+private readonly sheet = inject(ElSheetService);
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+async addNote(): Promise<void> {
+  const ref = this.sheet.open<NoteSheet, NoteData, string>(NoteSheet, {
+    title: 'Add a note',
+    data: { invoice: 'INV-2041' },
+  });
+  const note = await ref.afterClosed; // undefined when dismissed
+  if (note) this.save(note);
+}
+
+// The content of the sheet
+@Component({
+  selector: 'app-note-sheet',
+  imports: [ElButton, ElLabel, ElSheetClose, ElTextarea],
+  template: \`
+    <el-label htmlFor="note-text">Note on {{ data.invoice }}</el-label>
+    <el-textarea [(value)]="text" inputId="note-text" [rows]="3" />
+    <el-button elSheetClose variant="ghost">Cancel</el-button>
+    <el-button (click)="sheetRef.close(text())">Save note</el-button>
+  \`,
+})
+export class NoteSheet {
+  readonly data = inject<NoteData>(EL_SHEET_DATA);
+  readonly sheetRef = inject<ElSheetRef<string>>(ElSheetRef);
+  readonly text = signal('');
+}`;
+
+  protected readonly scopedTokensCode = `:root {
+  --el-sheet-padding: var(--el-space-6);
+  --el-sheet-max-width: calc(100vw - 3rem); // keeps a strip of the page in view
 }`;
 
   protected readonly sheetProps: PropDefinition[] = [
@@ -125,73 +241,85 @@ const applied = await ref.afterClosed;`;
       name: 'open',
       type: 'boolean',
       default: 'false',
-      description: 'Open state. Bind [(open)] to control it.',
+      description: 'Shows the sheet. Bind [(open)].',
     },
     {
       name: 'title',
       type: 'string',
       default: "''",
       description:
-        'Header text when elSheetHeader is omitted. Sets aria-labelledby.',
+        'Heading in the header. Names the sheet.',
     },
     {
       name: 'side',
       type: "'top' | 'right' | 'bottom' | 'left'",
       default: "'bottom'",
-      description: 'Edge the panel attaches to.',
+      description: 'Edge the panel slides in from.',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
       description:
-        'Max-height for top/bottom, width for left/right. Content scrolls.',
+        'Width for left and right, largest height for top and bottom.',
     },
     {
       name: 'closable',
       type: 'boolean',
       default: 'true',
-      description: 'Shows a close button in the header.',
+      description: 'Shows the close button.',
     },
     {
       name: 'closeOnBackdrop',
       type: 'boolean',
       default: 'true',
-      description: 'Dismiss when the backdrop is clicked.',
+      description: 'Closes on a click outside the panel.',
     },
     {
       name: 'closeOnEscape',
       type: 'boolean',
       default: 'true',
-      description: 'Dismiss on Escape.',
+      description: 'Closes on Escape.',
     },
     {
       name: 'ariaLabel',
       type: 'string',
-      default: 'undefined',
-      description: 'Accessible name when there is no title.',
+      default: '—',
+      description: 'Name when there is no title.',
+    },
+    {
+      name: 'ariaDescribedBy',
+      type: 'string',
+      default: '—',
+      description: 'Ids of the text that describes the sheet.',
+    },
+    {
+      name: 'zIndex',
+      type: 'number',
+      default: '1100',
+      description: 'Stacking order of the backdrop. The panel is one above it.',
     },
     {
       name: 'animated',
       type: 'boolean',
       default: 'true',
       description:
-        'Slide in from its side and back out. false shows and hides at once.',
+        'Slides in and out. false shows and hides at once.',
     },
   ];
 
   protected readonly serviceProps: PropDefinition[] = [
     {
       name: 'data',
-      type: 'unknown',
-      default: 'undefined',
+      type: 'D',
+      default: '—',
       description: 'Injected as EL_SHEET_DATA in the opened component.',
     },
     {
       name: 'title',
       type: 'string',
       default: "''",
-      description: 'Shell title for service-opened sheets.',
+      description: 'Heading text.',
     },
     {
       name: 'side',
@@ -209,19 +337,31 @@ const applied = await ref.afterClosed;`;
       name: 'closable',
       type: 'boolean',
       default: 'true',
-      description: 'Header close button.',
+      description: 'Shows the close button.',
     },
     {
       name: 'closeOnBackdrop',
       type: 'boolean',
       default: 'true',
-      description: 'Dismiss when the backdrop is clicked.',
+      description: 'Closes on a click outside the panel.',
     },
     {
       name: 'closeOnEscape',
       type: 'boolean',
       default: 'true',
-      description: 'Dismiss on Escape. Only the top stacked sheet responds.',
+      description: 'Closes on Escape. Only the top sheet reacts.',
+    },
+    {
+      name: 'ariaLabel',
+      type: 'string',
+      default: '—',
+      description: 'Name when there is no title.',
+    },
+    {
+      name: 'ariaDescribedBy',
+      type: 'string',
+      default: '—',
+      description: 'Ids of the text that describes the sheet.',
     },
     {
       name: 'animated',
@@ -232,14 +372,23 @@ const applied = await ref.afterClosed;`;
     },
   ];
 
-  protected async openService(): Promise<void> {
-    const ref = this.sheet.open(EditFiltersSheet, {
-      data: { userId: 42 },
-      title: 'Filters',
-      size: 'sm',
-      side: 'bottom',
+  protected resetFilters(): void {
+    this.customer.set('');
+    this.overdueOnly.set(false);
+    this.withDrafts.set(false);
+  }
+
+  protected openSide(side: ElSheetSide): void {
+    this.side.set(side);
+    this.sideOpen.set(true);
+  }
+
+  protected async addNote(): Promise<void> {
+    const ref = this.sheet.open<NoteSheet, NoteData, string>(NoteSheet, {
+      title: 'Add a note',
+      data: { invoice: 'INV-2041' },
     });
-    const saved = await ref.afterClosed;
-    this.serviceResult.set(saved ? 'applied' : 'dismissed');
+    const note = await ref.afterClosed;
+    this.note.set(note ? `Saved: ${note}` : 'Dismissed, nothing saved');
   }
 }
