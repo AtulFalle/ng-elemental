@@ -3,14 +3,17 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   Directive,
   effect,
   ElementRef,
+  inject,
   input,
   model,
   output,
   viewChild,
 } from '@angular/core';
+import { EL_FIELD } from '../field/field.token';
 
 export type ElInputSize = 'sm' | 'md' | 'lg';
 
@@ -157,6 +160,23 @@ export class ElInput {
   readonly touch = output<void>();
 
   private readonly inputRef = viewChild<ElementRef<HTMLInputElement>>('input');
+  /** The `el-field` around the input, if any: it supplies the ids and the error state. */
+  private readonly field = inject(EL_FIELD, { optional: true });
+
+  protected readonly controlId = computed(
+    () => this.inputId() || this.field?.controlId() || null,
+  );
+
+  protected readonly describedBy = computed(
+    () =>
+      [this.ariaDescribedby(), this.field?.describedBy() ?? '']
+        .filter(Boolean)
+        .join(' ') || null,
+  );
+
+  protected readonly errorMessageId = computed(
+    () => this.field?.errorMessageId() ?? null,
+  );
 
   protected readonly isReadOnly = computed(
     () => this.readOnly() || this.readonly(),
@@ -164,7 +184,10 @@ export class ElInput {
 
   /** `error`, or an invalid value the user has already left. */
   readonly showError = computed(
-    () => this.error() || (this.invalid() && this.touched()),
+    () =>
+      this.error() ||
+      (this.invalid() && this.touched()) ||
+      (this.field?.showError() ?? false),
   );
 
   private readonly activeMask = computed(() => {
@@ -173,6 +196,11 @@ export class ElInput {
   });
 
   constructor() {
+    const unregister = this.field?.register(this);
+    if (unregister) {
+      inject(DestroyRef).onDestroy(unregister);
+    }
+
     effect(() => {
       const formatted = applyInputMask(this.value(), this.activeMask());
       const input = this.inputRef()?.nativeElement;

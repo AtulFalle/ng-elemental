@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  min-width: 0;
+  font-family: var(--el-font-sans);
+}
+
+.el-fieldset {
+  &__group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+
+  &__legend {
+    display: inline-flex;
+    gap: var(--el-space-1);
+    align-items: baseline;
+    padding: 0;
+    color: var(--el-color-on-surface);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__required {
+    color: var(--el-color-error);
+  }
+
+  &__description {
+    margin: var(--el-space-1) 0 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  &__content {
+    display: grid;
+    gap: var(--el-space-4);
+    margin-block-start: var(--el-space-3);
+  }
+
+  &__error {
+    margin: var(--el-space-2) 0 0;
+    color: var(--el-color-error);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+}
