@@ -1829,6 +1829,22 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     docsPath: '/theming',
     category: 'theming',
   },
+  {
+    name: 'font-inter',
+    kind: 'theme',
+    title: 'Inter font',
+    description:
+      'Inter as one self-hosted variable file (weights 100–900, Latin, about 48 KB) with its OFL licence, plus an Inter Fallback face with matched metrics so text does not move while the font loads. No request to another server.',
+    keywords: ['font', 'inter', 'typeface', 'self-hosted font', 'woff2', 'font loading', 'typography'],
+    selectors: [],
+    classNames: [],
+    usage: `// styles.scss, next to theme/tokens:
+// @use './app/ui/font-inter/inter';`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/typography',
+    category: 'theming',
+  },
 ] as const satisfies readonly CatalogEntry[];
 
 const CATALOG_BY_NAME = new Map<AvailableComponent, CatalogEntry>(

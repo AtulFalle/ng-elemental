@@ -767,6 +767,12 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['theme', 'theme.token'],
     requiredFiles: ['tokens.scss', 'typography.scss'],
   },
+  {
+    name: 'font-inter',
+    assetGlobs: ['inter.scss', 'inter-latin-wght-normal.woff2', 'OFL.txt'],
+    requiredBasenames: [],
+    requiredFiles: ['inter.scss', 'inter-latin-wght-normal.woff2', 'OFL.txt'],
+  },
 ] as const satisfies readonly ComponentRegistryEntry[];
 
 export type AvailableComponent = (typeof COMPONENT_REGISTRY)[number]['name'];

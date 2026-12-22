@@ -1128,6 +1128,21 @@
             "glob": "typography.scss",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"
+          },
+          {
+            "glob": "inter.scss",
+            "input": "packages/ui/src/lib/font-inter",
+            "output": "registry/font-inter"
+          },
+          {
+            "glob": "inter-latin-wght-normal.woff2",
+            "input": "packages/ui/src/lib/font-inter",
+            "output": "registry/font-inter"
+          },
+          {
+            "glob": "OFL.txt",
+            "input": "packages/ui/src/lib/font-inter",
+            "output": "registry/font-inter"
           }
         ],
         "esbuildOptions": {

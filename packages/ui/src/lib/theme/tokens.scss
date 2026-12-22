@@ -3,7 +3,8 @@
 // controls that need 3:1 contrast (checkbox, radio, switch); surfaces such as
 // cards, dialogs and outline buttons use --el-color-outline-variant.
 // Copied by `npx @ng-elemental/cli init` (or `add theme`), then @use tokens
-// and typography once in styles.scss. Load the Inter font face in the app.
+// and typography once in styles.scss. Inter itself comes from `add font-inter`
+// (or `init`), or from your own copy; without it the system font is used.
 //
 // Customization:
 //   1. Edit the BRAND section. Changing --el-color-primary updates buttons,
@@ -137,8 +138,10 @@
   --el-icon-size-lg: 1.25rem;
 
   // ── Typography — shadcn / Inter scale (Figma Typography page) ─────────────
-  // Load Inter in the app (Google Fonts, @fontsource/inter, or self-hosted).
-  --el-font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  // Inter comes from `npx @ng-elemental/cli add font-inter` (self-hosted), which
+  // also defines 'Inter Fallback': a local font with matched metrics shown while
+  // Inter loads. Both names are skipped when they are not defined.
+  --el-font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
   --el-font-mono: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Menlo, Consolas, monospace;
 
   // --el-font-heading is left unset on purpose: headings read

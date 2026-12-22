@@ -66,6 +66,13 @@ export function addCommand(options: AddOptions): AddResult {
 
 function printAddedDetailed(result: AddResult): void {
   console.log(`Added ${result.name} to ${result.destDir}`);
+  if (result.classNames.length === 0) {
+    console.log('');
+    console.log('Then use:');
+    console.log('');
+    console.log(`  ${result.usage.split('\n').join('\n  ')}`);
+    return;
+  }
   console.log('');
   console.log('Import it in your component:');
   console.log('');
@@ -259,7 +266,9 @@ function printAdded(result: AddResult, detailed: boolean): void {
   }
   console.log('');
   console.log(`Added ${result.name} to ${result.destDir}`);
-  console.log(`  import { ${result.classNames.join(', ')} } from '${result.importPath}';`);
+  if (result.classNames.length > 0) {
+    console.log(`  import { ${result.classNames.join(', ')} } from '${result.importPath}';`);
+  }
   console.log(`  ${result.usage.split('\n').join('\n  ')}`);
 }
 
