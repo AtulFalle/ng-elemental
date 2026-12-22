@@ -34,7 +34,37 @@ Added select to src/app/ui/select
 
   protected readonly existsOutput = `src/app/ui/select already exists. Use --force to overwrite. Nothing was added.`;
 
-  protected readonly forceCode = `npx @ng-elemental/cli add select --force`;
+  protected readonly updateCode = `npx @ng-elemental/cli update`;
+
+  protected readonly updateListOutput = `Components in src/app/ui:
+
+  card    1.3.0 → 1.4.0     update, you changed card.scss
+  chip    1.3.0 → 1.4.0     update ready
+  icon    1.4.0             up to date
+  theme   1.4.0             up to date
+
+2 can be updated. See the changes and apply them with:
+
+  npx @ng-elemental/cli update card
+  npx @ng-elemental/cli update --all`;
+
+  protected readonly updateCardOutput = `card: 1.3.0 → 1.4.0
+  differs card.scss (you changed it)
+    --- src/app/ui/card/card.scss (yours)
+    +++ src/app/ui/card/card.scss (1.4.0)
+    @@ -6,7 +6,6 @@
+     }
+
+     .el-card {
+    -  border-radius: 4px; // our brand uses square corners
+       display: flex;
+       flex-direction: column;
+       box-sizing: border-box;
+    …
+src/app/ui/card: 1 kept as you had it.
+Kept your card.scss. To take the new version instead:
+
+  npx @ng-elemental/cli update card --force`;
 
   protected readonly addIconCode = `npx @ng-elemental/cli add icon/calendar-check`;
 

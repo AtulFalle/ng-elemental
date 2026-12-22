@@ -7,7 +7,10 @@ import {
   listCatalog,
   type ComponentKind,
 } from './catalog';
+import { readConfig } from './config';
 import { initCommand } from './init';
+import { isInteractive } from './prompt';
+import { checkUpdates, formatUpdateList, updateComponents } from './update';
 
 export async function run(argv: string[]): Promise<void> {
   const [command, ...rest] = argv;
@@ -51,6 +54,33 @@ export async function run(argv: string[]): Promise<void> {
     const flags = parseListArgv(rest);
     const entries = listCatalog({ kind: flags.kind });
     console.log(flags.json ? formatCatalogJson(entries) : formatCatalogList(entries));
+    return;
+  }
+
+  if (command === 'update') {
+    const flags = parseUpdateArgv(rest);
+    const cwd = process.cwd();
+    let names = flags.names;
+    if (flags.all) {
+      names = checkUpdates(cwd)
+        .filter((status) => status.state !== 'up-to-date')
+        .map((status) => status.name);
+      if (names.length === 0) {
+        console.log('Everything is up to date.');
+        return;
+      }
+    }
+    if (names.length === 0) {
+      console.log(formatUpdateList(checkUpdates(cwd), readConfig(cwd).componentsDir));
+      return;
+    }
+    await updateComponents({
+      cwd,
+      names,
+      force: flags.force,
+      dryRun: flags.dryRun,
+      interactive: isInteractive(),
+    });
     return;
   }
 
@@ -110,6 +140,34 @@ export function parseAddArgv(args: string[]): {
   };
 }
 
+export function parseUpdateArgv(args: string[]): {
+  names: string[];
+  all: boolean;
+  force: boolean;
+  dryRun: boolean;
+} {
+  const { values, positionals } = parseArgs({
+    args,
+    options: {
+      all: { type: 'boolean', default: false },
+      force: { type: 'boolean', default: false },
+      'dry-run': { type: 'boolean', default: false },
+    },
+    strict: true,
+    allowPositionals: true,
+  });
+  const names = positionals.flatMap((arg) => arg.split(',')).map((name) => name.trim()).filter(Boolean);
+  if (values.all && names.length > 0) {
+    throw new Error('Pass component names or --all, not both.');
+  }
+  return {
+    names,
+    all: Boolean(values.all),
+    force: Boolean(values.force),
+    dryRun: Boolean(values['dry-run']),
+  };
+}
+
 const CATALOG_KINDS = ['component', 'directive', 'pipe', 'service', 'theme'] as const;
 
 export function parseListArgv(args: string[]): { kind?: ComponentKind; json: boolean } {
@@ -139,6 +197,7 @@ function printUsage(): void {
 Usage:
   npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]
   npx @ng-elemental/cli add <component> [more components…] [--force] [--dry-run]
+  npx @ng-elemental/cli update [component…] [--all] [--force] [--dry-run]
   npx @ng-elemental/cli list [--kind component|directive|pipe|service|theme] [--json]
 
 Commands:
@@ -147,6 +206,10 @@ Commands:
   add           Copy one or more components, e.g. \`add button input select\`.
                 Missing dependencies (such as icon) are copied too.
                 Pass --dry-run to preview files without writing.
+  update        List copied components that have a newer version.
+                \`update <name>\` applies it: files you did not change are
+                replaced, files you changed show a diff and stay yours unless
+                you answer yes or pass --force. --dry-run shows every diff.
   add theme             Copy design tokens (installed automatically by init)
   add icon              Copy the Icon component into your project
   add icon/calendar     Add one icon of the set (copies icon first if it is missing)
