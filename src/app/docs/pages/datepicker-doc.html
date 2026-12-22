@@ -7,21 +7,16 @@
       </div>
     </div>
     <p class="docs-lead">
-      Select a date from a calendar, a time from an analog clock, or both.
-      Type <code>DD-MM-YYYY</code> and <code>HH:MM</code> in number fields —
-      they stay in sync with the calendar and clock. No native date/time
-      inputs and no third-party date library.
+      Picks a day, a time, or both, from a calendar and a clock or by typing. The value is a plain
+      <code>Date</code>. For a start and an end day, use
+      <a routerLink="/docs/components/date-range-picker">Date Range Picker</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <div class="docs-datepicker-demo">
-      <el-date-picker
-        [(value)]="dateValue"
-        mode="date"
-        placeholder="Select date"
-        ariaLabel="Date"
-      />
+    <div class="docs-stack docs-page__narrow">
+      <span class="docs-page__field-label">Invoice date</span>
+      <el-date-picker [(value)]="invoiceDate" ariaLabel="Invoice date" />
     </div>
   </app-docs-example>
 
@@ -34,22 +29,26 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>theme</code>, <code>icon</code>, <code>input</code>,
-            and <code>segmented-button</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Adds both pickers. They need <code>icon</code>, <code>input</code> for the typed fields and
+            <code>segmented-button</code> for the AM and PM switch. The CLI adds them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -61,116 +60,167 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Bind a <code>Date | null</code> with <code>[(value)]</code>.
-      <code>mode="date"</code> shows a month grid with clickable month and year
-      headers, plus DD-MM-YYYY fields at the bottom.
-      <code>mode="time"</code> shows HH:MM, AM/PM, and a clock face.
-      <code>mode="datetime"</code> switches between both in the same panel.
-      The trigger always displays <code>dd-MM-yyyy</code> (plus time when needed).
+      <code>[(value)]</code> is a <code>Date</code> or <code>null</code>, in the time zone of the
+      browser. A picked day is midnight. The panel has a calendar, and fields to type
+      <code>DD-MM-YYYY</code>.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="accessibility">Accessibility &amp; keyboard</h2>
-    <p>
-      The trigger is a native <code>button</code> with an accessible name from
-      visible text or <code>ariaLabel</code>. Press Enter, Space, ArrowDown, or
-      ArrowUp to open the panel, and Escape to close it. In
-      <code>mode="datetime"</code>, the segmented tabs keep date and time
-      controls in one dialog while preserving keyboard focus states.
+    <h2 id="pick-a-time">Pick a time</h2>
+    <p class="docs-page__section-lead">
+      <code>mode="time"</code> shows a clock: pick the hour, then the minute, or type both. The clock
+      marks every <code>minuteStep</code> minutes, five by default; typed minutes can be anything from 0
+      to 59. <code>hourCycle="h23"</code> switches to 24 hours.
     </p>
-  </section>
-
-  <section>
-    <h2 id="time">Time</h2>
     <app-docs-example [code]="timeCode">
-      <div class="docs-datepicker-demo">
-        <el-date-picker
-          [(value)]="timeValue"
-          mode="time"
-          placeholder="Select time"
-          ariaLabel="Time"
-        />
+      <div class="docs-page__field-grid">
+        <div class="docs-stack">
+          <span class="docs-page__field-label">Call at</span>
+          <el-date-picker [(value)]="callAt" mode="time" ariaLabel="Call at" />
+        </div>
+        <div class="docs-stack">
+          <span class="docs-page__field-label">Backup at, 24 hours</span>
+          <el-date-picker [(value)]="backupAt" mode="time" hourCycle="h23" ariaLabel="Backup at" />
+        </div>
       </div>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="date-and-time">Date and time</h2>
+    <h2 id="pick-a-day-and-a-time">Pick a day and a time</h2>
+    <p class="docs-page__section-lead">
+      <code>mode="datetime"</code> has both in one panel. After the day is picked it moves on to the
+      clock.
+    </p>
     <app-docs-example [code]="dateTimeCode">
-      <div class="docs-datepicker-demo">
-        <el-date-picker
-          [(value)]="dateTimeValue"
-          mode="datetime"
-          placeholder="Select date and time"
-          ariaLabel="Date and time"
-        />
+      <div class="docs-stack docs-page__narrow">
+        <span class="docs-page__field-label">Publish on</span>
+        <el-date-picker [(value)]="publishAt" mode="datetime" hourCycle="h23" ariaLabel="Publish on" />
       </div>
     </app-docs-example>
   </section>
 
   <section>
-    <h2 id="24-hour-clock">24-hour clock</h2>
-    <app-docs-example [code]="hour24Code">
-      <div class="docs-datepicker-demo">
-        <el-date-picker
-          [(value)]="hour24Value"
-          mode="time"
-          hourCycle="h23"
-          placeholder="Select time"
-          ariaLabel="Time 24-hour"
-        />
+    <h2 id="limit-the-days">Limit the days</h2>
+    <p class="docs-page__section-lead">
+      Days before <code>min</code> and after <code>max</code> are greyed out, and typing one does not
+      change the value. <code>error</code> colours the border and sets <code>aria-invalid</code>; add the
+      message yourself. <code>disabled</code> locks the field.
+    </p>
+    <app-docs-example [code]="limitCode">
+      <div class="docs-page__field-grid">
+        <div class="docs-stack">
+          <span class="docs-page__field-label">Delivery day</span>
+          <el-date-picker
+            [(value)]="delivery"
+            [min]="firstDay"
+            [max]="lastDay"
+            [error]="!delivery()"
+            placeholder="Choose a day"
+            ariaLabel="Delivery day"
+          />
+          @if (!delivery()) {
+            <el-form-error>We deliver from 4 to 22 January.</el-form-error>
+          }
+        </div>
+        <div class="docs-stack">
+          <span class="docs-page__field-label">Contract start (signed)</span>
+          <el-date-picker [value]="invoiceDate()" disabled ariaLabel="Contract start" />
+        </div>
       </div>
     </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="sizes">Sizes</h2>
-    <app-docs-example [code]="sizesCode">
-      <div class="docs-stack docs-datepicker-demo">
-        <el-date-picker
-          [(value)]="smValue"
-          size="sm"
-          placeholder="Small"
-          ariaLabel="Small"
-        />
-        <el-date-picker
-          [(value)]="mdValue"
-          size="md"
-          placeholder="Medium"
-          ariaLabel="Medium"
-        />
-        <el-date-picker
-          [(value)]="lgValue"
-          size="lg"
-          placeholder="Large"
-          ariaLabel="Large"
-        />
-      </div>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="api-reference">API Reference</h2>
-    <h3>el-date-picker</h3>
-    <app-props-table [props]="pickerProps" />
-    <p>
-      Requires <code>icon</code>, <code>input</code>, and
-      <code>segmented-button</code>. See
-      <a routerLink="/components/date-range-picker">Date Range Picker</a> for
-      start–end selection (same <code>add datepicker</code> command).
+    <p class="docs-page__not-supported">
+      Not supported yet: other date formats (the trigger and the fields are always day, month, year), single blocked days
+      such as holidays, a clear button, a link from <code>el-label</code>, and Angular forms. Bind
+      <code>[(value)]</code> instead.
     </p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="pickerProps" />
+    <h3>Outputs</h3>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      <code>valueChange</code> (<code>Date | null</code>), the change half of <code>[(value)]</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The trigger is a <code>&lt;button&gt;</code> with <code>aria-haspopup="dialog"</code> and
+        <code>aria-expanded</code>. <code>ariaLabel</code> replaces its text, so screen readers do not hear
+        the picked date. Repeat the date in the label when that matters.
+      </li>
+      <li>
+        The panel is a <code>role="dialog"</code>. The days are a <code>role="grid"</code> with one tab
+        stop, the clock is a <code>role="slider"</code>.
+      </li>
+      <li>
+        Opening does not move focus into the panel, <kbd>Tab</kbd> does. Closing does not move it back to
+        the trigger yet.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>↓</kbd>, <kbd>↑</kbd></td>
+          <td>On the trigger: opens the panel.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd>, <kbd>→</kbd>, <kbd>↑</kbd>, <kbd>↓</kbd></td>
+          <td>In the calendar: one day or one week back or on. On the clock: the next or previous mark.</td>
+        </tr>
+        <tr>
+          <td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td>
+          <td>Previous or next month.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>First or last day of the month.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>Picks the day, or the mark on the clock.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the panel.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Trigger and panel: <code>--el-color-surface</code>, <code>--el-color-outline-variant</code>, <code>--el-radius-xs</code>, <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Picked day and clock hand: <code>--el-color-primary</code>, <code>--el-color-on-primary</code>
+      </li>
+      <li>
+        Days: <code>--el-color-on-surface</code>, <code>--el-color-hover</code>, <code>--el-color-disabled</code>
+      </li>
+      <li>
+        Error: <code>--el-color-error</code>
+      </li>
+    </ul>
+    <p>
+      Override them on a wrapper to change every picker inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>
