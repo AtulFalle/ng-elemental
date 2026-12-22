@@ -45,8 +45,7 @@ Theming, and two component pages (Button, Table). The screenshots are attached t
    page shows the `npx` command and the markup it gives you.
 2. **Show the real component.** Examples use El* components with realistic data (an invoice list, a release
    checklist), never mock app chrome built for the screenshot.
-3. **One accent colour, used for meaning.** Primary marks links, the current nav item, focus and the one main action
-   on a page. Everything else is neutral.
+3. **One accent colour, used for meaning.** It marks links, the current place and focus. Everything else is neutral.
 4. **Dense, not cramped.** Related things sit together (all button variants in one example row). Whitespace
    separates sections, not individual widgets.
 5. **Motion comes from our own components.** Use reveal, count-up, animated-list and the others where they explain a
@@ -106,8 +105,11 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
   and code. Three steps at most on any screen.
 - Lines: `--el-color-outline-variant` at `--el-border-width`. A section never gets both a border and a background change.
 - Text: `on-surface` for body, `on-surface-variant` for leads, meta and captions.
-- Accent: `--el-color-primary` only for links, the active sidebar item (`--el-border-width-thick` start border plus text colour), focus
-  rings and the single primary button per view.
+- Accent: `--docs-accent`, an indigo mixed from theme tokens in `src/styles.scss`, only for links, the current entry of
+  "On this page" and focus rings on the site's own elements. Links in text are also underlined, so colour is not the only
+  sign. The one main button per view is `--el-color-primary`, the text colour of the neutral theme.
+- Mark: `src/app/ui/site-mark.ts`, one colour, next to the name in headers and in the footer. `public/favicon.svg` has the
+  same shapes and `public/favicon.ico` is made from it.
 - Status colours (`success`, `warning`, `error`) only for status: changelog tags, the "Not included" callouts,
   diff lines.
 - Dark mode is a token swap. A page must not need dark-only overrides. If it does, the page is using a raw colour.
@@ -117,7 +119,7 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
 
 ### 6.1 Shell (W2)
 
-- Header, 3.5rem, solid `surface`, `--el-border-width` bottom line, no blur. Left: wordmark plus a plain version number in
+- Header, 3.5rem, solid `surface`, `--el-border-width` bottom line, no blur. Left: `app-site-brand`, the mark, the name and a plain version number in
   `on-surface-variant` (no pill). Centre-left: Docs, Components, GitHub. Right: search (`el-command`, Ctrl/Cmd+K),
   theme toggle. There is no "Get started" button in the header.
 - Sidebar follows issue #150: Getting started, Tooling (CLI, MCP), Foundations (theming, tokens, dark mode,

@@ -8,7 +8,13 @@
   --docs-surface: var(--el-color-surface);
   --docs-surface-muted: var(--el-color-surface-container);
   --docs-sidebar-bg: var(--el-color-surface-container-low);
-  --docs-accent: var(--el-color-info);
+  // The site's one accent, for links, the current place and focus. An indigo mixed
+  // from the theme's blue and red, so it follows dark mode and the theme panel.
+  --docs-accent: color-mix(
+    in oklab,
+    var(--el-color-info) 72%,
+    var(--el-color-error)
+  );
   --docs-accent-muted: var(--el-color-info-container);
   --docs-code-bg: var(--el-color-surface-container-low);
   --docs-code-header-bg: var(--el-color-surface-container-highest);
