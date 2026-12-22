@@ -19,6 +19,7 @@
       <el-kanban
         [(columns)]="board"
         ariaLabel="Payments sprint"
+        [headingLevel]="2"
         (cardMove)="onCardMove($event)"
       >
         <ng-template elKanbanCard let-card>
