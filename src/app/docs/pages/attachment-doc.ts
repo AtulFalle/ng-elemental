@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ElAttachment } from '@ng-elemental/ui/attachment/attachment';
+import { ElAttachment, type ElAttachmentState } from '@ng-elemental/ui/attachment/attachment';
 import { ElAttachmentAction } from '@ng-elemental/ui/attachment/attachment-action';
 import { ElAttachmentActions } from '@ng-elemental/ui/attachment/attachment-actions';
 import { ElAttachmentContent } from '@ng-elemental/ui/attachment/attachment-content';
@@ -9,6 +9,10 @@ import { ElAttachmentGroup } from '@ng-elemental/ui/attachment/attachment-group'
 import { ElAttachmentMedia } from '@ng-elemental/ui/attachment/attachment-media';
 import { ElAttachmentTitle } from '@ng-elemental/ui/attachment/attachment-title';
 import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import {
+  ElSegmentedButton,
+  ElSegmentedButtonItem,
+} from '@ng-elemental/ui/segmented-button/segmented-button';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -17,23 +21,31 @@ import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
 
+/** A drawn stand-in for a photo, so the page needs no image files. */
+function photo(sky: string, ground: string): string {
+  const markup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${sky}"/><circle cx="300" cy="80" r="34" fill="#fde68a"/><path d="M0 300 L120 140 L210 240 L290 170 L400 300 Z" fill="${ground}"/></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(markup)}`;
+}
+
 @Component({
   selector: 'app-attachment-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
     ElAttachment,
-    ElAttachmentMedia,
-    ElAttachmentContent,
-    ElAttachmentTitle,
-    ElAttachmentDescription,
-    ElAttachmentActions,
     ElAttachmentAction,
+    ElAttachmentActions,
+    ElAttachmentContent,
+    ElAttachmentDescription,
     ElAttachmentGroup,
+    ElAttachmentMedia,
+    ElAttachmentTitle,
     ElIcon,
-    ElTabs,
+    ElSegmentedButton,
+    ElSegmentedButtonItem,
     ElTab,
     ElTabContent,
+    ElTabs,
     CodeBlock,
     DocsExample,
     DocsPager,
@@ -46,12 +58,30 @@ import { PropsTable } from '../ui/props-table';
 export class AttachmentDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add attachment`;
+  protected readonly states: ElAttachmentState[] = ['uploading', 'processing', 'error', 'done'];
+  protected readonly upload = signal<ElAttachmentState>('uploading');
+  protected readonly uploadText = computed(() => {
+    switch (this.upload()) {
+      case 'uploading':
+        return '64% of 48 MB';
+      case 'processing':
+        return 'Checking for viruses';
+      case 'error':
+        return 'The connection was lost';
+      default:
+        return 'ZIP, 48 MB';
+    }
+  });
+  protected readonly photos = [
+    { name: 'front.jpg', size: '1.8 MB', src: photo('#93c5fd', '#166534') },
+    { name: 'left-side.jpg', size: '2.1 MB', src: photo('#fdba74', '#7c2d12') },
+    { name: 'back.jpg', size: '1.6 MB', src: photo('#c4b5fd', '#312e81') },
+    { name: 'label.jpg', size: '0.9 MB', src: photo('#99f6e4', '#115e59') },
+  ];
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
+  protected readonly addCode = `npx @ng-elemental/cli add attachment`;
+
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add button icon`;
 
   protected readonly manualFilesCode = `ui/attachment/attachment.ts
 ui/attachment/attachment.html
@@ -79,123 +109,77 @@ ui/attachment/attachment-group.html
 ui/attachment/attachment-group.scss
 ui/attachment/attachment.token.ts`;
 
-  protected readonly importSnippet = `import {
-  ElAttachment,
-  ElAttachmentAction,
-  ElAttachmentActions,
-  ElAttachmentContent,
-  ElAttachmentDescription,
-  ElAttachmentMedia,
-  ElAttachmentTitle,
-} from './ui/attachment/attachment'`;
+  protected readonly importSnippet = `import { ElAttachment } from './ui/attachment/attachment';
+import { ElAttachmentContent } from './ui/attachment/attachment-content';
+import { ElAttachmentMedia } from './ui/attachment/attachment-media';
+import { ElAttachmentTitle } from './ui/attachment/attachment-title';`;
 
-  protected readonly usageSnippet = `<el-attachment state="done">
-  <el-attachment-media>
-    <el-icon name="file-lines" />
-  </el-attachment-media>
+  protected readonly usageSnippet = `<el-attachment>
+  <el-attachment-media><el-icon name="file-pdf" /></el-attachment-media>
   <el-attachment-content>
-    <el-attachment-title>report.pdf</el-attachment-title>
-    <el-attachment-description>PDF · 2.4 MB</el-attachment-description>
+    <el-attachment-title>INV-2041.pdf</el-attachment-title>
+  </el-attachment-content>
+</el-attachment>`;
+
+  protected readonly heroCode = `<el-attachment>
+  <el-attachment-media><el-icon name="file-pdf" /></el-attachment-media>
+  <el-attachment-content>
+    <el-attachment-title>INV-2041.pdf</el-attachment-title>
+    <el-attachment-description>PDF, 184 KB</el-attachment-description>
   </el-attachment-content>
   <el-attachment-actions>
-    <el-attachment-action ariaLabel="Remove report.pdf" />
+    <el-attachment-action
+      icon="download"
+      ariaLabel="Download INV-2041.pdf"
+      (clicked)="download()"
+    />
   </el-attachment-actions>
 </el-attachment>`;
 
-  protected readonly heroCode = `<div style="display: grid; gap: 0.75rem; max-width: 22rem">
-  <el-attachment state="done">
-    <el-attachment-media>
-      <el-icon name="file-lines" />
-    </el-attachment-media>
-    <el-attachment-content>
-      <el-attachment-title>sales-dashboard.pdf</el-attachment-title>
-      <el-attachment-description>PDF · 2.4 MB</el-attachment-description>
-    </el-attachment-content>
+  protected readonly stateCode = `<el-attachment [state]="state()">
+  <el-attachment-media><el-icon name="file-zipper" /></el-attachment-media>
+  <el-attachment-content>
+    <el-attachment-title>receipts-2026.zip</el-attachment-title>
+    <el-attachment-description>{{ details() }}</el-attachment-description>
+  </el-attachment-content>
+  @if (state() === 'error') {
     <el-attachment-actions>
-      <el-attachment-action ariaLabel="Remove sales-dashboard.pdf" />
+      <el-attachment-action
+        icon="rotate-right"
+        ariaLabel="Upload receipts-2026.zip again"
+        (clicked)="retry()"
+      />
     </el-attachment-actions>
-  </el-attachment>
-  <el-attachment state="uploading">
-    <el-attachment-media>
-      <el-icon name="file-zipper" />
-    </el-attachment-media>
-    <el-attachment-content>
-      <el-attachment-title>design-system.zip</el-attachment-title>
-      <el-attachment-description>Uploading · 64%</el-attachment-description>
-    </el-attachment-content>
-    <el-attachment-actions>
-      <el-attachment-action ariaLabel="Cancel upload" />
-    </el-attachment-actions>
-  </el-attachment>
-</div>`;
+  }
+</el-attachment>
 
-  protected readonly usageCode = `<el-attachment state="uploading">
-  <el-attachment-media>
-    <el-icon name="file-lines" />
-  </el-attachment-media>
-  <el-attachment-content>
-    <el-attachment-title>design-system.zip</el-attachment-title>
-    <el-attachment-description>Uploading · 64%</el-attachment-description>
-  </el-attachment-content>
-  <el-attachment-actions>
-    <el-attachment-action ariaLabel="Cancel upload" />
-  </el-attachment-actions>
-</el-attachment>`;
+// component
+state = signal<ElAttachmentState>('uploading');
+details = computed(() => {
+  switch (this.state()) {
+    case 'uploading': return \`\${this.percent()}% of 48 MB\`;
+    case 'processing': return 'Checking for viruses';
+    case 'error': return 'The connection was lost';
+    default: return 'ZIP, 48 MB';
+  }
+});`;
 
-  protected readonly statesCode = `<el-attachment state="error">
-  <el-attachment-media>
-    <el-icon name="file-excel" />
-  </el-attachment-media>
-  <el-attachment-content>
-    <el-attachment-title>financial-model.xlsx</el-attachment-title>
-    <el-attachment-description>Upload failed. Try again.</el-attachment-description>
-  </el-attachment-content>
-  <el-attachment-actions>
-    <el-attachment-action ariaLabel="Retry financial-model.xlsx" icon="rotate-right" />
-  </el-attachment-actions>
-</el-attachment>`;
-
-  protected readonly imageCode = `<el-attachment orientation="vertical" state="done" style="width: 14rem">
-  <el-attachment-media variant="image">
-    <img src="/workspace.png" alt="" />
-  </el-attachment-media>
-  <el-attachment-content>
-    <el-attachment-title>workspace.png</el-attachment-title>
-    <el-attachment-description>PNG · 820 KB</el-attachment-description>
-  </el-attachment-content>
-  <el-attachment-actions>
-    <el-attachment-action ariaLabel="Remove workspace.png" />
-  </el-attachment-actions>
-</el-attachment>`;
-
-  protected readonly sizesCode = `<el-attachment size="lg" state="done">
-  <el-attachment-media>
-    <el-icon name="file-lines" />
-  </el-attachment-media>
-  <el-attachment-content>
-    <el-attachment-title>Large attachment</el-attachment-title>
-    <el-attachment-description>PDF · 2.4 MB</el-attachment-description>
-  </el-attachment-content>
-</el-attachment>`;
-
-  protected readonly groupCode = `<el-attachment-group ariaLabel="Recent files">
-  <el-attachment state="done" orientation="vertical">
-    <el-attachment-media variant="image">
-      <img src="/workspace.png" alt="" />
-    </el-attachment-media>
-    <el-attachment-content>
-      <el-attachment-title>workspace.png</el-attachment-title>
-      <el-attachment-description>PNG · 820 KB</el-attachment-description>
-    </el-attachment-content>
-    <el-attachment-actions>
-      <el-attachment-action ariaLabel="Remove workspace.png" />
-    </el-attachment-actions>
-  </el-attachment>
+  protected readonly groupCode = `<el-attachment-group ariaLabel="Photos of the damage">
+  @for (photo of photos; track photo.name) {
+    <el-attachment orientation="vertical">
+      <el-attachment-media variant="image">
+        <img [src]="photo.src" alt="" />
+      </el-attachment-media>
+      <el-attachment-content>
+        <el-attachment-title>{{ photo.name }}</el-attachment-title>
+        <el-attachment-description>{{ photo.size }}</el-attachment-description>
+      </el-attachment-content>
+    </el-attachment>
+  }
 </el-attachment-group>`;
 
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-primary: #059669;
-  --el-color-on-primary: #ffffff;
+  protected readonly scopedTokensCode = `.message {
+  --el-color-surface: var(--el-color-surface-container-low);
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -203,19 +187,19 @@ ui/attachment/attachment.token.ts`;
       name: 'state',
       type: "'idle' | 'uploading' | 'processing' | 'error' | 'done'",
       default: "'done'",
-      description: 'Upload lifecycle. Drives error styling and title shimmer.',
+      description: 'Where the upload is. idle looks the same as done.',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Attachment density.',
+      description: 'Padding, text and media size.',
     },
     {
       name: 'orientation',
       type: "'horizontal' | 'vertical'",
       default: "'horizontal'",
-      description: 'Media beside content, or stacked above.',
+      description: 'Media beside the text or above it.',
     },
   ];
 
@@ -224,7 +208,7 @@ ui/attachment/attachment.token.ts`;
       name: 'variant',
       type: "'icon' | 'image'",
       default: "'icon'",
-      description: 'Icon slot or image preview (project an <img>).',
+      description: 'image fills the space with an img.',
     },
   ];
 
@@ -233,19 +217,32 @@ ui/attachment/attachment.token.ts`;
       name: 'ariaLabel',
       type: 'string',
       default: 'required',
-      description: 'Accessible name for the icon-only action button.',
+      description: 'Name of the button. Include the file name.',
     },
     {
       name: 'icon',
       type: 'string',
       default: "'xmark'",
-      description: 'Font Awesome icon name (without fa- prefix).',
+      description: 'Icon name.',
     },
     {
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'sm'",
-      description: 'Underlying ElButton size.',
+      description: 'Size of the button.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Turns the button off.',
     },
   ];
+
+  protected setUpload(value: string): void {
+    const state = this.states.find((item) => item === value);
+    if (state) {
+      this.upload.set(state);
+    }
+  }
 }

@@ -7,24 +7,18 @@
       </div>
     </div>
     <p class="docs-lead">
-      Dropbox-style dropzone with browse control, validation messages, and an
-      auto-rendered
-      <a routerLink="/components/attachment">Attachment</a>
-      list. Selection UI only — your app owns HTTP upload and progress.
+      Lets people choose files or drop them on a box, checks them, and lists what was chosen. It does not send
+      anything: you get the <code>File</code> objects and upload them yourself. To show files that are already
+      stored, use <a routerLink="/docs/components/attachment">Attachment</a>.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
-    <el-file-upload style="max-width: 28rem; width: 100%" [(files)]="singleFiles">
-      Drag and drop, or browse to select a file
-    </el-file-upload>
-    <ng-template #standards>
-      <p>
-        The dropzone exposes an accessible name via <code>dropTitle</code>.
-        The browse button associates with the hidden file input through
-        <code>aria-controls</code> and <code>aria-labelledby</code>.
-      </p>
-    </ng-template>
+    <div class="docs-stack docs-page__narrow">
+      <el-file-upload [(files)]="contract" accept=".pdf" [maxSize]="5242880" dropTitle="Drop the signed contract here">
+        One PDF, up to 5 MB
+      </el-file-upload>
+    </div>
   </app-docs-example>
 
   <section>
@@ -36,26 +30,25 @@
     >
       <el-tab value="cli" label="Command">
         <ng-template elTabContent>
-          <p class="docs-page__section-lead">
-            Requires <code>attachment</code>, <code>button</code>,
-            <code>icon</code>, and <code>form-error</code>.
-          </p>
           <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>attachment</code>, <code>button</code>, <code>icon</code> and <code>form-error</code>. The CLI adds them.
+          </p>
         </ng-template>
       </el-tab>
       <el-tab value="manual" label="Manual">
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Install the icon dependency.</p>
-              <app-docs-snippet [code]="manualIconCode" />
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
-              <p>Copy and paste the following files into your project.</p>
+              <p>Copy these files into your project.</p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
-              <p>Update the import paths to match your project setup.</p>
+              <p>Point the import at where you put them.</p>
               <app-docs-snippet [code]="importSnippet" />
             </li>
           </ol>
@@ -67,58 +60,125 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      Bind <code>files</code> with <code>[(files)]</code>. Project hint text as
-      content. Invalid files surface through <code>el-form-error</code>.
+      <code>[(files)]</code> is an array of <code>File</code>, also when only one is allowed. The text you put
+      inside is the hint under the title: say which files you take and how large they can be.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
   </section>
 
   <section>
-    <h2 id="multiple-with-constraints">Multiple with constraints</h2>
+    <h2 id="take-several-files-with-limits">Take several files with limits</h2>
+    <p class="docs-page__section-lead">
+      <code>multiple</code> adds files to the ones already there. A file with the wrong type or over
+      <code>maxSize</code> bytes is left out, and the reason is shown under the box.
+      <code>maxFiles</code> limits the number.
+    </p>
     <app-docs-example [code]="multipleCode">
-      <el-file-upload
-        style="max-width: 28rem; width: 100%"
-        [(files)]="multiFiles"
-        multiple
-        accept="image/*,.pdf"
-        [maxFiles]="5"
-        [maxSize]="5242880"
-        dropTitle="Drop images or PDFs"
-      >
-        PNG, JPG, or PDF — up to 5 files, 5 MB each
-      </el-file-upload>
-      <ng-template #standards>
-        <p>
-          Validation errors use <code>role="alert"</code> via
-          <code>el-form-error</code>. Drag-and-drop and keyboard activation
-          share the same file picker entry point.
-        </p>
-      </ng-template>
+      <div class="docs-stack docs-page__narrow">
+        <el-file-upload
+          multiple
+          [(files)]="receipts"
+          accept="image/*,.pdf"
+          [maxFiles]="3"
+          [maxSize]="2097152"
+          dropTitle="Drop receipts here"
+        >
+          Up to 3 images or PDFs, 2 MB each
+        </el-file-upload>
+        <p class="docs-page__result">{{ receipts().length }} of 3 chosen</p>
+      </div>
     </app-docs-example>
-    <p>
-      File Upload only selects files. Wire
-      <a routerLink="/components/progress">Progress</a>
-      with
-      <a routerLink="/components/attachment">Attachment</a>
-      when your app owns HTTP upload — see the Storybook
-      <code>With Progress</code>
-      story.
+  </section>
+
+  <section>
+    <h2 id="send-the-files">Send the files</h2>
+    <p class="docs-page__section-lead">
+      Put them in a <code>FormData</code> and post it. <code>disabled</code> stops people from changing the
+      files while they are sent; empty the array when it is done.
+    </p>
+    <app-docs-example [code]="sendCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-file-upload multiple [(files)]="invoices" [disabled]="sending()" size="sm" dropTitle="Drop invoices here">
+          Any type
+        </el-file-upload>
+        <el-button
+          [disabled]="!invoices().length"
+          [loading]="sending()"
+          loadingLabel="Sending"
+          (click)="send()"
+          >Send</el-button
+        >
+        <p class="docs-page__result">{{ sent() }}</p>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: progress per file (show your own list of
+      <a routerLink="/docs/components/attachment">Attachments</a> while you upload), folders, pasting from the
+      clipboard, your own error texts, and Angular forms. Bind <code>[(files)]</code> instead.
     </p>
   </section>
 
   <section>
-    <h2 id="api-reference">API Reference</h2>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
     <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>filesChange</code> (<code>File[]</code>), the change half of <code>[(files)]</code>. Rejected
+      files are not in it.
+    </p>
+    <h3>Content</h3>
+    <p>The hint under the title.</p>
   </section>
 
   <section>
-    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The box is a <code>role="button"</code> named by <code>dropTitle</code>, and there is a separate button
+        with <code>browseLabel</code>. Both open the file dialog.
+      </li>
+      <li>
+        Errors are shown with <a routerLink="/docs/components/form-error">Form Error</a> and announced.
+      </li>
+      <li>
+        The chosen files are a list named "Selected files". Each has a button named "Remove" and the file
+        name.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>On the box or the button: opens the file dialog. On a remove button: removes the file.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Box: <code>--el-color-outline-variant</code>, <code>--el-color-surface</code>, <code>--el-radius-md</code>
+      </li>
+      <li>
+        While dragging: <code>--el-color-primary</code>, and <code>--el-color-error</code> for a type that is not accepted
+      </li>
+      <li>
+        Files: the tokens of <a routerLink="/docs/components/attachment">Attachment</a>
+      </li>
+    </ul>
     <p>
-      Colors come from generic theme tokens. Open
-      <code>tokens.scss</code> and edit the BRAND block, or override
-      <code>--el-color-primary</code> on a wrapper. See
-      <a routerLink="/docs/theming">Theming</a> for the full token list.
+      Override them on a wrapper to change everything inside it. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
     </p>
     <app-code-block [code]="scopedTokensCode" language="scss" />
   </section>

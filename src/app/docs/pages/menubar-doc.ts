@@ -43,52 +43,106 @@ import { PropsTable } from '../ui/props-table';
 })
 export class MenubarDocPage {
   protected readonly installTab = signal('cli');
+  protected readonly last = signal('none');
+  protected readonly showTax = signal(true);
+  protected readonly showNotes = signal(false);
+  protected readonly currencies = ['EUR', 'GBP', 'CHF'];
+  protected readonly currency = signal('EUR');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add icon
-npx @ng-elemental/cli add button
-npx @ng-elemental/cli add menu
-npx @ng-elemental/cli add menubar`;
+  protected readonly addCode = `npx @ng-elemental/cli add menubar`;
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add menu button icon`;
 
   protected readonly manualFilesCode = `ui/menubar/menubar.ts
 ui/menubar/menubar.html
 ui/menubar/menubar.scss`;
 
-  protected readonly importSnippet = `import { ElMenubar } from './ui/menubar/menubar';
-import {
-  ElMenu,
-  ElMenuPanel,
-  ElMenuItem,
-  ElMenuTrigger,
-} from './ui/menu/menu';
-import { ElButton } from './ui/button/button';`;
+  protected readonly importSnippet = `import { ElMenu, ElMenuItem, ElMenuPanel, ElMenuTrigger } from './ui/menu/menu';
+import { ElMenubar } from './ui/menubar/menubar';`;
 
-  protected readonly usageSnippet = `<el-menubar ariaLabel="Application">
+  protected readonly usageSnippet = `<el-menubar ariaLabel="Invoice editor">
   <el-menu>
     <el-button elMenuTrigger variant="ghost" size="sm">File</el-button>
     <el-menu-panel>
-      <el-menu-item>New</el-menu-item>
+      <el-menu-item (selected)="create()">New invoice</el-menu-item>
+      <el-menu-item (selected)="duplicate()">Duplicate</el-menu-item>
+    </el-menu-panel>
+  </el-menu>
+</el-menubar>`;
+
+  protected readonly heroCode = `<el-menubar ariaLabel="Invoice editor">
+  <el-menu>
+    <el-button elMenuTrigger variant="ghost" size="sm">File</el-button>
+    <el-menu-panel>
+      <el-menu-item icon="file" shortcut="Alt+N" (selected)="create()">New invoice</el-menu-item>
+      <el-menu-item icon="copy" (selected)="duplicate()">Duplicate</el-menu-item>
+      <el-menu>
+        <el-menu-item elMenuTrigger icon="download">Export</el-menu-item>
+        <el-menu-panel>
+          <el-menu-item (selected)="export('pdf')">PDF</el-menu-item>
+          <el-menu-item (selected)="export('csv')">CSV</el-menu-item>
+        </el-menu-panel>
+      </el-menu>
+      <el-menu-separator />
+      <el-menu-item icon="trash" variant="danger" (selected)="remove()">
+        Delete draft
+      </el-menu-item>
     </el-menu-panel>
   </el-menu>
   <el-menu>
     <el-button elMenuTrigger variant="ghost" size="sm">Edit</el-button>
     <el-menu-panel>
-      <el-menu-item>Undo</el-menu-item>
+      <el-menu-item shortcut="Ctrl+Z" (selected)="undo()">Undo</el-menu-item>
+      <el-menu-item shortcut="Ctrl+Y" (selected)="redo()">Redo</el-menu-item>
     </el-menu-panel>
   </el-menu>
 </el-menubar>`;
 
-  protected readonly sizesCode = `<el-menubar size="sm" ariaLabel="Compact">
-  <!-- el-menu children -->
+  protected readonly checkCode = `<el-menu>
+  <el-button elMenuTrigger variant="ghost" size="sm">View</el-button>
+  <el-menu-panel>
+    <el-menu-item
+      type="checkbox"
+      [checked]="showTax()"
+      (selected)="showTax.set(!showTax())"
+    >
+      Tax per line
+    </el-menu-item>
+  </el-menu-panel>
+</el-menu>
+<el-menu>
+  <el-button elMenuTrigger variant="ghost" size="sm">Currency</el-button>
+  <el-menu-panel>
+    @for (code of currencies; track code) {
+      <el-menu-item
+        type="radio"
+        [checked]="currency() === code"
+        (selected)="currency.set(code)"
+      >
+        {{ code }}
+      </el-menu-item>
+    }
+  </el-menu-panel>
+</el-menu>`;
+
+  protected readonly sizesCode = `<el-menubar size="sm" ariaLabel="Invoice editor">
+  <el-menu>
+    <el-button elMenuTrigger variant="ghost" size="sm">File</el-button>
+    …
+  </el-menu>
 </el-menubar>
-<el-menubar size="lg" ariaLabel="Comfortable">
-  <!-- el-menu children -->
+
+<el-menubar size="lg" ariaLabel="Invoice editor">
+  <el-menu>
+    <el-button elMenuTrigger variant="ghost">File</el-button>
+    …
+  </el-menu>
 </el-menubar>`;
 
-  protected readonly scopedTokensCode = `.app-shell {
-  --el-color-outline-variant: #d1d5db;
+  protected readonly scopedTokensCode = `// A bar that sits flush under the page header.
+.editor-toolbar {
+  --el-color-surface: var(--el-color-surface-container-low);
+  --el-radius-xs: 0;
 }`;
 
   protected readonly props: PropDefinition[] = [
@@ -96,13 +150,13 @@ import { ElButton } from './ui/button/button';`;
       name: 'size',
       type: "'sm' | 'md' | 'lg'",
       default: "'md'",
-      description: 'Bar density.',
+      description: 'Smallest height of the bar: 2, 2.5 or 3rem.',
     },
     {
       name: 'ariaLabel',
       type: 'string',
       default: '—',
-      description: 'Accessible name for the menubar.',
+      description: 'Name of the bar for screen readers.',
     },
   ];
 }

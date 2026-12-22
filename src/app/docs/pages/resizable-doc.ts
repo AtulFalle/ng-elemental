@@ -19,11 +19,11 @@ import { PropsTable } from '../ui/props-table';
   imports: [
     RouterLink,
     ElResizable,
-    ElResizablePanel,
     ElResizableHandle,
-    ElTabs,
+    ElResizablePanel,
     ElTab,
     ElTabContent,
+    ElTabs,
     CodeBlock,
     DocsExample,
     DocsPager,
@@ -32,12 +32,114 @@ import { PropsTable } from '../ui/props-table';
   ],
   templateUrl: './resizable-doc.html',
   styleUrl: './page.scss',
+  styles: `
+    .frame {
+      height: 15rem;
+      border: var(--el-border-width) solid var(--el-color-outline-variant);
+      border-radius: var(--el-radius-sm);
+      overflow: hidden;
+      font-size: 0.8125rem;
+    }
+
+    .frame--low {
+      height: 9rem;
+      min-height: 0;
+    }
+
+    .frame--tall {
+      height: 20rem;
+    }
+
+    .fill {
+      flex: 1;
+    }
+
+    .pane {
+      box-sizing: border-box;
+      flex: 1;
+      margin: 0;
+      padding: var(--el-space-4);
+      overflow: auto;
+    }
+
+    .pane p {
+      margin: var(--el-space-2) 0 0;
+    }
+
+    .pane--muted {
+      background: var(--el-color-surface-container-low);
+    }
+
+    .pane--center {
+      display: grid;
+      place-items: center;
+    }
+
+    .pane--list,
+    .pane--files {
+      display: grid;
+      align-content: start;
+      gap: var(--el-space-3);
+      list-style: none;
+    }
+
+    .pane--list li {
+      display: grid;
+    }
+
+    .pane--list span {
+      color: var(--el-color-on-surface-variant);
+    }
+
+    .pane--files li {
+      overflow: hidden;
+      font-family: var(--el-font-mono);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pane--code {
+      font-family: var(--el-font-mono);
+    }
+
+    .pane--code div {
+      padding: var(--el-space-1);
+    }
+
+    .removed {
+      background: var(--el-color-error-container);
+      color: var(--el-color-on-error-container);
+    }
+
+    .added {
+      background: var(--el-color-success-container);
+      color: var(--el-color-on-success-container);
+    }
+
+    .grip {
+      width: 0.375rem;
+      height: 2rem;
+      border-radius: var(--el-radius-full);
+      background: var(--el-color-outline);
+    }
+  `,
 })
 export class ResizableDocPage {
   protected readonly installTab = signal('cli');
 
-  protected readonly addCode = `npx @ng-elemental/cli add theme
-npx @ng-elemental/cli add resizable`;
+  protected readonly tickets = [
+    { id: 'SUP-1042', subject: 'Card charged twice' },
+    { id: 'SUP-1043', subject: 'Invoice without VAT number' },
+    { id: 'SUP-1045', subject: 'Cannot invite a colleague' },
+  ];
+  protected readonly changedFiles = [
+    'cart.ts',
+    'cart.spec.ts',
+    'payment-form.html',
+    'money.ts',
+  ];
+
+  protected readonly addCode = `npx @ng-elemental/cli add resizable`;
 
   protected readonly manualFilesCode = `ui/resizable/resizable.ts
 ui/resizable/resizable.html
@@ -51,67 +153,62 @@ ui/resizable/resizable-handle.scss
 ui/resizable/resizable.token.ts
 ui/resizable/resizable-utils.ts`;
 
-  protected readonly importSnippet = `import {
-  ElResizable,
-  ElResizableHandle,
-  ElResizablePanel,
-} from './ui/resizable/resizable';`;
+  protected readonly importSnippet = `import { ElResizable, ElResizableHandle, ElResizablePanel } from './ui/resizable/resizable';`;
 
-  protected readonly usageSnippet = `<el-resizable>
-  <el-resizable-panel [defaultSize]="30" [min]="15">A</el-resizable-panel>
-  <el-resizable-handle />
-  <el-resizable-panel [min]="20">B</el-resizable-panel>
+  protected readonly usageSnippet = `<el-resizable style="height: 20rem">
+  <el-resizable-panel [defaultSize]="30">…</el-resizable-panel>
+  <el-resizable-handle ariaLabel="Width of the list" />
+  <el-resizable-panel>…</el-resizable-panel>
 </el-resizable>`;
 
-  protected readonly defaultCode = `<el-resizable>
-  <el-resizable-panel [defaultSize]="32" [min]="15">Sidebar</el-resizable-panel>
-  <el-resizable-handle />
-  <el-resizable-panel [min]="20">Main</el-resizable-panel>
+  protected readonly heroCode = `<el-resizable class="inbox">
+  <el-resizable-panel [defaultSize]="38" [min]="25" [max]="60">
+    <ul>
+      @for (ticket of tickets; track ticket.id) {
+        <li>{{ ticket.id }} {{ ticket.subject }}</li>
+      }
+    </ul>
+  </el-resizable-panel>
+  <el-resizable-handle ariaLabel="Width of the ticket list" />
+  <el-resizable-panel [min]="30">
+    <article>…</article>
+  </el-resizable-panel>
 </el-resizable>`;
 
-  protected readonly verticalCode = `<el-resizable orientation="vertical">
-  <el-resizable-panel [min]="20">Top</el-resizable-panel>
-  <el-resizable-handle />
-  <el-resizable-panel>Bottom</el-resizable-panel>
+  protected readonly limitCode = `<el-resizable>
+  <el-resizable-panel [defaultSize]="40" [min]="25" [max]="60">…</el-resizable-panel>
+  <el-resizable-handle ariaLabel="Width of the first pane" />
+  <el-resizable-panel [min]="40">…</el-resizable-panel>
 </el-resizable>`;
 
-  protected readonly minMaxCode = `<el-resizable-panel [defaultSize]="40" [min]="25" [max]="60">A</el-resizable-panel>`;
-
-  protected readonly handleSlotCode = `<el-resizable-handle ariaLabel="Resize sidebar">
-  <span style="display: inline-block; width: 0.25rem; height: 1.5rem; border-radius: var(--el-radius-full); background: var(--el-color-outline)"></span>
-</el-resizable-handle>`;
-
-  protected readonly splitPaneCode = `<el-resizable class="review-layout">
-  <el-resizable-panel [defaultSize]="24" [min]="15" [max]="40">
+  protected readonly nestedCode = `<el-resizable style="height: 24rem">
+  <el-resizable-panel [defaultSize]="30" [min]="20" [max]="45">
     <nav aria-label="Changed files">…</nav>
   </el-resizable-panel>
-  <el-resizable-handle ariaLabel="Resize file list" />
+  <el-resizable-handle ariaLabel="Width of the file list" />
   <el-resizable-panel [min]="40">
-    <el-resizable orientation="vertical">
-      <el-resizable-panel [defaultSize]="65" [min]="30">
-        <div role="region" aria-label="Diff">…</div>
-      </el-resizable-panel>
-      <el-resizable-handle ariaLabel="Resize comments" />
-      <el-resizable-panel [min]="20">
-        <div role="region" aria-label="Comments">…</div>
-      </el-resizable-panel>
+    <el-resizable orientation="vertical" style="flex: 1">
+      <el-resizable-panel [defaultSize]="60" [min]="30">…</el-resizable-panel>
+      <el-resizable-handle ariaLabel="Height of the comments" />
+      <el-resizable-panel [min]="20">…</el-resizable-panel>
     </el-resizable>
   </el-resizable-panel>
-</el-resizable>
+</el-resizable>`;
 
-.review-layout {
-  height: 24rem; /* the group fills its own box; give it a height */
+  protected readonly gripCode = `<el-resizable-handle ariaLabel="Compare before and after">
+  <span class="grip"></span>
+</el-resizable-handle>
+
+/* styles */
+.grip {
+  width: 0.375rem;
+  height: 2rem;
+  border-radius: var(--el-radius-full);
+  background: var(--el-color-outline);
 }`;
 
-  protected readonly changedFiles = [
-    'cart.ts',
-    'cart.spec.ts',
-    'payment-form.html',
-    'money.ts',
-  ];
-
-  protected readonly scopedTokensCode = `.checkout-panel {
-  --el-color-outline-variant: #d6d3d1;
+  protected readonly scopedTokensCode = `.review-layout {
+  --el-color-outline-variant: var(--el-color-outline);
 }`;
 
   protected readonly groupProps: PropDefinition[] = [
@@ -119,7 +216,7 @@ ui/resizable/resizable-utils.ts`;
       name: 'orientation',
       type: "'horizontal' | 'vertical'",
       default: "'horizontal'",
-      description: 'Split axis.',
+      description: 'Panes side by side, or on top of each other.',
     },
   ];
 
@@ -128,34 +225,34 @@ ui/resizable/resizable-utils.ts`;
       name: 'defaultSize',
       type: 'number',
       default: 'equal share',
-      description: 'Initial percent. Omitted panels split the remainder.',
+      description: 'Size at the start, in percent of the group.',
     },
     {
       name: 'min',
       type: 'number',
       default: '10',
-      description: 'Minimum percent.',
+      description: 'Smallest size in percent.',
     },
     {
       name: 'max',
       type: 'number',
       default: '100',
-      description: 'Maximum percent.',
+      description: 'Largest size in percent.',
     },
   ];
 
   protected readonly handleProps: PropDefinition[] = [
     {
-      name: 'disabled',
-      type: 'boolean',
-      default: 'false',
-      description: 'Blocks pointer and keyboard.',
-    },
-    {
       name: 'ariaLabel',
       type: 'string',
       default: "'Resize'",
-      description: 'Accessible name for the separator.',
+      description: 'Name for screen readers. Say what is being resized.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Locks the split and takes the handle out of the tab order.',
     },
   ];
 }
