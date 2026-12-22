@@ -29,8 +29,8 @@
           [variant]="isCurrent(item) ? 'primary' : 'ghost'"
           [size]="size()"
           [disabled]="disabled()"
-          [attr.aria-current]="isCurrent(item) ? 'page' : null"
-          [attr.aria-label]="'Page ' + item"
+          [ariaCurrent]="isCurrent(item) ? 'page' : ''"
+          [ariaLabel]="'Page ' + item"
           (click)="goTo(item)"
         >
           {{ item }}

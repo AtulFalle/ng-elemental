@@ -286,3 +286,47 @@ export const ReducedMotion: Story = {
     await waitFor(() => expect(panel.isConnected).toBe(false));
   },
 };
+
+export const TriggerState: Story = {
+  name: 'Trigger state on el-button',
+  render: () => ({
+    moduleMetadata: { imports: MENU_IMPORTS },
+    template: `
+      <div style="min-height: 14rem">
+        <el-menu ariaLabel="Invoice actions">
+          <el-button elMenuTrigger variant="secondary">Invoice actions</el-button>
+          <el-menu-panel>
+            <el-menu-item>Download PDF</el-menu-item>
+            <el-menu-item>Send reminder</el-menu-item>
+          </el-menu-panel>
+        </el-menu>
+      </div>
+    `,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const trigger = canvas.getByRole('button', { name: 'Invoice actions' });
+    const host = canvasElement.querySelector('el-button[elMenuTrigger], el-button[elmenutrigger]');
+
+    await step('The native button carries the menu state, the el-button element does not', async () => {
+      await expect(trigger.localName).toBe('button');
+      await expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(trigger).not.toHaveAttribute('aria-controls');
+      await expect(host).not.toHaveAttribute('aria-haspopup');
+      await expect(host).not.toHaveAttribute('aria-expanded');
+    });
+
+    await step('Open: aria-expanded and aria-controls point at the menu', async () => {
+      await userEvent.click(trigger);
+      const menu = await canvas.findByRole('menu');
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      await expect(trigger).toHaveAttribute('aria-controls', menu.id);
+    });
+
+    await step('Escape closes and puts focus back on the native button', async () => {
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(trigger).toHaveFocus());
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+  },
+};

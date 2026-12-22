@@ -336,3 +336,33 @@ export const ReducedMotion: Story = {
     await expect(panel.getAnimations()).toHaveLength(0);
   },
 };
+
+export const HeadingLevel: Story = {
+  name: 'Heading level',
+  render: () => ({
+    moduleMetadata: { imports: ACCORDION_IMPORTS },
+    template: `
+      <h1 style="font-size: 1.25rem">Help centre</h1>
+      <el-accordion headingLevel="2" ariaLabel="Questions about billing" style="max-width: 36rem">
+        <el-accordion-item value="invoice" title="When do I get my invoice?">
+          <ng-template elAccordionContent>
+            <p>On the first working day of the month, by email.</p>
+          </ng-template>
+        </el-accordion-item>
+        <el-accordion-item value="cancel" title="Can I cancel at any time?">
+          <ng-template elAccordionContent>
+            <p>Yes. The plan runs until the end of the month you paid for.</p>
+          </ng-template>
+        </el-accordion-item>
+      </el-accordion>
+    `,
+  }),
+  play: async ({ canvas, step }) => {
+    await step('Item titles follow the page title as level 2 headings', async () => {
+      const headings = canvas.getAllByRole('heading', { level: 2 });
+      await expect(headings).toHaveLength(2);
+      await expect(headings[0]).toHaveTextContent('When do I get my invoice?');
+      await expect(canvas.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+    });
+  },
+};

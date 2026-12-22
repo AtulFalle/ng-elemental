@@ -40,6 +40,19 @@ export class ElButton {
   readonly iconStart = input<ElIconSource>('');
   readonly iconEnd = input<ElIconSource>('');
   readonly ariaLabel = input('');
+  /**
+   * Set on the native button, for a button that marks the current item, such as the current
+   * page in pagination (`'page'`). `aria-current` on the `el-button` element does not reach
+   * the button that screen readers meet.
+   */
+  readonly ariaCurrent = input<
+    'page' | 'step' | 'location' | 'date' | 'time' | 'true' | ''
+  >('');
+  /**
+   * Makes this a toggle button: `true` or `false` is set as `aria-pressed` on the native
+   * button. Leave it unset for an ordinary button.
+   */
+  readonly ariaPressed = input<boolean | undefined>(undefined);
   readonly loadingLabel = input('Loading');
 
   protected readonly isDisabled = computed(

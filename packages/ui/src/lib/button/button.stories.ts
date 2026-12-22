@@ -226,3 +226,36 @@ export const Interactions: Story = {
     });
   },
 };
+
+export const ToggleAndCurrent: Story = {
+  name: 'Toggle and current',
+  render: () => ({
+    moduleMetadata: { imports: [ElButton] },
+    props: { muted: false },
+    template: `
+      <div style="display: flex; gap: 0.5rem">
+        <el-button variant="outline" [ariaPressed]="muted" (click)="muted = !muted">Mute</el-button>
+        <el-button variant="ghost" ariaCurrent="page">Overview</el-button>
+        <el-button variant="ghost">Billing</el-button>
+      </div>
+    `,
+  }),
+  play: async ({ canvas, userEvent, step }) => {
+    await step('ariaPressed makes a toggle button', async () => {
+      const mute = canvas.getByRole('button', { name: 'Mute' });
+      await expect(mute).toHaveAttribute('aria-pressed', 'false');
+      await userEvent.click(mute);
+      await expect(mute).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    await step('ariaCurrent marks the current item; other buttons get neither', async () => {
+      await expect(canvas.getByRole('button', { name: 'Overview' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      const billing = canvas.getByRole('button', { name: 'Billing' });
+      await expect(billing).not.toHaveAttribute('aria-current');
+      await expect(billing).not.toHaveAttribute('aria-pressed');
+    });
+  },
+};

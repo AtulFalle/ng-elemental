@@ -283,6 +283,20 @@ ui/button/button.scss`;
         'Accessible name for icon-only buttons or when visible text is not descriptive enough.',
     },
     {
+      name: 'ariaCurrent',
+      type: "'page' | 'step' | 'location' | 'date' | 'time' | 'true' | ''",
+      default: "''",
+      description:
+        'Marks the button as the current item, such as the current page in pagination. Set it here rather than as an attribute: an attribute on el-button does not reach the native button.',
+    },
+    {
+      name: 'ariaPressed',
+      type: 'boolean | undefined',
+      default: 'undefined',
+      description:
+        'Makes it a toggle button (aria-pressed). Leave it unset for an ordinary button.',
+    },
+    {
       name: 'loading',
       type: 'boolean',
       default: 'false',
