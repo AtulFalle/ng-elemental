@@ -8,10 +8,20 @@ import {
   ElementRef,
   input,
   model,
+  output,
   viewChild,
 } from '@angular/core';
 
 export type ElInputSize = 'sm' | 'md' | 'lg';
+
+/**
+ * A validation error as Angular signal forms pass it to a control: a `kind` such as
+ * `required`, and an optional `message`.
+ */
+export interface ElInputError {
+  readonly kind: string;
+  readonly message?: string;
+}
 export type ElInputType =
   | 'text'
   | 'email'
@@ -27,6 +37,8 @@ const MASK_TOKENS: Record<string, RegExp> = {
   A: /[a-zA-Z]/,
   '*': /[a-zA-Z0-9]/,
 };
+
+const SELECTABLE_TYPES = new Set(['text', 'search', 'url', 'tel', 'password']);
 
 function isMaskToken(char: string): boolean {
   return char in MASK_TOKENS;
@@ -95,13 +107,18 @@ export class ElInputSuffix {}
     '[class.el-input--md]': 'size() === "md"',
     '[class.el-input--lg]': 'size() === "lg"',
     '[class.el-input--disabled]': 'disabled()',
-    '[class.el-input--readonly]': 'readOnly()',
-    '[class.el-input--error]': 'error()',
+    '[class.el-input--readonly]': 'isReadOnly()',
+    '[class.el-input--error]': 'showError()',
     '[class.el-input--color]': 'type() === "color"',
     '(click)': 'onHostClick($event)',
   },
 })
 export class ElInput {
+  /**
+   * The text. Two-way with `[(value)]`, and the value Angular forms read and write: the
+   * component is a signal forms `FormValueControl`, so `[formField]`, `formControlName`,
+   * `[formControl]` and `ngModel` bind to it without a `ControlValueAccessor`.
+   */
   readonly value = model('');
   readonly type = input<ElInputType>('text');
   readonly mask = input('');
@@ -109,7 +126,19 @@ export class ElInput {
   readonly placeholder = input('');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly readOnly = input(false, { transform: booleanAttribute });
+  /** Shows the error state now, whatever the form says. */
   readonly error = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms. The error state shows once the control is also `touched`. */
+  readonly invalid = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms: the user has left the control at least once. */
+  readonly touched = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms: the value was changed by the user. */
+  readonly dirty = input(false, { transform: booleanAttribute });
+  /** Set by Angular signal forms; read them with `errors()` to show messages. */
+  readonly errors = input<readonly ElInputError[]>([]);
+  readonly required = input(false, { transform: booleanAttribute });
+  /** Same as `readOnly`; the name Angular signal forms bind. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   readonly inputId = input('');
   readonly name = input('');
   readonly autocomplete = input('');
@@ -124,7 +153,19 @@ export class ElInput {
   readonly ariaAutocomplete = input('');
   readonly ariaBusy = input<boolean | null>(null);
 
+  /** Fires when focus leaves the control, so forms mark it touched. */
+  readonly touch = output<void>();
+
   private readonly inputRef = viewChild<ElementRef<HTMLInputElement>>('input');
+
+  protected readonly isReadOnly = computed(
+    () => this.readOnly() || this.readonly(),
+  );
+
+  /** `error`, or an invalid value the user has already left. */
+  readonly showError = computed(
+    () => this.error() || (this.invalid() && this.touched()),
+  );
 
   private readonly activeMask = computed(() => {
     const type = this.type();
@@ -142,7 +183,7 @@ export class ElInput {
   }
 
   protected onInput(event: Event): void {
-    if (this.disabled() || this.readOnly()) {
+    if (this.disabled() || this.isReadOnly()) {
       return;
     }
 
@@ -153,7 +194,8 @@ export class ElInput {
 
     this.value.set(next);
 
-    if (input.type === 'number' || input.type === 'color') {
+    // Only these types have a caret the page can set; `email`, `number` and `color` throw.
+    if (!SELECTABLE_TYPES.has(input.type)) {
       return;
     }
 
@@ -176,7 +218,12 @@ export class ElInput {
     this.focus();
   }
 
-  focus(): void {
-    this.inputRef()?.nativeElement.focus();
+  protected onBlur(): void {
+    this.touch.emit();
+  }
+
+  /** Focuses the native input. Signal forms call this to focus the first invalid control. */
+  focus(options?: FocusOptions): void {
+    this.inputRef()?.nativeElement.focus(options);
   }
 }

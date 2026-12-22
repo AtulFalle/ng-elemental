@@ -29,12 +29,14 @@ export {
   ElInputSuffix,
   type ElInputSize,
   type ElInputType,
+  type ElInputError,
 } from './lib/input/input';
 export {
   ElTextarea,
   clampTextareaHeight,
   type ElTextareaResize,
   type ElTextareaSize,
+  type ElTextareaError,
 } from './lib/textarea/textarea';
 export {
   ElAutocomplete,

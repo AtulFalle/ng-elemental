@@ -6,16 +6,17 @@
   [rows]="rows()"
   [attr.placeholder]="placeholder() || null"
   [disabled]="disabled()"
-  [readOnly]="readOnly()"
+  [readOnly]="isReadOnly()"
   [required]="required()"
   [attr.maxlength]="maxLength() > 0 ? maxLength() : null"
   [attr.autocomplete]="autocomplete() || null"
   [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null"
   [attr.aria-labelledby]="ariaLabelledby() || null"
   [attr.aria-describedby]="describedBy()"
-  [attr.aria-invalid]="error() ? true : null"
+  [attr.aria-invalid]="showError() ? true : null"
   [style.resize]="resizeMode()"
   (input)="onInput($event)"
+  (blur)="onBlur()"
 ></textarea>
 
 @if (showCount()) {

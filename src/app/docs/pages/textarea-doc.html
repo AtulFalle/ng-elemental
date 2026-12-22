@@ -171,6 +171,18 @@
   </section>
 
   <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      Like <a routerLink="/docs/components/input" fragment="use-it-in-a-form">Input</a>,
+      <code>el-textarea</code> binds to signal forms, reactive forms and <code>ngModel</code>
+      without a value accessor. The form sets the text, <code>disabled</code>,
+      <code>required</code>, <code>readonly</code> and the validation state, and the error state
+      shows once an invalid field has been left.
+    </p>
+    <app-code-block [code]="formsCode" language="html" />
+  </section>
+
+  <section>
     <h2 id="api">API</h2>
     <h3>Inputs</h3>
     <app-props-table [props]="props" />
@@ -178,10 +190,14 @@
     <p>
       <code>valueChange</code> (<code>string</code>) fires on every keystroke. It is the change half
       of <code>[(value)]</code> and doesn't fire while <code>disabled</code> or
-      <code>readOnly</code>.
+      <code>readOnly</code>. <code>touch</code> fires when focus leaves the field; forms use it to
+      mark it touched.
     </p>
     <h3>Methods</h3>
-    <p><code>focus()</code> moves focus to the native textarea.</p>
+    <p>
+      <code>focus()</code> moves focus to the native textarea. Signal forms call it from
+      <code>focusBoundControl()</code>.
+    </p>
   </section>
 
   <section>
