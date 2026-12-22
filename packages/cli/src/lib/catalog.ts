@@ -31,7 +31,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Icon',
     description: 
-      'Draws an icon as inline SVG in the text colour, from an icon object or by registered name. 118 icons of its own in icons.ts; elIconFromSvg() adds icons of any other set.',
+      'Draws an icon as inline SVG in the text colour, from an icon object or by registered name. 151 icons of its own in icons.ts; elIconFromSvg() adds icons of any other set.',
     keywords: ['icon', 'svg', 'glyph', 'chevron', 'check', 'close'],
     selectors: ['el-icon'],
     classNames: ['ElIcon'],
