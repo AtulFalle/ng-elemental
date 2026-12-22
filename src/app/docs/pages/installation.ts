@@ -57,18 +57,13 @@ export class Members {
   protected readonly plus = elIconPlus;
 }`;
 
-  protected readonly fontAwesomeCode = `npm install @fortawesome/fontawesome-free@6`;
-
-  protected readonly fontAwesomeStylesCode = `// src/styles.scss
-@use './app/ui/theme/tokens';
-@use './app/ui/theme/typography';
-@use './app/ui/icon/fontawesome';`;
-
-  protected readonly fontAwesomeProviderCode = `// src/app/app.config.ts
-import { provideElFontAwesome } from './ui/icon/font-awesome';
+  protected readonly iconNamesCode = `// src/app/app.config.ts
+import { provideElIcons } from './ui/icon/icon';
+import { elIconPaperclip, elIconPlus, elIconTrash } from './ui/icon/icons';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideElFontAwesome()],
+  // Only these three are part of the build. provideElIcons(...elIcons) registers all of them.
+  providers: [provideElIcons(elIconPaperclip, elIconPlus, elIconTrash)],
 };`;
 
   protected readonly addCode = `npx @ng-elemental/cli add button`;

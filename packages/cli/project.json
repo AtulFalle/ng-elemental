@@ -55,14 +55,9 @@
             "output": "registry/icon"
           },
           {
-            "glob": "font-awesome.ts",
+            "glob": "icon-keywords.ts",
             "input": "packages/ui/src/lib/icon",
-            "output": "registry/icon"
-          },
-          {
-            "glob": "fontawesome.scss",
-            "input": "packages/ui/src/lib/icon",
-            "output": "registry/icon"
+            "output": "icon-data"
           },
           {
             "glob": "button.{ts,html,scss}",

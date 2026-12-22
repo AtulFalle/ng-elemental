@@ -5,7 +5,6 @@ import {
   computed,
   effect,
   inject,
-  InjectionToken,
   input,
   isDevMode,
   numberAttribute,
@@ -29,13 +28,7 @@ export {
   type ElIconSource,
 } from './icon-data';
 
-export type ElIconVariant = 'solid' | 'regular' | 'brands';
 export type ElIconSize = 'sm' | 'md' | 'lg';
-
-/** Classes of an icon font for a name that is not registered. */
-export const EL_ICON_FONT = new InjectionToken<
-  (name: string, variant: ElIconVariant) => string
->('EL_ICON_FONT');
 
 const DEFAULT_VIEW_BOX = [0, 0, 24, 24] as const;
 
@@ -55,14 +48,11 @@ export class ElIcon {
   private readonly sets = inject(EL_ICONS, { optional: true });
   private readonly resolver = inject(EL_ICON_RESOLVER, { optional: true });
   private readonly overrides = inject(EL_ICON_OVERRIDES, { optional: true });
-  private readonly font = inject(EL_ICON_FONT, { optional: true });
 
   /** Name of an icon registered with `provideElIcons`. */
   readonly name = input('');
   /** The icon itself, or a name. Goes before `name`. */
   readonly icon = input<ElIconSource>();
-  /** Style of the icon font. Registered icons have one style and ignore it. */
-  readonly variant = input<ElIconVariant>('solid');
   readonly size = input<ElIconSize>('md');
   /** Line width on a 24 × 24 grid. By default that of the icon, 1.75 for ours. */
   readonly strokeWidth = input<number | undefined, unknown>(undefined, {
@@ -105,9 +95,6 @@ export class ElIcon {
     if (this.data()?.mirror) {
       classes.push('el-icon--mirror');
     }
-    if (!this.data() && this.trimmedName() && this.font) {
-      classes.push(this.font(this.trimmedName(), this.variant()));
-    }
     return classes.join(' ');
   });
 
@@ -120,7 +107,7 @@ export class ElIcon {
           return;
         }
         const data = this.data();
-        if (data ? !data.aliases?.includes(name) : this.font) {
+        if (data && !data.aliases?.includes(name)) {
           return;
         }
         if (!warnedNames.has(name)) {
@@ -128,8 +115,7 @@ export class ElIcon {
           console.warn(
             data
               ? `el-icon: "${name}" is another name of "${data.name}". Use "${data.name}".`
-              : `el-icon: there is no icon named "${name}". Register it with provideElIcons(), ` +
-                  'or add provideElFontAwesome() to use Font Awesome names.',
+              : `el-icon: there is no icon named "${name}". Register it with provideElIcons().`,
           );
         }
       });

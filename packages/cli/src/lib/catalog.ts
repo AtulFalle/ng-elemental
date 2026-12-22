@@ -25,21 +25,19 @@ export interface CatalogQuery {
   readonly kind?: ComponentKind;
 }
 
-const FONT_AWESOME = '@fortawesome/fontawesome-free';
-
 export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
   {
     name: 'icon',
     kind: 'component',
     title: 'Icon',
     description: 
-      'Draws an icon as inline SVG in the text colour, from an icon object or by registered name. Font Awesome 6 names work with provideElFontAwesome().',
-    keywords: ['icon', 'svg', 'font awesome', 'glyph', 'chevron', 'check', 'close'],
+      'Draws an icon as inline SVG in the text colour, from an icon object or by registered name. 151 icons of its own in icons.ts; elIconFromSvg() adds icons of any other set.',
+    keywords: ['icon', 'svg', 'glyph', 'chevron', 'check', 'close'],
     selectors: ['el-icon'],
     classNames: ['ElIcon'],
     usage: '<el-icon name="check" />',
     registryDependencies: [],
-    npmDependencies: [FONT_AWESOME],
+    npmDependencies: [],
     docsPath: '/components/icon',
     category: 'components',
   },

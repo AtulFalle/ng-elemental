@@ -275,6 +275,7 @@ A production MCP server is deployed at `https://ng-elemental.vercel.app/mcp` wit
 | `install_components` | Returns CLI commands for the agent to suggest to the user |
 | `get_component_source` | Full source (TS, HTML, SCSS) to understand the API |
 | `get_component_examples` | Storybook stories showing real usage patterns |
+| `search_icons` | Find icons by name or meaning, with the const to import |
 | `init_project` | Creates `elemental.json` and theme tokens |
 
 The MCP server also exposes a resource `ng-elemental://guidelines`.
@@ -315,21 +316,19 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 
 ### Icon (`el-icon`)
 
-Draws an icon as inline SVG in the text colour. 83 icons come with it, as consts in `icon/icons.ts` such as `elIconCheck`. Pass one, or register icons with `provideElIcons(...)` and use their name. `elIconFromSvg(name, svg)` turns an SVG file of any other set into an icon, and `provideElIconOverrides({ check: … })` replaces ours in every component. [Font Awesome 6](https://fontawesome.com/) names work with `provideElFontAwesome()`, the `@fortawesome/fontawesome-free` package and a one-time CSS import, see Installation.
+Draws an icon as inline SVG in the text colour. 151 icons come with it, as consts in `icon/icons.ts` such as `elIconCheck`. Pass one, or register icons with `provideElIcons(...)` and use their name. `elIconFromSvg(name, svg)` turns an SVG file of any other set into an icon, and `provideElIconOverrides({ check: … })` replaces ours in every component. No icon font or npm package is needed.
 
 ```html
 <el-icon [icon]="calendar" /> <!-- calendar = elIconCalendar -->
 <el-icon name="check" />
-<el-icon name="github" variant="brands" />
-<el-icon name="heart" variant="regular" size="lg" />
+<el-icon name="heart-filled" size="lg" />
 ```
 
 | Input | Type | Default | Description |
 | --- | --- | --- | --- |
 | `icon` | `ElIconData` \| `string` | | The icon as an object, or a name. Goes before `name` |
-| `name` | `string` | `''` | Name of a registered icon, or a Font Awesome name without `fa-` |
+| `name` | `string` | `''` | Name of a registered icon |
 | `strokeWidth` | `number` | `1.75` | Line width on the 24 × 24 grid |
-| `variant` | `solid` \| `regular` \| `brands` | `solid` | Font Awesome style |
 | `size` | `sm` \| `md` \| `lg` | `md` | Icon size |
 | `decorative` | `boolean` | `true` | Hide from assistive tech when true |
 | `label` | `string` | `''` | Accessible label when not decorative |
@@ -351,7 +350,6 @@ Draws an icon as inline SVG in the text colour. 83 icons come with it, as consts
 | `type` | `button` \| `submit` \| `reset` | `button` | Native button type |
 | `iconStart` | `string` \| `ElIconData` | `''` | Icon before label |
 | `iconEnd` | `string` \| `ElIconData` | `''` | Icon after label |
-| `iconVariant` | `solid` \| `regular` \| `brands` | `solid` | Icon style |
 
 ### Label (`el-label`)
 

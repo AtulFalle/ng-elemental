@@ -20,7 +20,8 @@
     "index.cjs",
     "bin.cjs",
     "README.md",
-    "registry"
+    "registry",
+    "icon-data"
   ],
   "publishConfig": {
     "access": "public"

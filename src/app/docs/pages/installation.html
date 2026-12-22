@@ -88,16 +88,11 @@
     </p>
     <app-code-block [code]="iconCode" />
     <p>
-      The examples on this site also use names from Font Awesome 6 Free, such
-      as <code>iconStart="paperclip"</code>. To use those names, install the
-      package:
+      The examples on this site use icons by name, such as
+      <code>iconStart="paperclip"</code>. A name works once the icon is
+      registered, in <code>app.config.ts</code> or in the providers of a route:
     </p>
-    <app-docs-snippet [code]="fontAwesomeCode" />
-    <p>
-      Load its stylesheet once, below the theme lines, and add the provider:
-    </p>
-    <app-code-block [code]="fontAwesomeStylesCode" />
-    <app-code-block [code]="fontAwesomeProviderCode" />
+    <app-code-block [code]="iconNamesCode" />
   </section>
 
   <section>

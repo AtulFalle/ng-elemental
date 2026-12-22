@@ -7,6 +7,15 @@ export {
 } from './lib/add';
 export { initCommand, type InitResult } from './lib/init';
 export {
+  addIcons,
+  findIcon,
+  listIcons,
+  searchIcons,
+  type AddIconsOptions,
+  type AddIconsResult,
+  type IconInfo,
+} from './lib/icons';
+export {
   COMPONENT_CATALOG,
   formatCatalogList,
   getCatalogEntry,

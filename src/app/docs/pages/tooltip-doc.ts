@@ -59,7 +59,7 @@ ui/tooltip/tooltip-bubble.scss`;
 
   protected readonly delayCode = `<el-button
   variant="icon"
-  iconStart="print"
+  iconStart="printer"
   ariaLabel="Print"
   elTooltip="Print (Ctrl+P)"
   [elTooltipDelay]="0"

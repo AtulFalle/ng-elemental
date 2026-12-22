@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  findIcons,
   compactCatalog,
   describeComponent,
   getComponentExamples,
@@ -83,12 +84,12 @@ describe('MCP catalog tools', () => {
     expect(text).toContain('Follow NgElemental Design Guidelines (call get_guidelines).');
   });
 
-  it('includes npmDependencies in the wire-in checklist when present', () => {
+  it('needs no npm package for icons', () => {
     const text = describeComponent('icon', process.cwd());
     expect(text).toContain('## Wire it in');
     expect(text).toContain("import { ElIcon } from './ui/icon/icon'");
     expect(text).toContain('imports: [ElIcon]');
-    expect(text).toContain('npmDependencies: @fortawesome/fontawesome-free');
+    expect(text).not.toContain('npmDependencies:');
     expect(text).toContain('Follow NgElemental Design Guidelines (call get_guidelines).');
     expect(text).not.toContain('alsoAdd:');
   });
@@ -111,9 +112,9 @@ describe('MCP install instructions', () => {
     expect(output).toContain('Do NOT copy-paste');
   });
 
-  it('includes npm install for components with npm deps', () => {
+  it('prints no npm install for icon', () => {
     const output = getInstallInstructions(['icon'], process.cwd());
-    expect(output).toContain('npm install @fortawesome/fontawesome-free');
+    expect(output).not.toContain('npm install');
   });
 
   it('omits init command when elemental.json exists', async () => {
@@ -143,5 +144,18 @@ describe('MCP component source and examples', () => {
     const examples = getComponentExamples('button');
     expect(examples).toContain('# Button — Examples');
     expect(examples).toContain('stories');
+  });
+});
+
+describe('findIcons', () => {
+  it('lists icons by meaning with the const to import', () => {
+    const text = findIcons('bin');
+    expect(text).toContain('- trash');
+    expect(text).toContain('elIconTrash');
+    expect(text).toContain('npx @ng-elemental/cli add icon/trash');
+  });
+
+  it('says when nothing matches', () => {
+    expect(findIcons('no such thing at all')).toContain('No icon matches');
   });
 });

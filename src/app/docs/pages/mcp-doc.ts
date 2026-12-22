@@ -97,6 +97,10 @@ const TOOLS: McpToolRow[] = [
     description: "The component's Storybook stories.",
   },
   {
+    name: 'search_icons',
+    description: 'Icons of the set by name or meaning, with the const to import.',
+  },
+  {
     name: 'install_components',
     description:
       'The CLI commands to add one or more components, including npm packages they need.',

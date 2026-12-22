@@ -49,16 +49,16 @@ ui/button/button.scss`;
 
   protected readonly usageSnippet = `<el-button (click)="save()">Save</el-button>`;
 
-  protected readonly sizeCode = `<el-button size="sm" variant="secondary" iconStart="code-branch">New branch</el-button>
+  protected readonly sizeCode = `<el-button size="sm" variant="secondary" iconStart="branch">New branch</el-button>
 <el-button size="sm" variant="secondary">Compare</el-button>
 <el-button size="sm" variant="icon" iconStart="pen" ariaLabel="Edit branch" />
 
 <!-- md is the default -->
-<el-button variant="secondary" iconStart="code-branch">New branch</el-button>
+<el-button variant="secondary" iconStart="branch">New branch</el-button>
 <el-button variant="secondary">Compare</el-button>
 <el-button variant="icon" iconStart="pen" ariaLabel="Edit branch" />
 
-<el-button size="lg" variant="secondary" iconStart="code-branch">New branch</el-button>
+<el-button size="lg" variant="secondary" iconStart="branch">New branch</el-button>
 <el-button size="lg" variant="secondary">Compare</el-button>
 <el-button size="lg" variant="icon" iconStart="pen" ariaLabel="Edit branch" />`;
 
@@ -102,11 +102,11 @@ ui/button/button.scss`;
         >
           <span class="docs-recipe__wipe">
             <span class="docs-recipe__wipe-base">
-              <el-icon name="paper-plane" size="sm" />
+              <el-icon name="send" size="sm" />
               Publish
             </span>
             <span class="docs-recipe__wipe-over" aria-hidden="true">
-              <el-icon name="paper-plane" size="sm" />
+              <el-icon name="send" size="sm" />
               Publish
             </span>
           </span>
@@ -180,7 +180,7 @@ ui/button/button.scss`;
           class="docs-recipe__swap-layer"
           [class.docs-recipe__swap-layer--in]="saveState() === 'idle'"
         >
-          <el-icon name="cloud-arrow-up" size="sm" />
+          <el-icon name="cloud-upload" size="sm" />
           Save
         </span>
         <span
@@ -226,8 +226,7 @@ ui/button/button.scss`;
     <span class="docs-recipe__sparkle">
       <el-button
         variant="icon"
-        iconStart="heart"
-        [iconVariant]="favorited() ? 'solid' : 'regular'"
+        [iconStart]="favorited() ? 'heart-filled' : 'heart'"
         [ariaLabel]="favorited() ? 'Unlike' : 'Like'"
         (click)="toggleFavorite()"
       />
@@ -295,12 +294,6 @@ ui/button/button.scss`;
       type: 'string',
       default: "'Loading'",
       description: 'Text announced and shown for non-icon loading buttons.',
-    },
-    {
-      name: 'iconVariant',
-      type: "'solid' | 'regular' | 'brands'",
-      default: "'solid'",
-      description: 'Font Awesome style, for names from that font.',
     },
   ];
 }

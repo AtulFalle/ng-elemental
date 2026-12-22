@@ -49,7 +49,7 @@ const meta: Meta = {
     template: `
       <el-attachment [state]="state" [size]="size" [orientation]="orientation" style="max-width: 22rem">
         <el-attachment-media>
-          <el-icon name="file-lines" />
+          <el-icon name="file-text" />
         </el-attachment-media>
         <el-attachment-content>
           <el-attachment-title>sales-dashboard.pdf</el-attachment-title>
@@ -76,14 +76,14 @@ export const Uploading: Story = {
     template: `
       <el-attachment [state]="state" style="max-width: 22rem">
         <el-attachment-media>
-          <el-icon name="file-lines" />
+          <el-icon name="file-text" />
         </el-attachment-media>
         <el-attachment-content>
           <el-attachment-title>design-system.zip</el-attachment-title>
           <el-attachment-description>Uploading · 64%</el-attachment-description>
         </el-attachment-content>
         <el-attachment-actions>
-          <el-attachment-action ariaLabel="Cancel upload" icon="xmark" />
+          <el-attachment-action ariaLabel="Cancel upload" icon="x" />
         </el-attachment-actions>
       </el-attachment>
     `,
@@ -98,14 +98,14 @@ export const Error: Story = {
     template: `
       <el-attachment [state]="state" style="max-width: 22rem">
         <el-attachment-media>
-          <el-icon name="file-excel" />
+          <el-icon name="file-sheet" />
         </el-attachment-media>
         <el-attachment-content>
           <el-attachment-title>financial-model.xlsx</el-attachment-title>
           <el-attachment-description>Upload failed. Try again.</el-attachment-description>
         </el-attachment-content>
         <el-attachment-actions>
-          <el-attachment-action ariaLabel="Retry financial-model.xlsx" icon="rotate-right" />
+          <el-attachment-action ariaLabel="Retry financial-model.xlsx" icon="refresh" />
         </el-attachment-actions>
       </el-attachment>
     `,
@@ -145,7 +145,7 @@ export const Sizes: Story = {
         @for (size of ['lg', 'md', 'sm']; track size) {
           <el-attachment [size]="size" state="done">
             <el-attachment-media>
-              <el-icon name="file-lines" />
+              <el-icon name="file-text" />
             </el-attachment-media>
             <el-attachment-content>
               <el-attachment-title>{{ size }} attachment</el-attachment-title>
@@ -198,7 +198,7 @@ export const Group: Story = {
         </el-attachment>
         <el-attachment state="done" orientation="vertical">
           <el-attachment-media>
-            <el-icon name="file-lines" />
+            <el-icon name="file-text" />
           </el-attachment-media>
           <el-attachment-content>
             <el-attachment-title>briefing-notes.pdf</el-attachment-title>
@@ -241,7 +241,7 @@ export const Interactions: Story = {
       <div style="display:grid;gap:0.75rem;max-width:22rem">
         <el-attachment state="done">
           <el-attachment-media>
-            <el-icon name="file-lines" />
+            <el-icon name="file-text" />
           </el-attachment-media>
           <el-attachment-content>
             <el-attachment-title>sales-dashboard.pdf</el-attachment-title>
@@ -253,14 +253,14 @@ export const Interactions: Story = {
         </el-attachment>
         <el-attachment state="uploading">
           <el-attachment-media>
-            <el-icon name="file-zipper" />
+            <el-icon name="file-archive" />
           </el-attachment-media>
           <el-attachment-content>
             <el-attachment-title>design-system.zip</el-attachment-title>
             <el-attachment-description>Uploading · 64%</el-attachment-description>
           </el-attachment-content>
           <el-attachment-actions>
-            <el-attachment-action ariaLabel="Cancel upload" icon="xmark" />
+            <el-attachment-action ariaLabel="Cancel upload" icon="x" />
           </el-attachment-actions>
         </el-attachment>
       </div>

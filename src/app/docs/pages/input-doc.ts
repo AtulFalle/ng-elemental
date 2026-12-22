@@ -108,7 +108,7 @@ ui/input/input.scss`;
   placeholder="Name, email or invoice number"
   ariaLabel="Search customers"
 >
-  <el-icon elInputPrefix name="magnifying-glass" size="sm" />
+  <el-icon elInputPrefix name="search" size="sm" />
 </el-input>`;
 
   protected readonly maskCode = `<el-label htmlFor="phone">Phone for delivery updates</el-label>

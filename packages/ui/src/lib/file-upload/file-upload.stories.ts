@@ -160,17 +160,17 @@ interface DemoUpload {
                 @if (item.state === 'uploading' || item.state === 'processing') {
                   <el-attachment-action
                     [ariaLabel]="'Cancel ' + item.name"
-                    icon="xmark"
+                    icon="x"
                   />
                 } @else if (item.state === 'error') {
                   <el-attachment-action
                     [ariaLabel]="'Retry ' + item.name"
-                    icon="rotate-right"
+                    icon="refresh"
                   />
                 } @else {
                   <el-attachment-action
                     [ariaLabel]="'Remove ' + item.name"
-                    icon="xmark"
+                    icon="x"
                   />
                 }
               </el-attachment-actions>
@@ -192,7 +192,7 @@ class FileUploadProgressStory {
   readonly uploads = signal<DemoUpload[]>([
     {
       name: 'design-system.zip',
-      icon: 'file-zipper',
+      icon: 'file-archive',
       description: 'Uploading · 12%',
       progress: 12,
       state: 'uploading',

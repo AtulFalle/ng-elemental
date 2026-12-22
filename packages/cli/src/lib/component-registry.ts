@@ -32,11 +32,8 @@ export const COMPONENT_REGISTRY = [
       'icon-data.ts',
       'icon-from-svg.ts',
       'icons.ts',
-      'font-awesome.ts',
-      'fontawesome.scss',
     ],
-    requiredBasenames: ['icon', 'icon-data', 'icon-from-svg', 'icons', 'font-awesome'],
-    requiredFiles: ['fontawesome.scss'],
+    requiredBasenames: ['icon', 'icon-data', 'icon-from-svg', 'icons'],
   },
   {
     name: 'button',

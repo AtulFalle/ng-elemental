@@ -8,7 +8,6 @@ import {
 import {
   ElIcon,
   type ElIconSize,
-  type ElIconVariant,
   type ElIconSource,
 } from '../icon/icon';
 import { elIconSpinner } from '../icon/icons';
@@ -40,7 +39,6 @@ export class ElButton {
   readonly type = input<ElButtonType>('button');
   readonly iconStart = input<ElIconSource>('');
   readonly iconEnd = input<ElIconSource>('');
-  readonly iconVariant = input<ElIconVariant>('solid');
   readonly ariaLabel = input('');
   readonly loadingLabel = input('Loading');
 

@@ -1,0 +1,110 @@
+.icons-browser__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--el-space-3);
+  align-items: center;
+}
+
+.icons-browser__search {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.icons-browser__count {
+  margin-block: var(--el-space-3);
+  color: var(--el-color-on-surface-variant);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-page .icons-browser__grid {
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--el-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icons-browser__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-2);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: var(--el-space-3) var(--el-space-2);
+  border: var(--el-border-width) solid transparent;
+  border-radius: var(--el-radius-md);
+  background: none;
+  color: var(--el-color-on-surface);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--el-color-surface-container-low);
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--docs-accent);
+    outline-offset: 0.125rem;
+  }
+}
+
+.icons-browser__item--selected {
+  border-color: var(--el-color-outline-variant);
+  background: var(--el-color-surface-container-low);
+}
+
+.icons-browser__name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--el-color-on-surface-variant);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icons-browser__empty {
+  color: var(--el-color-on-surface-variant);
+}
+
+.icons-browser__detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--el-space-6);
+  align-items: center;
+  margin-block-end: var(--el-space-4);
+}
+
+.icons-browser__preview {
+  display: flex;
+  gap: var(--el-space-4);
+  align-items: center;
+  padding: var(--el-space-4) var(--el-space-6);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-md);
+}
+
+.icons-browser__large {
+  --el-icon-size-md: 3rem;
+}
+
+.icons-browser__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--el-space-1) var(--el-space-4);
+  margin: 0;
+  font-size: 0.875rem;
+
+  dt {
+    color: var(--el-color-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

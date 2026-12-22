@@ -81,6 +81,19 @@
   </section>
 
   <section>
+    <h2 id="add-an-icon">Add one icon</h2>
+    <app-docs-snippet [code]="addIconCode" />
+    <p>
+      <code>icon</code> comes with every icon of the set, so in a new project this copies
+      <code>icon</code>. In a project with an older <code>icons.ts</code>, it adds the icon to that
+      file and to <code>elIcons</code> and leaves your other changes alone. Find names on the
+      <a routerLink="/docs/icons">Icons</a> page.
+    </p>
+    <p class="docs-guide-label">Output</p>
+    <pre class="docs-guide-output">{{ addIconOutput }}</pre>
+  </section>
+
+  <section>
     <h2 id="update-a-component">Update a component you already added</h2>
     <app-docs-snippet [code]="forceCode" />
     <p>

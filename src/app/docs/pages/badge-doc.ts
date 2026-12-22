@@ -88,7 +88,7 @@ ui/badge/badge.scss`;
   protected readonly overflowCode = `<el-badge [count]="unread()">
   <el-button
     variant="icon"
-    iconStart="envelope"
+    iconStart="mail"
     [ariaLabel]="'Inbox, ' + unread() + ' unread'"
   />
 </el-badge>
@@ -106,10 +106,10 @@ toggleRead() {
 }`;
 
   protected readonly dotCode = `<el-badge dot ariaLabel="Unread replies">
-  <el-icon name="comments" />
+  <el-icon name="messages" />
 </el-badge>
 <el-badge dot [count]="unread()" ariaLabel="Unread email">
-  <el-icon name="envelope" />
+  <el-icon name="mail" />
 </el-badge>
 <el-badge dot ariaLabel="New activity">
   <el-avatar initials="MO" alt="Marco Oliveira" />

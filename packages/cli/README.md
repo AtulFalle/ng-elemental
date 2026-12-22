@@ -55,6 +55,16 @@ npx @ng-elemental/cli add button --force               # overwrite existing file
 npx @ng-elemental/cli add button --dry-run             # preview files without writing anything
 ```
 
+### `add icon/<name>`
+
+Makes one icon of the set available. If `icon` is not in the project yet, it is copied, with every icon. If your `icons.ts` is an older copy without that icon, the icon is added to it and to `elIcons`, and the rest of the file stays as you left it. Font Awesome names such as `icon/gear` find the matching icon. Browse the set at https://ng-elemental.vercel.app/docs/icons.
+
+```sh
+npx @ng-elemental/cli add icon/calendar
+npx @ng-elemental/cli add icon/trash icon/download
+npx @ng-elemental/cli add button icon/send            # components and icons in one run
+```
+
 All names are checked first. If one is unknown, or one you asked for already exists and `--force` is not set, the command stops and nothing is copied.
 
 After adding a component, import it from the path shown in the CLI output:

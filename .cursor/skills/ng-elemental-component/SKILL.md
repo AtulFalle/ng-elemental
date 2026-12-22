@@ -19,7 +19,7 @@ Compose existing `El*` components. Build a new primitive only when none of them 
 
 | Need | Use |
 | --- | --- |
-| Icon, chevron, check, close | `ElIcon` + Font Awesome name (`check`, `chevron-down`, `xmark`, `user`) |
+| Icon, chevron, check, close | `ElIcon` + an icon of our set (`elIconCheck`, or the name `check`, `chevron-down`, `x`, `user`) |
 | Button | `ElButton` |
 | Checkbox | `ElCheckbox` |
 | Radio group | `ElRadioGroup` + `ElRadio` |
@@ -34,7 +34,7 @@ Compose existing `El*` components. Build a new primitive only when none of them 
 | Segmented choice | `ElSegmentedButton` + `ElSegmentedButtonItem` |
 | Theme / tokens | `provideElTheme()`, `tokens.scss` |
 
-**Icons:** Font Awesome is mandatory. Use `<el-icon name="…">`. Never `mask-image: url(...)`, data-URI SVGs, inline `<svg>`, CSS triangles, or unicode glyphs for icons.
+**Icons:** use our own set in `icon/icons.ts` with `<el-icon [icon]="…">` or `<el-icon name="…">`. Components import the consts they draw. Never `mask-image: url(...)`, data-URI SVGs, inline `<svg>`, CSS triangles, or unicode glyphs for icons.
 
 **Imports:** `import { ElIcon } from '../icon/icon'` (same pattern for other `El*` siblings). Document `npx @ng-elemental/cli add icon` (and any other dependency) as a prerequisite.
 

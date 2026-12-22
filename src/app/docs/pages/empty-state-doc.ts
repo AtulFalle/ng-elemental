@@ -44,13 +44,13 @@ ui/empty-state/empty-state.scss`;
   protected readonly importSnippet = `import { ElEmptyState } from './ui/empty-state/empty-state';`;
 
   protected readonly usageSnippet = `<el-empty-state
-  icon="file-invoice"
+  icon="receipt"
   title="No invoices yet"
   description="Invoices you create or import show up here."
 />`;
 
   protected readonly heroCode = `<el-empty-state
-  icon="file-invoice"
+  icon="receipt"
   title="No invoices yet"
   description="Invoices you create or import show up here, newest first."
 >
@@ -61,7 +61,7 @@ ui/empty-state/empty-state.scss`;
 </el-empty-state>`;
 
   protected readonly searchCode = `<el-empty-state
-  icon="magnifying-glass"
+  icon="search"
   [title]="'No invoices match “' + query() + '”'"
   description="Search looks at invoice numbers, customer names and line items."
 >
@@ -75,7 +75,7 @@ ui/empty-state/empty-state.scss`;
   <h3>Payments</h3>
   <el-empty-state
     size="sm"
-    icon="money-bill-transfer"
+    icon="banknote"
     title="No payments recorded"
     description="Payments appear here once the customer pays or you mark the invoice paid."
   />

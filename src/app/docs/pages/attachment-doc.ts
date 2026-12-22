@@ -137,7 +137,7 @@ import { ElAttachmentTitle } from './ui/attachment/attachment-title';`;
 </el-attachment>`;
 
   protected readonly stateCode = `<el-attachment [state]="state()">
-  <el-attachment-media><el-icon name="file-zipper" /></el-attachment-media>
+  <el-attachment-media><el-icon name="file-archive" /></el-attachment-media>
   <el-attachment-content>
     <el-attachment-title>receipts-2026.zip</el-attachment-title>
     <el-attachment-description>{{ details() }}</el-attachment-description>
@@ -145,7 +145,7 @@ import { ElAttachmentTitle } from './ui/attachment/attachment-title';`;
   @if (state() === 'error') {
     <el-attachment-actions>
       <el-attachment-action
-        icon="rotate-right"
+        icon="refresh"
         ariaLabel="Upload receipts-2026.zip again"
         (clicked)="retry()"
       />

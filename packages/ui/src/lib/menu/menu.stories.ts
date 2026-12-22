@@ -66,7 +66,7 @@ export const Nested: Story = {
             <el-menu>
               <el-menu-item elMenuTrigger>Share</el-menu-item>
               <el-menu-panel>
-                <el-menu-item icon="envelope">Email</el-menu-item>
+                <el-menu-item icon="mail">Email</el-menu-item>
                 <el-menu-item icon="link">Copy link</el-menu-item>
               </el-menu-panel>
             </el-menu>

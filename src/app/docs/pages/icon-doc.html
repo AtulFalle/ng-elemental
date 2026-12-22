@@ -7,8 +7,9 @@
       </div>
     </div>
     <p class="docs-lead">
-      Draws one icon as inline SVG, in the colour of the text around it. The library comes with 83 of its own.
+      Draws one icon as inline SVG, in the colour of the text around it. The library comes with 151 of its own.
       There is no font to load, and the build leaves out the icons you do not use.
+      Search them on the <a routerLink="/docs/icons">Icons</a> page.
     </p>
   </header>
 
@@ -89,12 +90,6 @@
           <app-code-block [code]="materialCode" />
         </ng-template>
       </el-tab>
-      <el-tab value="fontawesome" label="Font Awesome">
-        <ng-template elTabContent>
-          <app-docs-snippet code="npm install @fortawesome/fontawesome-free" />
-          <app-code-block [code]="fontAwesomeSvgCode" />
-        </ng-template>
-      </el-tab>
       <el-tab value="files" label="Your own files">
         <ng-template elTabContent>
           <app-code-block [code]="filesCode" />
@@ -125,14 +120,25 @@
   </section>
 
   <section>
-    <h2 id="font-awesome">Font Awesome as a font</h2>
+    <h2 id="moving-from-font-awesome">Moving from Font Awesome</h2>
     <p class="docs-page__section-lead">
-      If your app already loads the font of Font Awesome 6 Free, names that are not registered can come from it. Install
-      <code>&#64;fortawesome/fontawesome-free</code>, load its styles and add one provider. Its names for icons
-      that we have too, such as <code>xmark</code> for our <code>x</code>, find ours when they are registered.
+      Until version 1.4, <code>icon</code> drew names with the Font Awesome 6 font. If your app has that copy, update
+      it and remove the package:
     </p>
-    <app-code-block [code]="fontAwesomeStylesCode" language="scss" />
-    <app-code-block [code]="fontAwesomeCode" />
+    <app-docs-snippet [code]="moveUpdateCode" />
+    <p>
+      Delete <code>&#64;use './app/ui/icon/fontawesome';</code> from <code>src/styles.scss</code>, and replace
+      <code>provideElFontAwesome()</code> with the icons your app uses, or all of ours:
+    </p>
+    <app-code-block [code]="moveProvidersCode" />
+    <p>
+      Common Font Awesome names, such as <code>xmark</code>, <code>gear</code>, <code>house</code> or
+      <code>magnifying-glass</code>, find our icon and warn once in development with the name to use instead. A name
+      we do not have draws nothing and warns too: add that icon from an SVG file, as shown above. The
+      <code>variant</code> input of <code>el-icon</code> and <code>iconVariant</code> of <code>el-button</code> are
+      gone. Where a solid and a regular icon showed a state, use the filled icon:
+    </p>
+    <app-code-block [code]="moveHeartCode" />
   </section>
 
   <section>

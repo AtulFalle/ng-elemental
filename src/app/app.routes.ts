@@ -27,6 +27,11 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./docs/pages/theme-doc').then((m) => m.ThemeDocPage),
       },
       {
+        path: 'icons',
+        loadComponent: () =>
+          import('./docs/pages/icons-browser').then((m) => m.IconsBrowserPage),
+      },
+      {
         path: 'typography',
         loadComponent: () =>
           import('./docs/pages/typography-doc').then((m) => m.TypographyDocPage),

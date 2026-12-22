@@ -679,6 +679,637 @@ export const elIconBranch: ElIconData = {
   ],
 };
 
+// Batch 2: lists, people, places, money and the names that the docs still use.
+
+const BOARD: ElIconShape = {
+  path: 'M8.75 5H7.5A2.25 2.25 0 0 0 5.25 7.25V18A2.25 2.25 0 0 0 7.5 20.25H16.5A2.25 2.25 0 0 0 18.75 18V7.25A2.25 2.25 0 0 0 16.5 5H15.25',
+};
+
+const CLIP: ElIconShape = { rect: [8.75, 3.75, 6.5, 3, 1] };
+
+const EYE: ElIconShape = {
+  path: 'M3.75 12C5.75 8 8.6 6 12 6S18.25 8 20.25 12C18.25 16 15.4 18 12 18S5.75 16 3.75 12Z',
+};
+
+export const elIconCircleUser: ElIconData = {
+  name: 'circle-user',
+  aliases: ['user-circle'],
+  shapes: [
+    RING,
+    { circle: [12, 10, 2.75] },
+    { path: 'M6.6 18.2A6.25 5.25 0 0 1 17.4 18.2' },
+  ],
+};
+
+export const elIconClipboard: ElIconData = {
+  name: 'clipboard',
+  shapes: [BOARD, CLIP],
+};
+
+export const elIconClipboardList: ElIconData = {
+  name: 'clipboard-list',
+  shapes: [BOARD, CLIP, { path: 'M9 11.25H15M9 14.5H15M9 17.75H12.5' }],
+};
+
+export const elIconHistory: ElIconData = {
+  name: 'history',
+  aliases: ['clock-rotate-left'],
+  shapes: [
+    { path: 'M4.5 12A7.5 7.5 0 1 0 7 6.4L4.5 8.75M4.5 4.25V8.75H9' },
+    { path: 'M12 8.25V12L14.75 13.75' },
+  ],
+};
+
+export const elIconMerge: ElIconData = {
+  name: 'merge',
+  aliases: ['code-merge'],
+  shapes: [
+    { circle: [7, 6, 2.25] },
+    { circle: [7, 18, 2.25] },
+    { circle: [17, 16, 2.25] },
+    { path: 'M7 8.25V15.75M7 8.5C7 12.5 10 16 14.75 16' },
+  ],
+};
+
+export const elIconList: ElIconData = {
+  name: 'list',
+  aliases: ['list-ul'],
+  mirror: true,
+  shapes: [
+    { circle: [5.25, 6.75, 0.6], fill: true },
+    { circle: [5.25, 12, 0.6], fill: true },
+    { circle: [5.25, 17.25, 0.6], fill: true },
+    { path: 'M9.25 6.75H19.75M9.25 12H19.75M9.25 17.25H19.75' },
+  ],
+};
+
+export const elIconListOrdered: ElIconData = {
+  name: 'list-ordered',
+  aliases: ['list-ol'],
+  shapes: [
+    { path: 'M4.5 5.5 6.25 4.25V9.5' },
+    {
+      path: 'M4.5 15.5A1.6 1.6 0 0 1 7.5 16.25C7.5 17.4 4.5 18.4 4.5 19.75H7.75',
+    },
+    { path: 'M11 6.75H19.75M11 17.5H19.75' },
+  ],
+};
+
+export const elIconHeadset: ElIconData = {
+  name: 'headset',
+  shapes: [
+    { path: 'M5.5 12.75V12A6.5 6.5 0 0 1 18.5 12V12.75' },
+    { rect: [3.75, 12.5, 3.75, 5.75, 1.25] },
+    { rect: [16.5, 12.5, 3.75, 5.75, 1.25] },
+    { path: 'M18.4 18.25A2 2 0 0 1 16.4 20.25H13.25' },
+  ],
+};
+
+export const elIconBot: ElIconData = {
+  name: 'bot',
+  aliases: ['robot'],
+  shapes: [
+    { rect: [5.25, 8, 13.5, 11.5, 2.25] },
+    {
+      path: 'M12 8V5.25M9.5 12.75V14.25M14.5 12.75V14.25M3.75 12.5V15M20.25 12.5V15',
+    },
+    { circle: [12, 4.25, 0.6], fill: true },
+  ],
+};
+
+export const elIconSwap: ElIconData = {
+  name: 'swap',
+  aliases: ['right-left', 'arrow-right-arrow-left'],
+  shapes: [
+    {
+      path: 'M4.75 8.5H19.25M15.75 5 19.25 8.5 15.75 12M19.25 15.5H4.75M8.25 12 4.75 15.5 8.25 19',
+    },
+  ],
+};
+
+export const elIconBan: ElIconData = {
+  name: 'ban',
+  shapes: [RING, { path: 'M6.17 6.17 17.83 17.83' }],
+};
+
+export const elIconBank: ElIconData = {
+  name: 'bank',
+  aliases: ['building-columns', 'landmark'],
+  shapes: [
+    { path: 'M4.25 9.25H19.75L12 4.25Z' },
+    {
+      path: 'M6.75 12V16.75M10.25 12V16.75M13.75 12V16.75M17.25 12V16.75M4.25 19.75H19.75',
+    },
+  ],
+};
+
+export const elIconPuzzle: ElIconData = {
+  name: 'puzzle',
+  aliases: ['puzzle-piece'],
+  shapes: [
+    {
+      path: 'M5 8.5A1.5 1.5 0 0 1 6.5 7H9.25A2.25 2.25 0 1 1 13.75 7H16.5A1.5 1.5 0 0 1 18 8.5V11.25A2.25 2.25 0 1 1 18 15.75V18.5A1.5 1.5 0 0 1 16.5 20H6.5A1.5 1.5 0 0 1 5 18.5Z',
+    },
+  ],
+};
+
+export const elIconPalette: ElIconData = {
+  name: 'palette',
+  shapes: [
+    {
+      path: 'M12 3.75A8.25 8.25 0 0 0 12 20.25C13.25 20.25 13.75 19.5 13.75 18.6 13.75 17.4 12.75 17 12.75 15.9 12.75 14.9 13.5 14.25 14.6 14.25H16.5A3.75 3.75 0 0 0 20.25 10.5C20.25 6.75 16.5 3.75 12 3.75Z',
+    },
+    { circle: [7.75, 12, 0.6], fill: true },
+    { circle: [9, 8.25, 0.6], fill: true },
+    { circle: [13, 7.25, 0.6], fill: true },
+    { circle: [16.5, 9.5, 0.6], fill: true },
+  ],
+};
+
+export const elIconFileDownload: ElIconData = {
+  name: 'file-download',
+  aliases: ['file-arrow-down'],
+  shapes: [PAGE, { path: 'M12 11.5V17.25M9.5 14.75 12 17.25 14.5 14.75' }],
+};
+
+export const elIconBanknote: ElIconData = {
+  name: 'banknote',
+  aliases: ['money-bill', 'money-bill-transfer'],
+  shapes: [
+    { rect: [3.75, 6.25, 16.5, 11.5, 2.25] },
+    { circle: [12, 12, 2.5] },
+    { path: 'M7 9.75V9.76M17 14.25V14.26' },
+  ],
+};
+
+export const elIconMessages: ElIconData = {
+  name: 'messages',
+  aliases: ['comments'],
+  shapes: [
+    {
+      path: 'M6 8.75H13.25A2.25 2.25 0 0 1 15.5 11V15A2.25 2.25 0 0 1 13.25 17.25H9.75L6.5 20V17.25H6A2.25 2.25 0 0 1 3.75 15V11A2.25 2.25 0 0 1 6 8.75Z',
+    },
+    {
+      path: 'M8.5 8.75V6A2.25 2.25 0 0 1 10.75 3.75H18A2.25 2.25 0 0 1 20.25 6V10.5A2.25 2.25 0 0 1 18 12.75H15.5',
+    },
+  ],
+};
+
+export const elIconPointer: ElIconData = {
+  name: 'pointer',
+  aliases: ['arrow-pointer'],
+  shapes: [
+    { path: 'M5 5 10 19.25 12.5 12.5 19.25 10Z' },
+    { path: 'M13 13 18.25 18.25' },
+  ],
+};
+
+export const elIconType: ElIconData = {
+  name: 'type',
+  aliases: ['font'],
+  shapes: [{ path: 'M5 7.25V5H19V7.25M12 5V19M9.25 19H14.75' }],
+};
+
+export const elIconSquare: ElIconData = {
+  name: 'square',
+  shapes: [{ rect: [4.25, 4.25, 15.5, 15.5, 2.25] }],
+};
+
+export const elIconFlag: ElIconData = {
+  name: 'flag',
+  shapes: [
+    { path: 'M5.75 20.25V4.75' },
+    { path: 'M5.75 4.75H18.25L15.75 9 18.25 13.25H5.75' },
+  ],
+};
+
+export const elIconEye: ElIconData = {
+  name: 'eye',
+  shapes: [EYE, { circle: [12, 12, 2.75] }],
+};
+
+export const elIconEyeOff: ElIconData = {
+  name: 'eye-off',
+  aliases: ['eye-slash'],
+  shapes: [EYE, { circle: [12, 12, 2.75] }, { path: 'M4.5 4.5 19.5 19.5' }],
+};
+
+export const elIconGlobe: ElIconData = {
+  name: 'globe',
+  shapes: [
+    RING,
+    {
+      path: 'M3.75 12H20.25M12 3.75C9.75 6 8.75 9 8.75 12S9.75 18 12 20.25C14.25 18 15.25 15 15.25 12S14.25 6 12 3.75Z',
+    },
+  ],
+};
+
+export const elIconMapPin: ElIconData = {
+  name: 'map-pin',
+  aliases: ['location-dot'],
+  shapes: [
+    {
+      path: 'M12 20.25C8 16.5 5.75 13.25 5.75 10A6.25 6.25 0 0 1 18.25 10C18.25 13.25 16 16.5 12 20.25Z',
+    },
+    { circle: [12, 10, 2.25] },
+  ],
+};
+
+export const elIconPhone: ElIconData = {
+  name: 'phone',
+  shapes: [
+    {
+      path: 'M8.5 4.25H6.25A2 2 0 0 0 4.25 6.4C4.75 13.75 10.25 19.25 17.6 19.75A2 2 0 0 0 19.75 17.75V15.5L16 14 14 16C11.5 14.75 9.25 12.5 8 10L10 8Z',
+    },
+  ],
+};
+
+export const elIconBriefcase: ElIconData = {
+  name: 'briefcase',
+  shapes: [
+    { rect: [3.75, 7.25, 16.5, 12.5, 2.25] },
+    {
+      path: 'M9 7.25V5.75A1.5 1.5 0 0 1 10.5 4.25H13.5A1.5 1.5 0 0 1 15 5.75V7.25M3.75 12.75H20.25',
+    },
+  ],
+};
+
+export const elIconChartBar: ElIconData = {
+  name: 'chart-bar',
+  aliases: ['chart-column', 'chart-simple'],
+  shapes: [
+    { path: 'M3.75 4.25V18A2.25 2.25 0 0 0 6 20.25H20.25' },
+    { path: 'M8.75 16.25V12.5M12.75 16.25V8.25M16.75 16.25V10.75' },
+  ],
+};
+
+export const elIconChartPie: ElIconData = {
+  name: 'chart-pie',
+  shapes: [
+    { path: 'M11 5.75A7.25 7.25 0 1 0 18.25 13H11Z' },
+    { path: 'M13.75 3.75V10.25H20.25A6.5 6.5 0 0 0 13.75 3.75Z' },
+  ],
+};
+
+export const elIconUpload: ElIconData = {
+  name: 'upload',
+  shapes: [
+    {
+      path: 'M12 15.25V4M7.25 8.75 12 4 16.75 8.75M4 16.75V18A2.25 2.25 0 0 0 6.25 20.25H17.75A2.25 2.25 0 0 0 20 18V16.75',
+    },
+  ],
+};
+
+export const elIconExternalLink: ElIconData = {
+  name: 'external-link',
+  aliases: ['arrow-up-right-from-square', 'up-right-from-square'],
+  shapes: [
+    {
+      path: 'M10.25 5.25H7A2.25 2.25 0 0 0 4.75 7.5V17A2.25 2.25 0 0 0 7 19.25H16.5A2.25 2.25 0 0 0 18.75 17V13.75',
+    },
+    { path: 'M13.75 4.75H19.25V10.25M19.25 4.75 11 13' },
+  ],
+};
+
+export const elIconBookmark: ElIconData = {
+  name: 'bookmark',
+  shapes: [
+    {
+      path: 'M6.25 6A2.25 2.25 0 0 1 8.5 3.75H15.5A2.25 2.25 0 0 1 17.75 6V20.25L12 16.25 6.25 20.25Z',
+    },
+  ],
+};
+
+export const elIconArchive: ElIconData = {
+  name: 'archive',
+  aliases: ['box-archive'],
+  shapes: [
+    { rect: [3.75, 4.25, 16.5, 4.25, 1.25] },
+    {
+      path: 'M5.25 8.5V17.75A2.25 2.25 0 0 0 7.5 20H16.5A2.25 2.25 0 0 0 18.75 17.75V8.5M10 12.25H14',
+    },
+  ],
+};
+
+export const elIconSun: ElIconData = {
+  name: 'sun',
+  shapes: [
+    { circle: [12, 12, 3.5] },
+    {
+      path: 'M12 3.75V5.25M12 18.75V20.25M3.75 12H5.25M18.75 12H20.25M6.15 6.15 7.2 7.2M16.8 16.8 17.85 17.85M6.15 17.85 7.2 16.8M16.8 7.2 17.85 6.15',
+    },
+  ],
+};
+
+export const elIconMoon: ElIconData = {
+  name: 'moon',
+  shapes: [
+    { path: 'M19.75 14.5A8 8 0 1 1 9.5 4.25 6.25 6.25 0 0 0 19.75 14.5Z' },
+  ],
+};
+
+// Batch 3: account, money, media, layout and editing.
+
+export const elIconLogIn: ElIconData = {
+  name: 'log-in',
+  aliases: ['right-to-bracket'],
+  mirror: true,
+  shapes: [
+    {
+      path: 'M9.75 4.25H17A2.25 2.25 0 0 1 19.25 6.5V17.5A2.25 2.25 0 0 1 17 19.75H9.75',
+    },
+    { path: 'M3.75 12H14M10 8 14 12 10 16' },
+  ],
+};
+
+export const elIconUserMinus: ElIconData = {
+  name: 'user-minus',
+  shapes: [
+    { circle: [10, 8, 3.75] },
+    { path: 'M3.5 20.25A6.75 5.5 0 0 1 16.5 20.25M15.75 10.5H20.75' },
+  ],
+};
+
+export const elIconUserCheck: ElIconData = {
+  name: 'user-check',
+  shapes: [
+    { circle: [10, 8, 3.75] },
+    {
+      path: 'M3.5 20.25A6.75 5.5 0 0 1 16.5 20.25M15.75 10.75 17.5 12.5 20.75 9',
+    },
+  ],
+};
+
+export const elIconBuilding: ElIconData = {
+  name: 'building',
+  shapes: [
+    {
+      path: 'M5.25 20.25V5.5A1.75 1.75 0 0 1 7 3.75H13.25A1.75 1.75 0 0 1 15 5.5V20.25M15 9.75H17A1.75 1.75 0 0 1 18.75 11.5V20.25M3.75 20.25H20.25',
+    },
+    { path: 'M8.5 7.5H11.75M8.5 11H11.75M8.5 14.5H11.75' },
+  ],
+};
+
+export const elIconWallet: ElIconData = {
+  name: 'wallet',
+  shapes: [
+    { rect: [3.75, 6.25, 16.5, 13, 2.25] },
+    {
+      path: 'M5.75 6.25 14.9 4A1.5 1.5 0 0 1 16.75 5.45V6.25M20.25 11H16.75A1.75 1.75 0 0 0 16.75 14.5H20.25',
+    },
+  ],
+};
+
+export const elIconPercent: ElIconData = {
+  name: 'percent',
+  shapes: [
+    { path: 'M18.25 5.75 5.75 18.25' },
+    { circle: [7.25, 7.25, 2] },
+    { circle: [16.75, 16.75, 2] },
+  ],
+};
+
+export const elIconCalculator: ElIconData = {
+  name: 'calculator',
+  shapes: [
+    { rect: [5.25, 3.75, 13.5, 16.5, 2.25] },
+    { rect: [8, 6.5, 8, 3.5, 0.75] },
+    {
+      path: 'M8.75 13.25V13.26M12 13.25V13.26M15.25 13.25V13.26M8.75 16.75V16.76M12 16.75V16.76M15.25 16.75V16.76',
+    },
+  ],
+};
+
+export const elIconTrendingUp: ElIconData = {
+  name: 'trending-up',
+  aliases: ['arrow-trend-up'],
+  shapes: [{ path: 'M3.75 17.25 9.5 11.5 13 15 20.25 7.75M15 7.75H20.25V13' }],
+};
+
+export const elIconTrendingDown: ElIconData = {
+  name: 'trending-down',
+  aliases: ['arrow-trend-down'],
+  shapes: [{ path: 'M3.75 6.75 9.5 12.5 13 9 20.25 16.25M15 16.25H20.25V11' }],
+};
+
+export const elIconActivity: ElIconData = {
+  name: 'activity',
+  aliases: ['wave-pulse'],
+  shapes: [{ path: 'M3.75 12H7.5L9.75 6 14.25 18 16.5 12H20.25' }],
+};
+
+export const elIconDatabase: ElIconData = {
+  name: 'database',
+  shapes: [
+    {
+      path: 'M4.75 6.5C4.75 5 8 3.75 12 3.75S19.25 5 19.25 6.5 16 9.25 12 9.25 4.75 8 4.75 6.5ZM4.75 6.5V17.5C4.75 19 8 20.25 12 20.25S19.25 19 19.25 17.5V6.5M4.75 12C4.75 13.5 8 14.75 12 14.75S19.25 13.5 19.25 12',
+    },
+  ],
+};
+
+export const elIconCloud: ElIconData = {
+  name: 'cloud',
+  shapes: [
+    {
+      path: 'M7.4 18H16.5A4.15 4.15 0 0 0 17 9.75 5.5 5.5 0 0 0 6.7 10.45 3.8 3.8 0 0 0 7.4 18Z',
+    },
+  ],
+};
+
+export const elIconZap: ElIconData = {
+  name: 'zap',
+  aliases: ['bolt'],
+  shapes: [{ path: 'M13.25 3.75 5.75 13.25H12L10.75 20.25 18.25 10.75H12Z' }],
+};
+
+export const elIconCamera: ElIconData = {
+  name: 'camera',
+  shapes: [
+    {
+      path: 'M6 7.25H7.75L9.25 5H14.75L16.25 7.25H18A2.25 2.25 0 0 1 20.25 9.5V16.75A2.25 2.25 0 0 1 18 19H6A2.25 2.25 0 0 1 3.75 16.75V9.5A2.25 2.25 0 0 1 6 7.25Z',
+    },
+    { circle: [12, 12.75, 3.25] },
+  ],
+};
+
+export const elIconVideo: ElIconData = {
+  name: 'video',
+  shapes: [
+    { rect: [3.75, 6.5, 11.5, 11, 2.25] },
+    { path: 'M15.25 10.5 20.25 7.75V16.25L15.25 13.5' },
+  ],
+};
+
+export const elIconMic: ElIconData = {
+  name: 'mic',
+  aliases: ['microphone'],
+  shapes: [
+    { rect: [9, 3.75, 6, 10.5, 3] },
+    { path: 'M6 11.5A6 6 0 0 0 18 11.5M12 17.5V20.25M9 20.25H15' },
+  ],
+};
+
+export const elIconVolume: ElIconData = {
+  name: 'volume',
+  aliases: ['volume-high'],
+  shapes: [
+    { path: 'M4.25 9.5H7.25L11.5 5.75V18.25L7.25 14.5H4.25Z' },
+    {
+      path: 'M15 9.25A3.9 3.9 0 0 1 15 14.75M17.75 6.75A7.5 7.5 0 0 1 17.75 17.25',
+    },
+  ],
+};
+
+export const elIconVolumeOff: ElIconData = {
+  name: 'volume-off',
+  aliases: ['volume-xmark'],
+  shapes: [
+    { path: 'M4.25 9.5H7.25L11.5 5.75V18.25L7.25 14.5H4.25Z' },
+    { path: 'M15.25 9.5 20.25 14.5M20.25 9.5 15.25 14.5' },
+  ],
+};
+
+export const elIconFilePlus: ElIconData = {
+  name: 'file-plus',
+  shapes: [PAGE, { path: 'M12 12V17.5M9.25 14.75H14.75' }],
+};
+
+export const elIconGrid: ElIconData = {
+  name: 'grid',
+  aliases: ['table-cells-large'],
+  shapes: [
+    { rect: [4.25, 4.25, 6.5, 6.5, 1.5] },
+    { rect: [13.25, 4.25, 6.5, 6.5, 1.5] },
+    { rect: [4.25, 13.25, 6.5, 6.5, 1.5] },
+    { rect: [13.25, 13.25, 6.5, 6.5, 1.5] },
+  ],
+};
+
+export const elIconPanelLeft: ElIconData = {
+  name: 'panel-left',
+  mirror: true,
+  shapes: [
+    { rect: [3.75, 4.75, 16.5, 14.5, 2.25] },
+    { path: 'M9.25 4.75V19.25' },
+  ],
+};
+
+export const elIconMaximize: ElIconData = {
+  name: 'maximize',
+  aliases: ['expand'],
+  shapes: [
+    {
+      path: 'M14.25 4.25H19.75V9.75M19.75 4.25 13.75 10.25M9.75 19.75H4.25V14.25M4.25 19.75 10.25 13.75',
+    },
+  ],
+};
+
+export const elIconMinimize: ElIconData = {
+  name: 'minimize',
+  aliases: ['compress'],
+  shapes: [
+    {
+      path: 'M19.75 4.25 14 10M14 5.25V10H18.75M4.25 19.75 10 14M10 18.75V14H5.25',
+    },
+  ],
+};
+
+export const elIconRedo: ElIconData = {
+  name: 'redo',
+  shapes: [
+    {
+      path: 'M15.5 4.75 19.75 9 15.5 13.25M19.75 9H10A5.25 5.25 0 0 0 10 19.5H14.5',
+    },
+  ],
+};
+
+export const elIconSave: ElIconData = {
+  name: 'save',
+  aliases: ['floppy-disk'],
+  shapes: [
+    {
+      path: 'M6 3.75H15.5L20.25 8.5V18A2.25 2.25 0 0 1 18 20.25H6A2.25 2.25 0 0 1 3.75 18V6A2.25 2.25 0 0 1 6 3.75Z',
+    },
+    {
+      path: 'M7.75 3.75V7.75H14.25V3.75M7.25 20.25V14.25A1 1 0 0 1 8.25 13.25H15.75A1 1 0 0 1 16.75 14.25V20.25',
+    },
+  ],
+};
+
+export const elIconShare: ElIconData = {
+  name: 'share',
+  aliases: ['share-nodes'],
+  shapes: [
+    { circle: [17.5, 5.75, 2.25] },
+    { circle: [6.5, 12, 2.25] },
+    { circle: [17.5, 18.25, 2.25] },
+    { path: 'M8.5 10.9 15.5 6.85M8.5 13.1 15.5 17.15' },
+  ],
+};
+
+export const elIconLockOpen: ElIconData = {
+  name: 'lock-open',
+  aliases: ['unlock'],
+  shapes: [
+    { rect: [5.25, 10.75, 13.5, 9.5, 2.25] },
+    { path: 'M8.25 10.75V7.5A3.75 3.75 0 0 1 15.4 5.9' },
+  ],
+};
+
+export const elIconCircleHelp: ElIconData = {
+  name: 'circle-help',
+  aliases: ['circle-question'],
+  shapes: [
+    RING,
+    { path: 'M9.6 9.5A2.5 2.5 0 0 1 14.4 9.9C14.4 11.5 12 11.9 12 13.4' },
+    { path: 'M12 16.4V16.41' },
+  ],
+};
+
+export const elIconCirclePlus: ElIconData = {
+  name: 'circle-plus',
+  shapes: [RING, { path: 'M12 8.25V15.75M8.25 12H15.75' }],
+};
+
+export const elIconCircleMinus: ElIconData = {
+  name: 'circle-minus',
+  shapes: [RING, { path: 'M8.25 12H15.75' }],
+};
+
+export const elIconCalendarCheck: ElIconData = {
+  name: 'calendar-check',
+  shapes: [
+    { rect: [3.75, 5.25, 16.5, 15, 2.25] },
+    { path: 'M3.75 10.25H20.25M8.25 3.25V7M15.75 3.25V7' },
+    { path: 'M9 15.25 11 17.25 15 13.25' },
+  ],
+};
+
+export const elIconGift: ElIconData = {
+  name: 'gift',
+  shapes: [
+    { rect: [3.75, 8, 16.5, 3.5, 1.25] },
+    {
+      path: 'M5.25 11.5V18A2.25 2.25 0 0 0 7.5 20.25H16.5A2.25 2.25 0 0 0 18.75 18V11.5M12 8V20.25',
+    },
+    {
+      path: 'M12 8C10.5 4.5 7.25 4 7.25 6 7.25 7.5 9.5 8 12 8 14.5 8 16.75 7.5 16.75 6 16.75 4 13.5 4.5 12 8Z',
+    },
+  ],
+};
+
+export const elIconCart: ElIconData = {
+  name: 'cart',
+  aliases: ['cart-shopping'],
+  shapes: [
+    {
+      path: 'M3.75 4.25H5.5L7.6 15A1.5 1.5 0 0 0 9.1 16.25H17.4A1.5 1.5 0 0 0 18.85 15.1L20.25 8H6.4',
+    },
+    { circle: [9.5, 19.4, 0.85], fill: true },
+    { circle: [17, 19.4, 0.85], fill: true },
+  ],
+};
+
 /** The icons that the components use, for `provideElIcons(...elCoreIcons)`. */
 export const elCoreIcons: readonly ElIconData[] = [
   elIconCheck,
@@ -809,4 +1440,72 @@ export const elIcons: readonly ElIconData[] = [
   elIconBox,
   elIconServer,
   elIconBranch,
+  elIconCircleUser,
+  elIconClipboard,
+  elIconClipboardList,
+  elIconHistory,
+  elIconMerge,
+  elIconList,
+  elIconListOrdered,
+  elIconHeadset,
+  elIconBot,
+  elIconSwap,
+  elIconBan,
+  elIconBank,
+  elIconPuzzle,
+  elIconPalette,
+  elIconFileDownload,
+  elIconBanknote,
+  elIconMessages,
+  elIconPointer,
+  elIconType,
+  elIconSquare,
+  elIconFlag,
+  elIconEye,
+  elIconEyeOff,
+  elIconGlobe,
+  elIconMapPin,
+  elIconPhone,
+  elIconBriefcase,
+  elIconChartBar,
+  elIconChartPie,
+  elIconUpload,
+  elIconExternalLink,
+  elIconBookmark,
+  elIconArchive,
+  elIconSun,
+  elIconMoon,
+  elIconLogIn,
+  elIconUserMinus,
+  elIconUserCheck,
+  elIconBuilding,
+  elIconWallet,
+  elIconPercent,
+  elIconCalculator,
+  elIconTrendingUp,
+  elIconTrendingDown,
+  elIconActivity,
+  elIconDatabase,
+  elIconCloud,
+  elIconZap,
+  elIconCamera,
+  elIconVideo,
+  elIconMic,
+  elIconVolume,
+  elIconVolumeOff,
+  elIconFilePlus,
+  elIconGrid,
+  elIconPanelLeft,
+  elIconMaximize,
+  elIconMinimize,
+  elIconRedo,
+  elIconSave,
+  elIconShare,
+  elIconLockOpen,
+  elIconCircleHelp,
+  elIconCirclePlus,
+  elIconCircleMinus,
+  elIconCalendarCheck,
+  elIconGift,
+  elIconCart,
 ];

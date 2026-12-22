@@ -1,4 +1,5 @@
 import {
+  searchIcons,
   getCatalogEntry,
   listCatalog,
   readConfig,
@@ -209,4 +210,25 @@ function collectRegistryDependencies(names: string[]): string[] {
     visit(name);
   }
   return [...extras];
+}
+
+/** Icons of the set that match the query, with the const to import and the CLI command. */
+export function findIcons(query: string, limit = 20): string {
+  const matches = searchIcons(query);
+  if (matches.length === 0) {
+    return `No icon matches "${query}". Add one from an SVG file with elIconFromSvg(name, svg) from ui/icon/icon-from-svg.`;
+  }
+  const lines = matches.slice(0, limit).map((icon) => {
+    const other = icon.aliases.length ? ` (also: ${icon.aliases.join(', ')})` : '';
+    return `- ${icon.name}${other}: ${icon.constName}`;
+  });
+  const more = matches.length > limit ? [`…and ${matches.length - limit} more. Use a more specific query.`] : [];
+  return [
+    `${matches.length} icon${matches.length === 1 ? '' : 's'} match "${query}":`,
+    ...lines,
+    ...more,
+    '',
+    `Use: import { ${matches[0].constName} } from './ui/icon/icons'; then <el-icon [icon]="${matches[0].constName}" />.`,
+    `An older copy of icons.ts without it: npx @ng-elemental/cli add icon/${matches[0].name}`,
+  ].join('\n');
 }
