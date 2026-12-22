@@ -17,7 +17,7 @@
   <app-docs-example [code]="heroCode">
     <el-empty-state
       class="docs-page__full"
-      icon="file-invoice"
+      icon="receipt"
       title="No invoices yet"
       description="Invoices you create or import show up here, newest first."
     >
@@ -81,7 +81,7 @@
     <app-docs-example [code]="searchCode">
       <el-empty-state
         class="docs-page__full"
-        icon="magnifying-glass"
+        icon="search"
         [title]="'No invoices match “' + query() + '”'"
         description="Search looks at invoice numbers, customer names and line items."
       >
@@ -105,7 +105,7 @@
         <h3 class="docs-page__panel-title">Payments</h3>
         <el-empty-state
           size="sm"
-          icon="money-bill-transfer"
+          icon="banknote"
           title="No payments recorded"
           description="Payments appear here once the customer pays or you mark the invoice paid."
         />

@@ -26,7 +26,7 @@
         </el-attachment-actions>
       </el-attachment>
       <el-attachment state="done">
-        <el-attachment-media><el-icon name="file-excel" /></el-attachment-media>
+        <el-attachment-media><el-icon name="file-sheet" /></el-attachment-media>
         <el-attachment-content>
           <el-attachment-title>payments-december.xlsx</el-attachment-title>
           <el-attachment-description>Spreadsheet, 2.4 MB</el-attachment-description>
@@ -94,7 +94,7 @@
     <app-docs-example [code]="stateCode">
       <div class="docs-stack docs-page__narrow">
         <el-attachment [state]="upload()">
-          <el-attachment-media><el-icon name="file-zipper" /></el-attachment-media>
+          <el-attachment-media><el-icon name="file-archive" /></el-attachment-media>
           <el-attachment-content>
             <el-attachment-title>receipts-2026.zip</el-attachment-title>
             <el-attachment-description>{{ uploadText() }}</el-attachment-description>
@@ -102,7 +102,7 @@
           @if (upload() === 'error') {
             <el-attachment-actions>
               <el-attachment-action
-                icon="rotate-right"
+                icon="refresh"
                 ariaLabel="Upload receipts-2026.zip again"
                 (clicked)="upload.set('uploading')"
               />

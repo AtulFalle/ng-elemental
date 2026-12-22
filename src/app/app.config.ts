@@ -3,7 +3,8 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { provideElFontAwesome } from '@ng-elemental/ui/icon/font-awesome';
+import { provideElIcons } from '@ng-elemental/ui/icon/icon';
+import { elIcons } from '@ng-elemental/ui/icon/icons';
 import { provideElTheme } from '@ng-elemental/ui/theme/theme';
 import { provideElMotion } from '@ng-elemental/ui/motion/motion';
 import { storedMotionChoice } from './docs/ui/docs-motion-choice';
@@ -21,6 +22,6 @@ export const appConfig: ApplicationConfig = {
     ),
     provideElMotion({ reducedMotion: storedMotionChoice() }),
     provideElTheme({ mode: 'light' }),
-    provideElFontAwesome(),
+    provideElIcons(...elIcons),
   ],
 };

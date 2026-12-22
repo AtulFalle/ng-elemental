@@ -6,7 +6,6 @@ import {
 import { Component } from '@angular/core';
 import { expect, spyOn } from 'storybook/test';
 import {
-  EL_ICON_FONT,
   ElIcon,
   provideElIconOverrides,
   provideElIconResolver,
@@ -384,11 +383,6 @@ export const Resolver: Story = {
 };
 
 export const UnknownName: Story = {
-  decorators: [
-    applicationConfig({
-      providers: [{ provide: EL_ICON_FONT, useValue: null }],
-    }),
-  ],
   beforeEach: () => {
     const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
     return () => warn.mockRestore();
@@ -405,23 +399,5 @@ export const UnknownName: Story = {
     await expect(console.warn).toHaveBeenCalledWith(
       expect.stringContaining('no icon named "no-such-icon"'),
     );
-  },
-};
-
-/** Names that are not registered use the icon font, with `provideElFontAwesome()`. */
-export const FontAwesome: Story = {
-  render: () => ({
-    moduleMetadata: { imports: [ElIcon] },
-    template: `<div style="${row}">
-      <el-icon name="truck" />
-      <el-icon name="heart" variant="regular" />
-      <el-icon name="github" variant="brands" />
-    </div>`,
-  }),
-  play: async ({ canvasElement }) => {
-    const icons = canvasElement.querySelectorAll('.el-icon');
-    await expect(icons[0]).toHaveClass('fa-solid', 'fa-truck');
-    await expect(icons[1]).toHaveClass('fa-regular', 'fa-heart');
-    await expect(icons[2]).toHaveClass('fa-brands', 'fa-github');
   },
 };

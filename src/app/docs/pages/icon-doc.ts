@@ -197,16 +197,6 @@ export const appConfig: ApplicationConfig = {
   providers: [provideElIcons(...elIconsFromSvg({ bell, truck }))],
 };`;
 
-  protected readonly fontAwesomeSvgCode = `// src/app/app.config.ts
-import bell from '@fortawesome/fontawesome-free/svgs/regular/bell.svg' with { loader: 'text' };
-import truck from '@fortawesome/fontawesome-free/svgs/solid/truck.svg' with { loader: 'text' };
-import { provideElIcons } from './ui/icon/icon';
-import { elIconsFromSvg } from './ui/icon/icon-from-svg';
-
-export const appConfig: ApplicationConfig = {
-  providers: [provideElIcons(...elIconsFromSvg({ bell, truck }))],
-};`;
-
   protected readonly filesCode = `// src/icons/index.ts lists the files of the folder
 import contract from './contract.svg' with { loader: 'text' };
 import warehouse from './warehouse.svg' with { loader: 'text' };
@@ -281,15 +271,20 @@ export const appConfig: ApplicationConfig = {
     },
   ];
 
-  protected readonly fontAwesomeCode = `// src/app/app.config.ts
-import { provideElFontAwesome } from './ui/icon/font-awesome';
+  protected readonly moveUpdateCode = `npx @ng-elemental/cli add icon --force
+npm uninstall @fortawesome/fontawesome-free`;
+
+  protected readonly moveProvidersCode = `// src/app/app.config.ts
+import { provideElIcons } from './ui/icon/icon';
+import { elIcons } from './ui/icon/icons';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideElFontAwesome()],
+  // was: provideElFontAwesome()
+  providers: [provideElIcons(...elIcons)],
 };`;
 
-  protected readonly fontAwesomeStylesCode = `// src/styles.scss
-@use './app/ui/icon/fontawesome';`;
+  protected readonly moveHeartCode = `<!-- was: iconStart="heart" [iconVariant]="liked() ? 'solid' : 'regular'" -->
+<el-button variant="icon" [iconStart]="liked() ? 'heart-filled' : 'heart'" ariaLabel="Like" />`;
 
   protected readonly sizeCode = `<el-icon [icon]="calendar" size="sm" />
 <el-icon [icon]="calendar" />
@@ -339,12 +334,6 @@ export const appConfig: ApplicationConfig = {
       type: 'number',
       default: 'undefined',
       description: 'Line width on a grid of 24 by 24. By default that of the icon, 1.75 for ours.',
-    },
-    {
-      name: 'variant',
-      type: "'solid' | 'regular' | 'brands'",
-      default: "'solid'",
-      description: 'Font Awesome style. Registered icons ignore it.',
     },
     {
       name: 'decorative',

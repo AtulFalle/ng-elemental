@@ -109,7 +109,7 @@ export const PrefixSuffix: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 1rem; width: 100%;;">
         <el-input [(value)]="search" type="search" placeholder="Search" inputId="input-search">
-          <el-icon elInputPrefix name="magnifying-glass" size="sm" />
+          <el-icon elInputPrefix name="search" size="sm" />
         </el-input>
         <el-input [(value)]="amount" placeholder="Amount" inputId="input-amount">
           <span elInputPrefix>$</span>

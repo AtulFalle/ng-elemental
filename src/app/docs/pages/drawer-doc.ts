@@ -83,10 +83,10 @@ export class DrawerDocPage {
   protected readonly menuOpen = signal(false);
   protected readonly page = signal('invoices');
   protected readonly pages = [
-    { value: 'invoices', label: 'Invoices', icon: 'file-invoice' },
+    { value: 'invoices', label: 'Invoices', icon: 'receipt' },
     { value: 'customers', label: 'Customers', icon: 'users' },
-    { value: 'payouts', label: 'Payouts', icon: 'building-columns' },
-    { value: 'settings', label: 'Settings', icon: 'gear' },
+    { value: 'payouts', label: 'Payouts', icon: 'bank' },
+    { value: 'settings', label: 'Settings', icon: 'settings' },
   ];
   protected readonly pageLabel = computed(
     () => this.pages.find((item) => item.value === this.page())?.label,
@@ -113,7 +113,7 @@ ui/drawer/drawer.token.ts`;
 
   protected readonly importSnippet = `import { ElDrawer, ElDrawerClose } from './ui/drawer/drawer';`;
 
-  protected readonly usageSnippet = `<el-button iconStart="bars" (click)="open.set(true)">Menu</el-button>
+  protected readonly usageSnippet = `<el-button iconStart="menu" (click)="open.set(true)">Menu</el-button>
 <el-drawer [(open)]="open" title="Menu">
   <div elDrawerContent>…</div>
 </el-drawer>
@@ -121,7 +121,7 @@ ui/drawer/drawer.token.ts`;
 // component
 open = signal(false);`;
 
-  protected readonly heroCode = `<el-button variant="secondary" iconStart="bars" (click)="open.set(true)">Menu</el-button>
+  protected readonly heroCode = `<el-button variant="secondary" iconStart="menu" (click)="open.set(true)">Menu</el-button>
 
 <el-drawer [(open)]="open" title="Northfield Billing" size="sm">
   <div elDrawerContent>

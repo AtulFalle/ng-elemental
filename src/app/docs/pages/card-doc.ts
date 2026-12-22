@@ -157,20 +157,20 @@ ui/card/card.scss`;
 </el-card>`;
 
   protected readonly compactCode = `<el-card size="compact">
-  <el-icon elCardMedia name="file-lines" />
+  <el-icon elCardMedia name="file-text" />
   <div elCardHeader>INV-2041.pdf</div>
   <div elCardContent>184 KB</div>
   <div elCardFooter>
     <el-button
       variant="ghost"
       size="sm"
-      iconStart="xmark"
+      iconStart="x"
       ariaLabel="Remove INV-2041.pdf"
     />
   </div>
 </el-card>
 <el-card size="compact">
-  <el-icon elCardMedia name="file-lines" />
+  <el-icon elCardMedia name="file-text" />
   <div elCardHeader>northwind-traders-statement-q4-2026-signed.pdf</div>
   <div elCardContent>2.4 MB</div>
   <div elCardFooter>
@@ -178,7 +178,7 @@ ui/card/card.scss`;
     <el-button
       variant="ghost"
       size="sm"
-      iconStart="xmark"
+      iconStart="x"
       ariaLabel="Remove northwind-traders-statement-q4-2026-signed.pdf"
     />
   </div>

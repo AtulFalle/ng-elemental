@@ -155,7 +155,7 @@ export const CustomTemplates: Story = {
         </el-accordion-item>
         <el-accordion-item value="documents">
           <ng-template elAccordionTitle>
-            <el-icon name="file-lines" size="sm" />
+            <el-icon name="file-text" size="sm" />
             Documents
           </ng-template>
           <ng-template elAccordionSubtitle>

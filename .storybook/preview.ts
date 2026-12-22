@@ -1,5 +1,6 @@
 import { applicationConfig, type Preview } from '@storybook/angular-vite';
-import { provideElFontAwesome } from '../packages/ui/src/lib/icon/font-awesome';
+import { provideElIcons } from '../packages/ui/src/lib/icon/icon';
+import { elIcons } from '../packages/ui/src/lib/icon/icons';
 
 const preview: Preview = {
   globalTypes: {
@@ -20,7 +21,7 @@ const preview: Preview = {
     theme: 'light',
   },
   decorators: [
-    applicationConfig({ providers: [provideElFontAwesome()] }),
+    applicationConfig({ providers: [provideElIcons(...elIcons)] }),
     (storyFn, context) => {
       const theme = (context.globals['theme'] as string) ?? 'light';
       const root = document.documentElement;

@@ -89,7 +89,7 @@ export const TrackIcons: Story = {
       [inputId]="inputId"
     >
       <el-icon elSlideToggleTrackOnIcon name="check" size="sm" />
-      <el-icon elSlideToggleTrackOffIcon name="xmark" size="sm" />
+      <el-icon elSlideToggleTrackOffIcon name="x" size="sm" />
       Wi-Fi
     </el-slide-toggle>`,
   }),
@@ -110,7 +110,7 @@ export const ThumbIcons: Story = {
       [inputId]="inputId"
     >
       <el-icon elSlideToggleThumbOnIcon name="check" size="sm" />
-      <el-icon elSlideToggleThumbOffIcon name="xmark" size="sm" />
+      <el-icon elSlideToggleThumbOffIcon name="x" size="sm" />
       Dark mode
     </el-slide-toggle>`,
   }),

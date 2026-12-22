@@ -58,7 +58,7 @@ Use this when updating or removing documentation for any `El*` component page.
 </section>
 ```
 
-Keep this canvas pattern consistent across component docs as they are rewritten. Use only Font Awesome Free icon names that exist (e.g. `arrow-up-right-from-square`, not `arrow-up-right`).
+Keep this canvas pattern consistent across component docs as they are rewritten. Use only names of icons in `icon/icons.ts` (e.g. `external-link`), not their other names.
 
 ## Layout notes
 

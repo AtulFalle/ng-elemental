@@ -16,11 +16,11 @@
         >
           <span class="docs-recipe__wipe">
             <span class="docs-recipe__wipe-base">
-              <el-icon name="paper-plane" size="sm" />
+              <el-icon name="send" size="sm" />
               Publish
             </span>
             <span class="docs-recipe__wipe-over" aria-hidden="true">
-              <el-icon name="paper-plane" size="sm" />
+              <el-icon name="send" size="sm" />
               Publish
             </span>
           </span>
@@ -103,7 +103,7 @@
           class="docs-recipe__swap-layer"
           [class.docs-recipe__swap-layer--in]="saveState() === 'idle'"
         >
-          <el-icon name="cloud-arrow-up" size="sm" />
+          <el-icon name="cloud-upload" size="sm" />
           Save
         </span>
         <span
@@ -151,8 +151,7 @@
     <span class="docs-recipe__sparkle">
       <el-button
         variant="icon"
-        iconStart="heart"
-        [iconVariant]="favorited() ? 'solid' : 'regular'"
+        [iconStart]="favorited() ? 'heart-filled' : 'heart'"
         [ariaLabel]="favorited() ? 'Unlike' : 'Like'"
         (click)="toggleFavorite()"
       />

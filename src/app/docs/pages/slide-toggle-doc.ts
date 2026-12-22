@@ -60,12 +60,12 @@ ui/slide-toggle/slide-toggle.scss`;
 
   protected readonly iconsCode = `<el-slide-toggle [(checked)]="lateFees" inputId="late-fees">
   <el-icon elSlideToggleTrackOnIcon name="check" size="sm" />
-  <el-icon elSlideToggleTrackOffIcon name="xmark" size="sm" />
+  <el-icon elSlideToggleTrackOffIcon name="x" size="sm" />
   Add a late fee after 30 days
 </el-slide-toggle>
 <el-slide-toggle [(checked)]="portalAccess" inputId="portal-access">
   <el-icon elSlideToggleThumbOnIcon name="check" size="sm" />
-  <el-icon elSlideToggleThumbOffIcon name="xmark" size="sm" />
+  <el-icon elSlideToggleThumbOffIcon name="x" size="sm" />
   Let customers download past invoices
 </el-slide-toggle>`;
 
