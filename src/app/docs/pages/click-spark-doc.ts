@@ -179,8 +179,7 @@ export class ClickSparkDocPage {
   [sparkCount]="12"
   [sparkRadius]="24"
   variant="icon"
-  iconStart="heart"
-  [iconVariant]="favourite() ? 'solid' : 'regular'"
+  [iconStart]="favourite() ? 'heart-filled' : 'heart'"
   [ariaLabel]="favourite() ? 'Remove from favourites' : 'Add to favourites'"
   (click)="favourite.set(!favourite())"
 />`;

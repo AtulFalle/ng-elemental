@@ -107,9 +107,9 @@ export class SidebarDocPage {
   protected readonly folder = signal('Inbox');
 
   protected readonly billing = [
-    { label: 'Invoices', icon: 'file-invoice', count: 12 },
+    { label: 'Invoices', icon: 'receipt', count: 12 },
     { label: 'Customers', icon: 'users', count: '' },
-    { label: 'Payouts', icon: 'building-columns', count: '' },
+    { label: 'Payouts', icon: 'bank', count: '' },
   ];
   protected readonly invoices = [
     { id: 'INV-2038', customer: 'Northfield Dental', amount: '€1,840.00' },
@@ -121,17 +121,17 @@ export class SidebarDocPage {
   protected readonly reports = ['Revenue', 'Tax by country', 'Late payments'];
   protected readonly workspace = [
     { label: 'Members', icon: 'user-plus' },
-    { label: 'Settings', icon: 'gear' },
+    { label: 'Settings', icon: 'settings' },
   ];
   protected readonly mail = [
     { label: 'Inbox', icon: 'inbox', count: 24 },
     { label: 'Starred', icon: 'star', count: '' },
-    { label: 'Sent', icon: 'paper-plane', count: '' },
-    { label: 'Drafts', icon: 'file-lines', count: 3 },
+    { label: 'Sent', icon: 'send', count: '' },
+    { label: 'Drafts', icon: 'file-text', count: 3 },
   ];
   protected readonly documentLinks = [
-    { label: 'Comments', icon: 'comment' },
-    { label: 'Versions', icon: 'clock-rotate-left' },
+    { label: 'Comments', icon: 'message' },
+    { label: 'Versions', icon: 'history' },
     { label: 'Signatures', icon: 'pen' },
   ];
 
@@ -143,9 +143,9 @@ export class SidebarDocPage {
     </button>
 
     <el-sidebar-group label="Billing">
-      <a elSidebarItem icon="file-invoice" routerLink="/invoices" active>Invoices <span elSidebarBadge>12</span></a>
+      <a elSidebarItem icon="receipt" routerLink="/invoices" active>Invoices <span elSidebarBadge>12</span></a>
       <a elSidebarItem icon="users" routerLink="/customers">Customers</a>
-      <a elSidebarItem icon="building-columns" routerLink="/payouts">Payouts</a>
+      <a elSidebarItem icon="bank" routerLink="/payouts">Payouts</a>
       <el-sidebar-section label="Reports" icon="chart-line">
         <a elSidebarItem routerLink="/reports/revenue">Revenue</a>
         <a elSidebarItem routerLink="/reports/tax">Tax by country</a>
@@ -155,7 +155,7 @@ export class SidebarDocPage {
 
     <el-sidebar-group label="Workspace" collapsible>
       <a elSidebarItem icon="user-plus" routerLink="/members">Members</a>
-      <a elSidebarItem icon="gear" routerLink="/settings">Settings</a>
+      <a elSidebarItem icon="settings" routerLink="/settings">Settings</a>
     </el-sidebar-group>
 
     <el-menu elSidebarFooter>
@@ -165,7 +165,7 @@ export class SidebarDocPage {
       </button>
       <el-menu-panel>
         <el-menu-item icon="user">Profile</el-menu-item>
-        <el-menu-item icon="right-from-bracket">Sign out</el-menu-item>
+        <el-menu-item icon="log-out">Sign out</el-menu-item>
       </el-menu-panel>
     </el-menu>
   </el-sidebar>
@@ -176,7 +176,7 @@ export class SidebarDocPage {
 
   protected readonly usageSnippet = `<el-sidebar-layout>
   <el-sidebar ariaLabel="Main menu">
-    <a elSidebarItem icon="house" routerLink="/">Home</a>
+    <a elSidebarItem icon="home" routerLink="/">Home</a>
     <a elSidebarItem icon="users" routerLink="/customers">Customers</a>
   </el-sidebar>
 
@@ -219,8 +219,8 @@ export class SidebarDocPage {
 
   protected readonly floatingCode = `<el-sidebar-layout>
   <el-sidebar ariaLabel="Document" variant="floating" side="end">
-    <button elSidebarItem icon="comment">Comments</button>
-    <button elSidebarItem icon="clock-rotate-left">Versions</button>
+    <button elSidebarItem icon="message">Comments</button>
+    <button elSidebarItem icon="history">Versions</button>
     <button elSidebarItem icon="pen">Signatures</button>
   </el-sidebar>
   <el-sidebar-trigger ariaLabel="Document details" />

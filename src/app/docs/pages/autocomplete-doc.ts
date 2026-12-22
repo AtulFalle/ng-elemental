@@ -141,7 +141,7 @@ ui/autocomplete/autocomplete.token.ts`;
   placeholder="Search the team"
   ariaLabel="Assign ticket to"
 >
-  <el-icon elInputPrefix name="magnifying-glass" size="sm" />
+  <el-icon elInputPrefix name="search" size="sm" />
   <el-progress-circle elAutocompleteLoading size="sm" indeterminate aria-label="Searching" />
   <ng-template elAutocompleteEmpty let-query>
     <p>Nobody called "{{ query }}"</p>
@@ -176,9 +176,9 @@ async search(text: string): Promise<void> {
   placeholder="Any country"
   ariaLabel="Ship to"
 >
-  <el-icon elInputPrefix name="magnifying-glass" size="sm" />
+  <el-icon elInputPrefix name="search" size="sm" />
   <button elInputSuffix type="button" class="clear" aria-label="Clear country" (click)="clear()">
-    <el-icon name="xmark" size="sm" />
+    <el-icon name="x" size="sm" />
   </button>
   @for (c of countries; track c.value) {
     <el-autocomplete-item [value]="c.value" [label]="c.label">{{ c.label }}</el-autocomplete-item>

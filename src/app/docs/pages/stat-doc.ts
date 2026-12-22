@@ -73,7 +73,7 @@ ui/stat/stat.scss`;
 /* .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; } */`;
 
   protected readonly slotsCode = `<el-stat label="Signups" value="642" delta="+18%" deltaLabel="last 7 days" appearance="outlined">
-  <el-button elStatAction variant="icon" size="sm" iconStart="ellipsis" ariaLabel="Signups options" />
+  <el-button elStatAction variant="icon" size="sm" iconStart="more" ariaLabel="Signups options" />
   <svg elStatChart viewBox="0 0 100 24" height="32" preserveAspectRatio="none"
        role="img" aria-label="Daily signups, rising from 61 to 112">
     <polyline fill="none" stroke="currentColor" stroke-width="2"

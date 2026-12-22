@@ -49,8 +49,8 @@ export class LandingMotion {
     { label: 'Inbox', icon: 'inbox' },
     { label: 'Calendar', icon: 'calendar' },
     { label: 'Files', icon: 'folder' },
-    { label: 'Invoices', icon: 'file-invoice' },
-    { label: 'Settings', icon: 'gear' },
+    { label: 'Invoices', icon: 'receipt' },
+    { label: 'Settings', icon: 'settings' },
   ];
   protected readonly openApp = signal('Files');
 

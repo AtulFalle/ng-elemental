@@ -97,16 +97,16 @@ export class DockDocPage {
     { id: 'inbox', label: 'Inbox', icon: 'inbox' },
     { id: 'calendar', label: 'Calendar', icon: 'calendar' },
     { id: 'files', label: 'Files', icon: 'folder' },
-    { id: 'invoices', label: 'Invoices', icon: 'file-invoice' },
-    { id: 'settings', label: 'Settings', icon: 'gear' },
+    { id: 'invoices', label: 'Invoices', icon: 'receipt' },
+    { id: 'settings', label: 'Settings', icon: 'settings' },
   ];
   protected readonly open = signal('files');
   protected readonly tools = [
-    { id: 'select', label: 'Select', icon: 'arrow-pointer' },
+    { id: 'select', label: 'Select', icon: 'pointer' },
     { id: 'pen', label: 'Pen', icon: 'pen' },
-    { id: 'text', label: 'Text', icon: 'font' },
+    { id: 'text', label: 'Text', icon: 'type' },
     { id: 'shape', label: 'Shape', icon: 'square' },
-    { id: 'comment', label: 'Comment', icon: 'comment' },
+    { id: 'comment', label: 'Comment', icon: 'message' },
   ];
   protected readonly tool = signal('select');
 

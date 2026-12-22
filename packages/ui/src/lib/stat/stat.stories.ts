@@ -151,7 +151,7 @@ export const WithSparklineAndAction: Story = {
           elStatAction
           variant="icon"
           size="sm"
-          iconStart="ellipsis"
+          iconStart="more"
           ariaLabel="Signups options"
         />
         <svg

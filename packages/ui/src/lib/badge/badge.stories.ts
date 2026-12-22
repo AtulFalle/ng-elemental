@@ -117,7 +117,7 @@ export const Dot: Story = {
     template: `
       <div style="display: flex; align-items: center; gap: 1.5rem">
         <el-badge dot ariaLabel="Unread">
-          <el-icon name="envelope" />
+          <el-icon name="mail" />
         </el-badge>
         <el-badge dot ariaLabel="Online status" />
       </div>
@@ -214,7 +214,7 @@ export const Interactions: Story = {
         </el-button>
         <el-badge [count]="120" [max]="99" data-testid="overflow-pill" />
         <el-badge dot ariaLabel="Unread mail" data-testid="dot-badge">
-          <el-icon name="envelope" />
+          <el-icon name="mail" />
         </el-badge>
         <el-badge
           content="A very long notification label that must ellipsize"

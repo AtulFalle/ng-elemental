@@ -65,9 +65,9 @@ export class MenuDocPage {
     Invoice actions
   </el-button>
   <el-menu-panel>
-    <el-menu-item icon="file-arrow-down" (selected)="downloadPdf()">Download PDF</el-menu-item>
+    <el-menu-item icon="file-download" (selected)="downloadPdf()">Download PDF</el-menu-item>
     <el-menu-item icon="copy" (selected)="duplicate()">Duplicate</el-menu-item>
-    <el-menu-item icon="envelope" (selected)="sendReminder()">Send reminder</el-menu-item>
+    <el-menu-item icon="mail" (selected)="sendReminder()">Send reminder</el-menu-item>
     <el-menu-separator />
     <el-menu-item variant="danger" icon="ban" (selected)="voidInvoice()">
       Void invoice
@@ -124,7 +124,7 @@ ui/menu/menu.token.ts`;
         <el-menu-item>Sales</el-menu-item>
       </el-menu-panel>
     </el-menu>
-    <el-menu-item icon="code-merge">Merge into another ticket</el-menu-item>
+    <el-menu-item icon="merge">Merge into another ticket</el-menu-item>
     <el-menu-separator />
     <el-menu-item variant="danger" icon="trash">Mark as spam</el-menu-item>
   </el-menu-panel>
@@ -157,11 +157,11 @@ ui/menu/menu.token.ts`;
     <el-menu-item icon="user">Profile</el-menu-item>
     <el-menu-item icon="credit-card">Billing</el-menu-item>
     <el-menu-item icon="users">Team members</el-menu-item>
-    <el-menu-item icon="right-left" [disabled]="true">
+    <el-menu-item icon="swap" [disabled]="true">
       Transfer ownership (owner only)
     </el-menu-item>
     <el-menu-separator />
-    <el-menu-item icon="right-from-bracket">Sign out</el-menu-item>
+    <el-menu-item icon="log-out">Sign out</el-menu-item>
   </el-menu-panel>
 </el-menu>`;
 

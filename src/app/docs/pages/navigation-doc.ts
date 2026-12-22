@@ -74,7 +74,7 @@ ui/navigation/navigation.token.ts`;
 </el-nav>`;
 
   protected readonly heroCode = `<el-nav appearance="soft" [(value)]="page" ariaLabel="Main">
-  <el-nav-item value="invoices" icon="file-invoice" label="Invoices" />
+  <el-nav-item value="invoices" icon="receipt" label="Invoices" />
   <el-nav-item value="customers" icon="users" label="Customers" />
   <el-nav-item value="reports" icon="chart-line" label="Reports" />
 </el-nav>`;
@@ -99,7 +99,7 @@ groups = signal<string[]>([]);`;
   <el-nav-item value="inbox" icon="inbox">
     <span elNavLabel>Inbox <el-badge content="12" color="neutral" size="sm" /></span>
   </el-nav-item>
-  <el-nav-item value="sent" icon="paper-plane" label="Sent" />
+  <el-nav-item value="sent" icon="send" label="Sent" />
   <el-nav-heading>Shared</el-nav-heading>
   <el-nav-item value="billing" icon="folder" label="Billing" sublabel="billing@northfield.example" />
 </el-nav>`;

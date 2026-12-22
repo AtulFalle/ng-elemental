@@ -68,7 +68,7 @@ export const IconOnly: Story = {
 
 export const WithExtraContent: Story = {
   args: {
-    icon: 'magnifying-glass',
+    icon: 'search',
     title: 'No results',
     description: 'Try a different search term.',
   },

@@ -88,7 +88,7 @@ export const Interactions: Story = {
         <el-button elTooltip="Hidden tip" elTooltipDisabled>Disabled tip</el-button>
         <el-button
           variant="icon"
-          iconStart="gear"
+          iconStart="settings"
           ariaLabel="Settings"
           elTooltip="Open settings"
         ></el-button>

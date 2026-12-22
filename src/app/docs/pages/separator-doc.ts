@@ -52,8 +52,8 @@ ui/separator/separator.scss`;
   <el-button variant="ghost" size="sm" iconStart="bold" ariaLabel="Bold" />
   <el-button variant="ghost" size="sm" iconStart="italic" ariaLabel="Italic" />
   <el-separator orientation="vertical" />
-  <el-button variant="ghost" size="sm" iconStart="list-ul" ariaLabel="Bulleted list" />
-  <el-button variant="ghost" size="sm" iconStart="list-ol" ariaLabel="Numbered list" />
+  <el-button variant="ghost" size="sm" iconStart="list" ariaLabel="Bulleted list" />
+  <el-button variant="ghost" size="sm" iconStart="list-ordered" ariaLabel="Numbered list" />
   <el-separator orientation="vertical" />
   <el-button variant="ghost" size="sm" iconStart="link" ariaLabel="Insert link" />
 </div>

@@ -80,8 +80,8 @@ const meta: Meta<ElNav> = {
         </el-nav-item>
         <el-nav-item value="starred" icon="star" label="Starred" />
         <el-nav-heading>Mailboxes</el-nav-heading>
-        <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-        <el-nav-item value="drafts" icon="file-lines" label="Drafts">
+        <el-nav-item value="sent" icon="send" label="Sent" />
+        <el-nav-item value="drafts" icon="file-text" label="Drafts">
           <el-badge elNavBadge [count]="3" size="sm" color="neutral" />
         </el-nav-item>
       </el-nav>
@@ -138,7 +138,7 @@ export const Rail: Story = {
         <el-nav-item value="intro" label="Introduction" />
         <el-nav-item value="installation" label="Installation" />
         <el-nav-item value="components">
-          <el-icon elNavLeading name="cubes" />
+          <el-icon elNavLeading name="box" />
           <span elNavLabel>Components</span>
           <el-nav-item value="button" label="Button" />
           <el-nav-item value="input" label="Input" />
@@ -156,15 +156,15 @@ export const Sizes: Story = {
       <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start">
         <el-nav appearance="soft" size="sm" value="inbox" ariaLabel="Small" style="max-width: 14rem">
           <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-          <el-nav-item value="sent" icon="paper-plane" label="Sent" />
+          <el-nav-item value="sent" icon="send" label="Sent" />
         </el-nav>
         <el-nav appearance="soft" size="md" value="inbox" ariaLabel="Medium" style="max-width: 14rem">
           <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-          <el-nav-item value="sent" icon="paper-plane" label="Sent" />
+          <el-nav-item value="sent" icon="send" label="Sent" />
         </el-nav>
         <el-nav appearance="soft" size="lg" value="inbox" ariaLabel="Large" style="max-width: 14rem">
           <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-          <el-nav-item value="sent" icon="paper-plane" label="Sent" />
+          <el-nav-item value="sent" icon="send" label="Sent" />
         </el-nav>
       </div>
     `,
@@ -191,13 +191,13 @@ export const ItemSlots: Story = {
             elNavActions
             variant="ghost"
             size="sm"
-            iconStart="ellipsis-vertical"
+            iconStart="more-vertical"
             ariaLabel="Inbox actions"
           />
         </el-nav-item>
         <el-nav-item value="starred" icon="star" label="Starred" />
-        <el-nav-item value="sent" icon="paper-plane" label="Sent" />
-        <el-nav-item value="drafts" icon="file-lines" label="Drafts">
+        <el-nav-item value="sent" icon="send" label="Sent" />
+        <el-nav-item value="drafts" icon="file-text" label="Drafts">
           <el-badge elNavBadge [count]="3" size="sm" color="neutral" />
         </el-nav-item>
       </el-nav>
@@ -222,7 +222,7 @@ export const Badges: Story = {
             <el-badge elNavBadge [count]="24" size="sm" color="neutral" />
           </el-nav-item>
           <el-nav-item value="starred" icon="star" label="Starred" />
-          <el-nav-item value="drafts" icon="file-lines" label="Drafts">
+          <el-nav-item value="drafts" icon="file-text" label="Drafts">
             <el-badge elNavBadge [count]="3" size="sm" color="neutral" />
           </el-nav-item>
         </el-nav>
@@ -233,7 +233,7 @@ export const Badges: Story = {
           ariaLabel="Project"
           style="max-width: 16rem"
         >
-          <el-nav-item value="overview" icon="house" label="Overview" />
+          <el-nav-item value="overview" icon="home" label="Overview" />
           <el-nav-item value="analytics" icon="chart-line" label="Analytics" />
           <el-nav-item value="observability" icon="bell" label="Observability">
             <el-badge elNavBadge content="NEW" size="sm" />
@@ -268,7 +268,7 @@ export const Badges: Story = {
       <el-nav-item value="installation" label="Installation" />
 
       <el-nav-item value="components">
-        <el-icon elNavLeading name="cubes" />
+        <el-icon elNavLeading name="box" />
         <span elNavLabel>Components</span>
         <el-nav-item value="button" label="Button" />
         <el-nav-item value="input" label="Input" />
@@ -377,8 +377,8 @@ export const Disabled: Story = {
         ariaLabel="Account"
         style="max-width: 16rem"
       >
-        <el-nav-item value="overview" icon="house" label="Overview" />
-        <el-nav-item value="billing" icon="file-lines" label="Billing" disabled />
+        <el-nav-item value="overview" icon="home" label="Overview" />
+        <el-nav-item value="billing" icon="file-text" label="Billing" disabled />
       </el-nav>
     `,
   }),
@@ -406,7 +406,7 @@ export const LongContent: Story = {
             elNavActions
             variant="ghost"
             size="sm"
-            iconStart="ellipsis-vertical"
+            iconStart="more-vertical"
             ariaLabel="More actions"
           />
         </el-nav-item>
@@ -428,7 +428,7 @@ export const InDrawer: Story = {
           ariaLabel="Mail"
         >
           <el-nav-item value="inbox" icon="inbox" label="Inbox" />
-          <el-nav-item value="sent" icon="paper-plane" label="Sent" />
+          <el-nav-item value="sent" icon="send" label="Sent" />
         </el-nav>
       </el-drawer>
     `,
@@ -467,7 +467,7 @@ export const Interactions: Story = {
             elNavActions
             variant="ghost"
             size="sm"
-            iconStart="ellipsis-vertical"
+            iconStart="more-vertical"
             ariaLabel="Inbox actions"
             data-testid="inbox-actions"
           />

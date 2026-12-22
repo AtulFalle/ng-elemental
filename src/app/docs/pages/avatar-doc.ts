@@ -68,7 +68,7 @@ ui/avatar/avatar.scss`;
 <el-avatar size="md" alt="Unassigned" />
 <el-avatar size="lg" alt="Unassigned" />`;
 
-  protected readonly iconCode = `<el-avatar icon="robot" alt="Release bot" />
+  protected readonly iconCode = `<el-avatar icon="bot" alt="Release bot" />
 <el-avatar icon="users" alt="Billing team" />
 <el-avatar icon="headset" alt="Support queue" />`;
 
