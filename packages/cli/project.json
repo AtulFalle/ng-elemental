@@ -275,6 +275,31 @@
             "output": "registry/stat"
           },
           {
+            "glob": "scale.ts",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart-legend.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart-tooltip.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart-table.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
             "glob": "container.{ts,html,scss}",
             "input": "packages/ui/src/lib/container",
             "output": "registry/container"

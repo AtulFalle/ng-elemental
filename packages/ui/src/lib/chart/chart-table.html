@@ -1,0 +1,31 @@
+<table class="el-chart-table__table">
+  <caption class="el-chart-table__caption">
+    {{ caption() }}
+  </caption>
+  <thead>
+    <tr>
+      @for (column of columns(); track $index) {
+      <th
+        class="el-chart-table__cell"
+        [class.el-chart-table__cell--value]="!$first"
+        scope="col"
+      >
+        {{ column }}
+      </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track $index) {
+    <tr>
+      @for (cell of row; track $index) { @if ($first) {
+      <th class="el-chart-table__cell" scope="row">{{ cell }}</th>
+      } @else {
+      <td class="el-chart-table__cell el-chart-table__cell--value">
+        {{ cell }}
+      </td>
+      } }
+    </tr>
+    }
+  </tbody>
+</table>

@@ -198,6 +198,17 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['stat'],
   },
   {
+    name: 'chart',
+    assetGlobs: [
+      'scale.ts',
+      'chart.{ts,html,scss}',
+      'chart-legend.{ts,html,scss}',
+      'chart-tooltip.{ts,html,scss}',
+      'chart-table.{ts,html,scss}',
+    ],
+    requiredBasenames: ['scale', 'chart', 'chart-legend', 'chart-tooltip', 'chart-table'],
+  },
+  {
     name: 'container',
     assetGlobs: ['container.{ts,html,scss}'],
     requiredBasenames: ['container'],

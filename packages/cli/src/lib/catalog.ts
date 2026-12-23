@@ -464,6 +464,27 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'chart',
+    kind: 'component',
+    title: 'Chart',
+    description:
+      'Bar or line chart over categories, drawn in SVG with no chart library. Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8. scale.ts exports the scale, tick and path functions for your own charts.',
+    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
+    selectors: ['el-chart', 'el-chart-legend', 'el-chart-tooltip', 'el-chart-table'],
+    classNames: ['ElChart', 'ElChartLegend', 'ElChartTooltip', 'ElChartTable'],
+    usage: `<el-chart
+  label="Invoices paid per month"
+  [data]="months"
+  [series]="[{ key: 'paid', label: 'Paid' }]"
+  xKey="month"
+  xLabel="Month"
+/>`,
+    registryDependencies: ['theme'],
+    npmDependencies: [],
+    docsPath: '/components/chart',
+    category: 'components',
+  },
+  {
     name: 'container',
     kind: 'component',
     title: 'Container',

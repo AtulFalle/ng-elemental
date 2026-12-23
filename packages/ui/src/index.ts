@@ -193,6 +193,39 @@ export {
   type ElStatSize,
   type ElStatTrend,
 } from './lib/stat/stat';
+export {
+  ElChart,
+  type ElChartDatum,
+  type ElChartFormat,
+  type ElChartSeries,
+  type ElChartType,
+} from './lib/chart/chart';
+export {
+  ElChartLegend,
+  type ElChartLegendItem,
+  type ElChartLegendMarker,
+} from './lib/chart/chart-legend';
+export {
+  ElChartTooltip,
+  type ElChartTooltipRow,
+} from './lib/chart/chart-tooltip';
+export { ElChartTable } from './lib/chart/chart-table';
+export {
+  bandIndexAt,
+  bandScale,
+  barPath,
+  chartColor,
+  EL_CHART_COLOR_COUNT,
+  linearScale,
+  linePath,
+  niceDomain,
+  niceStep,
+  niceTicks,
+  tickCountFor,
+  tickLabelStep,
+  valueExtent,
+  type ElChartBand,
+} from './lib/chart/scale';
 export { ElContainer, type ElContainerSize } from './lib/container/container';
 export {
   ElStack,

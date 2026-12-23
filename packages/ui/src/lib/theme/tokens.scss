@@ -56,6 +56,18 @@
   --el-color-info-container: light-dark(#dbeafe, #1e3a8a);
   --el-color-on-info-container: light-dark(#1e3a8a, #dbeafe);
 
+  // Chart series, in this order. Neighbours stay apart for red-green and
+  // blue-yellow colour blindness, and each has 3:1 on surface in its mode.
+  // Re-check the order if you change a hue.
+  --el-color-chart-1: light-dark(#257de0, #338ced);
+  --el-color-chart-2: light-dark(#e0621f, #e76624);
+  --el-color-chart-3: light-dark(#009e80, #00a888);
+  --el-color-chart-4: light-dark(#c48600, #d28e05);
+  --el-color-chart-5: light-dark(#e2508c, #e24d8b);
+  --el-color-chart-6: light-dark(#008a17, #0aac23);
+  --el-color-chart-7: light-dark(#6a4ce2, #9887ef);
+  --el-color-chart-8: light-dark(#ec4647, #eb6263);
+
   --el-color-surface: light-dark(#ffffff, #0a0a0a);
   --el-color-on-surface: light-dark(#171717, #fafafa);
   --el-color-on-surface-variant: light-dark(#666666, #a3a3a3);
