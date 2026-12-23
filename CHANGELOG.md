@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Smaller styles for `ElChip`, `ElBadge` and `ElNavItem` (chip 5.5 → 4.7 kB, badge 4.8 → 4.3 kB, nav item 5.5 → 5.3 kB compiled), with no visual change: the chip's status colours share one `el-chip--tone` class, badge colours and the badge's position in right-to-left layouts come from custom properties, and the nav item's muted colours from one `--el-nav-muted` property
 - CLI output fits 80 columns. After `add`, a long import puts one name per line, a long example tag puts one attribute per line, and the text says the import path is relative to `src/app` and which class goes in the component's `imports`. `init` without a global stylesheet lists each place it looked (`src/styles.scss`, `src/styles.css`, the `styles` entry of `angular.json` / `project.json`) and points to `--styles`. `--help` is shorter, lists the options and no longer has an incomplete list of components (use `list`)
 - `ElDatePicker` and `ElDateRangePicker`: typing a day, month and year that is not a date keeps the text and shows the error state. It used to be replaced by the last value, and `31-02-2026` used to become `28-02-2026`. Emptying all three fields clears the value (or that end of the range); it used to bring the last value back
 
