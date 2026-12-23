@@ -1,0 +1,136 @@
+@if (legend() && series().length > 1 && !empty()) {
+<el-chart-legend
+  class="el-chart__legend"
+  [items]="legendItems()"
+  [marker]="type() === 'line' ? 'line' : 'square'"
+/>
+} @if (empty()) {
+<div class="el-chart__empty">{{ emptyText() }}</div>
+} @else {
+<div class="el-chart__body">
+  <div class="el-chart__y-axis" aria-hidden="true">
+    <div class="el-chart__y-sizer">
+      @for (tick of yTicks(); track tick.value) {
+      <span>{{ tick.label }}</span>
+      }
+    </div>
+    @for (tick of yTicks(); track tick.value) {
+    <span class="el-chart__y-label" [style.top.%]="tick.percent"
+      >{{ tick.label }}</span
+    >
+    }
+  </div>
+  <div
+    #plot
+    class="el-chart__plot"
+    tabindex="0"
+    role="group"
+    [attr.aria-label]="label()"
+    [attr.aria-describedby]="hintId"
+    (pointerdown)="onPointer($event)"
+    (pointermove)="onPointer($event)"
+    (pointerleave)="onPointerLeave()"
+    (focus)="onFocus()"
+    (blur)="onBlur()"
+    (keydown)="onKeydown($event)"
+  >
+    <svg
+      class="el-chart__svg"
+      aria-hidden="true"
+      focusable="false"
+      preserveAspectRatio="none"
+      [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+    >
+      @if (grid()) { @for (tick of yTicks(); track tick.value) {
+      <line
+        class="el-chart__grid"
+        x1="0"
+        [attr.x2]="width()"
+        [attr.y1]="tick.y"
+        [attr.y2]="tick.y"
+      />
+      } } @if (activeBand(); as band) { @if (type() === 'bar') {
+      <rect
+        class="el-chart__highlight"
+        y="0"
+        [attr.x]="band.start"
+        [attr.width]="band.width"
+        [attr.height]="height()"
+      />
+      } @else {
+      <line
+        class="el-chart__crosshair"
+        y1="0"
+        [attr.x1]="band.centre"
+        [attr.x2]="band.centre"
+        [attr.y2]="height()"
+      />
+      } }
+      <line
+        class="el-chart__baseline"
+        x1="0"
+        [attr.x2]="width()"
+        [attr.y1]="baseline()"
+        [attr.y2]="baseline()"
+      />
+      @for (mark of marks(); track mark.key) { @if (type() === 'bar') {
+      <path class="el-chart__bar" [attr.d]="mark.d" [attr.fill]="mark.color" />
+      } @else {
+      <path
+        class="el-chart__line"
+        [attr.d]="mark.d"
+        [attr.stroke]="mark.color"
+      />
+      } } @for (dot of activeDots(); track dot.key) {
+      <circle
+        class="el-chart__dot"
+        r="4"
+        [attr.cx]="dot.x"
+        [attr.cy]="dot.y"
+        [attr.fill]="dot.color"
+      />
+      }
+    </svg>
+    @if (tooltipPlacement(); as place) {
+    <el-chart-tooltip
+      class="el-chart__tooltip"
+      [heading]="categories()[active() ?? 0]"
+      [rows]="tooltipRows()"
+      [style.max-width]="
+        place.room === null
+          ? null
+          : 'min(16rem, calc(' + place.room + 'px - 1rem))'
+      "
+      [style.inset-inline-start]="
+        place.start === null ? null : 'calc(' + place.start + '% + 0.5rem)'
+      "
+      [style.inset-inline-end]="
+        place.end === null ? null : 'calc(' + place.end + '% + 0.5rem)'
+      "
+    />
+    }
+  </div>
+  <div #xAxis class="el-chart__x-axis" aria-hidden="true">
+    @for (tick of xLabels(); track $index) {
+    <span
+      class="el-chart__x-label"
+      [class.el-chart__x-label--hidden]="tick.hidden"
+      [style.inset-inline-start.%]="tick.percent"
+      >{{ tick.label }}</span
+    >
+    }
+  </div>
+</div>
+<span class="el-chart__sr-only" [id]="hintId"
+  >Left and right arrow keys move between points. Home and End go to the first
+  and last.</span
+>
+<div class="el-chart__sr-only" aria-live="polite">{{ announcement() }}</div>
+}
+<el-chart-table
+  class="el-chart__table"
+  [caption]="label()"
+  [columns]="tableColumns()"
+  [rows]="tableRows()"
+  [visible]="showTable()"
+/>
