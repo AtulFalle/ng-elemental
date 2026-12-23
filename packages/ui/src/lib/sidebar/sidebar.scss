@@ -10,11 +10,7 @@
   height: var(--el-sidebar-height);
   color: var(--el-color-on-surface);
   font-family: var(--el-font-sans);
-  transition: width var(--el-sidebar-transition);
-
-  --el-sidebar-transition: calc(
-      var(--el-duration-normal) * var(--el-motion-scale)
-    )
+  transition: width calc(var(--el-duration-normal) * var(--el-motion-scale))
     var(--el-ease-standard);
 }
 
@@ -67,13 +63,13 @@
     padding: var(--el-space-2);
   }
 
-  &__header:not(:has(> *)),
-  &__footer:not(:has(> *)) {
+  &__header:empty,
+  &__footer:empty {
     display: none;
   }
 
   &__scroll {
-    flex: 1 1 0;
+    flex: 1;
     min-height: 0;
     padding: var(--el-space-2);
     overflow: hidden auto;
@@ -104,25 +100,22 @@
   &__indicator {
     position: absolute;
     z-index: -1;
-    top: 0;
-    left: 0;
+    inset: 0 auto auto 0;
     width: var(--el-indicator-width);
     height: var(--el-indicator-height);
     border-radius: var(--el-radius-sm);
     background: var(--el-color-surface-container-high);
-    pointer-events: none;
-    transform: translate(var(--el-indicator-x), var(--el-indicator-y));
+    translate: var(--el-indicator-x) var(--el-indicator-y);
   }
 
-  &__items[data-el-sliding] > &__indicator {
-    transition-duration: calc(
-      var(--el-duration-normal) * var(--el-motion-scale)
-    );
-    transition-property: transform, width, height;
-    transition-timing-function: var(--el-ease-emphasized);
+  [data-el-sliding] > &__indicator {
+    transition: calc(var(--el-duration-normal) * var(--el-motion-scale))
+      var(--el-ease-emphasized);
+    transition-property: translate, width, height;
   }
 
-  &__nav:is(:hover, :focus-within) &__scroll {
+  // The host holds only the panel (or the sheet), so hovering it is hovering the nav.
+  @at-root :host(:is(:hover, :focus-within)) &__scroll {
     scrollbar-color: color-mix(
         in srgb,
         var(--el-color-on-surface-variant) 45%,
@@ -136,9 +129,9 @@
     --el-sheet-max-width: calc(100vw - 3rem);
   }
 
+  // The sheet already sets the text colour.
   &__sheet-content {
     height: 100%;
-    color: var(--el-color-on-surface);
   }
 
   &__tip {
@@ -146,7 +139,7 @@
     display: flex;
     width: max-content;
     pointer-events: none;
-    transform: translateY(-50%);
+    translate: 0 -50%;
   }
 }
 
@@ -202,8 +195,7 @@
   .el-sidebar__scroll {
     mask-image: linear-gradient(
       transparent,
-      black var(--el-sidebar-fade-start),
-      black calc(100% - var(--el-sidebar-fade-end)),
+      black var(--el-sidebar-fade-start) calc(100% - var(--el-sidebar-fade-end)),
       transparent
     );
     animation: el-sidebar-fade linear both;
@@ -211,9 +203,9 @@
   }
 }
 
+// Both properties start and end at their initial value, 0, which needs no keyframe.
 @keyframes el-sidebar-fade {
   0% {
-    --el-sidebar-fade-start: 0px;
     --el-sidebar-fade-end: 2rem;
   }
 
@@ -227,6 +219,5 @@
 
   100% {
     --el-sidebar-fade-start: 2rem;
-    --el-sidebar-fade-end: 0px;
   }
 }

@@ -75,6 +75,10 @@ export class ElChip {
     [`el-chip--${this.color()}`]: this.color() !== 'neutral',
     // One class for every status colour, so the styles list each combination once.
     'el-chip--tone': this.color() !== 'neutral',
+    // A status colour on a filled, elevated or selected chip, which all fill with the container colour.
+    'el-chip--tone-solid':
+      this.color() !== 'neutral' &&
+      (this.surface() !== 'outlined' || this.isSelected()),
   }));
 
   protected onChipClick(): void {
