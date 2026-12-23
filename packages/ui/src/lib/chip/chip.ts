@@ -73,6 +73,8 @@ export class ElChip {
     'el-chip--disabled': this.disabled(),
     'el-chip--with-icon-start': !!this.startIcon(),
     [`el-chip--${this.color()}`]: this.color() !== 'neutral',
+    // One class for every status colour, so the styles list each combination once.
+    'el-chip--tone': this.color() !== 'neutral',
   }));
 
   protected onChipClick(): void {
