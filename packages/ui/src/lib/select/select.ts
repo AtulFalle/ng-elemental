@@ -11,7 +11,9 @@ import {
   Injector,
   input,
   model,
+  output,
   signal,
+  viewChild,
 } from '@angular/core';
 import type {
   ElSelectable,
@@ -25,6 +27,15 @@ import { ElSelectValue } from './select-value';
 
 export type ElSelectSize = 'sm' | 'md' | 'lg';
 export type ElSelectValueModel = string | string[];
+
+/**
+ * A validation error as Angular signal forms pass it to a control: a `kind` such as
+ * `required`, and an optional `message`.
+ */
+export interface ElSelectError {
+  readonly kind: string;
+  readonly message?: string;
+}
 
 export { ElSelectGroup } from './select-group';
 export { ElSelectItem } from './select-item';
@@ -50,10 +61,12 @@ export {
     '[class.el-select--lg]': 'size() === "lg"',
     '[class.el-select--open]': 'open()',
     '[class.el-select--disabled]': 'disabled()',
-    '[class.el-select--error]': 'error()',
+    '[class.el-select--readonly]': 'readonly()',
+    '[class.el-select--error]': 'showError()',
     '[class.el-select--multiple]': 'multiple()',
     '(document:click)': 'onDocumentClick($event)',
     '(document:keydown)': 'onDocumentKeydown($event)',
+    '(focusout)': 'onFocusOut($event)',
   },
 })
 export class ElSelect implements ElSelectContext {
@@ -64,22 +77,55 @@ export class ElSelect implements ElSelectContext {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
 
+  /**
+   * The selected value, or the list of values with `multiple`. Two-way with `[(value)]`,
+   * and the value Angular forms read and write: the select is a signal forms
+   * `FormValueControl`, so `[formField]`, `formControlName`, `[formControl]` and `ngModel`
+   * bind to it without a `ControlValueAccessor`. `null` (as `reset()` writes it) means
+   * nothing is selected.
+   */
   readonly value = model<ElSelectValueModel>('');
   readonly multiple = input(false, { transform: booleanAttribute });
   readonly size = input<ElSelectSize>('md');
   readonly placeholder = input('Select');
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Shows the error state now, whatever the form says. */
   readonly error = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms. The error state shows once the control is also `touched`. */
+  readonly invalid = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms: the list was closed, or focus left the select, at least once. */
+  readonly touched = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms: the value was changed by the user. */
+  readonly dirty = input(false, { transform: booleanAttribute });
+  /** Set by Angular signal forms; read them with `errors()` to show messages. */
+  readonly errors = input<readonly ElSelectError[]>([]);
+  /** A value has to be picked. Sets `aria-required` on the trigger. */
+  readonly required = input(false, { transform: booleanAttribute });
+  /** The trigger can be focused and read, but the list does not open. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input('');
   readonly ariaDescribedby = input('');
 
+  /**
+   * Fires when the list closes, or when focus leaves the closed select, so forms mark it
+   * touched. Opening the list does not count.
+   */
+  readonly touch = output<void>();
+
+  private readonly triggerRef =
+    viewChild<ElementRef<HTMLButtonElement>>('trigger');
   private readonly valueTemplate = contentChild(ElSelectValue);
   private readonly registered = signal<ElSelectable[]>([]);
   protected readonly open = signal(false);
   private readonly activeOptionId = signal<string | null>(null);
 
   protected readonly listboxId = `el-select-listbox-${ElSelect.nextId++}`;
+
+  /** `error`, or an invalid value the user has already left. */
+  readonly showError = computed(
+    () => this.error() || (this.invalid() && this.touched()),
+  );
 
   protected readonly selectedOptions = computed((): ElSelectOptionView[] => {
     const selected = new Set(this.selectedValues());
@@ -140,7 +186,7 @@ export class ElSelect implements ElSelectContext {
   }
 
   select(itemValue: string): void {
-    if (this.disabled()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
 
@@ -150,11 +196,17 @@ export class ElSelect implements ElSelectContext {
     }
 
     this.value.set(itemValue);
+    const focusInside = this.elementRef.nativeElement.contains(
+      document.activeElement,
+    );
     this.closePanel();
+    if (focusInside) {
+      this.focus();
+    }
   }
 
   toggle(itemValue: string): void {
-    if (this.disabled()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
 
@@ -168,7 +220,7 @@ export class ElSelect implements ElSelectContext {
   }
 
   selectAll(): void {
-    if (this.disabled() || !this.multiple()) {
+    if (this.disabled() || this.readonly() || !this.multiple()) {
       return;
     }
 
@@ -178,7 +230,7 @@ export class ElSelect implements ElSelectContext {
   }
 
   unselectAll(): void {
-    if (this.disabled() || !this.multiple()) {
+    if (this.disabled() || this.readonly() || !this.multiple()) {
       return;
     }
 
@@ -187,7 +239,7 @@ export class ElSelect implements ElSelectContext {
 
   protected toggleOpen(event: Event): void {
     event.stopPropagation();
-    if (this.disabled()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
 
@@ -200,7 +252,7 @@ export class ElSelect implements ElSelectContext {
   }
 
   protected onTriggerKeydown(event: KeyboardEvent): void {
-    if (this.disabled()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
 
@@ -273,16 +325,40 @@ export class ElSelect implements ElSelectContext {
   onDocumentKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && this.open()) {
       event.preventDefault();
+      const focusInside = this.elementRef.nativeElement.contains(
+        document.activeElement,
+      );
       this.closePanel();
+      if (focusInside) {
+        this.focus();
+      }
     }
   }
 
+  protected onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && this.elementRef.nativeElement.contains(next)) {
+      return;
+    }
+    if (this.open()) {
+      this.closePanel();
+      return;
+    }
+    this.touch.emit();
+  }
+
+  /** Focuses the trigger. Signal forms call this to focus the first invalid control. */
+  focus(options?: FocusOptions): void {
+    this.triggerRef()?.nativeElement.focus(options);
+  }
+
   private selectedValues(): string[] {
-    const value = this.value();
+    // Forms write `null` on reset; treat it, like '', as nothing selected.
+    const value = this.value() as ElSelectValueModel | null | undefined;
     if (Array.isArray(value)) {
       return value;
     }
-    return value === '' ? [] : [value];
+    return value === '' || value == null ? [] : [value];
   }
 
   private setMultipleValue(values: string[]): void {
@@ -305,8 +381,12 @@ export class ElSelect implements ElSelectContext {
   }
 
   private closePanel(): void {
+    if (!this.open()) {
+      return;
+    }
     this.open.set(false);
     this.activeOptionId.set(null);
+    this.touch.emit();
   }
 
   private focusItemAt(items: readonly ElSelectable[], index: number): void {

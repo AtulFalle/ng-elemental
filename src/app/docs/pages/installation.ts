@@ -14,11 +14,12 @@ import { ScrollFocus } from '../ui/scroll-focus';
 export class InstallationPage {
   protected readonly initCode = `npx @ng-elemental/cli init`;
 
-  // Printed by @ng-elemental/cli 1.2.0 in a project with src/styles.scss.
+  // Printed by init --yes in a project with src/styles.scss.
   protected readonly initOutput = `Created elemental.json
 Components directory: src/app/ui
 Added theme to src/app/ui/theme
-Updated src/styles.scss with theme tokens
+Added Inter to src/app/ui/font-inter (self-hosted, OFL licence included)
+Updated src/styles.scss with theme tokens and the font
 
 Next steps:
   1. Edit the BRAND block in src/app/ui/theme/tokens.scss
@@ -30,12 +31,6 @@ Next steps:
   protected readonly configCode = `{
   "componentsDir": "libs/ui/src/lib"
 }`;
-
-  protected readonly fontLinkCode = `<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link
-  rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-/>`;
 
   protected readonly fontOverrideCode = `// src/styles.scss
 @use './app/ui/theme/tokens';
@@ -68,15 +63,15 @@ export const appConfig: ApplicationConfig = {
 
   protected readonly addCode = `npx @ng-elemental/cli add button`;
 
-  // Printed by @ng-elemental/cli 1.2.0 the first time a component needs icon.
+  // What the CLI prints the first time a component needs icon.
   protected readonly addOutput = `Added icon to src/app/ui/icon (needed by button)
 Added button to src/app/ui/button
 
-Import it in your component:
+Import it in a component (the path is relative to src/app):
 
   import { ElButton } from './ui/button/button';
 
-Then use:
+Add ElButton to the component's imports, then use it in the template:
 
   <el-button variant="primary" iconStart="plus">Add item</el-button>`;
 }

@@ -1,5 +1,12 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
+import { form, FormField, minDate, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElDatePicker } from '@ng-elemental/ui/datepicker/date-picker';
 import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -15,6 +22,8 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    FormField,
+    ElButton,
     ElDatePicker,
     ElFormError,
     ElTabs,
@@ -39,6 +48,78 @@ export class DatepickerDocPage {
   protected readonly delivery = signal<Date | null>(null);
   protected readonly firstDay = new Date(2027, 0, 4);
   protected readonly lastDay = new Date(2027, 0, 22);
+
+  private readonly leaseModel = signal<{ start: Date | null }>({ start: null });
+  protected readonly lease = form(this.leaseModel, (path) => {
+    required(path.start, { message: 'Choose the first day of the lease.' });
+    minDate(path.start, new Date(2027, 0, 1), {
+      message: 'Leases in this building start in 2027.',
+    });
+  });
+  protected readonly leaseSent = signal('');
+  protected readonly leaseError = computed(() => {
+    const field = this.lease.start();
+    return field.touched() && field.invalid()
+      ? (field.errors()[0]?.message ?? '')
+      : '';
+  });
+
+  protected sendLease(event: Event): void {
+    event.preventDefault();
+    this.lease().markAsTouched();
+    const first = this.lease().errorSummary()[0];
+    if (first) {
+      first.fieldTree().focusBoundControl();
+      return;
+    }
+    const start = this.leaseModel().start as Date;
+    this.leaseSent.set(
+      `Lease sent, starting ${start.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`,
+    );
+  }
+
+  protected readonly formCode = `<form novalidate (submit)="send($event)">
+  <el-date-picker
+    [formField]="lease.start"
+    placeholder="Choose a day"
+    ariaLabel="Lease starts, required"
+  />
+  @if (startError(); as message) {
+    <el-form-error>{{ message }}</el-form-error>
+  }
+  <el-button type="submit" size="sm">Send lease</el-button>
+</form>
+
+// component
+import { form, FormField, minDate, required } from '@angular/forms/signals';
+
+model = signal<{ start: Date | null }>({ start: null });
+lease = form(this.model, (path) => {
+  required(path.start, { message: 'Choose the first day of the lease.' });
+  minDate(path.start, new Date(2027, 0, 1), { message: 'Leases in this building start in 2027.' });
+});
+startError = computed(() => {
+  const field = this.lease.start();
+  // Text that is not a date arrives here as { kind: 'parse', message: '31-02-2027 is not a date. …' }
+  return field.touched() && field.invalid() ? field.errors()[0]?.message ?? '' : '';
+});
+
+send(event: Event) {
+  event.preventDefault();
+  this.lease().markAsTouched();
+  this.lease().errorSummary()[0]?.fieldTree().focusBoundControl();
+}`;
+
+  protected readonly otherFormsCode = `<!-- Reactive forms: new FormControl<Date | null>(null, Validators.required) -->
+<form [formGroup]="lease">
+  <el-date-picker formControlName="start" ariaLabel="Lease starts, required" />
+</form>
+<!-- lease.controls.start.errors?.['parse'] is set while the typed text is not a date -->
+
+<!-- Template-driven forms -->
+<form>
+  <el-date-picker name="start" [(ngModel)]="start" required ariaLabel="Lease starts, required" />
+</form>`;
 
   protected readonly addCode = `npx @ng-elemental/cli add datepicker`;
 
@@ -104,7 +185,7 @@ lastDay = new Date(2027, 0, 22);`;
       type: 'Date | null',
       default: 'null',
       description:
-        'The picked day and time. Bind [(value)].',
+        'The picked day and time, in local time. Bind [(value)], or bind it to a form.',
     },
     {
       name: 'mode',
@@ -128,13 +209,13 @@ lastDay = new Date(2027, 0, 22);`;
       name: 'min',
       type: 'Date | null',
       default: 'null',
-      description: 'First day that can be picked.',
+      description: 'First day that can be picked. Signal forms set it from minDate().',
     },
     {
       name: 'max',
       type: 'Date | null',
       default: 'null',
-      description: 'Last day that can be picked.',
+      description: 'Last day that can be picked. Signal forms set it from maxDate().',
     },
     {
       name: 'locale',
@@ -165,7 +246,33 @@ lastDay = new Date(2027, 0, 22);`;
       type: 'boolean',
       default: 'false',
       description:
-        'Error border and aria-invalid.',
+        'Error border and aria-invalid now, whatever the form says.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'The trigger can be focused and read, but the panel does not open.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the control is invalid and touched, or while typed text is not a date.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'Set by Angular forms. Say "required" in ariaLabel too.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElDatePickerError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind (required, minDate, parse …) and an optional message.',
     },
     {
       name: 'ariaLabel',

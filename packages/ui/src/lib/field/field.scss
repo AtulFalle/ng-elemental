@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  min-width: 0;
+  font-family: var(--el-font-sans);
+}
+
+/* The horizontal layout depends on the field's own width. A size container cannot take
+   its width from its content, so a horizontal field fills its row. */
+:host(.el-field--horizontal) {
+  container-type: inline-size;
+  inline-size: 100%;
+}
+
+.el-field {
+  &__layout {
+    display: block;
+  }
+
+  &__label {
+    display: inline-flex;
+    gap: var(--el-space-1);
+    align-items: baseline;
+    margin-block-end: var(--el-space-2);
+    color: var(--el-color-on-surface);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__required {
+    color: var(--el-color-error);
+  }
+
+  &__body {
+    min-width: 0;
+  }
+
+  &__description {
+    margin: var(--el-space-1) 0 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  &__error {
+    margin: var(--el-space-1) 0 0;
+    color: var(--el-color-error);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+}
+
+/* Beside the control only when the field is wide enough to keep both readable. */
+@container (min-width: 32rem) {
+  :host(.el-field--horizontal) .el-field__layout {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+    gap: var(--el-space-4);
+    align-items: start;
+  }
+
+  :host(.el-field--horizontal) .el-field__label {
+    margin-block: 0;
+    padding-block-start: 0.5rem;
+  }
+}

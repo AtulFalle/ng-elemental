@@ -70,11 +70,11 @@ Kept your card.scss. To take the new version instead:
 
   protected readonly addIconOutput = `Added calendar-check to src/app/ui/icon/icons.ts
 
-Import it in your component:
+Import it in a component (the path is relative to src/app):
 
   import { elIconCalendarCheck } from './ui/icon/icons';
 
-Then use:
+Pass it to el-icon:
 
   <el-icon [icon]="elIconCalendarCheck" />`;
 

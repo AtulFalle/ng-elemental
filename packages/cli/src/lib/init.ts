@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { copyRegistryComponent } from './add';
 import {
@@ -9,8 +9,18 @@ import {
   readConfig,
   writeConfig,
 } from './config';
-import { isInteractive, promptText, promptYesNo } from './prompt';
-import { buildStylesSnippet, detectStylesPath, patchStylesFile, toTokensUsePath } from './styles';
+import { isInteractive, promptChoice, promptText, promptYesNo } from './prompt';
+import {
+  buildStylesSnippet,
+  findStylesPath,
+  patchStylesFile,
+  sanitizeFontFamily,
+  buildFontSnippet,
+  stylesHaveFont,
+  toTokensUsePath,
+  type FontChoice,
+} from './styles';
+import { wrapText } from './format';
 
 export interface InitOptions {
   cwd: string;
@@ -19,6 +29,9 @@ export interface InitOptions {
   skipTheme?: boolean;
   styles?: string;
   quiet?: boolean;
+  /** `inter` (self-hosted, the default), `system`, or `custom` with `fontFamily`. */
+  font?: FontChoice['kind'];
+  fontFamily?: string;
 }
 
 export interface InitResult {
@@ -27,6 +40,7 @@ export interface InitResult {
   themeInstalled: boolean;
   stylesPath?: string;
   stylesPatched: boolean;
+  font?: FontChoice;
 }
 
 export async function initCommand(options: InitOptions): Promise<InitResult> {
@@ -39,7 +53,7 @@ export async function initCommand(options: InitOptions): Promise<InitResult> {
 
   if (!isAngularProject(cwd)) {
     throw new Error(
-      'This does not look like an Angular project. Expected @angular/core in package.json, or angular.json / project.json.',
+      'This does not look like an Angular project.\nExpected @angular/core in package.json, or angular.json / project.json.',
     );
   }
 
@@ -88,19 +102,37 @@ export async function initCommand(options: InitOptions): Promise<InitResult> {
     log(`Theme already installed at ${componentsDir}/theme`);
   }
 
-  const detected = options.styles ?? detectStylesPath(cwd);
+  const font = await chooseFont(options, interactive);
+  if (font.kind === 'inter') {
+    const copiedFont = copyRegistryComponent(cwd, 'font-inter', { skipIfExists: true });
+    log(
+      copiedFont
+        ? `Added Inter to ${componentsDir}/font-inter (self-hosted, OFL licence included)`
+        : `Inter already installed at ${componentsDir}/font-inter`,
+    );
+  }
+
+  const search = options.styles ? undefined : findStylesPath(cwd);
+  const detected = options.styles ?? search?.path;
   const stylesPath =
     options.styles ??
     (detected ? await promptText('Global stylesheet to import tokens', detected, interactive) : undefined);
 
   let stylesPatched = false;
   if (stylesPath && existsSync(join(cwd, stylesPath))) {
-    stylesPatched = patchStylesFile(cwd, stylesPath, componentsDir);
+    stylesPatched = patchStylesFile(cwd, stylesPath, componentsDir, font);
     if (stylesPatched) {
-      log(`Updated ${stylesPath} with theme tokens`);
+      log(`Updated ${stylesPath} with theme tokens and the font`);
+    } else if (!stylesHaveFont(readFileSync(join(cwd, stylesPath), 'utf8'), font)) {
+      const usePath = toTokensUsePath(join(cwd, stylesPath), join(cwd, componentsDir));
+      log(`${stylesPath} already uses the theme tokens. For the font, add after them:`);
+      log(buildFontSnippet(usePath, font));
     }
   } else {
-    printStylesSnippet(cwd, componentsDir, log);
+    const looked = stylesPath
+      ? [`${stylesPath}: not found`]
+      : (search?.looked ?? []);
+    printStylesSnippet(cwd, componentsDir, looked, font, log);
   }
 
   printThemeNextSteps(componentsDir, log);
@@ -111,17 +143,57 @@ export async function initCommand(options: InitOptions): Promise<InitResult> {
     themeInstalled: true,
     stylesPath,
     stylesPatched,
+    font,
   };
+}
+
+const FONT_CHOICES = [
+  { value: 'inter', label: 'Inter, self-hosted (one 48 KB file, no request to another server)' },
+  { value: 'custom', label: 'My own font' },
+  { value: 'system', label: 'The system font (nothing to load)' },
+] as const;
+
+async function chooseFont(options: InitOptions, interactive: boolean): Promise<FontChoice> {
+  const flagFamily = options.fontFamily ? sanitizeFontFamily(options.fontFamily) : '';
+  const kind =
+    options.font ??
+    (flagFamily
+      ? 'custom'
+      : await promptChoice('Font for every component:', FONT_CHOICES, 'inter', interactive));
+
+  if (kind !== 'custom') {
+    return { kind };
+  }
+
+  const family =
+    flagFamily ||
+    (interactive ? sanitizeFontFamily(await promptText('Font family name', '', true)) : '');
+  if (!family) {
+    throw new Error('A font family name is needed for --font custom. Pass --font-family "<name>".');
+  }
+  return { kind: 'custom', family };
 }
 
 function printStylesSnippet(
   cwd: string,
   componentsDir: string,
+  looked: readonly string[],
+  font: FontChoice,
   log: (...args: unknown[]) => void,
 ): void {
   const usePath = toTokensUsePath(join(cwd, 'src/styles.scss'), join(cwd, componentsDir));
-  log('No global stylesheet found. Add this to your styles file (for example src/styles.scss):');
-  log(buildStylesSnippet(usePath));
+  log('');
+  log('No global stylesheet found. Looked for:');
+  for (const place of looked) {
+    log(wrapText(place, { indent: '  - ', hangingIndent: '    ' }));
+  }
+  log('');
+  log(
+    wrapText(
+      'Add these lines to your global stylesheet (the paths assume src/styles.scss), or run init again with --styles <file>:',
+    ),
+  );
+  log(buildStylesSnippet(usePath, font).trimEnd());
 }
 
 function printThemeNextSteps(

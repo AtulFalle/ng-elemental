@@ -13,12 +13,14 @@ import {
   ElSegmentedButton,
   ElSegmentedButtonItem,
 } from '@ng-elemental/ui/segmented-button/segmented-button';
+import { ElSelect, ElSelectItem } from '@ng-elemental/ui/select/select';
 import { ElSheet } from '@ng-elemental/ui/sheet/sheet';
 import { ElStack } from '@ng-elemental/ui/stack/stack';
 import { ElThemeService, type ElThemeMode } from '@ng-elemental/ui/theme/theme';
 import {
   BRAND_TOKEN_GROUPS,
   BRAND_TOKENS,
+  DEFAULT_FONT_SANS,
   PREVIEW_TOKEN_GROUPS,
   type BrandToken,
   type BrandTokenGroup,
@@ -29,6 +31,28 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 
 export type ThemeTokenScope = 'preview' | 'all';
 
+interface FontPreset {
+  value: string;
+  label: string;
+  stack: string;
+}
+
+/** Fonts every system has, so a pick shows at once without loading a file. */
+const FONT_PRESETS: readonly FontPreset[] = [
+  { value: 'inter', label: 'Inter (default)', stack: DEFAULT_FONT_SANS },
+  {
+    value: 'system',
+    label: 'System UI',
+    stack: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  },
+  { value: 'serif', label: 'Serif', stack: "Georgia, 'Times New Roman', serif" },
+  {
+    value: 'mono',
+    label: 'Monospace',
+    stack: "ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace",
+  },
+];
+
 @Component({
   selector: 'app-theme-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +62,8 @@ export type ThemeTokenScope = 'preview' | 'all';
     ElInput,
     ElSegmentedButton,
     ElSegmentedButtonItem,
+    ElSelect,
+    ElSelectItem,
     ElSheet,
     ElStack,
   ],
@@ -53,6 +79,19 @@ export class ThemePanel {
   protected readonly tokenScope = signal<ThemeTokenScope>('preview');
   protected readonly copied = signal(false);
   private readonly hexDraft = signal<Record<string, string>>({});
+  protected readonly fontPresets = FONT_PRESETS;
+  /** What is typed in the font field, kept as typed while the applied stack is cleaned. */
+  private readonly fontDraft = signal<string | null>(null);
+
+  protected readonly fontPreset = computed(
+    () =>
+      FONT_PRESETS.find((preset) => preset.stack === this.docsTheme.fontSans())?.value ??
+      'custom',
+  );
+
+  protected readonly fontText = computed(
+    () => this.fontDraft() ?? this.docsTheme.fontSans(),
+  );
 
   protected readonly displayGroups = computed((): readonly BrandTokenGroup[] =>
     this.tokenScope() === 'all' ? BRAND_TOKEN_GROUPS : PREVIEW_TOKEN_GROUPS,
@@ -103,8 +142,25 @@ export class ThemePanel {
     this.commitColor(token, next.toLowerCase());
   }
 
+  protected onFontPreset(value: string | readonly string[]): void {
+    const preset = FONT_PRESETS.find((item) => item.value === value);
+    if (!preset) {
+      return;
+    }
+    this.fontDraft.set(null);
+    this.docsTheme.setFontSans(preset.stack);
+    this.docsTheme.apply();
+  }
+
+  protected onFontText(value: string): void {
+    this.fontDraft.set(value);
+    this.docsTheme.setFontSans(value);
+    this.docsTheme.apply();
+  }
+
   protected reset(): void {
     this.hexDraft.set({});
+    this.fontDraft.set(null);
     this.docsTheme.reset();
   }
 

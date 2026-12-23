@@ -42,17 +42,21 @@ export function listComponents(kind?: ComponentKind): CatalogEntry[] {
 
 export function formatWireIn(entry: CatalogEntry, importPath: string): string {
   const classList = entry.classNames.join(', ');
-  const lines = [
-    '## Wire it in',
-    '',
-    `import { ${classList} } from '${importPath}';`,
-    '',
-    `@Component({`,
-    `  imports: [${classList}],`,
-    `})`,
-    '',
-    entry.usage,
-  ];
+  // Style-only entries such as font-inter ship no class to import.
+  const lines =
+    entry.classNames.length > 0
+      ? [
+          '## Wire it in',
+          '',
+          `import { ${classList} } from '${importPath}';`,
+          '',
+          `@Component({`,
+          `  imports: [${classList}],`,
+          `})`,
+          '',
+          entry.usage,
+        ]
+      : ['## Wire it in', '', entry.usage];
   if (entry.registryDependencies.length > 0) {
     lines.push('', `alsoAdd: ${entry.registryDependencies.join(', ')}`);
   }

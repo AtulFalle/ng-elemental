@@ -189,6 +189,14 @@
   --el-datepicker-trigger-font-size: 1rem;
 }
 
+:host(.el-date-range-picker--readonly) .el-date-range-picker__trigger {
+  cursor: default;
+}
+
+:host(.el-date-range-picker--readonly) .el-date-range-picker__icon {
+  opacity: 0.5;
+}
+
 :host(.el-date-range-picker--error) .el-date-range-picker__trigger {
   border-color: var(--el-color-error);
 }

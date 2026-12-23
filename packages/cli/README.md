@@ -22,6 +22,8 @@ npx @ng-elemental/cli init
 npx @ng-elemental/cli init --yes                 # non-interactive (default path, installs theme)
 npx @ng-elemental/cli init --path libs/ui --yes  # Nx / custom folder
 npx @ng-elemental/cli init --skip-theme          # tokens later via `add theme`
+npx @ng-elemental/cli init --yes --font system   # system font instead of Inter
+npx @ng-elemental/cli init --yes --font custom --font-family "IBM Plex Sans"
 ```
 
 Default config:
@@ -32,7 +34,17 @@ Default config:
 }
 ```
 
-`init` also appends `@use` of `theme/tokens` and `theme/typography` to `src/styles.scss` when that file exists. Load Inter so `--el-font-sans` resolves.
+`init` also appends `@use` of `theme/tokens` and `theme/typography` to `src/styles.scss` when that file exists.
+
+`init` asks which font every component uses. Nothing is loaded from another server:
+
+| Choice | `--font` | What `init` does |
+| --- | --- | --- |
+| Inter (default) | `inter` | Copies `font-inter` (one variable woff2, Latin, weights 100–900, 48 KB, plus `OFL.txt`) and adds `@use '…/font-inter/inter'` |
+| My own font | `custom` | Asks for the family name (or takes `--font-family`) and sets `--el-font-sans` to it |
+| System font | `system` | Sets `--el-font-sans` to the system UI font stack |
+
+While Inter loads, text uses `Inter Fallback`: a local Arial or Liberation Sans scaled to Inter's metrics (`size-adjust`, `ascent-override`, `descent-override`), so the page does not jump when Inter arrives. `npx @ng-elemental/cli add font-inter` copies the font on its own.
 
 ### `list`
 
@@ -109,9 +121,11 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | Name | Selector | Class |
 | --- | --- | --- |
 | `theme` | — | `ElThemeService` (+ `tokens.scss`) |
+| `font-inter` | — | — (`inter.scss`, one Inter woff2, `OFL.txt`) |
 | `button` | `el-button` | `ElButton` |
 | `label` | `el-label` | `ElLabel` |
 | `form-error` | `el-form-error` | `ElFormError` |
+| `field` | `el-field`, `el-fieldset` | `ElField`, `ElFieldset` |
 | `input` | `el-input` | `ElInput` |
 | `textarea` | `el-textarea` | `ElTextarea` |
 | `checkbox` | `el-checkbox` | `ElCheckbox` |
