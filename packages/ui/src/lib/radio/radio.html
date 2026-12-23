@@ -4,6 +4,7 @@
   [class.el-radio--label-right]="labelPosition() === 'right'"
   [class.el-radio--checked]="checked()"
   [class.el-radio--disabled]="isDisabled()"
+  [class.el-radio--readonly]="readonly()"
 >
   <input
     #input
@@ -13,7 +14,9 @@
     [name]="groupName()"
     [value]="value()"
     [disabled]="isDisabled()"
+    [required]="required()"
     [attr.aria-checked]="checked()"
+    (click)="onInputClick($event)"
     (change)="onInputChange()"
   />
 

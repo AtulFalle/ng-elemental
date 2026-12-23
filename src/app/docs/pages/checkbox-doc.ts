@@ -5,6 +5,8 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { form, FormField, required } from '@angular/forms/signals';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElCheckbox } from '@ng-elemental/ui/checkbox/checkbox';
 import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -26,6 +28,8 @@ interface ExportColumn {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    FormField,
+    ElButton,
     ElCheckbox,
     ElFormError,
     ElTabs,
@@ -47,6 +51,30 @@ export class CheckboxDocPage {
   protected readonly termsAccepted = signal(false);
   protected readonly attachPdf = signal(true);
   protected readonly ccOwner = signal(false);
+
+  private readonly workspaceModel = signal({ terms: false });
+  protected readonly workspace = form(this.workspaceModel, (path) => {
+    required(path.terms, { message: 'Accept the terms to create the workspace.' });
+  });
+  protected readonly created = signal(false);
+  protected readonly termsError = computed(() => {
+    const field = this.workspace.terms();
+    return field.touched() && field.invalid()
+      ? (field.errors()[0]?.message ?? '')
+      : '';
+  });
+
+  protected createWorkspace(event: Event): void {
+    event.preventDefault();
+    this.workspace().markAsTouched();
+    const first = this.workspace().errorSummary()[0];
+    if (first) {
+      this.created.set(false);
+      first.fieldTree().focusBoundControl();
+      return;
+    }
+    this.created.set(true);
+  }
 
   protected readonly exportColumns = signal<ExportColumn[]>([
     { id: 'customer', label: 'Customer', checked: true },
@@ -143,6 +171,45 @@ setAllColumns(checked: boolean) {
   <el-form-error>Accept the terms to create the workspace.</el-form-error>
 }`;
 
+  protected readonly formCode = `<form novalidate (submit)="create($event)">
+  <el-checkbox [formField]="workspace.terms" inputId="dpa-terms">
+    I agree to the data processing terms
+  </el-checkbox>
+  @if (error(); as message) {
+    <el-form-error>{{ message }}</el-form-error>
+  }
+  <el-button type="submit" size="sm">Create workspace</el-button>
+</form>
+
+// component
+import { form, FormField, required } from '@angular/forms/signals';
+
+model = signal({ terms: false });
+workspace = form(this.model, (path) => {
+  required(path.terms, { message: 'Accept the terms to create the workspace.' });
+});
+error = computed(() => {
+  const field = this.workspace.terms();
+  return field.touched() && field.invalid() ? field.errors()[0]?.message ?? '' : '';
+});
+
+create(event: Event) {
+  event.preventDefault();
+  this.workspace().markAsTouched();
+  // Focus the first invalid field
+  this.workspace().errorSummary()[0]?.fieldTree().focusBoundControl();
+}`;
+
+  protected readonly otherFormsCode = `<!-- Reactive forms: terms = new FormControl(false, Validators.requiredTrue) -->
+<form [formGroup]="workspace">
+  <el-checkbox formControlName="terms">I agree to the data processing terms</el-checkbox>
+</form>
+
+<!-- Template-driven forms -->
+<form>
+  <el-checkbox name="terms" [(ngModel)]="terms">I agree to the data processing terms</el-checkbox>
+</form>`;
+
   protected readonly labelLeftCode = `<el-checkbox labelPosition="left" [(checked)]="attachPdf" inputId="attach-pdf">
   Attach PDF to invoice emails
 </el-checkbox>
@@ -179,7 +246,33 @@ setAllColumns(checked: boolean) {
       name: 'error',
       type: 'boolean',
       default: 'false',
-      description: 'Error colour on the box and aria-invalid="true".',
+      description: 'Error colour on the box and aria-invalid="true" now, whatever the form says.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'Native required: the box has to be ticked. Forms set it from their required rule.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'Can be focused but not changed. Sets aria-readonly.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the box is invalid and touched.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElCheckboxError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind and an optional message.',
     },
     {
       name: 'labelPosition',

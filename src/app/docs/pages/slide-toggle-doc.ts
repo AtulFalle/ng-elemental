@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { disabled, form, FormField } from '@angular/forms/signals';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElIcon } from '@ng-elemental/ui/icon/icon';
 import { ElSlideToggle } from '@ng-elemental/ui/slide-toggle/slide-toggle';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -15,6 +17,8 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    FormField,
+    ElButton,
     ElIcon,
     ElSlideToggle,
     ElTabs,
@@ -37,6 +41,22 @@ export class SlideToggleDocPage {
   protected readonly portalAccess = signal(true);
   protected readonly weeklySummary = signal(true);
   protected readonly failedPayments = signal(false);
+
+  private readonly billingModel = signal({ receipts: true, reminder: false });
+  protected readonly billing = form(this.billingModel, (path) => {
+    disabled(path.reminder, ({ valueOf }) =>
+      valueOf(path.receipts) ? false : 'Turn on receipts first',
+    );
+  });
+  protected readonly saved = signal('');
+
+  protected saveBilling(event: Event): void {
+    event.preventDefault();
+    const { receipts, reminder } = this.billingModel();
+    this.saved.set(
+      `Saved: receipts ${receipts ? 'on' : 'off'}, reminder ${receipts && reminder ? 'on' : 'off'}.`,
+    );
+  }
 
   protected readonly heroCode = `<el-slide-toggle [(checked)]="autoReceipts" inputId="auto-receipts">
   Email a receipt when a payment arrives
@@ -99,6 +119,39 @@ ui/slide-toggle/slide-toggle.scss`;
   --el-color-on-primary: #ffffff;
 }`;
 
+  protected readonly formCode = `<form novalidate (submit)="save($event)">
+  <el-slide-toggle labelPosition="left" [formField]="billing.receipts">
+    Email a receipt after each payment
+  </el-slide-toggle>
+  <el-slide-toggle labelPosition="left" [formField]="billing.reminder">
+    Remind customers 3 days before renewal
+  </el-slide-toggle>
+  <el-button type="submit" size="sm">Save</el-button>
+</form>
+
+// component
+import { disabled, form, FormField } from '@angular/forms/signals';
+
+model = signal({ receipts: true, reminder: false });
+billing = form(this.model, (path) => {
+  // Off and locked while receipts are off
+  disabled(path.reminder, ({ valueOf }) =>
+    valueOf(path.receipts) ? false : 'Turn on receipts first',
+  );
+});`;
+
+  protected readonly otherFormsCode = `<!-- Reactive forms -->
+<form [formGroup]="billing">
+  <el-slide-toggle formControlName="receipts">Email a receipt after each payment</el-slide-toggle>
+</form>
+
+<!-- Template-driven forms -->
+<form>
+  <el-slide-toggle name="receipts" [(ngModel)]="receipts">
+    Email a receipt after each payment
+  </el-slide-toggle>
+</form>`;
+
   protected readonly props: PropDefinition[] = [
     {
       name: 'checked',
@@ -122,7 +175,33 @@ ui/slide-toggle/slide-toggle.scss`;
       name: 'error',
       type: 'boolean',
       default: 'false',
-      description: 'Error colour on the track and aria-invalid="true".',
+      description: 'Error colour on the track and aria-invalid="true" now, whatever the form says.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'Native required: the switch has to be on. Forms set it from their required rule.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'Can be focused but not changed. Sets aria-readonly.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the switch is invalid and touched.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElSlideToggleError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind and an optional message.',
     },
     {
       name: 'labelPosition',
