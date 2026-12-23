@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Segmented button: items rendered with `@for` no longer throw `NG0950: Input "value" is required but no value is available yet`. The error stopped the page from rendering, so on the Motion, Fonts, Tilt and Split Text docs pages the preview's Replay button and options were blank, Split Text showed nothing and Tilt did not follow the mouse
+
 ## [2.0.0] - 2026-12-23
 
 ### Upgrading from 1.x
