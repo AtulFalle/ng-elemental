@@ -300,6 +300,11 @@
             "output": "registry/chart"
           },
           {
+            "glob": "sparkline.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
             "glob": "container.{ts,html,scss}",
             "input": "packages/ui/src/lib/container",
             "output": "registry/container"

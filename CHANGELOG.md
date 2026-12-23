@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
+
 ### Fixed
 
 - Segmented button: items rendered with `@for` no longer throw `NG0950: Input "value" is required but no value is available yet`. The error stopped the page from rendering, so on the Motion, Fonts, Tilt and Split Text docs pages the preview's Replay button and options were blank, Split Text showed nothing and Tilt did not follow the mouse

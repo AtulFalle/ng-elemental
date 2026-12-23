@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElSparkline } from '@ng-elemental/ui/chart/sparkline';
 import { ElStat } from '@ng-elemental/ui/stat/stat';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -16,6 +17,7 @@ import { PropsTable } from '../ui/props-table';
   imports: [
     RouterLink,
     ElButton,
+    ElSparkline,
     ElStat,
     ElTabs,
     ElTab,
@@ -30,6 +32,8 @@ import { PropsTable } from '../ui/props-table';
   styleUrl: './page.scss',
 })
 export class StatDocPage {
+  protected readonly dailySignups = [61, 70, 66, 84, 92, 104, 112];
+
   protected readonly installTab = signal('cli');
   protected readonly loading = signal(true);
 
@@ -74,12 +78,8 @@ ui/stat/stat.scss`;
 
   protected readonly slotsCode = `<el-stat label="Signups" value="642" delta="+18%" deltaLabel="last 7 days" appearance="outlined">
   <el-button elStatAction variant="icon" size="sm" iconStart="more" ariaLabel="Signups options" />
-  <svg elStatChart viewBox="0 0 100 24" height="32" preserveAspectRatio="none"
-       role="img" aria-label="Daily signups, rising from 61 to 112">
-    <polyline fill="none" stroke="currentColor" stroke-width="2"
-              vector-effect="non-scaling-stroke"
-              points="0,20 16,18 33,19 50,14 66,12 83,8 100,4" />
-  </svg>
+  <el-sparkline elStatChart type="area" label="Daily signups, last 7 days"
+    [data]="[61, 70, 66, 84, 92, 104, 112]" />
 </el-stat>`;
 
   protected readonly loadingCode = `<el-stat label="Monthly revenue" [loading]="loading()" [value]="revenue()" appearance="outlined" />`;
