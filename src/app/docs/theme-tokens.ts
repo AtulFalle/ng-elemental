@@ -93,6 +93,11 @@ export const COLOR_TOKENS: TokenDefinition[] = [
     description: 'Text on info-container surfaces.',
   },
   {
+    name: '--el-color-chart-1',
+    description:
+      'First chart series colour. --el-color-chart-2 to -8 follow, in an order that keeps neighbours apart for colour blindness.',
+  },
+  {
     name: '--el-color-surface',
     description: 'Default page and component background.',
   },

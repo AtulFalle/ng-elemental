@@ -139,7 +139,7 @@
   border-radius: calc(var(--el-radius-xs) - 2px);
 }
 
-/* stylelint-disable no-descending-specificity -- error and disabled hosts are mutually exclusive */
+/* stylelint-disable no-descending-specificity -- error and disabled hosts are mutually exclusive, and the grouped rule comes last so it wins over both */
 :host(.el-input--error) .el-input__field {
   border-color: var(--el-color-error);
 
@@ -162,6 +162,26 @@
   &:has(.el-input__control:focus-visible) {
     border-color: var(--el-color-outline-variant);
     outline: none;
+  }
+}
+
+/* Inside el-input-group the group draws the border, the focus ring and the states. */
+:host(.el-input--grouped) {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+:host(.el-input--grouped) .el-input__field {
+  &,
+  &:hover,
+  &:has(.el-input__control:focus-visible) {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    opacity: 1;
   }
 }
 /* stylelint-enable no-descending-specificity */

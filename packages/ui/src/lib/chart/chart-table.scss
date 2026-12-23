@@ -1,0 +1,51 @@
+:host(.el-chart-table) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:host(.el-chart-table--visible) {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow-x: auto;
+  clip-path: none;
+  white-space: normal;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.el-chart-table {
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  &__caption {
+    padding-bottom: var(--el-space-2);
+    color: var(--el-color-on-surface-variant);
+    text-align: start;
+  }
+
+  &__cell {
+    padding: var(--el-space-1) var(--el-space-3);
+    border-bottom: var(--el-border-width) solid var(--el-color-outline-variant);
+    font-weight: 400;
+    text-align: start;
+
+    &--value {
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+    }
+  }
+
+  &__cell[scope='col'] {
+    color: var(--el-color-on-surface-variant);
+    font-weight: 500;
+  }
+}

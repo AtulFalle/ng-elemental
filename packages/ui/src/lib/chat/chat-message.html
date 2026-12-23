@@ -1,0 +1,50 @@
+@if (hasAvatar()) {
+<div class="el-chat-message__avatar" aria-hidden="true">
+  <ng-content select="[elChatMessageAvatar]" />
+</div>
+}
+<div class="el-chat-message__main">
+  @if (sender()) {
+  <div class="el-chat-message__sender">{{ sender() }}</div>
+  }
+  <div class="el-chat-message__bubble">
+    <div class="el-chat-message__text" #text><ng-content /></div>
+    @if (streaming()) { @if (blank()) {
+    <span class="el-chat-message__typing">
+      <span class="el-chat-message__dot" aria-hidden="true"></span>
+      <span class="el-chat-message__dot" aria-hidden="true"></span>
+      <span class="el-chat-message__dot" aria-hidden="true"></span>
+      <span class="el-chat-message__sr-only">{{ typingLabel() }}</span>
+    </span>
+    } @else {
+    <span class="el-chat-message__caret" aria-hidden="true"></span>
+    } }
+  </div>
+  @if (time() || shownStatus() || hasActions()) {
+  <div class="el-chat-message__meta">
+    @if (time()) {
+    <time class="el-chat-message__time" [attr.datetime]="datetime() || null"
+      >{{ time() }}</time
+    >
+    } @if (shownStatus()) {
+    <span class="el-chat-message__status">
+      @if (statusIcon()) {
+      <el-icon [icon]="statusIcon()" size="sm" />
+      } {{ shownStatus() }}
+    </span>
+    } @if (status() === 'failed') {
+    <el-button
+      class="el-chat-message__retry"
+      variant="ghost"
+      size="sm"
+      [iconStart]="retryIcon"
+      (click)="retry.emit()"
+      >{{ retryLabel() }}</el-button
+    >
+    }
+    <span class="el-chat-message__actions">
+      <ng-content select="[elChatMessageActions]" />
+    </span>
+  </div>
+  }
+</div>

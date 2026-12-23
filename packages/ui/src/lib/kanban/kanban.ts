@@ -24,6 +24,8 @@ import {
   type ElSortableTransfer,
 } from '../sortable-list/sortable-list';
 import { ElKanbanCard } from './kanban-card-def';
+import { ElKanbanColumnHeader } from './kanban-column-header';
+import { ElKanbanLaneHeader } from './kanban-lane-header';
 
 export { ElKanbanCard, type ElKanbanCardContext } from './kanban-card-def';
 
@@ -114,7 +116,14 @@ let nextKanbanId = 0;
 
 @Component({
   selector: 'el-kanban',
-  imports: [NgTemplateOutlet, ElSortableGroup, ElSortableList, ElSortableItem],
+  imports: [
+    NgTemplateOutlet,
+    ElSortableGroup,
+    ElSortableList,
+    ElSortableItem,
+    ElKanbanColumnHeader,
+    ElKanbanLaneHeader,
+  ],
   templateUrl: './kanban.html',
   styleUrl: './kanban.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

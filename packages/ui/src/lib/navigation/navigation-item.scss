@@ -166,89 +166,10 @@
     background: var(--el-color-hover);
   }
 
-  &__leading {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    width: var(--el-nav-leading-size);
-    color: var(--el-nav-muted, var(--el-color-on-surface-variant));
-
-    &:empty {
-      display: none;
-    }
-  }
-
-  &__copy {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: 0.125rem;
-    min-width: 0;
-  }
-
-  &__label {
-    overflow: hidden;
-    font-size: var(--el-nav-label-size);
-    font-weight: inherit;
-    line-height: 1.35;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__sublabel {
-    overflow: hidden;
-    color: var(--el-nav-muted, var(--el-color-on-surface-variant));
-    font-size: var(--el-nav-sublabel-size);
-    font-weight: 400;
-    line-height: 1.4;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__badge {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    min-width: 1.125rem;
-    margin-inline-start: auto;
-    padding: 0.0625rem 0.375rem;
-    border-radius: var(--el-radius-xs);
-    color: var(--el-nav-muted, var(--el-color-on-surface-variant));
-    font-size: 0.6875rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.25;
-    letter-spacing: 0.02em;
-
-    &:has(el-badge) {
-      min-width: 0;
-      padding: 0;
-      background: transparent;
-      color: inherit;
-    }
-
-    &:empty {
-      display: none;
-    }
-
-    &:has([elNavBadge='new']) {
-      background: var(--el-color-primary);
-      color: var(--el-color-on-primary);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-  }
-
-  // The chevron, icon, sublabel and badge read --el-nav-muted.
+  // The chevron and the row body (navigation-item-body.scss) read
+  // --el-nav-muted.
   &--disabled {
     --el-nav-muted: var(--el-color-disabled);
-  }
-
-  &--disabled &__label {
-    color: var(--el-color-disabled);
   }
 
   &__actions {

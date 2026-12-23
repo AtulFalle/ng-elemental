@@ -83,6 +83,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/input-doc').then((m) => m.InputDocPage),
       },
       {
+        path: 'components/input-group',
+        loadComponent: () =>
+          import('./docs/pages/input-group-doc').then((m) => m.InputGroupDocPage),
+      },
+      {
         path: 'components/textarea',
         loadComponent: () =>
           import('./docs/pages/textarea-doc').then((m) => m.TextareaDocPage),
@@ -258,6 +263,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),
       },
       {
+        path: 'components/chart',
+        loadComponent: () =>
+          import('./docs/pages/chart-doc').then((m) => m.ChartDocPage),
+      },
+      {
         path: 'components/split-text',
         loadComponent: () =>
           import('./docs/pages/split-text-doc').then((m) => m.SplitTextDocPage),
@@ -355,6 +365,11 @@ export const appRoutes: Route[] = [
         path: 'components/attachment',
         loadComponent: () =>
           import('./docs/pages/attachment-doc').then((m) => m.AttachmentDocPage),
+      },
+      {
+        path: 'components/chat',
+        loadComponent: () =>
+          import('./docs/pages/chat-doc').then((m) => m.ChatDocPage),
       },
       {
         path: 'components/file-upload',

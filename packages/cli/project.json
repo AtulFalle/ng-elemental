@@ -95,6 +95,11 @@
             "output": "registry/input"
           },
           {
+            "glob": "input-group.{ts,html,scss}",
+            "input": "packages/ui/src/lib/input-group",
+            "output": "registry/input-group"
+          },
+          {
             "glob": "textarea.{ts,html,scss}",
             "input": "packages/ui/src/lib/textarea",
             "output": "registry/textarea"
@@ -270,6 +275,31 @@
             "output": "registry/stat"
           },
           {
+            "glob": "scale.ts",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart-legend.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart-tooltip.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart-table.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
             "glob": "container.{ts,html,scss}",
             "input": "packages/ui/src/lib/container",
             "output": "registry/container"
@@ -415,6 +445,16 @@
             "output": "registry/kanban"
           },
           {
+            "glob": "kanban-column-header.{ts,html,scss}",
+            "input": "packages/ui/src/lib/kanban",
+            "output": "registry/kanban"
+          },
+          {
+            "glob": "kanban-lane-header.{ts,html,scss}",
+            "input": "packages/ui/src/lib/kanban",
+            "output": "registry/kanban"
+          },
+          {
             "glob": "timeline.{ts,scss}",
             "input": "packages/ui/src/lib/timeline",
             "output": "registry/timeline"
@@ -483,6 +523,21 @@
             "glob": "file-upload-utils.ts",
             "input": "packages/ui/src/lib/file-upload",
             "output": "registry/file-upload"
+          },
+          {
+            "glob": "chat-list.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
+          },
+          {
+            "glob": "chat-message.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
+          },
+          {
+            "glob": "chat.token.ts",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
           },
           {
             "glob": "table.{ts,html,scss}",
@@ -891,6 +946,11 @@
           },
           {
             "glob": "navigation-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/navigation",
+            "output": "registry/navigation"
+          },
+          {
+            "glob": "navigation-item-body.{ts,html,scss}",
             "input": "packages/ui/src/lib/navigation",
             "output": "registry/navigation"
           },

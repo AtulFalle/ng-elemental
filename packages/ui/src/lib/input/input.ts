@@ -8,9 +8,11 @@ import {
   effect,
   ElementRef,
   inject,
+  InjectionToken,
   input,
   model,
   output,
+  type Signal,
   viewChild,
 } from '@angular/core';
 import { EL_FIELD } from '../field/field.token';
@@ -89,6 +91,26 @@ export function applyInputMask(value: string, mask: string): string {
   return result;
 }
 
+/** What `el-input-group` reads from the input inside it. */
+export interface ElInputGroupControl {
+  readonly size: Signal<ElInputSize>;
+  readonly disabled: Signal<boolean>;
+  readonly showError: Signal<boolean>;
+  focus(options?: FocusOptions): void;
+}
+
+/** What an input gets from the `el-input-group` around it. */
+export interface ElInputGroupContext {
+  /** Ids of the text beside the input, for `aria-describedby`. Empty when none. */
+  readonly describedBy: Signal<string>;
+  /** Connects the input to the group. Returns the function that disconnects it. */
+  register(control: ElInputGroupControl): () => void;
+}
+
+export const EL_INPUT_GROUP = new InjectionToken<ElInputGroupContext>(
+  'EL_INPUT_GROUP',
+);
+
 @Directive({
   selector: '[elInputPrefix]',
 })
@@ -113,6 +135,7 @@ export class ElInputSuffix {}
     '[class.el-input--readonly]': 'isReadOnly()',
     '[class.el-input--error]': 'showError()',
     '[class.el-input--color]': 'type() === "color"',
+    '[class.el-input--grouped]': 'group !== null',
     '(click)': 'onHostClick($event)',
   },
 })
@@ -162,6 +185,8 @@ export class ElInput {
   private readonly inputRef = viewChild<ElementRef<HTMLInputElement>>('input');
   /** The `el-field` around the input, if any: it supplies the ids and the error state. */
   private readonly field = inject(EL_FIELD, { optional: true });
+  /** The `el-input-group` around the input, if any: its text is read with the input. */
+  protected readonly group = inject(EL_INPUT_GROUP, { optional: true });
 
   protected readonly controlId = computed(
     () => this.inputId() || this.field?.controlId() || null,
@@ -169,7 +194,11 @@ export class ElInput {
 
   protected readonly describedBy = computed(
     () =>
-      [this.ariaDescribedby(), this.field?.describedBy() ?? '']
+      [
+        this.ariaDescribedby(),
+        this.group?.describedBy() ?? '',
+        this.field?.describedBy() ?? '',
+      ]
         .filter(Boolean)
         .join(' ') || null,
   );
@@ -196,9 +225,14 @@ export class ElInput {
   });
 
   constructor() {
-    const unregister = this.field?.register(this);
-    if (unregister) {
-      inject(DestroyRef).onDestroy(unregister);
+    const destroyRef = inject(DestroyRef);
+    for (const unregister of [
+      this.field?.register(this),
+      this.group?.register(this),
+    ]) {
+      if (unregister) {
+        destroyRef.onDestroy(unregister);
+      }
     }
 
     effect(() => {

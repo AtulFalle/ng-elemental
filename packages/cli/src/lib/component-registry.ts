@@ -61,6 +61,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['input'],
   },
   {
+    name: 'input-group',
+    assetGlobs: ['input-group.{ts,html,scss}'],
+    requiredBasenames: ['input-group'],
+  },
+  {
     name: 'textarea',
     assetGlobs: ['textarea.{ts,html,scss}'],
     requiredBasenames: ['textarea'],
@@ -193,6 +198,17 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['stat'],
   },
   {
+    name: 'chart',
+    assetGlobs: [
+      'scale.ts',
+      'chart.{ts,html,scss}',
+      'chart-legend.{ts,html,scss}',
+      'chart-tooltip.{ts,html,scss}',
+      'chart-table.{ts,html,scss}',
+    ],
+    requiredBasenames: ['scale', 'chart', 'chart-legend', 'chart-tooltip', 'chart-table'],
+  },
+  {
     name: 'container',
     assetGlobs: ['container.{ts,html,scss}'],
     requiredBasenames: ['container'],
@@ -295,8 +311,18 @@ export const COMPONENT_REGISTRY = [
   },
   {
     name: 'kanban',
-    assetGlobs: ['kanban.{ts,html,scss}', 'kanban-card-def.ts'],
-    requiredBasenames: ['kanban', 'kanban-card-def'],
+    assetGlobs: [
+      'kanban.{ts,html,scss}',
+      'kanban-card-def.ts',
+      'kanban-column-header.{ts,html,scss}',
+      'kanban-lane-header.{ts,html,scss}',
+    ],
+    requiredBasenames: [
+      'kanban',
+      'kanban-card-def',
+      'kanban-column-header',
+      'kanban-lane-header',
+    ],
   },
   {
     name: 'timeline',
@@ -340,6 +366,15 @@ export const COMPONENT_REGISTRY = [
       'file-upload-utils.ts',
     ],
     requiredBasenames: ['file-upload', 'file-upload-utils'],
+  },
+  {
+    name: 'chat',
+    assetGlobs: [
+      'chat-list.{ts,html,scss}',
+      'chat-message.{ts,html,scss}',
+      'chat.token.ts',
+    ],
+    requiredBasenames: ['chat-list', 'chat-message', 'chat.token'],
   },
   {
     name: 'table',
@@ -596,12 +631,14 @@ export const COMPONENT_REGISTRY = [
     assetGlobs: [
       'navigation.{ts,html,scss}',
       'navigation-item.{ts,html,scss}',
+      'navigation-item-body.{ts,html,scss}',
       'navigation-heading.{ts,html,scss}',
       'navigation.token.ts',
     ],
     requiredBasenames: [
       'navigation',
       'navigation-item',
+      'navigation-item-body',
       'navigation-heading',
       'navigation.token',
     ],

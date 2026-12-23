@@ -1,0 +1,13 @@
+<ul class="el-chart-legend__list" [attr.aria-label]="ariaLabel()">
+  @for (item of items(); track item.label) {
+  <li class="el-chart-legend__item">
+    <span
+      class="el-chart-legend__marker"
+      [class.el-chart-legend__marker--line]="marker() === 'line'"
+      [style.background]="item.color"
+      aria-hidden="true"
+    ></span>
+    {{ item.label }}
+  </li>
+  }
+</ul>

@@ -61,6 +61,9 @@ ui/navigation/navigation.scss
 ui/navigation/navigation-item.ts
 ui/navigation/navigation-item.html
 ui/navigation/navigation-item.scss
+ui/navigation/navigation-item-body.ts
+ui/navigation/navigation-item-body.html
+ui/navigation/navigation-item-body.scss
 ui/navigation/navigation-heading.ts
 ui/navigation/navigation-heading.html
 ui/navigation/navigation-heading.scss
