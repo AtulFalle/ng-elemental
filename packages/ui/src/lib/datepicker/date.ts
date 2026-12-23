@@ -10,6 +10,15 @@ export const YEAR_LIST: readonly number[] = Array.from(
   (_, index) => YEAR_MIN + index,
 );
 
+/**
+ * A validation error as Angular forms pass it to a control: a `kind` such as `required`
+ * or `parse`, and an optional `message`.
+ */
+export interface ElDatePickerError {
+  readonly kind: string;
+  readonly message?: string;
+}
+
 export interface ElCalendarCell {
   date: Date;
   iso: string;
@@ -135,6 +144,60 @@ export function parseDdMmYyyy(
   }
 
   return clampDateParts(year, month, day);
+}
+
+/**
+ * The result of reading the day, month and year fields: a date, nothing (all three empty),
+ * or text that is not a date, such as `31-02-2026` or a half-filled `12--2026`.
+ */
+export type ElDateEntry =
+  | { readonly kind: 'date'; readonly date: Date }
+  | { readonly kind: 'empty' }
+  | { readonly kind: 'invalid'; readonly text: string };
+
+/**
+ * Reads DD, MM and YYYY without correcting them: `31-02-2026` and a year outside
+ * 1900–2100 are `invalid`, not moved to the nearest real date. The date is local
+ * midnight, so no time zone moves it to another day.
+ */
+export function readDateEntry(
+  dayValue: string,
+  monthValue: string,
+  yearValue: string,
+): ElDateEntry {
+  const parts = [dayValue.trim(), monthValue.trim(), yearValue.trim()];
+  if (parts.every((part) => part === '')) {
+    return { kind: 'empty' };
+  }
+
+  // Number fields drop a leading zero; put it back so the text reads like DD-MM-YYYY.
+  const text = parts
+    .map((part, index) => (index < 2 && /^\d$/.test(part) ? `0${part}` : part))
+    .join('-');
+  const day = parseInteger(parts[0]);
+  const month = parseInteger(parts[1]);
+  const year = parseInteger(parts[2]);
+  if (
+    day === null ||
+    month === null ||
+    year === null ||
+    year < YEAR_MIN ||
+    year > YEAR_MAX ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > daysInMonth(year, month - 1)
+  ) {
+    return { kind: 'invalid', text };
+  }
+
+  return { kind: 'date', date: new Date(year, month - 1, day) };
+}
+
+/** Splits text kept by `readDateEntry` back into its day, month and year. */
+export function splitDateText(text: string): [string, string, string] {
+  const [day = '', month = '', year = ''] = text.split('-');
+  return [day, month, year];
 }
 
 export function reduceRangePick(current: ElDateRange, date: Date): ElDateRange {

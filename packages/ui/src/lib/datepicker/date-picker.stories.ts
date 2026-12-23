@@ -173,3 +173,38 @@ export const Interactions: Story = {
     });
   },
 };
+
+export const DateTimeFlow: Story = {
+  name: 'Date and time flow',
+  render: () => ({
+    props: { value: new Date(2026, 7, 14, 14, 30) },
+    moduleMetadata: { imports: [ElDatePicker] },
+    template: `<div style="${panelSpace}">
+      <el-date-picker mode="datetime" [(value)]="value" ariaLabel="Departure"></el-date-picker>
+    </div>`,
+  }),
+  play: async ({ canvas, userEvent, step }) => {
+    const trigger = canvas.getByRole('button', { name: /^Departure, / });
+
+    await step('Picking a day moves on to the time, panel open', async () => {
+      await userEvent.click(trigger);
+      const panel = canvas.getByRole('dialog', { name: 'Departure' });
+      const day = Array.from(
+        panel.querySelectorAll<HTMLButtonElement>('.el-calendar__day'),
+      ).find(
+        (cell) =>
+          cell.textContent?.trim() === '20' &&
+          !cell.classList.contains('el-calendar__day--outside'),
+      );
+      await userEvent.click(day as HTMLButtonElement);
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      await expect(trigger).toHaveAccessibleName(/20-08-2026/);
+    });
+
+    await step('Escape closes it and focus goes back to the trigger', async () => {
+      await userEvent.keyboard('{Escape}');
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(trigger).toHaveFocus();
+    });
+  },
+};

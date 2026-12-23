@@ -18,6 +18,7 @@ import { EL_SEGMENTED_BUTTON } from './segmented-button.token';
     class: 'el-segmented-button-item',
     '[class.el-segmented-button-item--selected]': 'selected()',
     '[class.el-segmented-button-item--indicated]': 'group.indicated()',
+    '[class.el-segmented-button-item--readonly]': 'group.readonly()',
     role: 'radio',
     '[attr.aria-checked]': 'selected()',
     '[attr.tabindex]': 'tabIndex()',
@@ -43,7 +44,7 @@ export class ElSegmentedButtonItem {
   );
 
   protected readonly tabIndex = computed(() =>
-    this.isDisabled() ? -1 : this.selected() ? 0 : -1,
+    this.group.tabStop() === this ? 0 : -1,
   );
 
   select(): void {
@@ -58,7 +59,7 @@ export class ElSegmentedButtonItem {
     this.select();
   }
 
-  focus(): void {
-    this.elementRef.nativeElement.focus();
+  focus(options?: FocusOptions): void {
+    this.elementRef.nativeElement.focus(options);
   }
 }

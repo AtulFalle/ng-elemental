@@ -75,6 +75,10 @@
     --track-bd: var(--el-color-error);
   }
 
+  &--readonly {
+    cursor: default;
+  }
+
   &__input,
   &__track {
     width: calc(var(--track-w) + var(--track-extra));

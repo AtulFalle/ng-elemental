@@ -133,6 +133,41 @@
   </section>
 
   <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-checkbox</code> works with Angular signal forms (<code>[formField]</code>), reactive
+      forms (<code>formControlName</code>, <code>[formControl]</code>) and template-driven forms
+      (<code>ngModel</code>) without a value accessor. The form value is <code>checked</code>, a
+      boolean; <code>indeterminate</code> stays yours to set. The form sets
+      <code>disabled</code>, <code>required</code> and the validation state, and the error colour
+      appears once the box has been left unticked. Press Create workspace without ticking it:
+      focus moves to the box.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-page__narrow" novalidate (submit)="createWorkspace($event)">
+        <el-checkbox [formField]="workspace.terms" inputId="ex-dpa-form">
+          I agree to the data processing terms
+        </el-checkbox>
+        @if (termsError(); as message) {
+          <el-form-error>{{ message }}</el-form-error>
+        }
+        <div>
+          <el-button type="submit" size="sm">Create workspace</el-button>
+        </div>
+        @if (created()) {
+          <p class="docs-page__section-lead" role="status">Workspace created.</p>
+        }
+      </form>
+    </app-docs-example>
+    <p>
+      In reactive forms, use <code>Validators.requiredTrue</code>: <code>Validators.required</code>
+      accepts <code>false</code>. Signal forms' <code>required()</code> already treats an unticked
+      box as empty. The same box in the other two kinds of forms:
+    </p>
+    <app-code-block [code]="otherFormsCode" language="html" />
+  </section>
+
+  <section>
     <h2 id="put-the-label-first">Put the label first</h2>
     <p class="docs-page__section-lead">
       <code>labelPosition="left"</code> places the box after the text, for settings rows that
@@ -149,10 +184,8 @@
       </div>
     </app-docs-example>
     <p class="docs-page__not-supported">
-      Not supported yet: Angular forms (<code>formControl</code>, <code>ngModel</code>; bind
-      <code>[(checked)]</code> instead), a <code>required</code> input, linking a help or error
-      message with <code>aria-describedby</code>, and a group component for a list of checkboxes
-      with one label.
+      Not supported yet: linking a help or error message with <code>aria-describedby</code>, and a
+      group component for a list of checkboxes with one label.
     </p>
   </section>
 
@@ -164,7 +197,13 @@
     <p>
       <code>checkedChange</code> (<code>boolean</code>) fires when the user toggles the box. It is
       the change half of <code>[(checked)]</code> and doesn't fire while
-      <code>disabled</code>.
+      <code>disabled</code> or <code>readonly</code>. <code>touch</code> fires when focus leaves
+      the box; forms use it to mark it touched.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the native checkbox. Signal forms call it from
+      <code>focusBoundControl()</code>.
     </p>
     <h3>Content</h3>
     <p>The label text. It sits inside the <code>&lt;label&gt;</code>, so clicking it toggles the box.</p>

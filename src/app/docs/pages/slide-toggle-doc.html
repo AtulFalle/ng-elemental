@@ -118,10 +118,39 @@
         </el-slide-toggle>
       </div>
     </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-slide-toggle</code> works with Angular signal forms (<code>[formField]</code>),
+      reactive forms (<code>formControlName</code>, <code>[formControl]</code>) and
+      template-driven forms (<code>ngModel</code>) without a value accessor. The form value is
+      <code>checked</code>, a boolean, and the form sets <code>disabled</code>,
+      <code>required</code> and the validation state. Here a form rule turns the reminder off while
+      receipts are off.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-page__settings" novalidate (submit)="saveBilling($event)">
+        <el-slide-toggle labelPosition="left" [formField]="billing.receipts" inputId="ex-form-receipts">
+          Email a receipt after each payment
+        </el-slide-toggle>
+        <el-slide-toggle labelPosition="left" [formField]="billing.reminder" inputId="ex-form-reminder">
+          Remind customers 3 days before renewal
+        </el-slide-toggle>
+        <div>
+          <el-button type="submit" size="sm">Save</el-button>
+        </div>
+        @if (saved(); as text) {
+          <p class="docs-page__section-lead" role="status">{{ text }}</p>
+        }
+      </form>
+    </app-docs-example>
+    <p>The same switch in the other two kinds of forms:</p>
+    <app-code-block [code]="otherFormsCode" language="html" />
     <p class="docs-page__not-supported">
-      Not supported yet: Angular forms (<code>formControl</code>, <code>ngModel</code>; bind
-      <code>[(checked)]</code> instead), a busy state while the new value saves, and linking a
-      help line with <code>aria-describedby</code>.
+      Not supported yet: a busy state while the new value saves, and linking a help line with
+      <code>aria-describedby</code>.
     </p>
   </section>
 
@@ -134,6 +163,12 @@
       <code>checkedChange</code> (<code>boolean</code>) fires when the user flips the switch. It
       is the change half of <code>[(checked)]</code> and doesn't fire while
       <code>disabled</code>.
+      <code>touch</code> fires when focus leaves the switch; forms use it to mark it touched.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the native switch. Signal forms call it from
+      <code>focusBoundControl()</code>.
     </p>
     <h3>Content</h3>
     <table class="docs-page__keys">
