@@ -17,48 +17,42 @@
     position: absolute;
     z-index: 1;
     border-color: var(--el-color-surface);
-    background: var(--el-color-error);
-    color: var(--el-color-on-error);
+    background: var(--el-badge-bg, var(--el-color-error));
+    color: var(--el-badge-fg, var(--el-color-on-error));
+    translate: calc(var(--el-badge-x, 35%) * var(--el-badge-dir, 1))
+      var(--el-badge-y, -35%);
   }
 
   .el-badge--top-end .el-badge__indicator {
     top: 0;
     inset-inline-end: 0;
-    translate: 35% -35%;
   }
 
   .el-badge--top-start .el-badge__indicator {
     top: 0;
     inset-inline-start: 0;
-    translate: -35% -35%;
+
+    --el-badge-x: -35%;
   }
 
   .el-badge--bottom-end .el-badge__indicator {
     bottom: 0;
     inset-inline-end: 0;
-    translate: 35% 35%;
+
+    --el-badge-y: 35%;
   }
 
   .el-badge--bottom-start .el-badge__indicator {
     bottom: 0;
     inset-inline-start: 0;
-    translate: -35% 35%;
+
+    --el-badge-x: -35%;
+    --el-badge-y: 35%;
   }
 
-  .el-badge--top-end:dir(rtl) .el-badge__indicator {
-    translate: -35% -35%;
-  }
-
-  .el-badge--top-start:dir(rtl) .el-badge__indicator {
-    translate: 35% -35%;
-  }
-
-  .el-badge--bottom-end:dir(rtl) .el-badge__indicator {
-    translate: -35% 35%;
-  }
-
-  .el-badge--bottom-start:dir(rtl) .el-badge__indicator {
-    translate: 35% 35%;
+  // The horizontal shift follows the inline direction.
+  .el-badge:dir(rtl) {
+    --el-badge-dir: -1;
   }
 }
 
@@ -71,8 +65,8 @@
     max-width: 8rem;
     border-color: transparent;
     font-size: 0.75rem;
-    background: var(--el-color-primary);
-    color: var(--el-color-on-primary);
+    background: var(--el-badge-bg, var(--el-color-primary));
+    color: var(--el-badge-fg, var(--el-color-on-primary));
   }
 
   .el-badge--sm .el-badge__indicator {
@@ -121,8 +115,8 @@
     padding-inline: 0.375rem;
     border: 1px solid var(--el-color-surface);
     border-radius: var(--el-radius-full);
-    background: var(--el-color-primary);
-    color: var(--el-color-on-primary);
+    background: var(--el-badge-bg, var(--el-color-primary));
+    color: var(--el-badge-fg, var(--el-color-on-primary));
     font-family: var(--el-font-sans);
     font-size: 0.6875rem;
     font-weight: 600;
@@ -150,34 +144,35 @@
   }
 }
 
-:host .el-badge--error .el-badge__indicator {
-  background: var(--el-color-error);
-  color: var(--el-color-on-error);
+// Colours set the indicator's colours through custom properties, which it inherits.
+.el-badge--error {
+  --el-badge-bg: var(--el-color-error);
+  --el-badge-fg: var(--el-color-on-error);
 }
 
-:host .el-badge--primary .el-badge__indicator {
-  background: var(--el-color-primary);
-  color: var(--el-color-on-primary);
+.el-badge--primary {
+  --el-badge-bg: var(--el-color-primary);
+  --el-badge-fg: var(--el-color-on-primary);
 }
 
-:host .el-badge--success .el-badge__indicator {
-  background: var(--el-color-success);
-  color: var(--el-color-on-success);
+.el-badge--success {
+  --el-badge-bg: var(--el-color-success);
+  --el-badge-fg: var(--el-color-on-success);
 }
 
-:host .el-badge--warning .el-badge__indicator {
-  background: var(--el-color-warning);
-  color: var(--el-color-on-warning);
+.el-badge--warning {
+  --el-badge-bg: var(--el-color-warning);
+  --el-badge-fg: var(--el-color-on-warning);
 }
 
-:host .el-badge--info .el-badge__indicator {
-  background: var(--el-color-info);
-  color: var(--el-color-on-info);
+.el-badge--info {
+  --el-badge-bg: var(--el-color-info);
+  --el-badge-fg: var(--el-color-on-info);
 }
 
-:host .el-badge--neutral .el-badge__indicator {
-  background: var(--el-color-secondary-container);
-  color: var(--el-color-on-secondary-container);
+.el-badge--neutral {
+  --el-badge-bg: var(--el-color-secondary-container);
+  --el-badge-fg: var(--el-color-on-secondary-container);
 }
 
 :host .el-badge--dot .el-badge__indicator {

@@ -147,6 +147,7 @@
   border-radius: var(--el-space-1);
   background: var(--el-color-inverse-surface);
   color: var(--el-color-inverse-on-surface);
+  font-family: var(--el-font-sans); // the thumb is a <button>, which does not inherit it
   font-size: var(--el-slider-value-size);
   font-weight: 500;
   line-height: 1.2;

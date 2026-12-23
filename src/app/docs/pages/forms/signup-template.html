@@ -1,0 +1,54 @@
+<form #signupForm="ngForm" (ngSubmit)="send(signupForm, emailModel)" novalidate>
+  <el-field label="Full name" [error]="errorFor(nameModel, signupForm)">
+    <el-input
+      name="name"
+      [(ngModel)]="name"
+      #nameModel="ngModel"
+      required
+      autocomplete="name"
+    />
+  </el-field>
+  <el-field label="Work email" [error]="errorFor(emailModel, signupForm)">
+    <el-input
+      name="email"
+      [(ngModel)]="email"
+      #emailModel="ngModel"
+      required
+      email
+      type="email"
+      autocomplete="email"
+    />
+  </el-field>
+  <el-field
+    label="Password"
+    description="At least 8 characters."
+    [error]="errorFor(passwordModel, signupForm)"
+  >
+    <el-input
+      name="password"
+      [(ngModel)]="password"
+      #passwordModel="ngModel"
+      required
+      minlength="8"
+      type="password"
+      autocomplete="new-password"
+    />
+  </el-field>
+  <el-fieldset legend="Plan">
+    <el-radio-group name="plan" [(ngModel)]="plan" ariaLabel="Plan">
+      <el-radio value="starter">Starter, up to 3 people</el-radio>
+      <el-radio value="team">Team, up to 25 people</el-radio>
+    </el-radio-group>
+  </el-fieldset>
+  <el-checkbox name="updates" [(ngModel)]="updates">
+    Email me when a release changes a component I use
+  </el-checkbox>
+  <el-button
+    type="submit"
+    [loading]="sending()"
+    loadingLabel="Creating account"
+  >
+    Create account
+  </el-button>
+  <p role="status">@if (created()) { Account created for {{ created() }}. }</p>
+</form>
