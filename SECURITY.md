@@ -13,7 +13,7 @@ Security fixes are provided for the latest published version of `@ng-elemental/c
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-Instead, email [hello@ng-elemental.co.in](mailto:hello@ng-elemental.co.in) with "Security" in the subject, or open a [private security advisory](https://github.com/AtulFalle/ng-elemental/security/advisories/new) on GitHub.
+Instead, email [atul@ng-elemental.co.in](mailto:atul@ng-elemental.co.in) with "Security" in the subject, or open a [private security advisory](https://github.com/AtulFalle/ng-elemental/security/advisories/new) on GitHub.
 
 Include:
 
