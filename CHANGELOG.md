@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-23
+
 ### Upgrading from 1.x
 
 This release has breaking changes, so it is a major version. Components you already copied keep working until you add them again; `npx @ng-elemental/cli update` lists the ones with a newer version and the files you changed.
@@ -359,7 +361,8 @@ This release has breaking changes, so it is a major version. Components you alre
 
 - `ElLabel` form-oriented label component (`ng-elemental add label`)
 
-[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.0.0
 [1.4.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.4.0
 [1.3.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.3.0
 [1.2.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.2.0
