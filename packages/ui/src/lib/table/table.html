@@ -3,18 +3,24 @@
     #viewport
     class="el-table__viewport"
     [attr.tabindex]="scrollable() ? 0 : null"
+    [attr.role]="scrollable() ? 'region' : null"
+    [attr.aria-label]="scrollable() ? regionLabel() : null"
     (scroll)="onViewportScroll($event)"
   >
     <table
       class="el-table__table"
       [attr.aria-label]="ariaLabel() || null"
       [attr.aria-busy]="loading() ? true : null"
+      [attr.aria-rowcount]="virtual() ? data().length + 1 : null"
     >
       @if (caption()) {
         <caption class="el-table__caption">{{ caption() }}</caption>
       }
       <thead class="el-table__head">
-        <tr class="el-table__row el-table__row--head">
+        <tr
+          class="el-table__row el-table__row--head"
+          [attr.aria-rowindex]="virtual() ? 1 : null"
+        >
           @if (canExpand()) {
             <th class="el-table__expand-cell" scope="col">
               <span class="el-table__sr-only">Expand</span>
@@ -32,7 +38,6 @@
                 <button
                   type="button"
                   class="el-table__sort"
-                  [attr.aria-label]="sortButtonLabel(column.name(), column.headerText())"
                   (click)="toggleSort(column.name())"
                 >
                   @if (column.headerTemplate(); as template) {
@@ -97,6 +102,7 @@
           @for (item of visibleRows(); track item.id) {
             <tr
               class="el-table__row"
+              [attr.aria-rowindex]="virtual() ? item.index + 2 : null"
               [class.el-table__row--expanded]="canExpand() && isExpanded(item.id)"
               [class.el-table__row--odd]="item.index % 2 === 1"
             >
@@ -107,6 +113,7 @@
                     class="el-table__expand"
                     [attr.aria-expanded]="isExpanded(item.id)"
                     [attr.aria-controls]="rowExpandId(item.id)"
+                    [attr.aria-labelledby]="rowExpandId(item.id) + '-label ' + rowCellId(item.id)"
                     (click)="toggleExpand(item.id)"
                   >
                     <el-icon
@@ -115,15 +122,16 @@
                       [icon]="chevronDownIcon"
                       size="sm"
                     />
-                    <span class="el-table__sr-only">
+                    <span class="el-table__sr-only" [id]="rowExpandId(item.id) + '-label'">
                       {{ isExpanded(item.id) ? 'Collapse row' : 'Expand row' }}
                     </span>
                   </button>
                 </td>
               }
-              @for (column of columns(); track column.name()) {
+              @for (column of columns(); track column.name(); let first = $first) {
                 <td
                   class="el-table__cell"
+                  [attr.id]="first && canExpand() ? rowCellId(item.id) : null"
                   [style.width]="column.width() || null"
                   [style.text-align]="column.align()"
                 >
@@ -166,6 +174,7 @@
       </tbody>
     </table>
   </div>
+  <div class="el-table__sr-only" role="status">{{ statusMessage() }}</div>
   <div class="el-table__footer">
     <ng-content select="el-pagination, [elTableFooter]" />
   </div>

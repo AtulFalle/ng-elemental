@@ -9,12 +9,12 @@
     "subfolder": "packages/mcp"
   },
   "websiteUrl": "https://ng-elemental.co.in",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@ng-elemental/mcp",
-      "version": "1.4.0",
+      "version": "2.0.0",
       "transport": {
         "type": "stdio"
       }

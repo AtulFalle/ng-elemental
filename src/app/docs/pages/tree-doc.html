@@ -191,16 +191,16 @@
     <h2 id="accessibility">Accessibility</h2>
     <ul>
       <li>
-        Roles are <code>tree</code> and <code>treeitem</code>, with <code>aria-expanded</code> and the level of each item. Name the tree with <code>ariaLabel</code>.
+        Roles are <code>tree</code> and <code>treeitem</code>, with <code>aria-expanded</code> and the level of each item. Rows rendered from <code>nodes</code> also carry <code>aria-setsize</code> and <code>aria-posinset</code>, so "3 of 18" is right even with <code>virtual</code>. Name the tree with <code>ariaLabel</code>.
       </li>
       <li>
-        The tree is one tab stop. The arrow keys move inside it.
+        The tree is one tab stop: the item you were last on, or the first item that is not disabled. The arrow keys move inside it, and disabled items can still be focused and read.
       </li>
       <li>
-        A half-checked folder has <code>aria-checked="mixed"</code>.
+        With <code>checkbox</code>, items report <code>aria-checked</code> (a half-checked folder is <code>"mixed"</code>) and no <code>aria-selected</code>. Without it, the focused item is the selected one.
       </li>
       <li>
-        With <code>virtual</code>, screen readers only see the rows in view.
+        With <code>virtual</code>, only the rows in view are in the page. <kbd>Home</kbd>, <kbd>End</kbd> and typing scroll to the row they move to.
       </li>
     </ul>
     <table class="docs-page__keys">
@@ -226,6 +226,14 @@
         <tr>
           <td><kbd>Home</kbd> / <kbd>End</kbd></td>
           <td>First or last visible item.</td>
+        </tr>
+        <tr>
+          <td><kbd>*</kbd></td>
+          <td>Opens every item at the same level as the current one.</td>
+        </tr>
+        <tr>
+          <td>A letter</td>
+          <td>Next item whose name starts with it. Type several letters quickly to match more of the name.</td>
         </tr>
         <tr>
           <td><kbd>Enter</kbd></td>

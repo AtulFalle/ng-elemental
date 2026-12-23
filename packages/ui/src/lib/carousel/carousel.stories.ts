@@ -1,6 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/angular-vite';
+import {
+  applicationConfig,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 import { expect, waitFor } from 'storybook/test';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { provideElMotion } from '../motion/reduced-motion';
 import { ElCarousel, ElCarouselSlide } from './carousel';
 
 const SLIDE_STYLE =
@@ -187,5 +192,102 @@ export const Interactions: Story = {
       await expect(next).toBeEnabled();
       await userEvent.click(next);
     });
+  },
+};
+
+const PATTERN_TEMPLATE = `
+  <el-carousel [autoplay]="4000" loop ariaLabel="Release highlights" style="max-width:28rem">
+    <el-carousel-slide>
+      <div style="${SLIDE_STYLE};background:var(--el-color-primary)">Forms</div>
+    </el-carousel-slide>
+    <el-carousel-slide>
+      <div style="${SLIDE_STYLE};background:var(--el-color-secondary)">Icons</div>
+    </el-carousel-slide>
+    <el-carousel-slide>
+      <div style="${SLIDE_STYLE};background:var(--el-color-tertiary, var(--el-color-primary))">Charts</div>
+    </el-carousel-slide>
+  </el-carousel>
+`;
+
+/** ARIA carousel pattern: named slides, a polite live region and autoplay that stays stopped after focus. */
+export const KeyboardPattern: Story = {
+  name: 'Keyboard pattern',
+  decorators: [
+    applicationConfig({
+      providers: [provideElMotion({ reducedMotion: 'never' })],
+    }),
+  ],
+  render: () => ({
+    moduleMetadata: { imports: [ElCarousel, ElCarouselSlide] },
+    template: PATTERN_TEMPLATE,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const region = canvas.getByRole('region', { name: 'Release highlights' });
+    const track = canvasElement.querySelector('.el-carousel__track') as HTMLElement;
+
+    await step('Each slide is a named group', async () => {
+      const slides = canvasElement.querySelectorAll('el-carousel-slide');
+      await expect(slides[0]).toHaveAttribute('role', 'group');
+      await expect(slides[0]).toHaveAttribute('aria-roledescription', 'slide');
+      await expect(slides[0]).toHaveAttribute('aria-label', '1 of 3');
+      await expect(slides[2]).toHaveAttribute('aria-label', '3 of 3');
+    });
+
+    await step('The live region is off while the slides turn', async () => {
+      await expect(region).toHaveAttribute('aria-roledescription', 'carousel');
+      await expect(track).toHaveAttribute('aria-live', 'off');
+    });
+
+    await step('Focus stops autoplay and it stays stopped', async () => {
+      await userEvent.tab();
+      await expect(
+        canvas.getByRole('button', { name: 'Resume autoplay' }),
+      ).toBeInTheDocument();
+      await expect(track).toHaveAttribute('aria-live', 'polite');
+      (document.activeElement as HTMLElement).blur();
+      await expect(
+        canvas.getByRole('button', { name: 'Resume autoplay' }),
+      ).toBeInTheDocument();
+    });
+
+    await step('The resume button starts it again', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Resume autoplay' }));
+      await expect(
+        canvas.getByRole('button', { name: 'Pause autoplay' }),
+      ).toBeInTheDocument();
+    });
+
+    await step('The focusable slide area is named', async () => {
+      const viewport = canvas.getByRole('group', {
+        name: /^Slides, use the arrow keys/,
+      });
+      await expect(viewport).toHaveAttribute('tabindex', '0');
+    });
+  },
+};
+
+/** provideElMotion({ reducedMotion: 'always' }): no autoplay and no pause button. */
+export const ReducedMotion: Story = {
+  name: 'Reduced motion',
+  decorators: [
+    applicationConfig({
+      providers: [provideElMotion({ reducedMotion: 'always' })],
+    }),
+  ],
+  render: () => ({
+    moduleMetadata: { imports: [ElCarousel, ElCarouselSlide] },
+    template: PATTERN_TEMPLATE,
+  }),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const track = canvasElement.querySelector('.el-carousel__track') as HTMLElement;
+    await expect(canvas.queryByRole('button', { name: /autoplay/ })).toBeNull();
+    await expect(track).toHaveAttribute('aria-live', 'polite');
+    await userEvent.click(canvas.getByRole('button', { name: 'Next slide' }));
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Slide 2' })).toHaveAttribute(
+        'aria-current',
+        'true',
+      ),
+    );
   },
 };

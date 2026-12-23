@@ -89,7 +89,7 @@ export class CarouselDocPage {
 
   protected readonly addCode = `npx @ng-elemental/cli add carousel`;
 
-  protected readonly manualDepsCode = `npx @ng-elemental/cli add button icon`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add button icon motion`;
 
   protected readonly manualFilesCode = `ui/carousel/carousel.ts
 ui/carousel/carousel.html

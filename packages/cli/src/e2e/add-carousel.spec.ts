@@ -54,7 +54,7 @@ describe('add carousel e2e', () => {
       );
       expect(scss).toContain('.el-carousel');
       expect(scss).toContain('--el-color-primary');
-      expect(scss).toContain('prefers-reduced-motion');
+      expect(scss).toContain('var(--el-motion-scale)');
 
       expect(
         existsSync(componentUiPath(tmp, 'carousel', 'carousel.stories.ts')),

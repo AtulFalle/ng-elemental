@@ -1,6 +1,6 @@
 {
   "name": "@ng-elemental/cli",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "license": "MIT",
   "description": "Copy Angular UI component source into your project with the NgElemental CLI",
   "keywords": [

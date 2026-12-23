@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
+
+### Fixed
+
+- Segmented button: items rendered with `@for` no longer throw `NG0950: Input "value" is required but no value is available yet`. The error stopped the page from rendering, so on the Motion, Fonts, Tilt and Split Text docs pages the preview's Replay button and options were blank, Split Text showed nothing and Tilt did not follow the mouse
+
+## [2.0.0] - 2026-12-23
+
 ### Upgrading from 1.x
 
 This release has breaking changes, so it is a major version. Components you already copied keep working until you add them again; `npx @ng-elemental/cli update` lists the ones with a newer version and the files you changed.
@@ -20,7 +30,6 @@ This release has breaking changes, so it is a major version. Components you alre
 
 ### Added
 
-- `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 - `ElChart`: `type="area"` fills under each line; `stacked` stacks bars and areas (positives up, negatives down, the y axis covers the totals); `xType="time"` places rows by a `Date`, timestamp or date string, with round time ticks from seconds to years and `xFormat` for the tooltip and table. The pointer finds the nearest of 1,000 points by binary search. `scale.ts` adds `areaPath`, `stackValues`, `stackExtent`, `timeTicks`, `nearestIndex` and `toTime` (G2).
 - `ElChatList` and `ElChatMessage` (`add chat`): a conversation for support chats and assistants. Messages show the sender, an avatar, the time and a delivery status (`sending`, `sent`, `delivered`, `read`, `failed` with a Retry button). `streaming` shows three dots, then a caret while the text grows. The list stays at the newest message while messages arrive or grow, stops when the reader scrolls up and shows a Jump to latest or New messages button. It is a `role="log"` whose new messages from others are read once by a polite live region, after streaming ends. Actions marked `elChatMessageActions` show on hover and focus. `loading` shows placeholder bubbles, and an element marked `elChatEmpty` shows when there are no messages. Docs at `/docs/components/chat`
 - `input-group`: one border, focus ring and error state around an `el-input` and the text, icons, `el-button` or `el-select` beside it (`elInputGroupStart`, `elInputGroupEnd`). Sizes, error and disabled follow the input, text addons are read with the input, and clicking them focuses it. Works inside `el-field` with signal, reactive and template-driven forms. Docs at `/docs/components/input-group`
@@ -97,6 +106,9 @@ This release has breaking changes, so it is a major version. Components you alre
 
 ### Fixed
 
+- Tree: the Tab stop skips a disabled first item; typing a letter moves to the next item that starts with it; `*` opens every item at the same level; rows rendered from `nodes` carry `aria-setsize` and `aria-posinset`; with `checkbox`, items report `aria-checked` only and no `aria-selected`; in a `virtual` tree, `Home`, `End` and typing scroll to the row and focus it (Q5).
+- Table: sort buttons are named by the header text and only the sorted column has `aria-sort`; expand buttons name their row ("Expand row Ada Lovelace"); a `virtual` table sets `aria-rowcount` and `aria-rowindex`; the focusable scroll area is a region named like the table; loading and an empty result are announced (Q5).
+- Carousel: each slide is a group named "1 of 3" that screen readers call "slide"; a change of slide is announced politely unless the slides turn on their own; keyboard focus stops autoplay until the resume button is pressed, as in the ARIA carousel pattern; reduced motion follows `ElMotion` (and `provideElMotion`), hides the pause button and uses the motion tokens. `add carousel` now also copies `motion` (Q5).
 - Dialog, sheet and drawer share one page scroll lock. Before, each kept its own, so closing a sheet under an open dialog let the page scroll behind the dialog
 - `ElMenu`: choosing an item (Enter, Space or a click) closes the menu and puts focus back on its trigger, as the ARIA menu button pattern asks. Focus used to drop to `<body>`. The menu now closes before `selected` fires, so a dialog opened from `selected` returns focus to the trigger when it closes
 - `ElAutocomplete`: removing an autocomplete while its list is open (navigating away, an `@if` turning false) no longer throws `NG0911: View has already been destroyed`
@@ -361,7 +373,8 @@ This release has breaking changes, so it is a major version. Components you alre
 
 - `ElLabel` form-oriented label component (`ng-elemental add label`)
 
-[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.0.0
 [1.4.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.4.0
 [1.3.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.3.0
 [1.2.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.2.0
