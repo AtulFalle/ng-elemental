@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElNumberInput` (`el-number-input`, `add number-input`): a text field for quantities, prices and percentages. `value` is `number | null` (empty is `null`, never `0` or `NaN`), with `min`, `max`, `step`, `precision`, `locale`, `formatOptions` and optional − and + buttons. Arrow keys step, Page Up and Page Down step ten, Home and End go to the limits. It formats with `Intl.NumberFormat` when it loses focus, reads the decimal sign and digits of the locale, and the mouse wheel never changes it. `role="spinbutton"`, and it works with signal, reactive and template-driven forms (N2).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 
 ### Fixed

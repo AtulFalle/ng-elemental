@@ -53,6 +53,16 @@ export {
   ElInputGroupAddon,
 } from './lib/input-group/input-group';
 export {
+  clampNumber,
+  ElNumberInput,
+  type ElNumberInputError,
+  type ElNumberInputSize,
+  numberSeparators,
+  parseLocaleNumber,
+  roundTo,
+  stepNumber,
+} from './lib/number-input/number-input';
+export {
   ElTextarea,
   clampTextareaHeight,
   type ElTextareaResize,
