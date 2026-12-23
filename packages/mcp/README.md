@@ -61,6 +61,8 @@ Or add manually to `.cursor/mcp.json`:
 }
 ```
 
+The hosted catalog follows `master`, so it can list components the published CLI does not have yet. Every catalog answer (`search_components`, `list_components`, `get_component`, `install_components`) ends with the catalog version. The hosted server compares it with the `latest` `@ng-elemental/cli` on npm, checked once an hour. Components the published CLI does not have get `"published": false`, and the answer warns that `npx @ng-elemental/cli add <name>` fails for them until the next release. The npm package (`npx @ng-elemental/mcp`) does not go online for this. It answers with its own version.
+
 ## License
 
 [MIT](https://github.com/AtulFalle/ng-elemental/blob/master/LICENSE)

@@ -16,6 +16,7 @@ import {
 import { GET_GUIDELINES_DESCRIPTION, SERVER_INSTRUCTIONS } from './guidelines';
 import { initProject } from './init-project';
 import { mcpPackageVersion } from './package-info';
+import { catalogStatus, formatCatalogStatus, type CatalogStatus } from './published';
 
 const KIND = z.enum(['component', 'directive', 'pipe', 'service', 'theme']).optional();
 
@@ -46,17 +47,24 @@ export function createNgElementalServer(): McpServer {
         kind: KIND.describe('Optional kind filter'),
       }),
     },
-    ({ query, kind }) => {
+    async ({ query, kind }) => {
       const matches = searchComponents(query, kind);
+      const status = await catalogStatus();
       if (matches.length === 0) {
         const suggestions = suggestCatalogNames(query, 3, { kind });
         const hint =
           suggestions.length > 0
             ? ` Did you mean ${suggestions.map((name) => `"${name}"`).join(', ')}?`
             : '';
-        return textResult(`No components match "${query}".${hint} Try a different query or call list_components.`);
+        return textResult(
+          `No components match "${query}".${hint} Try a different query or call list_components.`,
+          formatCatalogStatus(status, []),
+        );
       }
-      return textResult(JSON.stringify(matches.map(compactCatalog), null, 2));
+      return textResult(
+        JSON.stringify(matches.map((entry) => markPublished(compactCatalog(entry), status)), null, 2),
+        formatCatalogStatus(status, matches.map((entry) => entry.name)),
+      );
     },
   );
 
@@ -69,7 +77,14 @@ export function createNgElementalServer(): McpServer {
         kind: KIND.describe('Optional kind filter'),
       }),
     },
-    ({ kind }) => textResult(JSON.stringify(listComponents(kind).map(compactCatalog), null, 2)),
+    async ({ kind }) => {
+      const status = await catalogStatus();
+      const entries = listComponents(kind);
+      return textResult(
+        JSON.stringify(entries.map((entry) => markPublished(compactCatalog(entry), status)), null, 2),
+        formatCatalogStatus(status, entries.map((entry) => entry.name)),
+      );
+    },
   );
 
   server.registerTool(
@@ -83,7 +98,8 @@ export function createNgElementalServer(): McpServer {
         cwd: z.string().optional().describe('Project root. Defaults to process.cwd()'),
       }),
     },
-    ({ name, cwd }) => textResult(describeComponent(name, resolveCwd(cwd))),
+    async ({ name, cwd }) =>
+      textResult(describeComponent(name, resolveCwd(cwd)), formatCatalogStatus(await catalogStatus(), [name])),
   );
 
   server.registerTool(
@@ -97,7 +113,8 @@ export function createNgElementalServer(): McpServer {
         cwd: z.string().optional().describe('Project root. Defaults to process.cwd()'),
       }),
     },
-    ({ names, cwd }) => textResult(getInstallInstructions(names, resolveCwd(cwd))),
+    async ({ names, cwd }) =>
+      textResult(getInstallInstructions(names, resolveCwd(cwd)), formatCatalogStatus(await catalogStatus(), names)),
   );
 
   server.registerTool(
@@ -176,7 +193,13 @@ export function createNgElementalServer(): McpServer {
   return server;
 }
 
-function textResult(text: string): { content: { type: 'text'; text: string }[] } {
-  return { content: [{ type: 'text', text }] };
+/** `published: false` on entries the published CLI cannot install yet. */
+function markPublished(entry: Record<string, unknown>, status: CatalogStatus): Record<string, unknown> {
+  return status.unpublished.includes(String(entry['name'])) ? { ...entry, published: false } : entry;
+}
+
+/** The answer, then a separate block with the catalog version. */
+function textResult(...texts: string[]): { content: { type: 'text'; text: string }[] } {
+  return { content: texts.map((text) => ({ type: 'text' as const, text })) };
 }
 
