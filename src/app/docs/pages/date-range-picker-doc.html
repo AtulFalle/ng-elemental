@@ -116,7 +116,51 @@
       </div>
     </app-docs-example>
     <p class="docs-page__not-supported">
-      Not supported yet: presets such as "Last 30 days", a shortest or longest range, times, a clear button, and Angular forms. Bind <code>[(value)]</code> instead.
+      Not supported yet: presets such as "Last 30 days", a shortest or longest range, times and a clear button.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-date-range-picker</code> works with Angular signal forms (<code>[formField]</code>),
+      reactive forms (<code>formControlName</code>, <code>[formControl]</code>) and template-driven forms
+      (<code>ngModel</code>) without a value accessor. The form value is the same
+      <code>&#123; start, end &#125;</code> as <code>[(value)]</code>, both at local midnight. It counts as
+      touched when the panel closes or focus leaves it. A From or To that is not a date, such as
+      <code>31-04-2027</code>, is a <code>parse</code> error and leaves the value as it was.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-page__narrow" novalidate (submit)="sendTrip($event)">
+        <div class="docs-stack">
+          <span class="docs-page__field-label">Conference trip (required)</span>
+          <el-date-range-picker
+            [formField]="trip.dates"
+            placeholder="Outbound and return day"
+            ariaLabel="Conference trip, required"
+          />
+          @if (tripError(); as message) {
+            <el-form-error>{{ message }}</el-form-error>
+          }
+        </div>
+        <div>
+          <el-button type="submit" size="sm">Request trip</el-button>
+        </div>
+        @if (tripSent()) {
+          <p class="docs-page__section-lead" role="status">{{ tripSent() }}</p>
+        }
+      </form>
+    </app-docs-example>
+    <p>
+      Signal forms' <code>required()</code> counts <code>&#123; start: null, end: null &#125;</code> as a
+      value, so the example checks both ends with <code>validate()</code>. In reactive forms, write a small
+      validator for the same check. The same picker in the other two kinds of forms:
+    </p>
+    <app-code-block [code]="otherFormsCode" language="html" />
+    <p>
+      <code>reset()</code> on a reactive form writes <code>null</code> unless the control is
+      <code>nonNullable</code>; the picker reads <code>null</code> as an empty range and shows its
+      placeholder again.
     </p>
   </section>
 
@@ -127,7 +171,13 @@
     <h3>Outputs</h3>
     <p>
       <code>valueChange</code> (<code>ElDateRange</code>), the change half of <code>[(value)]</code>. It
-      fires after the first click too.
+      fires after the first click too. <code>touch</code> fires when the panel closes, or when focus
+      leaves the closed picker; forms use it to mark it touched.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the trigger. Signal forms call it from
+      <code>focusBoundControl()</code>.
     </p>
   </section>
 
@@ -144,8 +194,8 @@
         "Previous month" and "Next month", and the typed fields are named one by one ("Start day").
       </li>
       <li>
-        Opening does not move focus into the panel, <kbd>Tab</kbd> does. Closing does not move it back to
-        the trigger yet.
+        Opening does not move focus into the panel, <kbd>Tab</kbd> does. Picking the second day, or
+        pressing <kbd>Escape</kbd>, puts focus back on the trigger.
       </li>
     </ul>
     <table class="docs-page__keys">

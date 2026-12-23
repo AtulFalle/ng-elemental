@@ -106,6 +106,9 @@ export {
   type ElDatePickerSize,
   type ElHourCycle,
   type ElCalendarMode,
+  type ElDatePickerError,
+  type ElDateFieldsBound,
+  type ElDateFieldsInvalid,
 } from './lib/datepicker/date-picker';
 export {
   ElDateRangePicker,

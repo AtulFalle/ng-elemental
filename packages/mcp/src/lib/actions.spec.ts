@@ -84,6 +84,11 @@ describe('MCP catalog tools', () => {
     expect(text).toContain('Follow NgElemental Design Guidelines (call get_guidelines).');
   });
 
+  it('lists @angular/forms for the date pickers', () => {
+    const text = describeComponent('datepicker', process.cwd());
+    expect(text).toContain('npmDependencies: @angular/forms');
+  });
+
   it('needs no npm package for icons', () => {
     const text = describeComponent('icon', process.cwd());
     expect(text).toContain('## Wire it in');

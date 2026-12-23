@@ -1,4 +1,5 @@
 <button
+  #trigger
   type="button"
   class="el-date-picker__trigger"
   [attr.aria-controls]="open() ? panelId : null"
@@ -6,7 +7,7 @@
   aria-haspopup="dialog"
   [attr.aria-label]="ariaLabel() ? ariaLabel() + ', ' + triggerLabel() : null"
   [attr.aria-disabled]="disabled() || null"
-  [attr.aria-invalid]="error() ? true : null"
+  [attr.aria-invalid]="showError() ? true : null"
   [disabled]="disabled()"
   (click)="toggleOpen($event)"
   (keydown)="onTriggerKeydown($event)"
@@ -48,26 +49,29 @@
 
   @if (open() && showCalendar()) {
     <el-calendar
-      [selected]="value()"
+      [selected]="value() ?? null"
       [(month)]="viewMonth"
-      [min]="min()"
-      [max]="max()"
+      [min]="min() ?? null"
+      [max]="max() ?? null"
       [locale]="locale()"
       [disabled]="disabled()"
       (daySelected)="onDateSelected($event)"
     />
     <el-date-fields
-      [date]="value()"
-      [min]="min()"
-      [max]="max()"
+      [date]="value() ?? null"
+      [text]="draftText()"
+      [min]="min() ?? null"
+      [max]="max() ?? null"
       [disabled]="disabled()"
       (dateCommit)="onDateSelected($event)"
+      (entryInvalid)="onEntryInvalid($event)"
+      (entryCleared)="onEntryCleared()"
     />
   }
 
   @if (open() && showClock()) {
     <el-clock
-      [value]="value()"
+      [value]="value() ?? null"
       [hourCycle]="hourCycle()"
       [minuteStep]="minuteStep()"
       [disabled]="disabled()"
