@@ -1,0 +1,46 @@
+.docs-recipe-slide {
+  display: inline-flex;
+
+  ::ng-deep .el-button__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+  }
+
+  &__arrows {
+    position: relative;
+    display: inline-block;
+    width: var(--el-icon-size-sm);
+    height: var(--el-icon-size-sm);
+    overflow: hidden;
+  }
+
+  &__arrow {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:last-child {
+      transform: translateX(-130%);
+    }
+  }
+
+  &--on {
+    .docs-recipe-slide__arrow:first-child {
+      transform: translateX(130%);
+    }
+
+    .docs-recipe-slide__arrow:last-child {
+      transform: translateX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__arrow {
+      transition: none;
+    }
+  }
+}

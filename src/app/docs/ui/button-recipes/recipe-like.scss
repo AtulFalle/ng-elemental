@@ -1,0 +1,87 @@
+.docs-recipe-like {
+  position: relative;
+  display: inline-flex;
+
+  ::ng-deep .el-button {
+    transition:
+      transform 0.2s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+
+    &:hover:not(:disabled) {
+      transform: scale(1.08);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+  }
+
+  &--on ::ng-deep .el-button {
+    color: var(--el-color-error);
+    border-color: var(--el-color-error-container);
+  }
+
+  &__particles {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  &__particle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--docs-recipe-size, 5px);
+    height: var(--docs-recipe-size, 5px);
+    border-radius: 999px;
+    background: var(--docs-recipe-color);
+    pointer-events: none;
+    animation: docs-recipe-sparkle 0.75s ease-out forwards;
+    animation-delay: var(--docs-recipe-delay, 0ms);
+    box-shadow: 0 0 6px
+      color-mix(in srgb, var(--docs-recipe-color) 55%, transparent);
+
+    &--diamond {
+      border-radius: 1px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::ng-deep .el-button {
+      transition: none;
+    }
+
+    &__particle {
+      animation: none;
+      opacity: 0;
+    }
+  }
+}
+
+@keyframes docs-recipe-sparkle {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0) rotate(0deg);
+  }
+
+  22% {
+    opacity: 1;
+    transform: translate(
+        calc(-50% + var(--docs-recipe-x) * 0.35),
+        calc(-50% + var(--docs-recipe-y) * 0.35)
+      )
+      scale(1.1) rotate(20deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + var(--docs-recipe-x)),
+        calc(-50% + var(--docs-recipe-y))
+      )
+      scale(0.2) rotate(90deg);
+  }
+}

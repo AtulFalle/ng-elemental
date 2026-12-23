@@ -4,6 +4,12 @@ import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
+import { recipeCopyTemplate } from '../ui/button-recipes/recipe-copy';
+import { recipeLikeTemplate } from '../ui/button-recipes/recipe-like';
+import { recipeProgressTemplate } from '../ui/button-recipes/recipe-progress';
+import { recipeSaveTemplate } from '../ui/button-recipes/recipe-save';
+import { recipeSlideTemplate } from '../ui/button-recipes/recipe-slide';
+import { recipeTraceTemplate } from '../ui/button-recipes/recipe-trace';
 import { DocsButtonRecipes } from '../ui/docs-button-recipes';
 import { DocsExample } from '../ui/docs-example';
 import { DocsPager } from '../ui/docs-pager';
@@ -84,155 +90,16 @@ ui/button/button.scss`;
   border-radius: var(--el-radius-full);
 }`;
 
-  protected readonly recipesCode = `<div class="docs-recipe">
-  <div
-    class="docs-recipe__item docs-recipe__item--progress"
-    [class.docs-recipe__item--progress-running]="progressState() === 'running'"
-    [class.docs-recipe__item--progress-success]="progressState() === 'success'"
-  >
-    <el-button
-      variant="outline"
-      [attr.aria-busy]="progressState() === 'running' ? 'true' : null"
-      (click)="runProgress()"
-    >
-      <span class="docs-recipe__swap" aria-live="polite">
-        <span
-          class="docs-recipe__swap-layer"
-          [class.docs-recipe__swap-layer--in]="progressState() !== 'success'"
-        >
-          <span class="docs-recipe__wipe">
-            <span class="docs-recipe__wipe-base">
-              <el-icon name="send" size="sm" />
-              Publish
-            </span>
-            <span class="docs-recipe__wipe-over" aria-hidden="true">
-              <el-icon name="send" size="sm" />
-              Publish
-            </span>
-          </span>
-        </span>
-        <span
-          class="docs-recipe__swap-layer"
-          [class.docs-recipe__swap-layer--in]="progressState() === 'success'"
-        >
-          <el-icon name="circle-check" size="sm" />
-          Published
-        </span>
-      </span>
-    </el-button>
-  </div>
-
-  <div
-    class="docs-recipe__item docs-recipe__item--copy"
-    [class.docs-recipe__item--copy-done]="copied()"
-  >
-    <el-button
-      variant="secondary"
-      [ariaLabel]="copyLabel()"
-      (click)="copyRecipe()"
-    >
-      <span class="docs-recipe__morph" aria-live="polite">
-        <span class="docs-recipe__morph-icon" aria-hidden="true">
-          <span class="docs-recipe__morph-icon-face docs-recipe__morph-icon-face--from">
-            <el-icon name="copy" size="sm" />
-          </span>
-          <span class="docs-recipe__morph-icon-face docs-recipe__morph-icon-face--to">
-            <el-icon name="check" size="sm" />
-          </span>
-        </span>
-        <span class="docs-recipe__morph-text">
-          <span class="docs-recipe__morph-text-face docs-recipe__morph-text-face--from">
-            Copy
-          </span>
-          <span class="docs-recipe__morph-text-face docs-recipe__morph-text-face--to">
-            Copied
-          </span>
-        </span>
-      </span>
-    </el-button>
-  </div>
-
-  <div
-    class="docs-recipe__item docs-recipe__item--slide"
-    [class.docs-recipe__item--slide-on]="slideOn()"
-  >
-    <el-button variant="primary" (click)="playSlide()">
-      Continue
-      <span class="docs-recipe__arrows" aria-hidden="true">
-        <span class="docs-recipe__arrow">
-          <el-icon name="arrow-right" size="sm" />
-        </span>
-        <span class="docs-recipe__arrow">
-          <el-icon name="arrow-right" size="sm" />
-        </span>
-      </span>
-    </el-button>
-  </div>
-
-  <div class="docs-recipe__item docs-recipe__item--loading">
-    <el-button
-      variant="primary"
-      [attr.aria-busy]="saveState() === 'loading' ? 'true' : null"
-      (click)="runSave()"
-    >
-      <span class="docs-recipe__swap" aria-live="polite">
-        <span
-          class="docs-recipe__swap-layer"
-          [class.docs-recipe__swap-layer--in]="saveState() === 'idle'"
-        >
-          <el-icon name="cloud-upload" size="sm" />
-          Save
-        </span>
-        <span
-          class="docs-recipe__swap-layer"
-          [class.docs-recipe__swap-layer--in]="saveState() === 'loading'"
-        >
-          <el-icon class="docs-recipe__spin" name="spinner" size="sm" />
-          Saving
-        </span>
-        <span
-          class="docs-recipe__swap-layer"
-          [class.docs-recipe__swap-layer--in]="saveState() === 'success'"
-        >
-          <el-icon name="check" size="sm" />
-          Saved
-        </span>
-      </span>
-    </el-button>
-  </div>
-
-  <div class="docs-recipe__item docs-recipe__item--trace">
-    <span class="docs-recipe__trace">
-      <svg
-        class="docs-recipe__trace-svg"
-        viewBox="0 0 100 40"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          class="docs-recipe__trace-path"
-          pathLength="100"
-          d="M 99 1 V 39 H 1 V 1 Z"
-        />
-      </svg>
-      <el-button variant="outline">Hover me</el-button>
-    </span>
-  </div>
-
-  <div
-    class="docs-recipe__item docs-recipe__item--sparkle"
-    [class.docs-recipe__item--sparkle-on]="favorited()"
-  >
-    <span class="docs-recipe__sparkle">
-      <el-button
-        variant="icon"
-        [iconStart]="favorited() ? 'heart-filled' : 'heart'"
-        [ariaLabel]="favorited() ? 'Unlike' : 'Like'"
-        (click)="toggleFavorite()"
-      />
-    </span>
-  </div>
-</div>`;
+  protected readonly recipesCode = [
+    ['Progress action', recipeProgressTemplate],
+    ['Copy, then Copied', recipeCopyTemplate],
+    ['Icon slide', recipeSlideTemplate],
+    ['Loading, then success', recipeSaveTemplate],
+    ['Running outline', recipeTraceTemplate],
+    ['Sparkle on like', recipeLikeTemplate],
+  ]
+    .map(([name, template]) => `<!-- ${name} -->\n${template}`)
+    .join('\n\n');
 
   protected readonly props: PropDefinition[] = [
     {
