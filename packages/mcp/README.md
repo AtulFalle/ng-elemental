@@ -41,12 +41,12 @@ Also exposes resource `ng-elemental://guidelines`.
 
 ## Remote (Vercel) Usage
 
-The HTTP endpoint at `https://ng-elemental.vercel.app/mcp` is deployed with the website on every `master` commit. Pull requests get a preview of the same `/mcp` route.
+The HTTP endpoint at `https://ng-elemental.co.in/mcp` is deployed with the website on every `master` commit. Pull requests get a preview of the same `/mcp` route.
 
 Configure clients with the HTTP URL instead of the local `npx` command:
 
 ```sh
-npx @ng-elemental/mcp init --client cursor --url https://ng-elemental.vercel.app/mcp
+npx @ng-elemental/mcp init --client cursor --url https://ng-elemental.co.in/mcp
 ```
 
 Or add manually to `.cursor/mcp.json`:
@@ -55,7 +55,7 @@ Or add manually to `.cursor/mcp.json`:
 {
   "mcpServers": {
     "ng-elemental": {
-      "url": "https://ng-elemental.vercel.app/mcp"
+      "url": "https://ng-elemental.co.in/mcp"
     }
   }
 }

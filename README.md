@@ -10,7 +10,7 @@ npx @ng-elemental/cli add dialog
 
 <img src="docs/assets/demo-cli.gif" alt="Terminal: init and add dialog copy the files into src/app/ui; then the dialog opens in the app, in light and dark mode" width="800">
 
-[Docs and live examples](https://ng-elemental.vercel.app/) · [Component catalog](https://ng-elemental.vercel.app/docs) · [Agent setup](#mcp--ai-agent-integration) · [npm (CLI)](https://www.npmjs.com/package/@ng-elemental/cli) · [npm (MCP)](https://www.npmjs.com/package/@ng-elemental/mcp)
+[Docs and live examples](https://ng-elemental.co.in/) · [Component catalog](https://ng-elemental.co.in/docs) · [Agent setup](#mcp--ai-agent-integration) · [npm (CLI)](https://www.npmjs.com/package/@ng-elemental/cli) · [npm (MCP)](https://www.npmjs.com/package/@ng-elemental/mcp)
 
 [![npm version](https://img.shields.io/npm/v/@ng-elemental/cli.svg)](https://www.npmjs.com/package/@ng-elemental/cli)
 [![MCP](https://img.shields.io/npm/v/@ng-elemental/mcp.svg?label=%40ng-elemental%2Fmcp)](https://www.npmjs.com/package/@ng-elemental/mcp)
@@ -19,7 +19,7 @@ npx @ng-elemental/cli add dialog
 [![MCP monthly downloads](https://img.shields.io/npm/dm/@ng-elemental/mcp.svg?label=MCP%20downloads%2Fmo)](https://www.npmjs.com/package/@ng-elemental/mcp)
 [![CI](https://github.com/AtulFalle/ng-elemental/actions/workflows/ci.yml/badge.svg)](https://github.com/AtulFalle/ng-elemental/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Website](https://img.shields.io/badge/website-ng--elemental.vercel.app-blue)](https://ng-elemental.vercel.app/)
+[![Website](https://img.shields.io/badge/website-ng--elemental.co.in-blue)](https://ng-elemental.co.in/)
 
 The CLI writes each component's TypeScript, HTML and SCSS into your project. There is no runtime library to import and no version to pin: change styling, behaviour and structure as you would any first-party code.
 
@@ -254,13 +254,13 @@ Or add manually to `.cursor/mcp.json`:
 
 ### Configure with the remote HTTP endpoint
 
-A production MCP server is deployed at `https://ng-elemental.vercel.app/mcp` with the website on every `master` commit. Pull requests and other branches are not deployed. Use the HTTP URL to avoid local `npx` startup time:
+A production MCP server is deployed at `https://ng-elemental.co.in/mcp` with the website on every `master` commit. Pull requests and other branches are not deployed. Use the HTTP URL to avoid local `npx` startup time:
 
 ```json
 {
   "mcpServers": {
     "ng-elemental": {
-      "url": "https://ng-elemental.vercel.app/mcp"
+      "url": "https://ng-elemental.co.in/mcp"
     }
   }
 }
@@ -288,7 +288,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 
 ## Component catalog
 
-60+ accessible, production-quality Angular components distributed as source. Full API docs and live examples are on the [documentation website](https://ng-elemental.vercel.app/docs).
+60+ accessible, production-quality Angular components distributed as source. Full API docs and live examples are on the [documentation website](https://ng-elemental.co.in/docs).
 
 **Form controls**
 `icon` · `button` · `label` · `form-error` · `field` · `input` · `textarea` · `checkbox` · `slide-toggle` · `radio` · `select` · `autocomplete` · `datepicker` · `segmented-button` · `filter-bar`
@@ -312,7 +312,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `motion` (shared base: reduced-motion signal, viewport and animation-frame helpers, text splitting; animated components build on it) · `split-text` · `marquee` · `count-up` · `animated-list` · `rotating-text` · `dock` · `text-type` · `card-stack` · `decrypt-text` · `background` · `shiny-text` · `reveal` · `magnet` · `spotlight` · `tilt` · `click-spark` · `border-beam`
 
 **Recipes** (docs only, composed from the components above; nothing to install)
-[User Profile](https://ng-elemental.vercel.app/docs/components/user-profile): install with `npx @ng-elemental/cli add user-profile` for a compact identity row, or build a profile card and team list from `card`, `avatar`, and `key-value`
+[User Profile](https://ng-elemental.co.in/docs/components/user-profile): install with `npx @ng-elemental/cli add user-profile` for a compact identity row, or build a profile card and team list from `card`, `avatar`, and `key-value`
 
 ## Components
 
@@ -368,7 +368,7 @@ Draws an icon as inline SVG in the text colour. 151 icons come with it, as const
 | `required` | `boolean` | `false` | Shows required indicator |
 | `disabled` | `boolean` | `false` | Muted, non-interactive label |
 
-See the [full component docs](https://ng-elemental.vercel.app/docs) for all 60+ components.
+See the [full component docs](https://ng-elemental.co.in/docs) for all 60+ components.
 
 ## Packages
 
