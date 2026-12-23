@@ -1,4 +1,5 @@
-:host(.el-chip-host) {
+// The host always has `el-chip-host`.
+:host {
   display: inline-flex;
   max-width: 100%;
 }
@@ -19,19 +20,16 @@
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
-  letter-spacing: 0.01px;
   color: var(--el-color-on-surface-variant);
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease,
-    color 0.15s ease;
+  transition: 0.15s; // ease is the default
+  transition-property: background-color, border-color, box-shadow, color;
 
+  // With no pointer events there is no cursor or hover to style, here or on the parts
+  // inside. `:disabled` stays for its weight: it keeps the colour over `--assist`.
   &:disabled,
   &--disabled {
     color: var(--el-color-disabled);
-    cursor: not-allowed;
     pointer-events: none;
   }
 
@@ -42,12 +40,9 @@
 
   &--outlined {
     border-color: var(--el-color-outline-variant);
-    background: transparent;
-    color: var(--el-color-on-surface-variant);
   }
 
   &--filled {
-    border-color: transparent;
     background: var(--el-color-secondary-container);
     color: var(--el-color-on-secondary-container);
   }
@@ -55,10 +50,8 @@
   &--elevated {
     position: relative;
     isolation: isolate;
-    border-color: transparent;
     background: var(--el-color-surface);
     box-shadow: var(--el-shadow-2);
-    color: var(--el-color-on-surface-variant);
 
     &::before {
       position: absolute;
@@ -82,10 +75,6 @@
     gap: 0;
     padding-inline: 0;
     overflow: hidden;
-  }
-
-  &--with-close.el-chip--with-icon-start {
-    padding-inline-start: 0;
   }
 
   &--success {
@@ -117,25 +106,24 @@
     color: var(--el-chip-accent);
   }
 
-  &--tone#{&}--filled,
-  &--tone#{&}--selected,
-  &--tone#{&}--elevated {
+  &--tone#{&}--tone-solid {
     border-color: transparent;
     background: var(--el-chip-accent-container);
     color: var(--el-chip-on-accent);
   }
 
-  &--outlined:not(.el-chip--disabled):hover {
+  // Disabled chips have `pointer-events: none`, so they never match `:hover`.
+  &--outlined:hover {
     background: var(--el-color-hover);
   }
 
-  &--filled:not(.el-chip--disabled):hover,
-  &--selected:not(.el-chip--disabled):hover {
+  &--filled:hover,
+  &--selected:hover {
     background: color-mix(in srgb, var(--el-color-primary) 12%, transparent);
   }
 
-  &--tone#{&}--filled:not(.el-chip--disabled):hover,
-  &--tone#{&}--selected:not(.el-chip--disabled):hover {
+  &--tone#{&}--filled:hover,
+  &--tone#{&}--selected:hover {
     background: color-mix(
       in srgb,
       var(--el-chip-accent) 12%,
@@ -143,28 +131,24 @@
     );
   }
 
-  &--elevated:not(.el-chip--disabled):hover {
+  &--elevated:hover {
     box-shadow: var(--el-shadow-1);
   }
 
   &__body {
     display: inline-flex;
-    flex: 1 1 auto;
+    flex: auto;
     align-items: center;
     justify-content: center;
     gap: var(--el-space-2);
     min-width: 0;
     min-height: 2rem;
     padding-inline: var(--el-space-4);
-    border: none;
+    border: 0;
     background: transparent;
     font: inherit;
     color: inherit;
     cursor: pointer;
-
-    &:disabled {
-      cursor: not-allowed;
-    }
 
     &:focus-visible {
       outline: var(--el-border-width-thick) solid var(--el-color-primary);
@@ -181,36 +165,23 @@
     padding-inline-start: var(--el-space-2);
   }
 
-  &__icon-start {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    color: inherit;
-
-    &:empty {
-      display: none;
-    }
-  }
-
+  &__icon-start,
   &__icon-end {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    color: inherit;
+  }
+
+  &__icon-end {
     padding: 0;
-    border: none;
+    border: 0;
     border-radius: 0;
     background: transparent;
-    color: inherit;
     cursor: pointer;
 
-    &:empty {
-      display: none;
-    }
-
     &:disabled {
-      cursor: not-allowed;
       opacity: 0.38;
     }
 
@@ -220,14 +191,18 @@
     }
   }
 
+  &__icon-start:empty,
+  &__icon-end:empty {
+    display: none;
+  }
+
   &--with-close &__icon-end {
-    flex-shrink: 0;
     width: calc(var(--el-icon-size-md) + var(--el-space-2));
     height: 2rem;
     padding-inline-end: var(--el-space-2);
   }
 
-  &__icon-end:not(:disabled):hover {
+  &__icon-end:hover {
     background: var(--el-color-hover);
   }
 

@@ -5,6 +5,7 @@
   width: 100%;
   vertical-align: top;
 
+  // Medium is the default, so `--md` needs no rule of its own.
   --el-datepicker-trigger-min-height: 2.5rem;
   --el-datepicker-trigger-padding: 0.5rem 0.75rem;
   --el-datepicker-trigger-font-size: 0.875rem;
@@ -175,12 +176,6 @@
   --el-datepicker-trigger-min-height: 2rem;
   --el-datepicker-trigger-padding: 0.25rem 0.625rem;
   --el-datepicker-trigger-font-size: 0.75rem;
-}
-
-:host(.el-date-range-picker--md) {
-  --el-datepicker-trigger-min-height: 2.5rem;
-  --el-datepicker-trigger-padding: 0.5rem 0.75rem;
-  --el-datepicker-trigger-font-size: 0.875rem;
 }
 
 :host(.el-date-range-picker--lg) {

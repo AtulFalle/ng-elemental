@@ -13,46 +13,17 @@
     max-width: 100%;
   }
 
+  // Placement comes from custom properties set by the position classes below, so the
+  // overlay selectors wrap one rule instead of one per position.
   .el-badge__indicator {
     position: absolute;
     z-index: 1;
+    inset-block: var(--el-badge-block);
+    inset-inline: var(--el-badge-inline);
     border-color: var(--el-color-surface);
     background: var(--el-badge-bg, var(--el-color-error));
     color: var(--el-badge-fg, var(--el-color-on-error));
-    translate: calc(var(--el-badge-x, 35%) * var(--el-badge-dir, 1))
-      var(--el-badge-y, -35%);
-  }
-
-  .el-badge--top-end .el-badge__indicator {
-    top: 0;
-    inset-inline-end: 0;
-  }
-
-  .el-badge--top-start .el-badge__indicator {
-    top: 0;
-    inset-inline-start: 0;
-
-    --el-badge-x: -35%;
-  }
-
-  .el-badge--bottom-end .el-badge__indicator {
-    bottom: 0;
-    inset-inline-end: 0;
-
-    --el-badge-y: 35%;
-  }
-
-  .el-badge--bottom-start .el-badge__indicator {
-    bottom: 0;
-    inset-inline-start: 0;
-
-    --el-badge-x: -35%;
-    --el-badge-y: 35%;
-  }
-
-  // The horizontal shift follows the inline direction.
-  .el-badge:dir(rtl) {
-    --el-badge-dir: -1;
+    translate: calc(var(--el-badge-x) * var(--el-badge-dir, 1)) var(--el-badge-y);
   }
 }
 
@@ -94,10 +65,34 @@
 }
 
 .el-badge {
+  // Overlay placement, read by the overlay layout above. Set on every badge, so a badge
+  // inside another one starts from the default (top end).
+  --el-badge-block: 0 auto;
+  --el-badge-inline: auto 0;
+  --el-badge-x: 35%;
+  --el-badge-y: -35%;
+
   display: inline-flex;
   align-items: center;
   max-width: 100%;
   vertical-align: middle;
+
+  // The horizontal shift follows the inline direction.
+  &:dir(rtl) {
+    --el-badge-dir: -1;
+  }
+
+  &--top-start,
+  &--bottom-start {
+    --el-badge-inline: 0 auto;
+    --el-badge-x: -35%;
+  }
+
+  &--bottom-end,
+  &--bottom-start {
+    --el-badge-block: auto 0;
+    --el-badge-y: 35%;
+  }
 
   &__anchor {
     display: contents;
