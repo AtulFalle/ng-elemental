@@ -79,11 +79,18 @@ export class ChartDocPage {
   /** 1,000 minutes from 08:00, with the median and the slowest 5 %. */
   protected readonly responseTimes: ElChartDatum[] = Array.from(
     { length: 1000 },
-    (_, i) => ({
-      at: new Date(2026, 2, 1, 8, i),
-      p50: 120 + Math.round(Math.sin(i / 20) * 30 + ((i * 7919) % 23)),
-      p95: 260 + Math.round(Math.sin(i / 15) * 60 + ((i * 104729) % 41)),
-    }),
+    (_, i) => {
+      // Busier around lunch, a little noise, and a slow request now and then.
+      const load = Math.exp(-(((i - 300) / 220) ** 2));
+      const noise = ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 8;
+      const spike = i % 137 === 60 ? 140 : 0;
+      const p50 = Math.round(95 + load * 55 + noise);
+      return {
+        at: new Date(2026, 2, 1, 8, i),
+        p50,
+        p95: Math.round(p50 * 2.1 + Math.abs(noise) * 3 + spike),
+      };
+    },
   );
 
   protected readonly percentiles: ElChartSeries[] = [
@@ -128,7 +135,7 @@ export class ChartDocPage {
   [valueFormat]="ms"
 />
 
-// responseTimes = [{ at: new Date(2026, 2, 1, 8, 0), p50: 118, p95: 262 }, …]
+// responseTimes = [{ at: new Date(2026, 2, 1, 8, 0), p50: 96, p95: 226 }, …]
 // ms = (value: number) => \`\${value} ms\`;`;
 
   protected readonly paid: ElChartSeries[] = [{ key: 'paid', label: 'Paid' }];

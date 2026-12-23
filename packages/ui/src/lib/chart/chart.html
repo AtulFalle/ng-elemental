@@ -127,6 +127,8 @@
     <span
       class="el-chart__x-label"
       [class.el-chart__x-label--hidden]="tick.hidden"
+      [class.el-chart__x-label--start]="tick.edge === 'start'"
+      [class.el-chart__x-label--end]="tick.edge === 'end'"
       [style.inset-inline-start.%]="tick.percent"
       >{{ tick.label }}</span
     >

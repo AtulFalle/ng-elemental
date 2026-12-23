@@ -146,6 +146,19 @@
     &--hidden {
       visibility: hidden;
     }
+
+    &--start,
+    &--start:dir(rtl) {
+      translate: 0 0;
+    }
+
+    &--end {
+      translate: -100% 0;
+
+      &:dir(rtl) {
+        translate: 100% 0;
+      }
+    }
   }
 
   &__empty {

@@ -540,11 +540,21 @@ export const TimeAxis: Story = {
   },
 };
 
-const minutes: ElChartDatum[] = Array.from({ length: 1000 }, (_, i) => ({
-  at: Date.UTC(2026, 2, 1, 8) + i * 60_000,
-  p50: 120 + Math.round(Math.sin(i / 20) * 30 + ((i * 7919) % 23)),
-  p95: 260 + Math.round(Math.sin(i / 15) * 60 + ((i * 104729) % 41)),
-}));
+const minutes: ElChartDatum[] = Array.from(
+    { length: 1000 },
+    (_, i) => {
+      // Busier around lunch, a little noise, and a slow request now and then.
+      const load = Math.exp(-(((i - 300) / 220) ** 2));
+      const noise = ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 8;
+      const spike = i % 137 === 60 ? 140 : 0;
+      const p50 = Math.round(95 + load * 55 + noise);
+      return {
+        at: Date.UTC(2026, 2, 1, 8) + i * 60_000,
+        p50,
+        p95: Math.round(p50 * 2.1 + Math.abs(noise) * 3 + spike),
+      };
+    },
+  );
 
 /** 1,000 points: the pointer finds the nearest one by binary search and the paths are drawn once. */
 export const ThousandPoints: Story = {
@@ -609,5 +619,26 @@ export const ResizesWithContainer: Story = {
     await waitFor(() => expect(svg.getAttribute('viewBox')).not.toBe(wide));
     const width = Number(svg.getAttribute('viewBox')?.split(' ')[2]);
     await expect(Math.abs(width - plotOf(canvasElement).clientWidth)).toBeLessThan(2);
+  },
+};
+
+/** On a phone the time axis gets fewer, wider-spaced ticks, and at least two of them show. */
+export const NarrowTimeAxis: Story = {
+  args: { label: 'API response time per minute, ms' },
+  render: (args) => ({
+    props: { ...args, data: minutes, series: [{ key: 'p50', label: 'Median' }] },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div style="width: 20rem">
+      <el-chart [label]="label" [data]="data" [series]="series" xKey="at"
+        xLabel="Time" xType="time" type="line" />
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const shown = canvasElement.querySelectorAll(
+        '.el-chart__x-label:not(.el-chart__x-label--hidden)',
+      );
+      return expect(shown.length).toBeGreaterThanOrEqual(2);
+    });
   },
 };

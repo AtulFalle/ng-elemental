@@ -107,6 +107,8 @@ const TOOLTIP_ROOM = 176;
 const BAR_GAP = 2;
 /** Room per time tick label, in pixels. */
 const TIME_TICK_ROOM = 96;
+/** Half the width of a time label: closer than this to an end, it lines up with the end. */
+const EDGE_ROOM = 40;
 
 /**
  * Bar, line or area chart over categories or time, drawn in SVG. Series can
@@ -363,6 +365,13 @@ export class ElChart {
       new Intl.DateTimeFormat(this.locale, options[unit]).format(new Date(t));
   });
 
+  /** The x labels' text only, so hiding some of them does not trigger a new measurement. */
+  private readonly labelTexts = computed(() =>
+    this.xLabels()
+      .map((tick) => tick.label)
+      .join('\n'),
+  );
+
   protected readonly xLabels = computed(() => {
     const width = this.width();
     const step = this.xLabelStep();
@@ -386,16 +395,23 @@ export class ElChart {
         Math.max(2, Math.floor(width / TIME_TICK_ROOM)),
       );
       const format = this.timeLabelFormat();
-      return ticks.map((t, i) => ({
-        label: format(t, unit),
-        percent: (x(t) / width) * 100,
-        hidden: i % step !== 0,
-      }));
+      return ticks.map((t, i) => {
+        const px = x(t);
+        return {
+          label: format(t, unit),
+          percent: (px / width) * 100,
+          hidden: i % step !== 0,
+          // A tick near an end lines up with it instead of spilling past it.
+          edge:
+            px < EDGE_ROOM ? 'start' : px > width - EDGE_ROOM ? 'end' : null,
+        };
+      });
     }
     return this.bands().map((band, i) => ({
       label: this.categories()[i],
       percent: (band.centre / width) * 100,
       hidden: i % step !== 0,
+      edge: null,
     }));
   });
 
@@ -587,9 +603,10 @@ export class ElChart {
       observer.observe(plot);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
-    // Re-check label room when the categories change.
+    // Re-check label room once new labels are on screen: the categories
+    // changed, or a new width gave the time axis other ticks.
     afterRenderEffect(() => {
-      this.categories();
+      this.labelTexts();
       this.measureLabels();
     });
   }
