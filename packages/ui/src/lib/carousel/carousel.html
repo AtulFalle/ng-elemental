@@ -16,6 +16,8 @@
       class="el-carousel__viewport"
       [style.padding-inline.px]="peekPx()"
       tabindex="0"
+      role="group"
+      aria-label="Slides, use the arrow keys to change slide"
       (keydown)="onViewportKeydown($event)"
       (pointerdown)="onPointerDown($event)"
       (pointermove)="onPointerMove($event)"
@@ -27,6 +29,7 @@
         [class.el-carousel__track--instant]="dragging()"
         [style.gap.px]="gapPx()"
         [style.transform]="trackTransform()"
+        [attr.aria-live]="rotating() ? 'off' : 'polite'"
       >
         <ng-content select="el-carousel-slide" />
       </div>
@@ -57,7 +60,7 @@
           (click)="toggleAutoplayPause()"
         />
       }
-      <div class="el-carousel__dots" role="group" aria-label="Slides">
+      <div class="el-carousel__dots" role="group" aria-label="Choose a slide">
         @for (slide of slides(); track $index) {
           <button
             type="button"

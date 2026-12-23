@@ -34,7 +34,9 @@ const NESTED_CONTROL =
     '[style.--el-tree-level]': 'resolvedLevel()',
     '[attr.aria-expanded]': 'canExpand() ? expanded() : null',
     '[attr.aria-level]': 'resolvedLevel() + 1',
-    '[attr.aria-selected]': 'active()',
+    '[attr.aria-selected]': 'showCheckbox() ? null : active()',
+    '[attr.aria-setsize]': 'setSize() || null',
+    '[attr.aria-posinset]': 'posInSet() || null',
     '[attr.aria-checked]': 'ariaChecked()',
     '[attr.aria-disabled]': 'isDisabled() ? true : null',
     '[attr.tabindex]': 'tabIndex()',
@@ -60,6 +62,10 @@ export class ElTreeItem {
   readonly node = input<ElTreeNode | null>(null);
   readonly rowIndex = input(0);
   readonly last = input(false, { transform: booleanAttribute });
+  /** Sibling count, set by `el-tree` when it renders rows from `nodes`. Nested markup leaves it to the browser. */
+  readonly setSize = input(0);
+  /** Position among siblings, from 1. See `setSize`. */
+  readonly posInSet = input(0);
 
   private readonly nestedItems = contentChildren(ElTreeItem);
 
@@ -133,12 +139,10 @@ export class ElTreeItem {
     () => !!this.icon() && !this.nodeTemplate(),
   );
 
-  protected readonly tabIndex = computed(() => {
-    if (this.isDisabled()) {
-      return -1;
-    }
-    return this.active() ? 0 : -1;
-  });
+  /** One Tab stop per tree. A disabled item can hold it: it stays focusable so it can be read, as in the ARIA tree pattern. */
+  protected readonly tabIndex = computed(() =>
+    this.active() && !this.tree.disabled() ? 0 : -1,
+  );
 
   protected readonly ariaChecked = computed(() => {
     if (!this.showCheckbox()) {
@@ -203,6 +207,15 @@ export class ElTreeItem {
     this.host.nativeElement.focus();
   }
 
+  /** The visible name of the row, for type-ahead. */
+  text(): string {
+    if (this.label()) {
+      return this.label();
+    }
+    const label = this.host.nativeElement.querySelector('.el-tree-item__label');
+    return label?.textContent?.trim() ?? '';
+  }
+
   protected onToggleExpand(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
@@ -265,8 +278,6 @@ export class ElTreeItem {
   }
 
   protected onHostFocus(): void {
-    if (!this.isDisabled()) {
-      this.tree.setActive(this.value());
-    }
+    this.tree.setActive(this.value());
   }
 }

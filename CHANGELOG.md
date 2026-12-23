@@ -95,6 +95,9 @@ This release has breaking changes, so it is a major version. Components you alre
 
 ### Fixed
 
+- Tree: the Tab stop skips a disabled first item; typing a letter moves to the next item that starts with it; `*` opens every item at the same level; rows rendered from `nodes` carry `aria-setsize` and `aria-posinset`; with `checkbox`, items report `aria-checked` only and no `aria-selected`; in a `virtual` tree, `Home`, `End` and typing scroll to the row and focus it (Q5).
+- Table: sort buttons are named by the header text and only the sorted column has `aria-sort`; expand buttons name their row ("Expand row Ada Lovelace"); a `virtual` table sets `aria-rowcount` and `aria-rowindex`; the focusable scroll area is a region named like the table; loading and an empty result are announced (Q5).
+- Carousel: each slide is a group named "1 of 3" that screen readers call "slide"; a change of slide is announced politely unless the slides turn on their own; keyboard focus stops autoplay until the resume button is pressed, as in the ARIA carousel pattern; reduced motion follows `ElMotion` (and `provideElMotion`), hides the pause button and uses the motion tokens. `add carousel` now also copies `motion` (Q5).
 - Dialog, sheet and drawer share one page scroll lock. Before, each kept its own, so closing a sheet under an open dialog let the page scroll behind the dialog
 - `ElMenu`: choosing an item (Enter, Space or a click) closes the menu and puts focus back on its trigger, as the ARIA menu button pattern asks. Focus used to drop to `<body>`. The menu now closes before `selected` fires, so a dialog opened from `selected` returns focus to the trigger when it closes
 - `ElAutocomplete`: removing an autocomplete while its list is open (navigating away, an `@if` turning false) no longer throws `NG0911: View has already been destroyed`

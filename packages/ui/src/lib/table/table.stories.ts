@@ -401,25 +401,79 @@ export const Interactions: Story = {
     `,
   }),
   play: async ({ canvas, userEvent, step }) => {
-    const sortButton = canvas.getByRole('button', {
-      name: /Sort by Name/i,
+    const sortButton = canvas.getByRole('button', { name: 'Name' });
+    const expandButton = canvas.getByRole('button', {
+      name: 'Expand row Ada Lovelace',
     });
-    const expandButton = canvas.getByRole('button', { name: /Expand row/i });
 
-    await step('Sort buttons expose accessible names', async () => {
-      await expect(sortButton).toHaveAttribute('aria-label', expect.stringContaining('Sort by Name'));
+    await step('Sort state is on the header cell', async () => {
       await userEvent.click(sortButton);
-      await expect(sortButton).toHaveAttribute(
-        'aria-label',
-        expect.stringContaining('ascending'),
+      await expect(sortButton.closest('th')).toHaveAttribute(
+        'aria-sort',
+        'ascending',
       );
     });
 
     await step('Expand row is named and toggles', async () => {
       await userEvent.click(expandButton);
       await expect(
-        canvas.getByRole('button', { name: /Collapse row/i }),
+        canvas.getByRole('button', { name: 'Collapse row Ada Lovelace' }),
       ).toBeInTheDocument();
+    });
+  },
+};
+
+/** ARIA table checks: sort state, row names, the scroll region and row counts in a virtual table. */
+export const AccessibilityPattern: Story = {
+  name: 'Accessibility pattern',
+  render: () => ({
+    moduleMetadata: {
+      imports: [TableSortStoryHost, TableExpandStoryHost, TableVirtualStoryHost],
+    },
+    template: `
+      <div style="display:grid;gap:1.5rem;max-width:36rem">
+        <el-table-sort-story-host />
+        <el-table-expand-story-host />
+        <div style="height:16rem;display:grid"><el-table-virtual-story-host /></div>
+      </div>
+    `,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    await step('Only the sorted column has aria-sort', async () => {
+      const name = canvas.getByRole('button', { name: 'Name' });
+      const headers = [...canvasElement.querySelectorAll('th[aria-sort]')];
+      await expect(headers).toHaveLength(0);
+      await userEvent.click(name);
+      await expect(name.closest('th')).toHaveAttribute('aria-sort', 'ascending');
+      await expect(name).not.toHaveAttribute('aria-label');
+      await userEvent.click(name);
+      await expect(name.closest('th')).toHaveAttribute('aria-sort', 'descending');
+      await userEvent.click(name);
+      await expect(name.closest('th')).not.toHaveAttribute('aria-sort');
+    });
+
+    await step('Expand buttons name their row', async () => {
+      const ada = canvas.getByRole('button', { name: 'Expand row Ada Lovelace' });
+      await expect(ada).toHaveAttribute('aria-expanded', 'false');
+      await userEvent.click(ada);
+      await expect(ada).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    await step('A virtual table reports every row', async () => {
+      const table = canvas.getByRole('table', { name: 'Virtual people' });
+      await expect(table).toHaveAttribute('aria-rowcount', '1001');
+      const rows = table.querySelectorAll('tbody tr[aria-rowindex]');
+      await expect(rows[0]).toHaveAttribute('aria-rowindex', '2');
+    });
+
+    await step('A scrolling table is a named region', async () => {
+      const region = await canvas.findByRole('region', { name: 'Virtual people' });
+      await expect(region).toHaveAttribute('tabindex', '0');
+    });
+
+    await step('Loading and empty states are announced', async () => {
+      const statuses = canvasElement.querySelectorAll('el-table [role="status"]');
+      await expect(statuses.length).toBeGreaterThan(0);
     });
   },
 };

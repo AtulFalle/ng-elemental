@@ -88,9 +88,10 @@
   <section>
     <h2 id="move-on-by-itself">Move on by itself</h2>
     <p class="docs-page__section-lead">
-      <code>autoplay</code> is the time per slide in milliseconds. It rests while the pointer or the keyboard is
-      in the carousel, and a button pauses it for good. With
-      <code>prefers-reduced-motion: reduce</code> it does not start. Use it with <code>loop</code>, or it stops at
+      <code>autoplay</code> is the time per slide in milliseconds. It rests while the pointer is over the
+      carousel. Once the keyboard focus enters, it stops until someone presses the resume button. With
+      reduced motion (the system setting, or <code>provideElMotion</code>) it does not start and the button
+      is hidden. Use it with <code>loop</code>, or it stops at
       the last slide.
     </p>
     <app-docs-example [code]="autoplayCode">
@@ -125,13 +126,16 @@
         The carousel is a <code>role="region"</code> that screen readers call "carousel", named by <code>ariaLabel</code>.
       </li>
       <li>
+        Each slide is a group that screen readers call "slide", named "1 of 3" and so on.
+      </li>
+      <li>
         The buttons are named "Previous slide" and "Next slide", the dots "Slide 1" and so on. The current dot has <code>aria-current</code>. The pause button is a toggle with <code>aria-pressed</code>.
       </li>
       <li>
         People can also drag or swipe. That is never the only way.
       </li>
       <li>
-        A change of slide is not announced.
+        A change of slide is announced politely, except while the slides turn on their own.
       </li>
     </ul>
     <table class="docs-page__keys">

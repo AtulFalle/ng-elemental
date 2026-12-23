@@ -274,28 +274,36 @@ export class ElTable implements ElTableContext {
     return current.direction === 'asc' ? elIconChevronUp : elIconChevronDown;
   }
 
+  /** Only the sorted column carries `aria-sort`, as in the ARIA sortable table example. */
   protected ariaSort(name: string): string | null {
     const current = this.sort();
     if (!current || current.name !== name) {
-      return 'none';
+      return null;
     }
     return current.direction === 'asc' ? 'ascending' : 'descending';
-  }
-
-  protected sortButtonLabel(name: string, headerText: string): string {
-    const sort = this.ariaSort(name);
-    if (sort === 'ascending') {
-      return `Sort by ${headerText}, currently ascending`;
-    }
-    if (sort === 'descending') {
-      return `Sort by ${headerText}, currently descending`;
-    }
-    return `Sort by ${headerText}`;
   }
 
   protected rowExpandId(rowId: string): string {
     return `el-table-${this.uid}-expand-${rowId}`;
   }
+
+  /** The first cell of a row names its expand button: "Expand row Ada Lovelace". */
+  protected rowCellId(rowId: string): string {
+    return `el-table-${this.uid}-cell-${rowId}`;
+  }
+
+  /** Names the scroll container when it takes focus. */
+  protected readonly regionLabel = computed(
+    () => this.ariaLabel() || this.caption() || 'Table',
+  );
+
+  /** Read out by screen readers when loading starts and when it ends with no rows. */
+  protected readonly statusMessage = computed(() => {
+    if (this.loading()) {
+      return 'Loading rows';
+    }
+    return this.showEmpty() ? 'No rows' : '';
+  });
 
   protected onViewportScroll(event: Event): void {
     const el = event.target;

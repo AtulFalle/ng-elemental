@@ -15,6 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ElButton } from '../button/button';
+import { ElMotion } from '../motion/reduced-motion';
 import {
   elIconChevronLeft,
   elIconChevronRight,
@@ -54,8 +55,7 @@ export { ElCarouselSlide } from './carousel-slide';
     '[style.--el-carousel-slide-width]': 'slideWidthPx()',
     '(mouseenter)': 'onHover(true)',
     '(mouseleave)': 'onHover(false)',
-    '(focusin)': 'onFocusInside(true)',
-    '(focusout)': 'onFocusInside(false)',
+    '(focusin)': 'onFocusIn($event)',
   },
 })
 export class ElCarousel implements ElCarouselContext {
@@ -81,12 +81,10 @@ export class ElCarousel implements ElCarouselContext {
   private readonly dragDelta = signal(0);
   protected readonly dragging = signal(false);
   private readonly hovered = signal(false);
-  private readonly focusInside = signal(false);
   protected readonly userPaused = signal(false);
-  private readonly reduceMotion = signal(false);
+  private readonly reduceMotion = inject(ElMotion).reduced;
   private resizeObserver: ResizeObserver | null = null;
   private watchedViewport: HTMLElement | null = null;
-  private motionQuery: MediaQueryList | null = null;
   private dragStartX = 0;
 
   protected readonly slideCount = computed(() => this.slides().length);
@@ -146,14 +144,23 @@ export class ElCarousel implements ElCarouselContext {
     () =>
       this.userPaused() ||
       this.hovered() ||
-      this.focusInside() ||
       this.dragging() ||
       this.disabled() ||
       this.reduceMotion(),
   );
 
+  /** Under reduced motion the slides never turn on their own, so there is nothing to pause. */
   protected readonly showAutoplayControl = computed(
-    () => this.autoplay() > 0 && this.slideCount() > 1 && !this.disabled(),
+    () =>
+      this.autoplay() > 0 &&
+      this.slideCount() > 1 &&
+      !this.disabled() &&
+      !this.reduceMotion(),
+  );
+
+  /** The slides turn on their own right now: the live region stays quiet so it does not interrupt. */
+  protected readonly rotating = computed(
+    () => this.showAutoplayControl() && !this.paused(),
   );
 
   protected readonly rootClass = computed(() => ({
@@ -166,17 +173,6 @@ export class ElCarousel implements ElCarouselContext {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.teardown());
-
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-      this.reduceMotion.set(this.motionQuery.matches);
-      const onMotion = (): void =>
-        this.reduceMotion.set(this.motionQuery?.matches ?? false);
-      this.motionQuery.addEventListener('change', onMotion);
-      this.destroyRef.onDestroy(() =>
-        this.motionQuery?.removeEventListener('change', onMotion),
-      );
-    }
 
     afterRenderEffect(() => {
       const viewport = this.viewportRef()?.nativeElement;
@@ -201,6 +197,11 @@ export class ElCarousel implements ElCarouselContext {
 
   isSlideActive(slide: object): boolean {
     return this.slides().indexOf(slide as ElCarouselSlide) === this.currentIndex();
+  }
+
+  slideLabel(slide: object): string {
+    const index = this.slides().indexOf(slide as ElCarouselSlide);
+    return index < 0 ? '' : `${index + 1} of ${this.slideCount()}`;
   }
 
   protected prev(): void {
@@ -302,8 +303,19 @@ export class ElCarousel implements ElCarouselContext {
     this.hovered.set(value);
   }
 
-  protected onFocusInside(value: boolean): void {
-    this.focusInside.set(value);
+  /**
+   * Focus inside the carousel stops autoplay until the user presses the
+   * resume button, as in the ARIA carousel pattern. Focus on that button
+   * itself does not count, or it could never resume.
+   */
+  protected onFocusIn(event: FocusEvent): void {
+    const target = event.target;
+    if (target instanceof Element && target.closest('.el-carousel__pause')) {
+      return;
+    }
+    if (this.showAutoplayControl()) {
+      this.userPaused.set(true);
+    }
   }
 
   protected toggleAutoplayPause(): void {

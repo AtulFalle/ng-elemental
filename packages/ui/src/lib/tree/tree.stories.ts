@@ -469,3 +469,79 @@ export const Interactions: Story = {
     });
   },
 };
+
+/** ARIA tree pattern checks: Tab stop, type-ahead, `*`, set size and focus in a virtual tree. */
+export const KeyboardPattern: Story = {
+  name: 'Keyboard pattern',
+  render: () => ({
+    moduleMetadata: { imports: [TREE_IMPORTS, TreeVirtualStoryHost] },
+    template: `
+      <div style="display:grid;gap:1.5rem;max-width:24rem">
+        <el-tree ariaLabel="Release notes">
+          <el-tree-item value="archived" label="Archived" disabled />
+          <el-tree-item value="v2" label="Version 2">
+            <el-tree-item value="v2-0" label="2.0.0" />
+            <el-tree-item value="v2-1" label="2.1.0" />
+          </el-tree-item>
+          <el-tree-item value="v1" label="Version 1">
+            <el-tree-item value="v1-0" label="1.0.0" />
+          </el-tree-item>
+          <el-tree-item value="drafts" label="Drafts" />
+        </el-tree>
+        <el-tree-virtual-story-host />
+      </div>
+    `,
+  }),
+  play: async ({ canvas, userEvent, step }) => {
+    const archived = canvas.getByRole('treeitem', { name: 'Archived' });
+    const v2 = canvas.getByRole('treeitem', { name: /^Version 2/ });
+    const v1 = canvas.getByRole('treeitem', { name: /^Version 1/ });
+    const drafts = canvas.getByRole('treeitem', { name: 'Drafts' });
+
+    await step('Tab skips a disabled first node', async () => {
+      await expect(archived).toHaveAttribute('tabindex', '-1');
+      await expect(v2).toHaveAttribute('tabindex', '0');
+      await userEvent.tab();
+      await expect(v2).toHaveFocus();
+    });
+
+    await step('Typing a letter moves to the next match', async () => {
+      const pause = () => new Promise((done) => setTimeout(done, 600));
+      await userEvent.keyboard('d');
+      await expect(drafts).toHaveFocus();
+      await pause();
+      await userEvent.keyboard('v');
+      await expect(v2).toHaveFocus();
+      await userEvent.keyboard('v');
+      await expect(v1).toHaveFocus();
+    });
+
+    await step('* expands every sibling', async () => {
+      await userEvent.keyboard('*');
+      await expect(v2).toHaveAttribute('aria-expanded', 'true');
+      await expect(v1).toHaveAttribute('aria-expanded', 'true');
+      await expect(v1).toHaveFocus();
+    });
+
+    const photos = canvas.getByRole('tree', { name: 'Photo library' });
+    await step('Rows from data carry level, size and position', async () => {
+      const first = canvas.getByRole('treeitem', { name: /January 2025/ });
+      await expect(first).toHaveAttribute('aria-level', '1');
+      await expect(first).toHaveAttribute('aria-setsize', '18');
+      await expect(first).toHaveAttribute('aria-posinset', '1');
+    });
+
+    await step('End reaches the last row of a virtual tree', async () => {
+      canvas.getByRole('treeitem', { name: /January 2025/ }).focus();
+      await userEvent.keyboard('{End}');
+      const last = await canvas.findByRole('treeitem', { name: /June 2026/ });
+      await expect(last).toHaveFocus();
+      await expect(last).toHaveAttribute('aria-posinset', '18');
+      await expect(photos.scrollTop).toBeGreaterThan(0);
+      await userEvent.keyboard('{Home}');
+      await expect(
+        await canvas.findByRole('treeitem', { name: /January 2025/ }),
+      ).toHaveFocus();
+    });
+  },
+};
