@@ -68,9 +68,10 @@ function colorList(colors: readonly string[]): string {
       width: 100%;
     }
 
-    .docs-page .docs-beam-plans h3 {
+    .docs-page .docs-beam-plans h2 {
       margin: 0;
       font-size: 1rem;
+      letter-spacing: normal;
     }
 
     .docs-page .docs-beam-plans p {

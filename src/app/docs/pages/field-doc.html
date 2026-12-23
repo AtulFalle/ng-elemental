@@ -1,0 +1,314 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Field</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A label, a hint, the error and a required mark around one form control.
+      The field connects them to the control for you, so the template needs no
+      ids, and it shows the form's error once the control was left or the form
+      was sent.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__narrow">
+      <el-field label="Email" description="We send the invite to this address.">
+        <el-input
+          [formField]="invite.email"
+          type="email"
+          autocomplete="email"
+        />
+      </el-field>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            No dependencies. <code>add input</code> and
+            <code>add textarea</code> copy the field too, because both read the
+            field around them.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the imports at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put one control inside. <code>el-input</code> and
+      <code>el-textarea</code> take their id, description and error state from
+      the field; leave <code>inputId</code>, <code>ariaDescribedby</code> and
+      <code>error</code> unset.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="errors-on-submit">Errors on submit</h2>
+    <p class="docs-page__section-lead">
+      An error shows when the control is invalid and was left, or when its form
+      is sent, even if nobody touched the field. Resetting the form hides the
+      errors again. Add
+      <code>novalidate</code> so the browser's own bubbles don't stop the
+      submit.
+    </p>
+    <app-docs-example [code]="submitCode">
+      <form
+        class="docs-stack docs-page__narrow"
+        (submit)="createWorkspace($event)"
+        novalidate
+      >
+        <el-field label="Workspace name">
+          <el-input [formField]="workspace.name" autocomplete="organization" />
+        </el-field>
+        <el-field
+          label="Address"
+          description="Lowercase letters and dashes, used in links."
+        >
+          <el-input [formField]="workspace.slug" />
+        </el-field>
+        <div class="docs-row">
+          <el-button type="submit">Create workspace</el-button>
+          <el-button type="reset" variant="ghost" (click)="resetWorkspace()"
+            >Reset</el-button
+          >
+        </div>
+        <p role="status">
+          @if (createdWorkspace()) { Created {{ createdWorkspace() }}. }
+        </p>
+      </form>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="messages">Messages</h2>
+    <p class="docs-page__section-lead">
+      The field shows the first error of the control. A message set in the rule,
+      such as
+      <code>required(path.email, &#123; message: '…' &#125;)</code>, is used as
+      it is. Errors without one get the app's message for their kind, and then
+      these defaults:
+    </p>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Error kind</th>
+          <th scope="col">Default message</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of defaultMessages; track row[0]) {
+        <tr>
+          <td><code>{{ row[0] }}</code></td>
+          <td>{{ row[1] }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    <p>
+      Change them for the whole app, or for one route, with
+      <code>provideElFieldMessages</code>. A message can be text or a function
+      of the error, which carries the rule's details. Kinds you leave out keep
+      the default.
+    </p>
+    <app-code-block [code]="messagesCode" language="typescript" />
+  </section>
+
+  <section>
+    <h2 id="error-from-the-server">Error from the server</h2>
+    <p class="docs-page__section-lead">
+      <code>error</code> shows a message the form can't know, such as a name
+      that is already taken. It shows at once, marks the control invalid and
+      wins over form errors.
+    </p>
+    <app-docs-example [code]="serverCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-field
+          label="Address"
+          [error]="slugTaken() ? 'acme is taken. Try acme-eu or acme-team.' : ''"
+        >
+          <el-input value="acme" />
+        </el-field>
+        <div class="docs-row">
+          <el-button variant="outline" (click)="slugTaken.set(!slugTaken())">
+            {{ slugTaken() ? 'Clear the error' : 'Show the error' }}
+          </el-button>
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="horizontal">Label beside the control</h2>
+    <p class="docs-page__section-lead">
+      <code>layout="horizontal"</code> suits settings pages. The label moves
+      above the control when the field is narrower than 32rem, so it works on
+      phones without a breakpoint of your own.
+    </p>
+    <app-docs-example [code]="horizontalCode">
+      <div class="docs-stack docs-page__form">
+        <el-field label="Company" layout="horizontal">
+          <el-input autocomplete="organization" />
+        </el-field>
+        <el-field
+          label="VAT number"
+          layout="horizontal"
+          description="Starts with the country code, such as DE."
+        >
+          <el-input />
+        </el-field>
+        <el-field label="Notes for the courier" layout="horizontal">
+          <el-textarea [rows]="3" />
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="fieldset">Groups</h2>
+    <p class="docs-page__section-lead">
+      <code>el-fieldset</code> names a group of fields or options with a legend.
+      Its description and error are read when focus enters the group.
+    </p>
+    <app-docs-example [code]="fieldsetCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-fieldset
+          legend="Delivery address"
+          description="We can't deliver to PO boxes."
+        >
+          <el-field label="Street and number">
+            <el-input autocomplete="street-address" />
+          </el-field>
+          <el-field label="Postcode">
+            <el-input autocomplete="postal-code" />
+          </el-field>
+        </el-fieldset>
+        <el-fieldset
+          legend="Delivery days"
+          required
+          [error]="noDay() ? 'Pick at least one day.' : ''"
+        >
+          <el-checkbox [(checked)]="days.monday">Monday</el-checkbox>
+          <el-checkbox [(checked)]="days.wednesday">Wednesday</el-checkbox>
+          <el-checkbox [(checked)]="days.friday">Friday</el-checkbox>
+        </el-fieldset>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="other-forms">Reactive and template-driven forms</h2>
+    <p class="docs-page__section-lead">
+      The field works the same with <code>formControlName</code>,
+      <code>[formControl]</code> and <code>ngModel</code>. These forms don't
+      pass their errors to the control, so the field shows the message for an
+      unknown kind ("Check this value."). For your own text there, set
+      <code>error</code> from the control's errors.
+    </p>
+    <app-code-block [code]="otherFormsCode" language="html" />
+    <p class="docs-page__not-supported">
+      Not supported yet: a list of every error at once, and an error summary at
+      the top of the form. Checkbox, slide toggle, radio group, select,
+      autocomplete, slider, segmented button, file upload and the date pickers
+      don't read the field yet; label them as on their own pages.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-field inputs</h3>
+    <app-props-table [props]="fieldProps" />
+    <h3>el-fieldset inputs</h3>
+    <app-props-table [props]="fieldsetProps" />
+    <h3>Providers</h3>
+    <p>
+      <code>provideElFieldMessages(messages)</code> sets messages by error kind
+      for everything under the injector it is provided in.
+    </p>
+    <h3>Your own controls</h3>
+    <p>
+      A control reads the field with
+      <code>inject(EL_FIELD, &#123; optional: true &#125;)</code>, calls
+      <code>register(this)</code> with its <code>invalid</code>,
+      <code>touched</code>, <code>errors</code> and
+      <code>required</code> signals, and binds <code>controlId()</code>,
+      <code>describedBy()</code>, <code>errorMessageId()</code> and
+      <code>showError()</code> on its native element. <code>el-input</code> is
+      the example to copy.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The label is a native <code>&lt;label&gt;</code> whose
+        <code>for</code> matches the control's id, so clicking it focuses the
+        control.
+      </li>
+      <li>
+        The description and a shown error are in the control's
+        <code>aria-describedby</code>, and the error is its
+        <code>aria-errormessage</code> with <code>aria-invalid="true"</code>.
+      </li>
+      <li>
+        The error is added inside a polite live region, so it is announced when
+        it appears without interrupting.
+      </li>
+      <li>
+        The required mark is <code>aria-hidden</code>; the native
+        <code>required</code> attribute tells screen readers instead. Set
+        <code>required</code> on the form rule, not only on the field.
+      </li>
+      <li>
+        <code>el-fieldset</code> is a native <code>&lt;fieldset&gt;</code> with
+        a <code>&lt;legend&gt;</code>, so the legend is read before the first
+        control in the group.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Text: <code>--el-font-sans</code>, <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code> (description),
+        <code>--el-color-error</code>
+        (error and required mark)
+      </li>
+      <li>Spacing: <code>--el-space-1</code> to <code>--el-space-4</code></li>
+    </ul>
+    <p>The full token list is on <a routerLink="/docs/theming">Theming</a>.</p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

@@ -134,8 +134,55 @@
     </app-docs-example>
     <p class="docs-page__not-supported">
       Not supported yet: other date formats (the trigger and the fields are always day, month, year), single blocked days
-      such as holidays, a clear button, a link from <code>el-label</code>, and Angular forms. Bind
-      <code>[(value)]</code> instead.
+      such as holidays, a clear button and a link from <code>el-label</code>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-date-picker</code> works with Angular signal forms (<code>[formField]</code>), reactive
+      forms (<code>formControlName</code>, <code>[formControl]</code>) and template-driven forms
+      (<code>ngModel</code>) without a value accessor. The form value is a <code>Date</code> at local
+      midnight, or <code>null</code>. The picker counts as touched when its panel closes or focus leaves
+      it. Type <kbd>31</kbd> <kbd>02</kbd> <kbd>2027</kbd> into the fields: that is not a date, so the
+      form gets a <code>parse</code> error and keeps its old value instead of <code>null</code>.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-page__narrow" novalidate (submit)="sendLease($event)">
+        <div class="docs-stack">
+          <span class="docs-page__field-label">Lease starts (required)</span>
+          <el-date-picker
+            [formField]="lease.start"
+            placeholder="Choose a day"
+            ariaLabel="Lease starts, required"
+          />
+          @if (leaseError(); as message) {
+            <el-form-error>{{ message }}</el-form-error>
+          }
+        </div>
+        <div>
+          <el-button type="submit" size="sm">Send lease</el-button>
+        </div>
+        @if (leaseSent()) {
+          <p class="docs-page__section-lead" role="status">{{ leaseSent() }}</p>
+        }
+      </form>
+    </app-docs-example>
+    <p>
+      <code>minDate()</code> and <code>maxDate()</code> from <code>@angular/forms/signals</code> also
+      grey out the days outside them, like <code>min</code> and <code>max</code>. A button has no
+      required state for screen readers, so say "required" in <code>ariaLabel</code>. The same picker in
+      the other two kinds of forms:
+    </p>
+    <app-code-block [code]="otherFormsCode" language="html" />
+    <p>
+      <code>reset()</code> on a reactive form writes <code>null</code> unless the control is
+      <code>nonNullable</code>; the picker shows its placeholder again and forgets any typed text. The
+      day, month and year are always read in the browser's time zone, so a value never moves to the day
+      before or after. Send it to a server as <code>YYYY-MM-DD</code> built from
+      <code>getFullYear()</code>, <code>getMonth()</code> and <code>getDate()</code>, not with
+      <code>toISOString()</code>, which converts to UTC.
     </p>
   </section>
 
@@ -146,6 +193,13 @@
     <h3>Outputs</h3>
     <p>
       <code>valueChange</code> (<code>Date | null</code>), the change half of <code>[(value)]</code>.
+      <code>touch</code> fires when the panel closes, or when focus leaves the closed picker; forms use
+      it to mark it touched.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the trigger. Signal forms call it from
+      <code>focusBoundControl()</code>.
     </p>
   </section>
 
@@ -162,8 +216,8 @@
         stop, the clock is a <code>role="slider"</code>.
       </li>
       <li>
-        Opening does not move focus into the panel, <kbd>Tab</kbd> does. Closing does not move it back to
-        the trigger yet.
+        Opening does not move focus into the panel, <kbd>Tab</kbd> does. Picking a day or a time, or
+        pressing <kbd>Escape</kbd>, puts focus back on the trigger.
       </li>
     </ul>
     <table class="docs-page__keys">

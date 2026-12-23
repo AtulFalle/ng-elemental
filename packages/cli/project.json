@@ -75,6 +75,21 @@
             "output": "registry/form-error"
           },
           {
+            "glob": "field.{ts,html,scss}",
+            "input": "packages/ui/src/lib/field",
+            "output": "registry/field"
+          },
+          {
+            "glob": "fieldset.{ts,html,scss}",
+            "input": "packages/ui/src/lib/field",
+            "output": "registry/field"
+          },
+          {
+            "glob": "field.token.ts",
+            "input": "packages/ui/src/lib/field",
+            "output": "registry/field"
+          },
+          {
             "glob": "input.{ts,html,scss}",
             "input": "packages/ui/src/lib/input",
             "output": "registry/input"

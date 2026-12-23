@@ -23,6 +23,20 @@ export {
 } from './lib/button/button';
 export { ElLabel, type ElLabelVariant } from './lib/label/label';
 export { ElFormError } from './lib/form-error/form-error';
+export { ElField, type ElFieldLayout } from './lib/field/field';
+export { ElFieldset } from './lib/field/fieldset';
+export {
+  EL_FIELD,
+  EL_FIELD_DEFAULT_MESSAGES,
+  EL_FIELD_MESSAGES,
+  elFieldMessage,
+  provideElFieldMessages,
+  type ElFieldContext,
+  type ElFieldControl,
+  type ElFieldError,
+  type ElFieldMessage,
+  type ElFieldMessages,
+} from './lib/field/field.token';
 export {
   ElInput,
   ElInputPrefix,
@@ -46,21 +60,25 @@ export {
   type ElAutocompleteSize,
   type ElAutocompleteContext,
   type ElAutocompleteOption,
+  type ElAutocompleteError,
 } from './lib/autocomplete/autocomplete';
 export {
   ElCheckbox,
   type ElCheckboxLabelPosition,
+  type ElCheckboxError,
 } from './lib/checkbox/checkbox';
 export {
   ElSlideToggle,
   type ElSlideToggleLabelPosition,
   type ElSlideToggleSize,
+  type ElSlideToggleError,
 } from './lib/slide-toggle/slide-toggle';
 export {
   ElRadio,
   ElRadioGroup,
   type ElRadioLabelPosition,
   type ElRadioGroupDirection,
+  type ElRadioGroupError,
 } from './lib/radio/radio-group';
 export {
   ElChip,
@@ -91,6 +109,7 @@ export {
   type ElSelectValueModel,
   type ElSelectOptionView,
   type ElSelectValueContext,
+  type ElSelectError,
 } from './lib/select/select';
 export {
   ElDatePicker,
@@ -101,6 +120,9 @@ export {
   type ElDatePickerSize,
   type ElHourCycle,
   type ElCalendarMode,
+  type ElDatePickerError,
+  type ElDateFieldsBound,
+  type ElDateFieldsInvalid,
 } from './lib/datepicker/date-picker';
 export {
   ElDateRangePicker,
@@ -111,6 +133,7 @@ export {
   ElSegmentedButtonItem,
   type ElSegmentedButtonSize,
   type ElSegmentedButtonVariant,
+  type ElSegmentedButtonError,
 } from './lib/segmented-button/segmented-button';
 export { ElTabs, ElTab, ElTabContent, ElTabLabel } from './lib/tabs/tabs';
 export {
@@ -136,6 +159,7 @@ export {
   ElSlider,
   type ElSliderSize,
   type ElSliderThumb,
+  type ElSliderError,
 } from './lib/slider/slider';
 export {
   ElCarousel,
@@ -274,6 +298,7 @@ export { ElAttachmentGroup } from './lib/attachment/attachment-group';
 export {
   ElFileUpload,
   type ElFileUploadSize,
+  type ElFileUploadError,
 } from './lib/file-upload/file-upload';
 export {
   ElTable,

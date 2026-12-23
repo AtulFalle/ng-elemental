@@ -1,5 +1,12 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { form, FormField, required } from '@angular/forms/signals';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import {
   ElAutocomplete,
   ElAutocompleteEmpty,
@@ -26,6 +33,8 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    FormField,
+    ElButton,
     ElAutocomplete,
     ElAutocompleteItem,
     ElAutocompleteEmpty,
@@ -67,6 +76,40 @@ export class AutocompleteDocPage {
   ];
   protected readonly asyncResults = signal(this.people);
   protected readonly errorCountry = signal('');
+
+  protected readonly airports = [
+    { value: 'BOM', label: 'Mumbai (BOM)' },
+    { value: 'FRA', label: 'Frankfurt (FRA)' },
+    { value: 'LIS', label: 'Lisbon (LIS)' },
+    { value: 'OSL', label: 'Oslo (OSL)' },
+    { value: 'YYZ', label: 'Toronto (YYZ)' },
+  ];
+  private readonly tripModel = signal({ from: 'FRA', to: '' });
+  protected readonly trip = form(this.tripModel, (path) => {
+    required(path.to, { message: 'Pick a destination from the list.' });
+  });
+  protected readonly searched = signal('');
+  protected readonly toError = computed(() => {
+    const field = this.trip.to();
+    return field.touched() && field.invalid() ? (field.errors()[0]?.message ?? '') : '';
+  });
+
+  protected searchFlights(event: Event): void {
+    event.preventDefault();
+    this.trip().markAsTouched();
+    const first = this.trip().errorSummary()[0];
+    if (first) {
+      first.fieldTree().focusBoundControl();
+      return;
+    }
+    const { from, to } = this.tripModel();
+    this.searched.set(`Searching flights from ${from} to ${to}.`);
+  }
+
+  protected resetTrip(): void {
+    this.trip().reset({ from: 'FRA', to: '' });
+    this.searched.set('');
+  }
 
   protected readonly countries = [
     { value: 'in', label: 'India' },
@@ -191,6 +234,53 @@ clear(): void {
   this.query.set('');
 }`;
 
+  protected readonly formCode = `<form novalidate (submit)="search($event)">
+  <el-label htmlFor="to" required>To</el-label>
+  <el-autocomplete
+    [formField]="trip.to"
+    inputId="to"
+    ariaLabel="To"
+    [ariaDescribedby]="toError() ? 'to-error' : ''"
+  >
+    @for (a of airports; track a.value) {
+      <el-autocomplete-item [value]="a.value" [label]="a.label">{{ a.label }}</el-autocomplete-item>
+    }
+  </el-autocomplete>
+  @if (toError(); as message) {
+    <el-form-error id="to-error">{{ message }}</el-form-error>
+  }
+  <el-button type="submit" size="sm">Search flights</el-button>
+</form>
+
+// component
+import { form, FormField, required } from '@angular/forms/signals';
+
+model = signal({ from: 'FRA', to: '' });
+trip = form(this.model, (path) => {
+  required(path.to, { message: 'Pick a destination from the list.' });
+});
+toError = computed(() => {
+  const field = this.trip.to();
+  return field.touched() && field.invalid() ? field.errors()[0]?.message ?? '' : '';
+});
+
+search(event: Event) {
+  event.preventDefault();
+  this.trip().markAsTouched();
+  // Focus the first invalid field
+  this.trip().errorSummary()[0]?.fieldTree().focusBoundControl();
+}`;
+
+  protected readonly otherFormsCode = `<!-- Reactive forms -->
+<form [formGroup]="trip">
+  <el-autocomplete formControlName="to" ariaLabel="To">…</el-autocomplete>
+</form>
+
+<!-- Template-driven forms -->
+<form>
+  <el-autocomplete name="to" [(ngModel)]="to" required ariaLabel="To">…</el-autocomplete>
+</form>`;
+
   protected readonly errorCode = `<el-label htmlFor="tax" required>Tax residence</el-label>
 <el-autocomplete
   inputId="tax"
@@ -259,7 +349,33 @@ clear(): void {
       name: 'error',
       type: 'boolean',
       default: 'false',
-      description: 'Error border and aria-invalid.',
+      description: 'Error border and aria-invalid now, whatever the form says.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'Native required. Forms set it from their required rule or validator.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'The text cannot change and the list does not open.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the control is invalid and touched.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElAutocompleteError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind and an optional message.',
     },
     {
       name: 'loading',

@@ -1,5 +1,12 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { form, FormField, required } from '@angular/forms/signals';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import { ElRadio, ElRadioGroup } from '@ng-elemental/ui/radio/radio-group';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -15,6 +22,8 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    FormField,
+    ElButton,
     ElFormError,
     ElRadio,
     ElRadioGroup,
@@ -37,6 +46,30 @@ export class RadioDocPage {
   protected readonly period = signal('monthly');
   protected readonly payment = signal('card');
   protected readonly refundReason = signal('');
+
+  private readonly refundModel = signal({ reason: '' });
+  protected readonly refund = form(this.refundModel, (path) => {
+    required(path.reason, { message: 'Pick a reason to issue the refund.' });
+  });
+  protected readonly refunded = signal(false);
+  protected readonly reasonError = computed(() => {
+    const field = this.refund.reason();
+    return field.touched() && field.invalid()
+      ? (field.errors()[0]?.message ?? '')
+      : '';
+  });
+
+  protected issueRefund(event: Event): void {
+    event.preventDefault();
+    this.refund().markAsTouched();
+    const first = this.refund().errorSummary()[0];
+    if (first) {
+      this.refunded.set(false);
+      first.fieldTree().focusBoundControl();
+      return;
+    }
+    this.refunded.set(true);
+  }
 
   protected readonly heroCode = `<el-radio-group [(value)]="delivery" ariaLabel="Send invoices by">
   <el-radio value="email" inputId="delivery-email">Email</el-radio>
@@ -95,6 +128,53 @@ refundReason = signal('');`;
   --el-color-primary: #059669;
 }`;
 
+  protected readonly formCode = `<form novalidate (submit)="issue($event)">
+  <el-radio-group [formField]="refund.reason" ariaLabel="Reason for the refund">
+    <el-radio value="duplicate">Charged twice</el-radio>
+    <el-radio value="cancelled">Order cancelled</el-radio>
+    <el-radio value="other">Something else</el-radio>
+  </el-radio-group>
+  @if (error(); as message) {
+    <el-form-error>{{ message }}</el-form-error>
+  }
+  <el-button type="submit" size="sm">Issue refund</el-button>
+</form>
+
+// component
+import { form, FormField, required } from '@angular/forms/signals';
+
+model = signal({ reason: '' });
+refund = form(this.model, (path) => {
+  required(path.reason, { message: 'Pick a reason to issue the refund.' });
+});
+error = computed(() => {
+  const field = this.refund.reason();
+  return field.touched() && field.invalid() ? field.errors()[0]?.message ?? '' : '';
+});
+
+issue(event: Event) {
+  event.preventDefault();
+  this.refund().markAsTouched();
+  // Focus the first invalid field
+  this.refund().errorSummary()[0]?.fieldTree().focusBoundControl();
+}`;
+
+  protected readonly otherFormsCode = `<!-- Reactive forms -->
+<form [formGroup]="refund">
+  <el-radio-group formControlName="reason" ariaLabel="Reason for the refund">
+    <el-radio value="duplicate">Charged twice</el-radio>
+    <el-radio value="cancelled">Order cancelled</el-radio>
+  </el-radio-group>
+</form>
+
+<!-- Template-driven forms -->
+<form>
+  <el-radio-group name="reason" [(ngModel)]="reason" required ariaLabel="Reason for the refund">
+    <el-radio value="duplicate">Charged twice</el-radio>
+    <el-radio value="cancelled">Order cancelled</el-radio>
+  </el-radio-group>
+</form>`;
+
   protected readonly groupProps: PropDefinition[] = [
     {
       name: 'value',
@@ -120,7 +200,33 @@ refundReason = signal('');`;
       type: 'boolean',
       default: 'false',
       description:
-        'Error outline around the group and aria-invalid="true". Add the message with el-form-error.',
+        'Error outline around the group and aria-invalid="true" now, whatever the form says. Add the message with el-form-error.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'One option has to be picked. Sets aria-required on the group and native required on each radio.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'Can be focused but not changed. Sets aria-readonly.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the group is invalid and touched.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElRadioGroupError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind and an optional message.',
     },
     {
       name: 'name',

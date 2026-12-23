@@ -7,7 +7,7 @@
     #input
     class="el-input__control"
     [type]="type()"
-    [attr.id]="inputId() || null"
+    [attr.id]="controlId()"
     [attr.name]="name() || null"
     [attr.placeholder]="placeholder() || null"
     [disabled]="disabled()"
@@ -17,7 +17,8 @@
     [attr.autocomplete]="autocomplete() || null"
     [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null"
     [attr.aria-labelledby]="ariaLabelledby() || null"
-    [attr.aria-describedby]="ariaDescribedby() || null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-errormessage]="errorMessageId()"
     [attr.aria-invalid]="showError() ? true : null"
     [attr.aria-expanded]="ariaExpanded()"
     [attr.aria-controls]="ariaControls() || null"

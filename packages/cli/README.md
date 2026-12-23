@@ -111,6 +111,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `button` | `el-button` | `ElButton` |
 | `label` | `el-label` | `ElLabel` |
 | `form-error` | `el-form-error` | `ElFormError` |
+| `field` | `el-field`, `el-fieldset` | `ElField`, `ElFieldset` |
 | `input` | `el-input` | `ElInput` |
 | `textarea` | `el-textarea` | `ElTextarea` |
 | `checkbox` | `el-checkbox` | `ElCheckbox` |

@@ -1,0 +1,24 @@
+<fieldset
+  class="el-fieldset__group"
+  [disabled]="disabled()"
+  [attr.aria-describedby]="describedBy()"
+>
+  <legend class="el-fieldset__legend">
+    {{ legend() }} @if (required()) {
+    <span class="el-fieldset__required" aria-hidden="true">*</span>
+    }
+  </legend>
+  @if (description()) {
+  <p class="el-fieldset__description" [id]="descriptionId">
+    {{ description() }}
+  </p>
+  }
+  <div class="el-fieldset__content">
+    <ng-content />
+  </div>
+  <div aria-live="polite">
+    @if (error()) {
+    <p class="el-fieldset__error" [id]="errorId">{{ error() }}</p>
+    }
+  </div>
+</fieldset>

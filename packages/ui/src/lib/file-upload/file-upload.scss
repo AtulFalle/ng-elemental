@@ -64,6 +64,10 @@
     background: var(--el-color-error-container);
   }
 
+  &--error {
+    border-color: var(--el-color-error);
+  }
+
   &--disabled {
     cursor: not-allowed;
     opacity: 0.6;

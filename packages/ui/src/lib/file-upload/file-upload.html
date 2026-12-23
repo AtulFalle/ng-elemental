@@ -1,51 +1,56 @@
 <div [class]="rootClass()">
-  <!-- A click anywhere in the box is a pointer shortcut. The keyboard path is the browse button inside it. -->
-  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
-  <div
-    [class]="dropzoneClass()"
-    role="group"
-    [attr.aria-labelledby]="dropzoneTitleId"
-    [attr.aria-disabled]="disabled() ? 'true' : null"
-    (click)="openFilePicker()"
-    (dragenter)="onDragEnter($event)"
-    (dragover)="onDragOver($event)"
-    (dragleave)="onDragLeave($event)"
-    (drop)="onDrop($event)"
-  >
-    <el-icon
-      class="el-file-upload__icon"
-      [icon]="cloudUploadIcon"
-      [size]="iconSize()"
-    />
-    <div class="el-file-upload__copy">
-      <p class="el-file-upload__title" [id]="dropzoneTitleId">{{ dropTitle() }}</p>
-      <p class="el-file-upload__hint">
-        <ng-content />
-      </p>
-    </div>
-    <label class="el-file-upload__browse-label" [for]="fileInputId">{{ browseLabel() }}</label>
-    <el-button
-      class="el-file-upload__browse"
-      variant="secondary"
-      [size]="size()"
-      [disabled]="disabled()"
-      (click)="openFilePicker($event)"
-    >
-      {{ browseLabel() }}
-    </el-button>
-    <input
-      #fileInput
-      class="el-file-upload__input"
-      type="file"
-      [id]="fileInputId"
-      [attr.accept]="accept() || null"
-      [attr.multiple]="multiple() ? '' : null"
+  @if (!readonly()) {
+    <!-- A click anywhere in the box is a pointer shortcut. The keyboard path is the browse button inside it. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
+    <div
+      [class]="dropzoneClass()"
+      role="group"
       [attr.aria-labelledby]="dropzoneTitleId"
-      [disabled]="disabled()"
-      tabindex="-1"
-      (change)="onFileInputChange($event)"
-    />
-  </div>
+      [attr.aria-disabled]="disabled() ? 'true' : null"
+      [attr.aria-invalid]="showError() ? 'true' : null"
+      (click)="openFilePicker()"
+      (dragenter)="onDragEnter($event)"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <el-icon
+        class="el-file-upload__icon"
+        [icon]="cloudUploadIcon"
+        [size]="iconSize()"
+      />
+      <div class="el-file-upload__copy">
+        <p class="el-file-upload__title" [id]="dropzoneTitleId">{{ dropTitle() }}</p>
+        <p class="el-file-upload__hint">
+          <ng-content />
+        </p>
+      </div>
+      <label class="el-file-upload__browse-label" [for]="fileInputId">{{ browseLabel() }}</label>
+      <el-button
+        class="el-file-upload__browse"
+        variant="secondary"
+        [size]="size()"
+        [disabled]="disabled()"
+        (click)="openFilePicker($event)"
+      >
+        {{ browseLabel() }}
+      </el-button>
+      <input
+        #fileInput
+        class="el-file-upload__input"
+        type="file"
+        [id]="fileInputId"
+        [attr.accept]="accept() || null"
+        [attr.multiple]="multiple() ? '' : null"
+        [attr.aria-labelledby]="dropzoneTitleId"
+        [disabled]="disabled()"
+        [required]="required() && !currentFiles().length"
+        [attr.aria-invalid]="showError() ? 'true' : null"
+        tabindex="-1"
+        (change)="onFileInputChange($event)"
+      />
+    </div>
+  }
 
   @if (validationError()) {
     <el-form-error class="el-file-upload__error">
@@ -73,13 +78,15 @@
                 item.description
               }}</el-attachment-description>
             </el-attachment-content>
-            <el-attachment-actions>
-              <el-attachment-action
-                [ariaLabel]="'Remove ' + item.file.name"
-                [disabled]="disabled()"
-                (clicked)="removeFile(item.file)"
-              />
-            </el-attachment-actions>
+            @if (!readonly()) {
+              <el-attachment-actions>
+                <el-attachment-action
+                  [ariaLabel]="'Remove ' + item.file.name"
+                  [disabled]="disabled()"
+                  (clicked)="removeFile(item.file)"
+                />
+              </el-attachment-actions>
+            }
           </el-attachment>
         </li>
       }
