@@ -197,8 +197,10 @@ export {
   ElChart,
   type ElChartDatum,
   type ElChartFormat,
+  type ElChartDateFormat,
   type ElChartSeries,
   type ElChartType,
+  type ElChartXType,
 } from './lib/chart/chart';
 export {
   ElChartLegend,
@@ -211,6 +213,7 @@ export {
 } from './lib/chart/chart-tooltip';
 export { ElChartTable } from './lib/chart/chart-table';
 export {
+  areaPath,
   bandIndexAt,
   bandScale,
   barPath,
@@ -218,13 +221,20 @@ export {
   EL_CHART_COLOR_COUNT,
   linearScale,
   linePath,
+  nearestIndex,
   niceDomain,
   niceStep,
   niceTicks,
+  stackExtent,
+  stackValues,
   tickCountFor,
   tickLabelStep,
+  timeTicks,
+  toTime,
   valueExtent,
   type ElChartBand,
+  type ElChartStackSpan,
+  type ElChartTimeUnit,
 } from './lib/chart/scale';
 export { ElContainer, type ElContainerSize } from './lib/container/container';
 export {

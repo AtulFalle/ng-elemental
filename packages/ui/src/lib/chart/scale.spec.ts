@@ -1,15 +1,21 @@
 import {
+  areaPath,
   bandIndexAt,
   bandScale,
   barPath,
   chartColor,
   linearScale,
   linePath,
+  nearestIndex,
   niceDomain,
   niceStep,
   niceTicks,
+  stackExtent,
+  stackValues,
   tickCountFor,
   tickLabelStep,
+  timeTicks,
+  toTime,
   valueExtent,
 } from './scale';
 
@@ -186,5 +192,100 @@ describe('linePath', () => {
       ]),
     ).toBe('M0,10L10,5.56M30,2L40,1');
     expect(linePath([])).toBe('');
+  });
+});
+
+describe('areaPath', () => {
+  it('closes the area along the bottom and breaks at null', () => {
+    expect(
+      areaPath(
+        [{ x: 0, y: 2 }, { x: 10, y: 4 }, null, { x: 30, y: 1 }],
+        [{ x: 0, y: 10 }, { x: 10, y: 10 }, { x: 20, y: 10 }, { x: 30, y: 10 }],
+      ),
+    ).toBe('M0,2L10,4L10,10L0,10ZM30,1L30,10Z');
+    expect(areaPath([], [])).toBe('');
+  });
+});
+
+describe('stackValues', () => {
+  it('stacks positives up and negatives down, skipping missing values', () => {
+    const stacks = stackValues(
+      [
+        { a: 2, b: 3, c: -1 },
+        { a: null, b: 4, c: -2 },
+      ],
+      ['a', 'b', 'c'],
+    );
+    expect(stacks).toEqual([
+      [[0, 2], [2, 5], [0, -1]],
+      [null, [0, 4], [0, -2]],
+    ]);
+    expect(stackExtent(stacks)).toEqual([-2, 5]);
+    expect(stackExtent([[null]])).toBeNull();
+  });
+});
+
+describe('nearestIndex', () => {
+  it('finds the closest position', () => {
+    const xs = [0, 10, 20, 30];
+    expect(nearestIndex(xs, -5)).toBe(0);
+    expect(nearestIndex(xs, 14)).toBe(1);
+    expect(nearestIndex(xs, 16)).toBe(2);
+    expect(nearestIndex(xs, 99)).toBe(3);
+    expect(nearestIndex([], 4)).toBe(-1);
+  });
+});
+
+describe('toTime', () => {
+  it('reads dates, timestamps and date strings', () => {
+    expect(toTime(new Date(5))).toBe(5);
+    expect(toTime(42)).toBe(42);
+    expect(toTime('2026-03-01T00:00:00Z')).toBe(Date.UTC(2026, 2, 1));
+    expect(toTime('')).toBeNaN();
+    expect(toTime(null)).toBeNaN();
+  });
+});
+
+describe('timeTicks', () => {
+  it('puts day ticks on local midnights', () => {
+    const start = new Date(2026, 2, 1, 9).getTime();
+    const end = new Date(2026, 2, 5, 18).getTime();
+    const { ticks, unit } = timeTicks(start, end, 5);
+    expect(unit).toBe('day');
+    expect(ticks.map((t) => new Date(t).getDate())).toEqual([2, 3, 4, 5]);
+    expect(ticks.every((t) => new Date(t).getHours() === 0)).toBe(true);
+  });
+
+  it('puts month ticks on the first of the month', () => {
+    const start = new Date(2026, 0, 1).getTime();
+    const end = new Date(2026, 11, 31).getTime();
+    const { ticks, unit } = timeTicks(start, end, 5);
+    expect(unit).toBe('month');
+    expect(ticks.map((t) => new Date(t).getMonth())).toEqual([0, 3, 6, 9]);
+    expect(ticks.every((t) => new Date(t).getDate() === 1)).toBe(true);
+  });
+
+  it('uses hours for a day and years for a decade', () => {
+    const day = timeTicks(
+      new Date(2026, 2, 1, 0).getTime(),
+      new Date(2026, 2, 1, 23).getTime(),
+      6,
+    );
+    expect(day.unit).toBe('hour');
+    expect(day.ticks.map((t) => new Date(t).getHours())).toEqual([0, 6, 12, 18]);
+    const decade = timeTicks(
+      new Date(2015, 5, 1).getTime(),
+      new Date(2026, 5, 1).getTime(),
+      6,
+    );
+    expect(decade.unit).toBe('year');
+    expect(decade.ticks.map((t) => new Date(t).getFullYear())).toEqual([
+      2016, 2018, 2020, 2022, 2024, 2026,
+    ]);
+  });
+
+  it('handles one point and bad input', () => {
+    expect(timeTicks(5, 5).ticks).toEqual([5]);
+    expect(timeTicks(NaN, 5).ticks).toEqual([]);
   });
 });

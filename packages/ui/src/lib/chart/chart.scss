@@ -92,6 +92,14 @@
     fill: var(--el-color-hover);
   }
 
+  &__area {
+    fill-opacity: 0.16;
+
+    &--stacked {
+      fill-opacity: 0.4;
+    }
+  }
+
   &__line {
     fill: none;
     stroke-width: 2;
@@ -137,6 +145,19 @@
 
     &--hidden {
       visibility: hidden;
+    }
+
+    &--start,
+    &--start:dir(rtl) {
+      translate: 0 0;
+    }
+
+    &--end {
+      translate: -100% 0;
+
+      &:dir(rtl) {
+        translate: 100% 0;
+      }
     }
   }
 
