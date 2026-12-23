@@ -66,6 +66,42 @@ Kept your card.scss. To take the new version instead:
 
   npx @ng-elemental/cli update card --force`;
 
+  protected readonly verifyCode = `npx @ng-elemental/cli verify`;
+
+  protected readonly verifyOutput = `Checked 10 components in src/app/ui against 1.4.0.
+
+2 problems:
+
+  - src/app/ui/chip is missing chip.html.
+    Fix: npx @ng-elemental/cli add chip --force
+  - datepicker needs @angular/forms, which is not in package.json.
+    Fix: npm install @angular/forms
+
+1 note:
+
+  - You changed card.scss in src/app/ui/card. Updates keep your version unless
+    you pass --force.
+    Run: npx @ng-elemental/cli update card --dry-run
+
+Run the Fix commands, then \`npx @ng-elemental/cli verify\` again. Exit code 1.`;
+
+  protected readonly verifyJson = `{
+  "ok": false,
+  "componentsDir": "src/app/ui",
+  "components": ["card", "chip", "datepicker", "font-inter", "icon", "theme"],
+  "version": "1.4.0",
+  "problems": [
+    {
+      "kind": "missing-file",
+      "severity": "error",
+      "component": "chip",
+      "items": ["chip.html"],
+      "message": "src/app/ui/chip is missing chip.html.",
+      "fix": "npx @ng-elemental/cli add chip --force"
+    }
+  ]
+}`;
+
   protected readonly addIconCode = `npx @ng-elemental/cli add icon/calendar-check`;
 
   protected readonly addIconOutput = `Added calendar-check to src/app/ui/icon/icons.ts

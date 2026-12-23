@@ -11,6 +11,7 @@ import { readConfig } from './config';
 import { initCommand } from './init';
 import { isInteractive } from './prompt';
 import { checkUpdates, formatUpdateList, updateComponents } from './update';
+import { formatVerifyJson, formatVerifyReport, verifyProject } from './verify';
 
 export async function run(argv: string[]): Promise<void> {
   const [command, ...rest] = argv;
@@ -81,6 +82,16 @@ export async function run(argv: string[]): Promise<void> {
       dryRun: flags.dryRun,
       interactive: isInteractive(),
     });
+    return;
+  }
+
+  if (command === 'verify') {
+    const flags = parseVerifyArgv(rest);
+    const report = verifyProject(process.cwd());
+    console.log(flags.json ? formatVerifyJson(report) : formatVerifyReport(report));
+    if (!report.ok) {
+      process.exitCode = 1;
+    }
     return;
   }
 
@@ -179,6 +190,16 @@ export function parseUpdateArgv(args: string[]): {
   };
 }
 
+export function parseVerifyArgv(args: string[]): { json: boolean } {
+  const { values } = parseArgs({
+    args,
+    options: { json: { type: 'boolean', default: false } },
+    strict: true,
+    allowPositionals: false,
+  });
+  return { json: Boolean(values.json) };
+}
+
 const CATALOG_KINDS = ['component', 'directive', 'pipe', 'service', 'theme'] as const;
 
 export function parseListArgv(args: string[]): { kind?: ComponentKind; json: boolean } {
@@ -216,6 +237,7 @@ Usage:
   npx @ng-elemental/cli add <name> [more names…] [--force] [--dry-run]
   npx @ng-elemental/cli update [name…] [--all] [--force] [--dry-run]
   npx @ng-elemental/cli list [--kind <kind>] [--json]
+  npx @ng-elemental/cli verify [--json]
 
 Commands:
   init     Create elemental.json, ask where components go, copy the theme
@@ -229,6 +251,10 @@ Commands:
            changed show a diff and stay yours unless you answer yes or pass
            --force.
   list     List every component, directive, pipe and service you can add.
+  verify   Check copied components for missing files, dependencies, npm
+           packages and theme tokens, and list files you changed. Each
+           problem comes with the command that fixes it. Exits with code 1
+           when something is missing, so it can run in CI.
 
 Options:
   --yes          init: accept the defaults without asking
@@ -243,7 +269,7 @@ Options:
                  update: print every diff and write nothing
   --all          update: apply every newer version
   --kind         list: component, directive, pipe, service or theme
-  --json         list: print JSON
+  --json         list, verify: print JSON
 
 Examples:
   npx @ng-elemental/cli add theme
@@ -251,4 +277,5 @@ Examples:
   npx @ng-elemental/cli add icon/calendar
   npx @ng-elemental/cli add datepicker --dry-run
   npx @ng-elemental/cli update --all --dry-run
+  npx @ng-elemental/cli verify --json
 `;
