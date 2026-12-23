@@ -128,6 +128,18 @@ export class McpDocPage {
 
   protected readonly urlInitCode = `npx @ng-elemental/mcp init --client cursor --url ${this.hostedUrl}`;
 
+  protected readonly catalogStatusExample = `[
+  {
+    "name": "line-chart",
+    "title": "Line Chart",
+    "published": false,
+    …
+  }
+]`;
+
+  protected readonly catalogStatusOutput = `Catalog 1.4.0 with changes that are not published yet. The published CLI is 1.4.0.
+Warning: line-chart is not in the published CLI. \`npx @ng-elemental/cli add line-chart\` fails until the next release; tell the user instead of copying files by hand.`;
+
   protected readonly samplePrompt =
     'Add a date range filter to the invoices page using NgElemental.';
 }
