@@ -1,0 +1,306 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Chart</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Bars or lines over categories such as months, drawn in SVG with axes, a
+      legend and a tooltip. The data is also a table, for screen readers or for
+      everyone. For one number with its change, use
+      <a routerLink="/docs/components/stat">Stat</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__full">
+      <el-chart
+        label="Invoices paid per month, 2026"
+        [data]="invoices"
+        [series]="paid"
+        xKey="month"
+        xLabel="Month"
+        [valueFormat]="euro"
+      />
+    </div>
+    <ng-template #standards>
+      <p>
+        Point at a month, or press <kbd>Tab</kbd> and the arrow keys, to see its
+        value. The same numbers are in a table that screen readers read.
+      </p>
+    </ng-template>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Reads the chart colours from <code>theme</code>. If your
+            <code>tokens.scss</code> is older than this component, run
+            <code>npx &#64;ng-elemental/cli add theme</code> again or copy the
+            <code>--el-color-chart-*</code> lines.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the theme, for the chart colours.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass rows, the field that names each category (<code>xKey</code>) and the
+      fields to draw (<code>series</code>). The width follows the container; set
+      <code>height</code> in pixels.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="compare-two-series">Paid and overdue over the year</h2>
+    <p class="docs-page__section-lead">
+      <code>type="line"</code> draws one line per series. With two or more
+      series the legend appears, and the tooltip lists every series for the
+      month.
+    </p>
+    <app-docs-example [code]="lineCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="line"
+          label="Paid and overdue invoices, 2026"
+          [data]="invoices"
+          [series]="paidAndOverdue"
+          xKey="month"
+          xLabel="Month"
+          [valueFormat]="euro"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="side-by-side">Paid and overdue side by side</h2>
+    <p class="docs-page__section-lead">
+      Bars of one month stand next to each other, in series order. A bar is at
+      most 24 px wide, so a few categories do not turn into slabs.
+    </p>
+    <app-docs-example [code]="groupedCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Paid and overdue invoices, January to June"
+          [data]="firstHalf"
+          [series]="paidAndOverdue"
+          xKey="month"
+          xLabel="Month"
+          [valueFormat]="euro"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="negative-values">Cash flow below zero</h2>
+    <p class="docs-page__section-lead">
+      With negative values the axis extends below zero and bars grow down from
+      the zero line.
+    </p>
+    <app-docs-example [code]="negativeCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Net cash flow per quarter"
+          [data]="cashFlow"
+          [series]="net"
+          xKey="quarter"
+          xLabel="Quarter"
+          [height]="200"
+          [valueFormat]="euro"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="missing-values">A day with no data, and the table on screen</h2>
+    <p class="docs-page__section-lead">
+      <code>null</code> leaves a gap in the line instead of drawing a slope that
+      did not happen. The table says "No value". <code>showTable</code> shows
+      the table to everyone.
+    </p>
+    <app-docs-example [code]="missingCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="line"
+          label="Support tickets opened per day"
+          [data]="tickets"
+          [series]="opened"
+          xKey="day"
+          xLabel="Day"
+          [height]="180"
+          showTable
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="empty">Nothing to show yet</h2>
+    <app-docs-example [code]="emptyCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Invoices paid per month"
+          [data]="[]"
+          [series]="paid"
+          xKey="month"
+          emptyText="No invoices paid yet"
+          [height]="160"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="your-own-chart">Building your own chart</h2>
+    <p class="docs-page__section-lead">
+      <code>scale.ts</code> has the functions <code>el-chart</code> uses. They
+      are plain functions with no DOM, so they run on the server and in unit
+      tests. <code>el-chart-legend</code>, <code>el-chart-tooltip</code> and
+      <code>el-chart-table</code> work on their own too.
+    </p>
+    <app-code-block [code]="scaleCode" language="typescript" />
+    <p class="docs-page__not-supported">
+      Not supported yet: stacked bars, area charts, a time axis and series with
+      thousands of points (planned with the line, area and bar charts), donut
+      charts, gauges and sparklines, horizontal bars, zoom and clicking a point.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-chart inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>el-chart-legend inputs</h3>
+    <app-props-table [props]="legendProps" />
+    <h3>el-chart-tooltip inputs</h3>
+    <app-props-table [props]="tooltipProps" />
+    <h3>el-chart-table inputs</h3>
+    <app-props-table [props]="tableProps" />
+    <h3>Functions in scale.ts</h3>
+    <app-props-table [props]="scaleFunctions" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The plot is one tab stop, a <code>group</code> named by
+        <code>label</code>, with a hint about the keys in
+        <code>aria-describedby</code>.
+      </li>
+      <li>
+        Focus opens the tooltip on the first category. Moving announces the
+        category, each series and its value, and the position: "Mar: Paid
+        €5,100. 3 of 12".
+      </li>
+      <li>
+        The drawing and the tooltip card are <code>aria-hidden</code>. The data
+        is in a <code>table</code> with the label as its caption, column headers
+        and a row header per category.
+      </li>
+      <li>
+        Series colours have 3:1 contrast on the surface in light and dark. Their
+        order keeps neighbours apart for red-green and blue-yellow colour
+        blindness; the tooltip and the table name each series in text.
+      </li>
+      <li>
+        Right to left, the first category is on the right and the arrow keys
+        follow the screen.
+      </li>
+      <li>
+        The tooltip fades in over 150 ms. With
+        <code>prefers-reduced-motion: reduce</code> it appears at once.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>→</kbd> / <kbd>←</kbd></td>
+          <td>Next or previous category, stopping at the ends.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>First or last category.</td>
+        </tr>
+        <tr>
+          <td><kbd>Esc</kbd></td>
+          <td>Hides the tooltip. An arrow key brings it back.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Series: <code>--el-color-chart-1</code> to
+        <code>--el-color-chart-8</code>, in order
+      </li>
+      <li>
+        Axes and grid: <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-outline</code>,
+        <code>--el-color-outline-variant</code>
+      </li>
+      <li>
+        Tooltip: <code>--el-color-surface</code>, <code>--el-shadow-1</code>,
+        <code>--el-radius-sm</code>; hover band <code>--el-color-hover</code>
+      </li>
+      <li>
+        Focus ring: <code>--el-color-primary</code>,
+        <code>--el-border-width-thick</code>
+      </li>
+      <li>
+        Movement: <code>--el-duration-fast</code>,
+        <code>--el-ease-decelerate</code>
+      </li>
+    </ul>
+    <p>
+      Override them on a wrapper to change every chart inside it, or pass
+      <code>color</code> on a series. All tokens are on
+      <a routerLink="/docs/theming">Theming</a>.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

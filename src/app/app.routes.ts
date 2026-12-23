@@ -83,6 +83,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/input-doc').then((m) => m.InputDocPage),
       },
       {
+        path: 'components/input-group',
+        loadComponent: () =>
+          import('./docs/pages/input-group-doc').then((m) => m.InputGroupDocPage),
+      },
+      {
         path: 'components/textarea',
         loadComponent: () =>
           import('./docs/pages/textarea-doc').then((m) => m.TextareaDocPage),
@@ -256,6 +261,11 @@ export const appRoutes: Route[] = [
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),
+      },
+      {
+        path: 'components/chart',
+        loadComponent: () =>
+          import('./docs/pages/chart-doc').then((m) => m.ChartDocPage),
       },
       {
         path: 'components/split-text',

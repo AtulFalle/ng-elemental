@@ -1,0 +1,17 @@
+@if (heading()) {
+<div class="el-chart-tooltip__heading">{{ heading() }}</div>
+}
+<dl class="el-chart-tooltip__rows">
+  @for (row of rows(); track row.label) {
+  <div class="el-chart-tooltip__row">
+    <dt class="el-chart-tooltip__label">
+      <span
+        class="el-chart-tooltip__swatch"
+        [style.background]="row.color"
+      ></span>
+      {{ row.label }}
+    </dt>
+    <dd class="el-chart-tooltip__value">{{ row.value }}</dd>
+  </div>
+  }
+</dl>

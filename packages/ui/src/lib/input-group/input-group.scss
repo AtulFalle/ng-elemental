@@ -1,0 +1,149 @@
+:host {
+  --el-input-group-height: 2.5rem;
+  --el-input-group-padding: 0.75rem;
+  --el-input-group-font-size: 0.875rem;
+  --el-input-group-radius: calc(var(--el-radius-xs) - var(--el-border-width));
+  --el-input-group-border: var(--el-color-outline-variant);
+
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--el-input-group-height);
+  border: var(--el-border-width) solid;
+  border-color: var(--el-input-group-state, var(--el-input-group-border));
+  border-radius: var(--el-radius-xs);
+  background: var(--el-color-surface);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+  font-size: var(--el-input-group-font-size);
+  line-height: 1.25;
+  vertical-align: top;
+}
+
+:host(:hover) {
+  --el-input-group-border: var(--el-color-outline);
+}
+
+/* Error and disabled set --el-input-group-state, which wins over hover and focus. */
+:host(:has(.el-input__control:focus-visible)) {
+  --el-input-group-border: var(--el-color-outline);
+
+  outline: var(--el-border-width-thick) solid
+    var(--el-input-group-state, var(--el-color-primary));
+  outline-offset: 2px;
+}
+
+.el-input-group {
+  &__start,
+  &__end {
+    display: flex;
+    flex-shrink: 0;
+    align-items: stretch;
+    max-width: 60%;
+
+    &:not(:has(*)) {
+      display: none;
+    }
+  }
+
+  &__start {
+    border-inline-end: var(--el-border-width) solid
+      var(--el-color-outline-variant);
+    border-start-start-radius: var(--el-input-group-radius);
+    border-end-start-radius: var(--el-input-group-radius);
+  }
+
+  &__end {
+    border-inline-start: var(--el-border-width) solid
+      var(--el-color-outline-variant);
+    border-start-end-radius: var(--el-input-group-radius);
+    border-end-end-radius: var(--el-input-group-radius);
+  }
+}
+
+/* The addons are projected, so their own styles have to be pierced. */
+/* stylelint-disable selector-pseudo-element-no-unknown */
+:host ::ng-deep .el-input-group__start > *,
+:host ::ng-deep .el-input-group__end > * {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 0;
+  background: var(--el-color-surface-container-low);
+  color: var(--el-color-on-surface-variant);
+  white-space: nowrap;
+}
+
+:host ::ng-deep .el-input-group__start > :first-child {
+  border-start-start-radius: inherit;
+  border-end-start-radius: inherit;
+}
+
+:host ::ng-deep .el-input-group__end > :last-child {
+  border-start-end-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+:host ::ng-deep .el-input-group__start > :not(el-button):not(el-select),
+:host ::ng-deep .el-input-group__end > :not(el-button):not(el-select) {
+  overflow: hidden;
+  padding-inline: var(--el-input-group-padding);
+  text-overflow: ellipsis;
+}
+
+:host ::ng-deep .el-input-group__start > * + *,
+:host ::ng-deep .el-input-group__end > * + * {
+  border-inline-start: var(--el-border-width) solid
+    var(--el-color-outline-variant);
+}
+
+/* Buttons and selects fill the height and lose their own border and outer corners. */
+:host
+  ::ng-deep
+  :is(.el-input-group__start, .el-input-group__end)
+  :is(.el-button, .el-select__trigger) {
+  height: 100%;
+  min-height: 0;
+  border-width: 0;
+  border-radius: inherit;
+  outline-offset: calc(-1 * var(--el-border-width-thick));
+}
+
+:host
+  ::ng-deep
+  :is(.el-input-group__start, .el-input-group__end)
+  > :is(el-button, el-select) {
+  align-items: stretch;
+  width: auto;
+}
+/* stylelint-enable selector-pseudo-element-no-unknown */
+
+:host(.el-input-group--sm) {
+  --el-input-group-height: 2rem;
+  --el-input-group-padding: 0.625rem;
+  --el-input-group-font-size: 0.75rem;
+}
+
+:host(.el-input-group--lg) {
+  --el-input-group-height: 3rem;
+  --el-input-group-padding: 1rem;
+  --el-input-group-font-size: 1rem;
+}
+
+:host(.el-input-group--error) {
+  --el-input-group-state: var(--el-color-error);
+}
+
+:host(.el-input-group--disabled) {
+  --el-input-group-state: var(--el-color-outline-variant);
+
+  color: var(--el-color-disabled);
+  cursor: not-allowed;
+  opacity: 0.6;
+  pointer-events: none;
+}

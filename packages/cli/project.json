@@ -95,6 +95,11 @@
             "output": "registry/input"
           },
           {
+            "glob": "input-group.{ts,html,scss}",
+            "input": "packages/ui/src/lib/input-group",
+            "output": "registry/input-group"
+          },
+          {
             "glob": "textarea.{ts,html,scss}",
             "input": "packages/ui/src/lib/textarea",
             "output": "registry/textarea"
@@ -268,6 +273,31 @@
             "glob": "stat.{ts,html,scss}",
             "input": "packages/ui/src/lib/stat",
             "output": "registry/stat"
+          },
+          {
+            "glob": "scale.ts",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart-legend.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart-tooltip.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "chart-table.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
           },
           {
             "glob": "container.{ts,html,scss}",

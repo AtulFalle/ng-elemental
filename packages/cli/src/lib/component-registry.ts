@@ -61,6 +61,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['input'],
   },
   {
+    name: 'input-group',
+    assetGlobs: ['input-group.{ts,html,scss}'],
+    requiredBasenames: ['input-group'],
+  },
+  {
     name: 'textarea',
     assetGlobs: ['textarea.{ts,html,scss}'],
     requiredBasenames: ['textarea'],
@@ -191,6 +196,17 @@ export const COMPONENT_REGISTRY = [
     name: 'stat',
     assetGlobs: ['stat.{ts,html,scss}'],
     requiredBasenames: ['stat'],
+  },
+  {
+    name: 'chart',
+    assetGlobs: [
+      'scale.ts',
+      'chart.{ts,html,scss}',
+      'chart-legend.{ts,html,scss}',
+      'chart-tooltip.{ts,html,scss}',
+      'chart-table.{ts,html,scss}',
+    ],
+    requiredBasenames: ['scale', 'chart', 'chart-legend', 'chart-tooltip', 'chart-table'],
   },
   {
     name: 'container',
