@@ -168,6 +168,14 @@
   transform: rotate(180deg);
 }
 
+:host(.el-select--readonly) .el-select__trigger {
+  cursor: default;
+}
+
+:host(.el-select--readonly) .el-select__chevron {
+  opacity: 0.4;
+}
+
 :host(.el-select--error) .el-select__trigger {
   border-color: var(--el-color-error);
 }

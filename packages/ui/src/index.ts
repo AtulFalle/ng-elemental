@@ -46,6 +46,7 @@ export {
   type ElAutocompleteSize,
   type ElAutocompleteContext,
   type ElAutocompleteOption,
+  type ElAutocompleteError,
 } from './lib/autocomplete/autocomplete';
 export {
   ElCheckbox,
@@ -94,6 +95,7 @@ export {
   type ElSelectValueModel,
   type ElSelectOptionView,
   type ElSelectValueContext,
+  type ElSelectError,
 } from './lib/select/select';
 export {
   ElDatePicker,
