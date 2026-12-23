@@ -32,7 +32,7 @@ import { PropsTable } from '../ui/props-table';
     PropsTable,
   ],
   templateUrl: './pagination-doc.html',
-  styleUrls: ['./page.scss', './pagination-doc.scss'],
+  styleUrls: ['./page.scss', './page-demos.scss', './pagination-doc.scss'],
 })
 export class PaginationDocPage {
   protected readonly installTab = signal('cli');

@@ -142,7 +142,7 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
     PropsTable,
   ],
   templateUrl: './table-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './page-demos.scss'],
   styles: `
     .docs-table-demo > el-table {
       min-width: 40rem;

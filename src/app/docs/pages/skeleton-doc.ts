@@ -32,7 +32,7 @@ import { PropsTable } from '../ui/props-table';
     PropsTable,
   ],
   templateUrl: './skeleton-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './page-demos.scss'],
 })
 export class SkeletonDocPage {
   protected readonly installTab = signal('cli');

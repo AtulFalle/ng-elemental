@@ -34,7 +34,7 @@ import { PropsTable } from '../ui/props-table';
     PropsTable,
   ],
   templateUrl: './textarea-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './page-demos.scss'],
 })
 export class TextareaDocPage {
   protected readonly installTab = signal('cli');

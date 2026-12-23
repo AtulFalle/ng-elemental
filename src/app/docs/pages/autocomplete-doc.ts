@@ -57,7 +57,7 @@ import { PropsTable } from '../ui/props-table';
     PropsTable,
   ],
   templateUrl: './autocomplete-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './page-demos.scss'],
 })
 export class AutocompleteDocPage {
   protected readonly installTab = signal('cli');

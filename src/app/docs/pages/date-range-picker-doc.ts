@@ -31,7 +31,7 @@ import { PropsTable } from '../ui/props-table';
     PropsTable,
   ],
   templateUrl: './date-range-picker-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './page-demos.scss'],
 })
 export class DateRangePickerDocPage {
   protected readonly installTab = signal('cli');

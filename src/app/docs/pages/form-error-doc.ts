@@ -33,7 +33,7 @@ import { DocsSnippet } from '../ui/docs-snippet';
     DocsSnippet,
   ],
   templateUrl: './form-error-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './page-demos.scss'],
 })
 export class FormErrorDocPage {
   protected readonly installTab = signal('cli');
