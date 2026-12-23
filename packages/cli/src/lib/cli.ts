@@ -145,76 +145,43 @@ export function parseListArgv(args: string[]): { kind?: ComponentKind; json: boo
 }
 
 function printUsage(): void {
-  console.log(`ng-elemental — copy Angular components into your app
+  console.log(USAGE);
+}
+
+/** Help text. Every line fits 80 columns (checked in cli-output.spec.ts). */
+export const USAGE = `ng-elemental: copy Angular components into your app
 
 Usage:
-  npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme] [--font inter|system|custom] [--font-family <name>]
-  npx @ng-elemental/cli add <component> [more components…] [--force] [--dry-run]
-  npx @ng-elemental/cli list [--kind component|directive|pipe|service|theme] [--json]
+  npx @ng-elemental/cli init [--yes] [--path <dir>] [--styles <file>]
+                             [--skip-theme] [--font inter|system|custom]
+                             [--font-family <name>]
+  npx @ng-elemental/cli add <name> [more names…] [--force] [--dry-run]
+  npx @ng-elemental/cli list [--kind <kind>] [--json]
 
 Commands:
-  init          Create elemental.json, prompt for the components path, install theme tokens
-                and pick the font: Inter (self-hosted, the default), your own, or the system font
-  list          List copy-paste components (optional --kind filter)
-  add           Copy one or more components, e.g. \`add button input select\`.
-                Missing dependencies (such as icon) are copied too.
-                Pass --dry-run to preview files without writing.
-  add theme             Copy design tokens (installed automatically by init)
-  add font-inter        Copy Inter (one self-hosted variable file) and its licence
-  add icon              Copy the Icon component into your project
-  add icon/calendar     Add one icon of the set (copies icon first if it is missing)
-  add button            Copy the Button component into your project
-  add chip              Copy the Chip component into your project
-  add badge             Copy the Badge component into your project
-  add label             Copy the Label component into your project
-  add form-error        Copy the Form Error component into your project
-  add field             Copy the Field and Fieldset components into your project
-  add input             Copy the Input component into your project
-  add checkbox          Copy the Checkbox component into your project
-  add slide-toggle      Copy the Slide Toggle component into your project
-  add radio             Copy the Radio component into your project
-  add select            Copy the Select component into your project
-  add autocomplete      Copy the Autocomplete component into your project
-  add tabs              Copy the Tabs component into your project
-  add stepper           Copy the Stepper component into your project
-  add accordion         Copy the Accordion component into your project
-  add segmented-button  Copy the Segmented Button component into your project
-  add datepicker        Copy the Date Picker and Date Range Picker into your project
-  add progress          Copy the Progress (line + circle) components into your project
-  add slider            Copy the Slider component into your project
-  add carousel          Copy the Carousel component into your project
-  add initials          Copy the initials pipe into your project
-  add user-profile      Copy the User Profile component into your project
-  add avatar            Copy the Avatar component into your project
-  add card              Copy the Card component into your project
-  add container         Copy the Container layout component into your project
-  add stack             Copy the Stack layout component into your project
-  add grid              Copy the Grid layout component into your project
-  add aspect-ratio      Copy the Aspect Ratio layout component into your project
-  add scroll-area       Copy the Scroll Area layout component into your project
-  add separator         Copy the Separator layout component into your project
-  add resizable         Copy the Resizable panels into your project
-  add list              Copy the List and List Item components into your project
-  add tree              Copy the Tree component into your project
-  add infinite-scroll   Copy the Infinite Scroll directive into your project
-  add attachment        Copy the Attachment component into your project
-  add file-upload       Copy the File Upload component into your project
-  add table             Copy the Table component into your project
-  add pagination        Copy the Pagination component into your project
-  add skeleton          Copy the Skeleton placeholders and host directive into your project
-  add breadcrumb        Copy the Breadcrumb component into your project
-  add navigation        Copy the Navigation sidebar component into your project
-  add sidebar           Copy the Sidebar, its layout, items, and trigger into your project
-  add tooltip           Copy the Tooltip directive into your project
-  add menu              Copy the Menu, panel, and item components into your project
-  add menubar           Copy the Menubar component into your project
-  add popover           Copy the Popover overlay into your project
-  add dialog            Copy the Dialog overlay and dialog service into your project
-  add alert             Copy the Alert banner component into your project
-  add toast             Copy the Toast, Toaster, and toast service into your project
-  add empty-state       Copy the Empty State placeholder into your project
-  add snackbar          Copy the Snackbar bar and snackbar service into your project
-  add sheet             Copy the Sheet overlay and sheet service into your project
-  add drawer            Copy the Drawer overlay and drawer service into your project
-`);
-}
+  init     Create elemental.json, ask where components go, copy the theme
+           tokens and add them to your global stylesheet. Pick the font:
+           Inter (self-hosted, the default), your own, or the system font.
+  add      Copy components into your project, for example
+           \`add button input select\`. Missing dependencies, such as icon,
+           are copied too. Prints the import line and an example for each.
+  list     List every component, directive, pipe and service you can add.
+
+Options:
+  --yes          init: accept the defaults without asking
+  --path         init: components folder (default src/app/ui)
+  --styles       init: global stylesheet to add the theme to
+  --skip-theme   init: do not copy the theme
+  --font         init: inter, system or custom
+  --font-family  init: your font's family name (with --font custom)
+  --force        add: overwrite components that already exist
+  --dry-run      add: list the files without writing them
+  --kind         list: component, directive, pipe, service or theme
+  --json         list: print JSON
+
+Examples:
+  npx @ng-elemental/cli add theme
+  npx @ng-elemental/cli add font-inter
+  npx @ng-elemental/cli add icon/calendar
+  npx @ng-elemental/cli add datepicker --dry-run
+`;

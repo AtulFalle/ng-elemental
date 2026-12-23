@@ -63,15 +63,15 @@ export const appConfig: ApplicationConfig = {
 
   protected readonly addCode = `npx @ng-elemental/cli add button`;
 
-  // Printed by @ng-elemental/cli 1.2.0 the first time a component needs icon.
+  // What the CLI prints the first time a component needs icon.
   protected readonly addOutput = `Added icon to src/app/ui/icon (needed by button)
 Added button to src/app/ui/button
 
-Import it in your component:
+Import it in a component (the path is relative to src/app):
 
   import { ElButton } from './ui/button/button';
 
-Then use:
+Add ElButton to the component's imports, then use it in the template:
 
   <el-button variant="primary" iconStart="plus">Add item</el-button>`;
 }

@@ -12,7 +12,7 @@ import {
 import { isInteractive, promptChoice, promptText, promptYesNo } from './prompt';
 import {
   buildStylesSnippet,
-  detectStylesPath,
+  findStylesPath,
   patchStylesFile,
   sanitizeFontFamily,
   buildFontSnippet,
@@ -20,6 +20,7 @@ import {
   toTokensUsePath,
   type FontChoice,
 } from './styles';
+import { wrapText } from './format';
 
 export interface InitOptions {
   cwd: string;
@@ -52,7 +53,7 @@ export async function initCommand(options: InitOptions): Promise<InitResult> {
 
   if (!isAngularProject(cwd)) {
     throw new Error(
-      'This does not look like an Angular project. Expected @angular/core in package.json, or angular.json / project.json.',
+      'This does not look like an Angular project.\nExpected @angular/core in package.json, or angular.json / project.json.',
     );
   }
 
@@ -111,7 +112,8 @@ export async function initCommand(options: InitOptions): Promise<InitResult> {
     );
   }
 
-  const detected = options.styles ?? detectStylesPath(cwd);
+  const search = options.styles ? undefined : findStylesPath(cwd);
+  const detected = options.styles ?? search?.path;
   const stylesPath =
     options.styles ??
     (detected ? await promptText('Global stylesheet to import tokens', detected, interactive) : undefined);
@@ -127,7 +129,10 @@ export async function initCommand(options: InitOptions): Promise<InitResult> {
       log(buildFontSnippet(usePath, font));
     }
   } else {
-    printStylesSnippet(cwd, componentsDir, font, log);
+    const looked = stylesPath
+      ? [`${stylesPath}: not found`]
+      : (search?.looked ?? []);
+    printStylesSnippet(cwd, componentsDir, looked, font, log);
   }
 
   printThemeNextSteps(componentsDir, log);
@@ -172,12 +177,23 @@ async function chooseFont(options: InitOptions, interactive: boolean): Promise<F
 function printStylesSnippet(
   cwd: string,
   componentsDir: string,
+  looked: readonly string[],
   font: FontChoice,
   log: (...args: unknown[]) => void,
 ): void {
   const usePath = toTokensUsePath(join(cwd, 'src/styles.scss'), join(cwd, componentsDir));
-  log('No global stylesheet found. Add this to your styles file (for example src/styles.scss):');
-  log(buildStylesSnippet(usePath, font));
+  log('');
+  log('No global stylesheet found. Looked for:');
+  for (const place of looked) {
+    log(wrapText(place, { indent: '  - ', hangingIndent: '    ' }));
+  }
+  log('');
+  log(
+    wrapText(
+      'Add these lines to your global stylesheet (the paths assume src/styles.scss), or run init again with --styles <file>:',
+    ),
+  );
+  log(buildStylesSnippet(usePath, font).trimEnd());
 }
 
 function printThemeNextSteps(

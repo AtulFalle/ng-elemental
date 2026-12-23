@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- CLI output fits 80 columns. After `add`, a long import puts one name per line, a long example tag puts one attribute per line, and the text says the import path is relative to `src/app` and which class goes in the component's `imports`. `init` without a global stylesheet lists each place it looked (`src/styles.scss`, `src/styles.css`, the `styles` entry of `angular.json` / `project.json`) and points to `--styles`. `--help` is shorter, lists the options and no longer has an incomplete list of components (use `list`)
 - `ElDatePicker` and `ElDateRangePicker`: typing a day, month and year that is not a date keeps the text and shows the error state. It used to be replaced by the last value, and `31-02-2026` used to become `28-02-2026`. Emptying all three fields clears the value (or that end of the range); it used to bring the last value back
 
 - `ElIcon` draws inline SVG from small icon objects: `[icon]="invoice"`, or `name` for icons registered with `provideElIcons(...)` in the app, a route or a component. New `strokeWidth`, icons that flip in right-to-left text (`mirror`), and only the icons an app uses are in its bundle. Decorative icons no longer have `role="img"`
