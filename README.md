@@ -10,7 +10,7 @@ npx @ng-elemental/cli add dialog
 
 <img src="docs/assets/demo-cli.gif" alt="Terminal: init and add dialog copy the files into src/app/ui; then the dialog opens in the app, in light and dark mode" width="800">
 
-**New in 2.0:** every form control works with signal, reactive and template-driven forms · 151 icons of its own, so Font Awesome is no longer needed · `update` and `verify` for components you already copied · a sidebar app shell and 17 animated components. Coming from 1.x? Read [Upgrading from 1.x](CHANGELOG.md).
+**New in 2.0:** every form control works with signal, reactive and template-driven forms · 151 icons of its own, so Font Awesome is no longer needed · `update` and `verify` for components you already copied · bar and line charts, chat messages, an input group, a sidebar app shell and 17 animated components. Coming from 1.x? Read [Upgrading from 1.x](CHANGELOG.md).
 
 [Docs and live examples](https://ng-elemental.co.in/) · [Component catalog](https://ng-elemental.co.in/docs) · [Agent setup](#mcp--ai-agent-integration) · [npm (CLI)](https://www.npmjs.com/package/@ng-elemental/cli) · [npm (MCP)](https://www.npmjs.com/package/@ng-elemental/mcp)
 
@@ -296,7 +296,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `icon` · `button` · `label` · `form-error` · `field` · `input` · `input-group` · `textarea` · `checkbox` · `slide-toggle` · `radio` · `select` · `autocomplete` · `datepicker` · `segmented-button` · `filter-bar`
 
 **Data display**
-`chip` · `badge` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `stat` · `chart` . `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment` · `chat`
+`chip` · `badge` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `stat` · `chart` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment` · `chat`
 
 **Layout**
 `container` · `stack` · `grid` · `masonry` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`
