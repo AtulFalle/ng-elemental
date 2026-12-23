@@ -13,7 +13,7 @@ import {
   ElSegmentedButtonItem,
 } from '@ng-elemental/ui/segmented-button/segmented-button';
 import { ElSplitText } from '@ng-elemental/ui/split-text/split-text';
-import { COMPONENT_GROUPS, COMPONENT_PAGES, DOCS_VERSION } from '../docs/nav';
+import { COMPONENT_GROUPS, COMPONENT_PAGES } from '../docs/nav';
 import { DocsMotionChoice } from '../docs/ui/docs-motion-choice';
 import { DocsSearch } from '../docs/ui/docs-search';
 import { DocsSnippet } from '../docs/ui/docs-snippet';
@@ -23,7 +23,7 @@ import { LandingMotion } from './landing-motion';
 import { LandingTerminal } from './landing-terminal';
 import { LandingWall } from './landing-wall';
 import { SiteBrand } from '../ui/site-brand';
-import { SiteMark } from '../ui/site-mark';
+import { SiteFooter } from '../ui/site-footer';
 
 /** `--el-color-primary`, `-on-primary` and `-primary-hover` for the examples. */
 const COLOURS: Record<string, readonly [string, string, string]> = {
@@ -49,7 +49,7 @@ const COLOURS: Record<string, readonly [string, string, string]> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SiteBrand,
-    SiteMark,
+    SiteFooter,
     RouterLink,
     ElBackground,
     ElMagnet,
@@ -71,7 +71,6 @@ const COLOURS: Record<string, readonly [string, string, string]> = {
   styleUrl: './landing.scss',
 })
 export class LandingPage {
-  protected readonly version = DOCS_VERSION;
   protected readonly total = COMPONENT_PAGES.length;
 
   protected readonly colours = ['Neutral', ...Object.keys(COLOURS)];
