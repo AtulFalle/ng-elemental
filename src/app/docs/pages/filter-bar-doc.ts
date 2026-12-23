@@ -63,7 +63,7 @@ const ORDERS: Order[] = [
     PropsTable,
   ],
   templateUrl: './filter-bar-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './page-demos.scss'],
 })
 export class FilterBarDocPage {
   protected readonly installTab = signal('cli');

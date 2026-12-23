@@ -1,0 +1,194 @@
+// Layouts for the examples of a few pages. Only the pages that use one of
+// these classes load this file, next to page.scss.
+
+// For components that need the room, such as tables. Text keeps a readable line length.
+.docs-page--wide {
+  max-width: 64rem;
+
+  .docs-lead,
+  .docs-page__section-lead,
+  .docs-page__not-supported,
+  section > p,
+  section > ul {
+    max-width: 46rem;
+  }
+}
+
+.docs-select-demo {
+  width: 100%;
+  min-height: 16rem;
+  align-self: flex-start;
+}
+
+.docs-table-demo {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  align-self: stretch;
+}
+
+.docs-page__nested {
+  padding-inline-start: var(--el-space-6);
+}
+
+.docs-page__gap-6 {
+  gap: var(--el-space-6);
+}
+
+.docs-page__settings {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.docs-page__settings ::ng-deep .el-slide-toggle {
+  display: flex;
+  justify-content: space-between;
+}
+
+.docs-page__form {
+  width: 100%;
+  max-width: 40rem;
+}
+
+.docs-page__field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--el-space-4);
+  width: 100%;
+}
+
+.docs-page__field-grid--center {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  align-items: center;
+}
+
+.docs-page__field-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.docs-page__field-button {
+  display: inline-flex;
+  align-self: center;
+  padding: var(--el-space-1);
+  border: 0;
+  border-radius: var(--el-radius-xs);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: calc(-1 * var(--el-border-width-thick));
+  }
+}
+
+.docs-page__meter-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--el-space-4);
+  font-size: 0.875rem;
+}
+
+.docs-page__tight {
+  gap: var(--el-space-2);
+}
+
+.docs-page .docs-page__alert-text {
+  margin: 0 0 var(--el-space-2);
+}
+
+.docs-page__gap-3 {
+  gap: var(--el-space-3);
+}
+
+.docs-page__meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-2);
+  width: 100%;
+}
+
+.docs-page__meter-label {
+  color: var(--el-color-on-surface);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-page__upload-grid {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--el-space-3) var(--el-space-4);
+  align-items: center;
+  width: 100%;
+}
+
+.docs-page__skeleton-row {
+  display: flex;
+  gap: var(--el-space-3);
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.docs-page__grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.docs-page__customer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-3);
+  width: 100%;
+  max-width: 28rem;
+  min-height: 6.5rem;
+}
+
+.docs-page__customer-name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-1);
+  font-size: 0.8125rem;
+
+  span {
+    color: var(--el-color-on-surface-variant);
+  }
+}
+
+.docs-page .docs-page__customer-summary {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-page__panel {
+  width: 100%;
+  max-width: 24rem;
+  padding: var(--el-space-4);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-md);
+  background: var(--el-color-surface);
+}
+
+.docs-page .docs-page__panel-title {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.docs-page__invoice-row {
+  max-width: 28rem;
+}
+
+.docs-page__num {
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-page__sr-only {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

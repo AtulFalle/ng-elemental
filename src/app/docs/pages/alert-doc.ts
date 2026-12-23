@@ -27,7 +27,7 @@ import { PropsTable } from '../ui/props-table';
     PropsTable,
   ],
   templateUrl: './alert-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './page-demos.scss'],
 })
 export class AlertDocPage {
   protected readonly installTab = signal('cli');

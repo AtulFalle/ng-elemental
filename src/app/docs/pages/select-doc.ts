@@ -50,7 +50,7 @@ import { PropsTable } from '../ui/props-table';
     PropsTable,
   ],
   templateUrl: './select-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './page-demos.scss'],
 })
 export class SelectDocPage {
   protected readonly installTab = signal('cli');

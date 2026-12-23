@@ -15,7 +15,7 @@ interface ComponentGroupLinks {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CodeBlock, DocsSnippet, RouterLink, ScrollFocus],
   templateUrl: './home.html',
-  styleUrls: ['./page.scss', './guide.scss'],
+  styleUrls: ['./page.scss', './page-demos.scss', './guide.scss'],
 })
 export class HomePage {
   /** Read from the same list as the sidebar, so a new page shows up here without an edit. */

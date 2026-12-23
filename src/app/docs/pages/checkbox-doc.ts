@@ -42,7 +42,7 @@ interface ExportColumn {
     PropsTable,
   ],
   templateUrl: './checkbox-doc.html',
-  styleUrl: './page.scss',
+  styleUrls: ['./page.scss', './page-demos.scss'],
 })
 export class CheckboxDocPage {
   protected readonly installTab = signal('cli');
