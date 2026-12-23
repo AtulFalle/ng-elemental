@@ -1088,7 +1088,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
   </div>
 </el-dialog>
 this.dialog.open(EditUserDialog, { data: { userId: 1 }, title: 'Edit user' });`,
-    registryDependencies: ['icon', 'button', 'motion'],
+    registryDependencies: ['icon', 'button', 'motion', 'overlay'],
     npmDependencies: [],
     docsPath: '/components/dialog',
     category: 'components',
@@ -1173,7 +1173,7 @@ this.snackbar.open('File deleted', { action: 'Undo', duration: 4000 });`,
   </div>
 </el-sheet>
 this.sheet.open(EditFilters, { data: { userId: 1 }, title: 'Filters', side: 'bottom' });`,
-    registryDependencies: ['icon', 'button', 'motion'],
+    registryDependencies: ['icon', 'button', 'motion', 'overlay'],
     npmDependencies: [],
     docsPath: '/components/sheet',
     category: 'components',
@@ -1190,7 +1190,7 @@ this.sheet.open(EditFilters, { data: { userId: 1 }, title: 'Filters', side: 'bot
   <div elDrawerContent>…</div>
 </el-drawer>
 this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
-    registryDependencies: ['icon', 'button', 'motion'],
+    registryDependencies: ['icon', 'button', 'motion', 'overlay'],
     npmDependencies: [],
     docsPath: '/components/drawer',
     category: 'components',
@@ -1362,6 +1362,28 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     npmDependencies: [],
     docsPath: '/components/tilt',
     category: 'motion',
+  },
+  {
+    name: 'overlay',
+    kind: 'service',
+    title: 'Overlay',
+    description:
+      'Shared base for modal panels: ElEdgePanel (open state, Escape and backdrop close, focus trap and focus return, leave animation) that el-sheet and el-drawer extend, and one page scroll lock (elLockScroll, elUnlockScroll) used by dialog, sheet and drawer, so stacked panels unlock the page only when the last one closes. Added with dialog, sheet and drawer.',
+    keywords: ['overlay', 'scroll lock', 'modal', 'focus trap', 'panel', 'sheet', 'drawer', 'dialog'],
+    selectors: [],
+    classNames: ['ElEdgePanel', 'elLockScroll', 'elUnlockScroll'],
+    usage: `// a full-screen panel of your own that should stop the page scrolling
+open(): void {
+  elLockScroll();
+}
+
+close(): void {
+  elUnlockScroll();
+}`,
+    registryDependencies: ['icon', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/sheet',
+    category: 'components',
   },
   {
     name: 'motion',
