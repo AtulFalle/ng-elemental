@@ -13,13 +13,20 @@ import { EL_CAROUSEL } from './carousel.token';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'el-carousel-slide-host',
+    role: 'group',
+    '[attr.aria-roledescription]': 'carousel ? "slide" : null',
+    '[attr.aria-label]': 'label()',
     '[class.el-carousel-slide-host--active]': 'active()',
     '[attr.aria-hidden]': 'active() ? null : true',
     '[attr.inert]': 'active() ? null : ""',
   },
 })
 export class ElCarouselSlide {
-  private readonly carousel = inject(EL_CAROUSEL, { optional: true });
+  protected readonly carousel = inject(EL_CAROUSEL, { optional: true });
+
+  protected readonly label = computed(
+    () => this.carousel?.slideLabel(this) || null,
+  );
 
   protected readonly active = computed(
     () => this.carousel?.isSlideActive(this) ?? true,

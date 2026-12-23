@@ -20,6 +20,10 @@ export interface ElTreeVisibleRow {
   parentId: string | null;
   level: number;
   hasChildren: boolean;
+  /** Position among its siblings, from 1. 0 for a "Load more" row. */
+  posInSet: number;
+  /** Number of siblings, the node included. 0 for a "Load more" row. */
+  setSize: number;
 }
 
 export interface ElTreeIndex {
@@ -89,7 +93,7 @@ export function flattenVisible(
     parentId: string | null,
     level: number,
   ): void => {
-    for (const node of list) {
+    list.forEach((node, i) => {
       const hasChildren = nodeHasChildren(node);
       rows.push({
         kind: 'node',
@@ -98,9 +102,11 @@ export function flattenVisible(
         parentId,
         level,
         hasChildren,
+        posInSet: i + 1,
+        setSize: list.length,
       });
       if (!expandedSet.has(node.id)) {
-        continue;
+        return;
       }
       visit(node.children ?? [], node.id, level + 1);
       if (node.hasMore) {
@@ -111,9 +117,11 @@ export function flattenVisible(
           parentId: node.id,
           level: level + 1,
           hasChildren: false,
+          posInSet: 0,
+          setSize: 0,
         });
       }
-    }
+    });
   };
 
   visit(nodes, null, 0);
@@ -125,6 +133,8 @@ export function flattenVisible(
       parentId: null,
       level: 0,
       hasChildren: false,
+      posInSet: 0,
+      setSize: 0,
     });
   }
   return rows;

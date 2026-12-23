@@ -352,7 +352,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
   <el-carousel-slide>One</el-carousel-slide>
   <el-carousel-slide>Two</el-carousel-slide>
 </el-carousel>`,
-    registryDependencies: ['icon', 'button'],
+    registryDependencies: ['icon', 'button', 'motion'],
     npmDependencies: [],
     docsPath: '/components/carousel',
     category: 'components',

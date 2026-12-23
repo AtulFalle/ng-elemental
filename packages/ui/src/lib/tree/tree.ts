@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -9,6 +10,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  Injector,
   input,
   model,
   numberAttribute,
@@ -84,6 +86,7 @@ export class ElTree implements ElTreeContext {
 
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly itemDef = contentChild(ElTreeNodeDef);
   private readonly rootItems = contentChildren(ElTreeItem);
   private readonly projectedItems = contentChildren(ElTreeItem, {
@@ -95,6 +98,8 @@ export class ElTree implements ElTreeContext {
   private readonly viewportHeight = signal(0);
   private readonly activeId = signal('');
   private resizeObserver: ResizeObserver | null = null;
+  private typeahead = '';
+  private typeaheadTimer: ReturnType<typeof setTimeout> | null = null;
   private watchedHost: HTMLElement | null = null;
 
   protected readonly dataMode = computed(
@@ -161,7 +166,12 @@ export class ElTree implements ElTreeContext {
   }));
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.disconnectViewport());
+    this.destroyRef.onDestroy(() => {
+      this.disconnectViewport();
+      if (this.typeaheadTimer) {
+        clearTimeout(this.typeaheadTimer);
+      }
+    });
 
     afterRenderEffect(() => {
       if (!this.virtual() || !this.dataMode()) {
@@ -181,11 +191,18 @@ export class ElTree implements ElTreeContext {
 
   isActive(id: string): boolean {
     const active = this.activeId();
-    if (active) {
+    if (active && this.visibleNodeIds().includes(active)) {
       return active === id;
     }
-    return this.visibleNodeIds()[0] === id;
+    return this.firstEnabledId() === id;
   }
+
+  /** Until a node gets focus, the Tab stop is the first node that is not disabled. */
+  private readonly firstEnabledId = computed(() => {
+    const ids = this.visibleNodeIds();
+    const byId = this.treeIndex().byId;
+    return ids.find((id) => !byId.get(id)?.disabled) ?? ids[0] ?? '';
+  });
 
   isLoading(id: string): boolean {
     return this.loadingSet().has(id);
@@ -334,7 +351,20 @@ export class ElTree implements ElTreeContext {
         this.activate(id);
         return;
       }
+      case '*': {
+        event.preventDefault();
+        this.expandSiblings(id, parentId);
+        return;
+      }
       default:
+        if (
+          event.key.length === 1 &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.altKey
+        ) {
+          this.typeAhead(event.key, ids, current);
+        }
         return;
     }
   }
@@ -376,12 +406,101 @@ export class ElTree implements ElTreeContext {
     this.focusRow(ids[next]);
   }
 
+  private findItem(id: string): ElTreeItem | undefined {
+    return (
+      this.viewItems().find((item) => item.value() === id) ??
+      this.projectedItems().find((item) => item.value() === id)
+    );
+  }
+
   private focusRow(id: string): void {
     this.setActive(id);
-    const match =
-      this.viewItems().find((item) => item.value() === id) ??
-      this.projectedItems().find((item) => item.value() === id);
-    match?.focus();
+    const match = this.findItem(id);
+    if (match) {
+      match.focus();
+      return;
+    }
+    // A virtual tree only renders the rows near the viewport: scroll to the row, then focus it.
+    if (!this.virtual() || !this.dataMode()) {
+      return;
+    }
+    const index = this.flattened().findIndex((row) => row.id === id);
+    if (index < 0) {
+      return;
+    }
+    const el = this.host.nativeElement;
+    const height = this.itemHeight();
+    const top = index * height;
+    el.scrollTop =
+      top < el.scrollTop ? top : Math.max(0, top - el.clientHeight + height);
+    this.scrollTop.set(el.scrollTop);
+    afterNextRender(() => this.findItem(id)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  /** `*` expands every sibling of the focused node, as in the ARIA tree pattern. */
+  private expandSiblings(id: string, parentId: string | null): void {
+    const index = this.treeIndex();
+    const siblings = parentId
+      ? (index.children.get(parentId) ?? [])
+      : index.roots;
+    const closed = siblings.filter((sibling) => {
+      const node = index.byId.get(sibling);
+      return (
+        !!node &&
+        !node.disabled &&
+        nodeHasChildren(node) &&
+        !this.isExpanded(sibling)
+      );
+    });
+    if (closed.length === 0 || this.disabled()) {
+      return;
+    }
+    this.expanded.set([...this.expanded(), ...closed]);
+    for (const sibling of closed) {
+      const node = index.byId.get(sibling);
+      if (node && !node.children?.length && !this.isLoading(sibling)) {
+        this.loadChildren.emit(node);
+      }
+    }
+    this.setActive(id);
+  }
+
+  /**
+   * Typing moves focus to the next node whose name starts with the typed
+   * text. Pressing one letter again moves on to the next match.
+   */
+  private typeAhead(key: string, ids: readonly string[], current: number): void {
+    if (key === ' ' || ids.length === 0) {
+      return;
+    }
+    if (this.typeaheadTimer) {
+      clearTimeout(this.typeaheadTimer);
+    }
+    this.typeaheadTimer = setTimeout(() => {
+      this.typeahead = '';
+      this.typeaheadTimer = null;
+    }, 500);
+    this.typeahead += key.toLocaleLowerCase();
+    const repeated = [...this.typeahead].every(
+      (char) => char === this.typeahead[0],
+    );
+    const query = repeated ? this.typeahead[0] : this.typeahead;
+    const start = repeated || this.typeahead.length === 1 ? current + 1 : current;
+    for (let step = 0; step < ids.length; step++) {
+      const candidate = ids[(start + step) % ids.length];
+      if (this.nodeName(candidate).startsWith(query)) {
+        this.focusRow(candidate);
+        return;
+      }
+    }
+  }
+
+  private nodeName(id: string): string {
+    const label =
+      this.treeIndex().byId.get(id)?.label || this.findItem(id)?.text() || '';
+    return label.trim().toLocaleLowerCase();
   }
 
   private attachViewport(el: HTMLElement): void {
