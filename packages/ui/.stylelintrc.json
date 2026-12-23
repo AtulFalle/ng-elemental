@@ -36,6 +36,13 @@
         "color-hex-length": null,
         "scss/comment-no-empty": null
       }
+    },
+    {
+      "files": ["src/lib/font-inter/inter.scss"],
+      "rules": {
+        "declaration-property-value-allowed-list": null,
+        "font-family-name-quotes": null
+      }
     }
   ]
 }

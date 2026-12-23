@@ -15,6 +15,9 @@ describe('add datepicker e2e', () => {
       expect(datePickerTs).toContain('export class ElDatePicker');
       expect(datePickerTs).toContain('ElCalendar');
       expect(datePickerTs).toContain('ElClock');
+      // Angular forms bind to the picker directly and get a parse error for text that is not a date.
+      expect(datePickerTs).toContain('transformedValue');
+      expect(datePickerTs).toContain('readonly touch = output<void>()');
 
       const dateTs = await readFile(
         componentUiPath(tmp, 'datepicker', 'date.ts'),

@@ -119,6 +119,7 @@ That is the full loop. Add more components with `npx @ng-elemental/cli add <name
 - `--yes` — skip prompts (default path `src/app/ui`, installs theme)
 - `--path <dir>` — custom path, useful for Nx monorepos (e.g. `libs/ui`)
 - `--skip-theme` — install theme tokens separately later with `add theme`
+- `--font inter|system|custom` and `--font-family "<name>"` — the font question: self-hosted Inter (default), the system font, or your own
 
 ## Requirements
 
@@ -185,13 +186,12 @@ Changing `--el-color-primary` updates buttons, chips, checkboxes, sliders, and o
 Defaults are **Inter** (sans) plus a monospace stack, with a shadcn type scale in `tokens.scss` and utilities in `typography.scss` (`.el-text-h1` … `.el-text-muted`, blockquote, inline code).
 
 ```scss
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 @use './app/ui/theme/tokens';
 @use './app/ui/theme/typography';
+@use './app/ui/font-inter/inter'; // self-hosted Inter, from `init` or `add font-inter`
 ```
 
-Widgets use `var(--el-font-sans)` / `var(--el-font-mono)`. Override those tokens only if you need a different brand face. `init` appends the `@use` lines for tokens and typography when it finds a global stylesheet.
+Widgets use `var(--el-font-sans)` / `var(--el-font-mono)`. `init` asks for the font: Inter (one self-hosted 48 KB variable file with its licence, nothing loaded from another server), your own font (it sets `--el-font-sans` to the family you name), or the system font. Pass `--font inter|system|custom` and `--font-family "<name>"` to skip the question. While Inter loads, an `Inter Fallback` face with matched metrics keeps text from shifting.
 
 ## Configuration
 
@@ -289,7 +289,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 60+ accessible, production-quality Angular components distributed as source. Full API docs and live examples are on the [documentation website](https://ng-elemental.vercel.app/docs).
 
 **Form controls**
-`icon` · `button` · `label` · `form-error` · `input` · `textarea` · `checkbox` · `slide-toggle` · `radio` · `select` · `autocomplete` · `datepicker` · `segmented-button` · `filter-bar`
+`icon` · `button` · `label` · `form-error` · `field` · `input` · `textarea` · `checkbox` · `slide-toggle` · `radio` · `select` · `autocomplete` · `datepicker` · `segmented-button` · `filter-bar`
 
 **Data display**
 `chip` · `badge` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `stat` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment`

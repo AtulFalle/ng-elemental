@@ -9,7 +9,16 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { ElInput } from '../input/input';
-import { isDayDisabled, pad2, parseDdMmYyyy } from './date';
+import { isDayDisabled, pad2, readDateEntry, splitDateText } from './date';
+
+/** Which field row an entry came from. */
+export type ElDateFieldsBound = 'date' | 'start' | 'end';
+
+/** Text typed into a row that is not a date. */
+export interface ElDateFieldsInvalid {
+  readonly bound: ElDateFieldsBound;
+  readonly text: string;
+}
 
 @Component({
   selector: 'el-date-fields',
@@ -30,32 +39,46 @@ export class ElDateFields {
   readonly end = input<Date | null>(null);
   readonly min = input<Date | null>(null);
   readonly max = input<Date | null>(null);
+  /** Text kept from an earlier entry that was not a date; shown instead of `date`. */
+  readonly text = input<string | null>(null);
+  readonly startText = input<string | null>(null);
+  readonly endText = input<string | null>(null);
   readonly disabled = input(false, { transform: booleanAttribute });
 
   readonly dateCommit = output<Date>();
   readonly startCommit = output<Date>();
   readonly endCommit = output<Date>();
+  /** A row was left with text that is not a date, such as `31-02-2026`. */
+  readonly entryInvalid = output<ElDateFieldsInvalid>();
+  /** A row was left with all three fields empty. */
+  readonly entryCleared = output<ElDateFieldsBound>();
 
-  protected readonly dayField = linkedSignal(() => this.part(this.date(), 'day'));
-  protected readonly monthField = linkedSignal(() =>
-    this.part(this.date(), 'month'),
+  protected readonly dayField = linkedSignal(() =>
+    this.seed(this.text(), this.date(), 'day'),
   );
-  protected readonly yearField = linkedSignal(() => this.part(this.date(), 'year'));
+  protected readonly monthField = linkedSignal(() =>
+    this.seed(this.text(), this.date(), 'month'),
+  );
+  protected readonly yearField = linkedSignal(() =>
+    this.seed(this.text(), this.date(), 'year'),
+  );
   protected readonly startDayField = linkedSignal(() =>
-    this.part(this.start(), 'day'),
+    this.seed(this.startText(), this.start(), 'day'),
   );
   protected readonly startMonthField = linkedSignal(() =>
-    this.part(this.start(), 'month'),
+    this.seed(this.startText(), this.start(), 'month'),
   );
   protected readonly startYearField = linkedSignal(() =>
-    this.part(this.start(), 'year'),
+    this.seed(this.startText(), this.start(), 'year'),
   );
-  protected readonly endDayField = linkedSignal(() => this.part(this.end(), 'day'));
+  protected readonly endDayField = linkedSignal(() =>
+    this.seed(this.endText(), this.end(), 'day'),
+  );
   protected readonly endMonthField = linkedSignal(() =>
-    this.part(this.end(), 'month'),
+    this.seed(this.endText(), this.end(), 'month'),
   );
   protected readonly endYearField = linkedSignal(() =>
-    this.part(this.end(), 'year'),
+    this.seed(this.endText(), this.end(), 'year'),
   );
 
   protected onSingleBlur(event: FocusEvent): void {
@@ -66,6 +89,7 @@ export class ElDateFields {
       this.yearField,
       () => this.date(),
       this.dateCommit,
+      'date',
     );
   }
 
@@ -77,6 +101,7 @@ export class ElDateFields {
       this.startYearField,
       () => this.start(),
       this.startCommit,
+      'start',
     );
   }
 
@@ -88,7 +113,21 @@ export class ElDateFields {
       this.endYearField,
       () => this.end(),
       this.endCommit,
+      'end',
     );
+  }
+
+  private seed(
+    text: string | null,
+    date: Date | null,
+    part: 'day' | 'month' | 'year',
+  ): string {
+    if (text !== null) {
+      const [day, month, year] = splitDateText(text);
+      return part === 'day' ? day : part === 'month' ? month : year;
+    }
+
+    return this.part(date, part);
   }
 
   private part(date: Date | null, part: 'day' | 'month' | 'year'): string {
@@ -114,13 +153,26 @@ export class ElDateFields {
     year: WritableSignal<string>,
     source: () => Date | null,
     dest: OutputEmitterRef<Date>,
+    bound: ElDateFieldsBound,
   ): void {
     if (this.focusMovedWithin(event) || this.disabled()) {
       return;
     }
 
-    const next = parseDdMmYyyy(day(), month(), year());
-    if (!next || isDayDisabled(next, this.min(), this.max())) {
+    const entry = readDateEntry(day(), month(), year());
+    if (entry.kind === 'empty') {
+      this.entryCleared.emit(bound);
+      return;
+    }
+
+    if (entry.kind === 'invalid') {
+      // Keep what was typed: the picker reports it as an error, not as no date.
+      this.entryInvalid.emit({ bound, text: entry.text });
+      return;
+    }
+
+    const next = entry.date;
+    if (isDayDisabled(next, this.min(), this.max())) {
       const current = source();
       day.set(this.part(current, 'day'));
       month.set(this.part(current, 'month'));

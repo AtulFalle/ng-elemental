@@ -1,6 +1,19 @@
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import {
+  form,
+  FormField,
+  max,
+  minError,
+  validate,
+} from '@angular/forms/signals';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import { ElSlider } from '@ng-elemental/ui/slider/slider';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -17,6 +30,8 @@ import { PropsTable } from '../ui/props-table';
   imports: [
     CurrencyPipe,
     RouterLink,
+    FormField,
+    ElButton,
     ElFormError,
     ElSlider,
     ElTabs,
@@ -38,6 +53,75 @@ export class SliderDocPage {
   protected readonly minAmount = signal(500);
   protected readonly maxAmount = signal(3200);
   protected readonly seats = signal(20);
+
+  private readonly planModel = signal({ seats: 1 });
+  protected readonly plan = form(this.planModel, (path) => {
+    max(path.seats, 50);
+    validate(path.seats, ({ value }) =>
+      value() < 2
+        ? minError(2, { message: 'A team plan needs at least 2 seats.' })
+        : undefined,
+    );
+  });
+  protected readonly planUpdated = signal(false);
+  protected readonly seatsError = computed(() => {
+    const field = this.plan.seats();
+    return field.touched() && field.invalid()
+      ? (field.errors()[0]?.message ?? '')
+      : '';
+  });
+
+  protected updatePlan(event: Event): void {
+    event.preventDefault();
+    this.plan().markAsTouched();
+    const first = this.plan().errorSummary()[0];
+    if (first) {
+      this.planUpdated.set(false);
+      first.fieldTree().focusBoundControl();
+      return;
+    }
+    this.planUpdated.set(true);
+  }
+
+  protected readonly formCode = `<form novalidate (submit)="update($event)">
+  <el-slider [formField]="plan.seats" showValue ariaLabel="Seats on the team plan" />
+  @if (error(); as message) {
+    <el-form-error>{{ message }}</el-form-error>
+  }
+  <el-button type="submit" size="sm">Update plan</el-button>
+</form>
+
+// component
+import { form, FormField, max, minError, validate } from '@angular/forms/signals';
+
+model = signal({ seats: 1 });
+plan = form(this.model, (path) => {
+  max(path.seats, 50); // also sets the slider's max
+  validate(path.seats, ({ value }) =>
+    value() < 2 ? minError(2, { message: 'A team plan needs at least 2 seats.' }) : undefined,
+  );
+});
+error = computed(() => {
+  const field = this.plan.seats();
+  return field.touched() && field.invalid() ? field.errors()[0]?.message ?? '' : '';
+});
+
+update(event: Event) {
+  event.preventDefault();
+  this.plan().markAsTouched();
+  // Focus the first invalid field
+  this.plan().errorSummary()[0]?.fieldTree().focusBoundControl();
+}`;
+
+  protected readonly otherFormsCode = `<!-- Reactive forms -->
+<form [formGroup]="plan">
+  <el-slider formControlName="seats" [max]="50" ariaLabel="Seats on the team plan" />
+</form>
+
+<!-- Template-driven forms -->
+<form>
+  <el-slider name="volume" [(ngModel)]="volume" [step]="10" ariaLabel="Volume" />
+</form>`;
   protected readonly discount = signal(25);
 
   protected readonly addCode = `npx @ng-elemental/cli add slider`;
@@ -166,7 +250,28 @@ ui/slider/slider-utils.ts`;
       name: 'error',
       type: 'boolean',
       default: 'false',
-      description: 'Fill and thumb border in --el-color-error.',
+      description:
+        'Fill and thumb border in --el-color-error and aria-invalid on the thumbs now, whatever the form says.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'The thumbs can be focused but not moved. Sets aria-readonly.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the slider is invalid and touched.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElSliderError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind and an optional message.',
     },
     {
       name: 'ariaLabel',

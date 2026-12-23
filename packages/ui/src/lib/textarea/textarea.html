@@ -13,6 +13,7 @@
   [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null"
   [attr.aria-labelledby]="ariaLabelledby() || null"
   [attr.aria-describedby]="describedBy()"
+  [attr.aria-errormessage]="errorMessageId()"
   [attr.aria-invalid]="showError() ? true : null"
   [style.resize]="resizeMode()"
   (input)="onInput($event)"

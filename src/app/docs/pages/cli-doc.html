@@ -14,7 +14,7 @@
     <app-docs-snippet [code]="initCode" />
     <p>
       Creates <code>elemental.json</code>, copies the theme into
-      <code>&lt;componentsDir&gt;/theme</code>, and adds the theme's
+      <code>&lt;componentsDir&gt;/theme</code>, asks for the font, and adds the
       <code>&#64;use</code>
       lines to your global stylesheet. Running it again keeps the existing
       <code>elemental.json</code> and does not copy the theme twice.
@@ -43,6 +43,22 @@
             <td><code>--skip-theme</code></td>
             <td>
               Don't copy the theme. Add it later with <code>add theme</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><code>--font &lt;choice&gt;</code></td>
+            <td>
+              <code>inter</code> (default) copies Inter, one self-hosted 48 KB
+              file, to <code>&lt;componentsDir&gt;/font-inter</code>.
+              <code>system</code> uses the system font. <code>custom</code>
+              sets <code>--el-font-sans</code> to your own font.
+            </td>
+          </tr>
+          <tr>
+            <td><code>--font-family &lt;name&gt;</code></td>
+            <td>
+              The family name for <code>custom</code>, such as
+              <code>"IBM Plex Sans"</code>. You load that font yourself.
             </td>
           </tr>
           <tr>

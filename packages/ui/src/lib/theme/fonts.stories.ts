@@ -56,7 +56,7 @@ const fonts = {
 type FontKey = keyof typeof fonts;
 
 /** The library default, as in tokens.scss. */
-const appFont = "'Inter', ui-sans-serif, system-ui, sans-serif";
+const appFont = "'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif";
 
 const imports = [
   ElAccordion,

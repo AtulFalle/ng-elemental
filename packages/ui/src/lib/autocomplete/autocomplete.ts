@@ -6,12 +6,15 @@ import {
   Component,
   computed,
   contentChild,
+  effect,
   ElementRef,
   inject,
   Injector,
   input,
   model,
+  output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import {
@@ -33,6 +36,15 @@ import type {
 import { EL_AUTOCOMPLETE } from './autocomplete.token';
 
 export type ElAutocompleteSize = ElInputSize;
+
+/**
+ * A validation error as Angular signal forms pass it to a control: a `kind` such as
+ * `required`, and an optional `message`.
+ */
+export interface ElAutocompleteError {
+  readonly kind: string;
+  readonly message?: string;
+}
 
 export { ElAutocompleteEmpty } from './autocomplete-empty';
 export { ElAutocompleteLoading } from './autocomplete-loading';
@@ -58,7 +70,8 @@ export { ElInputPrefix, ElInputSuffix } from '../input/input';
     '[class.el-autocomplete--lg]': 'size() === "lg"',
     '[class.el-autocomplete--open]': 'open()',
     '[class.el-autocomplete--disabled]': 'disabled()',
-    '[class.el-autocomplete--error]': 'error()',
+    '[class.el-autocomplete--readonly]': 'readonly()',
+    '[class.el-autocomplete--error]': 'showError()',
     '[class.el-autocomplete--panel-above]': 'panelAbove()',
     '(document:click)': 'onDocumentClick($event)',
     '(focusout)': 'onFocusOut($event)',
@@ -72,18 +85,44 @@ export class ElAutocomplete implements ElAutocompleteContext {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
 
+  /**
+   * The value of the picked option. Two-way with `[(value)]`, and the value Angular forms
+   * read and write: the autocomplete is a signal forms `FormValueControl`, so
+   * `[formField]`, `formControlName`, `[formControl]` and `ngModel` bind to it without a
+   * `ControlValueAccessor`. When the value changes from outside, the text in the field
+   * follows it; `''` or `null` (as `reset()` writes it) clears the field.
+   */
   readonly value = model('');
   readonly query = model('');
   readonly size = input<ElAutocompleteSize>('md');
   readonly placeholder = input('');
   readonly inputId = input('');
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Shows the error state now, whatever the form says. */
   readonly error = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms. The error state shows once the control is also `touched`. */
+  readonly invalid = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms: the list was closed, or focus left the field, at least once. */
+  readonly touched = input(false, { transform: booleanAttribute });
+  /** Set by Angular forms: the value was changed by the user. */
+  readonly dirty = input(false, { transform: booleanAttribute });
+  /** Set by Angular signal forms; read them with `errors()` to show messages. */
+  readonly errors = input<readonly ElAutocompleteError[]>([]);
+  /** An option has to be picked. Sets native `required` on the field. */
+  readonly required = input(false, { transform: booleanAttribute });
+  /** The field can be focused and read, but the text cannot change and the list does not open. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
   readonly filter = input(true, { transform: booleanAttribute });
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input('');
   readonly ariaDescribedby = input('');
+
+  /**
+   * Fires when the list closes, or when focus leaves the field, so forms mark it touched.
+   * Opening the list does not count.
+   */
+  readonly touch = output<void>();
 
   private readonly inputCmp = viewChild(ElInput);
   private readonly listRef = viewChild<ElementRef<HTMLElement>>('listbox');
@@ -98,6 +137,41 @@ export class ElAutocomplete implements ElAutocompleteContext {
   protected readonly panelAbove = signal(false);
 
   protected readonly listboxId = `el-autocomplete-listbox-${ElAutocomplete.nextId++}`;
+
+  /** `error`, or an invalid value the user has already left. */
+  readonly showError = computed(
+    () => this.error() || (this.invalid() && this.touched()),
+  );
+
+  /** The value this component wrote last; anything else came from outside. */
+  private ownValue: string | null | undefined = undefined;
+
+  constructor() {
+    // A value written from outside (a form's setValue or reset) updates the text shown.
+    effect(() => {
+      const value = this.value();
+      untracked(() => {
+        if (value === this.ownValue) {
+          return;
+        }
+        const first = this.ownValue === undefined;
+        this.ownValue = value;
+        // On the first run keep a `query` the page set, unless there is a value to show.
+        if (!first || value) {
+          // After render: options read their required inputs only then (NG0950).
+          afterNextRender(
+            () => {
+              if (this.value() === value) {
+                this.restoreQueryFromValue();
+                this.applyFilter();
+              }
+            },
+            { injector: this.injector },
+          );
+        }
+      });
+    });
+  }
 
   protected readonly hasCustomSuffix = computed(() => !!this.suffixSlot());
 
@@ -151,7 +225,11 @@ export class ElAutocomplete implements ElAutocompleteContext {
     // Required inputs are not readable in the item constructor (NG0950).
     afterNextRender(
       () => {
-        if (this.value() === item.value() && this.query() === '') {
+        const value = this.value();
+        if (
+          value === item.value() &&
+          (this.query() === '' || this.query() === value)
+        ) {
           this.query.set(item.displayLabel());
         }
         this.applyFilter();
@@ -197,7 +275,7 @@ export class ElAutocomplete implements ElAutocompleteContext {
     }
 
     this.query.set(item.displayLabel());
-    this.value.set(itemValue);
+    this.setValue(itemValue);
     this.closePanel({ restoreQuery: false });
   }
 
@@ -207,14 +285,14 @@ export class ElAutocomplete implements ElAutocompleteContext {
   }
 
   protected onQueryChange(next: string): void {
-    if (this.disabled()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
 
     this.query.set(next);
 
     if (next === '') {
-      this.value.set('');
+      this.setValue('');
     }
 
     this.applyFilter();
@@ -222,7 +300,7 @@ export class ElAutocomplete implements ElAutocompleteContext {
   }
 
   protected onInputKeydown(event: KeyboardEvent): void {
-    if (this.disabled()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
 
@@ -294,13 +372,17 @@ export class ElAutocomplete implements ElAutocompleteContext {
     if (related && this.elementRef.nativeElement.contains(related)) {
       return;
     }
+    const wasOpen = this.open();
     this.closePanel({ restoreQuery: true });
+    if (!wasOpen) {
+      this.touch.emit();
+    }
   }
 
   protected onChevronClick(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    if (this.disabled()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
 
@@ -388,13 +470,28 @@ export class ElAutocomplete implements ElAutocompleteContext {
     this.focusItemAt(enabled, 0);
   }
 
+  /** Focuses the text field. Signal forms call this to focus the first invalid control. */
+  focus(options?: FocusOptions): void {
+    this.inputCmp()?.focus(options);
+  }
+
+  private setValue(next: string): void {
+    this.ownValue = next;
+    this.value.set(next);
+  }
+
   private closePanel(options: { restoreQuery: boolean }): void {
+    const wasOpen = this.open();
     this.open.set(false);
     this.activeOptionId.set(null);
     this.panelAbove.set(false);
 
     if (options.restoreQuery) {
       this.restoreQueryFromValue();
+    }
+
+    if (wasOpen) {
+      this.touch.emit();
     }
   }
 

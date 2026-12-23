@@ -1,4 +1,4 @@
-import { AVAILABLE_COMPONENTS } from './component-registry';
+import { AVAILABLE_COMPONENTS, COMPONENT_REGISTRY } from './component-registry';
 import {
   COMPONENT_CATALOG,
   formatCatalogList,
@@ -19,7 +19,11 @@ describe('component catalog', () => {
       expect(entry.title.length, entry.name).toBeGreaterThan(0);
       expect(entry.description.length, entry.name).toBeGreaterThan(0);
       expect(entry.keywords.length, entry.name).toBeGreaterThan(0);
-      expect(entry.classNames.length, entry.name).toBeGreaterThan(0);
+      const shipsCode = COMPONENT_REGISTRY.some(
+        (item) => item.name === entry.name && item.requiredBasenames.length > 0,
+      );
+      // Entries without TypeScript (font-inter) have nothing to import.
+      expect(entry.classNames.length > 0, entry.name).toBe(shipsCode);
       expect(entry.usage.length, entry.name).toBeGreaterThan(0);
       expect(entry.docsPath.startsWith('/'), entry.name).toBe(true);
     }
@@ -72,7 +76,7 @@ describe('component catalog', () => {
     expect(listCatalog({ kind: 'directive' }).map((entry) => entry.name)).toEqual(
       expect.arrayContaining(['infinite-scroll', 'tooltip']),
     );
-    expect(listCatalog({ kind: 'theme' }).map((entry) => entry.name)).toEqual(['theme']);
+    expect(listCatalog({ kind: 'theme' }).map((entry) => entry.name)).toEqual(['theme', 'font-inter']);
     expect(searchCatalog('scroll', { kind: 'directive' }).map((entry) => entry.name)).toContain(
       'infinite-scroll',
     );

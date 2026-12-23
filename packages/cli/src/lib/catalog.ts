@@ -96,6 +96,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'field',
+    kind: 'component',
+    title: 'Field',
+    description:
+      'Label, description, error and required mark around one form control, wired without ids. Includes el-fieldset for groups.',
+    keywords: ['field', 'form field', 'label', 'hint', 'error', 'fieldset', 'validation'],
+    selectors: ['el-field', 'el-fieldset'],
+    classNames: ['ElField', 'ElFieldset'],
+    usage: `<el-field label="Work email" description="We send the invoice here.">
+  <el-input [formField]="form.email" type="email" />
+</el-field>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/field',
+    category: 'components',
+  },
+  {
     name: 'input',
     kind: 'component',
     title: 'Input',
@@ -105,7 +122,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     classNames: ['ElInput'],
     usage:
       '<el-input [(value)]="email" type="email" placeholder="you@example.com" inputId="email" />',
-    registryDependencies: [],
+    registryDependencies: ['field'],
     npmDependencies: [],
     docsPath: '/components/input',
     category: 'components',
@@ -121,7 +138,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     classNames: ['ElTextarea'],
     usage:
       '<el-textarea [(value)]="notes" inputId="notes" autosize rows="3" maxRows="8" maxLength="500" showCount />',
-    registryDependencies: [],
+    registryDependencies: ['field'],
     npmDependencies: [],
     docsPath: '/components/textarea',
     category: 'components',
@@ -750,7 +767,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     keywords: ['upload', 'dropzone', 'files', 'drag drop'],
     selectors: ['el-file-upload'],
     classNames: ['ElFileUpload'],
-    usage: `<el-file-upload [(files)]="files" multiple accept="image/*,.pdf">
+    usage: `<el-file-upload [(value)]="files" multiple accept="image/*,.pdf">
   PNG, JPG, or PDF up to 5 MB
 </el-file-upload>`,
     registryDependencies: ['attachment', 'button', 'icon', 'form-error'],
@@ -1281,7 +1298,7 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     usage: `<el-date-picker [(value)]="when" mode="date" />
 <el-date-range-picker [(value)]="range" />`,
     registryDependencies: ['icon', 'input', 'segmented-button'],
-    npmDependencies: [],
+    npmDependencies: ['@angular/forms'],
     docsPath: '/components/datepicker',
     category: 'components',
   },
@@ -1827,6 +1844,22 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     registryDependencies: [],
     npmDependencies: [],
     docsPath: '/theming',
+    category: 'theming',
+  },
+  {
+    name: 'font-inter',
+    kind: 'theme',
+    title: 'Inter font',
+    description:
+      'Inter as one self-hosted variable file (weights 100–900, Latin, about 48 KB) with its OFL licence, plus an Inter Fallback face with matched metrics so text does not move while the font loads. No request to another server.',
+    keywords: ['font', 'inter', 'typeface', 'self-hosted font', 'woff2', 'font loading', 'typography'],
+    selectors: [],
+    classNames: [],
+    usage: `// styles.scss, next to theme/tokens:
+// @use './app/ui/font-inter/inter';`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/typography',
     category: 'theming',
   },
 ] as const satisfies readonly CatalogEntry[];

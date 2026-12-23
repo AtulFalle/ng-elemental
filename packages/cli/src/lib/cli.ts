@@ -62,6 +62,8 @@ export function parseInitArgv(args: string[]): {
   path?: string;
   skipTheme: boolean;
   styles?: string;
+  font?: 'inter' | 'system' | 'custom';
+  fontFamily?: string;
 } {
   const { values } = parseArgs({
     args,
@@ -70,16 +72,25 @@ export function parseInitArgv(args: string[]): {
       path: { type: 'string' },
       'skip-theme': { type: 'boolean', default: false },
       styles: { type: 'string' },
+      font: { type: 'string' },
+      'font-family': { type: 'string' },
     },
     strict: true,
     allowPositionals: false,
   });
+
+  const font = values.font;
+  if (font !== undefined && font !== 'inter' && font !== 'system' && font !== 'custom') {
+    throw new Error(`Unknown --font "${font}". Use inter, system or custom.`);
+  }
 
   return {
     yes: Boolean(values.yes),
     path: values.path,
     skipTheme: Boolean(values['skip-theme']),
     styles: values.styles,
+    font,
+    fontFamily: values['font-family'],
   };
 }
 
@@ -137,17 +148,19 @@ function printUsage(): void {
   console.log(`ng-elemental — copy Angular components into your app
 
 Usage:
-  npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]
+  npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme] [--font inter|system|custom] [--font-family <name>]
   npx @ng-elemental/cli add <component> [more components…] [--force] [--dry-run]
   npx @ng-elemental/cli list [--kind component|directive|pipe|service|theme] [--json]
 
 Commands:
-  init          Create elemental.json, prompt for the components path, and install theme tokens
+  init          Create elemental.json, prompt for the components path, install theme tokens
+                and pick the font: Inter (self-hosted, the default), your own, or the system font
   list          List copy-paste components (optional --kind filter)
   add           Copy one or more components, e.g. \`add button input select\`.
                 Missing dependencies (such as icon) are copied too.
                 Pass --dry-run to preview files without writing.
   add theme             Copy design tokens (installed automatically by init)
+  add font-inter        Copy Inter (one self-hosted variable file) and its licence
   add icon              Copy the Icon component into your project
   add icon/calendar     Add one icon of the set (copies icon first if it is missing)
   add button            Copy the Button component into your project
@@ -155,6 +168,7 @@ Commands:
   add badge             Copy the Badge component into your project
   add label             Copy the Label component into your project
   add form-error        Copy the Form Error component into your project
+  add field             Copy the Field and Fieldset components into your project
   add input             Copy the Input component into your project
   add checkbox          Copy the Checkbox component into your project
   add slide-toggle      Copy the Slide Toggle component into your project
