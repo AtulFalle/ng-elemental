@@ -338,21 +338,26 @@
         <code>caption</code> (visible) or <code>ariaLabel</code>.
       </li>
       <li>
-        Sortable headers hold a <code>&lt;button&gt;</code> labelled "Sort by Due, currently
-        ascending". The <code>th</code> has <code>aria-sort</code>.
+        Sortable headers hold a <code>&lt;button&gt;</code> named by the header text. The sorted
+        column's <code>th</code> has <code>aria-sort</code>; the others have none.
       </li>
       <li>
-        Expand toggles are buttons named "Expand row" or "Collapse row", with
-        <code>aria-expanded</code> and <code>aria-controls</code> pointing at the detail row.
-        The name does not say which row; screen reader users hear it in the row's context.
+        Expand toggles are buttons named after the row's first cell, such as "Expand row Ada
+        Lovelace", with <code>aria-expanded</code> and <code>aria-controls</code> pointing at the
+        detail row.
       </li>
       <li>
-        <code>loading</code> sets <code>aria-busy="true"</code> on the table. The progress bar is
-        labelled "Loading".
+        <code>loading</code> sets <code>aria-busy="true"</code> on the table. A status message says
+        "Loading rows", and "No rows" when loading ends with nothing.
       </li>
       <li>
-        With <code>virtual</code>, rows outside the scroll area are not in the DOM, so screen
-        readers and find-in-page only see the rendered ones.
+        With <code>virtual</code>, rows outside the scroll area are not in the DOM, so find-in-page
+        only sees the rendered ones. <code>aria-rowcount</code> and <code>aria-rowindex</code> tell
+        screen readers the real number of rows and where each one sits.
+      </li>
+      <li>
+        When the rows scroll, the scroll area takes focus so the keyboard can scroll it. It is a
+        region named like the table.
       </li>
     </ul>
     <table class="docs-page__keys">
