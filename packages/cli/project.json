@@ -95,6 +95,11 @@
             "output": "registry/input"
           },
           {
+            "glob": "input-group.{ts,html,scss}",
+            "input": "packages/ui/src/lib/input-group",
+            "output": "registry/input-group"
+          },
+          {
             "glob": "textarea.{ts,html,scss}",
             "input": "packages/ui/src/lib/textarea",
             "output": "registry/textarea"

@@ -61,6 +61,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['input'],
   },
   {
+    name: 'input-group',
+    assetGlobs: ['input-group.{ts,html,scss}'],
+    requiredBasenames: ['input-group'],
+  },
+  {
     name: 'textarea',
     assetGlobs: ['textarea.{ts,html,scss}'],
     requiredBasenames: ['textarea'],

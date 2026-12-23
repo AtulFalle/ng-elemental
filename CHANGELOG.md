@@ -20,6 +20,7 @@ This release has breaking changes, so it is a major version. Components you alre
 
 ### Added
 
+- `input-group`: one border, focus ring and error state around an `el-input` and the text, icons, `el-button` or `el-select` beside it (`elInputGroupStart`, `elInputGroupEnd`). Sizes, error and disabled follow the input, text addons are read with the input, and clicking them focuses it. Works inside `el-field` with signal, reactive and template-driven forms. Docs at `/docs/components/input-group`
 - Docs: the site is at `https://ng-elemental.co.in`, and the hosted MCP server at `https://ng-elemental.co.in/mcp`. The old `ng-elemental.vercel.app` addresses keep working. New contact and privacy pages, linked from the footer
 - `nx test ui`: unit tests for the library. `*.spec.ts` runs in Node (dates and the input mask), and `*.dom.spec.ts` runs components in `TestBed` in headless Chromium (keyboard behaviour of select, autocomplete and menu). It runs in CI with `nx affected -t test`
 - MCP: every catalog answer (`search_components`, `list_components`, `get_component`, `install_components`) ends with the catalog version. The hosted server checks the `latest` `@ng-elemental/cli` on npm once an hour. It marks components the published CLI does not have yet with `"published": false` and warns that `add` fails for them until the next release

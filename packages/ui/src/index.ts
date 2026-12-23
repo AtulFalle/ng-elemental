@@ -44,7 +44,14 @@ export {
   type ElInputSize,
   type ElInputType,
   type ElInputError,
+  EL_INPUT_GROUP,
+  type ElInputGroupContext,
+  type ElInputGroupControl,
 } from './lib/input/input';
+export {
+  ElInputGroup,
+  ElInputGroupAddon,
+} from './lib/input-group/input-group';
 export {
   ElTextarea,
   clampTextareaHeight,
