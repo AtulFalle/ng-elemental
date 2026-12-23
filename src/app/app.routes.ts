@@ -488,6 +488,14 @@ export const appRoutes: Route[] = [
     ],
   },
   {
+    path: 'contact',
+    loadComponent: () => import('./site/contact').then((m) => m.ContactPage),
+  },
+  {
+    path: 'privacy',
+    loadComponent: () => import('./site/privacy').then((m) => m.PrivacyPage),
+  },
+  {
     path: '**',
     loadComponent: () =>
       import('./not-found/not-found').then((m) => m.NotFoundPage),

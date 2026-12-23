@@ -69,7 +69,7 @@ npx @ng-elemental/cli add button --dry-run             # preview files without w
 
 ### `add icon/<name>`
 
-Makes one icon of the set available. If `icon` is not in the project yet, it is copied, with every icon. If your `icons.ts` is an older copy without that icon, the icon is added to it and to `elIcons`, and the rest of the file stays as you left it. Font Awesome names such as `icon/gear` find the matching icon. Browse the set at https://ng-elemental.vercel.app/docs/icons.
+Makes one icon of the set available. If `icon` is not in the project yet, it is copied, with every icon. If your `icons.ts` is an older copy without that icon, the icon is added to it and to `elIcons`, and the rest of the file stays as you left it. Font Awesome names such as `icon/gear` find the matching icon. Browse the set at https://ng-elemental.co.in/docs/icons.
 
 ```sh
 npx @ng-elemental/cli add icon/calendar

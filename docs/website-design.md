@@ -1,6 +1,6 @@
 # Website design direction
 
-How the docs site at ng-elemental.vercel.app should look, read, and be built. Every pull request that changes the website
+How the docs site at ng-elemental.co.in should look, read, and be built. Every pull request that changes the website
 follows this file. If a PR needs to break a rule, change this file in the same PR and say why.
 
 The short version: the site is a reference manual for people who are about to paste our code into their app. It
@@ -144,7 +144,7 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
 3. A row of components that drifts by, and motion components in tiles, loaded when they come near the viewport.
 4. How it works in three steps, then facts, each with a name or a number in it.
 5. The component index, generated from `src/app/docs/nav.ts`.
-6. Footer: licence, GitHub, npm. One line.
+6. Footer (`app-site-footer`): licence, GitHub, npm, Docs, Contact, Privacy. One line. `/contact` and `/privacy` use it too.
 
 ### 6.3 Component page (W4, applied in W5–W7)
 

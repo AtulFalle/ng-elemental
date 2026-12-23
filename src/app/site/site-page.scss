@@ -1,0 +1,102 @@
+// Follows docs/website-design.md, sections 3 and 4.
+
+.site-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--docs-surface);
+  color: var(--docs-fg);
+  font-size: 0.9375rem;
+  line-height: 1.625rem;
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    height: 3.5rem;
+    padding-inline: 2rem;
+    border-bottom: var(--el-border-width) solid var(--docs-border);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    margin-inline-start: auto;
+  }
+
+  &__main {
+    flex: 1;
+    width: 100%;
+    max-width: 46rem;
+    box-sizing: border-box;
+    margin-inline: auto;
+    padding: 3rem 2rem 0;
+
+    h1 {
+      margin: 0 0 var(--el-space-3);
+      font-size: 2rem;
+      font-weight: 650;
+      line-height: 2.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 3rem 0 var(--el-space-3);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.75rem;
+    }
+
+    p,
+    ul {
+      max-width: 42rem;
+      margin: 0 0 var(--el-space-4);
+    }
+
+    ul {
+      padding-inline-start: 1.25rem;
+    }
+
+    li + li {
+      margin-top: var(--el-space-2);
+    }
+
+    a {
+      color: var(--docs-accent);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    a:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--docs-accent);
+      outline-offset: var(--el-border-width-thick);
+      border-radius: 0.25rem;
+    }
+
+    code {
+      font-family: var(--el-font-mono);
+      font-size: 0.8125rem;
+    }
+  }
+
+  &__lead {
+    color: var(--docs-muted);
+    font-size: 1.0625rem;
+    line-height: 1.75rem;
+  }
+
+  @media (width < 40rem) {
+    &__nav {
+      padding-inline: 1rem;
+    }
+
+    &__main {
+      padding: 2rem 1rem 0;
+
+      h1 {
+        font-size: 1.75rem;
+        line-height: 2.25rem;
+      }
+    }
+  }
+}

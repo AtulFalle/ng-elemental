@@ -151,7 +151,7 @@ export function addIcons(options: AddIconsOptions): AddIconsResult {
         .map((match) => match.name);
       throw new Error(
         `Unknown icon "${name}".${close.length ? ` Did you mean ${close.join(', ')}?` : ''} ` +
-          'Browse them at https://ng-elemental.vercel.app/docs/icons. Nothing was added.',
+          'Browse them at https://ng-elemental.co.in/docs/icons. Nothing was added.',
       );
     }
     return icon;

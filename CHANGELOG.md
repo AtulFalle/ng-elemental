@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Docs: the site is at `https://ng-elemental.co.in`, and the hosted MCP server at `https://ng-elemental.co.in/mcp`. The old `ng-elemental.vercel.app` addresses keep working. New contact and privacy pages, linked from the footer
 - `nx test ui`: unit tests for the library. `*.spec.ts` runs in Node (dates and the input mask), and `*.dom.spec.ts` runs components in `TestBed` in headless Chromium (keyboard behaviour of select, autocomplete and menu). It runs in CI with `nx affected -t test`
 - MCP: every catalog answer (`search_components`, `list_components`, `get_component`, `install_components`) ends with the catalog version. The hosted server checks the `latest` `@ng-elemental/cli` on npm once an hour. It marks components the published CLI does not have yet with `"published": false` and warns that `add` fails for them until the next release
 - CLI: `verify` checks a project and prints each problem with the command that fixes it: no `elemental.json`, no theme, a global stylesheet that does not load the tokens, copied files or component folders that are gone, component dependencies that are not in the folder, npm packages missing from `package.json`, and `--el-*` tokens a component reads that the theme does not define yet. Files you changed, newer versions and untracked components are listed as notes. It exits with code 1 when there is a problem, and `--json` prints the report for CI
