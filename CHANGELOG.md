@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElPasswordInput` (`el-password-input`, `add password-input`): a password field with a show and hide button that says its state with `aria-pressed` and keeps the caret and the same input element, `autocomplete` `current-password` or `new-password` for password managers, an optional Caps Lock hint and an optional strength meter that shows a 0 to 4 score from your app in segments and words. Works with signal, reactive and template-driven forms (N3).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 
 ### Fixed

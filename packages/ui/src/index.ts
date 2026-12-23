@@ -53,6 +53,13 @@ export {
   ElInputGroupAddon,
 } from './lib/input-group/input-group';
 export {
+  EL_PASSWORD_STRENGTH_LABELS,
+  ElPasswordInput,
+  type ElPasswordAutocomplete,
+  type ElPasswordInputError,
+  type ElPasswordInputSize,
+} from './lib/password-input/password-input';
+export {
   ElTextarea,
   clampTextareaHeight,
   type ElTextareaResize,
