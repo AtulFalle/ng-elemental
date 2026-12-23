@@ -8,6 +8,7 @@ import {
   contentChild,
   effect,
   ElementRef,
+  DestroyRef,
   inject,
   Injector,
   input,
@@ -84,6 +85,11 @@ export class ElAutocomplete implements ElAutocompleteContext {
 
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
+  /** Items unregister while the view is torn down; nothing may be scheduled then. */
+  private destroyed = false;
+  private readonly markDestroyed = inject(DestroyRef).onDestroy(() => {
+    this.destroyed = true;
+  });
 
   /**
    * The value of the picked option. Two-way with `[(value)]`, and the value Angular forms
@@ -245,7 +251,9 @@ export class ElAutocomplete implements ElAutocompleteContext {
     if (this.activeOptionId() === item.optionId) {
       this.activeOptionId.set(null);
     }
-    this.applyFilter();
+    if (!this.destroyed) {
+      this.applyFilter();
+    }
   }
 
   isSelected(itemValue: string): boolean {
@@ -539,7 +547,7 @@ export class ElAutocomplete implements ElAutocompleteContext {
 
   private scrollActiveIntoView(): void {
     const id = this.activeOptionId();
-    if (!id) {
+    if (!id || this.destroyed) {
       return;
     }
 
