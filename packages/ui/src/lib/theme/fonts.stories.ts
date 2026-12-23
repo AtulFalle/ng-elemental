@@ -304,7 +304,7 @@ const moreGallery = (id: string) => `
   <!-- Inline text components take the font of the text around them, here the section's. -->
   <p style="margin:0;font:500 1.125rem/1.5 var(--el-font-sans)">
     Collected this month: <el-count-up [to]="18240" trigger="mount" />
-    · <el-decrypt-text text="Payment received" trigger="mount" />
+    · <el-decrypt-text text="Payment received" trigger="mount" [monospace]="false" />
   </p>
 `;
 
