@@ -1,0 +1,27 @@
+// Layout shared by the three sign-up examples on the Forms guide.
+
+:host {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-4);
+}
+
+el-radio-group {
+  margin-block-start: var(--el-space-1);
+}
+
+el-button {
+  align-self: flex-start;
+}
+
+[role='status'] {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--el-color-on-surface-variant);
+}

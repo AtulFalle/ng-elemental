@@ -41,6 +41,10 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./docs/pages/fonts-doc').then((m) => m.FontsDocPage),
       },
       {
+        path: 'forms',
+        loadComponent: () => import('./docs/pages/forms-doc').then((m) => m.FormsDocPage),
+      },
+      {
         path: 'motion',
         loadComponent: () => import('./docs/pages/motion-doc').then((m) => m.MotionDocPage),
       },
