@@ -247,3 +247,225 @@ export function linePath(
   }
   return d;
 }
+
+/**
+ * SVG path for a filled area between `top` and `bottom`, point by point. A
+ * null in either breaks the area, like a gap in a line.
+ */
+export function areaPath(
+  top: readonly ({ x: number; y: number } | null)[],
+  bottom: readonly ({ x: number; y: number } | null)[],
+): string {
+  let d = '';
+  let upper: { x: number; y: number }[] = [];
+  let lower: { x: number; y: number }[] = [];
+  const close = (): void => {
+    if (upper.length > 0) {
+      d += upper.map((p, n) => `${n ? 'L' : 'M'}${num(p.x)},${num(p.y)}`).join('');
+      d += lower.reverse().map((p) => `L${num(p.x)},${num(p.y)}`).join('');
+      d += 'Z';
+    }
+    upper = [];
+    lower = [];
+  };
+  for (let i = 0; i < top.length; i++) {
+    const t = top[i];
+    const b = bottom[i];
+    if (t && b) {
+      upper.push(t);
+      lower.push(b);
+    } else {
+      close();
+    }
+  }
+  close();
+  return d;
+}
+
+/** Where one value of a stack starts and ends. */
+export type ElChartStackSpan = readonly [number, number];
+
+/**
+ * Stacks the values under `keys`, row by row, in key order. Positive values
+ * stack up from 0 and negative values down from 0, so a negative month does
+ * not hide behind a positive one. A missing value gets null and adds nothing.
+ */
+export function stackValues(
+  rows: readonly Readonly<Record<string, unknown>>[],
+  keys: readonly string[],
+): (ElChartStackSpan | null)[][] {
+  return rows.map((row) => {
+    let up = 0;
+    let down = 0;
+    return keys.map((key) => {
+      const value = row[key];
+      if (typeof value !== 'number' || !Number.isFinite(value)) {
+        return null;
+      }
+      if (value >= 0) {
+        const span: ElChartStackSpan = [up, up + value];
+        up += value;
+        return span;
+      }
+      const span: ElChartStackSpan = [down, down + value];
+      down += value;
+      return span;
+    });
+  });
+}
+
+/** Lowest and highest end of any stack, or null when there is no value. */
+export function stackExtent(
+  stacks: readonly (readonly (ElChartStackSpan | null)[])[],
+): [number, number] | null {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const row of stacks) {
+    for (const span of row) {
+      if (span) {
+        min = Math.min(min, span[0], span[1]);
+        max = Math.max(max, span[0], span[1]);
+      }
+    }
+  }
+  return min === Infinity ? null : [min, max];
+}
+
+/**
+ * Index of the position in `sorted` (ascending) closest to `position`.
+ * Binary search, so a pointer over 1,000 points stays cheap.
+ */
+export function nearestIndex(sorted: readonly number[], position: number): number {
+  if (sorted.length === 0) {
+    return -1;
+  }
+  let lo = 0;
+  let hi = sorted.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (sorted[mid] <= position) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return Math.abs(sorted[hi] - position) < Math.abs(position - sorted[lo])
+    ? hi
+    : lo;
+}
+
+/** A date, a timestamp in milliseconds or a date string, as a timestamp. NaN if it is none of these. */
+export function toTime(value: unknown): number {
+  if (value instanceof Date) {
+    return value.getTime();
+  }
+  if (typeof value === 'number') {
+    return value;
+  }
+  if (typeof value === 'string' && value !== '') {
+    return Date.parse(value);
+  }
+  return NaN;
+}
+
+/** How far apart time ticks are. */
+export type ElChartTimeUnit = 'second' | 'minute' | 'hour' | 'day' | 'month' | 'year';
+
+interface TimeInterval {
+  readonly unit: ElChartTimeUnit;
+  readonly step: number;
+  readonly ms: number;
+}
+
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+const TIME_INTERVALS: readonly TimeInterval[] = [
+  ...[1, 5, 15, 30].map((step) => ({ unit: 'second' as const, step, ms: step * SECOND })),
+  ...[1, 5, 15, 30].map((step) => ({ unit: 'minute' as const, step, ms: step * MINUTE })),
+  ...[1, 3, 6, 12].map((step) => ({ unit: 'hour' as const, step, ms: step * HOUR })),
+  ...[1, 2, 7, 14].map((step) => ({ unit: 'day' as const, step, ms: step * DAY })),
+  ...[1, 3, 6].map((step) => ({ unit: 'month' as const, step, ms: step * 30 * DAY })),
+];
+
+/**
+ * Round time ticks between `start` and `end` (timestamps), about `count` of
+ * them: whole minutes, hours, midnights, firsts of the month or new years in
+ * the local time zone.
+ */
+export function timeTicks(
+  start: number,
+  end: number,
+  count = 5,
+): { readonly ticks: number[]; readonly unit: ElChartTimeUnit } {
+  const lo = Math.min(start, end);
+  const hi = Math.max(start, end);
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) {
+    return { ticks: [], unit: 'day' };
+  }
+  if (lo === hi) {
+    return { ticks: [lo], unit: 'day' };
+  }
+  const span = hi - lo;
+  const target = Math.max(1, count);
+  const interval = TIME_INTERVALS.find((i) => span / i.ms <= target);
+  const ticks: number[] = [];
+  if (!interval) {
+    const years = span / (365 * DAY);
+    // Smallest of 1, 2, 5, 10, 20, 50… years that gives at most `count` ticks.
+    let step = 1;
+    for (let k = 0; years / step > target; k++) {
+      step = [1, 2, 5][k % 3] * 10 ** Math.floor(k / 3);
+    }
+    const date = new Date(lo);
+    let year = Math.ceil(date.getFullYear() / step) * step;
+    if (new Date(year, 0, 1).getTime() < lo) {
+      year += step;
+    }
+    for (let t = new Date(year, 0, 1).getTime(); t <= hi; year += step, t = new Date(year, 0, 1).getTime()) {
+      ticks.push(t);
+    }
+    return { ticks, unit: 'year' };
+  }
+  const { unit, step } = interval;
+  if (unit === 'month') {
+    const date = new Date(lo);
+    let month = date.getFullYear() * 12 + Math.ceil(date.getMonth() / step) * step;
+    const at = (m: number) => new Date(Math.floor(m / 12), m % 12, 1).getTime();
+    if (at(month) < lo) {
+      month += step;
+    }
+    for (let t = at(month); t <= hi; month += step, t = at(month)) {
+      ticks.push(t);
+    }
+    return { ticks, unit };
+  }
+  if (unit === 'day') {
+    const date = new Date(lo);
+    date.setHours(0, 0, 0, 0);
+    if (date.getTime() < lo) {
+      date.setDate(date.getDate() + 1);
+    }
+    if (step === 7 || step === 14) {
+      // Weeks start on Monday.
+      const offset = (date.getDay() + 6) % 7;
+      if (offset) {
+        date.setDate(date.getDate() + 7 - offset);
+      }
+    }
+    while (date.getTime() <= hi) {
+      ticks.push(date.getTime());
+      date.setDate(date.getDate() + step);
+    }
+    return { ticks, unit };
+  }
+  // Seconds, minutes and hours: round to the local clock.
+  const zone = new Date(lo).getTimezoneOffset() * MINUTE;
+  const first = Math.ceil((lo - zone) / interval.ms) * interval.ms + zone;
+  for (let t = first; t <= hi; t += interval.ms) {
+    ticks.push(t);
+  }
+  return { ticks, unit };
+}

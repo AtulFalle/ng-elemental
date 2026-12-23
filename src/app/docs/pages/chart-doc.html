@@ -7,8 +7,9 @@
       </div>
     </div>
     <p class="docs-lead">
-      Bars or lines over categories such as months, drawn in SVG with axes, a
-      legend and a tooltip. The data is also a table, for screen readers or for
+      Bars, lines or areas over categories such as months, or over dates, drawn
+      in SVG with axes, a legend and a tooltip. Series can sit side by side or
+      stack. The data is also a table, for screen readers or for
       everyone. For one number with its change, use
       <a routerLink="/docs/components/stat">Stat</a>.
     </p>
@@ -120,6 +121,76 @@
           xKey="month"
           xLabel="Month"
           [valueFormat]="euro"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="stacked-bars">Sign-ups per plan, stacked</h2>
+    <p class="docs-page__section-lead">
+      <code>stacked</code> puts the series of a month on top of each other, so
+      the bar is the total and each part its share. The y axis covers the
+      totals. Negative values stack down from zero.
+    </p>
+    <app-docs-example [code]="stackedCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="New sign-ups per plan, January to June"
+          [data]="signups"
+          [series]="plans"
+          xKey="month"
+          xLabel="Month"
+          stacked
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="stacked-area">The same sign-ups as layers</h2>
+    <p class="docs-page__section-lead">
+      <code>type="area"</code> fills under each line. With <code>stacked</code>
+      the layers sit on each other and the top edge is the total. Without it,
+      each area starts at zero; keep that for one or two series, or they hide
+      each other.
+    </p>
+    <app-docs-example [code]="areaCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="area"
+          label="New sign-ups per plan, January to June"
+          [data]="signups"
+          [series]="plans"
+          xKey="month"
+          xLabel="Month"
+          stacked
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="time-axis">Response time per minute, on a time axis</h2>
+    <p class="docs-page__section-lead">
+      With <code>xType="time"</code>, <code>xKey</code> holds a
+      <code>Date</code>, a timestamp or an ISO date string. Rows are placed by
+      their date, so a missing minute leaves a gap in the spacing, and the axis
+      shows round times instead of one label per row. Keep the rows in time
+      order. This one has 1,000 points; the pointer finds the nearest one.
+      <code>xFormat</code> sets how dates read in the tooltip and the table.
+    </p>
+    <app-docs-example [code]="timeCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="line"
+          label="API response time per minute, 1 March 2026"
+          [data]="responseTimes"
+          [series]="percentiles"
+          xKey="at"
+          xLabel="Time"
+          xType="time"
+          [valueFormat]="ms"
         />
       </div>
     </app-docs-example>

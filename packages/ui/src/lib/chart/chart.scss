@@ -92,6 +92,14 @@
     fill: var(--el-color-hover);
   }
 
+  &__area {
+    fill-opacity: 0.16;
+
+    &--stacked {
+      fill-opacity: 0.4;
+    }
+  }
+
   &__line {
     fill: none;
     stroke-width: 2;

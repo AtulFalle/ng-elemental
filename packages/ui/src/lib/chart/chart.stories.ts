@@ -35,7 +35,7 @@ const euro = (value: number) =>
 
 interface ChartArgs {
   label: string;
-  type: 'bar' | 'line';
+  type: 'bar' | 'line' | 'area';
   height: number;
   showTable: boolean;
   legend: boolean;
@@ -45,7 +45,7 @@ interface ChartArgs {
 const meta: Meta<ChartArgs> = {
   title: 'Components/Chart',
   argTypes: {
-    type: { control: 'select', options: ['bar', 'line'] },
+    type: { control: 'select', options: ['bar', 'line', 'area'] },
     height: { control: { type: 'number', min: 120, step: 20 } },
     showTable: { control: 'boolean' },
     legend: { control: 'boolean' },
@@ -433,5 +433,181 @@ export const LegendAndTooltipParts: Story = {
     await expect(
       canvasElement.querySelector('.el-chart-tooltip'),
     ).toHaveTextContent('Written off');
+  },
+};
+
+const signups: ElChartDatum[] = [
+  { month: 'Jan', free: 320, team: 120, business: 40 },
+  { month: 'Feb', free: 360, team: 140, business: 46 },
+  { month: 'Mar', free: 410, team: 150, business: 52 },
+  { month: 'Apr', free: 390, team: 170, business: 61 },
+  { month: 'May', free: 450, team: 190, business: 70 },
+  { month: 'Jun', free: 520, team: 210, business: 74 },
+];
+
+const plans: ElChartSeries[] = [
+  { key: 'free', label: 'Free' },
+  { key: 'team', label: 'Team' },
+  { key: 'business', label: 'Business' },
+];
+
+export const Area: Story = {
+  args: { label: 'Invoices paid per month, 2026', type: 'area' },
+  play: async ({ canvasElement }) => {
+    const areas = canvasElement.querySelectorAll('.el-chart__area');
+    await expect(areas).toHaveLength(1);
+    await expect(areas[0].getAttribute('d')).toMatch(/Z$/);
+    await expect(canvasElement.querySelectorAll('.el-chart__line')).toHaveLength(1);
+  },
+};
+
+export const StackedBars: Story = {
+  args: { label: 'New sign-ups per plan, 2026' },
+  render: (args) => ({
+    props: { ...args, data: signups, series: plans },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div style="max-width: 40rem">
+      <el-chart [label]="label" [data]="data" [series]="series" xKey="month"
+        xLabel="Month" stacked />
+    </div>`,
+  }),
+  play: async ({ canvasElement, userEvent }) => {
+    // The y axis covers the totals: 520 + 210 + 74 = 804, so it goes to 1,000.
+    const labels = [...canvasElement.querySelectorAll('.el-chart__y-label')].map(
+      (el) => el.textContent?.trim(),
+    );
+    await expect(labels.at(-1)).toBe('1,000');
+    const bars = canvasElement.querySelectorAll('.el-chart__bar');
+    await expect(bars).toHaveLength(3);
+    await userEvent.tab();
+    await userEvent.keyboard('{End}');
+    await expect(liveText(canvasElement)).toBe(
+      'Jun: Free 520, Team 210, Business 74. 6 of 6',
+    );
+  },
+};
+
+export const StackedArea: Story = {
+  args: { label: 'New sign-ups per plan, 2026' },
+  render: (args) => ({
+    props: { ...args, data: signups, series: plans },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div style="max-width: 40rem">
+      <el-chart [label]="label" [data]="data" [series]="series" xKey="month"
+        xLabel="Month" type="area" stacked />
+    </div>`,
+  }),
+  play: async ({ canvasElement, userEvent }) => {
+    await expect(
+      canvasElement.querySelectorAll('.el-chart__area--stacked'),
+    ).toHaveLength(3);
+    await userEvent.tab();
+    // Dots sit on the top of each layer.
+    const dots = canvasElement.querySelectorAll('.el-chart__dot');
+    await expect(dots).toHaveLength(3);
+    const ys = [...dots].map((dot) => Number(dot.getAttribute('cy')));
+    await expect(ys[0]).toBeGreaterThan(ys[1]);
+    await expect(ys[1]).toBeGreaterThan(ys[2]);
+  },
+};
+
+/** Daily active users for March, with one day missing: the axis still spaces days by date. */
+const daily: ElChartDatum[] = Array.from({ length: 31 }, (_, i) => ({
+  day: new Date(2026, 2, i + 1),
+  users: 1200 + Math.round(Math.sin(i / 3) * 180) + i * 12,
+})).filter((_, i) => i !== 14);
+
+export const TimeAxis: Story = {
+  args: { label: 'Daily active users, March 2026' },
+  render: (args) => ({
+    props: { ...args, data: daily, series: [{ key: 'users', label: 'Users' }] },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div style="max-width: 40rem">
+      <el-chart [label]="label" [data]="data" [series]="series" xKey="day"
+        xLabel="Day" xType="time" type="line" />
+    </div>`,
+  }),
+  play: async ({ canvasElement, userEvent }) => {
+    const labels = [...canvasElement.querySelectorAll('.el-chart__x-label')];
+    // Round dates, not one label per row.
+    await expect(labels.length).toBeLessThan(daily.length);
+    await expect(labels[0].textContent?.trim()).toMatch(/Mar/);
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(liveText(canvasElement)).toMatch(/^Mar 2, 2026: Users [\d,]+\. 2 of 30$/);
+    const table = canvasElement.querySelector('table');
+    await expect(table?.querySelectorAll('tbody tr')).toHaveLength(30);
+  },
+};
+
+const minutes: ElChartDatum[] = Array.from({ length: 1000 }, (_, i) => ({
+  at: Date.UTC(2026, 2, 1, 8) + i * 60_000,
+  p50: 120 + Math.round(Math.sin(i / 20) * 30 + ((i * 7919) % 23)),
+  p95: 260 + Math.round(Math.sin(i / 15) * 60 + ((i * 104729) % 41)),
+}));
+
+/** 1,000 points: the pointer finds the nearest one by binary search and the paths are drawn once. */
+export const ThousandPoints: Story = {
+  name: '1,000 points',
+  args: { label: 'API response time per minute, ms' },
+  render: (args) => ({
+    props: {
+      ...args,
+      data: minutes,
+      series: [
+        { key: 'p50', label: 'Median' },
+        { key: 'p95', label: '95th percentile' },
+      ],
+    },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div style="max-width: 48rem">
+      <el-chart [label]="label" [data]="data" [series]="series" xKey="at"
+        xLabel="Time" xType="time" type="line" />
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const plot = plotOf(canvasElement);
+    const rect = plot.getBoundingClientRect();
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    await frame();
+    const moves = 40;
+    const started = performance.now();
+    for (let i = 0; i < moves; i++) {
+      plot.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          clientX: rect.left + (rect.width * (i + 0.5)) / moves,
+          clientY: rect.top + rect.height / 2,
+        }),
+      );
+      await frame();
+    }
+    const perFrame = (performance.now() - started) / moves;
+    // Smooth means a frame per move; allow slow CI machines some room.
+    await expect(perFrame).toBeLessThan(50);
+    await waitFor(() =>
+      expect(canvasElement.querySelector('.el-chart__tooltip')).not.toBeNull(),
+    );
+  },
+};
+
+export const ResizesWithContainer: Story = {
+  args: { label: 'Invoices paid per month, 2026', type: 'area' },
+  render: (args) => ({
+    props: { ...args, data: invoices, series: paid },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div data-testid="box" style="width: 40rem; max-width: 100%">
+      <el-chart [label]="label" [data]="data" [series]="series" xKey="month"
+        xLabel="Month" type="area" />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const box = canvas.getByTestId('box');
+    const svg = canvasElement.querySelector('.el-chart__svg') as SVGElement;
+    const wide = svg.getAttribute('viewBox');
+    box.style.width = '20rem';
+    await waitFor(() => expect(svg.getAttribute('viewBox')).not.toBe(wide));
+    const width = Number(svg.getAttribute('viewBox')?.split(' ')[2]);
+    await expect(Math.abs(width - plotOf(canvasElement).clientWidth)).toBeLessThan(2);
   },
 };

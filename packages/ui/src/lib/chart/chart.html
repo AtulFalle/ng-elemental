@@ -75,6 +75,18 @@
       />
       @for (mark of marks(); track mark.key) { @if (type() === 'bar') {
       <path class="el-chart__bar" [attr.d]="mark.d" [attr.fill]="mark.color" />
+      } @else if (type() === 'area') {
+      <path
+        class="el-chart__area"
+        [class.el-chart__area--stacked]="stacked()"
+        [attr.d]="mark.d"
+        [attr.fill]="mark.color"
+      />
+      <path
+        class="el-chart__line"
+        [attr.d]="mark.line"
+        [attr.stroke]="mark.color"
+      />
       } @else {
       <path
         class="el-chart__line"

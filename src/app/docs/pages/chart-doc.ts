@@ -59,6 +59,78 @@ export class ChartDocPage {
 
   protected readonly firstHalf = this.invoices.slice(0, 6);
 
+  protected readonly signups: ElChartDatum[] = [
+    { month: 'Jan', free: 320, team: 120, business: 40 },
+    { month: 'Feb', free: 360, team: 140, business: 46 },
+    { month: 'Mar', free: 410, team: 150, business: 52 },
+    { month: 'Apr', free: 390, team: 170, business: 61 },
+    { month: 'May', free: 450, team: 190, business: 70 },
+    { month: 'Jun', free: 520, team: 210, business: 74 },
+  ];
+
+  protected readonly plans: ElChartSeries[] = [
+    { key: 'free', label: 'Free' },
+    { key: 'team', label: 'Team' },
+    { key: 'business', label: 'Business' },
+  ];
+
+  protected readonly ms = (value: number) => `${value} ms`;
+
+  /** 1,000 minutes from 08:00, with the median and the slowest 5 %. */
+  protected readonly responseTimes: ElChartDatum[] = Array.from(
+    { length: 1000 },
+    (_, i) => ({
+      at: new Date(2026, 2, 1, 8, i),
+      p50: 120 + Math.round(Math.sin(i / 20) * 30 + ((i * 7919) % 23)),
+      p95: 260 + Math.round(Math.sin(i / 15) * 60 + ((i * 104729) % 41)),
+    }),
+  );
+
+  protected readonly percentiles: ElChartSeries[] = [
+    { key: 'p50', label: 'Median' },
+    { key: 'p95', label: '95th percentile' },
+  ];
+
+  protected readonly stackedCode = `<el-chart
+  label="New sign-ups per plan, January to June"
+  [data]="signups"
+  [series]="[
+    { key: 'free', label: 'Free' },
+    { key: 'team', label: 'Team' },
+    { key: 'business', label: 'Business' },
+  ]"
+  xKey="month"
+  xLabel="Month"
+  stacked
+/>`;
+
+  protected readonly areaCode = `<el-chart
+  type="area"
+  label="New sign-ups per plan, January to June"
+  [data]="signups"
+  [series]="plans"
+  xKey="month"
+  xLabel="Month"
+  stacked
+/>`;
+
+  protected readonly timeCode = `<el-chart
+  type="line"
+  label="API response time per minute, 1 March 2026"
+  [data]="responseTimes"
+  [series]="[
+    { key: 'p50', label: 'Median' },
+    { key: 'p95', label: '95th percentile' },
+  ]"
+  xKey="at"
+  xLabel="Time"
+  xType="time"
+  [valueFormat]="ms"
+/>
+
+// responseTimes = [{ at: new Date(2026, 2, 1, 8, 0), p50: 118, p95: 262 }, …]
+// ms = (value: number) => \`\${value} ms\`;`;
+
   protected readonly paid: ElChartSeries[] = [{ key: 'paid', label: 'Paid' }];
 
   protected readonly paidAndOverdue: ElChartSeries[] = [
@@ -249,9 +321,31 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
     },
     {
       name: 'type',
-      type: "'bar' | 'line'",
+      type: "'bar' | 'line' | 'area'",
       default: "'bar'",
-      description: 'Bars side by side per category, or one line per series.',
+      description:
+        'Bars side by side per category, one line per series, or a line with the space under it filled.',
+    },
+    {
+      name: 'stacked',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Stacks the series of each row: bars on top of each other, areas as layers. The y axis covers the totals. Lines are not stacked.',
+    },
+    {
+      name: 'xType',
+      type: "'category' | 'time'",
+      default: "'category'",
+      description:
+        'With time, xKey holds a Date, a timestamp or a date string, rows are placed by date and the axis shows round dates. Rows must be in time order.',
+    },
+    {
+      name: 'xFormat',
+      type: '((value: Date) => string) | null',
+      default: 'null',
+      description:
+        'Formats dates in the tooltip, table and announcements with xType="time". Defaults to the app locale, with the time when any row has one.',
     },
     {
       name: 'height',
@@ -422,6 +516,33 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
       default: 'radius 4',
       description:
         'SVG path data. A null point breaks the line; a bar is rounded at the end away from the base.',
+    },
+    {
+      name: 'areaPath(top, bottom)',
+      type: 'string',
+      default: '',
+      description:
+        'SVG path of the area between two lines of points. A null in either breaks the area.',
+    },
+    {
+      name: 'stackValues(rows, keys) / stackExtent(stacks)',
+      type: '[number, number] | null',
+      default: '',
+      description:
+        'Start and end of each value in its stack, positives up and negatives down from 0, and the range all stacks cover.',
+    },
+    {
+      name: 'timeTicks(start, end, count?)',
+      type: '{ ticks: number[]; unit }',
+      default: 'count 5',
+      description:
+        'Round dates between two timestamps: whole minutes, hours, local midnights, firsts of the month or new years.',
+    },
+    {
+      name: 'nearestIndex(sorted, position)',
+      type: 'number',
+      default: '',
+      description: 'Index of the closest of ascending positions, by binary search.',
     },
     {
       name: 'chartColor(index)',
