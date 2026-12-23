@@ -64,21 +64,78 @@ export function toTokensUsePath(stylesFileAbs: string, componentsDirAbs: string)
   return rel;
 }
 
-export function buildStylesSnippet(usePath: string): string {
+export type FontChoice =
+  | { kind: 'inter' }
+  | { kind: 'system' }
+  | { kind: 'custom'; family: string };
+
+export const SYSTEM_FONT_STACK =
+  "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+
+/** Removes characters that would break out of a CSS string or declaration. */
+export function sanitizeFontFamily(family: string): string {
+  return family.replace(/['"`;{}\\<>]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+export function toFontUsePath(tokensUsePath: string): string {
+  return tokensUsePath.replace(/theme\/tokens$/, 'font-inter/inter');
+}
+
+/** Only the font part of the snippet, for a stylesheet that already uses the tokens. */
+export function buildFontSnippet(tokensUsePath: string, font: FontChoice): string {
+  return font.kind === 'inter'
+    ? `@use '${toFontUsePath(tokensUsePath)}';`
+    : fontSnippet(font).trim();
+}
+
+/** True when the stylesheet already loads Inter or sets --el-font-sans. */
+export function stylesHaveFont(contents: string, font: FontChoice): boolean {
+  return font.kind === 'inter'
+    ? contents.includes('font-inter/inter')
+    : contents.includes('--el-font-sans');
+}
+
+function fontSnippet(font: FontChoice | undefined): string {
+  if (!font || font.kind === 'inter') {
+    return '';
+  }
+  if (font.kind === 'system') {
+    return `
+// Font: the system UI font. Every component reads --el-font-sans.
+:root {
+  --el-font-sans: ${SYSTEM_FONT_STACK};
+}
+`;
+  }
+  const family = sanitizeFontFamily(font.family);
+  return `
+// Font: ${family}. Load it yourself (a local @font-face, an npm font package or a
+// hosted stylesheet); every component reads --el-font-sans.
+:root {
+  --el-font-sans: '${family}', ui-sans-serif, system-ui, sans-serif;
+}
+`;
+}
+
+export function buildStylesSnippet(usePath: string, font?: FontChoice): string {
   const typographyPath = usePath.replace(/tokens$/, 'typography');
+  const fontUse = font?.kind === 'inter' ? `@use '${toFontUsePath(usePath)}';\n` : '';
+  const fontNote = font
+    ? ''
+    : '\n// Fonts: `npx @ng-elemental/cli add font-inter` self-hosts Inter; or set --el-font-sans to your own font.';
   return `
 @use '${usePath}';
 @use '${typographyPath}';
-
-// Load Inter (link tag, Google Fonts, or @fontsource/inter) so --el-font-sans resolves.
+${fontUse}${fontNote}
 // Text utilities: .el-text-h1 … .el-text-muted, .el-text-blockquote, .el-text-inline-code
-`;
+${fontSnippet(font)}`;
 }
 
 export function patchStylesFile(
   cwd: string,
   stylesRelativePath: string,
   componentsDir: string,
+  font?: FontChoice,
 ): boolean {
   const stylesAbs = join(cwd, stylesRelativePath);
   if (!existsSync(stylesAbs)) {
@@ -91,6 +148,6 @@ export function patchStylesFile(
   }
 
   const usePath = toTokensUsePath(stylesAbs, join(cwd, componentsDir));
-  writeFileSync(stylesAbs, `${existing.trimEnd()}\n${buildStylesSnippet(usePath)}`, 'utf8');
+  writeFileSync(stylesAbs, `${existing.trimEnd()}\n${buildStylesSnippet(usePath, font)}`, 'utf8');
   return true;
 }
