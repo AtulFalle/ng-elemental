@@ -1005,6 +1005,21 @@
             "output": "registry/tilt"
           },
           {
+            "glob": "overlay.ts",
+            "input": "packages/ui/src/lib/overlay",
+            "output": "registry/overlay"
+          },
+          {
+            "glob": "edge-panel.ts",
+            "input": "packages/ui/src/lib/overlay",
+            "output": "registry/overlay"
+          },
+          {
+            "glob": "scroll-lock.ts",
+            "input": "packages/ui/src/lib/overlay",
+            "output": "registry/overlay"
+          },
+          {
             "glob": "motion.ts",
             "input": "packages/ui/src/lib/motion",
             "output": "registry/motion"

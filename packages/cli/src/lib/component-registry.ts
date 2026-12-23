@@ -670,6 +670,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['tilt', 'tilt-glare'],
   },
   {
+    name: 'overlay',
+    assetGlobs: ['overlay.ts', 'edge-panel.ts', 'scroll-lock.ts'],
+    requiredBasenames: ['overlay', 'edge-panel', 'scroll-lock'],
+  },
+  {
     name: 'motion',
     assetGlobs: [
       'motion.ts',

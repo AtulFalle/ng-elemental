@@ -18,6 +18,7 @@ import {
 import { ElButton } from '../button/button';
 import { elIconX } from '../icon/icons';
 import { elLeave, ElMotion } from '../motion/motion';
+import { elLockScroll, elUnlockScroll } from '../overlay/overlay';
 import type { ElDialogContext, ElDialogSize } from './dialog.token';
 import { EL_DIALOG } from './dialog.token';
 
@@ -25,33 +26,6 @@ export type { ElDialogSize, ElDialogOpenOptions } from './dialog.token';
 export { EL_DIALOG, EL_DIALOG_DATA } from './dialog.token';
 export { ElDialogClose } from './dialog-close';
 export { ElDialogRef } from './dialog-ref';
-
-let bodyLockCount = 0;
-let previousBodyOverflow = '';
-
-function lockBody(): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
-  if (bodyLockCount === 0) {
-    previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-  }
-
-  bodyLockCount += 1;
-}
-
-function unlockBody(): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
-  bodyLockCount = Math.max(0, bodyLockCount - 1);
-  if (bodyLockCount === 0) {
-    document.body.style.overflow = previousBodyOverflow;
-  }
-}
 
 @Component({
   selector: 'el-dialog',
@@ -178,7 +152,7 @@ export class ElDialog implements ElDialogContext {
     const active =
       typeof document === 'undefined' ? null : document.activeElement;
     this.restoreFocusEl = active instanceof HTMLElement ? active : null;
-    lockBody();
+    elLockScroll();
 
     const panel = this.panelRef()?.nativeElement;
     if (panel && !panel.open) {
@@ -199,7 +173,7 @@ export class ElDialog implements ElDialogContext {
       panel.close();
     }
 
-    unlockBody();
+    elUnlockScroll();
     const restore = this.restoreFocusEl;
     this.restoreFocusEl = null;
     queueMicrotask(() => restore?.focus());
