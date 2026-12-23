@@ -1,0 +1,57 @@
+<div
+  #viewport
+  class="el-chat-list__viewport"
+  role="log"
+  aria-live="off"
+  tabindex="0"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-busy]="loading() || null"
+>
+  <div
+    #content
+    class="el-chat-list__content"
+    [class.el-chat-list__content--empty]="empty()"
+  >
+    @if (loading()) {
+    <div class="el-chat-list__loading">
+      <el-skeleton
+        class="el-chat-list__placeholder"
+        variant="rectangular"
+        height="3.5rem"
+      />
+      <el-skeleton
+        class="el-chat-list__placeholder el-chat-list__placeholder--end"
+        variant="rectangular"
+        height="2.5rem"
+      />
+      <el-skeleton
+        class="el-chat-list__placeholder"
+        variant="rectangular"
+        height="4.5rem"
+      />
+      <span class="el-chat-list__sr-only">{{ loadingLabel() }}</span>
+    </div>
+    }
+    <ng-content />
+    @if (empty()) {
+    <div class="el-chat-list__empty">
+      <ng-content select="[elChatEmpty]" />
+    </div>
+    }
+  </div>
+</div>
+@if (!atBottom()) {
+<el-button
+  class="el-chat-list__jump"
+  variant="outline"
+  size="sm"
+  [iconStart]="jumpIcon"
+  (click)="jump()"
+  >{{ unseen() ? newMessagesLabel() : jumpLabel() }}</el-button
+>
+}
+<div class="el-chat-list__sr-only" aria-live="polite">
+  @for (line of announcements(); track line.id) {
+  <p>{{ line.text }}</p>
+  }
+</div>

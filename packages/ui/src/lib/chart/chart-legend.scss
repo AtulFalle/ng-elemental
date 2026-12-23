@@ -1,0 +1,41 @@
+:host(.el-chart-legend) {
+  display: block;
+  min-width: 0;
+  color: var(--el-color-on-surface-variant);
+  font-family: var(--el-font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.el-chart-legend {
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--el-space-1) var(--el-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__marker {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 2px;
+    forced-color-adjust: none;
+
+    &--line {
+      width: 1rem;
+      height: 2px;
+      border-radius: 1px;
+    }
+  }
+}

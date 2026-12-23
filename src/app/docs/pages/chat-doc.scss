@@ -1,0 +1,16 @@
+.chat-doc__frame {
+  width: 100%;
+  max-width: 40rem;
+  height: 20rem;
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-md);
+  background: var(--el-color-surface);
+
+  &--auto {
+    height: auto;
+  }
+
+  &--short {
+    height: 14rem;
+  }
+}

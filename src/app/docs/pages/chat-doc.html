@@ -1,0 +1,390 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Chat</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A conversation for support chats and assistants: message bubbles with the
+      sender, the time and whether your message was sent. It stays at the newest
+      message while messages arrive or stream in, until the reader scrolls up.
+      For a record of events that nobody replies to, use
+      <a routerLink="/docs/components/timeline">Timeline</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-chat-list
+      ariaLabel="Ticket #4821"
+      class="chat-doc__frame chat-doc__frame--auto"
+    >
+      @for (message of ticket; track message.id) {
+      <el-chat-message
+        [sender]="message.mine ? '' : 'Daniel Okafor'"
+        [outgoing]="!!message.mine"
+        [time]="message.time"
+        [status]="message.status ?? ''"
+      >
+        @if (!message.mine) {
+        <el-avatar elChatMessageAvatar initials="DO" size="sm" />
+        } {{ message.text }}
+      </el-chat-message>
+      }
+    </el-chat-list>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>button</code>, <code>icon</code>,
+            <code>motion</code> and <code>skeleton</code>. The CLI adds them.
+            The examples also use <code>avatar</code>.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Give <code>el-chat-list</code> a height and put one
+      <code>el-chat-message</code> in it per message. The text of the message is
+      its content. You keep the messages; the list only shows them.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="stream-a-reply">Stream a reply</h2>
+    <p class="docs-page__section-lead">
+      Set <code>streaming</code> while the text arrives and add each chunk to
+      the same message. It shows three dots until there is text, then a caret at
+      the end. The list follows the text as it grows. The message is read out
+      once, when <code>streaming</code> turns false.
+    </p>
+    <app-docs-example [code]="streamCode">
+      <div class="docs-stack docs-page__full">
+        <div class="docs-row">
+          <el-button size="sm" (click)="streamReply()"
+            >Stream the reply</el-button
+          >
+          <el-button size="sm" variant="ghost" (click)="resetStream()"
+            >Reset</el-button
+          >
+        </div>
+        <el-chat-list ariaLabel="Ticket #4821" class="chat-doc__frame">
+          @for (message of streamed(); track message.id) {
+          <el-chat-message
+            [sender]="message.mine ? '' : 'Daniel Okafor'"
+            [outgoing]="!!message.mine"
+            [time]="message.time"
+            [status]="message.status ?? ''"
+            [streaming]="!!message.streaming"
+          >
+            @if (!message.mine) {
+            <el-avatar elChatMessageAvatar initials="DO" size="sm" />
+            } {{ message.text }}
+          </el-chat-message>
+          }
+        </el-chat-list>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="keep-the-readers-place">Keep the reader's place</h2>
+    <p class="docs-page__section-lead">
+      Scroll up in the list below, then press Agent replies. The list does not
+      move. A New messages button appears and takes the reader back down. When
+      the reader sends a message, call <code>scrollToLatest()</code>; a new
+      <code>outgoing</code> message also scrolls down on its own.
+    </p>
+    <app-docs-example [code]="longCode">
+      <div class="docs-stack docs-page__full">
+        <div class="docs-row">
+          <el-button size="sm" (click)="agentReplies()"
+            >Agent replies</el-button
+          >
+        </div>
+        <el-chat-list ariaLabel="Ticket #4821" class="chat-doc__frame">
+          @for (message of long(); track message.id) {
+          <el-chat-message
+            [sender]="message.mine ? '' : 'Daniel Okafor'"
+            [outgoing]="!!message.mine"
+            [time]="message.time"
+            [status]="message.status ?? ''"
+          >
+            {{ message.text }}
+          </el-chat-message>
+          }
+        </el-chat-list>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="show-whether-a-message-was-sent">
+      Show whether a message was sent
+    </h2>
+    <p class="docs-page__section-lead">
+      <code>status</code> adds an icon and a word after the time. A
+      <code>failed</code> message turns the word red and shows Retry, which
+      emits <code>retry</code>. Press it on the last message.
+    </p>
+    <app-docs-example [code]="statusCode">
+      <el-chat-list
+        ariaLabel="Ticket #4821"
+        class="chat-doc__frame chat-doc__frame--auto"
+      >
+        @for (message of sent(); track message.id) {
+        <el-chat-message
+          outgoing
+          [time]="message.time"
+          [status]="message.status ?? ''"
+          (retry)="retry(message.id)"
+        >
+          {{ message.text }}
+        </el-chat-message>
+        }
+      </el-chat-list>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="copy-a-message">Copy a message</h2>
+    <p class="docs-page__section-lead">
+      Mark buttons with <code>elChatMessageActions</code> to put them after the
+      time. They show on hover and when they have keyboard focus, and always on
+      touch screens.
+    </p>
+    <app-docs-example [code]="actionsCode">
+      <el-chat-list
+        ariaLabel="Ticket #4821"
+        class="chat-doc__frame chat-doc__frame--auto"
+      >
+        <el-chat-message sender="Daniel Okafor" time="09:15">
+          <el-avatar elChatMessageAvatar initials="DO" size="sm" />
+          Your refund reference is RF-20931.
+          <el-button
+            elChatMessageActions
+            variant="icon"
+            size="sm"
+            [iconStart]="copyIcon"
+            ariaLabel="Copy message"
+            (click)="copy('Your refund reference is RF-20931.')"
+          />
+        </el-chat-message>
+      </el-chat-list>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="before-the-first-message">Before the first message</h2>
+    <p class="docs-page__section-lead">
+      <code>loading</code> shows placeholder bubbles while the history loads.
+      With no messages, the list shows the element marked
+      <code>elChatEmpty</code>.
+    </p>
+    <app-docs-example [code]="emptyCode">
+      <div class="docs-stack docs-page__full">
+        <el-segmented-button
+          size="sm"
+          [value]="emptyState()"
+          (valueChange)="setEmptyState($event)"
+          ariaLabel="State"
+        >
+          <el-segmented-button-item value="loading"
+            >Loading</el-segmented-button-item
+          >
+          <el-segmented-button-item value="empty"
+            >No messages</el-segmented-button-item
+          >
+        </el-segmented-button>
+        <el-chat-list
+          ariaLabel="Ticket #4822"
+          class="chat-doc__frame chat-doc__frame--short"
+          [loading]="emptyState() === 'loading'"
+        >
+          <p elChatEmpty>
+            No messages yet. Describe the problem and an agent will reply within
+            2 hours.
+          </p>
+        </el-chat-list>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: the input under the chat (coming as a separate
+      component), formatted text such as Markdown, date separators and grouping
+      of messages in a row from one sender, and loading earlier messages when
+      the reader reaches the top (use
+      <a routerLink="/docs/components/infinite-scroll">Infinite Scroll</a>).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-chat-list inputs</h3>
+    <app-props-table [props]="listProps" />
+    <h3>el-chat-list methods</h3>
+    <p>
+      <code>scrollToLatest()</code> scrolls to the newest message and follows
+      new ones again.
+    </p>
+    <h3>el-chat-message inputs</h3>
+    <app-props-table [props]="messageProps" />
+    <h3>Outputs</h3>
+    <p>
+      <code>retry</code> (<code>void</code>) on <code>el-chat-message</code>,
+      when Retry on a failed message is pressed.
+    </p>
+    <h3>Content</h3>
+    <ul>
+      <li>
+        <code>el-chat-list</code>: <code>el-chat-message</code> elements, and
+        one element marked <code>elChatEmpty</code>.
+      </li>
+      <li>
+        <code>el-chat-message</code>: the text, one element marked
+        <code>elChatMessageAvatar</code> (usually an <code>el-avatar</code>) and
+        buttons marked <code>elChatMessageActions</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The scrolling area has <code>role="log"</code>, named by
+        <code>ariaLabel</code>, and takes focus so the keyboard can scroll it.
+        Its own live region is off, so streamed text is not read out chunk by
+        chunk.
+      </li>
+      <li>
+        A hidden <code>aria-live="polite"</code> region next to it reads each
+        new message from others once, as "Daniel Okafor: text", after it has
+        finished streaming. Your own messages are not read back, except when one
+        fails: "Not sent: text". Messages there on load, or when
+        <code>loading</code> ends, are not read.
+      </li>
+      <li>
+        Each message has <code>role="article"</code>, named by
+        <code>sender</code>. A streaming message has
+        <code>aria-busy="true"</code>. The time is a
+        <code>&lt;time&gt;</code> element.
+      </li>
+      <li>
+        The avatar repeats the sender, so it is hidden from screen readers.
+      </li>
+      <li>
+        In right-to-left pages your messages sit on the left and others on the
+        right.
+      </li>
+      <li>
+        With <code>prefers-reduced-motion: reduce</code>, new messages appear
+        without rising in, the dots and caret stand still and the jump button
+        scrolls without a smooth scroll.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>
+            Goes to the list, then to the Retry and action buttons inside it,
+            then to the jump button.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Page Up</kbd> /
+            <kbd>Page Down</kbd>
+          </td>
+          <td>
+            Scroll the list while it has focus. Scrolling up stops it following
+            new messages.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>
+            Go to the oldest or newest message. At the newest, it follows new
+            messages again.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd> on the jump button</td>
+          <td>Goes to the newest message and puts focus back on the list.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Your messages: <code>--el-color-primary</code>,
+        <code>--el-color-on-primary</code>
+      </li>
+      <li>
+        Messages from others: <code>--el-color-surface-container-high</code>,
+        <code>--el-color-on-surface</code>
+      </li>
+      <li>
+        Sender, time and status: <code>--el-color-on-surface-variant</code>;
+        failed: <code>--el-color-error</code>
+      </li>
+      <li>
+        Bubbles: <code>--el-radius-lg</code>, <code>--el-radius-xs</code> for
+        the corner next to the sender
+      </li>
+      <li>
+        Arrival: <code>--el-duration-normal</code>,
+        <code>--el-ease-decelerate</code>, <code>--el-motion-scale</code>
+      </li>
+    </ul>
+    <p>
+      Override them on a wrapper to change everything inside it. All tokens are
+      on
+      <a routerLink="/docs/theming">Theming</a>.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

@@ -1,0 +1,336 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Input Group</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      One border around an <a routerLink="/docs/components/input">Input</a> and the text, icons,
+      buttons or select that belong to it: a currency, <code>https://</code>, a Search or Copy
+      button. For a small icon inside the input, the input's own prefix and suffix are enough.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__narrow">
+      <el-field label="Unit price" description="Before tax. Shown on the invoice line.">
+        <el-input-group>
+          <span elInputGroupStart>$</span>
+          <el-input [(value)]="unitPrice" />
+          <span elInputGroupEnd>USD</span>
+        </el-input-group>
+      </el-field>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>input</code>, which the command adds too. Add <code>field</code> for the
+            label and hint, and <code>icon</code>, <code>button</code> or <code>select</code> for
+            what you put beside the input.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, next to the <code>input</code> folder.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the imports at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put one <code>el-input</code> inside, and mark each addon with
+      <code>elInputGroupStart</code> or <code>elInputGroupEnd</code>. The group takes its size,
+      error and disabled state from the input, so set them there.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="show-the-start-of-a-link">Show the start of a link</h2>
+    <p class="docs-page__section-lead">
+      Text beside the input is not part of the value: the bound value here is
+      <code>{{ webhook() }}</code>. Screen readers read the text with the input, after its name.
+    </p>
+    <app-docs-example [code]="urlCode">
+      <div class="docs-page__narrow">
+        <el-field
+          label="Webhook URL"
+          description="We send a POST request here when an invoice is paid."
+        >
+          <el-input-group>
+            <span elInputGroupStart>https://</span>
+            <el-input [(value)]="webhook" type="url" placeholder="hooks.example.com/invoices" />
+          </el-input-group>
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="search-with-a-button">Search with a button</h2>
+    <p class="docs-page__section-lead">
+      An icon and a submit button in one frame. Enter in the input sends the form as well. The
+      button keeps its own focus ring; the group's ring shows only while the input has focus.
+    </p>
+    <app-docs-example [code]="searchCode">
+      <form class="docs-stack docs-page__narrow" role="search" (submit)="search($event)">
+        <el-input-group>
+          <el-icon elInputGroupStart name="search" size="sm" />
+          <el-input
+            [(value)]="query"
+            type="search"
+            placeholder="Invoice number or customer"
+            ariaLabel="Search invoices"
+          />
+          <el-button elInputGroupEnd type="submit" variant="secondary">Search</el-button>
+        </el-input-group>
+        <p class="docs-page__section-lead" role="status">
+          @if (searched()) {
+            Showing invoices that match “{{ searched() }}”.
+          }
+        </p>
+      </form>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="copy-an-api-key">Copy an API key</h2>
+    <p class="docs-page__section-lead">
+      A read-only input keeps the key selectable, and the Copy button sits in the same border.
+      Announce the result in a <code>role="status"</code> element, because a changed button label
+      is not always read.
+    </p>
+    <app-docs-example [code]="copyCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-field
+          label="Live API key"
+          description="Keep it on your server. Anyone with it can create charges."
+        >
+          <el-input-group>
+            <el-input [value]="apiKey" readOnly />
+            <el-button
+              elInputGroupEnd
+              variant="ghost"
+              [iconStart]="copied() ? 'check' : 'copy'"
+              (click)="copyKey()"
+            >
+              {{ copied() ? 'Copied' : 'Copy' }}
+            </el-button>
+          </el-input-group>
+        </el-field>
+        <p class="docs-page__section-lead" role="status">
+          {{ copied() ? 'Copied to the clipboard.' : '' }}
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="pick-the-currency-beside-the-amount">Pick the currency beside the amount</h2>
+    <p class="docs-page__section-lead">
+      An <code>el-select</code> addon gives the choice its own name with <code>ariaLabel</code>,
+      and Tab moves from the select to the input in the order you see them.
+    </p>
+    <app-docs-example [code]="selectCode">
+      <div class="docs-page__narrow docs-select-demo">
+        <el-field label="Refund">
+          <el-input-group>
+            <el-select elInputGroupStart [(value)]="refundCurrency" ariaLabel="Currency">
+              <el-select-item value="EUR" label="EUR">EUR</el-select-item>
+              <el-select-item value="GBP" label="GBP">GBP</el-select-item>
+              <el-select-item value="USD" label="USD">USD</el-select-item>
+            </el-select>
+            <el-input [(value)]="refundAmount" />
+          </el-input-group>
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      Bind the form to the <code>el-input</code> inside, as you would without the group. The
+      field's label, hint and error reach the input, and the group shows the error border once
+      the field was left or the form was sent. Press Book with the deposit empty, then tick the
+      box: the whole group is disabled.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-page__narrow" novalidate (submit)="book($event)">
+        <el-field label="Deposit" description="Taken when the booking is confirmed.">
+          <el-input-group>
+            <span elInputGroupStart>$</span>
+            <el-input [formField]="deposit.amount" />
+          </el-input-group>
+        </el-field>
+        <el-checkbox [formField]="deposit.waive">Waive the deposit</el-checkbox>
+        <div>
+          <el-button type="submit">Book</el-button>
+        </div>
+        <p class="docs-page__section-lead" role="status">{{ booked() }}</p>
+      </form>
+    </app-docs-example>
+    <p>The same group in reactive and template-driven forms:</p>
+    <app-code-block [code]="otherFormsCode" language="html" />
+  </section>
+
+  <section>
+    <h2 id="fit-a-dense-toolbar">Fit a dense toolbar</h2>
+    <p class="docs-page__section-lead">
+      Set <code>size</code> on the input. The group follows it: 2, 2.5 or 3 rem high, with the
+      addon text scaled to match. Give a button addon the same <code>size</code>.
+    </p>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-page__field-grid docs-page__field-grid--center">
+        <el-input-group>
+          <span elInputGroupStart>&#64;</span>
+          <el-input [(value)]="sizeSm" size="sm" ariaLabel="Handle, small" />
+        </el-input-group>
+        <el-input-group>
+          <span elInputGroupStart>&#64;</span>
+          <el-input [(value)]="sizeMd" size="md" ariaLabel="Handle, medium" />
+        </el-input-group>
+        <el-input-group>
+          <span elInputGroupStart>&#64;</span>
+          <el-input [(value)]="sizeLg" size="lg" ariaLabel="Handle, large" />
+        </el-input-group>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="group-or-prefix">Group or prefix</h2>
+    <p class="docs-page__section-lead">
+      Both put something beside the text. They differ in how it looks and what screen readers
+      hear.
+    </p>
+    <ul>
+      <li>
+        <code>el-input-group</code> draws each addon as its own segment with a divider, holds
+        buttons and selects, and adds its text to the input's description. Use it when the addon
+        is information or an action: a currency, a domain, Copy.
+      </li>
+      <li>
+        <code>elInputPrefix</code> and <code>elInputSuffix</code> on <code>el-input</code> sit
+        inside the field with no divider and are not read with it. Use them for a decoration the
+        label already explains, like a search icon.
+      </li>
+    </ul>
+    <p class="docs-page__not-supported">
+      Not supported yet: <code>el-textarea</code>, Autocomplete or Datepicker as the control
+      inside a group, more than one input in a group, and buttons that turn disabled with the
+      input. Set <code>disabled</code> on the button yourself.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-input-group</h3>
+    <p>
+      No inputs. Size, error and disabled come from the <code>el-input</code> inside; see the
+      <a routerLink="/docs/components/input" fragment="api">Input API</a>.
+    </p>
+    <h3>Addons</h3>
+    <app-props-table [props]="addonProps" />
+    <p>
+      Put either attribute on a <code>span</code>, <code>el-icon</code>, <code>el-button</code> or
+      <code>el-select</code> that is a direct child of the group. Several on one side sit in the
+      order you write them.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The group adds no role. The input keeps its name from <code>el-field</code>,
+        <code>el-label</code> or <code>ariaLabel</code>.
+      </li>
+      <li>
+        Text addons get an id and are added to the input's <code>aria-describedby</code>, before
+        the field's hint and error. In the first example the input is read as "Unit price", then
+        "$ USD Before tax. Shown on the invoice line."
+      </li>
+      <li>Icons are decorative and are not read. Buttons and selects need their own name.</li>
+      <li>
+        Clicking text or an icon focuses the input. Clicks on a button or select go to that
+        control.
+      </li>
+      <li>
+        The input with focus shows a 2 px <code>--el-color-primary</code> outline around the whole
+        group. Buttons and selects show their own ring, inside the border.
+      </li>
+      <li>In right-to-left pages the start addons move to the right.</li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves through the start controls, the input and the end controls, in that order.</td>
+        </tr>
+        <tr>
+          <td><kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+          <td>Moves back the same way.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Frame: <code>--el-color-surface</code>, <code>--el-color-outline-variant</code>,
+        <code>--el-radius-xs</code>, <code>--el-border-width</code>
+      </li>
+      <li>
+        Addons: <code>--el-color-surface-container-low</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>
+        Hover and focus: <code>--el-color-outline</code>, <code>--el-color-primary</code>,
+        <code>--el-border-width-thick</code>
+      </li>
+      <li>Error and disabled: <code>--el-color-error</code>, <code>--el-color-disabled</code></li>
+      <li>Text: <code>--el-font-sans</code></li>
+    </ul>
+    <p>
+      Override them on a wrapper to change every group inside it. This one drops the tinted
+      addon background and rounds the corners more:
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

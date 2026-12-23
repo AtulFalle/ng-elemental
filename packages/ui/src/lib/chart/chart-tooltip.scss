@@ -1,0 +1,60 @@
+:host(.el-chart-tooltip) {
+  display: block;
+  box-sizing: border-box;
+  min-width: 8rem;
+  padding: var(--el-space-2) var(--el-space-3);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-sm);
+  background: var(--el-color-surface);
+  box-shadow: var(--el-shadow-1);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.el-chart-tooltip {
+  &__heading {
+    margin-bottom: var(--el-space-1);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__rows {
+    display: grid;
+    gap: var(--el-space-1);
+    margin: 0;
+  }
+
+  &__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--el-space-3);
+  }
+
+  &__label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--el-space-2);
+    min-width: 0;
+    color: var(--el-color-on-surface-variant);
+    overflow-wrap: anywhere;
+  }
+
+  &__swatch {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 2px;
+    forced-color-adjust: none;
+  }
+
+  &__value {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,198 @@
+:host {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--el-space-2);
+  min-width: 0;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+:host(.el-chat-message--outgoing) {
+  flex-direction: row-reverse;
+}
+
+:host(.el-chat-message--enter) {
+  animation: el-chat-message-rise
+    calc(var(--el-duration-normal) * var(--el-motion-scale, 1))
+    var(--el-ease-decelerate) both;
+}
+
+.el-chat-message {
+  &__avatar {
+    flex: none;
+    margin-block-start: var(--el-space-1);
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--el-space-1);
+    min-width: 0;
+    max-inline-size: min(36rem, 85%);
+
+    :host(.el-chat-message--outgoing) & {
+      align-items: flex-end;
+    }
+  }
+
+  &__sender {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__bubble {
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    padding: var(--el-space-2) var(--el-space-3);
+    border-radius: var(--el-radius-lg);
+    border-start-start-radius: var(--el-radius-xs);
+    background: var(--el-color-surface-container-high);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    :host(.el-chat-message--outgoing) & {
+      border-radius: var(--el-radius-lg);
+      border-start-end-radius: var(--el-radius-xs);
+      background: var(--el-color-primary);
+      color: var(--el-color-on-primary);
+    }
+  }
+
+  // Each message follows the direction of its own text, so an English
+  // message on a right-to-left page keeps its punctuation in place.
+  &__text {
+    display: inline;
+    white-space: pre-line;
+    unicode-bidi: plaintext;
+  }
+
+  &__typing {
+    display: inline-flex;
+    gap: var(--el-space-1);
+    align-items: center;
+    block-size: 1.3125rem;
+  }
+
+  &__dot {
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: var(--el-radius-full);
+    background: currentcolor;
+    opacity: 0.4;
+    animation: el-chat-message-dot 1.2s ease-in-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+
+  &__caret {
+    display: inline-block;
+    inline-size: 0.5ch;
+    block-size: 1em;
+    margin-inline-start: 0.125rem;
+    vertical-align: text-bottom;
+    background: currentcolor;
+    animation: el-chat-message-blink 1s steps(1) infinite;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--el-space-2);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--el-color-on-surface-variant);
+
+    :host(.el-chat-message--outgoing) & {
+      flex-direction: row-reverse;
+    }
+  }
+
+  &__time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-1);
+
+    :host(.el-chat-message--failed) & {
+      font-weight: 600;
+      color: var(--el-color-error);
+    }
+  }
+
+  &__actions {
+    display: inline-flex;
+    gap: var(--el-space-1);
+    opacity: 0;
+    transition: opacity var(--el-duration-fast);
+
+    :host(:hover) &,
+    :host(:focus-within) & {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      opacity: 1;
+    }
+  }
+
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+:host(.el-chat-message--still) {
+  .el-chat-message__dot,
+  .el-chat-message__caret {
+    animation: none;
+  }
+
+  .el-chat-message__dot {
+    opacity: 0.7;
+  }
+}
+
+@keyframes el-chat-message-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes el-chat-message-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.4;
+    transform: none;
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-0.1875rem);
+  }
+}
+
+@keyframes el-chat-message-blink {
+  50% {
+    opacity: 0;
+  }
+}
