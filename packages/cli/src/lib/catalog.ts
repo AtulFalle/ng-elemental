@@ -750,7 +750,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     keywords: ['upload', 'dropzone', 'files', 'drag drop'],
     selectors: ['el-file-upload'],
     classNames: ['ElFileUpload'],
-    usage: `<el-file-upload [(files)]="files" multiple accept="image/*,.pdf">
+    usage: `<el-file-upload [(value)]="files" multiple accept="image/*,.pdf">
   PNG, JPG, or PDF up to 5 MB
 </el-file-upload>`,
     registryDependencies: ['attachment', 'button', 'icon', 'form-error'],

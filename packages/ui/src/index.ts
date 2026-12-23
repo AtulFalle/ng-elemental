@@ -116,6 +116,7 @@ export {
   ElSegmentedButtonItem,
   type ElSegmentedButtonSize,
   type ElSegmentedButtonVariant,
+  type ElSegmentedButtonError,
 } from './lib/segmented-button/segmented-button';
 export { ElTabs, ElTab, ElTabContent, ElTabLabel } from './lib/tabs/tabs';
 export {
@@ -141,6 +142,7 @@ export {
   ElSlider,
   type ElSliderSize,
   type ElSliderThumb,
+  type ElSliderError,
 } from './lib/slider/slider';
 export {
   ElCarousel,
@@ -279,6 +281,7 @@ export { ElAttachmentGroup } from './lib/attachment/attachment-group';
 export {
   ElFileUpload,
   type ElFileUploadSize,
+  type ElFileUploadError,
 } from './lib/file-upload/file-upload';
 export {
   ElTable,
