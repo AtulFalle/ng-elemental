@@ -1,0 +1,127 @@
+:host(.el-rating) {
+  --el-rating-size: 1.5rem;
+  --el-rating-color: var(--el-color-warning);
+  --el-rating-empty-color: var(--el-color-on-surface-variant);
+
+  // el-icon sizes itself from this token, so the icons follow the rating size.
+  --el-icon-size-md: var(--el-rating-size);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--el-space-2);
+  max-inline-size: 100%;
+  font-family: var(--el-font-sans);
+  vertical-align: middle;
+}
+
+:host(.el-rating--sm) {
+  --el-rating-size: 1rem;
+}
+
+:host(.el-rating--lg) {
+  --el-rating-size: 2rem;
+}
+
+.el-rating {
+  &__steps {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--el-rating-size) * 0.125);
+  }
+
+  &__step {
+    position: relative;
+    display: inline-flex;
+    inline-size: var(--el-rating-size);
+    block-size: var(--el-rating-size);
+    border-radius: var(--el-radius-xs);
+
+    &:has(.el-rating__input:focus-visible) {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__icons {
+    position: relative;
+    display: inline-flex;
+    inline-size: 100%;
+    block-size: 100%;
+    line-height: 0;
+  }
+
+  &__empty {
+    color: var(--el-rating-empty-color);
+  }
+
+  // The filled icon is clipped from the start edge, so 0.4 fills the first
+  // 40 % in either text direction.
+  &__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: inline-flex;
+    overflow: hidden;
+    color: var(--el-rating-color);
+
+    el-icon {
+      flex: none;
+      inline-size: var(--el-rating-size);
+    }
+  }
+
+  &__hit {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+
+    &--half {
+      inset-inline-end: 50%;
+      z-index: 1;
+    }
+
+    &--end {
+      inset-inline-start: 50%;
+    }
+  }
+
+  // The radio buttons are read and focused, but the icons are what is seen.
+  &__input,
+  &__sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  &__value {
+    color: var(--el-color-on-surface);
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+}
+
+:host(.el-rating--disabled) {
+  opacity: 0.5;
+
+  .el-rating__hit {
+    cursor: not-allowed;
+  }
+}
+
+:host(.el-rating--error) .el-rating__empty {
+  color: var(--el-color-error);
+}
+
+@media (forced-colors: active) {
+  .el-rating__fill {
+    color: CanvasText;
+  }
+}

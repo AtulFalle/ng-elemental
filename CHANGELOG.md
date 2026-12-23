@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElRating` (`el-rating`, `add rating`): stars, or any pair of icons, to read a score or to set one. Editable it is a radio group with a label for each value ("4 out of 5"), with optional half steps and a second click that clears it; read-only it is one image named "Rated 4.3 out of 5" that fills fractions of a star. `max`, `allowHalf`, `clearable`, `showValue`, `icon` / `iconFilled`, three sizes; filled and empty steps differ in shape, not only colour; works with signal, reactive and template-driven forms (N6).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 
 ### Fixed
