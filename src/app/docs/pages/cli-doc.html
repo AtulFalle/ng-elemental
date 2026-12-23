@@ -111,16 +111,30 @@
 
   <section>
     <h2 id="update-a-component">Update a component you already added</h2>
-    <app-docs-snippet [code]="forceCode" />
+    <app-docs-snippet [code]="updateCode" />
     <p>
-      <code>--force</code> replaces the files in the component's folder with the
-      current version from the CLI. Your edits in those files are lost, so
-      commit first and read the diff afterwards. Dependencies that already exist
-      are left alone, even with <code>--force</code>. Update them by name.
+      <code>add</code> writes the CLI version and a hash of every file it copies to
+      <code>elemental-lock.json</code>. Commit that file. <code>update</code> compares
+      it with the version the CLI has now and with the files in your folder:
+    </p>
+    <pre class="docs-guide-output" appScrollFocus="Command output">{{ updateListOutput }}</pre>
+    <p>
+      <code>update chip</code> replaces the files you never edited in one step. For a file
+      you did edit, it prints the difference between your version and the new one, and
+      keeps yours:
+    </p>
+    <pre class="docs-guide-output" appScrollFocus="Command output">{{ updateCardOutput }}</pre>
+    <p>
+      In a terminal it asks before replacing each edited file; the default is no. Pass
+      <code>--force</code> to take every new file, or <code>--dry-run</code> to see all
+      the differences without writing. <code>update --all</code> goes through every
+      component that has a new version. A file you kept is not offered again until a
+      later version changes it.
     </p>
     <p>
-      The same applies to the theme: <code>add theme --force</code> resets
-      <code>tokens.scss</code>, including your BRAND colours.
+      Components copied before <code>elemental-lock.json</code> existed show as
+      <code>not tracked</code>: the CLI can't tell your edits from older code, so it
+      treats every differing file as edited.
     </p>
   </section>
 
@@ -148,10 +162,8 @@
   <section>
     <h2 id="not-supported-yet">Not supported yet</h2>
     <p>
-      There is no command to remove a component (delete its folder), or to check
-      which copied components differ from the latest version. Until then, re-run
-      <code>add --force</code> on a clean working tree and compare with
-      <code>git diff</code>.
+      There is no command to remove a component. Delete its folder and its entry in
+      <code>elemental-lock.json</code>.
     </p>
   </section>
 </article>

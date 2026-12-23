@@ -37,3 +37,11 @@ export {
   readConfig,
   type ElementalConfig,
 } from './lib/config';
+export {
+  checkUpdates,
+  updateComponents,
+  type UpdateOptions,
+  type UpdateResult,
+  type UpdateStatus,
+} from './lib/update';
+export { LOCK_FILENAME, readLock, type ElementalLock } from './lib/lock';

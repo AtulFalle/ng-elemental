@@ -21,6 +21,11 @@ export function getComponentRegistryDir(name: string): string {
   return join(getRegistryRoot(), name);
 }
 
+/** Folder of the CLI bundle (next to its package.json once built). */
+export function cliPackageDir(): string {
+  return registryDir();
+}
+
 function registryDir(): string {
   // The CJS bundle has `__dirname`. Vercel compiles this file as ESM, where
   // `typeof` reports the name as undefined instead of throwing.

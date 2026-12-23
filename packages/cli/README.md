@@ -79,6 +79,20 @@ npx @ng-elemental/cli add button icon/send            # components and icons in 
 
 All names are checked first. If one is unknown, or one you asked for already exists and `--force` is not set, the command stops and nothing is copied.
 
+### `update [component…]`
+
+`add` writes `elemental-lock.json` next to `elemental.json`: the CLI version and a hash of every copied file. Commit it. `update` lists the copied components that have a newer version in this CLI, and which files you changed:
+
+```sh
+npx @ng-elemental/cli update                   # list
+npx @ng-elemental/cli update card              # update card
+npx @ng-elemental/cli update --all             # update everything listed
+npx @ng-elemental/cli update card --dry-run    # print every difference, write nothing
+npx @ng-elemental/cli update card --force      # take the new version of files you changed too
+```
+
+Files you never edited are replaced in one step. For a file you edited, `update <name>` prints the difference between your version and the new one and keeps yours; in a terminal it asks first (default no). Components copied before the lock file existed show as `not tracked`, and every file that differs is treated as edited.
+
 After adding a component, import it from the path shown in the CLI output:
 
 ```ts

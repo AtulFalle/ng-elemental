@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { getCatalogEntry } from './catalog';
 import { isRegistryFilenameAllowed } from './component-registry';
 import { readConfig } from './config';
+import { recordComponent } from './lock';
 import { formatImport, formatSnippet, wrapText } from './format';
 import { getComponentRegistryDir } from './registry';
 
@@ -329,10 +330,11 @@ export function copyRegistryComponent(
   }
 
   copyComponentFiles(srcDir, destDir);
+  recordComponent(cwd, name, destDir);
   return true;
 }
 
-function copyComponentFiles(srcDir: string, destDir: string): void {
+export function copyComponentFiles(srcDir: string, destDir: string): void {
   mkdirSync(destDir, { recursive: true });
   for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
     if (!entry.isFile() || !isRegistryFilenameAllowed(entry.name)) {
