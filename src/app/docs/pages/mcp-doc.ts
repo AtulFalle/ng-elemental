@@ -124,7 +124,7 @@ export class McpDocPage {
   protected readonly tools = TOOLS;
   protected readonly clientTab = signal(CLIENTS[0].id);
 
-  protected readonly hostedUrl = 'https://ng-elemental.vercel.app/mcp';
+  protected readonly hostedUrl = 'https://ng-elemental.co.in/mcp';
 
   protected readonly urlInitCode = `npx @ng-elemental/mcp init --client cursor --url ${this.hostedUrl}`;
 
