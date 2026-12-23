@@ -813,6 +813,34 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'chat',
+    kind: 'component',
+    title: 'Chat',
+    description:
+      'Message list and message bubbles for support chats and assistants: sender, time, delivery status, streaming text, failed messages with Retry. Stays at the newest message until the reader scrolls up, and announces new messages once.',
+    keywords: ['chat', 'messages', 'conversation', 'bubble', 'support', 'assistant', 'streaming', 'message list'],
+    selectors: ['el-chat-list', 'el-chat-message', '[elChatMessageAvatar]', '[elChatMessageActions]'],
+    classNames: ['ElChatList', 'ElChatMessage', 'ElChatMessageAvatar', 'ElChatMessageActions'],
+    usage: `<el-chat-list ariaLabel="Ticket #4821" style="height: 24rem">
+  @for (message of messages(); track message.id) {
+    <el-chat-message
+      [sender]="message.sender"
+      [outgoing]="message.mine"
+      [time]="message.time"
+      [status]="message.status"
+      [streaming]="message.streaming"
+      (retry)="resend(message)"
+    >
+      {{ message.text }}
+    </el-chat-message>
+  }
+</el-chat-list>`,
+    registryDependencies: ['button', 'icon', 'motion', 'skeleton'],
+    npmDependencies: [],
+    docsPath: '/components/chat',
+    category: 'components',
+  },
+  {
     name: 'table',
     kind: 'component',
     title: 'Table',

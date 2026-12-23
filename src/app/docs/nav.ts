@@ -82,6 +82,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Textarea', path: '/docs/components/textarea', group: 'Forms' },
 
   { label: 'Attachment', path: '/docs/components/attachment', group: 'Data display' },
+  { label: 'Chat', path: '/docs/components/chat', group: 'Data display' },
   { label: 'Avatar', path: '/docs/components/avatar', group: 'Data display' },
   { label: 'Badge', path: '/docs/components/badge', group: 'Data display' },
   { label: 'Card', path: '/docs/components/card', group: 'Data display' },

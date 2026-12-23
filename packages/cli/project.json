@@ -515,6 +515,21 @@
             "output": "registry/file-upload"
           },
           {
+            "glob": "chat-list.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
+          },
+          {
+            "glob": "chat-message.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
+          },
+          {
+            "glob": "chat.token.ts",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
+          },
+          {
             "glob": "table.{ts,html,scss}",
             "input": "packages/ui/src/lib/table",
             "output": "registry/table"

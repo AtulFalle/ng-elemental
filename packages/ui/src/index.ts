@@ -335,6 +335,13 @@ export { ElAttachmentDescription } from './lib/attachment/attachment-description
 export { ElAttachmentActions } from './lib/attachment/attachment-actions';
 export { ElAttachmentAction } from './lib/attachment/attachment-action';
 export { ElAttachmentGroup } from './lib/attachment/attachment-group';
+export { ElChatList } from './lib/chat/chat-list';
+export {
+  ElChatMessage,
+  ElChatMessageActions,
+  ElChatMessageAvatar,
+  type ElChatMessageStatus,
+} from './lib/chat/chat-message';
 export {
   ElFileUpload,
   type ElFileUploadSize,
