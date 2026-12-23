@@ -128,6 +128,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'input-group',
+    kind: 'component',
+    title: 'Input Group',
+    description:
+      'One border around an input and the text, icons, buttons or select beside it, with one focus ring and error state.',
+    keywords: ['input group', 'addon', 'prefix', 'suffix', 'currency', 'unit', 'copy button', 'search button'],
+    selectors: ['el-input-group'],
+    classNames: ['ElInputGroup', 'ElInputGroupAddon'],
+    usage:
+      '<el-input-group><span elInputGroupStart>$</span><el-input [(value)]="price" ariaLabel="Price" /></el-input-group>',
+    registryDependencies: ['input'],
+    npmDependencies: [],
+    docsPath: '/components/input-group',
+    category: 'components',
+  },
+  {
     name: 'textarea',
     kind: 'component',
     title: 'Textarea',

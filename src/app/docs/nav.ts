@@ -72,6 +72,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'File Upload', path: '/docs/components/file-upload', group: 'Forms' },
   { label: 'Form Error', path: '/docs/components/form-error', group: 'Forms' },
   { label: 'Input', path: '/docs/components/input', group: 'Forms' },
+  { label: 'Input Group', path: '/docs/components/input-group', group: 'Forms' },
   { label: 'Label', path: '/docs/components/label', group: 'Forms' },
   { label: 'Radio', path: '/docs/components/radio', group: 'Forms' },
   { label: 'Segmented Button', path: '/docs/components/segmented-button', group: 'Forms' },
