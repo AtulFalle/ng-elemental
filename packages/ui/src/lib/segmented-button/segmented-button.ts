@@ -88,7 +88,15 @@ export class ElSegmentedButton {
   /** Fires when focus leaves the control, so forms mark it touched. */
   readonly touch = output<void>();
 
-  private readonly items = contentChildren(ElSegmentedButtonItem);
+  private readonly allItems = contentChildren(ElSegmentedButtonItem);
+
+  /**
+   * The items whose `value` is set. Reading `value()` on an item that is not bound yet
+   * throws NG0950, which happens when items come from an `@for`.
+   */
+  private readonly items = computed(() =>
+    this.allItems().filter((item) => item.bound()),
+  );
 
   /** `error`, or an invalid value the user has already left. */
   readonly showError = computed(

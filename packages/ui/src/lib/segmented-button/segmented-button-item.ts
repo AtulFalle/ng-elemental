@@ -6,6 +6,8 @@ import {
   ElementRef,
   inject,
   input,
+  type OnInit,
+  signal,
 } from '@angular/core';
 import { EL_SEGMENTED_BUTTON } from './segmented-button.token';
 
@@ -28,12 +30,19 @@ import { EL_SEGMENTED_BUTTON } from './segmented-button.token';
     '(keydown.space)': 'onSpace($event)',
   },
 })
-export class ElSegmentedButtonItem {
+export class ElSegmentedButtonItem implements OnInit {
   protected readonly group = inject(EL_SEGMENTED_BUTTON);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   readonly value = input.required<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
+
+  /**
+   * True once Angular has set `value`. An item inside an `@for` gets its inputs in its own
+   * view, after earlier items' host bindings have already asked the group for the tab stop,
+   * so the group skips items until this is set.
+   */
+  readonly bound = signal(false);
 
   protected readonly selected = computed(
     () => this.group.value() === this.value(),
@@ -46,6 +55,10 @@ export class ElSegmentedButtonItem {
   protected readonly tabIndex = computed(() =>
     this.group.tabStop() === this ? 0 : -1,
   );
+
+  ngOnInit(): void {
+    this.bound.set(true);
+  }
 
   select(): void {
     if (this.isDisabled()) {
