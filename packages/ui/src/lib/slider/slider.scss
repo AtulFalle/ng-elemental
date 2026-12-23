@@ -126,6 +126,11 @@
   border-color: var(--el-color-error);
 }
 
+.el-slider--readonly .el-slider__rail,
+.el-slider--readonly .el-slider__thumb {
+  cursor: default;
+}
+
 .el-slider--disabled .el-slider__thumb {
   border-color: var(--el-color-outline);
   background: var(--el-color-surface-container);

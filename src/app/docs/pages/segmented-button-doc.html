@@ -131,11 +131,41 @@
       </div>
     </app-docs-example>
     <p class="docs-page__not-supported">
-      Not supported yet: Angular forms (bind <code>[(value)]</code> instead), picking more than one
+      Not supported yet: picking more than one
       option (use <a routerLink="/docs/components/chip">Chip</a> or
       <a routerLink="/docs/components/checkbox">Checkbox</a>), <kbd>Home</kbd> and
       <kbd>End</kbd>, and stretching the items to fill the row.
     </p>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-segmented-button</code> works with Angular signal forms (<code>[formField]</code>),
+      reactive forms (<code>formControlName</code>, <code>[formControl]</code>) and template-driven
+      forms (<code>ngModel</code>) without a value accessor. The value is the picked item's string.
+      The form sets <code>disabled</code>, <code>required</code>, <code>readonly</code> and the
+      validation state; the control counts as touched when focus leaves it. Press Run report
+      without a period: focus moves to the first item.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-segmented-stack" novalidate (submit)="runReport($event)">
+        <el-segmented-button [formField]="report.period" ariaLabel="Report period">
+          <el-segmented-button-item value="week">Last 7 days</el-segmented-button-item>
+          <el-segmented-button-item value="month">Last 30 days</el-segmented-button-item>
+          <el-segmented-button-item value="quarter">This quarter</el-segmented-button-item>
+        </el-segmented-button>
+        @if (periodError(); as message) {
+          <el-form-error>{{ message }}</el-form-error>
+        }
+        <el-button type="submit" size="sm">Run report</el-button>
+        @if (reportRun()) {
+          <p class="docs-page__section-lead" role="status">Report queued.</p>
+        }
+      </form>
+    </app-docs-example>
+    <p>The same control in the other two kinds of forms:</p>
+    <app-code-block [code]="otherFormsCode" language="html" />
   </section>
 
   <section>
@@ -147,7 +177,13 @@
     <h3>Outputs</h3>
     <p>
       <code>valueChange</code> (<code>string</code>) fires when an item is picked by click, key or
-      arrow. It is the change half of <code>[(value)]</code>.
+      arrow. It is the change half of <code>[(value)]</code>. <code>touch</code> fires when focus
+      leaves the control; forms use it to mark it touched.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the picked item, or the first one that can be picked. Signal
+      forms call it from <code>focusBoundControl()</code>.
     </p>
     <h3>Content</h3>
     <p>
@@ -165,9 +201,13 @@
         <code>aria-disabled</code>.
       </li>
       <li>
-        The group is one Tab stop: only the picked item has <code>tabindex="0"</code>. If
-        <code>value</code> matches no item, no item can be reached with <kbd>Tab</kbd>, so always
-        start with a valid value.
+        The group is one Tab stop: the picked item has <code>tabindex="0"</code>. While nothing is
+        picked, as in an empty form, the first enabled item takes it.
+      </li>
+      <li>
+        <code>required</code>, <code>readonly</code> and the error state set
+        <code>aria-required</code>, <code>aria-readonly</code> and <code>aria-invalid</code> on
+        the group. A read-only control can be focused, but clicks and keys keep the choice.
       </li>
       <li>Arrow keys pick as they move, the same as native radio buttons.</li>
     </ul>
@@ -181,7 +221,7 @@
       <tbody>
         <tr>
           <td><kbd>Tab</kbd></td>
-          <td>Moves to the picked item, then out of the group.</td>
+          <td>Moves to the picked item (or the first one), then out of the group.</td>
         </tr>
         <tr>
           <td><kbd>→</kbd> / <kbd>↓</kbd></td>

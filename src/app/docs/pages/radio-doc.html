@@ -118,9 +118,40 @@
         }
       </div>
     </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-radio-group</code> works with Angular signal forms (<code>[formField]</code>),
+      reactive forms (<code>formControlName</code>, <code>[formControl]</code>) and
+      template-driven forms (<code>ngModel</code>) without a value accessor. Bind the form to the
+      group, not to each <code>el-radio</code>. The form sets <code>disabled</code>,
+      <code>required</code> and the validation state; the group counts as touched when focus
+      leaves it. Press Issue refund without a choice: focus moves to the first option.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack" novalidate (submit)="issueRefund($event)">
+        <el-radio-group [formField]="refund.reason" ariaLabel="Reason for the refund">
+          <el-radio value="duplicate" inputId="ex-form-duplicate">Charged twice</el-radio>
+          <el-radio value="cancelled" inputId="ex-form-cancelled">Order cancelled</el-radio>
+          <el-radio value="other" inputId="ex-form-other">Something else</el-radio>
+        </el-radio-group>
+        @if (reasonError(); as message) {
+          <el-form-error>{{ message }}</el-form-error>
+        }
+        <div>
+          <el-button type="submit" size="sm">Issue refund</el-button>
+        </div>
+        @if (refunded()) {
+          <p class="docs-page__section-lead" role="status">Refund issued.</p>
+        }
+      </form>
+    </app-docs-example>
+    <p>The same group in the other two kinds of forms:</p>
+    <app-code-block [code]="otherFormsCode" language="html" />
     <p class="docs-page__not-supported">
-      Not supported yet: Angular forms (<code>formControl</code>, <code>ngModel</code>; bind
-      <code>[(value)]</code> instead), naming the group from a visible heading with
+      Not supported yet: naming the group from a visible heading with
       <code>aria-labelledby</code> (only <code>ariaLabel</code>), a description line under each
       option, and values other than strings.
     </p>
@@ -136,7 +167,13 @@
     <p>
       <code>valueChange</code> (<code>string</code>) on <code>el-radio-group</code> fires when
       the selection changes, by click or arrow key. It is the change half of
-      <code>[(value)]</code>.
+      <code>[(value)]</code>. <code>touch</code> fires when focus leaves the group; forms use it
+      to mark it touched.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> on <code>el-radio-group</code> focuses the selected radio, or the first
+      one that can be picked. Signal forms call it from <code>focusBoundControl()</code>.
     </p>
     <h3>Content</h3>
     <p>
