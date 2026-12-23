@@ -38,7 +38,10 @@ describe('component catalog', () => {
   });
 
   it('lists button as a registry dependency of overlay dismiss widgets', () => {
-    for (const name of ['dialog', 'sheet', 'drawer', 'toast', 'snackbar'] as const) {
+    for (const name of ['dialog', 'sheet', 'drawer'] as const) {
+      expect(getCatalogEntry(name).registryDependencies).toEqual(['icon', 'button', 'motion', 'overlay']);
+    }
+    for (const name of ['toast', 'snackbar'] as const) {
       expect(getCatalogEntry(name).registryDependencies).toEqual(['icon', 'button', 'motion']);
     }
     expect(getCatalogEntry('alert').registryDependencies).toEqual(['icon', 'button']);
