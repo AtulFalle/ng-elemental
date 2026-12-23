@@ -1,0 +1,22 @@
+<div class="el-field__layout">
+  @if (label()) {
+  <label class="el-field__label" [id]="labelElementId" [attr.for]="controlId()">
+    {{ label() }} @if (isRequired()) {
+    <span class="el-field__required" aria-hidden="true">*</span>
+    }
+  </label>
+  }
+  <div class="el-field__body">
+    <ng-content />
+    @if (description()) {
+    <p class="el-field__description" [id]="descriptionId">
+      {{ description() }}
+    </p>
+    }
+    <div class="el-field__live" aria-live="polite">
+      @if (message()) {
+      <p class="el-field__error" [id]="errorId">{{ message() }}</p>
+      }
+    </div>
+  </div>
+</div>

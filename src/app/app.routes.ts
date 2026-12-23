@@ -65,6 +65,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/form-error-doc').then((m) => m.FormErrorDocPage),
       },
       {
+        path: 'components/field',
+        loadComponent: () =>
+          import('./docs/pages/field-doc').then((m) => m.FieldDocPage),
+      },
+      {
         path: 'components/input',
         loadComponent: () =>
           import('./docs/pages/input-doc').then((m) => m.InputDocPage),
