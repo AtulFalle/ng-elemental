@@ -10,10 +10,7 @@ import {
 } from '@angular/core';
 import { ElDialogOutlet } from './dialog-outlet';
 import { ElDialogRef } from './dialog-ref';
-import {
-  EL_DIALOG_DATA,
-  type ElDialogOpenOptions,
-} from './dialog.token';
+import { EL_DIALOG_DATA, type ElDialogOpenOptions } from './dialog.token';
 
 export type { ElDialogOpenOptions } from './dialog.token';
 export { EL_DIALOG_DATA } from './dialog.token';
@@ -49,7 +46,22 @@ export class ElDialogService {
       closeOnEscape,
     };
 
-    const ref = new ElDialogRef<R>(() => this.teardown(overlay));
+    const ref = new ElDialogRef<R>(
+      () => this.teardown(overlay),
+      (dismissible) => {
+        // Only the top dialog listens to Escape and the backdrop.
+        const top = this.stack[this.stack.length - 1] === overlay;
+        overlay.closeOnBackdrop = dismissible && closeOnBackdrop;
+        overlay.closeOnEscape = dismissible && closeOnEscape;
+        if (top && overlay.outletRef) {
+          overlay.outletRef.setInput(
+            'closeOnBackdrop',
+            overlay.closeOnBackdrop,
+          );
+          overlay.outletRef.setInput('closeOnEscape', overlay.closeOnEscape);
+        }
+      },
+    );
     const overlayInjector = Injector.create({
       providers: [
         { provide: EL_DIALOG_DATA, useValue: options.data },
@@ -76,15 +88,18 @@ export class ElDialogService {
     outletRef.setInput('ariaDescribedBy', options.ariaDescribedBy);
     outletRef.setInput('zIndex', zIndex);
     outletRef.setInput('animated', options.animated ?? true);
+    outletRef.setInput('role', options.role ?? 'dialog');
     outletRef.setInput('open', true);
 
     document.body.appendChild(outletRef.location.nativeElement);
     this.appRef.attachView(outletRef.hostView);
     outletRef.changeDetectorRef.detectChanges();
 
-    overlay.userRef = outletRef.instance.contentHost().createComponent(component, {
-      injector: overlayInjector,
-    });
+    overlay.userRef = outletRef.instance
+      .contentHost()
+      .createComponent(component, {
+        injector: overlayInjector,
+      });
 
     this.stack.push(overlay);
     return ref;

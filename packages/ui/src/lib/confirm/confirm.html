@@ -1,0 +1,37 @@
+<form class="el-confirm__form" novalidate (submit)="confirm($event)">
+  @if (options.message) {
+  <p class="el-confirm__message" [id]="options.messageId">
+    {{ options.message }}
+  </p>
+  } @if (options.confirmText) {
+  <el-field class="el-confirm__field" [label]="textLabel">
+    <el-input
+      autocomplete="off"
+      [value]="typed()"
+      [disabled]="busy()"
+      (valueChange)="typed.set($event)"
+    />
+  </el-field>
+  } @if (failed()) {
+  <p class="el-confirm__error" role="alert">
+    {{ options.errorMessage || 'That did not work. Try again.' }}
+  </p>
+  }
+  <div class="el-confirm__actions">
+    <el-button
+      #safeButton
+      variant="outline"
+      [disabled]="busy()"
+      (click)="cancel()"
+      >{{ cancelLabel }}</el-button
+    >
+    <el-button
+      type="submit"
+      [variant]="danger ? 'destructive' : 'primary'"
+      [disabled]="!matches()"
+      [loading]="busy()"
+      [loadingLabel]="confirmLabel"
+      >{{ confirmLabel }}</el-button
+    >
+  </div>
+</form>

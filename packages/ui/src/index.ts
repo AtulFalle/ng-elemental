@@ -459,6 +459,7 @@ export { ElHoverCardPanel } from './lib/hover-card/hover-card-panel';
 export {
   ElDialog,
   ElDialogClose,
+  type ElDialogRole,
   type ElDialogSize,
 } from './lib/dialog/dialog';
 export {
@@ -467,6 +468,12 @@ export {
 } from './lib/dialog/dialog.service';
 export { ElDialogRef } from './lib/dialog/dialog-ref';
 export { EL_DIALOG, EL_DIALOG_DATA } from './lib/dialog/dialog.token';
+export {
+  ElConfirmDialog,
+  ElConfirmService,
+  type ElConfirmOptions,
+  type ElConfirmTone,
+} from './lib/confirm/confirm';
 export { ElAlert, type ElAlertColor } from './lib/alert/alert';
 export { ElToast, type ElToastColor } from './lib/toast/toast';
 export { ElToaster, type ElToasterPosition } from './lib/toast/toaster';

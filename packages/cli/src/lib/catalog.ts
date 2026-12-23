@@ -1159,6 +1159,22 @@ this.dialog.open(EditUserDialog, { data: { userId: 1 }, title: 'Edit user' });`,
     category: 'components',
   },
   {
+    name: 'confirm',
+    kind: 'service',
+    title: 'Confirm',
+    description:
+      'Asks before something that cannot be undone, such as deleting, discarding or signing out, without writing a dialog each time. ElConfirmService.confirm({ title, message, confirmLabel, tone }) opens an alertdialog and resolves true or false. Focus starts on Cancel, the backdrop does not confirm and Escape cancels; optional "type the name to confirm" and an action that shows a spinner on the confirm button until it is done.',
+    keywords: ['confirm', 'confirmation', 'are you sure', 'alertdialog', 'delete dialog', 'discard', 'destructive action', 'type to confirm'],
+    selectors: ['el-confirm-dialog'],
+    classNames: ['ElConfirmService', 'ElConfirmDialog'],
+    usage:
+      "const ok = await this.confirm.confirm({ title: 'Delete invoice INV-2041?', confirmLabel: 'Delete invoice', tone: 'danger' });",
+    registryDependencies: ['dialog', 'button', 'field', 'input'],
+    npmDependencies: [],
+    docsPath: '/components/confirm',
+    category: 'components',
+  },
+  {
     name: 'alert',
     kind: 'component',
     title: 'Alert',

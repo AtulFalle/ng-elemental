@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElConfirmService` (`add confirm`): `confirm({ title, message, confirmLabel, tone })` asks before deleting, discarding or signing out and resolves `true` or `false`, without a dialog component per question. It opens an `alertdialog` with focus on Cancel; the backdrop does not confirm and Escape cancels. Optional `confirmText` ("type the name to confirm") and `action`, which shows a spinner on the confirm button and keeps the dialog open until the work is done, with an error and a retry if it fails (N7).
+- `el-dialog`: `role` input and `role` option of `ElDialogService.open` (`'dialog'` or `'alertdialog'`), and `ElDialogRef.setDismissible(false)` to turn Escape and backdrop closing off while work runs (N7).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 
 ### Fixed

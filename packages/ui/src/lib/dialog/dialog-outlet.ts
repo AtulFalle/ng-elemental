@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { ElDialog } from './dialog';
 import { ElDialogRef } from './dialog-ref';
-import type { ElDialogSize } from './dialog.token';
+import type { ElDialogRole, ElDialogSize } from './dialog.token';
 
 @Component({
   selector: 'el-dialog-outlet',
@@ -29,6 +29,7 @@ import type { ElDialogSize } from './dialog.token';
       [ariaDescribedBy]="ariaDescribedBy()"
       [zIndex]="zIndex()"
       [animated]="animated()"
+      [role]="role()"
       (left)="left.emit()"
       (openChange)="onShellOpenChange($event)"
     >
@@ -56,6 +57,7 @@ export class ElDialogOutlet {
   readonly ariaDescribedBy = input<string>();
   readonly zIndex = input(1100, { transform: numberAttribute });
   readonly animated = input(true, { transform: booleanAttribute });
+  readonly role = input<ElDialogRole>('dialog');
   /** The panel has left; the service destroys this outlet. */
   readonly left = output<void>();
 

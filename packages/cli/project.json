@@ -775,6 +775,11 @@
             "output": "registry/dialog"
           },
           {
+            "glob": "confirm.{ts,html,scss}",
+            "input": "packages/ui/src/lib/confirm",
+            "output": "registry/confirm"
+          },
+          {
             "glob": "alert.{ts,html,scss}",
             "input": "packages/ui/src/lib/alert",
             "output": "registry/alert"
