@@ -93,6 +93,17 @@ npx @ng-elemental/cli update card --force      # take the new version of files y
 
 Files you never edited are replaced in one step. For a file you edited, `update <name>` prints the difference between your version and the new one and keeps yours; in a terminal it asks first (default no). Components copied before the lock file existed show as `not tracked`, and every file that differs is treated as edited.
 
+### `verify`
+
+Checks the project and prints each problem with the command that fixes it:
+
+```sh
+npx @ng-elemental/cli verify          # report, exit code 1 when something is missing
+npx @ng-elemental/cli verify --json   # the same report as JSON, for CI
+```
+
+Problems: no `elemental.json`, no theme, a global stylesheet that does not load `theme/tokens`, a copied file or component folder that is gone, a component dependency that is not in your folder, an npm package missing from `package.json`, and `--el-*` tokens a component reads that your theme does not define (usually an older theme). Notes, which do not fail the check: files you changed, newer versions, and components `elemental-lock.json` does not track.
+
 After adding a component, import it from the path shown in the CLI output:
 
 ```ts
