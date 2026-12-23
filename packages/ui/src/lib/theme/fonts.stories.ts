@@ -15,9 +15,15 @@ import {
   ElCard,
   ElCheckbox,
   ElChip,
+  ElCommand,
+  ElCommandGroup,
+  ElCommandItem,
+  ElCommandShortcut,
   ElCountUp,
   ElDatePicker,
   ElDecryptText,
+  ElDialog,
+  ElDrawer,
   ElEmptyState,
   ElField,
   ElFormError,
@@ -33,6 +39,7 @@ import {
   ElMenuItem,
   ElMenuPanel,
   ElMenuTrigger,
+  ElMenubar,
   ElNav,
   ElNavHeading,
   ElNavItem,
@@ -47,8 +54,15 @@ import {
   ElSegmentedButtonItem,
   ElSelect,
   ElSelectItem,
+  ElSheet,
+  ElSidebar,
+  ElSidebarGroup,
+  ElSidebarItem,
+  ElSidebarLayout,
+  ElSidebarSection,
   ElSlideToggle,
   ElSlider,
+  ElSnackbar,
   ElStat,
   ElTab,
   ElTabContent,
@@ -58,6 +72,7 @@ import {
   ElTextarea,
   ElTimeline,
   ElTimelineItem,
+  ElToast,
   ElTooltip,
   ElTree,
   ElTreeItem,
@@ -81,7 +96,8 @@ const fonts = {
 type FontKey = keyof typeof fonts;
 
 /** The library default, as in tokens.scss. */
-const appFont = "'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif";
+const appFont =
+  "'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif";
 
 const imports = [
   ElAccordion,
@@ -314,8 +330,16 @@ const rows = [
 ];
 
 const columns = [
-  { id: 'due', title: 'Due this week', cards: [{ id: 'INV-0321', title: 'INV-0321 · Contoso' }] },
-  { id: 'late', title: 'Overdue', cards: [{ id: 'INV-0297', title: 'INV-0297 · Fabrikam' }] },
+  {
+    id: 'due',
+    title: 'Due this week',
+    cards: [{ id: 'INV-0321', title: 'INV-0321 · Contoso' }],
+  },
+  {
+    id: 'late',
+    title: 'Overdue',
+    cards: [{ id: 'INV-0297', title: 'INV-0297 · Fabrikam' }],
+  },
 ];
 
 /** Story props: data for the galleries. */
@@ -519,15 +543,21 @@ export const Overlays: Story = {
     const family = (el: Element | null) =>
       firstFamily(getComputedStyle(el!).fontFamily);
     const open = async (selector: string) => {
-      await waitFor(() => expect(document.querySelector(selector)).not.toBeNull());
+      await waitFor(() =>
+        expect(document.querySelector(selector)).not.toBeNull(),
+      );
       return document.querySelector<HTMLElement>(selector)!;
     };
     try {
-      await userEvent.click(canvas.getByRole('button', { name: 'Invoice actions' }));
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Invoice actions' }),
+      );
       await expect(family(await open('[role="menuitem"]'))).toBe(expected);
       await userEvent.keyboard('{Escape}');
 
-      await userEvent.click(canvas.getByRole('button', { name: 'Payment terms' }));
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Payment terms' }),
+      );
       await expect(family(await open('.el-popover-panel'))).toBe(expected);
       await userEvent.keyboard('{Escape}');
 
@@ -535,11 +565,15 @@ export const Overlays: Story = {
       await expect(family(await open('.el-tooltip-bubble'))).toBe(expected);
       await userEvent.unhover(canvas.getByRole('button', { name: 'Export' }));
 
-      await userEvent.click(canvasElement.querySelector<HTMLElement>('.el-select__trigger')!);
+      await userEvent.click(
+        canvasElement.querySelector<HTMLElement>('.el-select__trigger')!,
+      );
       await expect(family(await open('[role="option"]'))).toBe(expected);
       await userEvent.keyboard('{Escape}');
 
-      await userEvent.click(canvasElement.querySelector<HTMLElement>('.el-date-picker__trigger')!);
+      await userEvent.click(
+        canvasElement.querySelector<HTMLElement>('.el-date-picker__trigger')!,
+      );
       const panel = await open('.el-date-picker__panel');
       await waitFor(() => expect(panel.querySelector('button')).not.toBeNull());
       await expect(family(panel.querySelector('button'))).toBe(expected);
@@ -552,3 +586,232 @@ export const Overlays: Story = {
     }
   },
 };
+
+const panelImports = [
+  ElButton,
+  ElCommand,
+  ElCommandGroup,
+  ElCommandItem,
+  ElCommandShortcut,
+  ElDialog,
+  ElDrawer,
+  ElSheet,
+  ElSnackbar,
+  ElToast,
+];
+
+/**
+ * Dialog, sheet, drawer, snackbar, toast and command palette. Dialog, sheet,
+ * drawer and snackbar open on top of the page, so the play test opens them one
+ * at a time. They render where they are placed, so the section's token reaches
+ * them. The command shortcut reads `--el-font-mono`, set here too.
+ */
+const panels = (key: FontKey) => `
+  <section
+    data-testid="panels-${key}"
+    aria-label="${key} font, panels"
+    style="--el-font-sans: ${fonts[key]}; --el-font-mono: ${fonts.mono}; display:grid; gap:1rem; align-content:start; max-width:40rem; min-height:30rem"
+  >
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+      <el-button variant="secondary" (click)="panel = 'dialog'">Dialog</el-button>
+      <el-button variant="secondary" (click)="panel = 'sheet'">Sheet</el-button>
+      <el-button variant="secondary" (click)="panel = 'drawer'">Drawer</el-button>
+      <el-button variant="secondary" (click)="panel = 'snackbar'">Snackbar</el-button>
+    </div>
+    <el-command ariaLabel="Invoice commands">
+      <el-command-group heading="Invoices">
+        <el-command-item value="new">New invoice <span elCommandShortcut>Ctrl+N</span></el-command-item>
+        <el-command-item value="remind">Send payment reminder</el-command-item>
+      </el-command-group>
+    </el-command>
+    <el-toast color="success" title="Invoice sent">INV-2041 went to accounts&#64;northwind.io.</el-toast>
+
+    <el-dialog title="Void invoice INV-2041?" size="sm" [animated]="false" [open]="panel === 'dialog'" (openChange)="$event || (panel = '')">
+      <div elDialogContent>The customer keeps the PDF, but the amount no longer counts as owed.</div>
+      <div elDialogFooter><el-button variant="secondary">Keep invoice</el-button><el-button>Void invoice</el-button></div>
+    </el-dialog>
+    <el-sheet title="Filter invoices" [animated]="false" [open]="panel === 'sheet'" (openChange)="$event || (panel = '')">
+      <div elSheetContent>Status, customer and due date.</div>
+      <div elSheetFooter><el-button>Show 38 invoices</el-button></div>
+    </el-sheet>
+    <el-drawer title="Customer: Northwind Traders" [animated]="false" [open]="panel === 'drawer'" (openChange)="$event || (panel = '')">
+      <div elDrawerContent>12 invoices, 2 overdue. Pays by bank transfer.</div>
+      <div elDrawerFooter><el-button>Open customer</el-button></div>
+    </el-drawer>
+    <el-snackbar message="3 invoices archived" action="Undo" [duration]="0" [animated]="false" [open]="panel === 'snackbar'" (openChange)="$event || (panel = '')" />
+  </section>`;
+
+const panelText = [
+  '.el-command__input',
+  '.el-command-group__heading',
+  '.el-command-item',
+  '.el-toast__title',
+  '.el-toast__message',
+];
+
+/** Each panel's own text, read once it is open. */
+const openPanels = [
+  {
+    button: 'Dialog',
+    shown: 'dialog[open]',
+    close: '.el-dialog__close',
+    text: [
+      '.el-dialog__title',
+      '.el-dialog__content',
+      '.el-dialog__footer .el-button',
+    ],
+  },
+  {
+    button: 'Sheet',
+    shown: '.el-sheet',
+    close: '.el-sheet__close',
+    text: [
+      '.el-sheet__title',
+      '.el-sheet__content',
+      '.el-sheet__footer .el-button',
+    ],
+  },
+  {
+    button: 'Drawer',
+    shown: '.el-drawer',
+    close: '.el-drawer__close',
+    text: [
+      '.el-drawer__title',
+      '.el-drawer__content',
+      '.el-drawer__footer .el-button',
+    ],
+  },
+  {
+    button: 'Snackbar',
+    shown: '.el-snackbar__message',
+    close: '.el-snackbar__close',
+    text: ['.el-snackbar__message', '.el-snackbar__action'],
+  },
+];
+
+async function expectSelectorsFollow(
+  root: HTMLElement,
+  selectors: string[],
+  expected: string,
+) {
+  for (const selector of selectors) {
+    const elements = Array.from(root.querySelectorAll<HTMLElement>(selector));
+    await expect(elements.length, `${selector} rendered`).toBeGreaterThan(0);
+    for (const el of elements) {
+      await expect(
+        firstFamily(getComputedStyle(el).fontFamily),
+        `${selector} font`,
+      ).toBe(expected);
+      await expect(
+        el.scrollHeight,
+        `${selector} text fits`,
+      ).toBeLessThanOrEqual(el.clientHeight + 1);
+    }
+  }
+}
+
+const panelsStory = (key: FontKey): Story => ({
+  render: () => ({
+    props: { panel: '' },
+    moduleMetadata: { imports: panelImports },
+    template: panels(key),
+  }),
+  play: async ({ canvasElement, userEvent }) => {
+    const canvas = within(canvasElement);
+    const root = canvas.getByTestId(`panels-${key}`);
+    const expected = firstFamily(fonts[key]);
+    await document.fonts.ready;
+    await expectSelectorsFollow(root, panelText, expected);
+    // The shortcut hint is set in the code font, and follows that token.
+    await expectSelectorsFollow(
+      root,
+      ['.el-command-item__shortcut'],
+      firstFamily(fonts.mono),
+    );
+
+    for (const { button, shown, close, text } of openPanels) {
+      await userEvent.click(canvas.getByRole('button', { name: button }));
+      await waitFor(() => expect(root.querySelector(shown)).not.toBeNull());
+      await expectSelectorsFollow(root, text, expected);
+      await userEvent.click(
+        root.querySelector<HTMLElement>(`${close} button`)!,
+      );
+      await waitFor(() => expect(root.querySelector(shown)).toBeNull());
+    }
+  },
+});
+
+export const PanelsSerif: Story = panelsStory('serif');
+export const PanelsWide: Story = panelsStory('wide');
+export const PanelsMonospace: Story = panelsStory('mono');
+
+const layoutImports = [
+  ElButton,
+  ElMenu,
+  ElMenuItem,
+  ElMenuPanel,
+  ElMenuTrigger,
+  ElMenubar,
+  ElSidebar,
+  ElSidebarGroup,
+  ElSidebarItem,
+  ElSidebarLayout,
+  ElSidebarSection,
+];
+
+/** Sidebar and menubar take the whole layout, so each font gets its own story. */
+const layout = (key: FontKey) => `
+  <div
+    data-testid="layout-${key}"
+    aria-label="${key} font, layout"
+    style="--el-font-sans: ${fonts[key]}"
+  >
+    <el-sidebar-layout [breakpoint]="0" style="--el-sidebar-height: 24rem">
+      <el-sidebar ariaLabel="Billing menu">
+        <button elSidebarHeader elSidebarItem sublabel="Team plan">Northwind Traders</button>
+        <el-sidebar-group label="Billing">
+          <a elSidebarItem href="#invoices" icon="receipt" active>Outstanding invoices</a>
+          <a elSidebarItem href="#customers" icon="users">Customers</a>
+          <el-sidebar-section label="Reports" icon="chart-line">
+            <a elSidebarItem href="#tax">Tax by country</a>
+          </el-sidebar-section>
+        </el-sidebar-group>
+      </el-sidebar>
+      <main style="padding:1rem">
+        <el-menubar ariaLabel="Invoice editor">
+          <el-menu>
+            <el-button elMenuTrigger variant="ghost" size="sm">File</el-button>
+            <el-menu-panel><el-menu-item>Download PDF</el-menu-item></el-menu-panel>
+          </el-menu>
+          <el-menu>
+            <el-button elMenuTrigger variant="ghost" size="sm">Payments</el-button>
+            <el-menu-panel><el-menu-item>Record payment</el-menu-item></el-menu-panel>
+          </el-menu>
+        </el-menubar>
+      </main>
+    </el-sidebar-layout>
+  </div>`;
+
+const layoutText = [
+  '.el-sidebar-item__label',
+  '.el-sidebar-item__sublabel',
+  '.el-sidebar-group__label',
+  '.el-menubar .el-button',
+];
+
+const layoutStory = (key: FontKey): Story => ({
+  parameters: { layout: 'fullscreen' },
+  render: () => ({
+    moduleMetadata: { imports: layoutImports },
+    template: layout(key),
+  }),
+  play: async ({ canvasElement }) => {
+    const root = within(canvasElement).getByTestId(`layout-${key}`);
+    await document.fonts.ready;
+    await expectSelectorsFollow(root, layoutText, firstFamily(fonts[key]));
+  },
+});
+
+export const LayoutSerif: Story = layoutStory('serif');
+export const LayoutWide: Story = layoutStory('wide');
+export const LayoutMonospace: Story = layoutStory('mono');

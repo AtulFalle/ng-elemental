@@ -8,7 +8,7 @@
     "source": "github",
     "subfolder": "packages/mcp"
   },
-  "websiteUrl": "https://ng-elemental.vercel.app",
+  "websiteUrl": "https://ng-elemental.co.in",
   "version": "1.4.0",
   "packages": [
     {
@@ -23,7 +23,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://ng-elemental.vercel.app/mcp"
+      "url": "https://ng-elemental.co.in/mcp"
     }
   ]
 }
