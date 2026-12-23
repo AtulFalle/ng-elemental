@@ -133,7 +133,8 @@ Contributors merge work through PRs. CI runs lint, build, and test on every pull
 3. Run `npx nx run-many -t lint stylelint build test` before opening a PR.
 4. For user-visible changes, add a note under `[Unreleased]` in `CHANGELOG.md`. Do **not** bump `packages/cli/package.json` version in contributor PRs — the maintainer does that at release time.
 5. Describe what changed and how you tested it in the PR description.
-6. Chromatic runs only when the PR changes `packages/ui`, `.storybook`, or `chromatic.config.json` (not docs or the website). If it reports visual diffs, review and accept them in Chromatic before merging. Re-run the **Chromatic** check after you accept so GitHub sees a passing status. PRs with no visual diffs, and docs/site-only PRs, pass automatically. Do not re-review on `master` — merge updates the baseline.
+6. **Story tests** run every Storybook play test in headless Chromium, split over three runners, when the PR changes `packages/ui`, `.storybook`, the Vitest config or `package-lock.json`. To run them locally: `npx vitest run --project=storybook packages/ui/src/lib/<name>` for one component, or `npx vitest run --project=storybook --shard=1/3` to reproduce one CI runner.
+7. Chromatic runs only when the PR changes `packages/ui`, `.storybook`, or `chromatic.config.json` (not docs or the website). If it reports visual diffs, review and accept them in Chromatic before merging. Re-run the **Chromatic** check after you accept so GitHub sees a passing status. PRs with no visual diffs, and docs/site-only PRs, pass automatically. Do not re-review on `master` — merge updates the baseline.
 
 ## Releases (maintainers only)
 
@@ -141,8 +142,8 @@ Only **`@ng-elemental/cli`** is published to npm.
 
 | Event | What runs |
 | --- | --- |
-| Pull request | CI — lint, build, test; Chromatic — visual review only if UI/Storybook files changed |
-| Push to `master` | CI — lint, build, test; Chromatic Baseline — full capture only if UI/Storybook files changed |
+| Pull request | CI — lint, build, test; Story tests and Chromatic visual review only if UI/Storybook files changed |
+| Push to `master` | CI — lint, build, test; Story tests and Chromatic Baseline only if UI/Storybook files changed |
 | Push tag `vX.Y.Z` | Opens a release PR (version bump + changelog) |
 | Merge release PR | Publishes to npm, updates tag, creates GitHub Release |
 
@@ -174,6 +175,8 @@ If a tag was pushed but no PR opened, re-run **Prepare Release** with the same v
 Set `NPM_ACCESS_TOKEN` as a repository secret for the publish workflow.
 
 Set `CHROMATIC_PROJECT_TOKEN` as a repository secret so the Chromatic workflow can publish Storybook. Require the **Chromatic** check (the PR visual review job) on `master` branch protection. Chromatic publishes only when `packages/ui`, `.storybook`, or `chromatic.config.json` change; docs and website PRs get a passing skip. Unapproved UI diffs fail that check until you accept them in Chromatic and re-run the workflow. Merging a UI PR then runs **Chromatic Baseline**, which auto-accepts a full snapshot set so later PRs compare against `master`.
+
+Require the **Story tests** check on `master` branch protection as well. It is the summary job of the Story tests workflow: it passes when no library file changed and fails when any of the three runners failed, so a broken play test blocks the merge. Do not require the three `Story tests (n/3)` jobs themselves, because they are skipped on docs-only PRs.
 
 If Chromatic’s GitHub App also publishes builds, turn those automatic builds off so this workflow is the only publisher. Dual publishers duplicate snapshots and create extra diffs.
 

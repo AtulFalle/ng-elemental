@@ -1,0 +1,137 @@
+name: Story tests
+
+# Runs every Storybook play test in headless Chromium, split over three
+# runners. Pull requests run it only when they touch the library or the
+# Storybook setup; pushes to master run it when the same paths change.
+# The last job, "Story tests", always reports a result, so it can be made a
+# required check: it passes when the tests were skipped and fails when any
+# shard failed.
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+concurrency:
+  group: story-tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+permissions:
+  contents: read
+
+env:
+  NX_DAEMON: 'false'
+
+jobs:
+  detect:
+    name: Detect library changes
+    runs-on: ubuntu-latest
+    outputs:
+      ui: ${{ steps.filter.outputs.ui }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Filter library and Storybook paths
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_SHA: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          PATHS='^(packages/ui/|\.storybook/|vitest\.config\.ts$|vitest\.shims\.d\.ts$|package-lock\.json$|\.github/workflows/story-tests\.yml$)'
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            CHANGED=$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}")
+          else
+            BASE="$BEFORE"
+            if [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+              git fetch origin "$DEFAULT_BRANCH" --depth=1
+              BASE="origin/${DEFAULT_BRANCH}"
+            fi
+            CHANGED=$(git diff --name-only "$BASE" "$PUSH_SHA")
+          fi
+
+          if echo "$CHANGED" | grep -Eq "$PATHS"; then
+            echo "ui=true" >> "$GITHUB_OUTPUT"
+            echo "Library or Storybook files changed: running the story tests."
+          else
+            echo "ui=false" >> "$GITHUB_OUTPUT"
+            echo "No library or Storybook files changed: skipping the story tests."
+          fi
+
+  shard:
+    name: Story tests (${{ matrix.shard }}/3)
+    needs: detect
+    if: needs.detect.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Pin npm
+        run: npm install -g npm@11.17.0
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium system libraries
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Run story tests
+        run: npx vitest run --project=storybook --shard=${{ matrix.shard }}/3
+
+  result:
+    name: Story tests
+    needs: [detect, shard]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the shards
+        env:
+          DETECT: ${{ needs.detect.result }}
+          SHARDS: ${{ needs.shard.result }}
+        run: |
+          echo "detect: $DETECT, shards: $SHARDS"
+          if [ "$DETECT" != "success" ]; then
+            echo "Could not tell which files changed."
+            exit 1
+          fi
+          if [ "$SHARDS" = "failure" ] || [ "$SHARDS" = "cancelled" ]; then
+            echo "A story test failed. Open the failing shard's log for the story name."
+            exit 1
+          fi
+          echo "Story tests passed or were not needed."
