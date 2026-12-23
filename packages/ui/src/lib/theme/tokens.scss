@@ -141,6 +141,10 @@
   --el-font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --el-font-mono: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Menlo, Consolas, monospace;
 
+  // --el-font-heading is left unset on purpose: headings read
+  // var(--el-font-heading, var(--el-font-sans)), so setting --el-font-sans on
+  // one section also changes its headings. Set it to give headings their own font.
+
   --el-text-h1-size: 3rem;
   --el-text-h1-weight: 800;
   --el-text-h1-line-height: 1;

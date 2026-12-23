@@ -90,5 +90,15 @@
       because they read the font from these tokens and never name one.
     </p>
     <app-code-block [code]="fontCode" />
+    <p>
+      Headings (<code>.el-text-h1</code> to <code>.el-text-h4</code>, card,
+      dialog, sheet, drawer and empty state titles) read
+      <code>--el-font-heading</code>. It is not set by default, so headings use
+      <code>--el-font-sans</code> until you give them their own font. Set a
+      token on one element instead of <code>:root</code> and only that part of
+      the page changes. Menus, dialogs and other overlays open at the end of
+      <code>body</code>, so they read the token from <code>:root</code>.
+    </p>
+    <app-code-block [code]="headingFontCode" />
   </section>
 </article>

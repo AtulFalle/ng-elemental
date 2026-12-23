@@ -117,6 +117,7 @@ Follow existing conventions:
   ```
 
 - Design tokens via CSS custom properties in `packages/ui/src/lib/theme/tokens.scss` (generic MD3 color roles + density). Do not add `--el-<name>-*` widget aliases; unique sizes stay in that widget’s SCSS. Hex only in the theme file.
+- Fonts come only from `var(--el-font-sans)`, `var(--el-font-mono)`, `var(--el-font-heading, var(--el-font-sans))` or `inherit`; stylelint rejects any other `font-family`. Do not size a control so its text only fits Inter: give text room with padding and `line-height`, and check the `Foundations/Fonts` stories.
 - Selector prefix `el-`
 - Modern Angular patterns enforced by ESLint (`input()`, `inject()`, host metadata, `@if` control flow) and Stylelint (BEM selectors, no hex outside tokens)
 

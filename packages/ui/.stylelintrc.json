@@ -13,6 +13,15 @@
         "ignore": ["within-function"]
       }
     ],
+    "declaration-property-value-allowed-list": [
+      {
+        "font-family": ["/^var\\(--el-font-(sans|mono|heading)\\b/", "inherit"],
+        "font": ["inherit", "/var\\(--el-font-(sans|mono|heading)\\b/"]
+      },
+      {
+        "message": "Use a font token for font-family: var(--el-font-sans), var(--el-font-mono), var(--el-font-heading, var(--el-font-sans)) or inherit"
+      }
+    ],
     "selector-not-notation": "simple",
     "declaration-empty-line-before": null
   },
