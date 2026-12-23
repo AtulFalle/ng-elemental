@@ -1,0 +1,211 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <h1>Forms</h1>
+    <p class="docs-lead">
+      Every form control binds to Angular signal forms, reactive forms and
+      <code>ngModel</code> directly, with no <code>ControlValueAccessor</code>.
+      Below is one sign-up form built three ways.
+    </p>
+  </header>
+
+  <div class="docs-forms-style">
+    <el-segmented-button
+      size="sm"
+      [value]="style()"
+      (valueChange)="setStyle($event)"
+      ariaLabel="Forms API used by the example"
+    >
+      @for (option of styles; track option.value) {
+      <el-segmented-button-item [value]="option.value"
+        >{{ option.label }}</el-segmented-button-item
+      >
+      }
+    </el-segmented-button>
+  </div>
+
+  <app-docs-example [code]="code()">
+    @switch (style()) { @case ('signal') {
+    <app-signup-signal />
+    } @case ('reactive') {
+    <app-signup-reactive />
+    } @case ('template') {
+    <app-signup-template />
+    } }
+  </app-docs-example>
+  <p class="docs-forms-hint">
+    Send it empty to see the errors. Use <code>{{ takenEmail }}</code> to see an
+    error from the server.
+  </p>
+
+  <section>
+    <h2 id="binding">Binding a control</h2>
+    <p>
+      The controls are signal forms <code>FormValueControl</code>s. Angular
+      connects <code>formControlName</code>, <code>[formControl]</code> and
+      <code>ngModel</code> to the same <code>value</code> model, so each API
+      binds the way it binds a native input. Validation state, such as
+      <code>invalid</code>, <code>touched</code> and <code>required</code>,
+      reaches the control too.
+    </p>
+    <app-code-block [code]="bindCode" language="html" />
+    <div class="docs-guide-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Control</th>
+            <th scope="col">Bound value</th>
+            <th scope="col">Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a routerLink="/docs/components/input">el-input</a></td>
+            <td><code>value</code></td>
+            <td><code>string</code></td>
+          </tr>
+          <tr>
+            <td><a routerLink="/docs/components/textarea">el-textarea</a></td>
+            <td><code>value</code></td>
+            <td><code>string</code></td>
+          </tr>
+          <tr>
+            <td><a routerLink="/docs/components/select">el-select</a></td>
+            <td><code>value</code></td>
+            <td>
+              <code>string</code>, or <code>string[]</code> with
+              <code>multiple</code>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <a routerLink="/docs/components/autocomplete">el-autocomplete</a>
+            </td>
+            <td><code>value</code></td>
+            <td><code>string</code></td>
+          </tr>
+          <tr>
+            <td><a routerLink="/docs/components/checkbox">el-checkbox</a></td>
+            <td><code>checked</code></td>
+            <td><code>boolean</code></td>
+          </tr>
+          <tr>
+            <td>
+              <a routerLink="/docs/components/slide-toggle">el-slide-toggle</a>
+            </td>
+            <td><code>checked</code></td>
+            <td><code>boolean</code></td>
+          </tr>
+          <tr>
+            <td><a routerLink="/docs/components/radio">el-radio-group</a></td>
+            <td><code>value</code></td>
+            <td><code>string</code></td>
+          </tr>
+          <tr>
+            <td>
+              <a routerLink="/docs/components/segmented-button"
+                >el-segmented-button</a
+              >
+            </td>
+            <td><code>value</code></td>
+            <td><code>string</code></td>
+          </tr>
+          <tr>
+            <td><a routerLink="/docs/components/slider">el-slider</a></td>
+            <td><code>value</code></td>
+            <td><code>number</code></td>
+          </tr>
+          <tr>
+            <td>
+              <a routerLink="/docs/components/file-upload">el-file-upload</a>
+            </td>
+            <td><code>value</code></td>
+            <td><code>File[]</code></td>
+          </tr>
+          <tr>
+            <td>
+              <a routerLink="/docs/components/datepicker">el-date-picker</a>
+            </td>
+            <td><code>value</code></td>
+            <td><code>Date | null</code></td>
+          </tr>
+          <tr>
+            <td>
+              <a routerLink="/docs/components/date-range-picker"
+                >el-date-range-picker</a
+              >
+            </td>
+            <td><code>value</code></td>
+            <td>
+              <code>ElDateRange</code>, with <code>start</code> and
+              <code>end</code>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="labels-and-errors">Labels and error messages</h2>
+    <p>
+      <a routerLink="/docs/components/field">el-field</a> gives an input or
+      textarea its label, description and error, and links them for screen
+      readers. With signal forms it also writes the message: the error's own
+      <code>message</code>, or a default for its kind, such as
+      <code>required</code> or <code>minLength</code>. The messages show once
+      the control was left or the form was sent.
+    </p>
+    <p>
+      Reactive and template-driven forms don't hand their errors to the control,
+      so <code>el-field</code> can only say that the value is wrong. Pass the
+      text to its <code>error</code> input instead. This helper turns a
+      control's first error into the same words signal forms get:
+    </p>
+    <app-code-block [code]="controlErrorCode" language="ts" />
+    <p>
+      To change the words for the whole app, use
+      <code>provideElFieldMessages</code>; the
+      <a routerLink="/docs/components/field" fragment="api">Field API</a> lists
+      the kinds. Group radios and checkboxes with <code>el-fieldset</code>,
+      whose legend names the group.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="server-errors">Errors from the server</h2>
+    <p>
+      Some problems only the server can find, such as an email address that is
+      already registered. With signal forms, return the error from the
+      <code>submission</code> action and name the field it belongs to. It shows
+      under that field like any other error and goes away when the value
+      changes.
+    </p>
+    <app-code-block [code]="serverCode" language="ts" />
+    <p>
+      With reactive and template-driven forms, set the error on the control. The
+      next edit runs the validators again, which clears it.
+    </p>
+    <app-code-block [code]="serverReactiveCode" language="ts" />
+    <p>
+      The example stands in for a backend with a function that waits 900 ms and
+      rejects one address:
+    </p>
+    <app-code-block [code]="apiCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="sending">While the form is sending</h2>
+    <p>
+      Disable the controls while the request is on its way, so nobody edits a
+      value that is already sent. Set <code>loading</code> on the submit button:
+      it is disabled, marked busy for screen readers and shows its
+      <code>loadingLabel</code>.
+    </p>
+    <app-code-block [code]="sendingCode" language="ts" />
+    <p>
+      A form with errors is not sent. Signal forms' <code>submit()</code> marks
+      every field touched instead, and the other two examples check
+      <code>submitted</code>, so all the messages show at once.
+    </p>
+  </section>
+</article>
