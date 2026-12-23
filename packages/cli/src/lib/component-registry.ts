@@ -342,6 +342,15 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['file-upload', 'file-upload-utils'],
   },
   {
+    name: 'chat',
+    assetGlobs: [
+      'chat-list.{ts,html,scss}',
+      'chat-message.{ts,html,scss}',
+      'chat.token.ts',
+    ],
+    requiredBasenames: ['chat-list', 'chat-message', 'chat.token'],
+  },
+  {
     name: 'table',
     assetGlobs: [
       'table.{ts,html,scss}',

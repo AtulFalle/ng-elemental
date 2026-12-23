@@ -357,6 +357,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/attachment-doc').then((m) => m.AttachmentDocPage),
       },
       {
+        path: 'components/chat',
+        loadComponent: () =>
+          import('./docs/pages/chat-doc').then((m) => m.ChatDocPage),
+      },
+      {
         path: 'components/file-upload',
         loadComponent: () =>
           import('./docs/pages/file-upload-doc').then((m) => m.FileUploadDocPage),

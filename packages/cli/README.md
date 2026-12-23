@@ -172,6 +172,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `attachment` | `el-attachment` (+ parts) | `ElAttachment`, … |
 | `image` | `el-image` | `ElImage` |
 | `file-upload` | `el-file-upload` | `ElFileUpload` |
+| `chat` | `el-chat-list`, `el-chat-message`, `[elChatMessageAvatar]`, `[elChatMessageActions]` | `ElChatList`, `ElChatMessage`, `ElChatMessageAvatar`, `ElChatMessageActions` |
 | `icon` | `el-icon` | `ElIcon` |
 | `overlay` | — (base class and functions; added with dialog, sheet and drawer) | `ElEdgePanel`, `elLockScroll`, `elUnlockScroll` |
 | `motion` | — (services and functions) | `ElMotion`, `provideElMotion`, `elInViewport`, `elRafLoop`, `splitText`, `elSelectionIndicator` |
