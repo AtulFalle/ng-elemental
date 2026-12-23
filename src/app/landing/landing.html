@@ -126,49 +126,21 @@
       <h2 id="how-heading" class="landing-section__title" elReveal>
         How it works
       </h2>
-      <ol class="landing-steps" elRevealGroup>
-        @for (step of steps; track step.title) {
-        <li class="landing-steps__item" elReveal>
-          <h3 class="landing-steps__title">{{ step.title }}</h3>
-          <p class="landing-steps__text">{{ step.text }}</p>
-          <app-docs-snippet [code]="step.code" />
-        </li>
-        }
-      </ol>
+      <app-landing-steps />
     </section>
 
     <section class="landing-section" aria-labelledby="facts-heading">
       <h2 id="facts-heading" class="landing-section__title" elReveal>
         What you get
       </h2>
-      <dl class="landing-facts" elRevealGroup>
-        @for (fact of facts; track fact.term) {
-        <div elReveal>
-          <dt>{{ fact.term }}</dt>
-          <dd>{{ fact.detail }}</dd>
-        </div>
-        }
-      </dl>
+      <app-landing-facts />
     </section>
 
     <section class="landing-section" aria-labelledby="index-heading">
       <h2 id="index-heading" class="landing-section__title" elReveal>
         All {{ total }} components
       </h2>
-      <div class="landing-index" elRevealGroup>
-        @for (group of groups; track group.title) {
-        <div class="landing-index__group" elReveal>
-          <h3 class="landing-index__title">{{ group.title }}</h3>
-          <ul class="landing-index__list">
-            @for (item of group.items; track item.path) {
-            <li>
-              <a [routerLink]="item.path">{{ item.label }}</a>
-            </li>
-            }
-          </ul>
-        </div>
-        }
-      </div>
+      <app-landing-index />
     </section>
 
     <section class="landing-end" aria-labelledby="end-heading">

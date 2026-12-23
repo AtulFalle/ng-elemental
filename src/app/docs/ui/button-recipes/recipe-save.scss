@@ -1,0 +1,20 @@
+@use 'swap';
+
+:host {
+  display: inline-flex;
+}
+
+.docs-recipe-save__spin {
+  display: inline-flex;
+  animation: docs-recipe-spin 0.7s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes docs-recipe-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

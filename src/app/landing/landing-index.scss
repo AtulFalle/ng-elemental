@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  margin-top: 2rem;
+}
+
+.landing-index {
+  columns: 4 13rem;
+  column-gap: 3rem;
+
+  @media (width < 40rem) {
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+
+  &__group {
+    margin-bottom: 2rem;
+    break-inside: avoid;
+  }
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__link {
+    display: block;
+    padding-block: 0.1875rem;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    color: var(--docs-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--docs-fg);
+      text-decoration: underline;
+      text-underline-offset: 0.25rem;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--docs-accent);
+      outline-offset: 2px;
+      border-radius: 0.25rem;
+    }
+  }
+}

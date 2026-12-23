@@ -1,0 +1,92 @@
+@use 'swap';
+
+.docs-recipe-progress {
+  display: inline-flex;
+
+  &__wipe {
+    display: grid;
+    justify-items: start;
+  }
+
+  &__wipe-base,
+  &__wipe-over {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    white-space: nowrap;
+  }
+
+  &__wipe-over {
+    color: var(--el-color-on-primary);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::ng-deep .el-button {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--el-color-primary);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    &:hover:not(:disabled) {
+      background-color: transparent;
+    }
+  }
+
+  ::ng-deep .el-button__label {
+    position: relative;
+    z-index: 1;
+  }
+
+  &--running,
+  &--success {
+    .docs-recipe-progress__wipe-over {
+      clip-path: inset(0 0 0 0);
+    }
+
+    ::ng-deep .el-button::before {
+      transform: scaleX(1);
+    }
+  }
+
+  &--running ::ng-deep .el-button {
+    pointer-events: none;
+  }
+
+  &--success {
+    .docs-recipe-swap__layer--in {
+      color: var(--el-color-on-success);
+    }
+
+    ::ng-deep .el-button {
+      border-color: var(--el-color-success);
+
+      &::before {
+        background: var(--el-color-success);
+        transition:
+          transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 0.28s ease;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__wipe-over,
+    ::ng-deep .el-button,
+    ::ng-deep .el-button::before {
+      transition: none;
+    }
+  }
+}
