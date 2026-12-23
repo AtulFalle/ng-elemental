@@ -76,31 +76,26 @@
 </div>
 
 <ng-template #rowBody>
-  <span class="el-nav-item__leading">
-    <ng-content select="[elNavLeading]" />
-    @if (showFallbackIcon()) {
-      <el-icon [icon]="icon()" size="sm" />
-    }
-  </span>
-
-  <span class="el-nav-item__copy">
-    <span class="el-nav-item__label">
+  <el-nav-item-body
+    [icon]="showFallbackIcon() ? icon() : ''"
+    [label]="showLabelInput() ? label() : ''"
+    [sublabel]="showSublabelInput() ? sublabel() : ''"
+    [hasSublabel]="hasSublabel()"
+  >
+    <ng-container ngProjectAs="[elNavLeading]">
+      <ng-content select="[elNavLeading]" />
+    </ng-container>
+    <ng-container ngProjectAs="[elNavLabel]">
       <ng-content select="[elNavLabel]" />
-      @if (showLabelInput()) {
-        {{ label() }}
-      } @else if (!labelSlot()) {
+      @if (!showLabelInput() && !labelSlot()) {
         <ng-content />
       }
-    </span>
-    @if (hasSublabel()) {
-      <span class="el-nav-item__sublabel">
-        <ng-content select="[elNavSublabel]" />
-        @if (showSublabelInput()) {
-          {{ sublabel() }}
-        }
-      </span>
-    }
-  </span>
-
-  <span class="el-nav-item__badge"><ng-content select="[elNavBadge]" /></span>
+    </ng-container>
+    <ng-container ngProjectAs="[elNavSublabel]">
+      <ng-content select="[elNavSublabel]" />
+    </ng-container>
+    <ng-container ngProjectAs="[elNavBadge]">
+      <ng-content select="[elNavBadge]" />
+    </ng-container>
+  </el-nav-item-body>
 </ng-template>

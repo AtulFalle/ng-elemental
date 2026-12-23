@@ -42,141 +42,6 @@
     scroll-snap-align: start;
   }
 
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--el-space-1) var(--el-space-2);
-    padding: 0 var(--el-space-1);
-  }
-
-  // A 5rem basis keeps short titles on one line; the header buttons wrap to a
-  // second row in narrow columns instead.
-  &__title {
-    flex: 1 1 5rem;
-    min-width: 0;
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.25rem;
-    overflow-wrap: anywhere;
-  }
-
-  &__count {
-    flex: 0 0 auto;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    color: var(--el-color-on-surface-variant);
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__column--over-limit &__count {
-    color: var(--el-color-error);
-    font-weight: 600;
-  }
-
-  &__column--full &__count {
-    font-weight: 600;
-  }
-
-  &__column--locked &__title {
-    color: var(--el-color-on-surface-variant);
-  }
-
-  &__toggle {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    align-self: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    margin: 0 calc(var(--el-space-1) * -1);
-    padding: 0;
-    border: 0;
-    border-radius: var(--el-radius-sm);
-    background: transparent;
-    color: var(--el-color-on-surface-variant);
-    cursor: pointer;
-  }
-
-  &__toggle:hover {
-    background: var(--el-color-surface-container-high);
-    color: var(--el-color-on-surface);
-  }
-
-  &__toggle:focus-visible {
-    outline: var(--el-border-width-thick) solid var(--el-color-primary);
-    outline-offset: 1px;
-  }
-
-  &__actions {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-self: center;
-    gap: var(--el-space-1);
-    margin-inline: auto calc(var(--el-space-1) * -1);
-  }
-
-  &__action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    padding: 0;
-    border: 0;
-    border-radius: var(--el-radius-sm);
-    background: transparent;
-    color: var(--el-color-on-surface-variant);
-    cursor: pointer;
-  }
-
-  &__action:focus-visible {
-    outline: var(--el-border-width-thick) solid var(--el-color-primary);
-    outline-offset: 1px;
-  }
-
-  &__action:disabled {
-    color: var(--el-color-disabled);
-    cursor: default;
-  }
-
-  &__action:hover:not(:disabled) {
-    background: var(--el-color-surface-container-high);
-    color: var(--el-color-on-surface);
-  }
-
-  &__action--remove:hover:not(:disabled) {
-    color: var(--el-color-error);
-  }
-
-  &__grip {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    align-self: center;
-    width: 1rem;
-    height: 1.5rem;
-    margin-inline-start: calc(var(--el-space-1) * -1);
-    border-radius: var(--el-radius-sm);
-    color: var(--el-color-on-surface-variant);
-    cursor: grab;
-    touch-action: none;
-  }
-
-  &__grip:hover {
-    background: var(--el-color-surface-container-high);
-    color: var(--el-color-on-surface);
-  }
-
-  &__grip-glyph {
-    width: 1rem;
-    height: 1rem;
-    fill: currentcolor;
-  }
-
   &__column--dragging {
     position: relative;
     z-index: 1;
@@ -185,55 +50,9 @@
     outline-offset: -1px;
   }
 
-  &__column--dragging &__grip {
-    cursor: grabbing;
-  }
-
   &__board:has(.el-kanban__column--dragging) {
     cursor: grabbing;
     user-select: none;
-  }
-
-  &__glyph {
-    width: 1rem;
-    height: 1rem;
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  &__title-input {
-    flex: 1 1 auto;
-    box-sizing: border-box;
-    min-width: 0;
-    height: 1.75rem;
-    margin: calc(var(--el-space-1) * -1) 0;
-    padding: 0 var(--el-space-2);
-    border: var(--el-border-width) solid var(--el-color-primary);
-    border-radius: var(--el-radius-sm);
-    background: var(--el-color-surface);
-    color: var(--el-color-on-surface);
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  &__title-input:focus-visible {
-    outline: var(--el-border-width-thick) solid var(--el-color-primary);
-    outline-offset: 0;
-  }
-
-  &__chevron {
-    width: 1rem;
-    height: 1rem;
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: transform 120ms ease;
   }
 
   &__column--collapsed {
@@ -241,27 +60,6 @@
     width: var(--el-kanban-collapsed-width);
     padding: var(--el-space-2) 0;
     align-items: center;
-  }
-
-  &__column--collapsed &__header {
-    flex-direction: column;
-    align-items: center;
-    padding: 0;
-  }
-
-  &__column--collapsed &__toggle {
-    margin: 0;
-  }
-
-  &__column--collapsed &__chevron {
-    transform: rotate(-90deg);
-  }
-
-  &__column--collapsed &__title {
-    flex: 0 0 auto;
-    writing-mode: vertical-rl;
-    overflow-wrap: normal;
-    white-space: nowrap;
   }
 
   &__body {
@@ -305,52 +103,11 @@
     width: auto;
   }
 
-  // A vertical title would stretch the whole header row, so the strip keeps
-  // only the toggle and count. The title stays the heading for screen readers.
-  &__board--lanes > &__column--collapsed &__title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   &__lane {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     row-gap: var(--el-space-2);
-  }
-
-  &__lane-header {
-    grid-column: 1 / -1;
-    padding-top: var(--el-space-2);
-    border-top: var(--el-border-width) solid var(--el-color-outline-variant);
-  }
-
-  // Sticky, so the lane name stays in view while the board scrolls sideways.
-  &__lane-label {
-    position: sticky;
-    inset-inline-start: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--el-space-2);
-    padding: 0 var(--el-space-1);
-  }
-
-  &__lane-label &__toggle {
-    margin: 0;
-  }
-
-  &__lane-title {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.25rem;
-  }
-
-  &__lane--collapsed &__chevron {
-    transform: rotate(-90deg);
   }
 
   &__lane-body {
@@ -398,11 +155,5 @@
 
   :host {
     --el-kanban-column-min: 85%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .el-kanban__chevron {
-    transition: none;
   }
 }

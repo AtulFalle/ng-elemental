@@ -1,0 +1,35 @@
+<div class="el-kanban__lane-header">
+  <div class="el-kanban__lane-label">
+    @if (collapsible()) {
+    <button
+      type="button"
+      class="el-kanban__toggle"
+      [attr.aria-label]="title() + ' lane'"
+      [attr.aria-expanded]="!collapsed()"
+      [attr.aria-controls]="controls()"
+      (click)="toggleClick.emit()"
+    >
+      <svg
+        class="el-kanban__chevron"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M4 6l4 4 4-4" />
+      </svg>
+    </button>
+    }
+    <div
+      class="el-kanban__lane-title"
+      role="heading"
+      [attr.aria-level]="headingLevel()"
+      [id]="headingId()"
+    >
+      {{ title() }}
+    </div>
+    <span class="el-kanban__count">
+      <span aria-hidden="true">{{ count() }}</span>
+      <span class="el-kanban__sr-only">{{ countLabel() }}</span>
+    </span>
+  </div>
+</div>

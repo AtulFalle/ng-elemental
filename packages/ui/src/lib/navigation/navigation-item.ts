@@ -18,6 +18,7 @@ import {
   EL_NAV_ITEM,
   type ElNavItemLevel,
 } from './navigation.token';
+import { ElNavItemBody } from './navigation-item-body';
 
 const NESTED_CONTROL =
   'a, button, input, select, textarea, el-button, el-chip, el-slide-toggle, el-checkbox, [href]';
@@ -33,7 +34,7 @@ export class ElNavSublabelSlot {}
 
 @Component({
   selector: 'el-nav-item',
-  imports: [NgTemplateOutlet, ElIcon],
+  imports: [NgTemplateOutlet, ElIcon, ElNavItemBody],
   templateUrl: './navigation-item.html',
   styleUrl: './navigation-item.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
