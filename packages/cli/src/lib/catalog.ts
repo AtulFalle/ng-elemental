@@ -142,7 +142,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     npmDependencies: [],
     docsPath: '/components/input-group',
     category: 'components',
+  },  {
+    name: 'otp-input',
+    kind: 'component',
+    title: 'One-time Code',
+    description:
+      'Boxes for a one-time code from SMS or an authenticator app, with one real input behind them so paste, autocomplete="one-time-code" autofill on iOS and Android, and screen readers see one field. length, digits or alphanumeric, an optional dash between groups and a completed output. Works with signal, reactive and template-driven forms.',
+    keywords: ['otp', 'one-time code', 'one time password', 'verification code', '2fa', 'two-factor', 'pin', 'sms code', 'authenticator'],
+    selectors: ['el-otp-input'],
+    classNames: ['ElOtpInput'],
+    usage:
+      '<el-otp-input [separatorAfter]="3" (completed)="verify($event)" />',
+    registryDependencies: ['field'],
+    npmDependencies: [],
+    docsPath: '/components/otp-input',
+    category: 'components',
   },
+
   {
     name: 'textarea',
     kind: 'component',

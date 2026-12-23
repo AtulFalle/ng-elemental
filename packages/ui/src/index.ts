@@ -53,6 +53,12 @@ export {
   ElInputGroupAddon,
 } from './lib/input-group/input-group';
 export {
+  cleanOtp,
+  ElOtpInput,
+  type ElOtpInputError,
+  type ElOtpCharacters,
+} from './lib/otp-input/otp-input';
+export {
   ElTextarea,
   clampTextareaHeight,
   type ElTextareaResize,

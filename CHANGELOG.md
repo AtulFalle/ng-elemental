@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElOtpInput` (`el-otp-input`, `add otp-input`): boxes for a one-time code from SMS or an authenticator app. One real input lies behind the boxes, so pasting a whole code (with spaces or a dash) fills it, `autocomplete="one-time-code"` autofill works on iOS and Android, and screen readers hear one field. `length`, `characters` (`digits` or `alphanumeric`), `separatorAfter` and a `completed` output; works with signal, reactive and template-driven forms (N4).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 
 ### Fixed

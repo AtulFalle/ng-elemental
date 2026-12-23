@@ -88,6 +88,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/input-group-doc').then((m) => m.InputGroupDocPage),
       },
       {
+        path: 'components/otp-input',
+        loadComponent: () =>
+          import('./docs/pages/otp-input-doc').then((m) => m.OtpInputDocPage),
+      },
+      {
         path: 'components/textarea',
         loadComponent: () =>
           import('./docs/pages/textarea-doc').then((m) => m.TextareaDocPage),
