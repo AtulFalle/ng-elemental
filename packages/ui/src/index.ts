@@ -213,6 +213,11 @@ export {
 } from './lib/chart/chart-tooltip';
 export { ElChartTable } from './lib/chart/chart-table';
 export {
+  ElSparkline,
+  type ElSparklineFormat,
+  type ElSparklineType,
+} from './lib/chart/sparkline';
+export {
   areaPath,
   bandIndexAt,
   bandScale,

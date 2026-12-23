@@ -5,6 +5,7 @@ import {
   type ElChartDatum,
   type ElChartSeries,
 } from '@ng-elemental/ui/chart/chart';
+import { ElSparkline } from '@ng-elemental/ui/chart/sparkline';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -25,6 +26,7 @@ const euroFormat = new Intl.NumberFormat('en-GB', {
   imports: [
     RouterLink,
     ElChart,
+    ElSparkline,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -413,6 +415,65 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
       type: 'string',
       default: "'No data to show'",
       description: 'Shown in place of the plot when data is empty.',
+    },
+  ];
+
+  protected readonly signupTrend = [61, 58, 70, 74, 69, 81, 88, 84, 92, 97, 95, 104, 109, 112];
+  protected readonly revenueTrend = [
+    2100, 2350, 1980, 2400, 2620, 2580, 2900, 3050, 2870, 3120, 3300, 3260, 3480, 3610,
+  ];
+  protected readonly refundTrend = [3, 1, 4, 2, 0, 5, 2, 1, 3, 6, 2, 1, 0, 2];
+
+  protected readonly sparklineCode = `<el-sparkline label="Daily sign-ups, last 14 days" [data]="signups" />
+
+<el-sparkline type="area" label="Daily revenue, last 14 days"
+  [data]="revenue" [valueFormat]="euro" />
+
+<el-sparkline type="bar" label="Refunds per day, last 14 days"
+  [data]="refunds" color="var(--el-color-chart-2)" />
+
+<!-- In a stat -->
+<el-stat label="Sign-ups" value="112" delta="+84%">
+  <el-sparkline elStatChart label="Daily sign-ups" [data]="signups" />
+</el-stat>`;
+
+  protected readonly sparklineProps: PropDefinition[] = [
+    {
+      name: 'data',
+      type: 'readonly (number | null)[]',
+      default: '',
+      description: 'The values in order, required. A null leaves a gap.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '',
+      description:
+        'What the values are, required. Starts the accessible name, which goes on with the first, last, lowest and highest value.',
+    },
+    {
+      name: 'type',
+      type: "'line' | 'area' | 'bar'",
+      default: "'line'",
+      description: 'Bars start at zero; a line or area spans the lowest to the highest value.',
+    },
+    {
+      name: 'height',
+      type: 'number',
+      default: '32',
+      description: 'Height in pixels. The width follows the container.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: "''",
+      description: 'Any CSS colour. Defaults to --el-color-chart-1.',
+    },
+    {
+      name: 'valueFormat',
+      type: '((value: number) => string) | null',
+      default: 'null',
+      description: 'Formats the numbers in the accessible name. Defaults to the app locale.',
     },
   ];
 

@@ -205,8 +205,9 @@ export const COMPONENT_REGISTRY = [
       'chart-legend.{ts,html,scss}',
       'chart-tooltip.{ts,html,scss}',
       'chart-table.{ts,html,scss}',
+      'sparkline.{ts,html,scss}',
     ],
-    requiredBasenames: ['scale', 'chart', 'chart-legend', 'chart-tooltip', 'chart-table'],
+    requiredBasenames: ['scale', 'chart', 'chart-legend', 'chart-tooltip', 'chart-table', 'sparkline'],
   },
   {
     name: 'container',

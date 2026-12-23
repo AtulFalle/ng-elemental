@@ -1,0 +1,37 @@
+:host(.el-sparkline) {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 3rem;
+}
+
+.el-sparkline {
+  &__svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    forced-color-adjust: none;
+
+    &:dir(rtl) {
+      transform: scaleX(-1);
+    }
+  }
+
+  &__line {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__area {
+    fill: currentcolor;
+    fill-opacity: 0.16;
+  }
+
+  &__bar {
+    fill: currentcolor;
+  }
+}

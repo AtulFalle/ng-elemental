@@ -468,10 +468,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Chart',
     description:
-      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side or stacked; a time axis with round dates; stays smooth with 1,000 points. Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8. scale.ts exports the scale, tick and path functions for your own charts.',
-    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'area chart', 'stacked bar', 'time series', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
-    selectors: ['el-chart', 'el-chart-legend', 'el-chart-tooltip', 'el-chart-table'],
-    classNames: ['ElChart', 'ElChartLegend', 'ElChartTooltip', 'ElChartTable'],
+      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side or stacked; a time axis with round dates; stays smooth with 1,000 points. el-sparkline is a small line, area or bar trend for the slot of el-stat. Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8. scale.ts exports the scale, tick and path functions for your own charts.',
+    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'area chart', 'stacked bar', 'time series', 'sparkline', 'trend', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
+    selectors: ['el-chart', 'el-chart-legend', 'el-chart-tooltip', 'el-chart-table', 'el-sparkline'],
+    classNames: ['ElChart', 'ElChartLegend', 'ElChartTooltip', 'ElChartTable', 'ElSparkline'],
     usage: `<el-chart
   label="Invoices paid per month"
   [data]="months"

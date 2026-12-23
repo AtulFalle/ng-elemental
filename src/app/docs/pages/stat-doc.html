@@ -187,31 +187,22 @@
             iconStart="more"
             ariaLabel="Signups options"
           />
-          <svg
+          <el-sparkline
             elStatChart
-            viewBox="0 0 100 24"
-            width="100%"
-            height="32"
-            preserveAspectRatio="none"
-            role="img"
-            aria-label="Daily signups, rising from 61 to 112"
-            style="display: block; color: var(--el-color-primary)"
-          >
-            <polyline
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              vector-effect="non-scaling-stroke"
-              points="0,20 16,18 33,19 50,14 66,12 83,8 100,4"
-            />
-          </svg>
+            type="area"
+            label="Daily signups, last 7 days"
+            [data]="dailySignups"
+          />
         </el-stat>
       </div>
       <ng-template #standards>
         <p>
           <code>[elStatChart]</code> goes under the delta and
-          <code>[elStatAction]</code> sits beside the label. Any chart works;
-          give it <code>role="img"</code> and a label that states the trend.
+          <code>[elStatAction]</code> sits beside the label.
+          <a routerLink="/docs/components/chart" fragment="sparkline">el-sparkline</a>
+          fits the slot and tells screen readers the trend. Any other chart
+          works too; give it <code>role="img"</code> and a label that states
+          the trend.
         </p>
       </ng-template>
     </app-docs-example>

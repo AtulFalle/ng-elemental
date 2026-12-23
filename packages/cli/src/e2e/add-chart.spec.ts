@@ -36,7 +36,14 @@ describe('add chart e2e', () => {
       expect(scale).toContain('export function niceTicks');
       expect(scale).toContain('export function chartColor');
 
-      for (const part of ['chart-legend', 'chart-tooltip', 'chart-table']) {
+      const sparkline = await readFile(
+        componentUiPath(tmp, 'chart', 'sparkline.ts'),
+        'utf8',
+      );
+      expect(sparkline).toContain("selector: 'el-sparkline'");
+      expect(sparkline).toContain("from './scale'");
+
+      for (const part of ['chart-legend', 'chart-tooltip', 'chart-table', 'sparkline']) {
         for (const ext of ['ts', 'html', 'scss']) {
           expect(
             existsSync(componentUiPath(tmp, 'chart', `${part}.${ext}`)),

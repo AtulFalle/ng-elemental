@@ -1,0 +1,15 @@
+<svg
+  class="el-sparkline__svg"
+  aria-hidden="true"
+  focusable="false"
+  preserveAspectRatio="none"
+  [attr.viewBox]="'0 0 ' + width + ' ' + height()"
+>
+  @if (type() === 'bar') {
+  <path class="el-sparkline__bar" [attr.d]="bars()" />
+  } @else { @if (type() === 'area') {
+  <path class="el-sparkline__area" [attr.d]="area()" />
+  }
+  <path class="el-sparkline__line" [attr.d]="line()" />
+  }
+</svg>

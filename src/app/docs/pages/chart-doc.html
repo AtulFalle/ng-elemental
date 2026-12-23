@@ -257,6 +257,45 @@
   </section>
 
   <section>
+    <h2 id="sparkline">A trend beside a number</h2>
+    <p class="docs-page__section-lead">
+      <code>el-sparkline</code> draws a list of numbers as a small line, area
+      or bar chart with no axes, as wide as its container. It fits the
+      <code>elStatChart</code> slot of
+      <a routerLink="/docs/components/stat">Stat</a>. Screen readers hear one
+      sentence: the label, the first and last value, the low and the high.
+    </p>
+    <app-docs-example [code]="sparklineCode">
+      <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--el-space-6); inline-size: 100%"
+      >
+        <div style="display: grid; gap: var(--el-space-2)">
+          <span style="color: var(--el-color-on-surface-variant)">Sign-ups</span>
+          <el-sparkline label="Daily sign-ups, last 14 days" [data]="signupTrend" />
+        </div>
+        <div style="display: grid; gap: var(--el-space-2)">
+          <span style="color: var(--el-color-on-surface-variant)">Revenue</span>
+          <el-sparkline
+            type="area"
+            label="Daily revenue, last 14 days"
+            [data]="revenueTrend"
+            [valueFormat]="euro"
+          />
+        </div>
+        <div style="display: grid; gap: var(--el-space-2)">
+          <span style="color: var(--el-color-on-surface-variant)">Refunds</span>
+          <el-sparkline
+            type="bar"
+            label="Refunds per day, last 14 days"
+            [data]="refundTrend"
+            color="var(--el-color-chart-2)"
+          />
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="your-own-chart">Building your own chart</h2>
     <p class="docs-page__section-lead">
       <code>scale.ts</code> has the functions <code>el-chart</code> uses. They
@@ -282,6 +321,8 @@
     <app-props-table [props]="tooltipProps" />
     <h3>el-chart-table inputs</h3>
     <app-props-table [props]="tableProps" />
+    <h3>el-sparkline inputs</h3>
+    <app-props-table [props]="sparklineProps" />
     <h3>Functions in scale.ts</h3>
     <app-props-table [props]="scaleFunctions" />
   </section>
