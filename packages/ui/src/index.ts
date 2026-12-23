@@ -358,6 +358,11 @@ export {
   type ElChatMessageStatus,
 } from './lib/chat/chat-message';
 export {
+  ElChatInput,
+  ElChatInputActions,
+  ElChatInputAttachments,
+} from './lib/chat/chat-input';
+export {
   ElFileUpload,
   type ElFileUploadSize,
   type ElFileUploadError,

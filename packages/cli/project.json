@@ -540,6 +540,11 @@
             "output": "registry/chat"
           },
           {
+            "glob": "chat-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
+          },
+          {
             "glob": "chat.token.ts",
             "input": "packages/ui/src/lib/chat",
             "output": "registry/chat"
