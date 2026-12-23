@@ -258,6 +258,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),
       },
       {
+        path: 'components/chart',
+        loadComponent: () =>
+          import('./docs/pages/chart-doc').then((m) => m.ChartDocPage),
+      },
+      {
         path: 'components/split-text',
         loadComponent: () =>
           import('./docs/pages/split-text-doc').then((m) => m.SplitTextDocPage),

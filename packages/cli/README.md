@@ -155,6 +155,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `key-value` | `el-key-value`, `el-key-value-item` | `ElKeyValue`, `ElKeyValueItem` |
 | `card` | `el-card` | `ElCard` |
 | `stat` | `el-stat` | `ElStat` |
+| `chart` | `el-chart`, `el-chart-legend`, `el-chart-tooltip`, `el-chart-table` | `ElChart`, `ElChartLegend`, `ElChartTooltip`, `ElChartTable` |
 | `container` | `el-container` | `ElContainer` |
 | `stack` | `el-stack` | `ElStack` |
 | `grid` | `el-grid` | `ElGrid` |
