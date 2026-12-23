@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElTagInput` (`el-tag-input`, `add tag-input`): several short values in one field, such as email recipients, labels or skills, shown as `el-chip`s. Enter, a comma or a pasted list adds tags and Backspace in the empty box removes the last one; the arrow keys move between tags and Delete removes the focused one, and added and removed tags are read out. `max`, `allowDuplicates`, a `validate` function whose reason is read out, and optional `suggestions`; works with signal, reactive and template-driven forms (N5).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 
 ### Fixed

@@ -140,6 +140,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `input` | `el-input` | `ElInput` |
 | `input-group` | `el-input-group` | `ElInputGroup`, `ElInputGroupAddon` |
 | `textarea` | `el-textarea` | `ElTextarea` |
+| `tag-input` | `el-tag-input` | `ElTagInput` |
 | `checkbox` | `el-checkbox` | `ElCheckbox` |
 | `slide-toggle` | `el-slide-toggle` | `ElSlideToggle` |
 | `radio` | `el-radio-group`, `el-radio` | `ElRadioGroup`, `ElRadio` |

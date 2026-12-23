@@ -79,6 +79,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Select', path: '/docs/components/select', group: 'Forms' },
   { label: 'Slide Toggle', path: '/docs/components/slide-toggle', group: 'Forms' },
   { label: 'Slider', path: '/docs/components/slider', group: 'Forms' },
+  { label: 'Tag Input', path: '/docs/components/tag-input', group: 'Forms' },
   { label: 'Textarea', path: '/docs/components/textarea', group: 'Forms' },
 
   { label: 'Attachment', path: '/docs/components/attachment', group: 'Data display' },

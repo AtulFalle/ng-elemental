@@ -71,6 +71,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['textarea'],
   },
   {
+    name: 'tag-input',
+    assetGlobs: ['tag-input.{ts,html,scss}'],
+    requiredBasenames: ['tag-input'],
+  },
+  {
     name: 'checkbox',
     assetGlobs: ['checkbox.{ts,html,scss}'],
     requiredBasenames: ['checkbox'],

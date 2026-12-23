@@ -1,0 +1,251 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Tag Input</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Several short values in one field: email recipients, issue labels, skills
+      on a profile. Each value becomes a chip as soon as you press Enter or type
+      a comma, and a pasted list becomes one chip per line.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack">
+      <el-field
+        label="To"
+        description="Only northwind.io addresses can be invited."
+      >
+        <el-tag-input
+          placeholder="name@northwind.io"
+          [validate]="workEmail"
+          [(value)]="recipients"
+          (rejected)="lastRejected.set($event.message)"
+          (added)="lastRejected.set('')"
+        />
+      </el-field>
+      <p class="docs-page__section-lead" role="status">
+        {{ lastRejected() || 'Paste a few addresses separated by commas, or try
+        one at gmail.com.' }}
+      </p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Adds <code>chip</code>, <code>icon</code> and <code>field</code>
+            too, which it imports.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, next to the
+                <code>chip</code> and <code>field</code> folders.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Bind an array of strings with <code>[(value)]</code>. Enter, a comma or a
+      semicolon adds what is in the box; Backspace in the empty box removes the
+      last tag. Spaces around a tag are dropped, spaces inside it are kept.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="suggestions">Suggestions and a limit</h2>
+    <p class="docs-page__section-lead">
+      <code>suggestions</code> opens a list under the field while you type.
+      Arrow Down and Arrow Up move through it and Enter adds the highlighted
+      value; text that matches nothing is still added as typed. With
+      <code>max</code>, a fifth label here is refused and the reason is read
+      out.
+    </p>
+    <app-docs-example [code]="suggestionsCode">
+      <div class="docs-stack">
+        <el-field label="Labels">
+          <el-tag-input
+            placeholder="Add a label"
+            max="4"
+            [suggestions]="allLabels"
+            [(value)]="labels"
+          />
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="read-only">Read-only</h2>
+    <p class="docs-page__section-lead">
+      A read-only field shows the tags without remove buttons, for a profile
+      someone else is looking at.
+    </p>
+    <app-docs-example [code]="readOnlyCode">
+      <el-field label="Skills">
+        <el-tag-input readOnly [value]="skills()" />
+      </el-field>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      The value is a <code>string[]</code>, so <code>minLength</code> and
+      <code>maxLength</code> count tags. Press Publish with no topics.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack" novalidate (submit)="publish($event)">
+        <el-field label="Topics" description="Press Enter after each topic.">
+          <el-tag-input placeholder="Add a topic" [formField]="post.topics" />
+        </el-field>
+        <div>
+          <el-button type="submit">Publish</el-button>
+        </div>
+        <p class="docs-page__section-lead" role="status">{{ published() }}</p>
+      </form>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: editing a tag in place (remove it and type it again),
+      reordering tags by dragging, and loading suggestions from a server as you
+      type (update <code>suggestions</code> from <code>valueChange</code> on
+      your side).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-tag-input inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> (<code>string[]</code>) with each change,
+      <code>added</code> and <code>removed</code> (<code>string</code>) for each
+      tag the user adds or removes, <code>rejected</code> (<code
+        >{{ '{' }} tag, reason, message {{ '}' }}</code
+      >, where reason is <code>'duplicate'</code>, <code>'max'</code> or
+      <code>'invalid'</code>), and <code>touch</code> when focus leaves the
+      field.
+    </p>
+    <h3>Methods and functions</h3>
+    <p>
+      <code>add(...tags)</code> adds tags with the same checks as typing and
+      returns the ones that were added; <code>removeAt(index)</code> removes
+      one; <code>focus()</code> puts the caret in the box.
+      <code>splitTags(text)</code> splits text on commas, semicolons, tabs and
+      new lines the way a paste is split.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The field is one tab stop. The text box is named by the
+        <code>el-field</code> label or <code>ariaLabel</code>, and its
+        description tells screen reader users how to add and remove tags.
+      </li>
+      <li>
+        The tags are a list of buttons, reached with the arrow keys. Each remove
+        button is named "Remove" and the tag, and can be clicked.
+      </li>
+      <li>
+        Added, removed and refused tags are announced in a polite live region.
+        Change the messages with the <code>…Message</code> inputs.
+      </li>
+      <li>
+        With <code>suggestions</code> the text box is a combobox: the
+        highlighted option is set with <code>aria-activedescendant</code> and
+        marked with a bar at its start edge as well as a background.
+      </li>
+      <li>
+        In right-to-left pages the tags sit on the right, so Arrow Right moves
+        to them.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>,</kbd> or <kbd>;</kbd></td>
+          <td>Adds the text in the box, or the highlighted suggestion.</td>
+        </tr>
+        <tr>
+          <td><kbd>Backspace</kbd> in the empty box</td>
+          <td>Removes the last tag.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd> at the start of the box, <kbd>Home</kbd></td>
+          <td>Moves to the last tag, or the first.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd> / <kbd>→</kbd> on a tag</td>
+          <td>Moves between tags; past the last one, back to the box.</td>
+        </tr>
+        <tr>
+          <td><kbd>Delete</kbd> or <kbd>Backspace</kbd> on a tag</td>
+          <td>Removes that tag.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd> / <kbd>↑</kbd>, <kbd>Esc</kbd></td>
+          <td>Moves through the suggestions, or closes them.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Field: <code>--el-color-surface</code>,
+        <code>--el-color-outline-variant</code>,
+        <code>--el-color-outline</code> (hover), <code>--el-radius-xs</code>
+      </li>
+      <li>
+        Focus and error: <code>--el-color-primary</code>,
+        <code>--el-border-width-thick</code>, <code>--el-color-error</code>
+      </li>
+      <li>
+        Suggestions: <code>--el-shadow-3</code>, <code>--el-color-hover</code>
+      </li>
+      <li>
+        Tags: the <code>el-chip</code> tokens. Text: <code>--el-font-sans</code>
+      </li>
+    </ul>
+  </section>
+</article>

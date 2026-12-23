@@ -160,6 +160,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'tag-input',
+    kind: 'component',
+    title: 'Tag Input',
+    description:
+      'Several short values in one field, such as email recipients, labels or skills, shown as chips. Enter, a comma or paste adds tags and Backspace removes the last; the arrow keys move between tags and Delete removes one. max, allowDuplicates, a validate function and optional suggestions; added and removed tags are read out. Works with signal, reactive and template-driven forms.',
+    keywords: ['tag input', 'tags', 'chips input', 'multi value', 'recipients', 'labels', 'skills', 'token field', 'multiple emails'],
+    selectors: ['el-tag-input'],
+    classNames: ['ElTagInput'],
+    usage:
+      '<el-tag-input [(value)]="labels" [suggestions]="allLabels" max="5" placeholder="Add a label" />',
+    registryDependencies: ['chip', 'field'],
+    npmDependencies: [],
+    docsPath: '/components/tag-input',
+    category: 'components',
+  },
+  {
     name: 'checkbox',
     kind: 'component',
     title: 'Checkbox',
