@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- MCP: every catalog answer (`search_components`, `list_components`, `get_component`, `install_components`) ends with the catalog version. The hosted server checks the `latest` `@ng-elemental/cli` on npm once an hour. It marks components the published CLI does not have yet with `"published": false` and warns that `add` fails for them until the next release
 - CLI: `update` lists the copied components that have a newer version, and which of their files you changed. `update <name>` (or `--all`) replaces the files you never edited in one step; for a file you edited it prints the difference and keeps your version unless you answer yes or pass `--force`. `--dry-run` prints every difference. `add` and `init` now write `elemental-lock.json` with the CLI version and a SHA-256 hash of every copied file
 - Docs: a Fonts page (`/docs/fonts`) with recipes for a font file in your project, an npm font package, a hosted font, a separate heading font and a font for one component, and how overlays read the font from `:root`. The theme generator has a Font field: pick a preset or type a stack, see it across the site, and Copy CSS includes the `--el-font-sans` line
 - `--el-font-heading`: typography headings and the titles of `el-card`, `el-dialog`, `el-sheet`, `el-drawer` and `el-empty-state` read it, falling back to `--el-font-sans`. It is unset by default, so setting `--el-font-sans` on one section also changes that section's headings

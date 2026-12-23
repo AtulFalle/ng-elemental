@@ -56,6 +56,15 @@
       <code>init_project</code> has no effect on your project. Run
       <code>npx &#64;ng-elemental/cli init</code> yourself.
     </p>
+    <p>
+      Every catalog answer ends with the catalog version. The hosted server compares its
+      catalog with the latest <code>&#64;ng-elemental/cli</code> on npm (checked once an
+      hour). A component the published CLI doesn't have yet gets
+      <code>"published": false</code>, and the answer warns that
+      <code>npx &#64;ng-elemental/cli add</code> fails for it until the next release:
+    </p>
+    <app-code-block [code]="catalogStatusExample" />
+    <pre class="docs-guide-output" appScrollFocus="Catalog version in an answer">{{ catalogStatusOutput }}</pre>
   </section>
 
   <section>

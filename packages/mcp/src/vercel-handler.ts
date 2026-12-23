@@ -1,5 +1,9 @@
 import { createMcpHandler } from '@modelcontextprotocol/server';
+import { fetchPublishedCli, setPublishedCliLookup } from './lib/published';
 import { createNgElementalServer } from './lib/server';
+
+// Deployed from master, so the catalog can be ahead of the published CLI.
+setPublishedCliLookup(() => fetchPublishedCli());
 
 /**
  * ESM HTTP handler bundled to api/mcp.mjs for Vercel.
