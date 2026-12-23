@@ -51,7 +51,7 @@
     border: none;
     border-radius: var(--el-radius-xs);
     background: transparent;
-    color: var(--el-color-on-surface-variant);
+    color: var(--el-nav-muted, var(--el-color-on-surface-variant));
     cursor: pointer;
 
     &:disabled {
@@ -134,6 +134,12 @@
   }
 
   &--soft &__control--active {
+    --el-nav-muted: color-mix(
+      in srgb,
+      var(--el-color-on-secondary-container) 78%,
+      transparent
+    );
+
     background: var(--el-color-secondary-container);
     color: var(--el-color-on-secondary-container);
     font-weight: 600;
@@ -166,7 +172,7 @@
     align-items: center;
     justify-content: center;
     width: var(--el-nav-leading-size);
-    color: var(--el-color-on-surface-variant);
+    color: var(--el-nav-muted, var(--el-color-on-surface-variant));
 
     &:empty {
       display: none;
@@ -192,7 +198,7 @@
 
   &__sublabel {
     overflow: hidden;
-    color: var(--el-color-on-surface-variant);
+    color: var(--el-nav-muted, var(--el-color-on-surface-variant));
     font-size: var(--el-nav-sublabel-size);
     font-weight: 400;
     line-height: 1.4;
@@ -210,7 +216,7 @@
     margin-inline-start: auto;
     padding: 0.0625rem 0.375rem;
     border-radius: var(--el-radius-xs);
-    color: var(--el-color-on-surface-variant);
+    color: var(--el-nav-muted, var(--el-color-on-surface-variant));
     font-size: 0.6875rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -236,21 +242,13 @@
     }
   }
 
-  &--disabled &__label,
-  &--disabled &__sublabel,
-  &--disabled &__leading,
-  &--disabled &__chevron {
-    color: var(--el-color-disabled);
+  // The chevron, icon, sublabel and badge read --el-nav-muted.
+  &--disabled {
+    --el-nav-muted: var(--el-color-disabled);
   }
 
-  &--soft &__control--active &__sublabel,
-  &--soft &__control--active &__leading,
-  &--soft &__control--active &__badge:not(:has([elNavBadge='new'])) {
-    color: color-mix(
-      in srgb,
-      var(--el-color-on-secondary-container) 78%,
-      transparent
-    );
+  &--disabled &__label {
+    color: var(--el-color-disabled);
   }
 
   &__actions {

@@ -112,26 +112,14 @@
     --el-chip-on-accent: var(--el-color-on-info-container);
   }
 
-  &--success#{&}--outlined,
-  &--error#{&}--outlined,
-  &--warning#{&}--outlined,
-  &--info#{&}--outlined {
+  &--tone#{&}--outlined {
     border-color: var(--el-chip-accent);
     color: var(--el-chip-accent);
   }
 
-  &--success#{&}--filled,
-  &--success#{&}--selected,
-  &--success#{&}--elevated,
-  &--error#{&}--filled,
-  &--error#{&}--selected,
-  &--error#{&}--elevated,
-  &--warning#{&}--filled,
-  &--warning#{&}--selected,
-  &--warning#{&}--elevated,
-  &--info#{&}--filled,
-  &--info#{&}--selected,
-  &--info#{&}--elevated {
+  &--tone#{&}--filled,
+  &--tone#{&}--selected,
+  &--tone#{&}--elevated {
     border-color: transparent;
     background: var(--el-chip-accent-container);
     color: var(--el-chip-on-accent);
@@ -146,14 +134,8 @@
     background: color-mix(in srgb, var(--el-color-primary) 12%, transparent);
   }
 
-  &--success#{&}--filled:not(.el-chip--disabled):hover,
-  &--success#{&}--selected:not(.el-chip--disabled):hover,
-  &--error#{&}--filled:not(.el-chip--disabled):hover,
-  &--error#{&}--selected:not(.el-chip--disabled):hover,
-  &--warning#{&}--filled:not(.el-chip--disabled):hover,
-  &--warning#{&}--selected:not(.el-chip--disabled):hover,
-  &--info#{&}--filled:not(.el-chip--disabled):hover,
-  &--info#{&}--selected:not(.el-chip--disabled):hover {
+  &--tone#{&}--filled:not(.el-chip--disabled):hover,
+  &--tone#{&}--selected:not(.el-chip--disabled):hover {
     background: color-mix(
       in srgb,
       var(--el-chip-accent) 12%,

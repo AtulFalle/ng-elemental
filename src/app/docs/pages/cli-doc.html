@@ -139,6 +139,27 @@
   </section>
 
   <section>
+    <h2 id="check-a-project">Check a project</h2>
+    <app-docs-snippet [code]="verifyCode" />
+    <p>
+      <code>verify</code> reads <code>elemental.json</code> and
+      <code>elemental-lock.json</code> and checks every component in your folder: files
+      that were copied and are gone, components it imports that are not there, npm
+      packages missing from <code>package.json</code>, a stylesheet that does not load
+      the theme, and <code>--el-*</code> tokens a component reads that your theme does
+      not define yet. Each problem comes with the command that fixes it:
+    </p>
+    <pre class="docs-guide-output" appScrollFocus="Command output">{{ verifyOutput }}</pre>
+    <p>
+      Files you changed, newer versions and components the lock file does not track are
+      listed as notes. They do not fail the check. When there is a problem the command
+      exits with code 1, so it can run in CI. <code>--json</code> prints the same report
+      for scripts:
+    </p>
+    <app-code-block [code]="verifyJson" />
+  </section>
+
+  <section>
     <h2 id="list-components">See what you can add</h2>
     <app-docs-snippet [code]="listCode" />
     <p>
