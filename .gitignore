@@ -55,3 +55,6 @@ vitest.config.*.timestamp*
 
 # Local development plans and specs (not for the public repo)
 docs/superpowers/
+# Vitest browser mode failure output
+__screenshots__/
+.vitest-attachments/

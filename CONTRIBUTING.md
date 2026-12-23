@@ -71,6 +71,9 @@ npx nx run-many -t lint
 
 # CLI end-to-end tests (local Verdaccio + temp consumer app)
 npx nx test cli
+
+# Library unit tests (Node, plus TestBed in headless Chromium)
+npx nx test ui
 ```
 
 After building the CLI, you can run it locally against an Angular app:
@@ -218,6 +221,20 @@ npx nx storybook ng-elemental
 ```
 
 Chromatic runs automatically on PRs that change `packages/ui`, `.storybook`, or `chromatic.config.json`. Review visual diffs in Chromatic and accept them before merging.
+
+## Unit tests
+
+Story play tests check what a reader sees. Unit tests are for logic and keyboard behaviour that should fail fast, without Storybook. They sit next to the code:
+
+- `*.spec.ts` runs in Node (the `ui` Vitest project). Use it for plain functions such as `datepicker/date.ts` or `applyInputMask`.
+- `*.dom.spec.ts` runs components in Angular's `TestBed` in headless Chromium (the `ui-dom` project). Press real keys with the helpers in `packages/ui/src/test/keyboard.ts` (`press`, `settle`, `parkPointer`) and check focus, `aria-*` and the model value. `select`, `autocomplete` and `menu` have examples.
+
+```sh
+npx nx test ui                                           # both projects
+npx vitest run --config packages/ui/vitest.config.mts --project ui   # Node only
+```
+
+`nx test ui` installs Playwright's Chromium first when it is missing, so it runs in CI as part of `nx affected -t test`. Spec files are never copied by the CLI.
 
 ## Linting and style
 

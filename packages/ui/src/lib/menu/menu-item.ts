@@ -156,8 +156,13 @@ export class ElMenuItem {
     if (this.isDisabled()) {
       return;
     }
-    this.selected.emit();
     const persist = this.type() === 'checkbox' || this.type() === 'radio';
-    this.menu.activateLeaf(!persist);
+    if (persist) {
+      this.selected.emit();
+      return;
+    }
+    // Close and focus the trigger first, so a dialog opened from `selected` returns focus there.
+    this.menu.activateLeaf(true);
+    this.selected.emit();
   }
 }

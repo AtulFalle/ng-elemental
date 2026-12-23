@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `nx test ui`: unit tests for the library. `*.spec.ts` runs in Node (dates and the input mask), and `*.dom.spec.ts` runs components in `TestBed` in headless Chromium (keyboard behaviour of select, autocomplete and menu). It runs in CI with `nx affected -t test`
 - MCP: every catalog answer (`search_components`, `list_components`, `get_component`, `install_components`) ends with the catalog version. The hosted server checks the `latest` `@ng-elemental/cli` on npm once an hour. It marks components the published CLI does not have yet with `"published": false` and warns that `add` fails for them until the next release
 - CLI: `verify` checks a project and prints each problem with the command that fixes it: no `elemental.json`, no theme, a global stylesheet that does not load the tokens, copied files or component folders that are gone, component dependencies that are not in the folder, npm packages missing from `package.json`, and `--el-*` tokens a component reads that the theme does not define yet. Files you changed, newer versions and untracked components are listed as notes. It exits with code 1 when there is a problem, and `--json` prints the report for CI
 - Docs: a Forms guide (`/docs/forms`) with one sign-up form built with signal forms, reactive forms and template-driven forms, each one live next to its code. It covers which value each control binds, labels and messages with `el-field` (with a helper that gives reactive and template-driven errors the same words), errors from the server, and disabling the form while it is sent
@@ -77,6 +78,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ElMenu`: choosing an item (Enter, Space or a click) closes the menu and puts focus back on its trigger, as the ARIA menu button pattern asks. Focus used to drop to `<body>`. The menu now closes before `selected` fires, so a dialog opened from `selected` returns focus to the trigger when it closes
+- `ElAutocomplete`: removing an autocomplete while its list is open (navigating away, an `@if` turning false) no longer throws `NG0911: View has already been destroyed`
 - `ElSlider`: the value shown above the thumb (`showValue`) follows `--el-font-sans`. It sat inside the thumb's `<button>`, which does not inherit the font, so it was drawn in the browser's button font
 - `ElDatePicker` and `ElDateRangePicker`: picking a day or a time, picking the second day of a range, or closing the panel with Escape puts focus back on the trigger. Focus used to drop to the page when the panel closed
 

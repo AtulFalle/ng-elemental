@@ -189,12 +189,16 @@ export class ElMenu implements ElMenuContext, ElMenubarMenu {
     this.closePanel();
   }
 
-  closeTree(): void {
+  /** Closes this menu and its parents. With `returnFocus`, focus goes back to the top trigger. */
+  closeTree(returnFocus = false): void {
     if (this.parentMenu) {
-      this.parentMenu.closeTree();
+      this.parentMenu.closeTree(returnFocus);
       return;
     }
     this.closePanel();
+    if (returnFocus) {
+      this.focusTrigger();
+    }
   }
 
   onTriggerPointerEnter(): void {
@@ -211,7 +215,8 @@ export class ElMenu implements ElMenuContext, ElMenubarMenu {
 
   activateLeaf(closeTree: boolean): void {
     if (closeTree) {
-      this.closeTree();
+      // The item is hidden now; leave focus on the trigger, not on <body>.
+      this.closeTree(true);
     }
   }
 

@@ -19,6 +19,16 @@
         }
       ]
     },
+    "ensure-browser": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node tools/ensure-playwright-chromium.mjs"
+      }
+    },
+    "test": {
+      "dependsOn": ["ensure-browser"]
+    },
     "stylelint": {
       "executor": "nx:run-commands",
       "options": {

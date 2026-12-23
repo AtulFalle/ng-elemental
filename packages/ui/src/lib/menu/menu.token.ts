@@ -50,7 +50,7 @@ export interface ElMenuContext {
   toggle(): void;
   openPanel(focus?: 'first' | 'last'): void;
   close(): void;
-  closeTree(): void;
+  closeTree(returnFocus?: boolean): void;
   focusTrigger(): void;
   onTriggerPointerEnter(): void;
   onItemKeydown(event: KeyboardEvent): void;
