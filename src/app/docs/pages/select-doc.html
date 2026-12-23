@@ -200,9 +200,78 @@
       </div>
     </app-docs-example>
     <p class="docs-page__not-supported">
-      Not supported yet: Angular forms (bind <code>[(value)]</code> instead), typing a letter to
+      Not supported yet: typing a letter to
       jump to an option, a search box inside the list, non-string values, and flipping the list
       above the trigger near the bottom of the screen.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-select</code> works with Angular signal forms (<code>[formField]</code>), reactive
+      forms (<code>formControlName</code>, <code>[formControl]</code>) and template-driven forms
+      (<code>ngModel</code>) without a value accessor. With <code>multiple</code> the form value is
+      a <code>string[]</code>. The select counts as touched when its list closes or focus leaves
+      it, not when the list opens, so the error appears after a real attempt. Press Book with
+      nothing picked: focus moves to the first empty select.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-field-demo docs-page__narrow" novalidate (submit)="sendPickup($event)">
+        <div class="docs-stack">
+          <el-label id="ex-depot-label" required>Pickup depot</el-label>
+          <el-select
+            [formField]="pickup.depot"
+            placeholder="Choose a depot"
+            ariaLabelledby="ex-depot-label"
+            ariaLabel="Pickup depot"
+            [ariaDescribedby]="depotError() ? 'ex-depot-error' : ''"
+          >
+            <el-select-item value="rotterdam" label="Rotterdam port">Rotterdam port</el-select-item>
+            <el-select-item value="hamburg" label="Hamburg Waltershof">Hamburg Waltershof</el-select-item>
+            <el-select-item value="antwerp" label="Antwerp north">Antwerp north</el-select-item>
+          </el-select>
+          @if (depotError(); as message) {
+            <el-form-error id="ex-depot-error">{{ message }}</el-form-error>
+          }
+        </div>
+        <div class="docs-stack">
+          <el-label id="ex-docs-label" required>Documents on board</el-label>
+          <el-select
+            [formField]="pickup.documents"
+            multiple
+            placeholder="Choose documents"
+            ariaLabelledby="ex-docs-label"
+            ariaLabel="Documents on board"
+            [ariaDescribedby]="documentsError() ? 'ex-docs-error' : ''"
+          >
+            <el-select-item value="cmr" label="CMR note">CMR note</el-select-item>
+            <el-select-item value="invoice" label="Commercial invoice">Commercial invoice</el-select-item>
+            <el-select-item value="adr" label="ADR declaration">ADR declaration</el-select-item>
+          </el-select>
+          @if (documentsError(); as message) {
+            <el-form-error id="ex-docs-error">{{ message }}</el-form-error>
+          }
+        </div>
+        <div>
+          <el-button type="submit" size="sm">Book pickup</el-button>
+        </div>
+        @if (booked()) {
+          <p class="docs-page__section-lead" role="status">{{ booked() }}</p>
+        }
+      </form>
+    </app-docs-example>
+    <p>
+      Signal forms' <code>required()</code> does not treat an empty list as missing, so the
+      multiple select above uses <code>validate()</code>. Reactive and template-driven
+      <code>required</code> already count <code>[]</code> as empty. The same select in the other
+      two kinds of forms:
+    </p>
+    <app-code-block [code]="otherFormsCode" language="html" />
+    <p>
+      <code>reset()</code> on a reactive form writes <code>null</code> unless the control is
+      <code>nonNullable</code>; the select treats <code>null</code> as nothing picked and shows the
+      placeholder again.
     </p>
   </section>
 
@@ -218,6 +287,8 @@
     <p>
       <code>valueChange</code> (<code>string | string[]</code>) fires when an option is picked or
       unpicked. It is the change half of <code>[(value)]</code>.
+      <code>touch</code> fires when the list closes, or when focus leaves the closed select; forms
+      use it to mark it touched.
     </p>
     <h3>Content</h3>
     <ul>
@@ -231,6 +302,8 @@
     <p>
       <code>toggle(value)</code>, <code>selectAll()</code> and <code>unselectAll()</code> change the
       picked values in <code>multiple</code> mode. Reach them with a template reference.
+      <code>focus()</code> focuses the trigger. Signal forms call it from
+      <code>focusBoundControl()</code>.
     </p>
   </section>
 

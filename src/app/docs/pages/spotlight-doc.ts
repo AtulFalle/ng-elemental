@@ -51,9 +51,10 @@ import { PropsTable } from '../ui/props-table';
   templateUrl: './spotlight-doc.html',
   styleUrl: './page.scss',
   styles: `
-    .docs-spotlight-title {
+    .docs-page .docs-spotlight-title {
       margin: 0;
       font: 600 1rem/1.4 var(--el-font-sans);
+      letter-spacing: normal;
     }
 
     .docs-spotlight-text {

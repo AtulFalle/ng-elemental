@@ -59,9 +59,10 @@ const SHOE = `data:image/svg+xml,${encodeURIComponent(
       width: min(100%, 18rem);
     }
 
-    .docs-tilt-title {
+    .docs-page .docs-tilt-title {
       margin: 0;
       font: 600 1rem/1.4 var(--el-font-sans);
+      letter-spacing: normal;
     }
 
     .docs-tilt-text {

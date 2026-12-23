@@ -1,6 +1,13 @@
 import { JsonPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { form, FormField, required, validate } from '@angular/forms/signals';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElChip } from '@ng-elemental/ui/chip/chip';
 import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import { ElLabel } from '@ng-elemental/ui/label/label';
@@ -24,6 +31,8 @@ import { PropsTable } from '../ui/props-table';
   imports: [
     JsonPipe,
     RouterLink,
+    FormField,
+    ElButton,
     ElChip,
     ElFormError,
     ElLabel,
@@ -58,6 +67,41 @@ export class SelectDocPage {
   protected readonly timezone = signal<string | string[]>('Europe/Berlin');
   protected readonly ticketLabels = signal<string | string[]>(['billing', 'refund']);
   protected readonly region = signal<string | string[]>('');
+
+  private readonly pickupModel = signal({ depot: '', documents: [] as string[] });
+  protected readonly pickup = form(this.pickupModel, (path) => {
+    required(path.depot, { message: 'Choose where the driver collects the load.' });
+    validate(path.documents, ({ value }) =>
+      value().length > 0
+        ? undefined
+        : { kind: 'required', message: 'Choose at least one document.' },
+    );
+  });
+  protected readonly booked = signal('');
+  protected readonly depotError = computed(() => this.fieldError(this.pickup.depot()));
+  protected readonly documentsError = computed(() =>
+    this.fieldError(this.pickup.documents()),
+  );
+
+  protected sendPickup(event: Event): void {
+    event.preventDefault();
+    this.pickup().markAsTouched();
+    const first = this.pickup().errorSummary()[0];
+    if (first) {
+      first.fieldTree().focusBoundControl();
+      return;
+    }
+    const { depot, documents } = this.pickupModel();
+    this.booked.set(`Pickup booked at ${depot} with ${documents.length} document(s).`);
+  }
+
+  private fieldError(field: {
+    touched(): boolean;
+    invalid(): boolean;
+    errors(): readonly { message?: string }[];
+  }): string {
+    return field.touched() && field.invalid() ? (field.errors()[0]?.message ?? '') : '';
+  }
 
   protected readonly heroCode = `<el-label id="terms-label">Payment terms</el-label>
 <el-select [(value)]="terms" ariaLabelledby="terms-label" ariaLabel="Payment terms">
@@ -164,6 +208,64 @@ events = signal<string | string[]>(['paid', 'disputed']);`;
   <el-select-item value="team" label="Team">Team</el-select-item>
 </el-select>`;
 
+  protected readonly formCode = `<form novalidate (submit)="book($event)">
+  <el-label id="depot-label" required>Pickup depot</el-label>
+  <el-select
+    [formField]="pickup.depot"
+    placeholder="Choose a depot"
+    ariaLabelledby="depot-label" ariaLabel="Pickup depot"
+    [ariaDescribedby]="depotError() ? 'depot-error' : ''"
+  >
+    <el-select-item value="rotterdam" label="Rotterdam port">Rotterdam port</el-select-item>
+    <el-select-item value="hamburg" label="Hamburg Waltershof">Hamburg Waltershof</el-select-item>
+  </el-select>
+  @if (depotError(); as message) {
+    <el-form-error id="depot-error">{{ message }}</el-form-error>
+  }
+
+  <el-label id="docs-label" required>Documents on board</el-label>
+  <el-select [formField]="pickup.documents" multiple ariaLabelledby="docs-label" ariaLabel="Documents on board">
+    <el-select-item value="cmr" label="CMR note">CMR note</el-select-item>
+    <el-select-item value="invoice" label="Commercial invoice">Commercial invoice</el-select-item>
+  </el-select>
+
+  <el-button type="submit" size="sm">Book pickup</el-button>
+</form>
+
+// component
+import { form, FormField, required, validate } from '@angular/forms/signals';
+
+model = signal({ depot: '', documents: [] as string[] });
+pickup = form(this.model, (path) => {
+  required(path.depot, { message: 'Choose where the driver collects the load.' });
+  // required() does not count [] as missing
+  validate(path.documents, ({ value }) =>
+    value().length ? undefined : { kind: 'required', message: 'Choose at least one document.' },
+  );
+});
+depotError = computed(() => {
+  const field = this.pickup.depot();
+  return field.touched() && field.invalid() ? field.errors()[0]?.message ?? '' : '';
+});
+
+book(event: Event) {
+  event.preventDefault();
+  this.pickup().markAsTouched();
+  // Focus the first invalid select
+  this.pickup().errorSummary()[0]?.fieldTree().focusBoundControl();
+}`;
+
+  protected readonly otherFormsCode = `<!-- Reactive forms -->
+<form [formGroup]="pickup">
+  <el-select formControlName="depot" ariaLabel="Pickup depot">…</el-select>
+  <el-select formControlName="documents" multiple ariaLabel="Documents on board">…</el-select>
+</form>
+
+<!-- Template-driven forms -->
+<form>
+  <el-select name="depot" [(ngModel)]="depot" required ariaLabel="Pickup depot">…</el-select>
+</form>`;
+
   protected readonly scopedTokensCode = `.ticket-filters {
   --el-select-trigger-min-height: 2rem;
   --el-color-primary-container: #e0f2fe;
@@ -206,7 +308,35 @@ events = signal<string | string[]>(['paid', 'disputed']);`;
       name: 'error',
       type: 'boolean',
       default: 'false',
-      description: 'Error border and aria-invalid="true" on the trigger.',
+      description:
+        'Error border and aria-invalid="true" on the trigger now, whatever the form says.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'aria-required on the trigger. Forms set it from their required rule or validator.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'The trigger can be focused and read, but the list does not open.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the control is invalid and touched.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElSelectError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind and an optional message.',
     },
     {
       name: 'ariaLabel',

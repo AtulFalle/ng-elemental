@@ -46,21 +46,25 @@ export {
   type ElAutocompleteSize,
   type ElAutocompleteContext,
   type ElAutocompleteOption,
+  type ElAutocompleteError,
 } from './lib/autocomplete/autocomplete';
 export {
   ElCheckbox,
   type ElCheckboxLabelPosition,
+  type ElCheckboxError,
 } from './lib/checkbox/checkbox';
 export {
   ElSlideToggle,
   type ElSlideToggleLabelPosition,
   type ElSlideToggleSize,
+  type ElSlideToggleError,
 } from './lib/slide-toggle/slide-toggle';
 export {
   ElRadio,
   ElRadioGroup,
   type ElRadioLabelPosition,
   type ElRadioGroupDirection,
+  type ElRadioGroupError,
 } from './lib/radio/radio-group';
 export {
   ElChip,
@@ -91,6 +95,7 @@ export {
   type ElSelectValueModel,
   type ElSelectOptionView,
   type ElSelectValueContext,
+  type ElSelectError,
 } from './lib/select/select';
 export {
   ElDatePicker,
