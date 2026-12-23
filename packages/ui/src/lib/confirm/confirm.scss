@@ -33,10 +33,3 @@
     padding-block-start: var(--el-space-2);
   }
 }
-
-@media (width <= 24rem) {
-  .el-confirm__actions {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-}
