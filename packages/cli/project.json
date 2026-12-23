@@ -415,6 +415,16 @@
             "output": "registry/kanban"
           },
           {
+            "glob": "kanban-column-header.{ts,html,scss}",
+            "input": "packages/ui/src/lib/kanban",
+            "output": "registry/kanban"
+          },
+          {
+            "glob": "kanban-lane-header.{ts,html,scss}",
+            "input": "packages/ui/src/lib/kanban",
+            "output": "registry/kanban"
+          },
+          {
             "glob": "timeline.{ts,scss}",
             "input": "packages/ui/src/lib/timeline",
             "output": "registry/timeline"
@@ -891,6 +901,11 @@
           },
           {
             "glob": "navigation-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/navigation",
+            "output": "registry/navigation"
+          },
+          {
+            "glob": "navigation-item-body.{ts,html,scss}",
             "input": "packages/ui/src/lib/navigation",
             "output": "registry/navigation"
           },

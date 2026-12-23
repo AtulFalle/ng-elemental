@@ -1,0 +1,137 @@
+<div class="el-kanban__header">
+  @if (reorderable() && !collapsed()) {
+  <!-- Pointer-only: the move buttons below are the keyboard equivalent. -->
+  <span
+    class="el-kanban__grip"
+    aria-hidden="true"
+    title="Drag to move column"
+    (pointerdown)="gripPointerdown.emit($event)"
+  >
+    <svg class="el-kanban__grip-glyph" viewBox="0 0 16 16" focusable="false">
+      <circle cx="6" cy="4" r="1" />
+      <circle cx="10" cy="4" r="1" />
+      <circle cx="6" cy="8" r="1" />
+      <circle cx="10" cy="8" r="1" />
+      <circle cx="6" cy="12" r="1" />
+      <circle cx="10" cy="12" r="1" />
+    </svg>
+  </span>
+  } @if (collapsible()) {
+  <button
+    type="button"
+    class="el-kanban__toggle"
+    [attr.aria-label]="title() + ' cards'"
+    [attr.aria-expanded]="!collapsed()"
+    [attr.aria-controls]="controls()"
+    (click)="toggleClick.emit()"
+  >
+    <svg
+      class="el-kanban__chevron"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M4 6l4 4 4-4" />
+    </svg>
+  </button>
+  } @if (editing()) {
+  <input
+    #titleInput
+    class="el-kanban__title-input"
+    type="text"
+    aria-label="Column name"
+    [id]="idBase() + '-title-input'"
+    [value]="title()"
+    (keydown)="titleKeydown.emit($event)"
+    (blur)="renameCommit.emit(titleInput.value)"
+  />
+  } @else {
+  <div
+    class="el-kanban__title"
+    role="heading"
+    [attr.aria-level]="headingLevel()"
+    [id]="idBase()"
+  >
+    {{ title() }}
+  </div>
+  }
+  <span class="el-kanban__count">
+    <span aria-hidden="true">{{ countText() }}</span>
+    <span class="el-kanban__sr-only">{{ countLabel() }}</span>
+  </span>
+  @if ((renamable() || reorderable() || removable()) && !collapsed()) {
+  <div class="el-kanban__actions">
+    @if (renamable()) {
+    <button
+      type="button"
+      class="el-kanban__action"
+      [id]="idBase() + '-rename'"
+      [attr.aria-label]="'Rename ' + title()"
+      [disabled]="editing()"
+      (click)="renameClick.emit()"
+    >
+      <svg
+        class="el-kanban__glyph"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M10.5 2.5l3 3L6 13H3v-3z" />
+      </svg>
+    </button>
+    } @if (reorderable()) {
+    <button
+      type="button"
+      class="el-kanban__action"
+      [id]="idBase() + '-move-left'"
+      [attr.aria-label]="'Move ' + title() + ' left'"
+      [disabled]="first()"
+      (click)="moveClick.emit(-1)"
+    >
+      <svg
+        class="el-kanban__glyph"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M10 4L6 8l4 4" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="el-kanban__action"
+      [id]="idBase() + '-move-right'"
+      [attr.aria-label]="'Move ' + title() + ' right'"
+      [disabled]="last()"
+      (click)="moveClick.emit(1)"
+    >
+      <svg
+        class="el-kanban__glyph"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M6 4l4 4-4 4" />
+      </svg>
+    </button>
+    } @if (removable()) {
+    <button
+      type="button"
+      class="el-kanban__action el-kanban__action--remove"
+      [id]="idBase() + '-remove'"
+      [attr.aria-label]="'Remove ' + title()"
+      (click)="removeClick.emit()"
+    >
+      <svg
+        class="el-kanban__glyph"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M4 4l8 8M12 4l-8 8" />
+      </svg>
+    </button>
+    }
+  </div>
+  }
+</div>

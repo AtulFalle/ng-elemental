@@ -347,6 +347,12 @@ npx @ng-elemental/cli add kanban`;
 ui/kanban/kanban.html
 ui/kanban/kanban.scss
 ui/kanban/kanban-card-def.ts
+ui/kanban/kanban-column-header.ts
+ui/kanban/kanban-column-header.html
+ui/kanban/kanban-column-header.scss
+ui/kanban/kanban-lane-header.ts
+ui/kanban/kanban-lane-header.html
+ui/kanban/kanban-lane-header.scss
 
 # plus every file of sortable-list (Kanban imports it)
 ui/sortable-list/…`;

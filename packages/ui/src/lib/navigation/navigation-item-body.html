@@ -1,0 +1,21 @@
+<span class="el-nav-item__leading">
+  <ng-content select="[elNavLeading]" />
+  @if (icon()) {
+  <el-icon [icon]="icon()" size="sm" />
+  }
+</span>
+
+<span class="el-nav-item__copy">
+  <span class="el-nav-item__label">
+    <ng-content select="[elNavLabel]" />
+    @if (label()) { {{ label() }} }
+  </span>
+  @if (hasSublabel()) {
+  <span class="el-nav-item__sublabel">
+    <ng-content select="[elNavSublabel]" />
+    @if (sublabel()) { {{ sublabel() }} }
+  </span>
+  }
+</span>
+
+<span class="el-nav-item__badge"><ng-content select="[elNavBadge]" /></span>

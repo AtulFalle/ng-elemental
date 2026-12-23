@@ -36,6 +36,15 @@ describe('add kanban e2e', () => {
       );
       expect(scss).toContain('.el-kanban');
 
+      const header = await readFile(
+        componentUiPath(tmp, 'kanban', 'kanban-column-header.ts'),
+        'utf8',
+      );
+      expect(header).toContain("selector: 'el-kanban-column-header'");
+      expect(
+        existsSync(componentUiPath(tmp, 'kanban', 'kanban-lane-header.scss')),
+      ).toBe(true);
+
       expect(
         existsSync(componentUiPath(tmp, 'sortable-list', 'sortable-group.ts')),
       ).toBe(true);

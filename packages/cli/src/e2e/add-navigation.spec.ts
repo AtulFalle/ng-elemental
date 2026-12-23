@@ -48,8 +48,20 @@ describe('add navigation e2e', () => {
       expect(itemHtml).toContain('el-nav-item__group');
       expect(itemHtml).toContain('elNavBadge');
       expect(itemHtml).toContain('elNavActions');
-      expect(itemHtml).toContain('el-nav-item__badge');
+      expect(itemHtml).toContain('el-nav-item-body');
       expect(itemHtml).toContain('el-nav-item__actions');
+
+      const bodyHtml = await readFile(
+        componentUiPath(tmp, 'navigation', 'navigation-item-body.html'),
+        'utf8',
+      );
+      expect(bodyHtml).toContain('el-nav-item__label');
+      expect(bodyHtml).toContain('el-nav-item__badge');
+      expect(
+        existsSync(
+          componentUiPath(tmp, 'navigation', 'navigation-item-body.scss'),
+        ),
+      ).toBe(true);
 
       const headingTs = await readFile(
         componentUiPath(tmp, 'navigation', 'navigation-heading.ts'),

@@ -295,8 +295,18 @@ export const COMPONENT_REGISTRY = [
   },
   {
     name: 'kanban',
-    assetGlobs: ['kanban.{ts,html,scss}', 'kanban-card-def.ts'],
-    requiredBasenames: ['kanban', 'kanban-card-def'],
+    assetGlobs: [
+      'kanban.{ts,html,scss}',
+      'kanban-card-def.ts',
+      'kanban-column-header.{ts,html,scss}',
+      'kanban-lane-header.{ts,html,scss}',
+    ],
+    requiredBasenames: [
+      'kanban',
+      'kanban-card-def',
+      'kanban-column-header',
+      'kanban-lane-header',
+    ],
   },
   {
     name: 'timeline',
@@ -596,12 +606,14 @@ export const COMPONENT_REGISTRY = [
     assetGlobs: [
       'navigation.{ts,html,scss}',
       'navigation-item.{ts,html,scss}',
+      'navigation-item-body.{ts,html,scss}',
       'navigation-heading.{ts,html,scss}',
       'navigation.token.ts',
     ],
     requiredBasenames: [
       'navigation',
       'navigation-item',
+      'navigation-item-body',
       'navigation-heading',
       'navigation.token',
     ],
