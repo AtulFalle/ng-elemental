@@ -189,6 +189,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Typography', path: '/docs/typography' },
       { label: 'Fonts', path: '/docs/fonts' },
       { label: 'Icons', path: '/docs/icons' },
+      { label: 'Forms', path: '/docs/forms' },
     ],
   },
   ...componentSections(),

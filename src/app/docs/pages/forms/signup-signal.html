@@ -1,0 +1,32 @@
+<form [formRoot]="signup">
+  <el-field label="Full name">
+    <el-input [formField]="signup.name" autocomplete="name" />
+  </el-field>
+  <el-field label="Work email">
+    <el-input [formField]="signup.email" type="email" autocomplete="email" />
+  </el-field>
+  <el-field label="Password" description="At least 8 characters.">
+    <el-input
+      [formField]="signup.password"
+      type="password"
+      autocomplete="new-password"
+    />
+  </el-field>
+  <el-fieldset legend="Plan">
+    <el-radio-group [formField]="signup.plan" ariaLabel="Plan">
+      <el-radio value="starter">Starter, up to 3 people</el-radio>
+      <el-radio value="team">Team, up to 25 people</el-radio>
+    </el-radio-group>
+  </el-fieldset>
+  <el-checkbox [formField]="signup.updates">
+    Email me when a release changes a component I use
+  </el-checkbox>
+  <el-button
+    type="submit"
+    [loading]="signup().submitting()"
+    loadingLabel="Creating account"
+  >
+    Create account
+  </el-button>
+  <p role="status">@if (created()) { Account created for {{ created() }}. }</p>
+</form>
