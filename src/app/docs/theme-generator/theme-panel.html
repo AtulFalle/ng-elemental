@@ -9,7 +9,7 @@
 >
   <div elSheetContent class="docs-theme-panel__body">
     <p id="docs-theme-panel-hint" class="docs-theme-panel__lead">
-      Colours apply to every page of this site until you close the tab. Copy CSS
+      Colours and the font apply to every page of this site until you close the tab. Copy CSS
       gives you a <code>:root</code> block for your global stylesheet, after the
       theme's <code>&#64;use</code> lines.
     </p>
@@ -19,7 +19,51 @@
       <el-button variant="secondary" size="sm">Save draft</el-button>
       <el-button variant="ghost" size="sm">Cancel</el-button>
       <el-chip>Overdue</el-chip>
+      <p class="docs-theme-panel__sample">
+        Invoice INV-2041 for €1,280.00 is due on 14 January.
+      </p>
     </div>
+
+    <section class="docs-theme-panel__font" aria-labelledby="docs-theme-font-title">
+      <header class="docs-theme-panel__group-head">
+        <h3 id="docs-theme-font-title">Font</h3>
+        <p>
+          Sets <code>--el-font-sans</code>. Type any font installed on your
+          computer, with fallbacks after a comma. Your app still has to load
+          the font file.
+        </p>
+      </header>
+      <div class="docs-theme-panel__font-fields">
+        <div class="docs-theme-panel__font-stack">
+          <span id="docs-theme-font-preset" class="docs-theme-panel__label">Preset</span>
+          <el-select
+            size="sm"
+            [value]="fontPreset()"
+            (valueChange)="onFontPreset($event)"
+            ariaLabelledby="docs-theme-font-preset"
+          >
+            @for (preset of fontPresets; track preset.value) {
+              <el-select-item [value]="preset.value" [label]="preset.label">{{
+                preset.label
+              }}</el-select-item>
+            }
+            <el-select-item value="custom" label="Your own" [disabled]="true"
+              >Your own (type a stack)</el-select-item
+            >
+          </el-select>
+        </div>
+        <div class="docs-theme-panel__font-stack">
+          <label class="docs-theme-panel__label" for="docs-theme-font-stack">Font stack</label>
+          <el-input
+            size="sm"
+            inputId="docs-theme-font-stack"
+            autocomplete="off"
+            [value]="fontText()"
+            (valueChange)="onFontText($event)"
+          />
+        </div>
+      </div>
+    </section>
 
     <div class="docs-theme-panel__filters">
       <div class="docs-theme-panel__filter">

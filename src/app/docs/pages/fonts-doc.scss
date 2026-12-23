@@ -1,0 +1,54 @@
+// Live font examples. Each sets a font token on a wrapper, the same way an app would.
+
+.docs-fonts-demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--el-space-4);
+  width: 100%;
+}
+
+.docs-fonts-demo__target {
+  width: 100%;
+  max-width: 22rem;
+}
+
+.docs-fonts-demo__target--heading {
+  --el-font-heading: Georgia, 'Times New Roman', serif;
+}
+
+.docs-fonts-demo__target--serif {
+  --el-font-sans: Georgia, 'Times New Roman', serif;
+
+  display: flex;
+  justify-content: center;
+}
+
+.docs-fonts-demo__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--el-space-3);
+}
+
+.docs-fonts-demo__content el-input {
+  width: 100%;
+}
+
+.docs-fonts-receipt {
+  --el-font-sans: var(--el-font-mono);
+
+  width: 100%;
+  max-width: 20rem;
+}
+
+.docs-fonts-receipt__lines {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--el-space-1) var(--el-space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-fonts-receipt__lines span:nth-child(even) {
+  text-align: end;
+}

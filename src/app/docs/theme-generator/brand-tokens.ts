@@ -385,10 +385,28 @@ export function defaultPalette(): ThemePalette {
   );
 }
 
-export function toRootOverrideCss(palette: ThemePalette): string {
+/** The `--el-font-sans` value in tokens.scss. */
+export const DEFAULT_FONT_SANS = "'Inter', ui-sans-serif, system-ui, sans-serif";
+
+/**
+ * Keeps a typed font stack inside its declaration: drops characters that
+ * would end it (`;`, braces, angle brackets) and collapses whitespace.
+ */
+export function cleanFontStack(value: string): string {
+  return value.replace(/[;{}<>\\]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+export function toRootOverrideCss(
+  palette: ThemePalette,
+  fontSans: string = DEFAULT_FONT_SANS,
+): string {
   const lines = BRAND_TOKENS.map((token) => {
     const pair = palette[token.name] ?? { light: token.light, dark: token.dark };
     return `  ${token.name}: light-dark(${pair.light}, ${pair.dark});`;
   });
+  const font = cleanFontStack(fontSans);
+  if (font && font !== DEFAULT_FONT_SANS) {
+    lines.push(`  --el-font-sans: ${font};`);
+  }
   return `/* Paste after @use of tokens.scss */\n:root {\n${lines.join('\n')}\n}\n`;
 }
