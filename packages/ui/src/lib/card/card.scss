@@ -117,6 +117,7 @@
 /* stylelint-disable selector-pseudo-element-no-unknown */
 :host ::ng-deep [elCardTitle] {
   display: block;
+  font-family: var(--el-font-heading, var(--el-font-sans));
   min-width: 0;
   color: var(--el-color-on-surface);
   font-size: var(--el-text-p-size);

@@ -62,6 +62,8 @@ export function parseInitArgv(args: string[]): {
   path?: string;
   skipTheme: boolean;
   styles?: string;
+  font?: 'inter' | 'system' | 'custom';
+  fontFamily?: string;
 } {
   const { values } = parseArgs({
     args,
@@ -70,16 +72,25 @@ export function parseInitArgv(args: string[]): {
       path: { type: 'string' },
       'skip-theme': { type: 'boolean', default: false },
       styles: { type: 'string' },
+      font: { type: 'string' },
+      'font-family': { type: 'string' },
     },
     strict: true,
     allowPositionals: false,
   });
+
+  const font = values.font;
+  if (font !== undefined && font !== 'inter' && font !== 'system' && font !== 'custom') {
+    throw new Error(`Unknown --font "${font}". Use inter, system or custom.`);
+  }
 
   return {
     yes: Boolean(values.yes),
     path: values.path,
     skipTheme: Boolean(values['skip-theme']),
     styles: values.styles,
+    font,
+    fontFamily: values['font-family'],
   };
 }
 
@@ -142,13 +153,15 @@ export const USAGE = `ng-elemental: copy Angular components into your app
 
 Usage:
   npx @ng-elemental/cli init [--yes] [--path <dir>] [--styles <file>]
-                             [--skip-theme]
+                             [--skip-theme] [--font inter|system|custom]
+                             [--font-family <name>]
   npx @ng-elemental/cli add <name> [more names…] [--force] [--dry-run]
   npx @ng-elemental/cli list [--kind <kind>] [--json]
 
 Commands:
   init     Create elemental.json, ask where components go, copy the theme
-           tokens and add them to your global stylesheet.
+           tokens and add them to your global stylesheet. Pick the font:
+           Inter (self-hosted, the default), your own, or the system font.
   add      Copy components into your project, for example
            \`add button input select\`. Missing dependencies, such as icon,
            are copied too. Prints the import line and an example for each.
@@ -159,6 +172,8 @@ Options:
   --path         init: components folder (default src/app/ui)
   --styles       init: global stylesheet to add the theme to
   --skip-theme   init: do not copy the theme
+  --font         init: inter, system or custom
+  --font-family  init: your font's family name (with --font custom)
   --force        add: overwrite components that already exist
   --dry-run      add: list the files without writing them
   --kind         list: component, directive, pipe, service or theme
@@ -166,6 +181,7 @@ Options:
 
 Examples:
   npx @ng-elemental/cli add theme
+  npx @ng-elemental/cli add font-inter
   npx @ng-elemental/cli add icon/calendar
   npx @ng-elemental/cli add datepicker --dry-run
 `;

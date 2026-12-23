@@ -37,6 +37,10 @@ export const appRoutes: Route[] = [
           import('./docs/pages/typography-doc').then((m) => m.TypographyDocPage),
       },
       {
+        path: 'fonts',
+        loadComponent: () => import('./docs/pages/fonts-doc').then((m) => m.FontsDocPage),
+      },
+      {
         path: 'motion',
         loadComponent: () => import('./docs/pages/motion-doc').then((m) => m.MotionDocPage),
       },
@@ -63,6 +67,11 @@ export const appRoutes: Route[] = [
         path: 'components/form-error',
         loadComponent: () =>
           import('./docs/pages/form-error-doc').then((m) => m.FormErrorDocPage),
+      },
+      {
+        path: 'components/field',
+        loadComponent: () =>
+          import('./docs/pages/field-doc').then((m) => m.FieldDocPage),
       },
       {
         path: 'components/input',

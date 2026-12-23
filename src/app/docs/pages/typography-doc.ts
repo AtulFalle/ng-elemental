@@ -70,4 +70,13 @@ export class TypographyDocPage {
   --el-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --el-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }`;
+
+  protected readonly headingFontCode = `:root {
+  --el-font-heading: 'Source Serif 4', Georgia, serif;
+}
+
+/* Only this panel uses another font */
+.report-panel {
+  --el-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+}`;
 }

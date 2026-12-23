@@ -17,6 +17,7 @@ describe('add file-upload e2e', () => {
       );
       expect(uploadTs).toContain("selector: 'el-file-upload'");
       expect(uploadTs).toContain('export class ElFileUpload');
+      expect(uploadTs).toContain('value = model');
       expect(uploadTs).toContain('files = model');
       expect(uploadTs).toContain('multiple');
       expect(uploadTs).toContain('ElAttachment');

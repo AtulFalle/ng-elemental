@@ -2,8 +2,8 @@
   <header class="docs-page__header">
     <h1>Installation</h1>
     <p class="docs-lead">
-      Set up an existing Angular app: run <code>init</code>, load a font,
-      then add components. The CLI runs with
+      Set up an existing Angular app: run <code>init</code>, then add
+      components. The CLI runs with
       <code>npx</code> from the project root and is never added to
       <code>package.json</code>.
     </p>
@@ -28,9 +28,10 @@
     <h2 id="run-init">Run init</h2>
     <app-docs-snippet [code]="initCode" />
     <p>
-      It asks two questions: where to put components (default
-      <code>src/app/ui</code>) and whether to copy the theme (default yes). Then
-      it adds two <code>&#64;use</code> lines to your global stylesheet. It
+      It asks where to put components (default <code>src/app/ui</code>),
+      whether to copy the theme (default yes) and which font to use (default
+      Inter). Then it adds the <code>&#64;use</code> lines to your global
+      stylesheet. It
       looks for <code>src/styles.scss</code>, <code>src/styles.css</code>, then
       the first entry of <code>styles</code> in <code>angular.json</code> or
       <code>project.json</code>.
@@ -39,7 +40,7 @@
     <pre class="docs-guide-output" appScrollFocus="Command output">{{ initOutput }}</pre>
     <p>
       Sass only accepts <code>&#64;use</code> before other rules. If your
-      stylesheet already had rules, move the two new lines to the top of the
+      stylesheet already had rules, move the new <code>&#64;use</code> lines to the top of the
       file, or the build fails with "&#64;use rules must be written before any
       other rules".
     </p>
@@ -62,19 +63,58 @@
   </section>
 
   <section>
-    <h2 id="load-the-font">Load the font</h2>
+    <h2 id="load-the-font">Choose the font</h2>
     <p>
-      Components use <code>--el-font-sans</code>, which is Inter with a
-      system-font fallback. The CLI does not download fonts. Add Inter to
-      <code>src/index.html</code>:
+      Components take their font from <code>--el-font-sans</code>.
+      <code>init</code> offers three choices, and none of them loads anything
+      from another server:
     </p>
-    <app-code-block [code]="fontLinkCode" />
+    <div class="docs-guide-table" appScrollFocus="Table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Choice</th>
+            <th scope="col">What init does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Inter (default)</td>
+            <td>
+              Copies one variable font file (Latin, weights 100 to 900, 48 KB)
+              and its licence to <code>src/app/ui/font-inter</code>, and adds
+              its <code>&#64;use</code> line.
+            </td>
+          </tr>
+          <tr>
+            <td>My own font</td>
+            <td>
+              Asks for the family name and sets <code>--el-font-sans</code> to
+              it. You load the font yourself.
+            </td>
+          </tr>
+          <tr>
+            <td>System font</td>
+            <td>
+              Sets <code>--el-font-sans</code> to the operating system's UI
+              font. Nothing to load.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <p>
-      To use your app's own font instead, set the token after the
-      <code>&#64;use</code> lines.
-      <a routerLink="/docs/typography">Typography</a> lists the text sizes.
+      While Inter loads, text is drawn in a local font scaled to Inter's
+      letter width and line height, so the page does not shift when Inter
+      arrives. To switch later, run <code>add font-inter</code>, or set the
+      token after the <code>&#64;use</code> lines:
     </p>
     <app-code-block [code]="fontOverrideCode" />
+    <p>
+      <a routerLink="/docs/fonts">Fonts</a> has recipes for a local file, an
+      npm package and a hosted font.
+      <a routerLink="/docs/typography">Typography</a> lists the text sizes.
+    </p>
   </section>
 
   <section>

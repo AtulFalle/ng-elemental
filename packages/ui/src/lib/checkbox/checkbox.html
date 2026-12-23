@@ -5,7 +5,8 @@
   [class.el-checkbox--checked]="checked()"
   [class.el-checkbox--indeterminate]="indeterminate()"
   [class.el-checkbox--disabled]="disabled()"
-  [class.el-checkbox--error]="error()"
+  [class.el-checkbox--readonly]="readonly()"
+  [class.el-checkbox--error]="showError()"
 >
   <input
     #input
@@ -15,10 +16,14 @@
     [attr.name]="name() || null"
     [attr.value]="value() || null"
     [disabled]="disabled()"
+    [required]="required()"
     [attr.tabindex]="tabIndex() ?? null"
     [attr.aria-checked]="indeterminate() ? 'mixed' : checked()"
-    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-readonly]="readonly() ? true : null"
+    [attr.aria-invalid]="showError() ? true : null"
+    (click)="onInputClick($event)"
     (change)="onInputChange($event)"
+    (blur)="onBlur()"
   />
 
   <span class="el-checkbox__box" aria-hidden="true">

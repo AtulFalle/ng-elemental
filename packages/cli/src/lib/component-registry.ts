@@ -51,6 +51,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['form-error'],
   },
   {
+    name: 'field',
+    assetGlobs: ['field.{ts,html,scss}', 'fieldset.{ts,html,scss}', 'field.token.ts'],
+    requiredBasenames: ['field', 'fieldset', 'field.token'],
+  },
+  {
     name: 'input',
     assetGlobs: ['input.{ts,html,scss}'],
     requiredBasenames: ['input'],
@@ -766,6 +771,12 @@ export const COMPONENT_REGISTRY = [
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],
     requiredBasenames: ['theme', 'theme.token'],
     requiredFiles: ['tokens.scss', 'typography.scss'],
+  },
+  {
+    name: 'font-inter',
+    assetGlobs: ['inter.scss', 'inter-latin-wght-normal.woff2', 'OFL.txt'],
+    requiredBasenames: [],
+    requiredFiles: ['inter.scss', 'inter-latin-wght-normal.woff2', 'OFL.txt'],
   },
 ] as const satisfies readonly ComponentRegistryEntry[];
 

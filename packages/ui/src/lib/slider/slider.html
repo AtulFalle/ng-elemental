@@ -37,6 +37,8 @@
         [attr.aria-valuenow]="rangeStart()"
         [attr.aria-label]="ariaLabelStart()"
         [attr.aria-orientation]="orientation()"
+        [attr.aria-invalid]="showError() ? true : null"
+        [attr.aria-readonly]="readonly() || null"
         (keydown)="onThumbKeydown($event, 'start')"
         (pointerdown)="onThumbPointerDown($event, 'start')"
       >
@@ -55,6 +57,8 @@
         [attr.aria-valuenow]="rangeEnd()"
         [attr.aria-label]="ariaLabelEnd()"
         [attr.aria-orientation]="orientation()"
+        [attr.aria-invalid]="showError() ? true : null"
+        [attr.aria-readonly]="readonly() || null"
         (keydown)="onThumbKeydown($event, 'end')"
         (pointerdown)="onThumbPointerDown($event, 'end')"
       >
@@ -74,6 +78,8 @@
         [attr.aria-valuenow]="singleValue()"
         [attr.aria-label]="ariaLabel()"
         [attr.aria-orientation]="orientation()"
+        [attr.aria-invalid]="showError() ? true : null"
+        [attr.aria-readonly]="readonly() || null"
         (keydown)="onThumbKeydown($event, 'value')"
         (pointerdown)="onThumbPointerDown($event, 'value')"
       >

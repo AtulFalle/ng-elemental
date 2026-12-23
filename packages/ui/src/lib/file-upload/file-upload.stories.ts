@@ -48,7 +48,7 @@ const meta: Meta<ElFileUpload> = {
       template: `
         <el-file-upload
           style="max-width: 28rem"
-          [(files)]="files"
+          [(value)]="files"
           [multiple]="multiple"
           [accept]="accept"
           [disabled]="disabled"
@@ -82,7 +82,7 @@ export const Multiple: Story = {
       template: `
         <el-file-upload
           style="max-width: 28rem"
-          [(files)]="files"
+          [(value)]="files"
           multiple
           accept="image/*,.pdf"
           [maxFiles]="maxFiles"
@@ -129,7 +129,7 @@ interface DemoUpload {
   ],
   template: `
     <div class="story" style="display: grid; gap: 1.25rem; max-width: 28rem">
-      <el-file-upload [(files)]="files" multiple accept="image/*,.pdf,.zip">
+      <el-file-upload [(value)]="files" multiple accept="image/*,.pdf,.zip">
         Select files, then use Attachment + Progress for upload status (app-owned).
       </el-file-upload>
 
@@ -263,7 +263,7 @@ export const Interactions: Story = {
       template: `
         <el-file-upload
           style="max-width: 28rem"
-          [(files)]="files"
+          [(value)]="files"
           dropTitle="Drop files here"
         >
           Drag and drop, or browse to select a file

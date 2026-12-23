@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -14,6 +15,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { EL_FIELD } from '../field/field.token';
 
 export type ElTextareaSize = 'sm' | 'md' | 'lg';
 
@@ -111,16 +113,21 @@ export class ElTextarea {
 
   /** `error`, or an invalid value the user has already left. */
   readonly showError = computed(
-    () => this.error() || (this.invalid() && this.touched()),
+    () =>
+      this.error() ||
+      (this.invalid() && this.touched()) ||
+      (this.field?.showError() ?? false),
   );
 
   private readonly textareaRef =
     viewChild<ElementRef<HTMLTextAreaElement>>('textarea');
   private readonly fallbackId = `el-textarea-${nextTextareaId++}`;
+  /** The `el-field` around the textarea, if any: it supplies the ids and the error state. */
+  private readonly field = inject(EL_FIELD, { optional: true });
   private readonly injector = inject(Injector);
 
   protected readonly controlId = computed(
-    () => this.inputId() || this.fallbackId,
+    () => this.inputId() || this.field?.controlId() || this.fallbackId,
   );
   protected readonly counterId = computed(() => `${this.controlId()}-count`);
   protected readonly length = computed(() => this.value().length);
@@ -135,17 +142,26 @@ export class ElTextarea {
   protected readonly describedBy = computed(() => {
     const ids = [
       this.ariaDescribedby(),
+      this.field?.describedBy() ?? '',
       this.showCount() ? this.counterId() : '',
     ]
       .filter(Boolean)
       .join(' ');
     return ids || null;
   });
+  protected readonly errorMessageId = computed(
+    () => this.field?.errorMessageId() ?? null,
+  );
   protected readonly resizeMode = computed(() =>
     this.autosize() ? 'none' : this.resize(),
   );
 
   constructor() {
+    const unregister = this.field?.register(this);
+    if (unregister) {
+      inject(DestroyRef).onDestroy(unregister);
+    }
+
     effect(() => {
       const value = this.value();
       const el = this.textareaRef()?.nativeElement;

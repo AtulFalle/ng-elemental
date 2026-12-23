@@ -87,3 +87,7 @@
   opacity: 0.38;
   pointer-events: none;
 }
+
+:host(.el-segmented-button--error) {
+  border-color: var(--el-color-error);
+}

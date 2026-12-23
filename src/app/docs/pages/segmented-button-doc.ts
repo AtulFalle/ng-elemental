@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { form, FormField, required } from '@angular/forms/signals';
+import { ElButton } from '@ng-elemental/ui/button/button';
+import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import {
   ElSegmentedButton,
   ElSegmentedButtonItem,
@@ -25,6 +28,9 @@ const INVOICE_COUNTS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    FormField,
+    ElButton,
+    ElFormError,
     ElSegmentedButton,
     ElSegmentedButtonItem,
     ElTabs,
@@ -48,6 +54,77 @@ export class SegmentedButtonDocPage {
   protected readonly installTab = signal('cli');
   protected readonly filter = signal('unpaid');
   protected readonly period = signal('yearly');
+
+  private readonly reportModel = signal({ period: '' });
+  protected readonly report = form(this.reportModel, (path) => {
+    required(path.period, { message: 'Pick a period to run the report.' });
+  });
+  protected readonly reportRun = signal(false);
+  protected readonly periodError = computed(() => {
+    const field = this.report.period();
+    return field.touched() && field.invalid()
+      ? (field.errors()[0]?.message ?? '')
+      : '';
+  });
+
+  protected runReport(event: Event): void {
+    event.preventDefault();
+    this.report().markAsTouched();
+    const first = this.report().errorSummary()[0];
+    if (first) {
+      this.reportRun.set(false);
+      first.fieldTree().focusBoundControl();
+      return;
+    }
+    this.reportRun.set(true);
+  }
+
+  protected readonly formCode = `<form novalidate (submit)="run($event)">
+  <el-segmented-button [formField]="report.period" ariaLabel="Report period">
+    <el-segmented-button-item value="week">Last 7 days</el-segmented-button-item>
+    <el-segmented-button-item value="month">Last 30 days</el-segmented-button-item>
+    <el-segmented-button-item value="quarter">This quarter</el-segmented-button-item>
+  </el-segmented-button>
+  @if (error(); as message) {
+    <el-form-error>{{ message }}</el-form-error>
+  }
+  <el-button type="submit" size="sm">Run report</el-button>
+</form>
+
+// component
+import { form, FormField, required } from '@angular/forms/signals';
+
+model = signal({ period: '' });
+report = form(this.model, (path) => {
+  required(path.period, { message: 'Pick a period to run the report.' });
+});
+error = computed(() => {
+  const field = this.report.period();
+  return field.touched() && field.invalid() ? field.errors()[0]?.message ?? '' : '';
+});
+
+run(event: Event) {
+  event.preventDefault();
+  this.report().markAsTouched();
+  // Focus the first invalid field
+  this.report().errorSummary()[0]?.fieldTree().focusBoundControl();
+}`;
+
+  protected readonly otherFormsCode = `<!-- Reactive forms -->
+<form [formGroup]="report">
+  <el-segmented-button formControlName="period" ariaLabel="Report period">
+    <el-segmented-button-item value="week">Last 7 days</el-segmented-button-item>
+    <el-segmented-button-item value="month">Last 30 days</el-segmented-button-item>
+  </el-segmented-button>
+</form>
+
+<!-- Template-driven forms -->
+<form>
+  <el-segmented-button name="period" [(ngModel)]="period" required ariaLabel="Report period">
+    <el-segmented-button-item value="week">Last 7 days</el-segmented-button-item>
+    <el-segmented-button-item value="month">Last 30 days</el-segmented-button-item>
+  </el-segmented-button>
+</form>`;
   protected readonly range = signal('30d');
   protected readonly export = signal('csv');
   protected readonly sizes: ElSegmentedButtonSize[] = ['sm', 'md', 'lg'];
@@ -145,6 +222,39 @@ ui/segmented-button/segmented-button.token.ts`;
       type: 'boolean',
       default: 'false',
       description: 'Locks every item and sets aria-disabled on the group.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'One item has to be picked. Sets aria-required on the group.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'Can be focused but not changed. Sets aria-readonly.',
+    },
+    {
+      name: 'error',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Error border and aria-invalid="true" now, whatever the form says. Add the message with el-form-error.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the control is invalid and touched.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElSegmentedButtonError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind and an optional message.',
     },
     {
       name: 'ariaLabel',

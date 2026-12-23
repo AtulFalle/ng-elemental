@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { form, FormField, validate } from '@angular/forms/signals';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElDateRangePicker, type ElDateRange } from '@ng-elemental/ui/datepicker/date-range-picker';
 import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -15,6 +17,8 @@ import { PropsTable } from '../ui/props-table';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    FormField,
+    ElButton,
     ElDateRangePicker,
     ElFormError,
     ElTabs,
@@ -48,6 +52,91 @@ export class DateRangePickerDocPage {
     const days = Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
     return days === 1 ? '1 day off' : `${days} days off`;
   });
+
+  private readonly tripModel = signal<{ dates: ElDateRange }>({
+    dates: { start: null, end: null },
+  });
+  protected readonly trip = form(this.tripModel, (path) => {
+    validate(path.dates, ({ value }) =>
+      value().start && value().end
+        ? undefined
+        : { kind: 'required', message: 'Choose the outbound and the return day.' },
+    );
+  });
+  protected readonly tripSent = signal('');
+  protected readonly tripError = computed(() => {
+    const field = this.trip.dates();
+    return field.touched() && field.invalid()
+      ? (field.errors()[0]?.message ?? '')
+      : '';
+  });
+
+  protected sendTrip(event: Event): void {
+    event.preventDefault();
+    this.trip().markAsTouched();
+    const first = this.trip().errorSummary()[0];
+    if (first) {
+      first.fieldTree().focusBoundControl();
+      return;
+    }
+    const { start, end } = this.tripModel().dates as { start: Date; end: Date };
+    const nights = Math.round((end.getTime() - start.getTime()) / 86_400_000);
+    this.tripSent.set(
+      nights === 1 ? 'Trip requested: 1 night.' : `Trip requested: ${nights} nights.`,
+    );
+  }
+
+  protected readonly formCode = `<form novalidate (submit)="send($event)">
+  <el-date-range-picker
+    [formField]="trip.dates"
+    placeholder="Outbound and return day"
+    ariaLabel="Conference trip, required"
+  />
+  @if (datesError(); as message) {
+    <el-form-error>{{ message }}</el-form-error>
+  }
+  <el-button type="submit" size="sm">Request trip</el-button>
+</form>
+
+// component
+import { form, FormField, validate } from '@angular/forms/signals';
+
+model = signal<{ dates: ElDateRange }>({ dates: { start: null, end: null } });
+trip = form(this.model, (path) => {
+  // required() counts { start: null, end: null } as a value
+  validate(path.dates, ({ value }) =>
+    value().start && value().end
+      ? undefined
+      : { kind: 'required', message: 'Choose the outbound and the return day.' },
+  );
+});
+datesError = computed(() => {
+  const field = this.trip.dates();
+  return field.touched() && field.invalid() ? field.errors()[0]?.message ?? '' : '';
+});
+
+send(event: Event) {
+  event.preventDefault();
+  this.trip().markAsTouched();
+  this.trip().errorSummary()[0]?.fieldTree().focusBoundControl();
+}`;
+
+  protected readonly otherFormsCode = `<!-- Reactive forms -->
+<form [formGroup]="trip">
+  <el-date-range-picker formControlName="dates" ariaLabel="Conference trip, required" />
+</form>
+
+// component
+bothDays = (control: AbstractControl<ElDateRange | null>) =>
+  control.value?.start && control.value?.end ? null : { required: true };
+trip = new FormGroup({
+  dates: new FormControl<ElDateRange | null>(null, this.bothDays),
+});
+
+<!-- Template-driven forms -->
+<form>
+  <el-date-range-picker name="dates" [(ngModel)]="dates" ariaLabel="Conference trip" />
+</form>`;
 
   protected readonly addCode = `npx @ng-elemental/cli add datepicker`;
 
@@ -116,7 +205,7 @@ lastDay = new Date(2027, 2, 31);`;
       type: '{ start: Date | null; end: Date | null }',
       default: '{ start: null, end: null }',
       description:
-        'The two days. Bind [(value)].',
+        'The two days, at local midnight. Bind [(value)], or bind it to a form.',
     },
     {
       name: 'min',
@@ -159,7 +248,33 @@ lastDay = new Date(2027, 2, 31);`;
       type: 'boolean',
       default: 'false',
       description:
-        'Error border and aria-invalid.',
+        'Error border and aria-invalid now, whatever the form says.',
+    },
+    {
+      name: 'readonly',
+      type: 'boolean',
+      default: 'false',
+      description: 'The trigger can be focused and read, but the panel does not open.',
+    },
+    {
+      name: 'invalid, touched, dirty',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Set by Angular forms. The error state shows when the control is invalid and touched, or while a typed day is not a date.',
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: 'Set by Angular forms. Say "required" in ariaLabel too.',
+    },
+    {
+      name: 'errors',
+      type: 'readonly ElDatePickerError[]',
+      default: '[]',
+      description:
+        'Validation errors from signal forms, each with a kind (required, parse …) and an optional message.',
     },
     {
       name: 'ariaLabel',

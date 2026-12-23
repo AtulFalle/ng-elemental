@@ -165,3 +165,35 @@
   width: 100%;
   min-width: 0;
 }
+
+.docs-theme-panel__sample {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.docs-theme-panel__font {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-2);
+}
+
+.docs-theme-panel__font code {
+  font-family: var(--el-font-mono);
+  font-size: 0.75rem;
+}
+
+.docs-theme-panel__font-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  gap: var(--el-space-2);
+  align-items: end;
+}
+
+.docs-theme-panel__font-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-1);
+  min-width: 0;
+}
