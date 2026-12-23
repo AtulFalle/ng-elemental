@@ -96,6 +96,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'field',
+    kind: 'component',
+    title: 'Field',
+    description:
+      'Label, description, error and required mark around one form control, wired without ids. Includes el-fieldset for groups.',
+    keywords: ['field', 'form field', 'label', 'hint', 'error', 'fieldset', 'validation'],
+    selectors: ['el-field', 'el-fieldset'],
+    classNames: ['ElField', 'ElFieldset'],
+    usage: `<el-field label="Work email" description="We send the invoice here.">
+  <el-input [formField]="form.email" type="email" />
+</el-field>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/field',
+    category: 'components',
+  },
+  {
     name: 'input',
     kind: 'component',
     title: 'Input',
@@ -105,7 +122,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     classNames: ['ElInput'],
     usage:
       '<el-input [(value)]="email" type="email" placeholder="you@example.com" inputId="email" />',
-    registryDependencies: [],
+    registryDependencies: ['field'],
     npmDependencies: [],
     docsPath: '/components/input',
     category: 'components',
@@ -121,7 +138,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     classNames: ['ElTextarea'],
     usage:
       '<el-textarea [(value)]="notes" inputId="notes" autosize rows="3" maxRows="8" maxLength="500" showCount />',
-    registryDependencies: [],
+    registryDependencies: ['field'],
     npmDependencies: [],
     docsPath: '/components/textarea',
     category: 'components',

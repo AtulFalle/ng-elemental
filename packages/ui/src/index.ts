@@ -23,6 +23,20 @@ export {
 } from './lib/button/button';
 export { ElLabel, type ElLabelVariant } from './lib/label/label';
 export { ElFormError } from './lib/form-error/form-error';
+export { ElField, type ElFieldLayout } from './lib/field/field';
+export { ElFieldset } from './lib/field/fieldset';
+export {
+  EL_FIELD,
+  EL_FIELD_DEFAULT_MESSAGES,
+  EL_FIELD_MESSAGES,
+  elFieldMessage,
+  provideElFieldMessages,
+  type ElFieldContext,
+  type ElFieldControl,
+  type ElFieldError,
+  type ElFieldMessage,
+  type ElFieldMessages,
+} from './lib/field/field.token';
 export {
   ElInput,
   ElInputPrefix,

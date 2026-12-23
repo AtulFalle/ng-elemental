@@ -51,6 +51,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['form-error'],
   },
   {
+    name: 'field',
+    assetGlobs: ['field.{ts,html,scss}', 'fieldset.{ts,html,scss}', 'field.token.ts'],
+    requiredBasenames: ['field', 'fieldset', 'field.token'],
+  },
+  {
     name: 'input',
     assetGlobs: ['input.{ts,html,scss}'],
     requiredBasenames: ['input'],
