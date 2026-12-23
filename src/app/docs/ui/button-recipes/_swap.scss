@@ -1,0 +1,33 @@
+// Stacks label layers in one grid cell so the button keeps its width while the label
+// changes. Used by the progress and save recipes.
+.docs-recipe-swap {
+  display: grid;
+  justify-items: center;
+  min-width: 5.75rem;
+
+  &__layer {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    white-space: nowrap;
+    opacity: 0;
+    transform: scale(0.84) translateY(0.25rem);
+    pointer-events: none;
+    transition:
+      opacity 0.28s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &--in {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-recipe-swap__layer {
+    transition: none;
+  }
+}

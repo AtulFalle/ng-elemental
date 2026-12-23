@@ -1,0 +1,85 @@
+.docs-recipe-trace {
+  position: relative;
+  display: inline-flex;
+
+  &__svg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+  }
+
+  &__path {
+    fill: none;
+    stroke: var(--el-color-primary);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 28 72;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+  }
+
+  &:hover &__path,
+  &:focus-within &__path {
+    animation:
+      docs-recipe-trace-run 0.55s ease-in-out 1 forwards,
+      docs-recipe-trace-fade 0.7s linear 1 forwards;
+  }
+
+  ::ng-deep .el-button {
+    position: relative;
+    background-color: transparent;
+  }
+
+  ::ng-deep .el-button:hover:not(:disabled),
+  &:focus-within ::ng-deep .el-button {
+    background-color: transparent;
+    border-color: color-mix(in srgb, var(--el-color-outline) 40%, transparent);
+    color: var(--el-color-on-surface);
+  }
+
+  ::ng-deep .el-button:active:not(:disabled) {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover &__path,
+    &:focus-within &__path {
+      animation: none;
+    }
+
+    ::ng-deep .el-button {
+      transition: none;
+    }
+  }
+}
+
+@keyframes docs-recipe-trace-run {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes docs-recipe-trace-fade {
+  0% {
+    opacity: 0;
+  }
+
+  18%,
+  78% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
