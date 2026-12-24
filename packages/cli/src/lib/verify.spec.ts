@@ -254,6 +254,24 @@ describe('verify output', () => {
     expect(text).toContain('Exit code 1.');
   });
 
+  it('prints a fix shared by several problems once', async () => {
+    tmp = await makeApp();
+    addComponents({ cwd: tmp, names: ['dialog', 'input'], quiet: true });
+    rmSync(uiPath(tmp, 'icon'), { recursive: true });
+
+    const report = verifyProject(tmp);
+    const fix = 'npx @ng-elemental/cli add icon';
+    expect(report.problems.length).toBeGreaterThan(2);
+    expect(report.problems.every((p) => p.fix === fix)).toBe(true);
+
+    const text = formatVerifyReport(report);
+    expect(text).toContain('1 problem:');
+    expect(text.split(fix)).toHaveLength(2);
+    expect(text).toContain('button imports icon');
+    expect(text).toContain('dialog imports icon');
+    expect(text).toContain('src/app/ui/icon is in elemental-lock.json');
+  });
+
   it('says so when nothing is wrong', async () => {
     tmp = await makeApp();
     addComponents({ cwd: tmp, names: ['button'], quiet: true });

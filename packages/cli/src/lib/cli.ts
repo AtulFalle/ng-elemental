@@ -10,7 +10,12 @@ import {
 import { readConfig } from './config';
 import { initCommand } from './init';
 import { isInteractive } from './prompt';
-import { checkUpdates, formatUpdateList, updateComponents } from './update';
+import {
+  checkUpdates,
+  formatUpdateJson,
+  formatUpdateList,
+  updateComponents,
+} from './update';
 import { formatVerifyJson, formatVerifyReport, verifyProject } from './verify';
 
 export async function run(argv: string[]): Promise<void> {
@@ -72,7 +77,12 @@ export async function run(argv: string[]): Promise<void> {
       }
     }
     if (names.length === 0) {
-      console.log(formatUpdateList(checkUpdates(cwd), readConfig(cwd).componentsDir));
+      const statuses = checkUpdates(cwd);
+      console.log(
+        flags.json
+          ? formatUpdateJson(statuses)
+          : formatUpdateList(statuses, readConfig(cwd).componentsDir),
+      );
       return;
     }
     await updateComponents({
@@ -167,6 +177,7 @@ export function parseUpdateArgv(args: string[]): {
   all: boolean;
   force: boolean;
   dryRun: boolean;
+  json: boolean;
 } {
   const { values, positionals } = parseArgs({
     args,
@@ -174,6 +185,7 @@ export function parseUpdateArgv(args: string[]): {
       all: { type: 'boolean', default: false },
       force: { type: 'boolean', default: false },
       'dry-run': { type: 'boolean', default: false },
+      json: { type: 'boolean', default: false },
     },
     strict: true,
     allowPositionals: true,
@@ -182,11 +194,15 @@ export function parseUpdateArgv(args: string[]): {
   if (values.all && names.length > 0) {
     throw new Error('Pass component names or --all, not both.');
   }
+  if (values.json && (values.all || names.length > 0)) {
+    throw new Error('--json only works without component names or --all.');
+  }
   return {
     names,
     all: Boolean(values.all),
     force: Boolean(values.force),
     dryRun: Boolean(values['dry-run']),
+    json: Boolean(values.json),
   };
 }
 
@@ -236,6 +252,7 @@ Usage:
                              [--font-family <name>]
   npx @ng-elemental/cli add <name> [more names…] [--force] [--dry-run]
   npx @ng-elemental/cli update [name…] [--all] [--force] [--dry-run]
+  npx @ng-elemental/cli update --json
   npx @ng-elemental/cli list [--kind <kind>] [--json]
   npx @ng-elemental/cli verify [--json]
 
@@ -269,7 +286,7 @@ Options:
                  update: print every diff and write nothing
   --all          update: apply every newer version
   --kind         list: component, directive, pipe, service or theme
-  --json         list, verify: print JSON
+  --json         list, update, verify: print JSON
 
 Examples:
   npx @ng-elemental/cli add theme

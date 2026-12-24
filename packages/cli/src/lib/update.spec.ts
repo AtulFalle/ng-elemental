@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addComponents } from './add';
+import { parseUpdateArgv, run } from './cli';
 import { unifiedDiff } from './diff';
 import { initCommand } from './init';
 import {
@@ -15,6 +16,7 @@ import {
 import { getComponentRegistryDir } from './registry';
 import {
   checkUpdates,
+  formatUpdateJson,
   formatUpdateList,
   planUpdate,
   updateComponents,
@@ -105,6 +107,41 @@ describe('update', () => {
     for (const line of text.split('\n')) {
       expect(line.length).toBeLessThanOrEqual(80);
     }
+  });
+
+  it('prints the list as JSON and writes nothing', async () => {
+    tmp = await makeApp();
+    addComponents({ cwd: tmp, names: ['badge', 'button'], quiet: true });
+    pretendOlderCopy(tmp, 'badge', 'badge.scss', '.old {}\n', '.mine {}\n');
+    vi.spyOn(process, 'cwd').mockReturnValue(tmp);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+
+    await run(['update', '--json']);
+    expect(log).toHaveBeenCalledTimes(1);
+    const output = log.mock.calls[0][0] as string;
+    expect(output).toBe(formatUpdateJson(checkUpdates(tmp)));
+    const statuses = JSON.parse(output);
+    expect(statuses).toContainEqual({
+      name: 'badge',
+      installedVersion: '1.0.0',
+      latestVersion: cliVersion(),
+      state: 'update',
+      changedByYou: ['badge.scss'],
+    });
+    expect(statuses).toContainEqual({
+      name: 'button',
+      installedVersion: cliVersion(),
+      latestVersion: cliVersion(),
+      state: 'up-to-date',
+      changedByYou: [],
+    });
+    expect(appFile(tmp, 'badge', 'badge.scss')).toBe('.mine {}\n');
+  });
+
+  it('rejects --json with names or --all', () => {
+    const message = '--json only works without component names or --all.';
+    expect(() => parseUpdateArgv(['card', '--json'])).toThrow(message);
+    expect(() => parseUpdateArgv(['--all', '--json'])).toThrow(message);
   });
 
   it('updates an unchanged component in one step', async () => {
