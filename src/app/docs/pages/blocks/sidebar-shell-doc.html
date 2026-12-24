@@ -1,0 +1,72 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>App shell with a sidebar</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      The frame around a signed-in app: a menu down the side that marks the current page,
+      the person at its foot, and a bar above your page. It closes to icons, and becomes
+      a sheet when the block is narrow.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <div class="docs-shell-frame">
+      <el-sidebar-shell-block [nav]="nav" pageTitle="Overview">
+        <el-dashboard-block />
+      </el-sidebar-shell-block>
+    </div>
+  </app-docs-block-preview>
+  <p class="docs-page__section-lead">
+    The links in the preview open pages of this site. Try Ctrl+B, and the Phone width.
+  </p>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Make it the parent route of every signed-in page and put the router outlet inside.
+      Pass your menu as <code>nav</code>. Buttons for the bar go in an element with
+      <code>elShellActions</code>.
+    </p>
+    <app-code-block [code]="routesCode" language="ts" />
+    <p class="docs-page__not-supported">
+      Not supported yet: a search box and notifications in the bar, and switching between
+      workspaces from the name at the top.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>The menu is a navigation landmark named Main menu, and the page is the main landmark.</li>
+      <li>The current page has <code>aria-current="page"</code>, set by <code>routerLinkActive</code>.</li>
+      <li>The trigger says whether the menu is open and which element it controls. Ctrl+B or ⌘B toggles it.</li>
+      <li>Closed to icons, each link keeps its name, and keyboard focus shows it as a tooltip. As a sheet, Escape closes it.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens, the sidebar's
+      <code>--el-sidebar-*</code> sizes and the <code>--el-font-*</code> fonts. Set
+      <code>--el-shell-height</code> when the shell sits in a box of its own instead of
+      filling the window.
+    </p>
+  </section>
+</article>

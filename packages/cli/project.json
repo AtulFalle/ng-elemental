@@ -1345,6 +1345,21 @@
             "output": "registry/block/two-factor"
           },
           {
+            "glob": "dashboard.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/dashboard",
+            "output": "registry/block/dashboard"
+          },
+          {
+            "glob": "sidebar-shell.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/sidebar-shell",
+            "output": "registry/block/sidebar-shell"
+          },
+          {
+            "glob": "top-nav-shell.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/top-nav-shell",
+            "output": "registry/block/top-nav-shell"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

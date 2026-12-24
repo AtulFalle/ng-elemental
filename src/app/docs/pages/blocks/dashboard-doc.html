@@ -1,0 +1,71 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Dashboard page</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      An overview page: four figures with their trend, revenue by month and the latest
+      invoices. The cards stack on a narrow screen and show placeholders while data loads.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <el-dashboard-block />
+  </app-docs-block-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Load your figures and pass them in. The defaults are examples, so replace all
+      three inputs. Put it inside one of the app shells for the frame around it.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="figures">Figures where down is good</h2>
+    <p class="docs-page__section-lead">
+      Set <code>invertTrend</code> on figures such as churn, refunds or response time, so a
+      fall shows as good news.
+    </p>
+    <app-code-block [code]="statCode" language="ts" />
+    <p class="docs-page__not-supported">
+      Not supported yet: choosing the period, and filtering or paging the invoices. Add an
+      <code>el-segmented-button</code> or <code>el-pagination</code> in your copy.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>One h1, and an h2 for each panel. The figures are a list named Key figures.</li>
+      <li>Each trend says up or down in words for screen readers, and each sparkline has a name.</li>
+      <li>The chart's data is also a table for screen readers, and its tooltip follows the arrow keys.</li>
+      <li>An invoice status is a word next to a coloured dot, so it doesn't rest on colour.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens, the chart colours
+      <code>--el-color-chart-1</code> and <code>-2</code>, and the <code>--el-font-*</code> fonts.
+      The figures sit in one column below 32rem, two up to 64rem, then four.
+    </p>
+  </section>
+</article>

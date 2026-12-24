@@ -347,6 +347,27 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'blocks/dashboard',
+        loadComponent: () =>
+          import('./docs/pages/blocks/dashboard-doc').then(
+            (m) => m.DashboardBlockDocPage,
+          ),
+      },
+      {
+        path: 'blocks/sidebar-shell',
+        loadComponent: () =>
+          import('./docs/pages/blocks/sidebar-shell-doc').then(
+            (m) => m.SidebarShellBlockDocPage,
+          ),
+      },
+      {
+        path: 'blocks/top-nav-shell',
+        loadComponent: () =>
+          import('./docs/pages/blocks/top-nav-shell-doc').then(
+            (m) => m.TopNavShellBlockDocPage,
+          ),
+      },
+      {
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),

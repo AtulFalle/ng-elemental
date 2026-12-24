@@ -757,3 +757,19 @@ export {
   type ElTwoFactorMethod,
   type ElTwoFactorResult,
 } from './lib/block/two-factor/two-factor';
+export {
+  ElDashboardBlock,
+  type ElDashboardInvoice,
+  type ElDashboardInvoiceStatus,
+  type ElDashboardStat,
+} from './lib/block/dashboard/dashboard';
+export {
+  ElSidebarShellBlock,
+  type ElShellLink,
+  type ElShellNavGroup,
+  type ElShellUser,
+} from './lib/block/sidebar-shell/sidebar-shell';
+export {
+  ElTopNavShellBlock,
+  type ElTopNavLink,
+} from './lib/block/top-nav-shell/top-nav-shell';

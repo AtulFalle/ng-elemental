@@ -1,0 +1,193 @@
+// Sizes follow the width the block is given, not the window.
+:host(.el-top-nav-shell-block-host) {
+  display: block;
+  container-type: inline-size;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+.el-top-nav-shell-block {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  &__bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-4);
+    min-height: 3.5rem;
+    padding: 0 var(--el-space-4);
+    border-bottom: var(--el-border-width) solid var(--el-color-outline-variant);
+    background-color: var(--el-color-surface);
+
+    @container (min-width: 48rem) {
+      gap: var(--el-space-6);
+      padding: 0 var(--el-space-6);
+    }
+  }
+
+  &__brand {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--el-space-2);
+    border-radius: var(--el-radius-xs);
+    color: var(--el-color-on-surface);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  &__logo,
+  &__avatar {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  &__logo {
+    border-radius: var(--el-radius-sm);
+    background-color: var(--el-color-primary);
+    color: var(--el-color-on-primary);
+  }
+
+  &__avatar {
+    flex-shrink: 0;
+    border-radius: var(--el-radius-full);
+    background-color: var(--el-color-surface-container-high);
+    color: var(--el-color-on-surface);
+    text-decoration: none;
+  }
+
+  // The links across the bar; on a narrow block they move behind Menu.
+  &__nav {
+    display: none;
+    min-width: 0;
+
+    @container (min-width: 48rem) {
+      display: block;
+    }
+  }
+
+  &__links,
+  &__sheet-links {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__links {
+    gap: var(--el-space-1);
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 var(--el-space-3);
+    border-radius: var(--el-radius-sm);
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: var(--el-color-hover);
+      color: var(--el-color-on-surface);
+    }
+
+    &--current {
+      background-color: var(--el-color-surface-container-high);
+      color: var(--el-color-on-surface);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    margin-inline-start: auto;
+  }
+
+  &__menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    min-height: 2.25rem;
+    padding: 0 var(--el-space-3);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-sm);
+    background: none;
+    color: var(--el-color-on-surface);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--el-color-hover);
+    }
+
+    @container (min-width: 48rem) {
+      display: none;
+    }
+  }
+
+  &__sheet {
+    border-bottom: var(--el-border-width) solid var(--el-color-outline-variant);
+    background-color: var(--el-color-surface);
+
+    @container (min-width: 48rem) {
+      display: none;
+    }
+  }
+
+  &__sheet-links {
+    flex-direction: column;
+    padding: var(--el-space-2);
+  }
+
+  &__sheet-link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--el-space-3);
+    border-radius: var(--el-radius-sm);
+    color: var(--el-color-on-surface);
+    font-size: 0.9375rem;
+    text-decoration: none;
+
+    &:hover {
+      background-color: var(--el-color-hover);
+    }
+
+    &--current {
+      background-color: var(--el-color-surface-container-high);
+      font-weight: 500;
+    }
+  }
+
+  &__brand,
+  &__avatar,
+  &__link,
+  &__menu-button,
+  &__sheet-link {
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__page {
+    flex: 1;
+    min-width: 0;
+  }
+}

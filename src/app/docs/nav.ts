@@ -192,6 +192,21 @@ export const BLOCK_PAGES: readonly BlockPage[] = [
     path: '/docs/blocks/two-factor',
     description: 'A one-time code from an app or SMS, with a recovery code as the way out.',
   },
+  {
+    label: 'App shell with a sidebar',
+    path: '/docs/blocks/sidebar-shell',
+    description: 'A menu down the side that closes to icons, and a bar above your page.',
+  },
+  {
+    label: 'App shell with top navigation',
+    path: '/docs/blocks/top-nav-shell',
+    description: 'Links across the top that move behind a Menu button on phones.',
+  },
+  {
+    label: 'Dashboard page',
+    path: '/docs/blocks/dashboard',
+    description: 'Four figures with trends, revenue by month and the latest invoices.',
+  },
 ];
 
 function byLabel(a: DocNavItem, b: DocNavItem): number {
