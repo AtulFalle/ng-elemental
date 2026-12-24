@@ -1,0 +1,198 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>One-time Code</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Boxes for a code from an SMS or an authenticator app, for two-factor
+      sign-in and phone verification. One real input lies behind the boxes, so
+      pasting, autofill from SMS and screen readers all see one field.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack">
+      <el-field label="Code from your authenticator app">
+        <el-otp-input
+          [error]="wrong()"
+          [(value)]="code"
+          (completed)="verify($event)"
+        />
+      </el-field>
+      <p class="docs-page__section-lead" role="status">
+        {{ status() || 'Type any six digits. 000000 shows a wrong code.' }}
+      </p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>Adds <code>field</code> too, which it imports.</p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, next to the
+                <code>field</code> folder.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Listen to <code>completed</code>, which fires once when every box is
+      filled, and check the code there. Pasting "123 456" or "Your code:
+      123-456" fills all six boxes; on iOS and Android the code from an SMS is
+      offered above the keyboard.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="codes-with-letters">Codes with letters</h2>
+    <p class="docs-page__section-lead">
+      <code>characters="alphanumeric"</code> takes letters and digits and shows
+      letters in capitals. <code>separatorAfter</code> splits long codes into
+      groups that are easier to copy from a printout.
+    </p>
+    <app-docs-example [code]="lettersCode">
+      <el-field
+        label="Recovery code"
+        description="One of the codes you saved when you set up two-factor sign-in."
+      >
+        <el-otp-input
+          characters="alphanumeric"
+          [length]="8"
+          [separatorAfter]="4"
+          [(value)]="recovery"
+        />
+      </el-field>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      The value is the code as a string. Check its length in the form, so a
+      half-typed code shows an error when the form is sent. Press Confirm with
+      three digits typed.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack" novalidate (submit)="confirmPhone($event)">
+        <el-field label="Code sent to +46 70 123 45 67">
+          <el-otp-input [separatorAfter]="3" [formField]="phone.code" />
+        </el-field>
+        <div>
+          <el-button type="submit">Confirm</el-button>
+        </div>
+        <p class="docs-page__section-lead" role="status">{{ confirmed() }}</p>
+      </form>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: masking the code like a password, and a resend button
+      with a countdown (put an <code>el-button</code> next to the field).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-otp-input inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>completed</code> (<code>string</code>) once when the last box is
+      filled, <code>valueChange</code> (<code>string</code>) with each change,
+      and <code>touch</code> when the field loses focus.
+    </p>
+    <h3>Functions</h3>
+    <p>
+      <code>cleanOtp(text, characters, length)</code> keeps the characters a code
+      can have and cuts it to its length.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Screen readers hear one text field, named by the
+        <code>el-field</code> label or <code>ariaLabel</code>, with the code as
+        its value. The boxes are <code>aria-hidden</code>.
+      </li>
+      <li>
+        The input has <code>autocomplete="one-time-code"</code> and, for digits,
+        <code>inputmode="numeric"</code>, so phones offer the code from an SMS
+        and open the number keypad.
+      </li>
+      <li>
+        The box where the next character goes has a 2 px
+        <code>--el-color-primary</code> outline while the field has focus. With
+        <code>prefers-reduced-motion: reduce</code> its caret does not blink.
+      </li>
+      <li>Codes read left to right, also in right-to-left pages.</li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Digits or letters</td>
+          <td>Fill the next box.</td>
+        </tr>
+        <tr>
+          <td><kbd>Backspace</kbd></td>
+          <td>Clears the last filled box.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>V</kbd></td>
+          <td>Pastes a whole code.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Boxes: <code>--el-color-surface</code>,
+        <code>--el-color-outline-variant</code> (empty),
+        <code>--el-color-outline</code> (filled), <code>--el-radius-xs</code>
+      </li>
+      <li>
+        Next box and error: <code>--el-color-primary</code>,
+        <code>--el-border-width-thick</code>, <code>--el-color-error</code>
+      </li>
+      <li>Text: <code>--el-font-sans</code>, with tabular figures</li>
+    </ul>
+  </section>
+</article>

@@ -1,0 +1,69 @@
+<div class="el-chat-input__box">
+  @if (hasAttachments()) {
+  <div class="el-chat-input__attachments">
+    <ng-content select="[elChatInputAttachments]" />
+  </div>
+  }
+  <textarea
+    #field
+    class="el-chat-input__field"
+    rows="1"
+    [attr.placeholder]="placeholder() || null"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-describedby]="keyHint() ? hintId : null"
+    [attr.maxlength]="maxLength() > 0 ? maxLength() : null"
+    [disabled]="disabled()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+    (paste)="onPaste($event)"
+    (blur)="touch.emit()"
+  ></textarea>
+  @if (keyHint()) {
+  <span class="el-chat-input__sr-only" [id]="hintId">{{ keyHint() }}</span>
+  }
+  <div class="el-chat-input__bar">
+    @if (attachable()) {
+    <el-button
+      variant="ghost"
+      size="sm"
+      [iconStart]="attachIcon"
+      [ariaLabel]="attachLabel()"
+      [disabled]="disabled()"
+      (click)="openFiles()"
+    />
+    <input
+      #file
+      class="el-chat-input__file"
+      type="file"
+      multiple
+      tabindex="-1"
+      aria-hidden="true"
+      [attr.accept]="accept() || null"
+      (change)="onFiles($event)"
+    />
+    }
+    <ng-content select="[elChatInputActions]" />
+    <span class="el-chat-input__spacer"></span>
+    @if (busy()) {
+    <el-button
+      class="el-chat-input__send"
+      variant="secondary"
+      size="sm"
+      [iconStart]="stopIcon"
+      [ariaLabel]="stopLabel()"
+      [disabled]="disabled()"
+      (click)="onStop()"
+    />
+    } @else {
+    <el-button
+      class="el-chat-input__send"
+      variant="primary"
+      size="sm"
+      [iconStart]="sendIcon"
+      [ariaLabel]="sendLabel()"
+      [disabled]="!canSend()"
+      (click)="onSendClick()"
+    />
+    }
+  </div>
+</div>

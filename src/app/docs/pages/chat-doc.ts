@@ -15,7 +15,19 @@ import {
   ElChatMessageAvatar,
   type ElChatMessageStatus,
 } from '@ng-elemental/ui/chat/chat-message';
-import { elIconCopy } from '@ng-elemental/ui/icon/icons';
+import {
+  ElChatInput,
+  ElChatInputAttachments,
+} from '@ng-elemental/ui/chat/chat-input';
+import { ElAttachment } from '@ng-elemental/ui/attachment/attachment';
+import { ElAttachmentAction } from '@ng-elemental/ui/attachment/attachment-action';
+import { ElAttachmentActions } from '@ng-elemental/ui/attachment/attachment-actions';
+import { ElAttachmentContent } from '@ng-elemental/ui/attachment/attachment-content';
+import { ElAttachmentDescription } from '@ng-elemental/ui/attachment/attachment-description';
+import { ElAttachmentMedia } from '@ng-elemental/ui/attachment/attachment-media';
+import { ElAttachmentTitle } from '@ng-elemental/ui/attachment/attachment-title';
+import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import { elIconCopy, elIconFileText } from '@ng-elemental/ui/icon/icons';
 import {
   ElSegmentedButton,
   ElSegmentedButtonItem,
@@ -92,6 +104,16 @@ function history(count: number): Message[] {
   selector: 'app-chat-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ElChatInput,
+    ElChatInputAttachments,
+    ElAttachment,
+    ElAttachmentAction,
+    ElAttachmentActions,
+    ElAttachmentContent,
+    ElAttachmentDescription,
+    ElAttachmentMedia,
+    ElAttachmentTitle,
+    ElIcon,
     RouterLink,
     ElAvatar,
     ElButton,
@@ -161,6 +183,18 @@ export class ChatDocPage {
     },
   ]);
   protected readonly emptyState = signal<'empty' | 'loading'>('loading');
+  protected readonly fileIcon = elIconFileText;
+
+  /** The conversation under "Write a message": your text, then a streamed reply. */
+  protected readonly written = signal<readonly Message[]>(TICKET.slice(0, 3));
+  protected readonly replying = signal(false);
+  private replyTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Files waiting under "Attach files". */
+  protected readonly files = signal<readonly { name: string; size: string }[]>(
+    [],
+  );
+  protected readonly withFiles = signal<readonly Message[]>([]);
 
   private nextId = 100;
   private agentLine = 0;
@@ -200,6 +234,78 @@ export class ChatDocPage {
     this.streamed.set(TICKET);
   }
 
+  protected write(text: string): void {
+    this.written.update((list) => [
+      ...list,
+      { id: this.nextId++, time: '09:18', mine: true, status: 'sent', text },
+    ]);
+    const id = this.nextId++;
+    this.replying.set(true);
+    let length = 0;
+    const step = () => {
+      length += 5;
+      const done = length >= REPLY.length;
+      this.written.update((list) => [
+        ...list.filter((m) => m.id !== id),
+        {
+          id,
+          time: '09:18',
+          text: REPLY.slice(0, length),
+          streaming: !done,
+        },
+      ]);
+      if (done) {
+        this.replying.set(false);
+      } else {
+        this.replyTimer = setTimeout(step, 50);
+        this.timers.push(this.replyTimer);
+      }
+    };
+    this.replyTimer = setTimeout(step, 700);
+    this.timers.push(this.replyTimer);
+  }
+
+  /** Stop keeps what has arrived so far. */
+  protected stopReply(): void {
+    clearTimeout(this.replyTimer);
+    this.replying.set(false);
+    this.written.update((list) =>
+      list
+        .filter((m) => !(m.streaming && !m.text))
+        .map((m) => (m.streaming ? { ...m, streaming: false } : m)),
+    );
+  }
+
+  protected addFiles(files: File[]): void {
+    this.files.update((list) => [
+      ...list,
+      ...files.map((file) => ({
+        name: file.name,
+        size: formatSize(file.size),
+      })),
+    ]);
+  }
+
+  protected removeFile(name: string): void {
+    this.files.update((list) => list.filter((f) => f.name !== name));
+  }
+
+  protected sendWithFiles(text: string): void {
+    const names = this.files().map((f) => f.name);
+    const attached = names.length ? `Attached: ${names.join(', ')}` : '';
+    this.withFiles.update((list) => [
+      ...list,
+      {
+        id: this.nextId++,
+        time: '09:24',
+        mine: true,
+        status: 'sent',
+        text: [text, attached].filter(Boolean).join('\n'),
+      },
+    ]);
+    this.files.set([]);
+  }
+
   protected agentReplies(): void {
     const text = AGENT_LINES[this.agentLine++ % AGENT_LINES.length];
     this.long.update((list) => [
@@ -237,10 +343,14 @@ ui/chat/chat-list.scss
 ui/chat/chat-message.ts
 ui/chat/chat-message.html
 ui/chat/chat-message.scss
+ui/chat/chat-input.ts
+ui/chat/chat-input.html
+ui/chat/chat-input.scss
 ui/chat/chat.token.ts`;
 
   protected readonly importSnippet = `import { ElChatList } from './ui/chat/chat-list';
-import { ElChatMessage } from './ui/chat/chat-message';`;
+import { ElChatMessage } from './ui/chat/chat-message';
+import { ElChatInput } from './ui/chat/chat-input';`;
 
   protected readonly usageSnippet = `<el-chat-list ariaLabel="Ticket #4821" style="height: 24rem">
   @for (message of messages(); track message.id) {
@@ -265,6 +375,91 @@ import { ElChatMessage } from './ui/chat/chat-message';`;
     </el-chat-message>
   }
 </el-chat-list>`;
+
+  protected readonly writeCode = `<el-chat-list ariaLabel="Ticket #4821" style="height: 20rem">
+  @for (message of messages(); track message.id) {
+    <el-chat-message [outgoing]="message.mine" [streaming]="message.streaming">
+      {{ message.text }}
+    </el-chat-message>
+  }
+</el-chat-list>
+<el-chat-input
+  placeholder="Reply to Daniel"
+  [busy]="replying()"
+  (send)="write($event)"
+  (stop)="stopReply()"
+/>`;
+
+  protected readonly filesCode = `<el-chat-input
+  attachable
+  accept=".pdf,.png,.jpg"
+  [allowEmpty]="files().length > 0"
+  (attach)="addFiles($event)"
+  (send)="sendWithFiles($event)"
+>
+  @if (files().length) {
+    <div elChatInputAttachments style="display: contents">
+      @for (file of files(); track file.name) {
+        <el-attachment size="sm">
+          <el-attachment-media><el-icon name="file-text" /></el-attachment-media>
+          <el-attachment-content>
+            <el-attachment-title>{{ file.name }}</el-attachment-title>
+            <el-attachment-description>{{ file.size }}</el-attachment-description>
+          </el-attachment-content>
+          <el-attachment-actions>
+            <el-attachment-action [ariaLabel]="'Remove ' + file.name" (clicked)="removeFile(file.name)" />
+          </el-attachment-actions>
+        </el-attachment>
+      }
+    </div>
+  }
+</el-chat-input>`;
+
+  protected readonly inputProps: PropDefinition[] = [
+    {
+      name: 'value',
+      type: 'string (model)',
+      default: "''",
+      description:
+        'The text being written. Two-way with [(value)]; Angular forms bind to it like el-textarea. Cleared after sending.',
+    },
+    { name: 'placeholder', type: 'string', default: "'Write a message'", description: 'Shown while the field is empty.' },
+    { name: 'ariaLabel', type: 'string', default: "'Message'", description: 'Accessible name of the field.' },
+    {
+      name: 'keyHint',
+      type: 'string',
+      default: "'Enter sends, Shift + Enter adds a line.'",
+      description: 'Read by screen readers as the description of the field. Empty removes it.',
+    },
+    {
+      name: 'busy',
+      type: 'boolean',
+      default: 'false',
+      description: 'A reply is coming: Stop replaces Send, Escape stops, and Enter does not send. Typing still works.',
+    },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Nothing can be typed, attached or sent.' },
+    { name: 'maxRows', type: 'number', default: '8', description: 'Lines the field grows to before it scrolls.' },
+    { name: 'maxLength', type: 'number', default: '0', description: 'Native maxlength; 0 means no limit.' },
+    {
+      name: 'attachable',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows the attach button and takes files dropped on the box or pasted into the field.',
+    },
+    { name: 'accept', type: 'string', default: "''", description: 'File types for the attach button, as in <input accept>.' },
+    {
+      name: 'allowEmpty',
+      type: 'boolean',
+      default: 'false',
+      description: 'Send works with no text, for example when files are attached.',
+    },
+    {
+      name: 'sendLabel, stopLabel, attachLabel',
+      type: 'string',
+      default: "'Send', 'Stop', 'Attach files'",
+      description: 'Accessible names of the icon buttons.',
+    },
+  ];
 
   protected readonly streamCode = `<el-chat-message sender="Daniel Okafor" time="09:18" [streaming]="reply().streaming">
   {{ reply().text }}
@@ -424,4 +619,14 @@ chat.scrollToLatest();`;
       description: 'Label of the button on a failed message.',
     },
   ];
+}
+
+function formatSize(bytes: number): string {
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+  if (bytes < 1024 * 1024) {
+    return `${Math.round(bytes / 1024)} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
