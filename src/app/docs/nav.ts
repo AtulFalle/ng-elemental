@@ -172,6 +172,16 @@ export const BLOCK_PAGES: readonly BlockPage[] = [
     path: '/docs/blocks/not-found',
     description: 'For addresses the app does not know: a way home, a way back and suggested pages.',
   },
+  {
+    label: 'Sign in page',
+    path: '/docs/blocks/sign-in',
+    description: 'Email and password, keep me signed in, and links to reset and sign up.',
+  },
+  {
+    label: 'Sign up page',
+    path: '/docs/blocks/sign-up',
+    description: 'Name, email, a new password with a strength meter, and the terms.',
+  },
 ];
 
 function byLabel(a: DocNavItem, b: DocNavItem): number {

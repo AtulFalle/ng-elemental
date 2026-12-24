@@ -1,0 +1,74 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Sign in page</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Email and password sign-in built with signal forms. Password managers fill it, it
+      works from the keyboard alone, and your auth service's message shows above the form.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <el-sign-in-block
+      [signIn]="demoSignIn"
+      (signedIn)="signedIn.set($event)"
+      forgotLink="/docs/blocks/sign-in"
+      signUpLink="/docs/blocks/sign-up"
+    />
+  </app-docs-block-preview>
+  <p class="docs-page__section-lead" role="status">
+    @if (signedIn()) {
+      Signed in as {{ signedIn() }}.
+    } @else {
+      In the preview, the password <code>{{ demoPassword }}</code> signs in. Any other is refused.
+    }
+  </p>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass your auth call as <code>signIn</code> and navigate on <code>signedIn</code>.
+      Keep the message general, so it doesn't reveal which emails have accounts.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+    <p class="docs-page__not-supported">
+      Not supported yet: sign-in with Google or another provider, and magic links.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>Every field has a visible label. Errors show under the field after a submit or once you leave it, and the input points at them.</li>
+      <li>The refusal message is an alert, so screen readers announce it.</li>
+      <li>Tab order: email, password, Show password, Keep me signed in, Forgot password, Sign in. Enter submits.</li>
+      <li>The form is <code>method="post"</code> with <code>autocomplete="username"</code> and <code>"current-password"</code>, which password managers use to fill and save it.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens and the
+      <code>--el-font-*</code> fonts. The panel is 24rem wide at most.
+    </p>
+  </section>
+</article>
