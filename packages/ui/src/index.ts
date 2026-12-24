@@ -723,3 +723,10 @@ export {
   type ElBorderBeamColor,
   type ElBorderBeamVariant,
 } from './lib/border-beam/border-beam';
+export {
+  ElTour,
+  ElTourStep,
+  ElTourTarget,
+  ElTourTargets,
+  type ElTourPlacement,
+} from './lib/tour/tour';

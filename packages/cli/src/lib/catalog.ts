@@ -288,6 +288,24 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'tour',
+    kind: 'component',
+    title: 'Tour',
+    description:
+      'Points out parts of a page step by step, for onboarding and new features. Steps attach to any element with elTourTarget; the target is highlighted and scrolled into view, and the card is placed with the popover logic. Next, Back, Skip and Escape; finished and skipped outputs so the app can remember who has seen it. Missing targets are skipped.',
+    keywords: ['tour', 'onboarding', 'walkthrough', 'coach marks', 'product tour', 'guide', 'steps'],
+    selectors: ['el-tour', 'el-tour-step', '[elTourTarget]'],
+    classNames: ['ElTour', 'ElTourStep', 'ElTourTarget'],
+    usage: `<button elTourTarget="export">Export</button>
+<el-tour #tour ariaLabel="Reports tour" (finished)="markSeen()">
+  <el-tour-step target="export" title="Export a report">CSV or PDF, for the dates you picked.</el-tour-step>
+</el-tour>`,
+    registryDependencies: ['button', 'popover', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/tour',
+    category: 'components',
+  },
+  {
     name: 'rating',
     kind: 'component',
     title: 'Rating',
@@ -972,8 +990,8 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Table',
     description:
-      'Data table with columns, sort, filters, pinned columns, sticky header, expand rows, row selection with bulk actions, and optional virtualization.',
-    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions'],
+      'Data table with columns, sort, filters, pinned columns, resizable and reorderable columns with a saved layout, sticky header, expand rows, row selection with bulk actions, and optional virtualization.',
+    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions', 'resize columns', 'reorder columns', 'column layout'],
     selectors: ['el-table', 'el-table-column'],
     classNames: ['ElTable', 'ElTableColumn', 'ElTableHeader', 'ElTableCell', 'ElTableExpand', 'ElTableFilter'],
     usage: `<el-table [data]="users">
@@ -984,7 +1002,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     </ng-template>
   </el-table-column>
 </el-table>`,
-    registryDependencies: ['icon', 'empty-state', 'progress', 'checkbox', 'button'],
+    registryDependencies: ['icon', 'empty-state', 'progress', 'checkbox', 'button', 'menu'],
     npmDependencies: [],
     docsPath: '/components/table',
     category: 'components',

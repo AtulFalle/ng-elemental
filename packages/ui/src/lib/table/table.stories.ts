@@ -4,8 +4,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  input,
   signal,
 } from '@angular/core';
+import { ElColumnSelector, type ElColumnOption } from '../column-selector/column-selector';
 import { ElButton } from '../button/button';
 import { ElChip } from '../chip/chip';
 import { ElIcon } from '../icon/icon';
@@ -17,7 +20,9 @@ import {
   ElTableExpand,
   ElTableHeader,
   tableApplyQuery,
+  tableLayoutOrder,
   type ElTableExpanded,
+  type ElTableLayout,
   type ElTableFilters,
   type ElTableFilterType,
   type ElTableSort,
@@ -795,6 +800,191 @@ export const AccessibilityPattern: Story = {
     await step('Loading and empty states are announced', async () => {
       const statuses = canvasElement.querySelectorAll('el-table [role="status"]');
       await expect(statuses.length).toBeGreaterThan(0);
+    });
+  },
+};
+
+const LAYOUT_COLUMNS: readonly ElColumnOption[] = [
+  { name: 'id', label: 'Invoice', locked: true },
+  { name: 'customer', label: 'Customer' },
+  { name: 'status', label: 'Status' },
+  { name: 'owner', label: 'Owner' },
+  { name: 'due', label: 'Due' },
+  { name: 'amount', label: 'Amount' },
+];
+
+@Component({
+  selector: 'el-table-layout-story-host',
+  imports: [ElTable, ElTableColumn, ElColumnSelector, ElButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="display:grid;gap:0.75rem;max-width:44rem">
+      <div style="display:flex;gap:0.5rem;justify-content:flex-end">
+        <el-column-selector
+          size="sm"
+          [columns]="columnOptions()"
+          [hidden]="layout().hidden ?? []"
+          (hiddenChange)="layout.set({ ...layout(), hidden: $event })"
+        />
+        <el-button variant="ghost" size="sm" (click)="table.resetLayout()">Reset columns</el-button>
+      </div>
+      <el-table #table [data]="rows" resizable reorderable [(layout)]="layout" ariaLabel="Invoices to chase">
+        <el-table-column name="id" label="Invoice" pinned="start" [resizable]="false" />
+        <el-table-column name="customer" label="Customer" [minWidth]="120" />
+        <el-table-column name="status" label="Status" />
+        <el-table-column name="owner" label="Owner" />
+        <el-table-column name="due" label="Due" />
+        <el-table-column name="amount" label="Amount" align="end" />
+      </el-table>
+      <pre data-testid="layout" style="margin:0;font-size:0.75rem;white-space:pre-wrap">{{ layoutText() }}</pre>
+    </div>
+  `,
+})
+class TableLayoutStoryHost {
+  readonly initial = input<ElTableLayout>({});
+  protected readonly rows = INVOICES;
+  readonly layout = signal<ElTableLayout>({});
+  protected readonly layoutText = computed(() => JSON.stringify(this.layout()));
+  /** The column selector lists the columns in the order the table shows them. */
+  protected readonly columnOptions = computed(() => {
+    const order = tableLayoutOrder(
+      LAYOUT_COLUMNS.map((column) => column.name),
+      this.layout().order,
+    );
+    return order.map((name) => LAYOUT_COLUMNS.find((column) => column.name === name)!);
+  });
+
+  constructor() {
+    effect(() => this.layout.set(this.initial()));
+  }
+}
+
+const layoutText = (canvasElement: HTMLElement) =>
+  JSON.parse(canvasElement.querySelector('[data-testid="layout"]')?.textContent ?? '{}') as ElTableLayout;
+const headerNames = (canvasElement: HTMLElement) =>
+  [...canvasElement.querySelectorAll('thead tr:first-child th')].map((th) => th.getAttribute('data-el-pin-key'));
+
+/** Drag a header edge or use the arrow keys to resize; drag a header or use its menu to move the column. */
+export const ColumnLayout: Story = {
+  name: 'Resize and reorder columns',
+  render: () => ({
+    moduleMetadata: { imports: [TableLayoutStoryHost] },
+    template: `<el-table-layout-story-host />`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const customerHead = () => canvasElement.querySelector('thead th[data-el-pin-key="customer"]') as HTMLElement;
+
+    await step('The arrow keys resize a column and the width is saved in the layout', async () => {
+      const handle = canvas.getByRole('separator', { name: 'Resize Customer' });
+      handle.focus();
+      const before = customerHead().offsetWidth;
+      await userEvent.keyboard('{ArrowRight}');
+      const saved = layoutText(canvasElement).widths ?? {};
+      await expect(saved['customer']).toBe(before + 16);
+      await expect(handle).toHaveAttribute('aria-valuenow', String(before + 16));
+      await userEvent.keyboard('{Home}');
+      await expect(layoutText(canvasElement).widths?.['customer']).toBe(120);
+      await expect(canvas.queryByRole('separator', { name: 'Resize Invoice' })).toBeNull();
+    });
+
+    await step('Dragging the edge resizes without touching the rows', async () => {
+      const handle = canvas.getByRole('separator', { name: 'Resize Status' });
+      const body = canvasElement.querySelector('tbody') as HTMLElement;
+      const mutations: MutationRecord[] = [];
+      const observer = new MutationObserver((records) => mutations.push(...records));
+      observer.observe(body, { subtree: true, childList: true, attributes: true, characterData: true });
+      const start = layoutText(canvasElement).widths?.['status'] ?? 0;
+      const box = handle.getBoundingClientRect();
+      const at = (x: number) => ({ clientX: x, clientY: box.top + 4, pointerId: 1, bubbles: true, button: 0 });
+      handle.dispatchEvent(new PointerEvent('pointerdown', at(box.left)));
+      handle.dispatchEvent(new PointerEvent('pointermove', at(box.left + 30)));
+      handle.dispatchEvent(new PointerEvent('pointermove', at(box.left + 60)));
+      handle.dispatchEvent(new PointerEvent('pointerup', at(box.left + 60)));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      observer.disconnect();
+      await expect(layoutText(canvasElement).widths?.['status']).toBe(start + 60);
+      await expect(mutations).toHaveLength(0);
+    });
+
+    await step('The column menu moves a column and says where it went', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Customer column options' }));
+      await userEvent.click(await canvas.findByRole('menuitem', { name: 'Move right' }));
+      await expect(headerNames(canvasElement)).toEqual(['id', 'status', 'customer', 'owner', 'due', 'amount']);
+      await expect(canvas.getByText('Customer moved to position 2 of 5')).toHaveAttribute('role', 'status');
+      await expect(layoutText(canvasElement).order).toEqual(['id', 'status', 'customer', 'owner', 'due', 'amount']);
+    });
+
+    await step('Dragging a header onto another moves it there', async () => {
+      const source = canvasElement.querySelector('thead th[data-el-pin-key="amount"]') as HTMLElement;
+      const target = canvasElement.querySelector('thead th[data-el-pin-key="status"]') as HTMLElement;
+      const box = target.getBoundingClientRect();
+      const data = new DataTransfer();
+      const drag = (type: string, el: HTMLElement, x: number) =>
+        el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data, clientX: x, clientY: box.top + 4 }));
+      drag('dragstart', source, 0);
+      drag('dragover', target, box.left + 2);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await expect(target).toHaveClass('el-table__cell--drop-before');
+      drag('drop', target, box.left + 2);
+      drag('dragend', source, 0);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await expect(headerNames(canvasElement)).toEqual(['id', 'amount', 'status', 'customer', 'owner', 'due']);
+    });
+
+    await step('Hiding a column in the selector is part of the layout', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: /^Columns/ }));
+      await userEvent.click(await canvas.findByRole('checkbox', { name: 'Owner' }));
+      await expect(headerNames(canvasElement)).not.toContain('owner');
+      await expect(layoutText(canvasElement).hidden).toEqual(['owner']);
+    });
+
+    await step('Reset puts every column back', async () => {
+      await userEvent.keyboard('{Escape}');
+      await userEvent.click(canvas.getByRole('button', { name: 'Reset columns' }));
+      await expect(layoutText(canvasElement)).toEqual({});
+      await expect(headerNames(canvasElement)).toEqual(['id', 'customer', 'status', 'owner', 'due', 'amount']);
+      await expect(canvasElement.querySelector('.el-table')).not.toHaveClass('el-table--sized');
+    });
+  },
+};
+
+/** A layout saved on an earlier visit comes back as it was. */
+export const SavedColumnLayout: Story = {
+  name: 'Saved column layout',
+  render: () => ({
+    moduleMetadata: { imports: [TableLayoutStoryHost] },
+    props: {
+      initial: {
+        order: ['amount', 'customer', 'due'],
+        widths: { amount: 110, customer: 220 },
+        hidden: ['owner'],
+      } satisfies ElTableLayout,
+    },
+    template: `<el-table-layout-story-host [initial]="initial" />`,
+  }),
+  play: async ({ canvasElement, step }) => {
+    await step('Order, widths and hidden columns are applied', async () => {
+      await expect(headerNames(canvasElement)).toEqual(['id', 'amount', 'customer', 'due', 'status']);
+      const amount = canvasElement.querySelector('thead th[data-el-pin-key="amount"]') as HTMLElement;
+      await expect(Math.round(amount.getBoundingClientRect().width)).toBe(110);
+    });
+  },
+};
+
+/** In right-to-left pages the arrow that points away from the start makes the column wider. */
+export const ColumnLayoutRtl: Story = {
+  name: 'Resize columns, right to left',
+  render: () => ({
+    moduleMetadata: { imports: [TableLayoutStoryHost] },
+    template: `<div dir="rtl"><el-table-layout-story-host /></div>`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    await step('Arrow Left widens the column', async () => {
+      const handle = canvas.getByRole('separator', { name: 'Resize Customer' });
+      handle.focus();
+      const before = (canvasElement.querySelector('thead th[data-el-pin-key="customer"]') as HTMLElement).offsetWidth;
+      await userEvent.keyboard('{ArrowLeft}');
+      await expect(layoutText(canvasElement).widths?.['customer']).toBe(before + 16);
     });
   },
 };

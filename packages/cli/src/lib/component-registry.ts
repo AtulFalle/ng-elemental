@@ -434,6 +434,8 @@ export const COMPONENT_REGISTRY = [
       'table-filter.ts',
       'table-query.ts',
       'table-pinned.scss',
+      'table-layout.ts',
+      'table-layout.scss',
     ],
     requiredBasenames: [
       'table',
@@ -445,8 +447,9 @@ export const COMPONENT_REGISTRY = [
       'table.token',
       'table-filter',
       'table-query',
+      'table-layout',
     ],
-    requiredFiles: ['table-select.scss', 'table-pinned.scss'],
+    requiredFiles: ['table-select.scss', 'table-pinned.scss', 'table-layout.scss'],
   },
   {
     name: 'column-selector',
@@ -479,6 +482,11 @@ export const COMPONENT_REGISTRY = [
     name: 'tooltip',
     assetGlobs: ['tooltip.ts', 'tooltip-bubble.{ts,html,scss}'],
     requiredBasenames: ['tooltip', 'tooltip-bubble'],
+  },
+  {
+    name: 'tour',
+    assetGlobs: ['tour.{ts,html,scss}'],
+    requiredBasenames: ['tour'],
   },
   {
     name: 'kbd',

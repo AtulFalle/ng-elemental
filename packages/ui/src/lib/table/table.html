@@ -31,9 +31,23 @@
       [attr.aria-label]="ariaLabel() || null"
       [attr.aria-busy]="loading() ? true : null"
       [attr.aria-rowcount]="virtual() ? data().length + 1 : null"
+      [style.width]="tableWidth()"
     >
       @if (caption()) {
         <caption class="el-table__caption">{{ caption() }}</caption>
+      }
+      @if (sized()) {
+        <colgroup>
+          @if (selectable()) {
+            <col class="el-table__col el-table__col--lead" />
+          }
+          @if (canExpand()) {
+            <col class="el-table__col el-table__col--lead" />
+          }
+          @for (column of columns(); track column.name()) {
+            <col class="el-table__col" [style.width.px]="colWidth(column.name())" />
+          }
+        </colgroup>
       }
       <thead class="el-table__head">
         <tr
@@ -83,10 +97,19 @@
               [class.el-table__cell--filtered]="filters()[column.name()] !== undefined"
               [style.inset-inline-start.px]="column.pinned() === 'start' ? pinOffset(column.name(), 'start') : null"
               [style.inset-inline-end.px]="column.pinned() === 'end' ? pinOffset(column.name(), 'end') : null"
+              [class.el-table__cell--drop-before]="dropSide(column.name()) === 'before'"
+              [class.el-table__cell--drop-after]="dropSide(column.name()) === 'after'"
               [style.width]="column.width() || null"
               [style.text-align]="column.align()"
               [attr.aria-sort]="column.sortable() ? ariaSort(column.name()) : null"
+              [attr.draggable]="reorderable() ? 'true' : null"
+              (dragstart)="onHeaderDragStart($event, column.name())"
+              (dragover)="onHeaderDragOver($event, column.name())"
+              (drop)="onHeaderDrop($event)"
+              (dragend)="onHeaderDragEnd()"
             >
+              <div class="el-table__head-content" [class.el-table__head-content--menu]="reorderable()">
+              <span class="el-table__head-label">
               @if (column.sortable()) {
                 <button
                   type="button"
@@ -108,6 +131,64 @@
                 <ng-container [ngTemplateOutlet]="template" />
               } @else {
                 {{ column.headerText() }}
+              }
+              </span>
+              @if (reorderable()) {
+                <el-menu class="el-table__column-menu" [ariaLabel]="column.headerText() + ' column'">
+                  <button
+                    elMenuTrigger
+                    type="button"
+                    class="el-table__column-menu-trigger"
+                    [attr.aria-label]="column.headerText() + ' column options'"
+                  >
+                    <el-icon [icon]="moreIcon" size="sm" />
+                  </button>
+                  <el-menu-panel>
+                    <el-menu-item
+                      [disabled]="!canMove(column.name(), 'back')"
+                      (selected)="moveColumn(column.name(), 'back')"
+                    >{{ rtl() ? 'Move right' : 'Move left' }}</el-menu-item>
+                    <el-menu-item
+                      [disabled]="!canMove(column.name(), 'forward')"
+                      (selected)="moveColumn(column.name(), 'forward')"
+                    >{{ rtl() ? 'Move left' : 'Move right' }}</el-menu-item>
+                    <el-menu-item
+                      [disabled]="!canMove(column.name(), 'back')"
+                      (selected)="moveColumn(column.name(), 'first')"
+                    >Move to start</el-menu-item>
+                    <el-menu-item
+                      [disabled]="!canMove(column.name(), 'forward')"
+                      (selected)="moveColumn(column.name(), 'last')"
+                    >Move to end</el-menu-item>
+                    @if (resizable() && column.resizable()) {
+                      <el-menu-separator />
+                      <el-menu-item
+                        [disabled]="layout().widths?.[column.name()] === undefined"
+                        (selected)="resetWidth(column.name())"
+                      >Reset width</el-menu-item>
+                    }
+                  </el-menu-panel>
+                </el-menu>
+              }
+              </div>
+              @if (resizable() && column.resizable()) {
+                <div
+                  class="el-table__resize"
+                  role="separator"
+                  tabindex="0"
+                  aria-orientation="vertical"
+                  draggable="false"
+                  [attr.aria-label]="'Resize ' + column.headerText()"
+                  [attr.aria-valuenow]="columnWidth(column.name()) || null"
+                  [attr.aria-valuemin]="column.minWidth()"
+                  aria-valuemax="1200"
+                  [attr.aria-valuetext]="columnWidth(column.name()) ? columnWidth(column.name()) + ' pixels' : 'Automatic width'"
+                  (pointerdown)="onResizeStart($event, column.name())"
+                  (pointermove)="onResizeMove($event)"
+                  (pointerup)="onResizeEnd()"
+                  (pointercancel)="onResizeEnd()"
+                  (keydown)="onResizeKeydown($event, column.name())"
+                ></div>
               }
             </th>
           }
@@ -298,6 +379,9 @@
   }
   @if (hasFilters()) {
     <div class="el-table__sr-only" role="status">{{ filterMessage() }}</div>
+  }
+  @if (reorderable() || resizable()) {
+    <div class="el-table__sr-only" role="status">{{ layoutMessage() }}</div>
   }
   <div class="el-table__footer">
     <ng-content select="el-pagination, [elTableFooter]" />

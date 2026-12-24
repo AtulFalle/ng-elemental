@@ -29,13 +29,14 @@ describe('component catalog', () => {
     }
   });
 
-  it('lists empty-state, progress, checkbox and button as registry dependencies of table', () => {
+  it('lists empty-state, progress, checkbox, button and menu as registry dependencies of table', () => {
     expect(getCatalogEntry('table').registryDependencies).toEqual([
       'icon',
       'empty-state',
       'progress',
       'checkbox',
       'button',
+      'menu',
     ]);
   });
 
