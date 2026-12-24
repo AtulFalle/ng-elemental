@@ -3,14 +3,12 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { ElBadge, type ElBadgeColor } from '@ng-elemental/ui/badge/badge';
 import { ElButton } from '@ng-elemental/ui/button/button';
-import { ElCheckbox } from '@ng-elemental/ui/checkbox/checkbox';
 import { ElPagination } from '@ng-elemental/ui/pagination/pagination';
 import {
   ElTable,
   ElTableCell,
   ElTableColumn,
   ElTableExpand,
-  ElTableHeader,
   type ElTableExpanded,
   type ElTableSort,
 } from '@ng-elemental/ui/table/table';
@@ -124,11 +122,9 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
     RouterLink,
     ElBadge,
     ElButton,
-    ElCheckbox,
     ElPagination,
     ElTable,
     ElTableColumn,
-    ElTableHeader,
     ElTableCell,
     ElTableExpand,
     ElTabs,
@@ -177,7 +173,9 @@ export class TableDocPage {
   protected readonly invoices = INVOICES;
   protected readonly sort = signal<ElTableSort>(null);
   protected readonly expanded = signal<ElTableExpanded>(['INV-2039']);
-  protected readonly selected = signal<ReadonlySet<string>>(new Set(['INV-2039']));
+  protected readonly selected = signal<readonly string[]>(['INV-2002', 'INV-2003']);
+  protected readonly allInvoicesSelected = signal(false);
+  protected readonly selectionPageIndex = signal(1);
   protected readonly page = signal(1);
   protected readonly pageSize = signal(5);
 
@@ -219,30 +217,13 @@ export class TableDocPage {
     return this.allInvoices.slice(start, start + this.pageSize());
   });
 
-  protected readonly allSelected = computed(
-    () => this.selected().size === INVOICES.length,
-  );
-
-  protected readonly someSelected = computed(
-    () => this.selected().size > 0 && !this.allSelected(),
-  );
+  protected readonly selectionPage = computed(() => {
+    const start = (this.selectionPageIndex() - 1) * 5;
+    return this.allInvoices.slice(start, start + 5);
+  });
 
   protected statusColor(status: InvoiceStatus): ElBadgeColor {
     return STATUS_COLOR[status];
-  }
-
-  protected toggleSelected(id: string, checked: boolean): void {
-    const next = new Set(this.selected());
-    if (checked) {
-      next.add(id);
-    } else {
-      next.delete(id);
-    }
-    this.selected.set(next);
-  }
-
-  protected selectAll(checked: boolean): void {
-    this.selected.set(checked ? new Set(INVOICES.map((row) => row.id)) : new Set());
   }
 
   protected readonly heroCode = `<el-table [data]="invoices" ariaLabel="Invoices">
@@ -263,11 +244,12 @@ export class TableDocPage {
 
   protected readonly addCode = `npx @ng-elemental/cli add table`;
 
-  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon progress empty-state`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon progress empty-state checkbox button`;
 
   protected readonly manualFilesCode = `ui/table/table.ts
 ui/table/table.html
 ui/table/table.scss
+ui/table/table-select.scss
 ui/table/table-column.ts
 ui/table/table-header.ts
 ui/table/table-cell-def.ts
@@ -358,38 +340,26 @@ pagedInvoices = computed(() => {
   <p elTableEmpty>No overdue invoices. The oldest open one is due on 9 January.</p>
 </el-table>`;
 
-  protected readonly selectionCode = `<el-table [data]="invoices" ariaLabel="Invoices to send reminders for">
-  <el-table-column name="select" width="3rem">
-    <ng-template elTableHeader>
-      <el-checkbox
-        [checked]="allSelected()"
-        [indeterminate]="someSelected()"
-        (checkedChange)="selectAll($event)"
-      >
-        <span class="sr-only">Select all invoices</span>
-      </el-checkbox>
-    </ng-template>
-    <ng-template elTableCell let-invoice>
-      <el-checkbox
-        [checked]="selected().has(invoice.id)"
-        (checkedChange)="toggleSelected(invoice.id, $event)"
-      >
-        <span class="sr-only">Select {{ invoice.id }}</span>
-      </el-checkbox>
-    </ng-template>
-  </el-table-column>
+  protected readonly selectionCode = `<el-table
+  [data]="page()"
+  selectable
+  [selectionTotal]="invoices.length"
+  [(selection)]="selected"
+  [(allSelected)]="allSelected"
+  ariaLabel="Open invoices"
+>
+  <el-button elTableBulkActions size="sm" variant="outline">Download PDFs</el-button>
+  <el-button elTableBulkActions size="sm" (click)="sendReminders()">Send reminders</el-button>
   <el-table-column name="id" label="Invoice" />
   <el-table-column name="customer" label="Customer" />
-  <el-table-column name="status" label="Status" />
+  <el-table-column name="due" label="Due" />
+  <el-pagination [total]="invoices.length" [(page)]="pageIndex" [pageSize]="5" />
 </el-table>
-<el-button size="sm" [disabled]="selected().size === 0">
-  Send {{ selected().size }} reminders
-</el-button>
 
 // component
-selected = signal<ReadonlySet<string>>(new Set());
-allSelected = computed(() => this.selected().size === this.invoices.length);
-someSelected = computed(() => this.selected().size > 0 && !this.allSelected());`;
+selected = signal<readonly string[]>([]);
+allSelected = signal(false); // true: every invoice, also on other pages
+`;
 
   protected readonly virtualCode = `<el-table
   [data]="ledger"
@@ -434,6 +404,37 @@ someSelected = computed(() => this.selected().size > 0 && !this.allSelected());`
       type: 'string | string[]',
       default: "''",
       description: 'Open row id, or ids with expandVariant="multiple". Bind [(expanded)].',
+    },
+    {
+      name: 'selectable',
+      type: 'boolean',
+      default: 'false',
+      description: 'Adds a checkbox column, a select-all box in the header and the bulk bar.',
+    },
+    {
+      name: 'selection',
+      type: 'readonly string[]',
+      default: '[]',
+      description: 'Ids of the selected rows, from the track field. Two-way with [(selection)].',
+    },
+    {
+      name: 'selectionTotal',
+      type: 'number | null',
+      default: 'null',
+      description:
+        'Rows in every page. Once the page is selected, the bar offers to select all of them.',
+    },
+    {
+      name: 'allSelected',
+      type: 'boolean',
+      default: 'false',
+      description: 'Every row in selectionTotal is selected, including other pages. Two-way.',
+    },
+    {
+      name: 'rowLabel',
+      type: '((row: object) => string) | null',
+      default: 'null',
+      description: 'Names row checkboxes: "Select " + rowLabel(row). Defaults to the first cell.',
     },
     {
       name: 'expandVariant',

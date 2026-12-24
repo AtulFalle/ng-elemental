@@ -53,3 +53,30 @@ export function tableRowId(
   }
   return String(value);
 }
+
+/**
+ * Shift + click: every row id from `anchor` to `index` (in data order) is added to or
+ * removed from `selection`, depending on `checked`.
+ */
+export function tableSelectRange(options: {
+  ids: readonly string[];
+  selection: readonly string[];
+  anchor: number;
+  index: number;
+  checked: boolean;
+}): string[] {
+  const from = Math.max(0, Math.min(options.anchor, options.index));
+  const to = Math.min(options.ids.length - 1, Math.max(options.anchor, options.index));
+  const range = options.ids.slice(from, to + 1);
+  if (options.checked) {
+    const next = [...options.selection];
+    for (const id of range) {
+      if (!next.includes(id)) {
+        next.push(id);
+      }
+    }
+    return next;
+  }
+  const remove = new Set(range);
+  return options.selection.filter((id) => !remove.has(id));
+}

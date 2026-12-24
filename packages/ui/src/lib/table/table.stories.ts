@@ -6,7 +6,7 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import { ElCheckbox } from '../checkbox/checkbox';
+import { ElButton } from '../button/button';
 import { ElChip } from '../chip/chip';
 import { ElIcon } from '../icon/icon';
 import { ElPagination } from '../pagination/pagination';
@@ -348,44 +348,201 @@ export const Virtual: Story = {
 
 @Component({
   selector: 'el-table-select-story-host',
-  imports: [ElTable, ElTableColumn, ElTableCell, ElCheckbox],
+  imports: [ElTable, ElTableColumn, ElTableCell, ElButton, ElChip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <el-table [data]="users" ariaLabel="Selectable people">
-      <el-table-column name="select" label="" width="3rem">
-        <ng-template elTableCell let-user>
-          <el-checkbox
-            [checked]="selected().has(user.id)"
-            (checkedChange)="toggle(user.id, $event)"
-            [attr.aria-label]="'Select ' + user.name"
-          />
-        </ng-template>
-      </el-table-column>
+    <el-table
+      [data]="users"
+      selectable
+      [(selection)]="selection"
+      ariaLabel="Team members"
+    >
+      <el-button elTableBulkActions variant="outline" size="sm">Export</el-button>
+      <el-button elTableBulkActions variant="destructive" size="sm">Remove</el-button>
       <el-table-column name="name" label="Name" />
       <el-table-column name="email" label="Email" />
+      <el-table-column name="status" label="Status">
+        <ng-template elTableCell let-user>
+          <el-chip>{{ user.status }}</el-chip>
+        </ng-template>
+      </el-table-column>
     </el-table>
+    <p data-testid="selection">{{ selection().join(', ') || 'None' }}</p>
   `,
 })
 class TableSelectStoryHost {
   protected readonly users = USERS;
-  protected readonly selected = signal(new Set<string>());
-
-  protected toggle(id: string, checked: boolean): void {
-    const next = new Set(this.selected());
-    if (checked) {
-      next.add(id);
-    } else {
-      next.delete(id);
-    }
-    this.selected.set(next);
-  }
+  protected readonly selection = signal<readonly string[]>([]);
 }
 
-export const SelectionRecipe: Story = {
+/** A checkbox column, Shift + click for ranges and a bar for bulk actions while rows are selected. */
+export const Selection: Story = {
   render: () => ({
     moduleMetadata: { imports: [TableSelectStoryHost] },
     template: `<el-table-select-story-host />`,
   }),
+  play: async ({ canvas, userEvent, step }) => {
+    const all = canvas.getByRole('checkbox', { name: 'Select all rows' });
+    const toolbar = canvas.getByRole('toolbar', { hidden: true });
+
+    await step('No bar until a row is selected', async () => {
+      await expect(toolbar).not.toBeVisible();
+    });
+
+    await step('One row: the header shows the mixed state', async () => {
+      await userEvent.click(canvas.getByRole('checkbox', { name: 'Select Ada Lovelace' }));
+      await expect(all).toHaveAttribute('aria-checked', 'mixed');
+      await expect(toolbar).toBeVisible();
+      await expect(toolbar).toHaveTextContent('1 selected');
+      await expect(canvas.getByText('1 row selected')).toHaveAttribute('role', 'status');
+    });
+
+    await step('Shift + click selects the rows in between', async () => {
+      await userEvent.keyboard('{Shift>}');
+      await userEvent.click(canvas.getByRole('checkbox', { name: 'Select Alan Turing' }));
+      await userEvent.keyboard('{/Shift}');
+      await expect(canvas.getByTestId('selection')).toHaveTextContent('1, 2, 3');
+      await expect(canvas.getByText('3 rows selected')).toBeInTheDocument();
+    });
+
+    await step('The header checkbox selects the rest, then clears all', async () => {
+      await userEvent.click(all);
+      await expect(all).toHaveAttribute('aria-checked', 'true');
+      await expect(canvas.getByTestId('selection')).toHaveTextContent('1, 2, 3, 4');
+      await userEvent.click(all);
+      await expect(all).toHaveAttribute('aria-checked', 'false');
+      await expect(canvas.getByText('No rows selected')).toBeInTheDocument();
+    });
+
+    await step('Clear selection empties it', async () => {
+      await userEvent.click(canvas.getByRole('checkbox', { name: 'Select Grace Hopper' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Clear selection' }));
+      await expect(canvas.getByTestId('selection')).toHaveTextContent('None');
+    });
+  },
+};
+
+@Component({
+  selector: 'el-table-select-total-story-host',
+  imports: [ElTable, ElTableColumn, ElButton, ElPagination],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <el-table
+      [data]="page()"
+      selectable
+      [selectionTotal]="orders.length"
+      [(selection)]="selection"
+      [(allSelected)]="allSelected"
+      ariaLabel="Orders"
+    >
+      <el-button elTableBulkActions variant="outline" size="sm">Mark as shipped</el-button>
+      <el-table-column name="number" label="Order" />
+      <el-table-column name="customer" label="Customer" />
+      <el-table-column name="total" label="Total" align="end" />
+      <el-pagination
+        [total]="orders.length"
+        [pageSize]="5"
+        [(page)]="pageIndex"
+      />
+    </el-table>
+    <p data-testid="all">{{ allSelected() ? 'Every order' : selection().length + ' orders' }}</p>
+  `,
+})
+class TableSelectTotalStoryHost {
+  protected readonly orders = Array.from({ length: 42 }, (_, i) => ({
+    id: String(1001 + i),
+    number: `#${1001 + i}`,
+    customer: ['Northwind', 'Contoso', 'Fabrikam', 'Litware'][i % 4],
+    total: `$${(48 + i * 13.5).toFixed(2)}`,
+  }));
+  protected readonly pageIndex = signal(1);
+  protected readonly selection = signal<readonly string[]>([]);
+  protected readonly allSelected = signal(false);
+  protected readonly page = computed(() =>
+    this.orders.slice((this.pageIndex() - 1) * 5, this.pageIndex() * 5),
+  );
+}
+
+/** One page is shown; once it is all selected, the bar offers every row in `selectionTotal`. */
+export const SelectAllPages: Story = {
+  name: 'Select all pages',
+  render: () => ({
+    moduleMetadata: { imports: [TableSelectTotalStoryHost] },
+    template: `<el-table-select-total-story-host />`,
+  }),
+  play: async ({ canvas, userEvent, step }) => {
+    await step('Selecting the page offers the total', async () => {
+      await userEvent.click(canvas.getByRole('checkbox', { name: 'Select all rows' }));
+      await expect(canvas.getByTestId('all')).toHaveTextContent('5 orders');
+      await userEvent.click(canvas.getByRole('button', { name: 'Select all 42' }));
+      await expect(canvas.getByTestId('all')).toHaveTextContent('Every order');
+      await expect(canvas.getByText('All 42 rows selected')).toBeInTheDocument();
+    });
+
+    await step('Clearing one row leaves the rest of the page', async () => {
+      await userEvent.click(canvas.getByRole('checkbox', { name: 'Select #1003' }));
+      await expect(canvas.getByTestId('all')).toHaveTextContent('4 orders');
+    });
+  },
+};
+
+@Component({
+  selector: 'el-table-select-virtual-story-host',
+  imports: [ElTable, ElTableColumn],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <el-table
+      [data]="rows"
+      virtual
+      selectable
+      [(selection)]="selection"
+      ariaLabel="Virtual selectable people"
+    >
+      <el-table-column name="name" label="Name" />
+      <el-table-column name="email" label="Email" />
+    </el-table>
+    <p data-testid="virtual-count">{{ selection().length }}</p>
+  `,
+})
+class TableSelectVirtualStoryHost {
+  protected readonly rows = Array.from({ length: 1000 }, (_, i) => ({
+    id: String(i + 1),
+    name: `Person ${i + 1}`,
+    email: `p${i + 1}@example.com`,
+  }));
+  protected readonly selection = signal<readonly string[]>([]);
+}
+
+/** Selection is kept by row id, so it survives rows leaving the rendered window. */
+export const SelectionVirtual: Story = {
+  name: 'Selection with virtual rows',
+  render: () => ({
+    moduleMetadata: { imports: [TableSelectVirtualStoryHost] },
+    template: `<div style="height:20rem;display:grid"><el-table-select-virtual-story-host /></div>`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    await step('The header selects all 1000 rows, not only the rendered ones', async () => {
+      await userEvent.click(canvas.getByRole('checkbox', { name: 'Select all rows' }));
+      await expect(canvas.getByTestId('virtual-count')).toHaveTextContent('1000');
+    });
+
+    await step('A row scrolled back into view is still selected', async () => {
+      await userEvent.click(canvas.getByRole('checkbox', { name: 'Select Person 2' }));
+      const viewport = canvasElement.querySelector('.el-table__viewport') as HTMLElement;
+      viewport.scrollTop = 20000;
+      viewport.dispatchEvent(new Event('scroll'));
+      viewport.scrollTop = 0;
+      viewport.dispatchEvent(new Event('scroll'));
+      await expect(
+        await canvas.findByRole('checkbox', { name: 'Select Person 2' }),
+      ).toHaveAttribute('aria-checked', 'false');
+      await expect(canvas.getByRole('checkbox', { name: 'Select Person 1' })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
+      await expect(canvas.getByTestId('virtual-count')).toHaveTextContent('999');
+    });
+  },
 };
 
 export const Interactions: Story = {

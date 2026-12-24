@@ -971,8 +971,9 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     name: 'table',
     kind: 'component',
     title: 'Table',
-    description: 'Data table with columns, sort, sticky header, expand rows, and optional virtualization.',
-    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort'],
+    description:
+      'Data table with columns, sort, sticky header, expand rows, row selection with bulk actions, and optional virtualization.',
+    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'selection', 'bulk actions'],
     selectors: ['el-table', 'el-table-column'],
     classNames: ['ElTable', 'ElTableColumn', 'ElTableHeader', 'ElTableCell', 'ElTableExpand'],
     usage: `<el-table [data]="users">
@@ -983,7 +984,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     </ng-template>
   </el-table-column>
 </el-table>`,
-    registryDependencies: ['icon', 'empty-state', 'progress'],
+    registryDependencies: ['icon', 'empty-state', 'progress', 'checkbox', 'button'],
     npmDependencies: [],
     docsPath: '/components/table',
     category: 'components',
