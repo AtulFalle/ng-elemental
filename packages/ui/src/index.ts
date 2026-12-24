@@ -83,6 +83,14 @@ export {
   type ElTextareaError,
 } from './lib/textarea/textarea';
 export {
+  ElTagInput,
+  splitTags,
+  type ElTagInputError,
+  type ElTagRejected,
+  type ElTagRejectReason,
+  type ElTagValidator,
+} from './lib/tag-input/tag-input';
+export {
   ElAutocomplete,
   ElAutocompleteEmpty,
   ElAutocompleteItem,
