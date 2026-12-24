@@ -882,6 +882,12 @@ export const COMPONENT_REGISTRY = [
     assetGlobs: ['border-beam.{ts,scss}'],
     requiredBasenames: ['border-beam'],
   },
+  // Blocks: whole page parts, copied to <componentsDir>/block/<name>.
+  {
+    name: 'block/not-found',
+    assetGlobs: ['not-found.{ts,html,scss}'],
+    requiredBasenames: ['not-found'],
+  },
   {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
@@ -908,6 +914,14 @@ export const REGISTRY_GLOB_MUST_NOT_CONTAIN = '*';
 
 export function getComponentSourceDir(entry: ComponentRegistryEntry): string {
   return entry.sourceDir ?? `packages/ui/src/lib/${entry.name}`;
+}
+
+/** Registry names of blocks start with this, such as `block/not-found`. */
+export const BLOCK_PREFIX = 'block/';
+
+/** File name a component's main file has: `not-found` for `block/not-found`. */
+export function componentBasename(name: string): string {
+  return name.slice(name.lastIndexOf('/') + 1);
 }
 
 export function isRegistryFilenameAllowed(filename: string): boolean {

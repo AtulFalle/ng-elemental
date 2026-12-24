@@ -1,0 +1,31 @@
+// `.docs-page ul` indents bulleted lists; this one is a list of cards.
+.docs-page .docs-blocks {
+  display: grid;
+  gap: var(--el-space-2);
+  margin: var(--el-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-1);
+    padding: var(--el-space-3) var(--el-space-4);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+  }
+
+  &__link {
+    font-weight: 600;
+  }
+
+  &__description {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+}
+
+// Space between the file tree and the paragraph under it.
+.docs-page .docs-blocks-note {
+  margin-top: var(--el-space-4);
+}

@@ -730,3 +730,7 @@ export {
   ElTourTargets,
   type ElTourPlacement,
 } from './lib/tour/tour';
+export {
+  ElNotFoundBlock,
+  type ElNotFoundLink,
+} from './lib/block/not-found/not-found';

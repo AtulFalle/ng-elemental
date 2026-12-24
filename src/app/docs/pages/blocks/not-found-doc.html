@@ -1,0 +1,90 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Not found page</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      The page for an address your app doesn't know. Route <code>**</code> to it. It
+      gives a way home, a way back, and the pages the reader most likely meant.
+    </p>
+  </header>
+
+  <!-- The links point at pages of this site, so they work from the preview. -->
+  <app-docs-block-preview [code]="template">
+    <el-not-found-block
+      path="/docs/components/buton"
+      homeLink="/docs"
+      homeLabel="Go to the docs"
+      [links]="previewLinks"
+    />
+  </app-docs-block-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <p class="docs-page__section-lead">
+      It writes the block next to your components. Button and icon come too if you
+      don't have them yet.
+    </p>
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Wrap it in a page that passes the address, and make that page the last route.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+    <app-code-block [code]="routesCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="pages-to-suggest">Suggesting your own pages</h2>
+    <p class="docs-page__section-lead">
+      List two to four places people go most. Each one needs a label, a short
+      description and a router path.
+    </p>
+    <app-code-block [code]="linksCode" language="html" />
+    <p class="docs-page__not-supported">
+      Not supported yet: a search box on the page, and choosing the suggestions from
+      the address that failed.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>The block is a <code>section</code> named by its <code>h1</code>.</li>
+      <li>
+        The suggested pages are a list inside a <code>nav</code> named "Pages you may
+        want".
+      </li>
+      <li>
+        Tab order: the main link, Go back, then the pages. Every one has a visible focus
+        ring.
+      </li>
+      <li>
+        Go back returns to the previous page. Opened in a new tab, with no previous page,
+        it goes to <code>homeLink</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens, and
+      <code>--el-font-sans</code>, <code>--el-font-heading</code> and
+      <code>--el-font-mono</code>. Change anything in your copy: it is your file.
+    </p>
+  </section>
+</article>

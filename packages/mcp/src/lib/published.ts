@@ -156,7 +156,8 @@ export function registryFolders(tar: Buffer): Set<string> {
     const prefix = readString(header, 345, 155);
     const path = prefix ? `${prefix}/${name}` : name;
     const size = Number.parseInt(readString(header, 124, 12).trim() || '0', 8);
-    const match = /^[^/]+\/registry\/([^/]+)\//.exec(path);
+    // Blocks sit one level deeper: registry/block/<name>/.
+    const match = /^[^/]+\/registry\/(block\/[^/]+|[^/]+)\//.exec(path);
     if (match) {
       names.add(match[1]);
     }

@@ -200,7 +200,7 @@ export function parseVerifyArgv(args: string[]): { json: boolean } {
   return { json: Boolean(values.json) };
 }
 
-const CATALOG_KINDS = ['component', 'directive', 'pipe', 'service', 'theme'] as const;
+const CATALOG_KINDS = ['component', 'directive', 'pipe', 'service', 'theme', 'block'] as const;
 
 export function parseListArgv(args: string[]): { kind?: ComponentKind; json: boolean } {
   const { values } = parseArgs({

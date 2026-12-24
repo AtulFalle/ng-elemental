@@ -11,7 +11,7 @@ import { readConfig } from './config';
 import { unifiedDiff } from './diff';
 import { cliVersion, hashDir, readLock, writeLock } from './lock';
 import { promptYesNo } from './prompt';
-import { getComponentRegistryDir } from './registry';
+import { getComponentRegistryDir, installedFolderNames } from './registry';
 
 export type UpdateState = 'up-to-date' | 'update' | 'untracked';
 
@@ -65,11 +65,9 @@ export function checkUpdates(cwd: string): UpdateStatus[] {
   const lock = readLock(cwd);
   const root = join(cwd, config.componentsDir);
   const installed = new Set<string>(Object.keys(lock.components));
-  if (existsSync(root)) {
-    for (const entry of readdirSync(root, { withFileTypes: true })) {
-      if (entry.isDirectory() && isKnown(entry.name)) {
-        installed.add(entry.name);
-      }
+  for (const name of installedFolderNames(root)) {
+    if (isKnown(name)) {
+      installed.add(name);
     }
   }
 

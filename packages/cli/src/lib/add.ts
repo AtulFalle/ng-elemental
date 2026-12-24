@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCatalogEntry } from './catalog';
-import { isRegistryFilenameAllowed } from './component-registry';
+import { componentBasename, isRegistryFilenameAllowed } from './component-registry';
 import { readConfig } from './config';
 import { recordComponent } from './lock';
 import { formatImport, formatSnippet, wrapText } from './format';
@@ -96,7 +96,7 @@ function importBase(destDir: string): string {
 
 function usageHeading(result: AddResult): string {
   const kind = getCatalogEntry(result.name).kind;
-  if (kind === 'component' || kind === 'directive' || kind === 'pipe') {
+  if (kind === 'component' || kind === 'directive' || kind === 'pipe' || kind === 'block') {
     return `Add ${listNames(result.classNames)} to the component's imports, then use it in the template:`;
   }
   return 'Then use it:';
@@ -346,9 +346,11 @@ export function copyComponentFiles(srcDir: string, destDir: string): void {
 
 export function toAppImportPath(componentsDir: string, componentName: string): string {
   const normalized = componentsDir.replace(/\\/g, '/').replace(/^src\/app\/?/, '');
+  // A block's folder is block/<name>; its main file is <name>.ts.
+  const file = componentBasename(componentName);
   const relative = normalized
-    ? `${normalized}/${componentName}/${componentName}`
-    : `${componentName}/${componentName}`;
+    ? `${normalized}/${componentName}/${file}`
+    : `${componentName}/${file}`;
   return `./${relative}`;
 }
 

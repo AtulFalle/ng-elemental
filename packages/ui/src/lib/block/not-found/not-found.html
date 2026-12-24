@@ -1,0 +1,36 @@
+<section class="el-not-found-block" [attr.aria-labelledby]="headingId">
+  <div class="el-not-found-block__inner">
+    <p class="el-not-found-block__code">Error 404</p>
+    <h1 [id]="headingId" class="el-not-found-block__heading">
+      {{ heading() }}
+    </h1>
+    <p class="el-not-found-block__message">{{ message() }}</p>
+    @if (path()) {
+      <p class="el-not-found-block__path">
+        <span class="el-not-found-block__path-label">Address</span>
+        <code class="el-not-found-block__path-value">{{ path() }}</code>
+      </p>
+    }
+    <div class="el-not-found-block__actions">
+      <a class="el-not-found-block__home" [routerLink]="homeLink()">{{ homeLabel() }}</a>
+      <el-button variant="outline" [iconStart]="backIcon" (click)="back()">Go back</el-button>
+    </div>
+    @if (links().length > 0) {
+      <nav class="el-not-found-block__nav" aria-label="Pages you may want">
+        <ul class="el-not-found-block__links">
+          @for (item of links(); track item.link) {
+            <li class="el-not-found-block__item">
+              <a class="el-not-found-block__link" [routerLink]="item.link">
+                <span class="el-not-found-block__link-text">
+                  <span class="el-not-found-block__link-label">{{ item.label }}</span>
+                  <span class="el-not-found-block__link-description">{{ item.description }}</span>
+                </span>
+                <el-icon class="el-not-found-block__link-icon" [icon]="linkIcon" size="sm" />
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+  </div>
+</section>

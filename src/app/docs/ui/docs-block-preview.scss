@@ -1,0 +1,54 @@
+:host {
+  display: block;
+  margin-top: var(--el-space-4);
+}
+
+.docs-block-preview {
+  position: relative;
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-md);
+  background: var(--el-color-surface);
+  overflow: hidden;
+
+  &__tabs ::ng-deep > .el-tabs__panel {
+    padding: 0;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-3);
+    padding: var(--el-space-3) var(--el-space-4);
+    border-bottom: var(--el-border-width) solid var(--el-color-outline-variant);
+  }
+
+  &__note {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__stage {
+    display: flex;
+    justify-content: center;
+    padding: var(--el-space-4);
+    background: var(--el-color-surface-container-low);
+  }
+
+  &__frame {
+    flex: 1;
+    min-width: 0;
+    min-height: 28rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    background: var(--el-color-surface);
+    overflow: hidden;
+  }
+
+  &__code {
+    --docs-code-radius: 0;
+
+    display: block;
+  }
+}

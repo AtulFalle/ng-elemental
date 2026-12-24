@@ -1,0 +1,191 @@
+// Sizes follow the width the block is given, not the window, so it fits beside a sidebar too.
+:host(.el-not-found-block-host) {
+  display: block;
+  container-type: inline-size;
+}
+
+.el-not-found-block {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--el-space-8) var(--el-space-4);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+
+  @container (min-width: 40rem) {
+    padding-block: calc(var(--el-space-8) * 2);
+    padding-inline: var(--el-space-8);
+  }
+
+  &__inner {
+    width: 100%;
+    max-width: 42rem;
+  }
+
+  &__code {
+    margin: 0 0 var(--el-space-2);
+    color: var(--el-color-on-surface-variant);
+    font-family: var(--el-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  &__heading {
+    margin: 0;
+    font-family: var(--el-font-heading, var(--el-font-sans));
+    font-size: 1.75rem;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+
+    @container (min-width: 40rem) {
+      font-size: 2.25rem;
+    }
+  }
+
+  &__message {
+    max-width: 36rem;
+    margin: var(--el-space-3) 0 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  &__path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--el-space-2);
+    margin: var(--el-space-4) 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  &__path-label {
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__path-value {
+    min-width: 0;
+    padding: 0 var(--el-space-1);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface-container);
+    font-family: var(--el-font-mono);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--el-space-3);
+    margin-top: var(--el-space-6);
+  }
+
+  // A link that looks like the primary button: el-button renders a <button>, and this goes to a page.
+  &__home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 2.5rem;
+    padding: var(--el-space-2) 0.875rem;
+    border-radius: var(--el-radius-xs);
+    background-color: var(--el-color-primary);
+    color: var(--el-color-on-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none;
+
+    &:hover {
+      background-color: var(--el-color-primary-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__nav {
+    margin-top: var(--el-space-8);
+    padding-top: var(--el-space-6);
+    border-top: var(--el-border-width) solid var(--el-color-outline-variant);
+  }
+
+  &__links {
+    display: grid;
+    gap: var(--el-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @container (min-width: 40rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--el-space-3);
+    }
+  }
+
+  &__item {
+    display: flex;
+  }
+
+  &__link {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--el-space-3);
+    min-width: 0;
+    padding: var(--el-space-3) var(--el-space-4);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: var(--el-color-surface-container-low);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__link-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--el-space-1);
+    min-width: 0;
+  }
+
+  &__link-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__link-description {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  &__link-icon {
+    flex-shrink: 0;
+    color: var(--el-color-on-surface-variant);
+
+    &:dir(rtl) {
+      transform: scaleX(-1);
+    }
+  }
+}
