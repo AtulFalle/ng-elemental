@@ -1,0 +1,111 @@
+:host(.el-chat-input) {
+  display: block;
+  min-inline-size: 0;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+.el-chat-input {
+  &__box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-2);
+    box-sizing: border-box;
+    padding: var(--el-space-2) var(--el-space-2) var(--el-space-2)
+      var(--el-space-3);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-lg);
+    background: var(--el-color-surface);
+    cursor: text;
+    transition: border-color var(--el-duration-fast) var(--el-ease-standard);
+
+    &:hover {
+      border-color: var(--el-color-outline);
+    }
+
+    &:has(.el-chat-input__field:focus-visible) {
+      border-color: var(--el-color-outline);
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--el-space-2);
+    padding-block-start: var(--el-space-1);
+    cursor: default;
+  }
+
+  &__field {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 1.5em;
+    margin: 0;
+    padding: var(--el-space-1) 0;
+    overflow-y: hidden;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    resize: none;
+
+    &::placeholder {
+      color: var(--el-color-on-surface-variant);
+      opacity: 1;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-1);
+    cursor: default;
+  }
+
+  &__file {
+    display: none;
+  }
+
+  &__spacer {
+    flex: 1 1 0;
+  }
+}
+
+:host(.el-chat-input--dragging) .el-chat-input__box {
+  border-style: dashed;
+  border-color: var(--el-color-primary);
+}
+
+:host(.el-chat-input--disabled) .el-chat-input__box {
+  background: var(--el-color-surface-container);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-chat-input__box {
+    transition: none;
+  }
+}

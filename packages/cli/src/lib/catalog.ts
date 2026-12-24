@@ -484,10 +484,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Chart',
     description:
-      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side or stacked; a time axis with round dates; stays smooth with 1,000 points. el-sparkline is a small line, area or bar trend for the slot of el-stat. Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8. scale.ts exports the scale, tick and path functions for your own charts.',
-    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'area chart', 'stacked bar', 'time series', 'sparkline', 'trend', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
-    selectors: ['el-chart', 'el-chart-legend', 'el-chart-tooltip', 'el-chart-table', 'el-sparkline'],
-    classNames: ['ElChart', 'ElChartLegend', 'ElChartTooltip', 'ElChartTable', 'ElSparkline'],
+      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side or stacked; a time axis with round dates; stays smooth with 1,000 points. el-sparkline is a small line, area or bar trend for the slot of el-stat; el-donut-chart shows shares of a total with the values written out in its legend; el-gauge shows one value against a range as a half ring (role meter). Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8. scale.ts exports the scale, tick and path functions for your own charts.',
+    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'area chart', 'stacked bar', 'time series', 'sparkline', 'trend', 'donut chart', 'pie chart', 'share', 'gauge', 'meter', 'progress', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
+    selectors: ['el-chart', 'el-chart-legend', 'el-chart-tooltip', 'el-chart-table', 'el-sparkline', 'el-donut-chart', 'el-gauge'],
+    classNames: ['ElChart', 'ElChartLegend', 'ElChartTooltip', 'ElChartTable', 'ElSparkline', 'ElDonutChart', 'ElGauge'],
     usage: `<el-chart
   label="Invoices paid per month"
   [data]="months"
@@ -833,10 +833,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Chat',
     description:
-      'Message list and message bubbles for support chats and assistants: sender, time, delivery status, streaming text, failed messages with Retry. Stays at the newest message until the reader scrolls up, and announces new messages once.',
-    keywords: ['chat', 'messages', 'conversation', 'bubble', 'support', 'assistant', 'streaming', 'message list'],
-    selectors: ['el-chat-list', 'el-chat-message', '[elChatMessageAvatar]', '[elChatMessageActions]'],
-    classNames: ['ElChatList', 'ElChatMessage', 'ElChatMessageAvatar', 'ElChatMessageActions'],
+      'Message list and message bubbles for support chats and assistants: sender, time, delivery status, streaming text, failed messages with Retry. Stays at the newest message until the reader scrolls up, and announces new messages once. el-chat-input is the box under the chat: grows with the text, Enter sends and Shift+Enter adds a line (never while an input method is composing), attach button, dropped and pasted files, and a Stop button while a reply is coming.',
+    keywords: ['chat', 'messages', 'conversation', 'bubble', 'support', 'assistant', 'streaming', 'message list', 'chat input', 'prompt', 'composer', 'message box', 'send', 'stop generating'],
+    selectors: ['el-chat-list', 'el-chat-message', '[elChatMessageAvatar]', '[elChatMessageActions]', 'el-chat-input', '[elChatInputAttachments]', '[elChatInputActions]'],
+    classNames: ['ElChatList', 'ElChatMessage', 'ElChatMessageAvatar', 'ElChatMessageActions', 'ElChatInput', 'ElChatInputAttachments', 'ElChatInputActions'],
     usage: `<el-chat-list ariaLabel="Ticket #4821" style="height: 24rem">
   @for (message of messages(); track message.id) {
     <el-chat-message
@@ -850,7 +850,8 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
       {{ message.text }}
     </el-chat-message>
   }
-</el-chat-list>`,
+</el-chat-list>
+<el-chat-input [busy]="replying()" (send)="write($event)" (stop)="cancelReply()" />`,
     registryDependencies: ['button', 'icon', 'motion', 'skeleton'],
     npmDependencies: [],
     docsPath: '/components/chat',
