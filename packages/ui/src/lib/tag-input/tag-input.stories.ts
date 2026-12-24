@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  signal,
+} from '@angular/core';
+import {
+  FormControl,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { form, FormField, minLength } from '@angular/forms/signals';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
@@ -337,5 +347,96 @@ export const Narrow: Story = {
     // In right-to-left text the tags are to the right, so ArrowRight reaches them.
     await userEvent.keyboard('{ArrowRight}');
     await expect(tagButton(canvasElement, 2)).toHaveFocus();
+  },
+};
+
+@Component({
+  selector: 'el-tag-reactive-form-story',
+  imports: [ElTagInput, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div style="display: grid; gap: 0.75rem; max-width: 28rem; justify-items: start">
+    <el-tag-input ariaLabel="Recipients" placeholder="Add an address" [formControl]="recipients" />
+    <button type="button" (click)="recipients.markAsTouched()">Send</button>
+    <button type="button" (click)="recipients.setValue(['ops@example.com'])">Use the ops list</button>
+    <button type="button" (click)="recipients.reset()">Reset</button>
+    <button type="button" (click)="recipients.disable()">Lock</button>
+    <output data-testid="value">{{ recipients.value.join(' | ') }}</output>
+  </div>`,
+})
+class ReactiveFormStory {
+  readonly recipients = new FormControl<string[]>([], {
+    nonNullable: true,
+    validators: Validators.required,
+  });
+}
+
+/** With a reactive `FormControl`: value both ways, errors once touched, reset and disable. */
+export const ReactiveForms: Story = {
+  name: 'Reactive forms',
+  render: () => ({
+    moduleMetadata: { imports: [ReactiveFormStory] },
+    template: `<el-tag-reactive-form-story />`,
+  }),
+  play: async ({ canvas, step }) => {
+    const input = canvas.getByRole('textbox', { name: 'Recipients' });
+
+    await step('Adding a tag reaches the control and setValue reaches the tags', async () => {
+      await userEvent.type(input, 'ana@example.com{Enter}');
+      await waitFor(() => expect(canvas.getByTestId('value')).toHaveTextContent('ana@example.com'));
+      await userEvent.click(canvas.getByRole('button', { name: 'Use the ops list' }));
+      await waitFor(() => expect(canvas.getByText('ops@example.com', { selector: ':not(output)' })).toBeVisible());
+    });
+
+    await step('The error shows once touched and reset clears it', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
+      await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'));
+      await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+      await waitFor(() => expect(input).not.toHaveAttribute('aria-invalid'));
+    });
+
+    await step('disable() disables the input', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Lock' }));
+      await waitFor(() => expect(input).toBeDisabled());
+    });
+  },
+};
+
+@Component({
+  selector: 'el-tag-template-form-story',
+  imports: [ElTagInput, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<form #f="ngForm" style="display: grid; gap: 0.75rem; max-width: 28rem; justify-items: start">
+    <el-tag-input name="skills" ariaLabel="Skills" [(ngModel)]="skills" [disabled]="locked()" />
+    <button type="button" (click)="locked.set(!locked())">Lock</button>
+    <output data-testid="model">{{ skills.join(' | ') }}</output>
+  </form>`,
+})
+class TemplateFormStory {
+  skills = ['Angular'];
+  readonly locked = signal(false);
+}
+
+/** With `ngModel`: the tags go both ways and `disabled` comes from the form. */
+export const TemplateDrivenForms: Story = {
+  name: 'Template-driven forms',
+  render: () => ({
+    moduleMetadata: { imports: [TemplateFormStory] },
+    template: `<el-tag-template-form-story />`,
+  }),
+  play: async ({ canvas, step }) => {
+    const input = canvas.getByRole('textbox', { name: 'Skills' });
+    const model = canvas.getByTestId('model');
+
+    await step('ngModel writes the tags and reads new ones back', async () => {
+      await waitFor(() => expect(canvas.getByText('Angular', { selector: ':not(output)' })).toBeVisible());
+      await userEvent.type(input, 'Accessibility{Enter}');
+      await waitFor(() => expect(model).toHaveTextContent('Angular | Accessibility'));
+    });
+
+    await step('Disabled reaches the native control', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Lock' }));
+      await waitFor(() => expect(input).toBeDisabled());
+    });
   },
 };

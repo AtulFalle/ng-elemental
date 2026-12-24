@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  signal,
+} from '@angular/core';
+import {
+  FormControl,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { form, FormField, minLength, required } from '@angular/forms/signals';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
@@ -206,5 +216,103 @@ export const Narrow: Story = {
       boxes[1].getBoundingClientRect().left,
     );
     await expect(control(canvasElement)).toHaveValue('12');
+  },
+};
+
+@Component({
+  selector: 'el-otp-reactive-form-story',
+  imports: [ElOtpInput, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div style="display: grid; gap: 0.75rem; justify-items: start">
+    <el-otp-input ariaLabel="Code from your text message" [formControl]="code" />
+    <button type="button" (click)="code.markAsTouched()">Verify</button>
+    <button type="button" (click)="code.setValue('424242')">Paste 424242</button>
+    <button type="button" (click)="code.reset()">Reset</button>
+    <button type="button" (click)="code.disable()">Lock</button>
+    <output data-testid="value">{{ code.value }}</output>
+  </div>`,
+})
+class ReactiveFormStory {
+  readonly code = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.minLength(6)],
+  });
+}
+
+/** With a reactive `FormControl`: value both ways, errors once touched, reset and disable. */
+export const ReactiveForms: Story = {
+  name: 'Reactive forms',
+  render: () => ({
+    moduleMetadata: { imports: [ReactiveFormStory] },
+    template: `<el-otp-reactive-form-story />`,
+  }),
+  play: async ({ canvas, step }) => {
+    const input = canvas.getByRole('textbox', { name: 'Code from your text message' });
+
+    await step('Typing reaches the control and setValue reaches the input', async () => {
+      await userEvent.type(input, '12');
+      await waitFor(() => expect(canvas.getByTestId('value')).toHaveTextContent('12'));
+      await userEvent.click(canvas.getByRole('button', { name: 'Paste 424242' }));
+      await waitFor(() => expect(input).toHaveValue('424242'));
+    });
+
+    await step('The error shows once touched and reset clears it', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Verify' }));
+      await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'));
+      await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+      await waitFor(() => expect(input).not.toHaveAttribute('aria-invalid'));
+    });
+
+    await step('disable() disables the input', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Lock' }));
+      await waitFor(() => expect(input).toBeDisabled());
+    });
+  },
+};
+
+@Component({
+  selector: 'el-otp-template-form-story',
+  imports: [ElOtpInput, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<form #f="ngForm" style="display: grid; gap: 0.75rem; justify-items: start">
+    <el-otp-input name="code" ariaLabel="Recovery code" [(ngModel)]="code" required [disabled]="locked()" />
+    <button type="button" (click)="locked.set(!locked())">Lock</button>
+    <output data-testid="model">{{ code }}|{{ f.valid }}</output>
+  </form>`,
+})
+class TemplateFormStory {
+  code = '';
+  readonly locked = signal(false);
+}
+
+/** With `ngModel`: the value goes both ways, `required` and `disabled` come from the form. */
+export const TemplateDrivenForms: Story = {
+  name: 'Template-driven forms',
+  render: () => ({
+    moduleMetadata: { imports: [TemplateFormStory] },
+    template: `<el-otp-template-form-story />`,
+  }),
+  play: async ({ canvas, step }) => {
+    const input = canvas.getByRole('textbox', { name: 'Recovery code' });
+    const model = canvas.getByTestId('model');
+
+    await step('The required error shows after leaving it empty', async () => {
+      await userEvent.click(input);
+      await userEvent.tab();
+      await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'));
+      await expect(model).toHaveTextContent('|false');
+    });
+
+    await step('Typing reaches the model', async () => {
+      await userEvent.type(input, '908172');
+      await waitFor(() => expect(model).toHaveTextContent('908172|true'));
+      await waitFor(() => expect(input).not.toHaveAttribute('aria-invalid'));
+    });
+
+    await step('Disabled reaches the native control', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Lock' }));
+      await waitFor(() => expect(input).toBeDisabled());
+    });
   },
 };

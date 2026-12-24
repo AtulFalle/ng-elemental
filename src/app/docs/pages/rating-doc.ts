@@ -87,6 +87,12 @@ ui/rating/rating.scss`;
 
 // import { elIconHeart, elIconHeartFilled } from './ui/icon/icons';`;
 
+  protected readonly otherFormsCode = `<!-- Reactive forms: stars = new FormControl(0, { nonNullable: true, validators: Validators.min(1) }) -->
+<el-rating ariaLabel="Delivery" [formControl]="stars" />
+
+<!-- Template-driven forms -->
+<el-rating ariaLabel="Delivery" name="stars" [(ngModel)]="stars" />`;
+
   protected readonly formCode = `<form novalidate (submit)="send($event)">
   <el-field label="How was your stay?">
     <el-rating [formField]="review.stars" />

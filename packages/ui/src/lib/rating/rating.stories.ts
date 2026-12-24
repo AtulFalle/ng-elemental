@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  signal,
+} from '@angular/core';
+import {
+  FormControl,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { form, FormField, min } from '@angular/forms/signals';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
@@ -242,5 +252,95 @@ export const Narrow: Story = {
       steps[1].getBoundingClientRect().right,
       0,
     );
+  },
+};
+
+@Component({
+  selector: 'el-rating-reactive-form-story',
+  imports: [ElRating, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div style="display: grid; gap: 0.75rem; justify-items: start">
+    <el-rating ariaLabel="Delivery" [formControl]="stars" />
+    <button type="button" (click)="stars.markAsTouched()">Send review</button>
+    <button type="button" (click)="stars.setValue(4)">Set 4</button>
+    <button type="button" (click)="stars.reset()">Reset</button>
+    <button type="button" (click)="stars.disable()">Lock</button>
+    <output data-testid="value">{{ stars.value }}</output>
+  </div>`,
+})
+class ReactiveFormStory {
+  readonly stars = new FormControl(0, {
+    nonNullable: true,
+    validators: Validators.min(1),
+  });
+}
+
+/** With a reactive `FormControl`: value both ways, errors once touched, reset and disable. */
+export const ReactiveForms: Story = {
+  name: 'Reactive forms',
+  render: () => ({
+    moduleMetadata: { imports: [ReactiveFormStory] },
+    template: `<el-rating-reactive-form-story />`,
+  }),
+  play: async ({ canvas, step }) => {
+    const group = canvas.getByRole('radiogroup', { name: 'Delivery' });
+
+    await step('Picking a star reaches the control and setValue reaches the stars', async () => {
+      await userEvent.click(canvas.getByLabelText('2 out of 5'));
+      await waitFor(() => expect(canvas.getByTestId('value')).toHaveTextContent('2'));
+      await userEvent.click(canvas.getByRole('button', { name: 'Set 4' }));
+      await waitFor(() => expect(canvas.getByLabelText('4 out of 5')).toBeChecked());
+    });
+
+    await step('The error shows once touched and reset clears it', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Send review' }));
+      await waitFor(() => expect(group).toHaveAttribute('aria-invalid', 'true'));
+      await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+      await waitFor(() => expect(group).not.toHaveAttribute('aria-invalid'));
+    });
+
+    await step('disable() disables the stars', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Lock' }));
+      await waitFor(() => expect(canvas.getByLabelText('1 out of 5')).toBeDisabled());
+    });
+  },
+};
+
+@Component({
+  selector: 'el-rating-template-form-story',
+  imports: [ElRating, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<form #f="ngForm" style="display: grid; gap: 0.75rem; justify-items: start">
+    <el-rating name="support" ariaLabel="Support" [(ngModel)]="stars" [disabled]="locked()" />
+    <button type="button" (click)="locked.set(!locked())">Lock</button>
+    <output data-testid="model">{{ stars }}</output>
+  </form>`,
+})
+class TemplateFormStory {
+  stars = 3;
+  readonly locked = signal(false);
+}
+
+/** With `ngModel`: the score goes both ways and `disabled` comes from the form. */
+export const TemplateDrivenForms: Story = {
+  name: 'Template-driven forms',
+  render: () => ({
+    moduleMetadata: { imports: [TemplateFormStory] },
+    template: `<el-rating-template-form-story />`,
+  }),
+  play: async ({ canvas, step }) => {
+    const model = canvas.getByTestId('model');
+
+    await step('ngModel writes the score and reads changes back', async () => {
+      await waitFor(() => expect(canvas.getByLabelText('3 out of 5')).toBeChecked());
+      await userEvent.click(canvas.getByLabelText('5 out of 5'));
+      await waitFor(() => expect(model).toHaveTextContent('5'));
+    });
+
+    await step('Disabled reaches the native controls', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Lock' }));
+      await waitFor(() => expect(canvas.getByLabelText('5 out of 5')).toBeDisabled());
+    });
   },
 };
