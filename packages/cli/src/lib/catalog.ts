@@ -142,7 +142,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     npmDependencies: [],
     docsPath: '/components/input-group',
     category: 'components',
+  },  {
+    name: 'number-input',
+    kind: 'component',
+    title: 'Number Input',
+    description:
+      'A text field for quantities, prices and percentages: value is number | null, min, max, step and precision, arrow keys, Page Up/Down and Home/End, optional − and + buttons. Formats for the locale with Intl.NumberFormat (currency, units) when it loses focus and reads the locale decimal sign; the mouse wheel never changes it. role spinbutton; works with signal, reactive and template-driven forms.',
+    keywords: ['number input', 'numeric', 'spinbutton', 'stepper', 'quantity', 'price', 'currency', 'amount', 'percentage', 'counter'],
+    selectors: ['el-number-input'],
+    classNames: ['ElNumberInput'],
+    usage:
+      '<el-number-input ariaLabel="Seats" [min]="1" [max]="50" [(value)]="seats" />',
+    registryDependencies: ['field', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/number-input',
+    category: 'components',
   },
+
   {
     name: 'textarea',
     kind: 'component',
