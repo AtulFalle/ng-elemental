@@ -1,0 +1,120 @@
+:host(.el-otp-input) {
+  position: relative;
+  display: inline-block;
+  max-inline-size: 100%;
+  font-family: var(--el-font-sans);
+  vertical-align: top;
+}
+
+.el-otp-input {
+  /* A code reads left to right in every language. */
+  &__boxes {
+    direction: ltr;
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-2);
+  }
+
+  &__box {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: 2.75rem;
+    min-inline-size: 1.75rem;
+    block-size: 3rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    font-size: 1.25rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+
+    &--filled {
+      border-color: var(--el-color-outline);
+    }
+
+    &--active {
+      border-color: var(--el-color-primary);
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 1px;
+    }
+
+    &--caret::after {
+      content: '';
+      inline-size: 1px;
+      block-size: 1.25rem;
+      background: currentcolor;
+      animation: el-otp-input-caret 1s steps(1) infinite;
+    }
+  }
+
+  &__separator {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 2px;
+    border-radius: 1px;
+    background: var(--el-color-outline);
+  }
+
+  /* The real input lies over the boxes: it gets the taps, the paste and the autofill. */
+  &__control {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    direction: ltr;
+    caret-color: transparent;
+    font-size: 1rem;
+    letter-spacing: 2rem;
+    opacity: 0.01;
+    cursor: text;
+
+    &::selection {
+      background: transparent;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+}
+
+@keyframes el-otp-input-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-otp-input__box--caret::after {
+    animation: none;
+  }
+}
+
+/* stylelint-disable no-descending-specificity -- error and disabled hosts are mutually exclusive */
+:host(.el-otp-input--error) .el-otp-input__box {
+  border-color: var(--el-color-error);
+
+  &--active {
+    outline-color: var(--el-color-error);
+  }
+}
+
+:host(.el-otp-input--disabled) .el-otp-input__box {
+  color: var(--el-color-disabled);
+  opacity: 0.6;
+}
+/* stylelint-enable no-descending-specificity */

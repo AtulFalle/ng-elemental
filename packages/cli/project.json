@@ -65,6 +65,26 @@
             "output": "registry/button"
           },
           {
+            "glob": "button-group.{ts,scss}",
+            "input": "packages/ui/src/lib/button-group",
+            "output": "registry/button-group"
+          },
+          {
+            "glob": "toggle.{ts,html,scss}",
+            "input": "packages/ui/src/lib/toggle",
+            "output": "registry/toggle"
+          },
+          {
+            "glob": "toggle-group.ts",
+            "input": "packages/ui/src/lib/toggle",
+            "output": "registry/toggle"
+          },
+          {
+            "glob": "toggle.token.ts",
+            "input": "packages/ui/src/lib/toggle",
+            "output": "registry/toggle"
+          },
+          {
             "glob": "label.{ts,html,scss}",
             "input": "packages/ui/src/lib/label",
             "output": "registry/label"
@@ -100,9 +120,29 @@
             "output": "registry/input-group"
           },
           {
+            "glob": "number-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/number-input",
+            "output": "registry/number-input"
+          },
+          {
+            "glob": "otp-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/otp-input",
+            "output": "registry/otp-input"
+          },
+          {
+            "glob": "password-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/password-input",
+            "output": "registry/password-input"
+          },
+          {
             "glob": "textarea.{ts,html,scss}",
             "input": "packages/ui/src/lib/textarea",
             "output": "registry/textarea"
+          },
+          {
+            "glob": "tag-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/tag-input",
+            "output": "registry/tag-input"
           },
           {
             "glob": "checkbox.{ts,html,scss}",
@@ -113,6 +153,11 @@
             "glob": "slide-toggle.{ts,html,scss}",
             "input": "packages/ui/src/lib/slide-toggle",
             "output": "registry/slide-toggle"
+          },
+          {
+            "glob": "rating.{ts,html,scss}",
+            "input": "packages/ui/src/lib/rating",
+            "output": "registry/rating"
           },
           {
             "glob": "radio.{ts,html,scss}",
@@ -306,6 +351,16 @@
           },
           {
             "glob": "sparkline.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "donut-chart.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "gauge.{ts,html,scss}",
             "input": "packages/ui/src/lib/chart",
             "output": "registry/chart"
           },
@@ -545,6 +600,11 @@
             "output": "registry/chat"
           },
           {
+            "glob": "chat-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
+          },
+          {
             "glob": "chat.token.ts",
             "input": "packages/ui/src/lib/chat",
             "output": "registry/chat"
@@ -633,6 +693,11 @@
             "glob": "tooltip-bubble.{ts,html,scss}",
             "input": "packages/ui/src/lib/tooltip",
             "output": "registry/tooltip"
+          },
+          {
+            "glob": "kbd.{ts,html,scss}",
+            "input": "packages/ui/src/lib/kbd",
+            "output": "registry/kbd"
           },
           {
             "glob": "menu.{ts,html,scss}",
@@ -778,6 +843,11 @@
             "glob": "dialog-outlet.ts",
             "input": "packages/ui/src/lib/dialog",
             "output": "registry/dialog"
+          },
+          {
+            "glob": "confirm.{ts,html,scss}",
+            "input": "packages/ui/src/lib/confirm",
+            "output": "registry/confirm"
           },
           {
             "glob": "alert.{ts,html,scss}",
@@ -948,6 +1018,11 @@
             "glob": "accordion.token.ts",
             "input": "packages/ui/src/lib/accordion",
             "output": "registry/accordion"
+          },
+          {
+            "glob": "collapsible.{ts,scss}",
+            "input": "packages/ui/src/lib/collapsible",
+            "output": "registry/collapsible"
           },
           {
             "glob": "navigation.{ts,html,scss}",

@@ -43,7 +43,23 @@ describe('add chart e2e', () => {
       expect(sparkline).toContain("selector: 'el-sparkline'");
       expect(sparkline).toContain("from './scale'");
 
-      for (const part of ['chart-legend', 'chart-tooltip', 'chart-table', 'sparkline']) {
+      for (const [file, selector] of [
+        ['donut-chart.ts', 'el-donut-chart'],
+        ['gauge.ts', 'el-gauge'],
+      ]) {
+        const source = await readFile(componentUiPath(tmp, 'chart', file), 'utf8');
+        expect(source).toContain(`selector: '${selector}'`);
+        expect(source).toContain("from './scale'");
+      }
+
+      for (const part of [
+        'chart-legend',
+        'chart-tooltip',
+        'chart-table',
+        'sparkline',
+        'donut-chart',
+        'gauge',
+      ]) {
         for (const ext of ['ts', 'html', 'scss']) {
           expect(
             existsSync(componentUiPath(tmp, 'chart', `${part}.${ext}`)),

@@ -1,0 +1,195 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Kbd</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A keyboard shortcut in text, menus and tooltips. Write
+      <code>keys="mod+k"</code> once: it shows ⌘ K on a Mac and Ctrl K
+      elsewhere, and screen readers hear "Command K".
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <p class="docs-page__section-lead">
+      Press <el-kbd keys="mod+k" /> to search, or <el-kbd keys="shift+?" /> for
+      all shortcuts.
+    </p>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p><code>add menu</code> brings it too, for menu item shortcuts.</p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Join the keys with <code>+</code>. Use <code>mod</code> for the key that
+      is Command on a Mac and Ctrl elsewhere, the way most apps pair them.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="platforms">Mac and other platforms</h2>
+    <p class="docs-page__section-lead">
+      Each platform has its own names and symbols. <code>platform</code> fixes
+      one, here to show both side by side.
+    </p>
+    <app-docs-example [code]="platformCode">
+      <div class="docs-row">
+        <el-kbd keys="mod+shift+p" platform="mac" />
+        <el-kbd keys="mod+shift+p" platform="other" />
+      </div>
+    </app-docs-example>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Write</th>
+          <th scope="col">Mac</th>
+          <th scope="col">Other</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of keyNames; track row[0]) {
+        <tr>
+          <td><code>{{ row[0] }}</code></td>
+          <td>{{ row[1] }}</td>
+          <td>{{ row[2] }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="in-a-menu">In a menu</h2>
+    <p class="docs-page__section-lead">
+      <code>el-menu-item</code> draws its <code>shortcut</code> with a plain,
+      small <code>el-kbd</code>. Showing a shortcut does not bind it: handle the
+      key press in your app.
+    </p>
+    <app-docs-example [code]="menuCode">
+      <div style="min-height: 10rem">
+        <el-menu ariaLabel="Edit">
+          <el-button elMenuTrigger variant="secondary">Edit</el-button>
+          <el-menu-panel>
+            <el-menu-item shortcut="mod+z">Undo</el-menu-item>
+            <el-menu-item shortcut="mod+shift+z">Redo</el-menu-item>
+            <el-menu-item shortcut="mod+x">Cut</el-menu-item>
+          </el-menu-panel>
+        </el-menu>
+      </div>
+    </app-docs-example>
+    <p>
+      In <code>el-command</code>, put one in the shortcut slot:
+      <code
+        >&lt;el-kbd elCommandShortcut keys="mod+n" variant="plain" /&gt;</code
+      >.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="plain">Plain text</h2>
+    <p class="docs-page__section-lead">
+      <code>variant="plain"</code> drops the boxes, for lists and tight rows.
+    </p>
+    <app-docs-example [code]="plainCode">
+      <p class="docs-page__section-lead">
+        Saved. Next time press
+        <el-kbd keys="mod+s" variant="plain" size="sm" />.
+      </p>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="server-rendering">Server rendering</h2>
+    <p class="docs-page__section-lead">
+      The server cannot see the platform, so the server and the first browser
+      render both use the other-platform names, and hydration matches. On a Mac
+      the browser then switches to ⌘. To render ⌘ from the start, provide
+      <code>EL_KBD_PLATFORM</code> from the request.
+    </p>
+    <app-docs-snippet [code]="serverCode" />
+    <p class="docs-page__not-supported">
+      Not supported yet: key sequences such as G then I, and listening for the
+      shortcut.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-kbd inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Functions and tokens</h3>
+    <p>
+      <code>parseKeys(keys, platform)</code> returns each key's label and spoken
+      name, for your own markup. <code>EL_KBD_PLATFORM</code> sets
+      <code>'mac'</code> or <code>'other'</code> for the whole app.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The keys are <code>kbd</code> elements hidden from screen readers. A
+        visually hidden line next to them has the names: "Command Shift P",
+        "Shift Question mark", "Up arrow".
+      </li>
+      <li>
+        In a menu item the names become part of its accessible name: "Cut
+        Control X".
+      </li>
+      <li>
+        Key boxes use a thicker bottom border, not only a colour, and nothing
+        moves.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Boxes: <code>--el-color-outline-variant</code>,
+        <code>--el-color-surface-container-low</code>,
+        <code>--el-radius-xs</code>, <code>--el-border-width</code>
+      </li>
+      <li>
+        Text: <code>--el-font-mono</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+    </ul>
+  </section>
+</article>
