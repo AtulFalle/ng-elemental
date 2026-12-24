@@ -1,0 +1,119 @@
+:host(.el-donut-chart) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--el-space-4) var(--el-space-6);
+  min-inline-size: 0;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+.el-donut-chart {
+  &__ring {
+    position: relative;
+    flex: 0 1 auto;
+    min-inline-size: 6rem;
+    max-inline-size: 100%;
+    aspect-ratio: 1;
+    container-type: inline-size;
+  }
+
+  &__svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    transform: rotate(-90deg);
+    forced-color-adjust: none;
+
+    &:dir(rtl) {
+      transform: rotate(-90deg) scaleY(-1);
+    }
+  }
+
+  &__track,
+  &__slice {
+    fill: none;
+  }
+
+  &__track {
+    stroke: var(--el-color-surface-container-high);
+  }
+
+  &__centre {
+    position: absolute;
+    inset: 22%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  &__total {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    font-size: clamp(0.875rem, 14cqi, 2rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__total-label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    color: var(--el-color-on-surface-variant);
+    font-size: clamp(0.6875rem, 8cqi, 0.875rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__legend {
+    display: grid;
+    flex: 1 1 12rem;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: var(--el-space-2) var(--el-space-3);
+    align-items: center;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    list-style: none;
+  }
+
+  &__item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  &__marker {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: 2px;
+    forced-color-adjust: none;
+  }
+
+  &__name {
+    overflow-wrap: anywhere;
+  }
+
+  &__value,
+  &__percent {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  &__percent {
+    min-inline-size: 3.5ch;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+}

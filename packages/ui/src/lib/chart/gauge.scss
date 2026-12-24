@@ -1,0 +1,86 @@
+:host(.el-gauge) {
+  display: inline-block;
+  max-inline-size: 100%;
+  min-inline-size: 7rem;
+  vertical-align: top;
+  font-family: var(--el-font-sans);
+}
+
+.el-gauge {
+  &__dial {
+    position: relative;
+    aspect-ratio: 2;
+    container-type: inline-size;
+  }
+
+  &__svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    forced-color-adjust: none;
+
+    &:dir(rtl) {
+      transform: scaleX(-1);
+    }
+  }
+
+  &__track,
+  &__fill {
+    fill: none;
+  }
+
+  &__track {
+    stroke: var(--el-color-surface-container-high);
+  }
+
+  &__fill {
+    stroke: currentcolor;
+  }
+
+  &__readout {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 25%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--el-color-on-surface);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  &__value {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    font-size: clamp(1rem, 12cqi, 2.25rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+
+    &--empty {
+      color: var(--el-color-on-surface-variant);
+      font-size: clamp(0.875rem, 7cqi, 1rem);
+      font-weight: 400;
+    }
+  }
+
+  &__label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    color: var(--el-color-on-surface-variant);
+    font-size: clamp(0.6875rem, 6cqi, 0.875rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__range {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--el-space-2);
+    margin-block-start: var(--el-space-1);
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+  }
+}

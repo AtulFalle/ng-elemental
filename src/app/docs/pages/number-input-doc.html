@@ -1,0 +1,279 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Number Input</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A field for quantities, prices and measurements. The value is a number, or
+      <code>null</code> when the field is empty. Arrow keys and the − and +
+      buttons step, and the number is formatted for the locale when the field
+      loses focus. For text such as a postcode or a card number, use
+      <a routerLink="/docs/components/input">Input</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__narrow docs-stack">
+      <el-field
+        label="Seats"
+        description="Between 1 and 50. You can change it every month."
+      >
+        <el-number-input [min]="1" [max]="50" [(value)]="seats" />
+      </el-field>
+      <p class="docs-page__section-lead" aria-live="polite">{{ monthly() }}</p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Adds <code>field</code> and <code>icon</code> too, which it imports.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, next to the
+                <code>field</code> and <code>icon</code> folders.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Bind a <code>number | null</code> signal to <code>value</code>. Give it a
+      name with <code>el-field</code> or <code>ariaLabel</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="prices-in-a-locale">Prices in a locale</h2>
+    <p class="docs-page__section-lead">
+      <code>locale</code> sets the decimal sign people type and the format they
+      read. In German that is a comma for decimals and a dot for thousands.
+      <code>formatOptions</code> goes to <code>Intl.NumberFormat</code>; while
+      the field has focus it shows the plain number, so the currency sign does
+      not get in the way of typing.
+    </p>
+    <app-docs-example [code]="localeCode">
+      <div class="docs-page__narrow">
+        <el-field label="Preis">
+          <el-number-input
+            locale="de-DE"
+            [formatOptions]="euro"
+            [precision]="2"
+            [step]="0.5"
+            [min]="0"
+            [(value)]="price"
+          />
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="steps-smaller-than-one">Steps smaller than one</h2>
+    <p class="docs-page__section-lead">
+      Steps count from <code>min</code>, and <code>precision</code> rounds what
+      is typed, so 2.46 becomes 2.5 when the field loses focus. Steps add
+      without floating point noise: 0.1 + 0.2 is 0.3.
+    </p>
+    <app-docs-example [code]="decimalsCode">
+      <div class="docs-page__narrow">
+        <el-field label="Parcel weight" description="Rounded to 100 g.">
+          <el-number-input
+            [formatOptions]="kilograms"
+            [step]="0.1"
+            [precision]="1"
+            [min]="0.1"
+            [max]="30"
+            [(value)]="weight"
+          />
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      With signal forms, <code>min</code> and <code>max</code> from the schema
+      reach the field: the arrow keys stop at them, and a typed 900 becomes
+      500 when the field loses focus. An empty field is <code>null</code>,
+      which <code>required</code> catches. Press Order with the field empty.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form
+        class="docs-stack docs-page__narrow"
+        novalidate
+        (submit)="placeOrder($event)"
+      >
+        <el-field label="Licences" description="From 1 to 500.">
+          <el-number-input [formField]="order.licences" />
+        </el-field>
+        <div>
+          <el-button type="submit">Order</el-button>
+        </div>
+        <p class="docs-page__section-lead" role="status">{{ ordered() }}</p>
+      </form>
+    </app-docs-example>
+    <p>The same field in reactive and template-driven forms:</p>
+    <app-code-block [code]="otherFormsCode" language="html" />
+  </section>
+
+  <section>
+    <h2 id="sizes-and-buttons">Sizes and buttons</h2>
+    <p class="docs-page__section-lead">
+      Three heights match <code>el-input</code>. Turn the buttons off with
+      <code>[buttons]="false"</code> where space is short; the keys still step.
+    </p>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-number-input
+          size="sm"
+          ariaLabel="Rows per page"
+          [buttons]="false"
+          [value]="25"
+        />
+        <el-number-input ariaLabel="Copies" [min]="1" [value]="2" />
+        <el-number-input size="lg" ariaLabel="Guests" [min]="1" [value]="4" />
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: holding a button down to keep stepping, and
+      <code>style: 'percent'</code> in <code>formatOptions</code> (it shows 0.25
+      as 25%, but typing reads 25); put "%" in an
+      <a routerLink="/docs/components/input-group">Input Group</a> addon
+      instead.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-number-input inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> (<code>number | null</code>) with each change,
+      and <code>touch</code> when the field loses focus.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the field. <code>stepBy(count)</code> steps
+      up or down as the keys do.
+    </p>
+    <h3>Functions</h3>
+    <p>
+      <code>parseLocaleNumber(text, locale)</code> reads typed text and returns
+      <code>NaN</code> when it is not a number. <code>stepNumber</code>,
+      <code>roundTo</code> and <code>clampNumber</code> do the rest of the
+      arithmetic; none of them touch the DOM.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The field is an <code>input</code> with <code>role="spinbutton"</code>,
+        <code>aria-valuenow</code>, <code>aria-valuemin</code> and
+        <code>aria-valuemax</code>. The formatted number is its
+        <code>aria-valuetext</code>, so a price is read as "1.299,50 €", not
+        "1299.5". An empty field has no <code>aria-valuenow</code>.
+      </li>
+      <li>
+        <code>inputmode="decimal"</code> opens the number keypad on phones, with
+        the decimal sign of the phone's language.
+      </li>
+      <li>
+        The − and + buttons are for the mouse and touch: they are not tab stops
+        (the arrow keys do the same), keep focus in the field and turn off at
+        the limits.
+      </li>
+      <li>
+        The mouse wheel never changes the number, so scrolling the page over a
+        form does not change an order.
+      </li>
+      <li>
+        It takes its label, hint and error from <code>el-field</code>, and sets
+        <code>aria-invalid</code> and <code>aria-errormessage</code>.
+      </li>
+      <li>In right-to-left pages the buttons sit on the left.</li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>↑</kbd> / <kbd>↓</kbd></td>
+          <td>One step up or down, stopping at the limits.</td>
+        </tr>
+        <tr>
+          <td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td>
+          <td>Ten steps up or down.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>
+            To <code>min</code> or <code>max</code>, when set. Without them the
+            caret moves as usual.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd></td>
+          <td>Rounds and limits what was typed, and submits the form.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Frame: <code>--el-color-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-radius-xs</code>,
+        <code>--el-border-width</code>
+      </li>
+      <li>
+        Buttons: <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-surface-container</code> on hover
+      </li>
+      <li>
+        Focus and error: <code>--el-color-primary</code>,
+        <code>--el-border-width-thick</code>, <code>--el-color-error</code>
+      </li>
+      <li>Text: <code>--el-font-sans</code>, with tabular figures</li>
+    </ul>
+  </section>
+</article>

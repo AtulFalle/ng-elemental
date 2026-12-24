@@ -1,0 +1,37 @@
+<div class="el-gauge__dial">
+  <svg
+    class="el-gauge__svg"
+    viewBox="0 0 100 50"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      class="el-gauge__track"
+      [attr.d]="arc()"
+      [attr.stroke-width]="strokeWidth()"
+    />
+    @if (clamped() !== null && clamped() !== low()) {
+    <path
+      class="el-gauge__fill"
+      pathLength="100"
+      [attr.d]="arc()"
+      [attr.stroke-width]="strokeWidth()"
+      [attr.stroke-dasharray]="dash()"
+    />
+    }
+  </svg>
+  <div class="el-gauge__readout" aria-hidden="true">
+    <span
+      class="el-gauge__value"
+      [class.el-gauge__value--empty]="clamped() === null"
+      >{{ display() }}</span
+    >
+    @if (!hideLabel()) {
+    <span class="el-gauge__label">{{ label() }}</span>
+    }
+  </div>
+</div>
+<div class="el-gauge__range" aria-hidden="true">
+  <span>{{ minText() }}</span>
+  <span>{{ maxText() }}</span>
+</div>

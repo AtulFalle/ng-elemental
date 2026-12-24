@@ -66,6 +66,21 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['input-group'],
   },
   {
+    name: 'number-input',
+    assetGlobs: ['number-input.{ts,html,scss}'],
+    requiredBasenames: ['number-input'],
+  },
+  {
+    name: 'otp-input',
+    assetGlobs: ['otp-input.{ts,html,scss}'],
+    requiredBasenames: ['otp-input'],
+  },
+  {
+    name: 'password-input',
+    assetGlobs: ['password-input.{ts,html,scss}'],
+    requiredBasenames: ['password-input'],
+  },
+  {
     name: 'textarea',
     assetGlobs: ['textarea.{ts,html,scss}'],
     requiredBasenames: ['textarea'],
@@ -206,8 +221,10 @@ export const COMPONENT_REGISTRY = [
       'chart-tooltip.{ts,html,scss}',
       'chart-table.{ts,html,scss}',
       'sparkline.{ts,html,scss}',
+      'donut-chart.{ts,html,scss}',
+      'gauge.{ts,html,scss}',
     ],
-    requiredBasenames: ['scale', 'chart', 'chart-legend', 'chart-tooltip', 'chart-table', 'sparkline'],
+    requiredBasenames: ['scale', 'chart', 'chart-legend', 'chart-tooltip', 'chart-table', 'sparkline', 'donut-chart', 'gauge'],
   },
   {
     name: 'container',
@@ -373,9 +390,10 @@ export const COMPONENT_REGISTRY = [
     assetGlobs: [
       'chat-list.{ts,html,scss}',
       'chat-message.{ts,html,scss}',
+      'chat-input.{ts,html,scss}',
       'chat.token.ts',
     ],
-    requiredBasenames: ['chat-list', 'chat-message', 'chat.token'],
+    requiredBasenames: ['chat-list', 'chat-message', 'chat-input', 'chat.token'],
   },
   {
     name: 'table',
