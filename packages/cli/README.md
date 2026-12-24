@@ -145,6 +145,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `radio` | `el-radio-group`, `el-radio` | `ElRadioGroup`, `ElRadio` |
 | `select` | `el-select`, `el-select-item`, `el-select-group` | `ElSelect`, `ElSelectItem`, `ElSelectGroup` |
 | `autocomplete` | `el-autocomplete`, `el-autocomplete-item` | `ElAutocomplete`, `ElAutocompleteItem` |
+| `calendar` | `el-calendar` | `ElCalendar`, `ElCalendarDay` |
 | `datepicker` | `el-date-picker`, `el-date-range-picker` | `ElDatePicker`, `ElDateRangePicker` |
 | `chip` | `el-chip` | `ElChip` |
 | `filter-bar` | `el-filter-bar` | `ElFilterBar` |

@@ -1,0 +1,256 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Calendar</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A calendar on the page for booking and planning screens: one date,
+      several dates or a range, over one or more months. For a field that opens
+      a calendar, use
+      <a routerLink="/docs/components/datepicker">Date Picker</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-page__narrow">
+      <el-calendar
+        locale="en-GB"
+        [(value)]="delivery"
+        [month]="firstMonth"
+        [dateDisabled]="noWeekends"
+      />
+      <p class="docs-page__section-lead" aria-live="polite">
+        {{ deliveryText() }}
+      </p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            It needs <code>icon</code> for the arrows; the CLI adds it.
+            <code>add datepicker</code> brings the calendar too.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the component it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Bind <code>[(value)]</code> to a <code>Date | null</code>. Days are local
+      dates at midnight.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="several-dates">Several dates</h2>
+    <p class="docs-page__section-lead">
+      <code>mode="multiple"</code> adds a day on the first click and removes it
+      on the next, for rotas and recurring bookings.
+    </p>
+    <app-docs-example [code]="multipleCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-calendar
+          mode="multiple"
+          locale="en-GB"
+          [(values)]="shifts"
+          [month]="firstMonth"
+        />
+        <p class="docs-page__section-lead" aria-live="polite">
+          {{ shiftText() }}
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="range">A range over two months</h2>
+    <p class="docs-page__section-lead">
+      <code>mode="range"</code> with <code>[months]="2"</code>: the first click
+      is the arrival, the second the departure. Both months move together, and
+      they stack when the screen is narrow.
+    </p>
+    <app-docs-example [code]="rangeCode">
+      <div class="docs-stack" style="width: 100%; max-width: 38rem">
+        <el-calendar
+          mode="range"
+          locale="en-GB"
+          [months]="2"
+          [(range)]="stay"
+          [month]="firstMonth"
+        />
+        <p class="docs-page__section-lead" aria-live="polite">
+          {{ stayText() }}
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="day-template">Prices and blocked days</h2>
+    <p class="docs-page__section-lead">
+      Put an <code>ng-template elCalendarDay</code> inside for content under
+      the number, such as a price or a dot for an event. It is part of the day
+      button, so screen readers read "12 €118". <code>dateDisabled</code>
+      blocks booked days.
+    </p>
+    <app-docs-example [code]="templateCode">
+      <div class="docs-page__narrow">
+        <el-calendar
+          locale="en-GB"
+          [(value)]="room"
+          [month]="firstMonth"
+          [navigation]="false"
+          [dateDisabled]="booked"
+        >
+          <ng-template elCalendarDay let-day let-disabled="disabled">
+            @if (!disabled) { €{{ rates[day.getDate()] }} }
+          </ng-template>
+        </el-calendar>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="locale">Locale</h2>
+    <p class="docs-page__section-lead">
+      <code>locale</code> sets the month and weekday names and the first day of
+      the week: Monday in Germany, Sunday in the United States.
+    </p>
+    <app-docs-example [code]="localeCode">
+      <div class="docs-row" style="align-items: flex-start">
+        <div style="width: 17rem">
+          <el-calendar
+            locale="de-DE"
+            [month]="firstMonth"
+            [navigation]="false"
+          />
+        </div>
+        <div style="width: 17rem">
+          <el-calendar
+            locale="en-US"
+            [month]="firstMonth"
+            [navigation]="false"
+          />
+        </div>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: week numbers, other calendar systems than the
+      Gregorian one, and time slots inside a day.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-calendar inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+    <h3>Day template</h3>
+    <p>
+      <code>let-day</code> is the date; <code>selected</code>,
+      <code>disabled</code> and <code>today</code> are named fields. Keep it
+      short and not interactive: it sits inside a button.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Each month is a <code>role="grid"</code> named by its month and year,
+        with one tab stop: the picked day, else today, else the first day that
+        can be picked. Multiple and range mode set
+        <code>aria-multiselectable</code>.
+      </li>
+      <li>
+        Days are buttons with <code>aria-selected</code>; today has
+        <code>aria-current="date"</code> and a ring, not only a colour.
+      </li>
+      <li>
+        In right to left pages the arrows on screen and the arrow keys follow
+        the reading direction.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>←</kbd>, <kbd>→</kbd>, <kbd>↑</kbd>, <kbd>↓</kbd></td>
+          <td>One day or one week back or on, across months.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>First or last day of the week.</td>
+        </tr>
+        <tr>
+          <td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td>
+          <td>
+            Same day in the previous or next month; with <kbd>Shift</kbd>, the
+            previous or next year.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>Picks the day, or removes it in multiple mode.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Picked days and today's ring: <code>--el-color-primary</code>,
+        <code>--el-color-on-primary</code>
+      </li>
+      <li>Days in a range: <code>--el-color-primary-container</code></li>
+      <li>
+        Text: <code>--el-font-sans</code>, <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-disabled</code>
+      </li>
+      <li>Hover: <code>--el-color-hover</code></li>
+    </ul>
+  </section>
+</article>

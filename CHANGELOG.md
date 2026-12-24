@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElCalendar` (`el-calendar`, `add calendar`): a calendar on the page for one date (`[(value)]`), several dates (`mode="multiple"`, `[(values)]`) or a range (`mode="range"`, `[(range)]`), over one or more months (`[months]="2"`), with previous and next buttons. An `elCalendarDay` template adds prices or event dots under the number, and `dateDisabled` blocks days by function. Month names and the first day of the week follow `locale` (N12).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
+
+### Changed
+
+- The calendar inside the date pickers is now its own registry item, `calendar`, with `date.ts`. `add datepicker` adds it; imports in the pickers point at `../calendar/`. Copies of the pickers you already have keep working (N12).
+- Date picker keyboard: Page Up and Page Down keep the day of the month (they jumped to the 1st), Shift with them changes the year, Home and End go to the start and end of the week, and the grid's tab stop starts on the picked day or today. In right to left pages the left and right arrows follow the reading direction (N12).
 
 ### Fixed
 

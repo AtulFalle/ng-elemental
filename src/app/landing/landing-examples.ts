@@ -15,13 +15,13 @@ import { ElBadge, type ElBadgeColor } from '@ng-elemental/ui/badge/badge';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElCard } from '@ng-elemental/ui/card/card';
 import { ElCountUp } from '@ng-elemental/ui/count-up/count-up';
-import { ElCalendar } from '@ng-elemental/ui/datepicker/calendar';
+import { ElCalendar } from '@ng-elemental/ui/calendar/calendar';
 import {
   addDays,
   reduceRangePick,
   startOfDay,
   type ElDateRange,
-} from '@ng-elemental/ui/datepicker/date';
+} from '@ng-elemental/ui/calendar/date';
 import { ElInput, ElInputPrefix } from '@ng-elemental/ui/input/input';
 import { ElLabel } from '@ng-elemental/ui/label/label';
 import { ElProgress } from '@ng-elemental/ui/progress/progress';

@@ -120,6 +120,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/calendar',
+        loadComponent: () =>
+          import('./docs/pages/calendar-doc').then((m) => m.CalendarDocPage),
+      },
+      {
         path: 'components/datepicker',
         loadComponent: () =>
           import('./docs/pages/datepicker-doc').then((m) => m.DatepickerDocPage),

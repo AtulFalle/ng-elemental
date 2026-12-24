@@ -140,13 +140,9 @@ trip = new FormGroup({
 
   protected readonly addCode = `npx @ng-elemental/cli add datepicker`;
 
-  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon input segmented-button`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add calendar icon input segmented-button`;
 
-  protected readonly manualFilesCode = `ui/datepicker/date.ts
-ui/datepicker/calendar.ts
-ui/datepicker/calendar.html
-ui/datepicker/calendar.scss
-ui/datepicker/clock.ts
+  protected readonly manualFilesCode = `ui/datepicker/clock.ts
 ui/datepicker/clock.html
 ui/datepicker/clock.scss
 ui/datepicker/date-fields.ts

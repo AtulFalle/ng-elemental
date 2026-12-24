@@ -1021,13 +1021,13 @@
           },
           {
             "glob": "date.ts",
-            "input": "packages/ui/src/lib/datepicker",
-            "output": "registry/datepicker"
+            "input": "packages/ui/src/lib/calendar",
+            "output": "registry/calendar"
           },
           {
             "glob": "calendar.{ts,html,scss}",
-            "input": "packages/ui/src/lib/datepicker",
-            "output": "registry/datepicker"
+            "input": "packages/ui/src/lib/calendar",
+            "output": "registry/calendar"
           },
           {
             "glob": "clock.{ts,html,scss}",

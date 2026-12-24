@@ -20,7 +20,7 @@ describe('add datepicker e2e', () => {
       expect(datePickerTs).toContain('readonly touch = output<void>()');
 
       const dateTs = await readFile(
-        componentUiPath(tmp, 'datepicker', 'date.ts'),
+        componentUiPath(tmp, 'calendar', 'date.ts'),
         'utf8',
       );
       expect(dateTs).toContain("ElDatePickerMode = 'date' | 'time' | 'datetime'");
@@ -33,7 +33,7 @@ describe('add datepicker e2e', () => {
       expect(rangeTs).toContain('export class ElDateRangePicker');
 
       const calendarTs = await readFile(
-        componentUiPath(tmp, 'datepicker', 'calendar.ts'),
+        componentUiPath(tmp, 'calendar', 'calendar.ts'),
         'utf8',
       );
       expect(calendarTs).toContain("selector: 'el-calendar'");
@@ -53,7 +53,7 @@ describe('add datepicker e2e', () => {
       expect(clockTs).toContain('ElSegmentedButton');
 
       // Imported by the clock and the typed fields.
-      for (const name of ['icon', 'input', 'segmented-button']) {
+      for (const name of ['calendar', 'icon', 'input', 'segmented-button']) {
         expect(existsSync(componentUiPath(tmp, name, `${name}.ts`))).toBe(true);
       }
 
@@ -85,7 +85,7 @@ describe('add datepicker e2e', () => {
       expect(fieldsHtml).toContain('placeholder="YYYY"');
 
       const calendarHtml = await readFile(
-        componentUiPath(tmp, 'datepicker', 'calendar.html'),
+        componentUiPath(tmp, 'calendar', 'calendar.html'),
         'utf8',
       );
       expect(calendarHtml).toContain('Choose month');

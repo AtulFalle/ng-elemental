@@ -119,8 +119,12 @@ export {
   type ElSelectError,
 } from './lib/select/select';
 export {
-  ElDatePicker,
   ElCalendar,
+  ElCalendarDay,
+  type ElCalendarDayContext,
+} from './lib/calendar/calendar';
+export {
+  ElDatePicker,
   ElClock,
   ElDateFields,
   type ElDatePickerMode,
