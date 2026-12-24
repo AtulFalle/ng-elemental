@@ -9,7 +9,6 @@ import {
   ElTableCell,
   ElTableColumn,
   ElTableExpand,
-  ElTableHeader,
   type ElTableExpanded,
   type ElTableSort,
 } from '@ng-elemental/ui/table/table';
@@ -126,7 +125,6 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
     ElPagination,
     ElTable,
     ElTableColumn,
-    ElTableHeader,
     ElTableCell,
     ElTableExpand,
     ElTabs,
