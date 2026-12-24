@@ -49,6 +49,7 @@
 
   @if (open() && showCalendar()) {
     <el-calendar
+      [navigation]="false"
       [selected]="value() ?? null"
       [(month)]="viewMonth"
       [min]="min() ?? null"

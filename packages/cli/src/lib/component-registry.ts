@@ -737,18 +737,19 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'calendar',
+    assetGlobs: ['date.ts', 'calendar.{ts,html,scss}'],
+    requiredBasenames: ['date', 'calendar'],
+  },
+  {
     name: 'datepicker',
     assetGlobs: [
-      'date.ts',
-      'calendar.{ts,html,scss}',
       'clock.{ts,html,scss}',
       'date-fields.{ts,html,scss}',
       'date-picker.{ts,html,scss}',
       'date-range-picker.{ts,html,scss}',
     ],
     requiredBasenames: [
-      'date',
-      'calendar',
       'clock',
       'date-fields',
       'date-picker',

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElCalendar` (`el-calendar`, `add calendar`): a calendar on the page for one date (`[(value)]`), several dates (`mode="multiple"`, `[(values)]`) or a range (`mode="range"`, `[(range)]`), over one or more months (`[months]="2"`), with previous and next buttons. An `elCalendarDay` template adds prices or event dots under the number, and `dateDisabled` blocks days by function. Month names and the first day of the week follow `locale` (N12).
 - `ElCodeBlock` (`el-code-block`, `add code-block`): code with a copy button that copies exactly the code, an optional file name bar, line numbers that are not copied or read out, and marked lines such as `highlightLines="2,6-10"`. No highlighter inside: pass a `highlighter` function that returns text pieces with a kind. Long lines scroll inside the block, which then takes keyboard focus. The docs site now uses it for every code sample (N11).
 - `ElKbd` (`el-kbd`, `add kbd`): a keyboard shortcut such as `keys="mod+k"`, drawn as ⌘ K on a Mac and Ctrl K elsewhere. Screen readers hear the key names ("Command K"), not the symbols. Server and first browser render give the same markup, and `EL_KBD_PLATFORM` fixes the platform. Keys in boxes or `plain`, two sizes; `parseKeys()` for your own markup (N10).
 - `ElCollapsible` (`el-collapsible`, `add collapsible`): one section that opens and closes, for "Show 3 more" lists and advanced settings. `elCollapsibleTrigger` on a `button` or `el-button` sets `aria-expanded` and `aria-controls` on the native button; `el-collapsible-content` opens with the accordion's height motion and tokens, is `inert` while closed, and takes a `previewHeight` for "Show more" text. Two-way `[(open)]`, `disabled` (N9).
@@ -27,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `el-menu-item` draws its `shortcut` with `el-kbd`: `mod+x` shows ⌘X on a Mac and Ctrl+X elsewhere, and screen readers hear "Control X" instead of the symbols. `add menu` now brings `kbd` (N10).
+
+### Changed
+
+- The calendar inside the date pickers is now its own registry item, `calendar`, with `date.ts`. `add datepicker` adds it; imports in the pickers point at `../calendar/`. Copies of the pickers you already have keep working (N12).
+- Date picker keyboard: Page Up and Page Down keep the day of the month (they jumped to the 1st), Shift with them changes the year, Home and End go to the start and end of the week, and the grid's tab stop starts on the picked day or today. In right to left pages the left and right arrows follow the reading direction (N12).
 
 ### Fixed
 

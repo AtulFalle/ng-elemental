@@ -23,7 +23,7 @@ import {
   parseInteger,
   withTime,
   type ElHourCycle,
-} from './date';
+} from '../calendar/date';
 
 interface ElClockTick {
   value: number;

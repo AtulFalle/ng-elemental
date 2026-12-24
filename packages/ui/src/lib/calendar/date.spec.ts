@@ -1,5 +1,6 @@
 import {
   addMonths,
+  addMonthsKeepDay,
   assignRangeBound,
   clampDateParts,
   clampPairMonth,
@@ -202,5 +203,14 @@ describe('getMonthGrid', () => {
     expect(formatDdMmYyyy(getMonthGrid(day(2026, 2, 1), 0)[0].date)).toBe(
       '01-02-2026',
     );
+  });
+});
+
+describe('addMonthsKeepDay', () => {
+  it('keeps the day of the month, clamped to shorter months', () => {
+    expect(addMonthsKeepDay(new Date(2026, 2, 21), 1)).toEqual(new Date(2026, 3, 21));
+    expect(addMonthsKeepDay(new Date(2026, 0, 31), 1)).toEqual(new Date(2026, 1, 28));
+    expect(addMonthsKeepDay(new Date(2024, 1, 29), 12)).toEqual(new Date(2025, 1, 28));
+    expect(addMonthsKeepDay(new Date(2026, 2, 31), -1)).toEqual(new Date(2026, 1, 28));
   });
 });

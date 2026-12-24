@@ -93,6 +93,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Chat', path: '/docs/components/chat', group: 'Data display' },
   { label: 'Avatar', path: '/docs/components/avatar', group: 'Data display' },
   { label: 'Badge', path: '/docs/components/badge', group: 'Data display' },
+  { label: 'Calendar', path: '/docs/components/calendar', group: 'Data display' },
   { label: 'Card', path: '/docs/components/card', group: 'Data display' },
   { label: 'Carousel', path: '/docs/components/carousel', group: 'Data display' },
   { label: 'Chart', path: '/docs/components/chart', group: 'Data display' },
