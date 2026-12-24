@@ -337,6 +337,10 @@ export function formatUpdateList(
   return lines.join('\n');
 }
 
+export function formatUpdateJson(statuses: UpdateStatus[]): string {
+  return JSON.stringify(statuses, null, 2);
+}
+
 function summary(result: UpdateResult, dir: string, dryRun: boolean): string {
   const parts: string[] = [];
   if (result.updated.length) parts.push(`${result.updated.length} updated`);

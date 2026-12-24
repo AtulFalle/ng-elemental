@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 - `ElDonutChart` (`el-donut-chart`, part of `add chart`): shares of a total as a ring, with the total in the middle and a legend that writes out each label, value and percentage. Zero slices are left out; no data says so (G3).
 - `ElGauge` (`el-gauge`, part of `add chart`): one value against a range as a half ring, with the value in the middle and the ends of the range below. It is a `meter` for screen readers, with the formatted value as its text; values past the range fill the arc and keep their real number (G3).
+- CLI: `update --json` prints the list of copied components as JSON, for scripts and CI.
 
 ### Changed
 
