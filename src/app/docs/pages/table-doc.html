@@ -320,6 +320,58 @@
   </section>
 
   <section>
+    <h2 id="let-people-arrange-the-columns">Let people arrange the columns</h2>
+    <p class="docs-page__section-lead">
+      <code>resizable</code> puts a handle on the end of each header: drag it, or focus it and press
+      the arrow keys. <code>reorderable</code> lets people drag a header to another place, or pick
+      "Move left" and "Move right" from the column menu. Order, widths and hidden columns land in
+      <code>[(layout)]</code> as one plain object. Save it and pass it back on the next visit. This
+      example keeps it in your browser, so reload the page to see it come back.
+    </p>
+    <app-docs-example [code]="layoutCode">
+      <div class="docs-table-layout">
+        <div class="docs-table-layout__bar">
+          <el-column-selector
+            size="sm"
+            [columns]="layoutOptions()"
+            [hidden]="paymentsLayout().hidden ?? []"
+            (hiddenChange)="paymentsLayout.set({ ...paymentsLayout(), hidden: $event })"
+          />
+          <el-button variant="ghost" size="sm" (click)="payments.resetLayout()">Reset columns</el-button>
+        </div>
+        <div class="docs-table-pinned" appScrollFocus="Table">
+          <el-table
+            #payments
+            [data]="pinnedRows"
+            resizable
+            reorderable
+            stickyHeader
+            [(layout)]="paymentsLayout"
+            ariaLabel="Payments you can arrange"
+          >
+            <el-table-column name="id" label="Payment" width="9rem" pinned="start" [resizable]="false" />
+            <el-table-column name="date" label="Date" width="8rem" />
+            <el-table-column name="customer" label="Customer" width="14rem" [minWidth]="140" />
+            <el-table-column name="method" label="Method" width="10rem" />
+            <el-table-column name="reference" label="Reference" width="9rem" />
+            <el-table-column name="amount" label="Amount" width="8rem" align="end">
+              <ng-template elTableCell let-payment>
+                <span class="docs-page__num">{{ payment.amount | currency: 'EUR' }}</span>
+              </ng-template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </div>
+    </app-docs-example>
+    <p>
+      Resizing only changes the <code>&lt;col&gt;</code> widths, so rows are not rendered again
+      while you drag. Once a column has a width, every column gets one and the table is as wide as
+      their sum. The last column that is not pinned takes any room left over. Pinned columns move
+      only among the columns pinned to the same side.
+    </p>
+  </section>
+
+  <section>
     <h2 id="scroll-thousands-of-rows">Scroll thousands of rows</h2>
     <p class="docs-page__section-lead">
       <code>virtual</code> renders only the rows in view plus <code>overscan</code> on each side.
@@ -350,8 +402,9 @@
     </app-docs-example>
     <p class="docs-page__not-supported">
       Not supported yet: sorting or filtering inside the table, a built-in selection model, arrow
-      key navigation between cells, resizing or reordering columns, a sticky first column, and
-      rows of different heights with <code>virtual</code>. To let people hide columns, use
+      key navigation between cells, resizing columns by touch (use the column menu or the arrow
+      keys), dragging columns from one pinned side to the other, and rows of different heights
+      with <code>virtual</code>. To let people hide columns, use
       <a routerLink="/docs/components/column-selector">Column Selector</a> with
       <code>hiddenColumns</code>.
     </p>
@@ -383,6 +436,10 @@
         <code>allSelectedChange</code> (<code>boolean</code>): the change halves of
         <code>[(selection)]</code> and <code>[(allSelected)]</code>.
       </li>
+      <li>
+        <code>layoutChange</code> (<code>ElTableLayout</code>): a column was resized, moved, hidden
+        or reset. The change half of <code>[(layout)]</code>. A drag reports once, when it ends.
+      </li>
     </ul>
     <h3>Content</h3>
     <ul>
@@ -408,7 +465,8 @@
     <h3>Methods</h3>
     <p>
       <code>toggleSort(name)</code> and <code>toggleExpand(rowId)</code> do what a header or toggle
-      click does. <code>setFilter(name, value)</code> and <code>clearFilters()</code> change the
+      click does. <code>moveColumn(name, 'back' | 'forward' | 'first' | 'last')</code>,
+      <code>resizeColumn(name, deltaPx)</code> and <code>resetLayout()</code> change the layout. <code>setFilter(name, value)</code> and <code>clearFilters()</code> change the
       filters and fire <code>queryChange</code>. <code>clearSelection()</code> empties the selection, for example after a bulk
       action finishes. Reach them with a template reference.
     </p>
@@ -455,6 +513,12 @@
         screen readers the real number of rows and where each one sits.
       </li>
       <li>
+        With <code>resizable</code>, each resize handle is a focusable separator named "Resize
+        Customer", with <code>aria-valuenow</code> in pixels. With <code>reorderable</code>, each
+        header has a menu button named "Customer column options", and a status message reads out
+        each move: "Customer moved to position 2 of 5".
+      </li>
+      <li>
         When the rows scroll, the scroll area takes focus so the keyboard can scroll it. It is a
         region named like the table.
       </li>
@@ -478,6 +542,14 @@
         <tr>
           <td><kbd>Shift</kbd> + <kbd>Space</kbd></td>
           <td>On a row checkbox: selects or clears every row since the last one you changed.</td>
+        </tr>
+        <tr>
+          <td><kbd>Arrow Left</kbd>, <kbd>Arrow Right</kbd></td>
+          <td>On a resize handle: narrower or wider by 16 pixels, by 64 with <kbd>Shift</kbd>. In right-to-left pages the arrows swap.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd></td>
+          <td>On a resize handle: the column's <code>minWidth</code>.</td>
         </tr>
       </tbody>
     </table>

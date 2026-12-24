@@ -1,8 +1,12 @@
 import { CurrencyPipe, JsonPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElBadge, type ElBadgeColor } from '@ng-elemental/ui/badge/badge';
 import { ElButton } from '@ng-elemental/ui/button/button';
+import {
+  ElColumnSelector,
+  type ElColumnOption,
+} from '@ng-elemental/ui/column-selector/column-selector';
 import { ElPagination } from '@ng-elemental/ui/pagination/pagination';
 import {
   ElTable,
@@ -13,7 +17,9 @@ import {
   tableApplyQuery,
   type ElTableFilters,
   type ElTableFilterType,
+  type ElTableLayout,
   type ElTableSort,
+  tableLayoutOrder,
 } from '@ng-elemental/ui/table/table';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -23,6 +29,17 @@ import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
 import { ScrollFocus } from '../ui/scroll-focus';
+
+const LAYOUT_KEY = 'ng-elemental-docs-payments-layout';
+
+function readLayout(): ElTableLayout {
+  try {
+    const saved = localStorage.getItem(LAYOUT_KEY);
+    return saved ? (JSON.parse(saved) as ElTableLayout) : {};
+  } catch {
+    return {};
+  }
+}
 
 type InvoiceStatus = 'Paid' | 'Sent' | 'Overdue' | 'Draft';
 
@@ -125,6 +142,7 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
     RouterLink,
     ElBadge,
     ElButton,
+    ElColumnSelector,
     ElPagination,
     ElTable,
     ElTableColumn,
@@ -150,6 +168,18 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
     .docs-table-pinned {
       display: grid;
       height: 20rem;
+    }
+
+    .docs-table-layout {
+      display: grid;
+      gap: var(--el-space-3);
+      width: 100%;
+    }
+
+    .docs-table-layout__bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--el-space-2);
     }
 
     .docs-table-lines {
@@ -271,13 +301,15 @@ export class TableDocPage {
 
   protected readonly addCode = `npx @ng-elemental/cli add table`;
 
-  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon progress empty-state checkbox button`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add icon progress empty-state checkbox button menu`;
 
   protected readonly manualFilesCode = `ui/table/table.ts
 ui/table/table.html
 ui/table/table.scss
 ui/table/table-select.scss
 ui/table/table-pinned.scss
+ui/table/table-layout.scss
+ui/table/table-layout.ts
 ui/table/table-column.ts
 ui/table/table-header.ts
 ui/table/table-cell-def.ts
@@ -423,6 +455,55 @@ rows = computed(() =>
   <!-- more columns -->
   <el-table-column name="amount" label="Amount" width="8rem" align="end" pinned="end" />
 </el-table>`;
+
+  protected readonly layoutColumns: readonly ElColumnOption[] = [
+    { name: 'id', label: 'Payment', locked: true },
+    { name: 'date', label: 'Date' },
+    { name: 'customer', label: 'Customer' },
+    { name: 'method', label: 'Method' },
+    { name: 'reference', label: 'Reference' },
+    { name: 'amount', label: 'Amount' },
+  ];
+
+  /** Saved in this browser, so the arrangement is still there after a reload. */
+  protected readonly paymentsLayout = signal<ElTableLayout>(readLayout());
+
+  /** The column selector lists the columns in the order the table shows them. */
+  protected readonly layoutOptions = computed(() =>
+    tableLayoutOrder(
+      this.layoutColumns.map((column) => column.name),
+      this.paymentsLayout().order,
+    ).map((name) => this.layoutColumns.find((column) => column.name === name) as ElColumnOption),
+  );
+
+  protected readonly layoutCode = `<el-column-selector
+  [columns]="columns"
+  [hidden]="layout().hidden ?? []"
+  (hiddenChange)="layout.set({ ...layout(), hidden: $event })"
+/>
+<el-button variant="ghost" size="sm" (click)="payments.resetLayout()">Reset columns</el-button>
+
+<el-table #payments [data]="payments" resizable reorderable [(layout)]="layout" ariaLabel="Payments">
+  <el-table-column name="id" label="Payment" width="9rem" pinned="start" [resizable]="false" />
+  <el-table-column name="date" label="Date" width="8rem" />
+  <el-table-column name="customer" label="Customer" width="14rem" [minWidth]="140" />
+  <!-- more columns -->
+</el-table>
+
+// layout = signal<ElTableLayout>(JSON.parse(localStorage.getItem('payments-layout') ?? '{}'));
+// effect(() => localStorage.setItem('payments-layout', JSON.stringify(this.layout())));
+// { order: ['id', 'customer', 'date'], widths: { customer: 240 }, hidden: ['reference'] }`;
+
+  constructor() {
+    effect(() => {
+      const layout = this.paymentsLayout();
+      try {
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      } catch {
+        // Storage can be full or blocked; the layout then lasts until the page is closed.
+      }
+    });
+  }
 
   protected readonly pinnedRows = Array.from({ length: 12 }, (_, i) => ({
     id: `PAY-${10001 + i}`,
@@ -588,6 +669,24 @@ rows = computed(() =>
       description: 'Column names to leave out of the header and the rows.',
     },
     {
+      name: 'resizable',
+      type: 'boolean',
+      default: 'false',
+      description: 'Adds a resize handle to the end of each header. Arrow keys resize it by 16 pixels, with Shift by 64.',
+    },
+    {
+      name: 'reorderable',
+      type: 'boolean',
+      default: 'false',
+      description: 'Headers can be dragged to move their column, and each gets a menu with the same moves.',
+    },
+    {
+      name: 'layout',
+      type: 'ElTableLayout',
+      default: '{}',
+      description: 'Order, widths in pixels and hidden columns, to save and load. Two-way with [(layout)].',
+    },
+    {
       name: 'filters',
       type: 'ElTableFilters',
       default: '{}',
@@ -596,6 +695,18 @@ rows = computed(() =>
   ];
 
   protected readonly columnProps: PropDefinition[] = [
+    {
+      name: 'minWidth',
+      type: 'number',
+      default: '64',
+      description: 'Narrowest width in pixels when the table is resizable.',
+    },
+    {
+      name: 'resizable',
+      type: 'boolean',
+      default: 'true',
+      description: 'Set to false to give this column no resize handle in a resizable table.',
+    },
     {
       name: 'name',
       type: 'string',

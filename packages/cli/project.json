@@ -665,6 +665,16 @@
             "output": "registry/table"
           },
           {
+            "glob": "table-layout.ts",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
+            "glob": "table-layout.scss",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
             "glob": "column-selector.{ts,html,scss}",
             "input": "packages/ui/src/lib/column-selector",
             "output": "registry/column-selector"

@@ -41,6 +41,13 @@ describe('add table e2e', () => {
       expect(filterTs).toContain("selector: 'el-table-filter'");
       const queryTs = await readFile(componentUiPath(tmp, 'table', 'table-query.ts'), 'utf8');
       expect(queryTs).toContain('export function tableApplyQuery');
+      const layoutTs = await readFile(componentUiPath(tmp, 'table', 'table-layout.ts'), 'utf8');
+      expect(layoutTs).toContain('export interface ElTableLayout');
+      expect(existsSync(componentUiPath(tmp, 'table', 'table-layout.scss'))).toBe(true);
+      expect(tableTs).toContain('readonly layout');
+      expect(tableTs).toContain('readonly resizable');
+      expect(tableTs).toContain('readonly reorderable');
+      expect(existsSync(componentUiPath(tmp, 'menu', 'menu.ts'))).toBe(true);
       expect(existsSync(componentUiPath(tmp, 'checkbox', 'checkbox.ts'))).toBe(true);
       expect(existsSync(componentUiPath(tmp, 'button', 'button.ts'))).toBe(true);
 
