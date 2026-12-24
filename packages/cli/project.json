@@ -1335,6 +1335,16 @@
             "output": "registry/block/sign-up"
           },
           {
+            "glob": "reset-password.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/reset-password",
+            "output": "registry/block/reset-password"
+          },
+          {
+            "glob": "two-factor.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/two-factor",
+            "output": "registry/block/two-factor"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

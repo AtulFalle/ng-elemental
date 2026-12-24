@@ -1,0 +1,78 @@
+<section class="el-two-factor-block" [attr.aria-labelledby]="headingId">
+  <div class="el-two-factor-block__panel">
+    <h1 class="el-two-factor-block__heading" [id]="headingId">{{ heading() }}</h1>
+    <p class="el-two-factor-block__message">
+      @if (method() === 'code') {
+        {{ message() }}
+      } @else {
+        Enter one of the recovery codes you saved when you turned on two-step verification.
+        Each code works once.
+      }
+    </p>
+
+    @if (locked()) {
+      <el-alert class="el-two-factor-block__alert" color="error">{{ locked() }}</el-alert>
+    }
+
+    <form class="el-two-factor-block__form" method="post" [formRoot]="verification">
+      @if (method() === 'code') {
+        <el-field #codeField label="Verification code">
+          <!-- autocomplete="one-time-code" lets phones offer the code from an SMS. -->
+          <el-otp-input
+            [formField]="verification.code"
+            [length]="codeLength()"
+            (completed)="onCompleted()"
+          />
+        </el-field>
+      } @else {
+        <el-field #recoveryField label="Recovery code">
+          <el-input [formField]="verification.recovery" autocomplete="off" />
+        </el-field>
+      }
+      @if (trustDays() > 0) {
+        <el-checkbox [formField]="verification.trust">
+          Trust this device for {{ trustDays() }} days
+        </el-checkbox>
+      }
+      <el-button
+        class="el-two-factor-block__submit"
+        type="submit"
+        [loading]="verification().submitting()"
+        loadingLabel="Checking code"
+        [disabled]="!!locked()"
+      >
+        Verify
+      </el-button>
+    </form>
+
+    <div class="el-two-factor-block__options">
+      @if (method() === 'code' && resendCode()) {
+        <p class="el-two-factor-block__resend">
+          <el-button
+            variant="ghost"
+            size="sm"
+            [loading]="resending()"
+            loadingLabel="Sending code"
+            [disabled]="wait() > 0 || !!locked()"
+            (click)="resend()"
+          >
+            Send a new code
+          </el-button>
+          <span class="el-two-factor-block__wait" role="status">
+            @if (wait() > 0) {
+              Sent. You can ask again in {{ wait() }} s.
+            }
+          </span>
+        </p>
+      }
+      <el-button variant="ghost" size="sm" [disabled]="!!locked()" (click)="switchMethod()">
+        {{ switchLabel() }}
+      </el-button>
+    </div>
+
+    <p class="el-two-factor-block__footer">
+      Not you?
+      <a class="el-two-factor-block__link" [routerLink]="signInLink()">Sign in with another account</a>
+    </p>
+  </div>
+</section>

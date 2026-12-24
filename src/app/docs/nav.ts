@@ -182,6 +182,16 @@ export const BLOCK_PAGES: readonly BlockPage[] = [
     path: '/docs/blocks/sign-up',
     description: 'Name, email, a new password with a strength meter, and the terms.',
   },
+  {
+    label: 'Reset password page',
+    path: '/docs/blocks/reset-password',
+    description: 'Ask for a link by email, then choose a new password from it.',
+  },
+  {
+    label: 'Two-factor page',
+    path: '/docs/blocks/two-factor',
+    description: 'A one-time code from an app or SMS, with a recovery code as the way out.',
+  },
 ];
 
 function byLabel(a: DocNavItem, b: DocNavItem): number {
