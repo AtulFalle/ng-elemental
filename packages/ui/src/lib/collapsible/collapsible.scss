@@ -1,0 +1,29 @@
+:host {
+  display: grid;
+  grid-template-rows: minmax(var(--el-collapsible-preview, 0), 0fr);
+  transition: grid-template-rows
+    calc(var(--el-duration-normal) * var(--el-motion-scale, 1))
+    var(--el-ease-standard);
+}
+
+:host(.el-collapsible-content--open) {
+  grid-template-rows: minmax(var(--el-collapsible-preview, 0), 1fr);
+}
+
+.el-collapsible-content__inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Closed with a preview, the text fades out at the end, so it reads as cut off on purpose. */
+:host(.el-collapsible-content--preview:not(.el-collapsible-content--open))
+  .el-collapsible-content__inner {
+  mask-image: linear-gradient(to bottom, currentcolor 40%, transparent);
+}
+
+@media (forced-colors: active) {
+  :host(.el-collapsible-content--preview:not(.el-collapsible-content--open))
+    .el-collapsible-content__inner {
+    mask-image: none;
+  }
+}

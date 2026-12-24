@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElCollapsible` (`el-collapsible`, `add collapsible`): one section that opens and closes, for "Show 3 more" lists and advanced settings. `elCollapsibleTrigger` on a `button` or `el-button` sets `aria-expanded` and `aria-controls` on the native button; `el-collapsible-content` opens with the accordion's height motion and tokens, is `inert` while closed, and takes a `previewHeight` for "Show more" text. Two-way `[(open)]`, `disabled` (N9).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 
 ### Fixed
