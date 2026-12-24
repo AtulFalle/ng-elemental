@@ -333,6 +333,20 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'blocks/reset-password',
+        loadComponent: () =>
+          import('./docs/pages/blocks/reset-password-doc').then(
+            (m) => m.ResetPasswordBlockDocPage,
+          ),
+      },
+      {
+        path: 'blocks/two-factor',
+        loadComponent: () =>
+          import('./docs/pages/blocks/two-factor-doc').then(
+            (m) => m.TwoFactorBlockDocPage,
+          ),
+      },
+      {
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),

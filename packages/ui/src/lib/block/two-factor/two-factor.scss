@@ -1,0 +1,108 @@
+// Sizes follow the width the block is given, not the window.
+:host(.el-two-factor-block-host) {
+  display: block;
+  container-type: inline-size;
+}
+
+.el-two-factor-block {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding: var(--el-space-8) var(--el-space-4);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+
+  @container (min-width: 40rem) {
+    padding-block: calc(var(--el-space-8) * 2);
+  }
+
+  &__panel {
+    width: 100%;
+    max-width: 24rem;
+  }
+
+  &__heading {
+    margin: 0;
+    font-family: var(--el-font-heading, var(--el-font-sans));
+    font-size: 1.5rem;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  &__message {
+    margin: var(--el-space-2) 0 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+
+  &__alert {
+    display: block;
+    margin-top: var(--el-space-6);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-4);
+    margin-top: var(--el-space-6);
+  }
+
+
+  &__submit {
+    display: grid;
+  }
+
+
+
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--el-space-1);
+    margin-top: var(--el-space-4);
+  }
+
+  &__resend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-2);
+    margin: 0;
+  }
+
+  &__wait {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+  }
+
+  &__link {
+    color: var(--el-color-on-surface);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+
+    &:hover {
+      text-decoration-thickness: var(--el-border-width-thick);
+    }
+
+    &:focus-visible {
+      border-radius: var(--el-radius-xs);
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__footer {
+    margin: var(--el-space-6) 0 0;
+    padding-top: var(--el-space-6);
+    border-top: var(--el-border-width) solid var(--el-color-outline-variant);
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+}

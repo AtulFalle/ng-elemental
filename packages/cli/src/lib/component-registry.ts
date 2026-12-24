@@ -899,6 +899,16 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['sign-up'],
   },
   {
+    name: 'block/reset-password',
+    assetGlobs: ['reset-password.{ts,html,scss}'],
+    requiredBasenames: ['reset-password'],
+  },
+  {
+    name: 'block/two-factor',
+    assetGlobs: ['two-factor.{ts,html,scss}'],
+    requiredBasenames: ['two-factor'],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],

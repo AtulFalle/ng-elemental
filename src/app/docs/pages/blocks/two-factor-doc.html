@@ -1,0 +1,90 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Two-factor page</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      The second step of a sign-in: a one-time code from an authenticator app or SMS, sent
+      as soon as the last digit is in, with a recovery code for when the phone isn't at hand.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <el-two-factor-block
+      [verify]="demoVerify"
+      [resendCode]="demoResend"
+      (verified)="verified.set($event)"
+      signInLink="/docs/blocks/sign-in"
+    />
+  </app-docs-block-preview>
+  <p class="docs-page__section-lead" role="status">
+    @if (verified(); as attempt) {
+      Verified with {{ attempt.method === 'code' ? 'a code' : 'a recovery code' }}{{
+        attempt.trustDevice ? ', and this device is trusted' : ''
+      }}.
+    } @else {
+      In the preview, the code <code>{{ demoCode }}</code> and the recovery code
+      <code>{{ demoRecovery }}</code> work.
+    }
+  </p>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Show it after the password was accepted. Pass your check as <code>verify</code> and
+      navigate on <code>verified</code>. Return <code>locked</code> once your service stops
+      accepting codes, so the form stops asking.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="sms">Codes by SMS or email</h2>
+    <p class="docs-page__section-lead">
+      Pass <code>resendCode</code> and the block shows Send a new code, then waits
+      <code>resendDelay</code> seconds before it can be pressed again. Phones offer the
+      code from the SMS above the keyboard, because the field has
+      <code>autocomplete="one-time-code"</code>.
+    </p>
+    <app-code-block [code]="smsCode" language="html" />
+    <p class="docs-page__not-supported">
+      Not supported yet: passkeys and security keys, and choosing between several methods.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>The code is one real input behind the boxes, so screen readers, paste and SMS autofill see one field with the label Verification code.</li>
+      <li>A wrong code shows under the field and marks it invalid. A lock is an alert above the form.</li>
+      <li>Switching to a recovery code moves focus into the new field.</li>
+      <li>The wait before another code is a status, read without moving focus.</li>
+      <li>Tab order: code, Trust this device, Verify, Send a new code, Use a recovery code, Sign in with another account.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens and the
+      <code>--el-font-*</code> fonts. The panel is 24rem wide at most.
+    </p>
+  </section>
+</article>

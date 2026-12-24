@@ -745,3 +745,15 @@ export {
   type ElSignUpDetails,
   type ElSignUpResult,
 } from './lib/block/sign-up/sign-up';
+export {
+  ElResetPasswordBlock,
+  type ElNewPassword,
+  type ElResetPasswordResult,
+  type ElResetPasswordStep,
+} from './lib/block/reset-password/reset-password';
+export {
+  ElTwoFactorBlock,
+  type ElTwoFactorAttempt,
+  type ElTwoFactorMethod,
+  type ElTwoFactorResult,
+} from './lib/block/two-factor/two-factor';
