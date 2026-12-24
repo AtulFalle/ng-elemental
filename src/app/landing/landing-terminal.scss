@@ -27,13 +27,28 @@
   }
 
   &__command {
+    display: grid;
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
+  &__reserve,
+  &__typed {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  &__reserve {
+    /* Room for the block cursor after the last character. */
+    padding-inline-end: 1ch;
+    visibility: hidden;
+  }
+
   &__files {
-    display: block;
+    /* Keeps the list's negative end margin inside it. While the list is empty
+       that margin collapsed through it and lifted it, until the files arrived. */
+    display: flow-root;
     min-height: 12rem;
   }
 
