@@ -1,10 +1,10 @@
 <div class="el-tag-input__field" (pointerdown)="onFieldPointerDown($event)">
-  @if (value().length) {
+  @if (tags().length) {
   <ul
     class="el-tag-input__tags"
     [attr.aria-label]="label() ? label() + ' tags' : null"
   >
-    @for (tag of value(); track $index) {
+    @for (tag of tags(); track $index) {
     <li class="el-tag-input__tag">
       <el-chip
         (keydown)="onTagKeydown($event, $index)"
@@ -27,7 +27,7 @@
     enterkeyhint="enter"
     [attr.id]="controlId()"
     [attr.name]="name() || null"
-    [attr.placeholder]="value().length ? null : placeholder() || null"
+    [attr.placeholder]="tags().length ? null : placeholder() || null"
     [disabled]="disabled()"
     [readOnly]="isReadOnly()"
     [attr.role]="hasSuggestions() ? 'combobox' : null"

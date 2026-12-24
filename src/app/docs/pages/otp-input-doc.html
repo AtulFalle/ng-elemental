@@ -113,6 +113,11 @@
         <p class="docs-page__section-lead" role="status">{{ confirmed() }}</p>
       </form>
     </app-docs-example>
+    <p>
+      The same field in reactive and template-driven forms. <code>disabled</code>, the error state
+      and <code>reset()</code> come from the form in all three.
+    </p>
+    <app-code-block [code]="otherFormsCode" language="html" />
     <p class="docs-page__not-supported">
       Not supported yet: masking the code like a password, and a resend button
       with a countdown (put an <code>el-button</code> next to the field).

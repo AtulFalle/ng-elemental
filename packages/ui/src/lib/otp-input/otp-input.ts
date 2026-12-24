@@ -66,6 +66,11 @@ let nextOtpInputId = 0;
 export class ElOtpInput {
   /** The code typed so far. Two-way with `[(value)]`, and what Angular forms read and write. */
   readonly value = model('');
+  /**
+   * The code, never null. Angular forms write null before the first value (`ngModel`) and on
+   * `reset()` of a nullable `FormControl`.
+   */
+  protected readonly code = computed(() => this.value() ?? '');
   /** Number of characters. */
   readonly length = input(6, { transform: numberAttribute });
   readonly characters = input<ElOtpCharacters>('digits');
@@ -137,7 +142,7 @@ export class ElOtpInput {
 
   /** One entry per box: its character and whether the caret is in it. */
   protected readonly boxes = computed(() => {
-    const value = this.value();
+    const value = this.code();
     const size = this.size();
     const active = Math.min(value.length, size - 1);
     const after = this.separatorAfter();
@@ -157,7 +162,7 @@ export class ElOtpInput {
     // Values set by forms or the app are cleaned the same way as typed ones.
     effect(() => {
       const el = this.inputRef().nativeElement;
-      const value = this.value() ?? '';
+      const value = this.code();
       if (el.value !== value) {
         el.value = value;
       }
@@ -172,10 +177,10 @@ export class ElOtpInput {
   protected onInput(): void {
     const el = this.inputRef().nativeElement;
     if (this.disabled() || this.isReadOnly()) {
-      el.value = this.value();
+      el.value = this.code();
       return;
     }
-    const before = this.value();
+    const before = this.code();
     const next = cleanOtp(el.value, this.characters(), this.size());
     el.value = next;
     this.value.set(next);

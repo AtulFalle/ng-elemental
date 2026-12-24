@@ -86,6 +86,11 @@ let nextTagInputId = 0;
 export class ElTagInput {
   /** The tags, in order. Two-way with `[(value)]`, and what Angular forms read and write. */
   readonly value = model<string[]>([]);
+  /**
+   * The tags, never null. Angular forms write null before the first value (`ngModel`) and on
+   * `reset()` of a nullable `FormControl`.
+   */
+  protected readonly tags = computed<readonly string[]>(() => this.value() ?? []);
   /** Most tags allowed. 0 means no limit. */
   readonly max = input(0, { transform: numberAttribute });
   /** Lets the same tag be added twice. Duplicates are found ignoring case. */
@@ -168,7 +173,7 @@ export class ElTagInput {
     () => this.disabled() || this.isReadOnly(),
   );
   protected readonly isFull = computed(
-    () => this.max() > 0 && this.value().length >= this.max(),
+    () => this.max() > 0 && this.tags().length >= this.max(),
   );
   readonly showError = computed(
     () =>
@@ -198,7 +203,7 @@ export class ElTagInput {
   protected readonly matches = computed(() => {
     const query = this.draft().trim().toLowerCase();
     const taken = new Set(
-      this.allowDuplicates() ? [] : this.value().map((t) => t.toLowerCase()),
+      this.allowDuplicates() ? [] : this.tags().map((t) => t.toLowerCase()),
     );
     return this.suggestions()
       .filter(
@@ -233,7 +238,7 @@ export class ElTagInput {
     // The arrow keys reach the tags, so they leave the tab order: one tab stop for
     // the whole field. The chip renders its own buttons, so they are set here.
     afterRenderEffect(() => {
-      this.value();
+      this.tags();
       const buttons = this.host.nativeElement.querySelectorAll<HTMLElement>(
         '.el-tag-input__tag button',
       );
@@ -256,7 +261,7 @@ export class ElTagInput {
   /** Adds tags as if the user typed them. Returns the tags that were added. */
   add(...tags: string[]): string[] {
     const added: string[] = [];
-    let next = [...this.value()];
+    let next = [...this.tags()];
     for (const tag of tags.map((t) => t.trim()).filter(Boolean)) {
       const reason = this.check(tag, next);
       if (reason) {
@@ -283,7 +288,7 @@ export class ElTagInput {
 
   /** Removes the tag at `index`. */
   removeAt(index: number): void {
-    const tags = this.value();
+    const tags = this.tags();
     const tag = tags[index];
     if (tag === undefined || this.locked()) {
       return;
@@ -370,7 +375,7 @@ export class ElTagInput {
       }
       case 'Backspace':
         if (!this.draft() && el.selectionStart === 0 && el.selectionEnd === 0) {
-          const last = this.value().length - 1;
+          const last = this.tags().length - 1;
           if (last >= 0 && !this.locked()) {
             event.preventDefault();
             this.removeAt(last);
@@ -407,13 +412,13 @@ export class ElTagInput {
           event.key === (this.isRtl() ? 'ArrowRight' : 'ArrowLeft');
         if (
           towardTags &&
-          this.value().length &&
+          this.tags().length &&
           el.selectionStart === 0 &&
           el.selectionEnd === 0
         ) {
           event.preventDefault();
           this.open.set(false);
-          this.focusTag(event.key === 'Home' ? 0 : this.value().length - 1);
+          this.focusTag(event.key === 'Home' ? 0 : this.tags().length - 1);
         }
         return;
       }
@@ -421,7 +426,7 @@ export class ElTagInput {
   }
 
   protected onTagKeydown(event: KeyboardEvent, index: number): void {
-    const last = this.value().length - 1;
+    const last = this.tags().length - 1;
     const back = this.isRtl() ? 'ArrowRight' : 'ArrowLeft';
     const forward = this.isRtl() ? 'ArrowLeft' : 'ArrowRight';
     switch (event.key) {
@@ -452,7 +457,7 @@ export class ElTagInput {
           return;
         }
         this.removeAt(index);
-        const remaining = this.value().length;
+        const remaining = this.tags().length;
         if (!remaining) {
           this.focus();
         } else {

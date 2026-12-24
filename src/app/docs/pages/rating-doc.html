@@ -134,6 +134,11 @@
         <p class="docs-page__section-lead" role="status">{{ sent() }}</p>
       </form>
     </app-docs-example>
+    <p>
+      The same field in reactive and template-driven forms. <code>disabled</code>, the error state
+      and <code>reset()</code> come from the form in all three.
+    </p>
+    <app-code-block [code]="otherFormsCode" language="html" />
     <p class="docs-page__not-supported">
       Not supported yet: steps smaller than a half, and a breakdown of how many
       reviews gave each score (build it with <code>el-progress</code> bars).

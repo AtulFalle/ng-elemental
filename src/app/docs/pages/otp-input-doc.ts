@@ -103,6 +103,12 @@ ui/otp-input/otp-input.scss`;
   <el-otp-input characters="alphanumeric" [length]="8" [separatorAfter]="4" [(value)]="recovery" />
 </el-field>`;
 
+  protected readonly otherFormsCode = `<!-- Reactive forms: code = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6)] }) -->
+<el-otp-input ariaLabel="Code" [formControl]="code" />
+
+<!-- Template-driven forms -->
+<el-otp-input ariaLabel="Code" name="code" [(ngModel)]="code" required />`;
+
   protected readonly formCode = `<form novalidate (submit)="confirm($event)">
   <el-field label="Code sent to +46 70 123 45 67">
     <el-otp-input [separatorAfter]="3" [formField]="phone.code" />

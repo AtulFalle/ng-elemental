@@ -1,5 +1,9 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  signal,
+} from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField, max, min, required } from '@angular/forms/signals';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
@@ -290,5 +294,52 @@ export const Narrow: Story = {
       spin.getBoundingClientRect().left + 1,
     );
     await expect(control(canvasElement).scrollWidth).toBeLessThanOrEqual(288);
+  },
+};
+
+@Component({
+  selector: 'el-number-template-form-story',
+  imports: [ElNumberInput, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<form #f="ngForm" style="display: grid; gap: 0.75rem; max-width: 12rem">
+    <el-number-input name="seats" ariaLabel="Seats" [(ngModel)]="seats" required [disabled]="locked()" />
+    <button type="button" (click)="locked.set(!locked())">Lock</button>
+    <output data-testid="model">{{ seats ?? 'null' }}|{{ f.valid }}</output>
+  </form>`,
+})
+class TemplateFormStory {
+  seats: number | null = 4;
+  readonly locked = signal(false);
+}
+
+/** With `ngModel`: the value goes both ways, `required` and `disabled` come from the form. */
+export const TemplateDrivenForms: Story = {
+  name: 'Template-driven forms',
+  render: () => ({
+    moduleMetadata: { imports: [TemplateFormStory] },
+    template: `<el-number-template-form-story />`,
+  }),
+  play: async ({ canvas, step }) => {
+    const spin = canvas.getByRole('spinbutton', { name: 'Seats' });
+    const model = canvas.getByTestId('model');
+
+    await step('ngModel writes the value and reads changes back', async () => {
+      await waitFor(() => expect(spin).toHaveValue('4'));
+      await userEvent.click(spin);
+      await userEvent.keyboard('{ArrowUp}');
+      await waitFor(() => expect(model).toHaveTextContent('5|true'));
+    });
+
+    await step('The required error shows after leaving it empty', async () => {
+      await userEvent.clear(spin);
+      await userEvent.tab();
+      await waitFor(() => expect(model).toHaveTextContent('null|false'));
+      await waitFor(() => expect(spin).toHaveAttribute('aria-invalid', 'true'));
+    });
+
+    await step('Disabled reaches the native control', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Lock' }));
+      await waitFor(() => expect(spin).toBeDisabled());
+    });
   },
 };

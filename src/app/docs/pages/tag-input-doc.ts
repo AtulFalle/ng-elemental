@@ -113,6 +113,12 @@ ui/tag-input/tag-input.scss`;
   <el-tag-input readOnly [value]="skills()" />
 </el-field>`;
 
+  protected readonly otherFormsCode = `<!-- Reactive forms: labels = new FormControl<string[]>([], { nonNullable: true, validators: Validators.required }) -->
+<el-tag-input ariaLabel="Labels" [formControl]="labels" />
+
+<!-- Template-driven forms -->
+<el-tag-input ariaLabel="Labels" name="labels" [(ngModel)]="labels" />`;
+
   protected readonly formCode = `<form novalidate (submit)="publish($event)">
   <el-field label="Topics" description="Press Enter after each topic.">
     <el-tag-input placeholder="Add a topic" [formField]="post.topics" />
