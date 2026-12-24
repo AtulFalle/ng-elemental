@@ -1,0 +1,138 @@
+:host(.el-number-input) {
+  display: inline-flex;
+  inline-size: 100%;
+  vertical-align: top;
+}
+
+.el-number-input {
+  &__field {
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 2.5rem;
+    overflow: hidden;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    font-family: var(--el-font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25;
+
+    &:hover {
+      border-color: var(--el-color-outline);
+    }
+
+    &:has(.el-number-input__control:focus-visible) {
+      border-color: var(--el-color-outline);
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__control {
+    flex: 1;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0 0.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+
+    &::placeholder {
+      color: var(--el-color-on-surface-variant);
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:disabled {
+      color: var(--el-color-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  &__button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-inline-start: var(--el-border-width) solid
+      var(--el-color-outline-variant);
+    background: transparent;
+    color: var(--el-color-on-surface-variant);
+    cursor: pointer;
+
+    &:disabled {
+      color: var(--el-color-disabled);
+      cursor: not-allowed;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--el-color-surface-container);
+      color: var(--el-color-on-surface);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--el-color-surface-container-high);
+    }
+  }
+}
+
+:host(.el-number-input--sm) .el-number-input__field {
+  block-size: 2rem;
+  font-size: 0.75rem;
+}
+
+:host(.el-number-input--sm) .el-number-input__control {
+  padding-inline: 0.625rem;
+}
+
+:host(.el-number-input--sm) .el-number-input__button {
+  inline-size: 1.875rem;
+}
+
+:host(.el-number-input--lg) .el-number-input__field {
+  block-size: 3rem;
+  font-size: 1rem;
+}
+
+:host(.el-number-input--lg) .el-number-input__control {
+  padding-inline: 1rem;
+}
+
+:host(.el-number-input--lg) .el-number-input__button {
+  inline-size: 2.75rem;
+}
+
+/* stylelint-disable no-descending-specificity -- error and disabled hosts are mutually exclusive */
+:host(.el-number-input--error) .el-number-input__field {
+  border-color: var(--el-color-error);
+
+  &:hover,
+  &:has(.el-number-input__control:focus-visible) {
+    border-color: var(--el-color-error);
+  }
+
+  &:has(.el-number-input__control:focus-visible) {
+    outline-color: var(--el-color-error);
+  }
+}
+
+:host(.el-number-input--disabled) .el-number-input__field {
+  cursor: not-allowed;
+  opacity: 0.6;
+
+  &:hover {
+    border-color: var(--el-color-outline-variant);
+  }
+}
+/* stylelint-enable no-descending-specificity */

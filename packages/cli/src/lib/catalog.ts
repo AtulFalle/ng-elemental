@@ -64,6 +64,38 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'button-group',
+    kind: 'component',
+    title: 'Button Group',
+    description:
+      'Joins buttons, toggles and a menu trigger into one shape: a split button (Save with a menu of other ways to save) or a set of related actions. With toolbar it is one tab stop and the arrow keys move between its buttons, also into groups inside it; horizontal or vertical, right-to-left aware.',
+    keywords: ['button group', 'split button', 'toolbar', 'joined buttons', 'action group'],
+    selectors: ['el-button-group'],
+    classNames: ['ElButtonGroup'],
+    usage:
+      '<el-button-group ariaLabel="Pages"><el-button variant="outline">Previous</el-button><el-button variant="outline">Next</el-button></el-button-group>',
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/button-group',
+    category: 'components',
+  },
+  {
+    name: 'toggle',
+    kind: 'component',
+    title: 'Toggle',
+    description:
+      'A button that stays pressed until it is clicked again, such as Bold in an editor toolbar, with aria-pressed. el-toggle-group shares one value between toggles: one choice at most, or several with multiple. Ghost and outline, three sizes, icon only with an ariaLabel.',
+    keywords: ['toggle', 'toggle button', 'pressed', 'toggle group', 'bold italic', 'editor toolbar'],
+    selectors: ['el-toggle', 'el-toggle-group'],
+    classNames: ['ElToggle', 'ElToggleGroup'],
+    usage:
+      '<el-toggle-group multiple ariaLabel="Text style" [(value)]="styles"><el-toggle value="bold" icon="bold" ariaLabel="Bold" /></el-toggle-group>',
+    registryDependencies: ['icon', 'button-group'],
+    npmDependencies: [],
+    docsPath: '/components/toggle',
+    category: 'components',
+  },
+  {
     name: 'label',
     kind: 'component',
     title: 'Label',
@@ -142,7 +174,55 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     npmDependencies: [],
     docsPath: '/components/input-group',
     category: 'components',
+  },  {
+    name: 'number-input',
+    kind: 'component',
+    title: 'Number Input',
+    description:
+      'A text field for quantities, prices and percentages: value is number | null, min, max, step and precision, arrow keys, Page Up/Down and Home/End, optional − and + buttons. Formats for the locale with Intl.NumberFormat (currency, units) when it loses focus and reads the locale decimal sign; the mouse wheel never changes it. role spinbutton; works with signal, reactive and template-driven forms.',
+    keywords: ['number input', 'numeric', 'spinbutton', 'stepper', 'quantity', 'price', 'currency', 'amount', 'percentage', 'counter'],
+    selectors: ['el-number-input'],
+    classNames: ['ElNumberInput'],
+    usage:
+      '<el-number-input ariaLabel="Seats" [min]="1" [max]="50" [(value)]="seats" />',
+    registryDependencies: ['field', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/number-input',
+    category: 'components',
   },
+  {
+    name: 'otp-input',
+    kind: 'component',
+    title: 'One-time Code',
+    description:
+      'Boxes for a one-time code from SMS or an authenticator app, with one real input behind them so paste, autocomplete="one-time-code" autofill on iOS and Android, and screen readers see one field. length, digits or alphanumeric, an optional dash between groups and a completed output. Works with signal, reactive and template-driven forms.',
+    keywords: ['otp', 'one-time code', 'one time password', 'verification code', '2fa', 'two-factor', 'pin', 'sms code', 'authenticator'],
+    selectors: ['el-otp-input'],
+    classNames: ['ElOtpInput'],
+    usage:
+      '<el-otp-input [separatorAfter]="3" (completed)="verify($event)" />',
+    registryDependencies: ['field'],
+    npmDependencies: [],
+    docsPath: '/components/otp-input',
+    category: 'components',
+  },
+  {
+    name: 'password-input',
+    kind: 'component',
+    title: 'Password Input',
+    description:
+      'Password field for sign-in and sign-up: a show/hide button (aria-pressed) that keeps the caret and the same input element, autocomplete current-password or new-password for password managers, an optional Caps Lock hint and an optional strength meter fed a 0–4 score by your app (no scoring library). Works with signal, reactive and template-driven forms.',
+    keywords: ['password', 'password input', 'show password', 'reveal', 'sign in', 'sign up', 'login', 'strength', 'caps lock', 'new password'],
+    selectors: ['el-password-input'],
+    classNames: ['ElPasswordInput'],
+    usage:
+      '<el-password-input autocomplete="new-password" [strength]="score()" [(value)]="password" />',
+    registryDependencies: ['field', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/password-input',
+    category: 'components',
+  },
+
   {
     name: 'textarea',
     kind: 'component',
@@ -157,6 +237,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['field'],
     npmDependencies: [],
     docsPath: '/components/textarea',
+    category: 'components',
+  },
+  {
+    name: 'tag-input',
+    kind: 'component',
+    title: 'Tag Input',
+    description:
+      'Several short values in one field, such as email recipients, labels or skills, shown as chips. Enter, a comma or paste adds tags and Backspace removes the last; the arrow keys move between tags and Delete removes one. max, allowDuplicates, a validate function and optional suggestions; added and removed tags are read out. Works with signal, reactive and template-driven forms.',
+    keywords: ['tag input', 'tags', 'chips input', 'multi value', 'recipients', 'labels', 'skills', 'token field', 'multiple emails'],
+    selectors: ['el-tag-input'],
+    classNames: ['ElTagInput'],
+    usage:
+      '<el-tag-input [(value)]="labels" [suggestions]="allLabels" max="5" placeholder="Add a label" />',
+    registryDependencies: ['chip', 'field'],
+    npmDependencies: [],
+    docsPath: '/components/tag-input',
     category: 'components',
   },
   {
@@ -189,6 +285,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: [],
     npmDependencies: [],
     docsPath: '/components/slide-toggle',
+    category: 'components',
+  },
+  {
+    name: 'rating',
+    kind: 'component',
+    title: 'Rating',
+    description:
+      'Stars, or any pair of icons, to read a score or to set one, for product reviews and feedback forms. Editable it is a radio group with a label for each value and optional half steps; read-only it is one image named with the score and shows fractions such as 4.3. max, allowHalf, clearable, showValue, own icon, three sizes. Works with signal, reactive and template-driven forms.',
+    keywords: ['rating', 'stars', 'star rating', 'review', 'score', 'feedback', 'hearts'],
+    selectors: ['el-rating'],
+    classNames: ['ElRating'],
+    usage: '<el-rating ariaLabel="Your rating" [(value)]="stars" allowHalf />',
+    registryDependencies: ['icon', 'field'],
+    npmDependencies: [],
+    docsPath: '/components/rating',
     category: 'components',
   },
   {
@@ -468,10 +579,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Chart',
     description:
-      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side or stacked; a time axis with round dates; stays smooth with 1,000 points. el-sparkline is a small line, area or bar trend for the slot of el-stat. Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8. scale.ts exports the scale, tick and path functions for your own charts.',
-    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'area chart', 'stacked bar', 'time series', 'sparkline', 'trend', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
-    selectors: ['el-chart', 'el-chart-legend', 'el-chart-tooltip', 'el-chart-table', 'el-sparkline'],
-    classNames: ['ElChart', 'ElChartLegend', 'ElChartTooltip', 'ElChartTable', 'ElSparkline'],
+      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side or stacked; a time axis with round dates; stays smooth with 1,000 points. el-sparkline is a small line, area or bar trend for the slot of el-stat; el-donut-chart shows shares of a total with the values written out in its legend; el-gauge shows one value against a range as a half ring (role meter). Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8. scale.ts exports the scale, tick and path functions for your own charts.',
+    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'area chart', 'stacked bar', 'time series', 'sparkline', 'trend', 'donut chart', 'pie chart', 'share', 'gauge', 'meter', 'progress', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
+    selectors: ['el-chart', 'el-chart-legend', 'el-chart-tooltip', 'el-chart-table', 'el-sparkline', 'el-donut-chart', 'el-gauge'],
+    classNames: ['ElChart', 'ElChartLegend', 'ElChartTooltip', 'ElChartTable', 'ElSparkline', 'ElDonutChart', 'ElGauge'],
     usage: `<el-chart
   label="Invoices paid per month"
   [data]="months"
@@ -817,10 +928,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Chat',
     description:
-      'Message list and message bubbles for support chats and assistants: sender, time, delivery status, streaming text, failed messages with Retry. Stays at the newest message until the reader scrolls up, and announces new messages once.',
-    keywords: ['chat', 'messages', 'conversation', 'bubble', 'support', 'assistant', 'streaming', 'message list'],
-    selectors: ['el-chat-list', 'el-chat-message', '[elChatMessageAvatar]', '[elChatMessageActions]'],
-    classNames: ['ElChatList', 'ElChatMessage', 'ElChatMessageAvatar', 'ElChatMessageActions'],
+      'Message list and message bubbles for support chats and assistants: sender, time, delivery status, streaming text, failed messages with Retry. Stays at the newest message until the reader scrolls up, and announces new messages once. el-chat-input is the box under the chat: grows with the text, Enter sends and Shift+Enter adds a line (never while an input method is composing), attach button, dropped and pasted files, and a Stop button while a reply is coming.',
+    keywords: ['chat', 'messages', 'conversation', 'bubble', 'support', 'assistant', 'streaming', 'message list', 'chat input', 'prompt', 'composer', 'message box', 'send', 'stop generating'],
+    selectors: ['el-chat-list', 'el-chat-message', '[elChatMessageAvatar]', '[elChatMessageActions]', 'el-chat-input', '[elChatInputAttachments]', '[elChatInputActions]'],
+    classNames: ['ElChatList', 'ElChatMessage', 'ElChatMessageAvatar', 'ElChatMessageActions', 'ElChatInput', 'ElChatInputAttachments', 'ElChatInputActions'],
     usage: `<el-chat-list ariaLabel="Ticket #4821" style="height: 24rem">
   @for (message of messages(); track message.id) {
     <el-chat-message
@@ -834,7 +945,8 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
       {{ message.text }}
     </el-chat-message>
   }
-</el-chat-list>`,
+</el-chat-list>
+<el-chat-input [busy]="replying()" (send)="write($event)" (stop)="cancelReply()" />`,
     registryDependencies: ['button', 'icon', 'motion', 'skeleton'],
     npmDependencies: [],
     docsPath: '/components/chat',
@@ -1171,6 +1283,22 @@ this.dialog.open(EditUserDialog, { data: { userId: 1 }, title: 'Edit user' });`,
     registryDependencies: ['icon', 'button', 'motion', 'overlay'],
     npmDependencies: [],
     docsPath: '/components/dialog',
+    category: 'components',
+  },
+  {
+    name: 'confirm',
+    kind: 'service',
+    title: 'Confirm',
+    description:
+      'Asks before something that cannot be undone, such as deleting, discarding or signing out, without writing a dialog each time. ElConfirmService.confirm({ title, message, confirmLabel, tone }) opens an alertdialog and resolves true or false. Focus starts on Cancel, the backdrop does not confirm and Escape cancels; optional "type the name to confirm" and an action that shows a spinner on the confirm button until it is done.',
+    keywords: ['confirm', 'confirmation', 'are you sure', 'alertdialog', 'delete dialog', 'discard', 'destructive action', 'type to confirm'],
+    selectors: ['el-confirm-dialog'],
+    classNames: ['ElConfirmService', 'ElConfirmDialog'],
+    usage:
+      "const ok = await this.confirm.confirm({ title: 'Delete invoice INV-2041?', confirmLabel: 'Delete invoice', tone: 'danger' });",
+    registryDependencies: ['dialog', 'button', 'field', 'input'],
+    npmDependencies: [],
+    docsPath: '/components/confirm',
     category: 'components',
   },
   {
