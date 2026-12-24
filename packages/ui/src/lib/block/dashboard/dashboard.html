@@ -1,0 +1,74 @@
+<section class="el-dashboard-block" [attr.aria-labelledby]="id + '-heading'">
+  <header class="el-dashboard-block__header">
+    <h1 class="el-dashboard-block__heading" [id]="id + '-heading'">{{ heading() }}</h1>
+    <p class="el-dashboard-block__period">{{ period() }}</p>
+  </header>
+
+  <ul class="el-dashboard-block__stats" aria-label="Key figures">
+    @for (stat of stats(); track stat.label) {
+      <li class="el-dashboard-block__stat">
+        <el-stat
+          appearance="outlined"
+          [label]="stat.label"
+          [value]="stat.value"
+          [delta]="stat.delta"
+          deltaLabel="vs. previous period"
+          [invertTrend]="!!stat.invertTrend"
+          [loading]="loading()"
+        >
+          <el-sparkline elStatChart [data]="stat.trend" [label]="stat.label + ' over the period'" />
+        </el-stat>
+      </li>
+    }
+  </ul>
+
+  <div class="el-dashboard-block__panels">
+    <section class="el-dashboard-block__panel" [attr.aria-labelledby]="id + '-revenue'">
+      <h2 class="el-dashboard-block__title" [id]="id + '-revenue'">Revenue by month</h2>
+      <p class="el-dashboard-block__note">In thousands of dollars, this year.</p>
+      <el-chart
+        type="area"
+        stacked
+        label="Revenue by month"
+        [data]="revenue()"
+        [series]="revenueSeries()"
+        xKey="month"
+        xLabel="Month"
+        [height]="240"
+        [valueFormat]="money"
+      />
+    </section>
+
+    <section class="el-dashboard-block__panel" [attr.aria-labelledby]="id + '-invoices'">
+      <h2 class="el-dashboard-block__title" [id]="id + '-invoices'">Latest invoices</h2>
+      <el-table
+        class="el-dashboard-block__table"
+        [data]="invoices()"
+        track="id"
+        size="sm"
+        appearance="plain"
+        ariaLabel="Latest invoices"
+        [loading]="loading()"
+      >
+        <el-table-column name="customer" label="Customer">
+          <ng-template elTableCell let-invoice>
+            <span class="el-dashboard-block__customer">{{ invoice.customer }}</span>
+            <span class="el-dashboard-block__plan">{{ invoice.plan }}</span>
+          </ng-template>
+        </el-table-column>
+        <el-table-column name="status" label="Status">
+          <ng-template elTableCell let-invoice>
+            <span
+              class="el-dashboard-block__status"
+              [class.el-dashboard-block__status--paid]="invoice.status === 'paid'"
+              [class.el-dashboard-block__status--pending]="invoice.status === 'pending'"
+              [class.el-dashboard-block__status--overdue]="invoice.status === 'overdue'"
+              >{{ statusText(invoice) }}</span
+            >
+          </ng-template>
+        </el-table-column>
+        <el-table-column name="amount" label="Amount" align="end" />
+      </el-table>
+    </section>
+  </div>
+</section>

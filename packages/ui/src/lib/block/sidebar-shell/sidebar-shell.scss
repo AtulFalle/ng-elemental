@@ -1,0 +1,82 @@
+:host(.el-sidebar-shell-block-host) {
+  display: block;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+.el-sidebar-shell-block {
+  // el-sidebar-layout sets the menu to the window's height. Set --el-shell-height
+  // when the shell sits in a box of its own, such as a preview or a panel.
+  --el-sidebar-height: var(--el-shell-height, 100dvh);
+
+  &__logo,
+  &__avatar {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--el-radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  &__logo {
+    background-color: var(--el-color-primary);
+    color: var(--el-color-on-primary);
+  }
+
+  &__avatar {
+    border-radius: var(--el-radius-full);
+    background-color: var(--el-color-surface-container-high);
+    color: var(--el-color-on-surface);
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100%;
+  }
+
+  &__bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    min-height: 3.5rem;
+    padding: 0 var(--el-space-4);
+    border-bottom: var(--el-border-width) solid var(--el-color-outline-variant);
+    background-color: var(--el-color-surface);
+  }
+
+  &__divider {
+    width: var(--el-border-width);
+    height: 1rem;
+    background-color: var(--el-color-outline-variant);
+  }
+
+  &__title {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    margin-inline-start: auto;
+  }
+
+  &__page {
+    flex: 1;
+    min-width: 0;
+  }
+}

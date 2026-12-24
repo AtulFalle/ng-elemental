@@ -1,0 +1,41 @@
+<el-sidebar-layout class="el-sidebar-shell-block" [breakpoint]="breakpoint()">
+  <el-sidebar>
+    <a elSidebarHeader elSidebarItem routerLink="/" [sublabel]="appDetail()">
+      <span elSidebarLeading class="el-sidebar-shell-block__logo" aria-hidden="true">{{ letter() }}</span>
+      {{ appName() }}
+    </a>
+    @for (group of nav(); track group.label) {
+      <el-sidebar-group [label]="group.label">
+        @for (item of group.links; track item.link) {
+          <a
+            elSidebarItem
+            [routerLink]="item.link"
+            routerLinkActive
+            ariaCurrentWhenActive="page"
+            [icon]="item.icon ?? ''"
+          >
+            {{ item.label }}
+          </a>
+        }
+      </el-sidebar-group>
+    }
+    <a elSidebarFooter elSidebarItem [routerLink]="accountLink()" [sublabel]="user().email">
+      <span elSidebarLeading class="el-sidebar-shell-block__avatar" aria-hidden="true">{{ initials() }}</span>
+      {{ user().name }}
+    </a>
+  </el-sidebar>
+
+  <div class="el-sidebar-shell-block__main">
+    <header class="el-sidebar-shell-block__bar">
+      <el-sidebar-trigger />
+      <span class="el-sidebar-shell-block__divider" aria-hidden="true"></span>
+      <p class="el-sidebar-shell-block__title">{{ pageTitle() }}</p>
+      <div class="el-sidebar-shell-block__actions">
+        <ng-content select="[elShellActions]" />
+      </div>
+    </header>
+    <main class="el-sidebar-shell-block__page">
+      <ng-content />
+    </main>
+  </div>
+</el-sidebar-layout>

@@ -909,6 +909,21 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['two-factor'],
   },
   {
+    name: 'block/dashboard',
+    assetGlobs: ['dashboard.{ts,html,scss}'],
+    requiredBasenames: ['dashboard'],
+  },
+  {
+    name: 'block/sidebar-shell',
+    assetGlobs: ['sidebar-shell.{ts,html,scss}'],
+    requiredBasenames: ['sidebar-shell'],
+  },
+  {
+    name: 'block/top-nav-shell',
+    assetGlobs: ['top-nav-shell.{ts,html,scss}'],
+    requiredBasenames: ['top-nav-shell'],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],

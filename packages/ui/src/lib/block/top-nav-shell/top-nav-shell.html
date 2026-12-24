@@ -1,0 +1,69 @@
+<div class="el-top-nav-shell-block">
+  <header class="el-top-nav-shell-block__bar">
+    <a class="el-top-nav-shell-block__brand" routerLink="/">
+      <span class="el-top-nav-shell-block__logo" aria-hidden="true">{{ letter() }}</span>
+      {{ appName() }}
+    </a>
+
+    <nav class="el-top-nav-shell-block__nav" aria-label="Main menu">
+      <ul class="el-top-nav-shell-block__links">
+        @for (item of links(); track item.link) {
+          <li>
+            <a
+              class="el-top-nav-shell-block__link"
+              [routerLink]="item.link"
+              routerLinkActive="el-top-nav-shell-block__link--current"
+              ariaCurrentWhenActive="page"
+              >{{ item.label }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="el-top-nav-shell-block__actions">
+      <ng-content select="[elShellActions]" />
+      <a
+        class="el-top-nav-shell-block__avatar"
+        [routerLink]="accountLink()"
+        [attr.aria-label]="user().name + ', account'"
+        [title]="user().email"
+        >{{ initials() }}</a
+      >
+      <button
+        #menuButton
+        type="button"
+        class="el-top-nav-shell-block__menu-button"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-controls]="menuId"
+        (click)="toggleMenu()"
+      >
+        <el-icon [icon]="menuOpen() ? 'x' : 'menu'" size="sm" />
+        Menu
+      </button>
+    </div>
+  </header>
+
+  @if (menuOpen()) {
+    <nav class="el-top-nav-shell-block__sheet" [id]="menuId" aria-label="Main menu">
+      <ul class="el-top-nav-shell-block__sheet-links">
+        @for (item of links(); track item.link) {
+          <li>
+            <a
+              class="el-top-nav-shell-block__sheet-link"
+              [routerLink]="item.link"
+              routerLinkActive="el-top-nav-shell-block__sheet-link--current"
+              ariaCurrentWhenActive="page"
+              (click)="closeMenu()"
+              >{{ item.label }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+  }
+
+  <main class="el-top-nav-shell-block__page">
+    <ng-content />
+  </main>
+</div>

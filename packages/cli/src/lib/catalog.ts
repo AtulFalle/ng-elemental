@@ -2199,6 +2199,55 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'blocks',
   },
   {
+    name: 'block/dashboard',
+    kind: 'block',
+    title: 'Dashboard page',
+    description:
+      'An overview page: four el-stat figures with an el-sparkline trend and change against the previous period (invertTrend for figures where down is good, such as churn), a stacked area el-chart of revenue by month, and an el-table of the latest invoices with a status dot and word. Cards stack on a narrow block. loading shows placeholders everywhere. Pass stats, revenue and invoices; the defaults are realistic examples.',
+    keywords: ['dashboard', 'overview', 'analytics', 'kpi', 'metrics', 'stats', 'admin', 'chart', 'table', 'block', 'page'],
+    selectors: ['el-dashboard-block'],
+    classNames: ['ElDashboardBlock'],
+    usage: '<el-dashboard-block [stats]="stats()" [revenue]="revenue()" [invoices]="invoices()" [loading]="loading()" />',
+    registryDependencies: ['chart', 'stat', 'table'],
+    npmDependencies: [],
+    docsPath: '/blocks/dashboard',
+    category: 'blocks',
+  },
+  {
+    name: 'block/sidebar-shell',
+    kind: 'block',
+    title: 'App shell with a sidebar',
+    description:
+      'An app frame around your page: el-sidebar with the app name, groups of router links that mark the current page (routerLinkActive, aria-current="page"), the signed-in person at the foot, and a bar with the trigger and the page title. Closes to icons with the trigger or Ctrl+B, and becomes a sheet when the block itself is narrower than sheetBelow (768 px), so it also works in a column or preview. Project actions with elShellActions.',
+    keywords: ['app shell', 'layout', 'sidebar', 'side navigation', 'admin layout', 'frame', 'navigation', 'block'],
+    selectors: ['el-sidebar-shell-block'],
+    classNames: ['ElSidebarShellBlock'],
+    usage: `<el-sidebar-shell-block [nav]="nav" pageTitle="Invoices">
+  <router-outlet />
+</el-sidebar-shell-block>`,
+    registryDependencies: ['sidebar'],
+    npmDependencies: [],
+    docsPath: '/blocks/sidebar-shell',
+    category: 'blocks',
+  },
+  {
+    name: 'block/top-nav-shell',
+    kind: 'block',
+    title: 'App shell with top navigation',
+    description:
+      'An app frame with the menu across the top: the app name, router links that mark the current page, the signed-in person, and your page below. On a block narrower than 48rem the links move behind a Menu button (aria-expanded, aria-controls) that opens a list under the bar; a link or Escape closes it and Escape returns focus. Project actions with elShellActions.',
+    keywords: ['app shell', 'layout', 'top navigation', 'navbar', 'header', 'frame', 'navigation', 'block'],
+    selectors: ['el-top-nav-shell-block'],
+    classNames: ['ElTopNavShellBlock'],
+    usage: `<el-top-nav-shell-block [links]="links">
+  <router-outlet />
+</el-top-nav-shell-block>`,
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/blocks/top-nav-shell',
+    category: 'blocks',
+  },
+  {
     name: 'theme',
     kind: 'theme',
     title: 'Theme',

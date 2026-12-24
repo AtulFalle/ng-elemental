@@ -1,0 +1,67 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>App shell with top navigation</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      The frame for apps with a handful of sections: the name, links across the top that
+      mark the current page, and the signed-in person. On a narrow screen the links move
+      behind a Menu button.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <el-top-nav-shell-block [links]="links">
+      <el-dashboard-block />
+    </el-top-nav-shell-block>
+  </app-docs-block-preview>
+  <p class="docs-page__section-lead">
+    The links in the preview open pages of this site. Switch to the Phone width for Menu.
+  </p>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Make it the parent route of every signed-in page and put the router outlet inside.
+      Buttons for the bar go in an element with <code>elShellActions</code>. With more than
+      six or seven sections, use the sidebar shell instead.
+    </p>
+    <app-code-block [code]="shellCode" language="ts" />
+    <p class="docs-page__not-supported">
+      Not supported yet: menus under the links, and a menu on the initials.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>The links are a navigation landmark named Main menu, and the page is the main landmark.</li>
+      <li>The current page has <code>aria-current="page"</code>, and a background as well as a colour.</li>
+      <li>Menu says whether the list is open and which element it controls. A link closes it; Escape closes it and puts focus back on Menu.</li>
+      <li>The initials have the person's name as their label.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens and the <code>--el-font-*</code>
+      fonts. The links move behind Menu below 48rem of the block's width.
+    </p>
+  </section>
+</article>
