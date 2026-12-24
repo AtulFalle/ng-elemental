@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElCodeBlock` (`el-code-block`, `add code-block`): code with a copy button that copies exactly the code, an optional file name bar, line numbers that are not copied or read out, and marked lines such as `highlightLines="2,6-10"`. No highlighter inside: pass a `highlighter` function that returns text pieces with a kind. Long lines scroll inside the block, which then takes keyboard focus. The docs site now uses it for every code sample (N11).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 
 ### Fixed

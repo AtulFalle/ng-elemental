@@ -1,0 +1,195 @@
+// Colours can be set from outside with --el-code-block-<kind>, for example to match a highlighter
+// theme. The defaults mix the theme's status roles with text colour, so they follow light and
+// dark mode and keep 4.5:1 on the block background.
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-sm);
+  background: var(--el-code-block-bg, var(--el-color-surface-container-low));
+  color: var(--el-code-block-fg, var(--el-color-on-surface));
+  font-family: var(--el-font-sans);
+}
+
+.el-code-block {
+  &__header {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--el-space-2) var(--el-space-4);
+    border-block-end: var(--el-border-width) solid
+      var(--el-color-outline-variant);
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  &__filename {
+    overflow: hidden;
+    font-family: var(--el-font-mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__pre {
+    max-block-size: var(--el-code-block-max-height, none);
+    margin: 0;
+    padding-block: var(--el-space-4);
+    border-radius: inherit;
+    background: inherit;
+    overflow: auto;
+    font-family: var(--el-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.375rem;
+    tab-size: 2;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: calc(-1 * var(--el-border-width-thick));
+    }
+  }
+
+  &__code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    background: inherit;
+    font: inherit;
+    white-space: pre;
+  }
+
+  &__line {
+    display: flex;
+    min-block-size: 1.375rem;
+    padding-inline: var(--el-space-4) calc(var(--el-space-4) + 2rem);
+    background: inherit;
+
+    &--highlighted {
+      background: color-mix(
+        in oklab,
+        var(--el-color-primary) 12%,
+        var(--el-code-block-bg, var(--el-color-surface-container-low))
+      );
+      box-shadow: inset var(--el-border-width-thick) 0 0 var(--el-color-primary);
+    }
+  }
+
+  // Sticky, so the numbers stay put while long lines scroll sideways.
+  &__number {
+    position: sticky;
+    inset-inline-start: 0;
+    flex: none;
+    min-width: var(--el-code-block-gutter, 2ch);
+    margin-inline-start: calc(-1 * var(--el-space-4));
+    padding-inline: var(--el-space-4);
+    background: inherit;
+    color: var(--el-color-on-surface-variant);
+    text-align: end;
+    user-select: none;
+  }
+
+  &__content {
+    flex: 1 0 auto;
+  }
+
+  &__token {
+    &--comment {
+      color: var(--el-code-block-comment, var(--el-color-on-surface-variant));
+    }
+
+    &--punct {
+      color: var(--el-code-block-punct, var(--el-color-on-surface-variant));
+    }
+
+    &--keyword {
+      color: var(
+        --el-code-block-keyword,
+        color-mix(in oklab, var(--el-color-info) 50%, var(--el-color-error))
+      );
+    }
+
+    &--string {
+      color: var(
+        --el-code-block-string,
+        color-mix(
+          in oklab,
+          var(--el-color-success) 85%,
+          var(--el-color-on-surface)
+        )
+      );
+    }
+
+    &--number {
+      color: var(
+        --el-code-block-number,
+        color-mix(
+          in oklab,
+          var(--el-color-warning) 85%,
+          var(--el-color-on-surface)
+        )
+      );
+    }
+
+    &--attr {
+      color: var(
+        --el-code-block-attr,
+        color-mix(
+          in oklab,
+          var(--el-color-warning) 85%,
+          var(--el-color-on-surface)
+        )
+      );
+    }
+
+    &--tag {
+      color: var(
+        --el-code-block-tag,
+        color-mix(
+          in oklab,
+          var(--el-color-info) 85%,
+          var(--el-color-on-surface)
+        )
+      );
+    }
+
+    &--name {
+      color: var(
+        --el-code-block-name,
+        color-mix(in oklab, var(--el-color-info) 50%, var(--el-color-success))
+      );
+    }
+  }
+
+  // Centred on the first line, or on the file name bar when there is one. Code always runs left
+  // to right, so the button stays on the right in RTL pages too, over the space the lines keep.
+  &__copy {
+    position: absolute;
+    top: calc((1.375rem + 2 * var(--el-space-4) - 2rem) / 2);
+    right: var(--el-space-2);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-code-block-bg, var(--el-color-surface-container-low));
+  }
+
+  /* Read by screen readers only. */
+  &__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+:host(.el-code-block--titled) .el-code-block__header {
+  padding-right: calc(var(--el-space-4) + 2rem);
+}
+
+:host(.el-code-block--titled) .el-code-block__copy {
+  top: calc((2.75rem - 2rem) / 2);
+}
+
+:host(.el-code-block--titled) .el-code-block__line {
+  padding-inline-end: var(--el-space-4);
+}

@@ -1,0 +1,218 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Code Block</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Code on the page with a copy button. Add a file name, line numbers and
+      marked lines; bring your own highlighter for colours.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-code-block
+      style="width: 100%"
+      filename="app.routes.ts"
+      language="ts"
+      [code]="routes"
+      [highlighter]="highlighter"
+      lineNumbers
+      highlightLines="6-10"
+    />
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, with
+                <code>button</code> and <code>icon</code>.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the code as a string. The copy button copies that string, so what
+      people paste is exactly what you wrote.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="plain">Plain code</h2>
+    <p class="docs-page__section-lead">
+      Without a highlighter the code is one colour, which suits commands and
+      short output.
+    </p>
+    <app-docs-example [code]="plainCode">
+      <el-code-block style="width: 100%" [code]="install" />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="lines">Line numbers and marked lines</h2>
+    <p class="docs-page__section-lead">
+      <code>highlightLines</code> takes single lines and ranges. Use it to
+      point at the part of a file a step changes.
+    </p>
+    <app-docs-example [code]="linesCode">
+      <el-code-block
+        style="width: 100%"
+        language="ts"
+        [code]="routes"
+        [highlighter]="highlighter"
+        lineNumbers
+        highlightLines="2,6-10"
+      />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="highlighter">Your own highlighter</h2>
+    <p class="docs-page__section-lead">
+      The block has no highlighter inside, so it adds nothing to your bundle.
+      Pass a function that turns code into pieces of text with a kind. The
+      pieces are rendered as text, never as HTML.
+    </p>
+    <app-docs-snippet [code]="highlighterCode" />
+    <app-docs-snippet [code]="highlighterTemplate" />
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Kind</th>
+          <th scope="col">Typical pieces</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of kinds; track row[0]) {
+        <tr>
+          <td><code>{{ row[0] }}</code></td>
+          <td>{{ row[1] }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    <p>
+      Other kinds get the class <code>el-code-block__token--&lt;kind&gt;</code>
+      and keep the text colour until you style them. Change the built-in
+      colours with custom properties:
+    </p>
+    <app-docs-snippet [code]="coloursCode" />
+  </section>
+
+  <section>
+    <h2 id="long-lines">Long lines</h2>
+    <p class="docs-page__section-lead">
+      Long lines scroll inside the block, not the page. When the code does not
+      fit, the block joins the tab order so keyboard users can scroll it with
+      the arrow keys.
+    </p>
+    <app-docs-example [code]="longCode">
+      <div style="display: grid; gap: var(--el-space-2); width: 100%">
+        <el-code-block
+          style="width: 100%"
+          language="text"
+          [code]="webhook"
+          (copied)="lastCopied.set($event)"
+        />
+        <p style="margin: 0; font-size: 0.8125rem" aria-live="polite">
+          {{ lastCopied() ? 'Copied ' + lastCopied().length + ' characters.' :
+          'Nothing copied yet.' }}
+        </p>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: wrapping long lines, collapsing long files, and tabs
+      for several files.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-code-block inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+    <h3>Functions</h3>
+    <p>
+      <code>parseCodeLines("2,6-10")</code> returns the set of line numbers;
+      <code>splitCodeLines(tokens)</code> cuts tokens into lines.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The copy button is named "Copy code", or "Copy app.routes.ts" with a
+        file name, and changes to "Copied" for two seconds. A live region says
+        "Copied" for screen readers.
+      </li>
+      <li>
+        Line numbers are hidden from screen readers and cannot be selected, so
+        they are not read out or pasted.
+      </li>
+      <li>
+        Code that scrolls becomes a named group with
+        <code>tabindex="0"</code> and a focus ring. Code that fits is not a tab
+        stop.
+      </li>
+      <li>
+        Marked lines have a bar on the left as well as a tint, so they do not
+        rely on colour alone. Code is always left to right, also on right to
+        left pages.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Box: <code>--el-color-surface-container-low</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-radius-sm</code>
+      </li>
+      <li>
+        Text: <code>--el-font-mono</code>, <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>
+        Marked lines and focus: <code>--el-color-primary</code>
+      </li>
+      <li>
+        Overrides: <code>--el-code-block-bg</code>,
+        <code>--el-code-block-fg</code>,
+        <code>--el-code-block-&lt;kind&gt;</code>,
+        <code>--el-code-block-max-height</code>
+      </li>
+    </ul>
+  </section>
+</article>

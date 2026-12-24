@@ -265,6 +265,11 @@
             "output": "registry/key-value"
           },
           {
+            "glob": "code-block.{ts,html,scss}",
+            "input": "packages/ui/src/lib/code-block",
+            "output": "registry/code-block"
+          },
+          {
             "glob": "card.{ts,html,scss}",
             "input": "packages/ui/src/lib/card",
             "output": "registry/card"
