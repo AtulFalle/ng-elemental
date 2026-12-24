@@ -155,7 +155,31 @@
   font-size: 0.875rem;
 }
 
-.docs-page-links__link {
+.docs-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--el-space-2) var(--el-space-5);
+  max-width: 46rem;
+  margin-top: calc(var(--el-space-8) * 1.5);
+  padding-top: var(--el-space-4);
+  border-top: var(--el-border-width) solid var(--docs-border);
+  font-size: 0.875rem;
+
+  &__link {
+    color: var(--docs-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--docs-fg);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 0.125rem;
+    }
+  }
+}
   color: var(--docs-muted);
   text-decoration: none;
 
