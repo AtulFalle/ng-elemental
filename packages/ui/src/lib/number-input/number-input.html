@@ -1,0 +1,55 @@
+<div class="el-number-input__field">
+  <input
+    #input
+    class="el-number-input__control"
+    type="text"
+    inputmode="decimal"
+    role="spinbutton"
+    autocomplete="off"
+    [attr.id]="controlId()"
+    [attr.name]="name() || null"
+    [attr.placeholder]="placeholder() || null"
+    [disabled]="disabled()"
+    [readOnly]="isReadOnly()"
+    [required]="required()"
+    [attr.aria-valuenow]="value()"
+    [attr.aria-valuemin]="min()"
+    [attr.aria-valuemax]="max()"
+    [attr.aria-valuetext]="valueText()"
+    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null"
+    [attr.aria-labelledby]="ariaLabelledby() || null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-errormessage]="errorMessageId()"
+    [attr.aria-invalid]="showError() ? true : null"
+    (focus)="onFocus()"
+    (input)="onInput()"
+    (blur)="onBlur()"
+    (keydown)="onKeydown($event)"
+  />
+  @if (buttons()) {
+  <button
+    class="el-number-input__button"
+    type="button"
+    tabindex="-1"
+    [attr.aria-label]="decreaseLabel()"
+    [attr.aria-controls]="controlId()"
+    [disabled]="disabled() || isReadOnly() || atMin()"
+    (pointerdown)="$event.preventDefault()"
+    (click)="onButton(-1)"
+  >
+    <el-icon [icon]="minusIcon" size="sm" />
+  </button>
+  <button
+    class="el-number-input__button"
+    type="button"
+    tabindex="-1"
+    [attr.aria-label]="increaseLabel()"
+    [attr.aria-controls]="controlId()"
+    [disabled]="disabled() || isReadOnly() || atMax()"
+    (pointerdown)="$event.preventDefault()"
+    (click)="onButton(1)"
+  >
+    <el-icon [icon]="plusIcon" size="sm" />
+  </button>
+  }
+</div>

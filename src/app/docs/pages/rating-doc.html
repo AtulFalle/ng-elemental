@@ -1,0 +1,231 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Rating</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Stars to set a score in a review or feedback form, or to show the average
+      score of a product. Editable, it is a group of radio buttons; read-only,
+      it is one image that can fill part of a star, such as 4.3.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack">
+      <el-field label="How was your order?">
+        <el-rating [(value)]="stars" />
+      </el-field>
+      <p class="docs-page__section-lead" role="status">
+        {{ stars() ? stars() + ' out of 5' : 'No rating yet' }}
+      </p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Adds <code>icon</code> and <code>field</code> too, which it imports.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, next to the
+                <code>icon</code> and <code>field</code> folders.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Bind a number with <code>[(value)]</code>. 0 means no rating yet; clicking
+      the picked star again goes back to 0. Give the group a name with an
+      <code>el-field</code> label or <code>ariaLabel</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="read-only">Read-only score</h2>
+    <p class="docs-page__section-lead">
+      <code>readOnly</code> shows an average as it is: 4.3 fills 30 % of the
+      fifth star. Screen readers hear "Rated 4.3 out of 5", and
+      <code>showValue</code> prints the number for everyone else.
+    </p>
+    <app-docs-example [code]="readOnlyCode">
+      <div class="docs-row">
+        <el-rating readOnly showValue [value]="4.3" />
+        <span class="docs-page__section-lead">1,284 reviews</span>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="half-steps">Half steps</h2>
+    <p class="docs-page__section-lead">
+      <code>allowHalf</code> adds a radio for each half. Click the start half of
+      a star for .5; the arrow keys go up and down in half steps.
+    </p>
+    <app-docs-example [code]="halfCode">
+      <el-field label="Rate the delivery">
+        <el-rating allowHalf showValue [(value)]="halfStars" />
+      </el-field>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="own-icon">Your own icon</h2>
+    <p class="docs-page__section-lead">
+      Pass an outline icon and its filled form. Here ten hearts at the small
+      size.
+    </p>
+    <app-docs-example [code]="iconCode">
+      <el-field label="How much did you enjoy the course?">
+        <el-rating
+          [icon]="heart"
+          [iconFilled]="heartFilled"
+          max="10"
+          size="sm"
+          [(value)]="enjoyed"
+        />
+      </el-field>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      The value is a number, so <code>min(path.stars, 1)</code> asks for a
+      rating. Press Send review without picking one.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack" novalidate (submit)="send($event)">
+        <el-field label="How was your stay?">
+          <el-rating [formField]="review.stars" />
+        </el-field>
+        <div>
+          <el-button type="submit">Send review</el-button>
+        </div>
+        <p class="docs-page__section-lead" role="status">{{ sent() }}</p>
+      </form>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: steps smaller than a half, and a breakdown of how many
+      reviews gave each score (build it with <code>el-progress</code> bars).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-rating inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> (<code>number</code>) with each change, and
+      <code>touch</code> when focus leaves the rating.
+    </p>
+    <h3>Functions</h3>
+    <p>
+      <code>ratingFills(value, max)</code> returns how much of each icon is
+      filled, from 0 to 1. <code>formatRating(value)</code> rounds to one
+      decimal, as the read-only label does.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Editable, it is a <code>radiogroup</code> of native radio buttons named
+        "1 out of 5" to "5 out of 5". The group is named by the
+        <code>el-field</code> label or <code>ariaLabel</code>, and is one tab
+        stop.
+      </li>
+      <li>
+        Read-only, it is one element with <code>role="img"</code> named "Rated
+        4.3 out of 5"; the icons inside are hidden from screen readers.
+      </li>
+      <li>
+        Filled and empty steps differ in shape (a filled and an outline star),
+        not only in colour. <code>showValue</code> adds the score as text. In
+        forced-colours mode the filled part uses the text colour.
+      </li>
+      <li>
+        The focused step has a 2 px <code>--el-color-primary</code> outline.
+        Nothing moves, so there is nothing to change for reduced motion.
+      </li>
+      <li>
+        In right-to-left pages the first star is on the right and fractions fill
+        from the right.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves to the picked star, or the first one.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td>
+          <td>
+            Picks the star before or after, by a half with
+            <code>allowHalf</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Space</kbd></td>
+          <td>Picks the focused star, or clears it when it is picked.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        <code>--el-rating-color</code> (filled, defaults to
+        <code>--el-color-warning</code>),
+        <code>--el-rating-empty-color</code> (defaults to
+        <code>--el-color-on-surface-variant</code>),
+        <code>--el-rating-size</code>
+      </li>
+      <li>
+        Focus and error: <code>--el-color-primary</code>,
+        <code>--el-border-width-thick</code>, <code>--el-color-error</code>
+      </li>
+      <li>Value text: <code>--el-font-sans</code>, with tabular figures</li>
+    </ul>
+  </section>
+</article>

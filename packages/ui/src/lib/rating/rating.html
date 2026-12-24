@@ -1,0 +1,80 @@
+@if (isReadOnly()) {
+<span class="el-rating__steps" role="img" [attr.aria-label]="imageLabel()">
+  @for (step of steps(); track $index) {
+  <span class="el-rating__step">
+    <span class="el-rating__icons" aria-hidden="true">
+      <el-icon class="el-rating__empty" [icon]="icon()" />
+      @if (step.fill > 0) {
+      <span class="el-rating__fill" [style.inline-size.%]="step.fill * 100">
+        <el-icon [icon]="iconFilled()" />
+      </span>
+      }
+    </span>
+  </span>
+  }
+</span>
+} @else {
+<div
+  class="el-rating__steps"
+  role="radiogroup"
+  [attr.aria-label]="label()"
+  [attr.aria-labelledby]="labelledBy()"
+  [attr.aria-describedby]="describedBy()"
+  [attr.aria-errormessage]="errorMessageId()"
+  [attr.aria-invalid]="showError() ? true : null"
+  [attr.aria-required]="required() || null"
+  (pointerleave)="onHover(null)"
+>
+  @for (step of steps(); track $index) {
+  <span class="el-rating__step">
+    <span class="el-rating__icons" aria-hidden="true">
+      <el-icon class="el-rating__empty" [icon]="icon()" />
+      @if (step.fill > 0) {
+      <span class="el-rating__fill" [style.inline-size.%]="step.fill * 100">
+        <el-icon [icon]="iconFilled()" />
+      </span>
+      }
+    </span>
+    @if (allowHalf()) {
+    <label
+      class="el-rating__hit el-rating__hit--half"
+      (pointerenter)="onHover(step.half)"
+    >
+      <input
+        class="el-rating__input"
+        type="radio"
+        [name]="groupName()"
+        [value]="step.half"
+        [checked]="checked() === step.half"
+        [disabled]="disabled()"
+        [required]="required()"
+        (click)="onClick(step.half)"
+        (change)="onChange(step.half)"
+      />
+      <span class="el-rating__sr-only">{{ step.halfLabel }}</span>
+    </label>
+    }
+    <label
+      class="el-rating__hit"
+      [class.el-rating__hit--end]="allowHalf()"
+      (pointerenter)="onHover(step.full)"
+    >
+      <input
+        class="el-rating__input"
+        type="radio"
+        [name]="groupName()"
+        [value]="step.full"
+        [checked]="checked() === step.full"
+        [disabled]="disabled()"
+        [required]="required()"
+        (click)="onClick(step.full)"
+        (change)="onChange(step.full)"
+      />
+      <span class="el-rating__sr-only">{{ step.fullLabel }}</span>
+    </label>
+  </span>
+  }
+</div>
+} @if (showValue()) {
+<span class="el-rating__value" aria-hidden="true">{{ valueText() }}</span>
+}

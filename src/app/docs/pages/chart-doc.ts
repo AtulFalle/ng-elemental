@@ -5,6 +5,11 @@ import {
   type ElChartDatum,
   type ElChartSeries,
 } from '@ng-elemental/ui/chart/chart';
+import {
+  ElDonutChart,
+  type ElDonutSlice,
+} from '@ng-elemental/ui/chart/donut-chart';
+import { ElGauge } from '@ng-elemental/ui/chart/gauge';
 import { ElSparkline } from '@ng-elemental/ui/chart/sparkline';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -27,6 +32,8 @@ const euroFormat = new Intl.NumberFormat('en-GB', {
     RouterLink,
     ElChart,
     ElSparkline,
+    ElDonutChart,
+    ElGauge,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -474,6 +481,129 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
       type: '((value: number) => string) | null',
       default: 'null',
       description: 'Formats the numbers in the accessible name. Defaults to the app locale.',
+    },
+  ];
+
+  protected readonly paymentMethods: ElDonutSlice[] = [
+    { label: 'Card', value: 1240 },
+    { label: 'Bank transfer', value: 460 },
+    { label: 'PayPal', value: 210 },
+    { label: 'Invoice', value: 90 },
+  ];
+
+  protected readonly donutCode = `<el-donut-chart
+  label="Payments by method, March"
+  totalLabel="payments"
+  [data]="payments"
+/>
+
+// payments: ElDonutSlice[] = [
+//   { label: 'Card', value: 1240 },
+//   { label: 'Bank transfer', value: 460 },
+//   { label: 'PayPal', value: 210 },
+//   { label: 'Invoice', value: 90 },
+// ];`;
+
+  protected readonly percent = (value: number) => `${value}%`;
+  protected readonly score = (value: number) => String(value);
+
+  protected readonly gaugeCode = `<el-gauge label="Storage used" [value]="72" [valueFormat]="percent" />
+
+<el-gauge
+  label="Credit score"
+  [value]="720"
+  [min]="300"
+  [max]="850"
+  color="var(--el-color-success)"
+/>
+
+// percent = (v: number) => \`\${v}%\`;`;
+
+  protected readonly donutProps: PropDefinition[] = [
+    {
+      name: 'data',
+      type: '{ label: string; value: number; color?: string }[]',
+      default: '',
+      description:
+        'The slices, required, clockwise from the top. Zero and negative values are left out. Colours default to --el-color-chart-1 and up.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '',
+      description: 'What the chart shows, required. The accessible name of the figure and its legend.',
+    },
+    {
+      name: 'totalLabel',
+      type: 'string',
+      default: "'Total'",
+      description: 'Word under the total in the middle. Empty hides it.',
+    },
+    {
+      name: 'size',
+      type: 'number',
+      default: '160',
+      description: 'Diameter of the ring in pixels. It shrinks to fit a narrow container.',
+    },
+    {
+      name: 'thickness',
+      type: 'number',
+      default: '0.3',
+      description: 'Width of the ring as a share of the radius, from 0.1 to 0.6.',
+    },
+    {
+      name: 'valueFormat',
+      type: '((value: number) => string) | null',
+      default: 'null',
+      description: 'Formats the total and the values in the legend. Defaults to the app locale.',
+    },
+  ];
+
+  protected readonly gaugeProps: PropDefinition[] = [
+    {
+      name: 'value',
+      type: 'number | null',
+      default: '',
+      description:
+        'The value, required. Null shows "No data". A value past either end fills the arc to that end and keeps its real number in the text.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: '',
+      description: 'What the value is, required. The accessible name, also shown under the value.',
+    },
+    { name: 'min', type: 'number', default: '0', description: 'Start of the range.' },
+    { name: 'max', type: 'number', default: '100', description: 'End of the range.' },
+    {
+      name: 'hideLabel',
+      type: 'boolean',
+      default: 'false',
+      description: 'Hides the label under the value when a heading beside the gauge already says it.',
+    },
+    {
+      name: 'size',
+      type: 'number',
+      default: '200',
+      description: 'Width in pixels; the height is half of it plus the range. It shrinks to fit.',
+    },
+    {
+      name: 'thickness',
+      type: 'number',
+      default: '0.2',
+      description: 'Width of the arc as a share of the radius, from 0.1 to 0.5.',
+    },
+    {
+      name: 'color',
+      type: 'string',
+      default: "''",
+      description: 'Any CSS colour for the filled part. Defaults to --el-color-chart-1.',
+    },
+    {
+      name: 'valueFormat',
+      type: '((value: number) => string) | null',
+      default: 'null',
+      description: 'Formats the value and the ends of the range. Defaults to the app locale.',
     },
   ];
 

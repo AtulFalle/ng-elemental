@@ -1,0 +1,39 @@
+<div class="el-otp-input__boxes" aria-hidden="true">
+  @for (box of boxes(); track $index) {
+  <span
+    class="el-otp-input__box"
+    [class.el-otp-input__box--filled]="box.char"
+    [class.el-otp-input__box--active]="focused() && box.active"
+    [class.el-otp-input__box--caret]="focused() && box.active && !box.char"
+    >{{ box.char }}</span
+  >
+  @if (box.separator) {
+  <span class="el-otp-input__separator"></span>
+  } }
+</div>
+<input
+  #input
+  class="el-otp-input__control"
+  type="text"
+  autocomplete="one-time-code"
+  autocapitalize="characters"
+  spellcheck="false"
+  [attr.inputmode]="characters() === 'digits' ? 'numeric' : 'text'"
+  [attr.pattern]="characters() === 'digits' ? '[0-9]*' : null"
+  [attr.id]="controlId()"
+  [attr.name]="name() || null"
+  [disabled]="disabled()"
+  [readOnly]="isReadOnly()"
+  [required]="required()"
+  [attr.aria-label]="label()"
+  [attr.aria-labelledby]="labelledBy()"
+  [attr.aria-describedby]="describedBy()"
+  [attr.aria-errormessage]="errorMessageId()"
+  [attr.aria-invalid]="showError() ? true : null"
+  (input)="onInput()"
+  (focus)="onFocus()"
+  (blur)="onBlur()"
+  (click)="caretToEnd()"
+  (keyup)="caretToEnd()"
+  (select)="caretToEnd()"
+/>
