@@ -19,10 +19,18 @@ import { ElButton } from '../button/button';
 import { elIconX } from '../icon/icons';
 import { elLeave, ElMotion } from '../motion/motion';
 import { elLockScroll, elUnlockScroll } from '../overlay/overlay';
-import type { ElDialogContext, ElDialogSize } from './dialog.token';
+import type {
+  ElDialogContext,
+  ElDialogRole,
+  ElDialogSize,
+} from './dialog.token';
 import { EL_DIALOG } from './dialog.token';
 
-export type { ElDialogSize, ElDialogOpenOptions } from './dialog.token';
+export type {
+  ElDialogRole,
+  ElDialogSize,
+  ElDialogOpenOptions,
+} from './dialog.token';
 export { EL_DIALOG, EL_DIALOG_DATA } from './dialog.token';
 export { ElDialogClose } from './dialog-close';
 export { ElDialogRef } from './dialog-ref';
@@ -57,6 +65,8 @@ export class ElDialog implements ElDialogContext {
   readonly zIndex = input(1100, { transform: numberAttribute });
   /** Scale and fade in and out. Off, it appears and disappears at once. */
   readonly animated = input(true, { transform: booleanAttribute });
+  /** `alertdialog` for a question that needs an answer, such as "Delete this file?". */
+  readonly role = input<ElDialogRole>('dialog');
 
   /** The panel is out of the DOM. The service waits for it before it cleans up. @internal */
   readonly left = output<void>();

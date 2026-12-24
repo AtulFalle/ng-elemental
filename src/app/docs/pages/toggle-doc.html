@@ -1,0 +1,234 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Toggle</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A button that stays pressed until it is clicked again, such as Bold in an
+      editor or Watch on an issue. In a toggle group, one toggle at most or
+      several can be pressed.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack">
+      <el-toggle-group
+        multiple
+        ariaLabel="Text style"
+        [value]="styles()"
+        (valueChange)="styles.set($event)"
+      >
+        <el-toggle
+          variant="outline"
+          value="bold"
+          icon="bold"
+          ariaLabel="Bold"
+        />
+        <el-toggle
+          variant="outline"
+          value="italic"
+          icon="italic"
+          ariaLabel="Italic"
+        />
+        <el-toggle
+          variant="outline"
+          value="underline"
+          icon="underline"
+          ariaLabel="Underline"
+        />
+      </el-toggle-group>
+      <p class="docs-page__section-lead" role="status">{{ styleText() }}</p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Adds <code>icon</code> and <code>button-group</code> too: the toggle
+            group shares its shape and keys.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, next to the
+                <code>icon</code> folder.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the imports at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      On its own, bind a boolean with <code>[(pressed)]</code>. In a group, give
+      each toggle a <code>value</code> and bind the group's
+      <code>[(value)]</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="alone">On its own</h2>
+    <p class="docs-page__section-lead">
+      Screen readers hear "Watch, toggle button, pressed". The label can change
+      with the state when sighted users need it too.
+    </p>
+    <app-docs-example [code]="aloneCode">
+      <el-toggle
+        variant="outline"
+        icon="bell"
+        [pressed]="watching()"
+        (pressedChange)="watching.set($event)"
+        >{{ watching() ? 'Watching' : 'Watch' }}</el-toggle
+      >
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="one-choice">One choice at most</h2>
+    <p class="docs-page__section-lead">
+      Without <code>multiple</code>, pressing Grid releases List, and pressing
+      the pressed toggle releases it, so the value can be <code>null</code>. If
+      one option must always be picked, use a
+      <a routerLink="/docs/components/segmented-button">segmented button</a>
+      instead: it is a radio group and works with Angular forms.
+    </p>
+    <app-docs-example [code]="singleCode">
+      <el-toggle-group
+        ariaLabel="View"
+        [value]="view()"
+        (valueChange)="view.set($event)"
+      >
+        <el-toggle variant="outline" value="list" icon="list">List</el-toggle>
+        <el-toggle variant="outline" value="grid" icon="grid">Grid</el-toggle>
+      </el-toggle-group>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="sizes">Sizes and states</h2>
+    <p class="docs-page__section-lead">
+      The same heights as <code>el-button</code>, so toggles and buttons line up
+      in one toolbar.
+    </p>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-row">
+        <el-toggle size="sm" icon="star">Small</el-toggle>
+        <el-toggle size="md" icon="star">Medium</el-toggle>
+        <el-toggle size="lg" icon="star">Large</el-toggle>
+        <el-toggle variant="outline" icon="star" disabled>Disabled</el-toggle>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: binding a toggle group to Angular forms (coming with
+      the forms work for the new inputs). For a toolbar with toggles and buttons
+      together, see
+      <a routerLink="/docs/components/button-group">Button Group</a>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-toggle inputs</h3>
+    <app-props-table [props]="toggleProps" />
+    <h3>el-toggle-group inputs</h3>
+    <app-props-table [props]="groupProps" />
+    <h3>Outputs</h3>
+    <p>
+      <code>pressedChange</code> (<code>boolean</code>) on
+      <code>el-toggle</code> and <code>valueChange</code> on
+      <code>el-toggle-group</code>, with each click.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Each toggle is a native <code>button</code> with
+        <code>aria-pressed="true"</code> or <code>"false"</code>. The name stays
+        the same in both states.
+      </li>
+      <li>
+        The group has <code>role="group"</code> and its <code>ariaLabel</code>.
+        With <code>toolbar</code> it is one tab stop, starting on the pressed
+        toggle, and the arrow keys move between toggles.
+      </li>
+      <li>
+        Pressed and released differ in fill, and an outline toggle gets a darker
+        border when pressed. In forced-colours mode a pressed toggle uses the
+        system highlight colours.
+      </li>
+      <li>Colours change in 150 ms, and not at all with reduced motion.</li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Space</kbd> <kbd>Enter</kbd></td>
+          <td>Presses or releases the focused toggle.</td>
+        </tr>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Next toggle, or with <code>toolbar</code> out of the group.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd></td>
+          <td>
+            With <code>toolbar</code>: previous, next, first, last toggle.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Released: <code>--el-color-on-surface-variant</code>, hover
+        <code>--el-color-hover</code>; pressed:
+        <code>--el-color-surface-container-highest</code> and
+        <code>--el-color-on-surface</code>
+      </li>
+      <li>
+        Outline: <code>--el-color-outline-variant</code>, pressed
+        <code>--el-color-outline</code>
+      </li>
+      <li>
+        Shape and focus: <code>--el-radius-xs</code>,
+        <code>--el-border-width</code>, <code>--el-color-primary</code>; text in
+        <code>--el-font-sans</code>
+      </li>
+    </ul>
+  </section>
+</article>

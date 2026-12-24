@@ -122,6 +122,104 @@
   </section>
 
   <section>
+    <h2 id="write-a-message">Write a message</h2>
+    <p class="docs-page__section-lead">
+      <code>el-chat-input</code> goes under the list. It grows with the text
+      up to <code>maxRows</code>. Enter sends the trimmed text and clears the
+      field; Shift + Enter adds a line. While an input method for Japanese,
+      Chinese or Korean is composing, Enter picks the word and does not send.
+      Set <code>busy</code> while the reply comes in: Send turns into Stop.
+    </p>
+    <app-docs-example [code]="writeCode">
+      <div class="docs-stack docs-page__full chat-doc__composer">
+        <el-chat-list ariaLabel="Ticket #4821" class="chat-doc__frame">
+          @for (message of written(); track message.id) {
+          <el-chat-message
+            [sender]="message.mine ? '' : 'Daniel Okafor'"
+            [outgoing]="!!message.mine"
+            [time]="message.time"
+            [status]="message.status ?? ''"
+            [streaming]="!!message.streaming"
+          >
+            @if (!message.mine) {
+            <el-avatar elChatMessageAvatar initials="DO" size="sm" />
+            } {{ message.text }}
+          </el-chat-message>
+          }
+        </el-chat-list>
+        <el-chat-input
+          placeholder="Reply to Daniel"
+          [busy]="replying()"
+          (send)="write($event)"
+          (stop)="stopReply()"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="attach-files">Attach files</h2>
+    <p class="docs-page__section-lead">
+      With <code>attachable</code>, the paperclip opens the file picker, and
+      files dropped on the box or pasted into the field arrive through
+      <code>attach</code>. Show them above the text in an element marked
+      <code>elChatInputAttachments</code>; the component does not upload or
+      keep them. <code>allowEmpty</code> lets a message be only files.
+    </p>
+    <app-docs-example [code]="filesCode">
+      <div class="docs-stack docs-page__full chat-doc__composer">
+        @if (withFiles().length) {
+        <el-chat-list
+          ariaLabel="Ticket #4823"
+          class="chat-doc__frame chat-doc__frame--auto"
+        >
+          @for (message of withFiles(); track message.id) {
+          <el-chat-message
+            outgoing
+            [time]="message.time"
+            [status]="message.status ?? ''"
+            >{{ message.text }}</el-chat-message
+          >
+          }
+        </el-chat-list>
+        }
+        <el-chat-input
+          attachable
+          placeholder="Describe the problem"
+          accept=".pdf,.png,.jpg,.jpeg,.csv"
+          [allowEmpty]="files().length > 0"
+          (attach)="addFiles($event)"
+          (send)="sendWithFiles($event)"
+        >
+          @if (files().length) {
+          <div elChatInputAttachments class="chat-doc__files">
+            @for (file of files(); track file.name) {
+            <el-attachment size="sm" class="chat-doc__file">
+              <el-attachment-media
+                ><el-icon [icon]="fileIcon"
+              /></el-attachment-media>
+              <el-attachment-content>
+                <el-attachment-title>{{ file.name }}</el-attachment-title>
+                <el-attachment-description>{{
+                  file.size
+                }}</el-attachment-description>
+              </el-attachment-content>
+              <el-attachment-actions>
+                <el-attachment-action
+                  [ariaLabel]="'Remove ' + file.name"
+                  (clicked)="removeFile(file.name)"
+                />
+              </el-attachment-actions>
+            </el-attachment>
+            }
+          </div>
+          }
+        </el-chat-input>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="keep-the-readers-place">Keep the reader's place</h2>
     <p class="docs-page__section-lead">
       Scroll up in the list below, then press Agent replies. The list does not
@@ -243,8 +341,8 @@
       </div>
     </app-docs-example>
     <p class="docs-page__not-supported">
-      Not supported yet: the input under the chat (coming as a separate
-      component), formatted text such as Markdown, date separators and grouping
+      Not supported yet: formatted text such as Markdown, mentions and slash
+      commands in the input, date separators and grouping
       of messages in a row from one sender, and loading earlier messages when
       the reader reaches the top (use
       <a routerLink="/docs/components/infinite-scroll">Infinite Scroll</a>).
@@ -262,11 +360,33 @@
     </p>
     <h3>el-chat-message inputs</h3>
     <app-props-table [props]="messageProps" />
-    <h3>Outputs</h3>
+    <h3>el-chat-input inputs</h3>
+    <app-props-table [props]="inputProps" />
+    <h3>el-chat-input methods</h3>
     <p>
-      <code>retry</code> (<code>void</code>) on <code>el-chat-message</code>,
-      when Retry on a failed message is pressed.
+      <code>focus()</code> focuses the field. <code>submit()</code> sends as
+      the send button does.
     </p>
+    <h3>Outputs</h3>
+    <ul>
+      <li>
+        <code>retry</code> (<code>void</code>) on <code>el-chat-message</code>,
+        when Retry on a failed message is pressed.
+      </li>
+      <li>
+        <code>send</code> (<code>string</code>) on <code>el-chat-input</code>:
+        the trimmed text, on Enter or the send button.
+      </li>
+      <li>
+        <code>stop</code> (<code>void</code>): Stop or Escape while
+        <code>busy</code>.
+      </li>
+      <li>
+        <code>attach</code> (<code>File[]</code>): files from the picker, a
+        drop or a paste.
+      </li>
+      <li><code>touch</code> (<code>void</code>): the field lost focus.</li>
+    </ul>
     <h3>Content</h3>
     <ul>
       <li>
@@ -277,6 +397,12 @@
         <code>el-chat-message</code>: the text, one element marked
         <code>elChatMessageAvatar</code> (usually an <code>el-avatar</code>) and
         buttons marked <code>elChatMessageActions</code>.
+      </li>
+      <li>
+        <code>el-chat-input</code>: one element marked
+        <code>elChatInputAttachments</code>, shown above the text, and controls
+        marked <code>elChatInputActions</code>, shown in the bar between the
+        attach and send buttons.
       </li>
     </ul>
   </section>
@@ -309,6 +435,13 @@
       <li>
         In right-to-left pages your messages sit on the left and others on the
         right.
+      </li>
+      <li>
+        The input is a <code>textarea</code> named by <code>ariaLabel</code>,
+        described by the key hint. Send, Stop and the paperclip are buttons
+        named by <code>sendLabel</code>, <code>stopLabel</code> and
+        <code>attachLabel</code>. Send is disabled while there is nothing to
+        send. After sending or stopping, focus goes back to the field.
       </li>
       <li>
         With <code>prefers-reduced-motion: reduce</code>, new messages appear
@@ -347,6 +480,20 @@
             Go to the oldest or newest message. At the newest, it follows new
             messages again.
           </td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd> in the input</td>
+          <td>
+            Sends, unless an input method is composing or a reply is coming.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Shift</kbd> + <kbd>Enter</kbd></td>
+          <td>Adds a line.</td>
+        </tr>
+        <tr>
+          <td><kbd>Esc</kbd> in the input</td>
+          <td>Stops the reply while <code>busy</code>.</td>
         </tr>
         <tr>
           <td><kbd>Enter</kbd> on the jump button</td>

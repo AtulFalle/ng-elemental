@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { componentUiPath, withCliConsumer } from './helpers';
 
 describe('add chat e2e', () => {
-  it('installs @ng-elemental/cli from npm and adds ElChatList and ElChatMessage', async () => {
+  it('installs @ng-elemental/cli from npm and adds ElChatList, ElChatMessage and ElChatInput', async () => {
     await withCliConsumer(async ({ tmp, runCli }) => {
       runCli('add', 'chat');
 
@@ -37,6 +37,19 @@ describe('add chat e2e', () => {
       expect(messageScss).toContain('.el-chat-message');
       expect(messageScss).toContain('--el-color-primary');
 
+      const inputTs = await readFile(
+        componentUiPath(tmp, 'chat', 'chat-input.ts'),
+        'utf8',
+      );
+      expect(inputTs).toContain("selector: 'el-chat-input'");
+      expect(inputTs).toContain('export class ElChatInput');
+      expect(inputTs).toContain('event.isComposing');
+      for (const ext of ['html', 'scss']) {
+        expect(
+          existsSync(componentUiPath(tmp, 'chat', `chat-input.${ext}`)),
+        ).toBe(true);
+      }
+
       const token = await readFile(
         componentUiPath(tmp, 'chat', 'chat.token.ts'),
         'utf8',
@@ -58,6 +71,9 @@ describe('add chat e2e', () => {
       );
       expect(
         existsSync(componentUiPath(tmp, 'chat', 'chat.story-host.ts')),
+      ).toBe(false);
+      expect(
+        existsSync(componentUiPath(tmp, 'chat', 'chat-input.stories.ts')),
       ).toBe(false);
     });
   });
