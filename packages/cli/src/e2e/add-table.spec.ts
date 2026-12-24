@@ -34,6 +34,7 @@ describe('add table e2e', () => {
       expect(tableTs).toContain('readonly selectable');
       expect(tableTs).toContain('readonly selection');
       expect(tableTs).toContain('ElCheckbox');
+      expect(existsSync(componentUiPath(tmp, 'table', 'table-select.scss'))).toBe(true);
       expect(existsSync(componentUiPath(tmp, 'checkbox', 'checkbox.ts'))).toBe(true);
       expect(existsSync(componentUiPath(tmp, 'button', 'button.ts'))).toBe(true);
 
