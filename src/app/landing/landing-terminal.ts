@@ -36,15 +36,19 @@ const COMMAND = 'npx @ng-elemental/cli add button card';
     >
       <div class="terminal__line">
         <span class="terminal__prompt" aria-hidden="true">$</span>
-        <el-text-type
-          class="terminal__command"
-          [strings]="command"
-          [speed]="38"
-          [startDelay]="500"
-          trigger="mount"
-          cursor="block"
-          (finished)="typed.set(true)"
-        />
+        <!-- The hidden copy holds the full command's height, so the list below doesn't move when the typed text wraps. -->
+        <span class="terminal__command">
+          <span class="terminal__reserve" aria-hidden="true">{{ command[0] }}</span>
+          <el-text-type
+            class="terminal__typed"
+            [strings]="command"
+            [speed]="38"
+            [startDelay]="500"
+            trigger="mount"
+            cursor="block"
+            (finished)="typed.set(true)"
+          />
+        </span>
         <el-button
           variant="icon"
           size="sm"
