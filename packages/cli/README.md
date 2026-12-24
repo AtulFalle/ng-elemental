@@ -1,6 +1,8 @@
 # @ng-elemental/cli
 
-CLI for [NgElemental](https://github.com/AtulFalle/ng-elemental) — copy Angular UI component source into your project.
+CLI for [NgElemental](https://ng-elemental.co.in): Angular components you copy into your project as source. Plain Angular and SCSS on CSS variables, with no Tailwind, no CDK and no runtime package.
+
+Every form control works with signal forms (`[formField]`), reactive forms and `ngModel`. `update` brings copied components up to date and keeps the files you changed. [Docs and live examples](https://ng-elemental.co.in/docs) · [Forms guide](https://ng-elemental.co.in/docs/forms) · [Icons](https://ng-elemental.co.in/docs/icons) · [Repo](https://github.com/AtulFalle/ng-elemental)
 
 ## Install
 
@@ -125,7 +127,7 @@ npx @ng-elemental/mcp
 npx @ng-elemental/mcp init --client cursor
 ```
 
-See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code, and Codex config.
+See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blob/master/packages/mcp/README.md) for Cursor, Claude Code, VS Code, and Codex config.
 
 ## Available components
 
@@ -236,9 +238,9 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 
 ## Documentation
 
-Full usage, typography setup, and component API reference:
+Live examples and the API of every component: **https://ng-elemental.co.in/docs**
 
-**https://github.com/AtulFalle/ng-elemental#readme**
+Theming, typography and the full CLI reference: [the repository README](https://github.com/AtulFalle/ng-elemental#readme)
 
 ## License
 
