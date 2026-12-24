@@ -1,0 +1,137 @@
+<section class="el-billing-block" [attr.aria-labelledby]="id + '-heading'">
+  <header class="el-billing-block__header">
+    <h1 class="el-billing-block__heading" [id]="id + '-heading'">{{ heading() }}</h1>
+    <p class="el-billing-block__lead">Your plan, the card we charge and past invoices.</p>
+  </header>
+
+  @if (error()) {
+    <el-alert class="el-billing-block__alert" color="error" title="Billing didn't load">
+      <p class="el-billing-block__alert-text">{{ error() }}</p>
+      <el-button variant="outline" size="sm" (click)="retry.emit()">Try again</el-button>
+    </el-alert>
+  } @else {
+    @if (loading()) {
+      <span class="el-billing-block__sr-only" role="status">Loading billing</span>
+    }
+    <div class="el-billing-block__cards" [attr.aria-busy]="loading() || null">
+      <section class="el-billing-block__panel" [attr.aria-labelledby]="id + '-plan'">
+        <h2 class="el-billing-block__title" [id]="id + '-plan'">Plan</h2>
+        @if (loading()) {
+          <div class="el-billing-block__placeholder">
+            <el-skeleton width="6rem" height="1.5rem" />
+            <el-skeleton [lines]="3" />
+          </div>
+        } @else if (plan(); as plan) {
+          <p class="el-billing-block__plan">
+            <span class="el-billing-block__plan-name">{{ plan.name }}</span>
+            <span class="el-billing-block__price">
+              <strong class="el-billing-block__amount">{{ plan.price }}</strong>
+              {{ plan.interval }}
+            </span>
+          </p>
+          <ul class="el-billing-block__features">
+            @for (feature of plan.features; track feature) {
+              <li class="el-billing-block__feature">{{ feature }}</li>
+            }
+          </ul>
+          <p class="el-billing-block__meta">Renews on {{ plan.renews }}.</p>
+          <div class="el-billing-block__actions">
+            <el-button variant="outline" (click)="changePlan.emit()">Change plan</el-button>
+            <el-button variant="ghost" (click)="cancelPlan.emit()">Cancel plan</el-button>
+          </div>
+        } @else {
+          <p class="el-billing-block__empty">
+            You're on the free plan: one member and 20 invoices a month.
+          </p>
+          <div class="el-billing-block__actions">
+            <el-button (click)="changePlan.emit()">Choose a plan</el-button>
+          </div>
+        }
+      </section>
+
+      <section class="el-billing-block__panel" [attr.aria-labelledby]="id + '-card'">
+        <h2 class="el-billing-block__title" [id]="id + '-card'">Payment method</h2>
+        @if (loading()) {
+          <div class="el-billing-block__placeholder">
+            <el-skeleton width="12rem" height="1.5rem" />
+            <el-skeleton width="8rem" />
+          </div>
+        } @else if (paymentMethod(); as card) {
+          <p class="el-billing-block__card">
+            <el-icon class="el-billing-block__card-icon" [icon]="cardIcon" />
+            <span class="el-billing-block__card-text">
+              <span class="el-billing-block__card-number">{{ card.brand }} ending in {{ card.last4 }}</span>
+              <span class="el-billing-block__meta">Expires {{ card.expires }}</span>
+            </span>
+          </p>
+          <div class="el-billing-block__actions">
+            <el-button variant="outline" (click)="updatePaymentMethod.emit()">Update card</el-button>
+          </div>
+        } @else {
+          <p class="el-billing-block__empty">
+            No card on file.
+            @if (plan()) {
+              Add one before {{ plan()?.renews }} to keep your plan.
+            }
+          </p>
+          <div class="el-billing-block__actions">
+            <el-button variant="outline" (click)="updatePaymentMethod.emit()">Add card</el-button>
+          </div>
+        }
+      </section>
+    </div>
+
+    <section
+      class="el-billing-block__panel el-billing-block__panel--invoices"
+      [attr.aria-labelledby]="id + '-invoices'"
+    >
+      <h2 class="el-billing-block__title" [id]="id + '-invoices'">Invoices</h2>
+      <el-table
+        class="el-billing-block__table"
+        [data]="invoices()"
+        track="id"
+        size="sm"
+        appearance="plain"
+        ariaLabel="Invoices"
+        [loading]="loading()"
+      >
+        <el-table-column name="date" label="Invoice">
+          <ng-template elTableCell let-invoice>
+            <span class="el-billing-block__date">{{ invoice.date }}</span>
+            @if (invoice.url) {
+              <a
+                class="el-billing-block__download"
+                [href]="invoice.url"
+                [attr.aria-label]="'Download invoice ' + invoice.id + ', PDF'"
+              >
+                <el-icon [icon]="downloadIcon" size="sm" />
+                {{ invoice.id }}
+              </a>
+            } @else {
+              <span class="el-billing-block__download">{{ invoice.id }}</span>
+            }
+          </ng-template>
+        </el-table-column>
+        <el-table-column name="status" label="Status">
+          <ng-template elTableCell let-invoice>
+            <span
+              class="el-billing-block__status"
+              [class.el-billing-block__status--paid]="invoice.status === 'paid'"
+              [class.el-billing-block__status--open]="invoice.status === 'open'"
+              [class.el-billing-block__status--failed]="invoice.status === 'failed'"
+              >{{ statusText(invoice) }}</span
+            >
+          </ng-template>
+        </el-table-column>
+        <el-table-column name="amount" label="Amount" align="end" />
+        <el-empty-state
+          elTableEmpty
+          size="sm"
+          [icon]="receiptIcon"
+          title="No invoices yet"
+          description="Each charge adds an invoice here, with a PDF to download."
+        />
+      </el-table>
+    </section>
+  }
+</section>

@@ -1,0 +1,99 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Billing page</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      The plan, the card on file and past invoices. The buttons emit, so your payment
+      provider's own forms open from your code and card numbers never pass through the page.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <el-billing-block
+      (changePlan)="pressed.set('Change plan')"
+      (updatePaymentMethod)="pressed.set('Update card')"
+      (cancelPlan)="pressed.set('Cancel plan')"
+    />
+  </app-docs-block-preview>
+  <p class="docs-page__section-lead" role="status">
+    @if (pressed()) {
+      {{ pressed() }} emitted. Your handler would open the provider's form here.
+    } @else {
+      Press a button in the preview to see which output it emits.
+    }
+  </p>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Load the plan, card and invoices from your server, and handle the four outputs. The
+      defaults are examples, so pass all three.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+    <app-code-block [code]="planCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="new-account">A new account</h2>
+    <p class="docs-page__section-lead">
+      With no plan, no card and no invoices, each card says so and offers the next step.
+    </p>
+    <app-docs-block-preview [code]="template">
+      <el-billing-block [plan]="null" [paymentMethod]="null" [invoices]="[]" />
+    </app-docs-block-preview>
+  </section>
+
+  <section>
+    <h2 id="loading">Loading and errors</h2>
+    <p class="docs-page__section-lead">
+      <code>loading</code> keeps the layout and shows placeholders. <code>error</code>
+      replaces the cards with your message and Try again, which emits <code>retry</code>.
+    </p>
+    <app-docs-block-preview [code]="template">
+      <el-billing-block loading />
+    </app-docs-block-preview>
+    <app-docs-block-preview [code]="template">
+      <el-billing-block error="We couldn't reach the billing service. Check your connection and try again." />
+    </app-docs-block-preview>
+    <p class="docs-page__not-supported">
+      Not supported yet: usage meters, tax IDs and billing addresses, and paging the invoices.
+      Add an <code>el-pagination</code> under the table in your copy.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>One h1, and an h2 for each card: Plan, Payment method and Invoices.</li>
+      <li>An invoice status is a word next to a coloured dot, so it doesn't rest on colour.</li>
+      <li>Each download link is named with its invoice, such as "Download invoice NF-0012, PDF".</li>
+      <li>While loading, the cards are marked busy and a status says Loading billing. The error is an alert, read when it appears.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens and the <code>--el-font-*</code>
+      fonts. The plan and card sit side by side from 40rem of the block.
+    </p>
+  </section>
+</article>

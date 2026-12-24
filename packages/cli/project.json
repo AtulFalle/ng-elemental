@@ -1360,6 +1360,21 @@
             "output": "registry/block/top-nav-shell"
           },
           {
+            "glob": "billing.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/billing",
+            "output": "registry/block/billing"
+          },
+          {
+            "glob": "settings.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/settings",
+            "output": "registry/block/settings"
+          },
+          {
+            "glob": "team-members.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/team-members",
+            "output": "registry/block/team-members"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"
