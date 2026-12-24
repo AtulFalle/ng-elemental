@@ -80,7 +80,7 @@ The NgElemental CLI and MCP packages are dev-time tools. The copied source has n
 
 ## Five-minute quick start
 
-**Prerequisites:** Angular 21+, Node.js 24+.
+**Prerequisites:** Angular 22+, Node.js 24+.
 
 ```sh
 # 1. Create a new Angular project (skip if you already have one)
@@ -132,7 +132,7 @@ Components use encapsulated SCSS with BEM-style class names and CSS design token
 
 ## Quick start
 
-From any Angular 21+ project:
+From any Angular 22+ project:
 
 ```sh
 npx @ng-elemental/cli init
@@ -296,13 +296,13 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `icon` · `button` · `label` · `form-error` · `field` · `input` · `input-group` · `number-input` · `otp-input` · `password-input` · · `textarea` · `tag-input` · `checkbox` · `slide-toggle` · `radio` · `select` · `autocomplete` · `datepicker` · `segmented-button` · `filter-bar`
 
 **Data display**
-`chip` · `badge` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `stat` · `chart` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment` · `chat`
+`chip` · `badge` · `kbd` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `stat` · `chart` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment` · `chat`
 
 **Layout**
 `container` · `stack` · `grid` · `masonry` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`
 
 **Navigation & overlays**
-`tabs` · `stepper` · `accordion` · `menu` · `menubar` · `command` · `popover` · `hover-card` · `dialog` · `sheet` · `drawer` (all three share `overlay`: one scroll lock and the panel base) · `tooltip`
+`tabs` · `stepper` · `accordion` · `menu` · `menubar` · `command` · `popover` · `hover-card` · `dialog` · `confirm` · `sheet` · `drawer` (all three share `overlay`: one scroll lock and the panel base) · `tooltip`
 
 **Feedback**
 `alert` · `toast` · `snackbar` · `empty-state`

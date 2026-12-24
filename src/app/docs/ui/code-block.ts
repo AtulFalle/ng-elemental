@@ -1,25 +1,30 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import {
-  afterRenderEffect,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  ElementRef,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { ElButton } from '@ng-elemental/ui/button/button';
+  ElCodeBlock,
+  type ElCodeHighlighter,
+} from '@ng-elemental/ui/code-block/code-block';
 import { highlight } from './highlight';
 
+/** The site's own colours for the library's `el-code-block`; `plain` pieces keep the text colour. */
+const docsHighlighter: ElCodeHighlighter = (code, language) =>
+  highlight(code, language).map((token) =>
+    token.kind === 'plain' ? { text: token.text } : token,
+  );
+
 /**
- * Coloured code with a copy button (docs/website-design.md 6.5): no header bar, no language
- * label. The colours are the `--docs-code-*` roles in styles.scss.
+ * `el-code-block` with the site's highlighter and colours (docs/website-design.md 6.5): no
+ * header bar, no language label. The colours are the `--docs-code-*` roles in styles.scss.
  */
 @Component({
   selector: 'app-code-block',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ElButton],
-  templateUrl: './code-block.html',
+  imports: [ElCodeBlock],
+  template: `<el-code-block
+    class="docs-code-block"
+    [code]="code()"
+    [language]="language()"
+    [highlighter]="highlighter"
+  />`,
   styleUrl: './code-block.scss',
 })
 export class CodeBlock {
@@ -27,36 +32,5 @@ export class CodeBlock {
   /** A hint for the colours. `text` turns them off; the rest is read from the code. */
   readonly language = input('');
 
-  protected readonly tokens = computed(() =>
-    highlight(this.code(), this.language()),
-  );
-  protected readonly copied = signal(false);
-  /**
-   * The code is wider or taller than its box, so the keyboard has to reach it. The box is then a
-   * named `group`, not a `region`: a page has many code blocks, and landmarks need unique names.
-   */
-  protected readonly scrolls = signal(false);
-
-  private readonly pre = viewChild.required<ElementRef<HTMLElement>>('pre');
-
-  constructor() {
-    afterRenderEffect((onCleanup) => {
-      this.tokens();
-      const pre = this.pre().nativeElement;
-      const observer = new ResizeObserver(() =>
-        this.scrolls.set(
-          pre.scrollWidth > pre.clientWidth ||
-            pre.scrollHeight > pre.clientHeight,
-        ),
-      );
-      observer.observe(pre);
-      onCleanup(() => observer.disconnect());
-    });
-  }
-
-  protected async copy(): Promise<void> {
-    await navigator.clipboard.writeText(this.code());
-    this.copied.set(true);
-    setTimeout(() => this.copied.set(false), 2000);
-  }
+  protected readonly highlighter = docsHighlighter;
 }

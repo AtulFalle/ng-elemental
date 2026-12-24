@@ -13,7 +13,12 @@
   }
   <span class="el-menu-item__label"><ng-content /></span>
   @if (shortcut()) {
-    <kbd class="el-menu-item__shortcut">{{ shortcut() }}</kbd>
+    <el-kbd
+      class="el-menu-item__shortcut"
+      variant="plain"
+      size="sm"
+      [keys]="shortcut()"
+    />
   }
   @if (isSubmenuTrigger()) {
     <el-icon class="el-menu-item__chevron" [icon]="chevronRightIcon" size="sm" />

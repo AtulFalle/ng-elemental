@@ -18,7 +18,7 @@ import {
   elIconChevronLeft,
   elIconChevronRight,
 } from '../icon/icons';
-import { ElCalendar } from './calendar';
+import { ElCalendar } from '../calendar/calendar';
 import {
   ElDateFields,
   type ElDateFieldsBound,
@@ -38,7 +38,7 @@ import {
   type ElDatePickerError,
   type ElDatePickerSize,
   type ElDateRange,
-} from './date';
+} from '../calendar/date';
 
 let nextDateRangePickerId = 0;
 
@@ -61,7 +61,7 @@ interface ElDateRangeDraft {
   readonly endText: string | null;
 }
 
-export type { ElDateRange } from './date';
+export type { ElDateRange } from '../calendar/date';
 
 @Component({
   selector: 'el-date-range-picker',

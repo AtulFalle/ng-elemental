@@ -9,7 +9,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { ElInput } from '../input/input';
-import { isDayDisabled, pad2, readDateEntry, splitDateText } from './date';
+import { isDayDisabled, pad2, readDateEntry, splitDateText } from '../calendar/date';
 
 /** Which field row an entry came from. */
 export type ElDateFieldsBound = 'date' | 'start' | 'end';

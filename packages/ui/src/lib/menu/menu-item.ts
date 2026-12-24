@@ -11,13 +11,14 @@ import {
 } from '@angular/core';
 import { ElIcon, type ElIconSource } from '../icon/icon';
 import { elIconCheck, elIconChevronRight } from '../icon/icons';
+import { ElKbd } from '../kbd/kbd';
 import { EL_MENU } from './menu.token';
 import type { ElMenuItemType, ElMenuItemVariant } from './menu.token';
 import { ElMenuTrigger } from './menu-trigger';
 
 @Component({
   selector: 'el-menu-item',
-  imports: [ElIcon],
+  imports: [ElIcon, ElKbd],
   templateUrl: './menu-item.html',
   styleUrl: './menu-item.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +56,10 @@ export class ElMenuItem {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly checked = input(false, { transform: booleanAttribute });
   readonly icon = input<ElIconSource>('');
+  /**
+   * Keyboard shortcut shown at the end, drawn by `el-kbd`: `mod+x` is ⌘X on a Mac and
+   * Ctrl+X elsewhere. Screen readers hear the key names.
+   */
   readonly shortcut = input('');
   readonly type = input<ElMenuItemType>('item');
   readonly variant = input<ElMenuItemVariant>('default');

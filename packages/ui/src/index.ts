@@ -21,6 +21,23 @@ export {
   type ElButtonType,
   type ElButtonVariant,
 } from './lib/button/button';
+export {
+  ElButtonGroup,
+  ElButtonGroupBase,
+  toolbarButtons,
+  type ElButtonGroupOrientation,
+} from './lib/button-group/button-group';
+export {
+  ElToggle,
+  EL_TOGGLE_GROUP,
+  type ElToggleGroupApi,
+  type ElToggleSize,
+  type ElToggleVariant,
+} from './lib/toggle/toggle';
+export {
+  ElToggleGroup,
+  type ElToggleGroupValue,
+} from './lib/toggle/toggle-group';
 export { ElLabel, type ElLabelVariant } from './lib/label/label';
 export { ElFormError } from './lib/form-error/form-error';
 export { ElField, type ElFieldLayout } from './lib/field/field';
@@ -112,6 +129,13 @@ export {
   type ElSlideToggleError,
 } from './lib/slide-toggle/slide-toggle';
 export {
+  ElRating,
+  formatRating,
+  ratingFills,
+  type ElRatingError,
+  type ElRatingSize,
+} from './lib/rating/rating';
+export {
   ElRadio,
   ElRadioGroup,
   type ElRadioLabelPosition,
@@ -150,8 +174,12 @@ export {
   type ElSelectError,
 } from './lib/select/select';
 export {
-  ElDatePicker,
   ElCalendar,
+  ElCalendarDay,
+  type ElCalendarDayContext,
+} from './lib/calendar/calendar';
+export {
+  ElDatePicker,
   ElClock,
   ElDateFields,
   type ElDatePickerMode,
@@ -191,6 +219,11 @@ export {
   type ElAccordionValue,
   type ElAccordionHeadingLevel,
 } from './lib/accordion/accordion';
+export {
+  ElCollapsible,
+  ElCollapsibleTrigger,
+  ElCollapsibleContent,
+} from './lib/collapsible/collapsible';
 export { ElProgress, type ElProgressSize } from './lib/progress/progress';
 export { ElProgressCircle } from './lib/progress/progress-circle';
 export {
@@ -216,6 +249,15 @@ export {
   ElKeyValueItem,
   EL_KEY_VALUE_COPIED_MS,
 } from './lib/key-value/key-value-item';
+export {
+  ElCodeBlock,
+  EL_CODE_BLOCK_COPIED_MS,
+  parseCodeLines,
+  splitCodeLines,
+  type ElCodeHighlighter,
+  type ElCodeLines,
+  type ElCodeToken,
+} from './lib/code-block/code-block';
 export { ElCard, type ElCardAppearance, type ElCardSize } from './lib/card/card';
 export {
   ElStat,
@@ -463,6 +505,16 @@ export {
   type ElTooltipPosition,
 } from './lib/tooltip/tooltip';
 export {
+  ElKbd,
+  EL_KBD_PLATFORM,
+  isApplePlatform,
+  parseKeys,
+  type ElKbdKey,
+  type ElKbdPlatform,
+  type ElKbdSize,
+  type ElKbdVariant,
+} from './lib/kbd/kbd';
+export {
   ElMenu,
   ElMenuTrigger,
   ElMenuPanel,
@@ -501,6 +553,7 @@ export { ElHoverCardPanel } from './lib/hover-card/hover-card-panel';
 export {
   ElDialog,
   ElDialogClose,
+  type ElDialogRole,
   type ElDialogSize,
 } from './lib/dialog/dialog';
 export {
@@ -509,6 +562,12 @@ export {
 } from './lib/dialog/dialog.service';
 export { ElDialogRef } from './lib/dialog/dialog-ref';
 export { EL_DIALOG, EL_DIALOG_DATA } from './lib/dialog/dialog.token';
+export {
+  ElConfirmDialog,
+  ElConfirmService,
+  type ElConfirmOptions,
+  type ElConfirmTone,
+} from './lib/confirm/confirm';
 export { ElAlert, type ElAlertColor } from './lib/alert/alert';
 export { ElToast, type ElToastColor } from './lib/toast/toast';
 export { ElToaster, type ElToasterPosition } from './lib/toast/toaster';

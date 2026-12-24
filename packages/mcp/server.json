@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.AtulFalle/ng-elemental",
   "title": "NgElemental",
-  "description": "Search and install copy-paste Angular UI components: source, examples and CLI commands.",
+  "description": "Search and install copy-paste Angular components and icons: source, examples and CLI commands.",
   "repository": {
     "url": "https://github.com/AtulFalle/ng-elemental",
     "source": "github",

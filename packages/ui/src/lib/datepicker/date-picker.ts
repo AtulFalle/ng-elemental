@@ -18,7 +18,7 @@ import {
   ElSegmentedButton,
   ElSegmentedButtonItem,
 } from '../segmented-button/segmented-button';
-import { ElCalendar } from './calendar';
+import { ElCalendar } from '../calendar/calendar';
 import { ElClock } from './clock';
 import { ElDateFields, type ElDateFieldsInvalid } from './date-fields';
 import {
@@ -32,7 +32,7 @@ import {
   type ElDatePickerMode,
   type ElDatePickerSize,
   type ElHourCycle,
-} from './date';
+} from '../calendar/date';
 
 let nextDatePickerId = 0;
 
@@ -48,8 +48,8 @@ export type {
   ElDatePickerMode,
   ElDatePickerSize,
   ElHourCycle,
-} from './date';
-export { ElCalendar } from './calendar';
+} from '../calendar/date';
+export { ElCalendar } from '../calendar/calendar';
 export { ElClock } from './clock';
 export {
   ElDateFields,
@@ -61,7 +61,7 @@ export {
   formatDateTime,
   formatDdMmYyyy,
   formatTime,
-} from './date';
+} from '../calendar/date';
 
 @Component({
   selector: 'el-date-picker',

@@ -41,6 +41,16 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['button'],
   },
   {
+    name: 'button-group',
+    assetGlobs: ['button-group.{ts,scss}'],
+    requiredBasenames: ['button-group'],
+  },
+  {
+    name: 'toggle',
+    assetGlobs: ['toggle.{ts,html,scss}', 'toggle-group.ts', 'toggle.token.ts'],
+    requiredBasenames: ['toggle', 'toggle-group', 'toggle.token'],
+  },
+  {
     name: 'label',
     assetGlobs: ['label.{ts,html,scss}'],
     requiredBasenames: ['label'],
@@ -99,6 +109,11 @@ export const COMPONENT_REGISTRY = [
     name: 'slide-toggle',
     assetGlobs: ['slide-toggle.{ts,html,scss}'],
     requiredBasenames: ['slide-toggle'],
+  },
+  {
+    name: 'rating',
+    assetGlobs: ['rating.{ts,html,scss}'],
+    requiredBasenames: ['rating'],
   },
   {
     name: 'radio',
@@ -206,6 +221,11 @@ export const COMPONENT_REGISTRY = [
     name: 'key-value',
     assetGlobs: ['key-value.{ts,scss}', 'key-value-item.{ts,html,scss}'],
     requiredBasenames: ['key-value', 'key-value-item'],
+  },
+  {
+    name: 'code-block',
+    assetGlobs: ['code-block.{ts,html,scss}'],
+    requiredBasenames: ['code-block'],
   },
   {
     name: 'card',
@@ -461,6 +481,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['tooltip', 'tooltip-bubble'],
   },
   {
+    name: 'kbd',
+    assetGlobs: ['kbd.{ts,html,scss}'],
+    requiredBasenames: ['kbd'],
+  },
+  {
     name: 'menu',
     assetGlobs: [
       'menu.{ts,html,scss}',
@@ -550,6 +575,11 @@ export const COMPONENT_REGISTRY = [
       'dialog.service',
       'dialog-outlet',
     ],
+  },
+  {
+    name: 'confirm',
+    assetGlobs: ['confirm.{ts,html,scss}'],
+    requiredBasenames: ['confirm'],
   },
   {
     name: 'alert',
@@ -658,6 +688,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'collapsible',
+    assetGlobs: ['collapsible.{ts,scss}'],
+    requiredBasenames: ['collapsible'],
+  },
+  {
     name: 'navigation',
     assetGlobs: [
       'navigation.{ts,html,scss}',
@@ -709,18 +744,19 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'calendar',
+    assetGlobs: ['date.ts', 'calendar.{ts,html,scss}'],
+    requiredBasenames: ['date', 'calendar'],
+  },
+  {
     name: 'datepicker',
     assetGlobs: [
-      'date.ts',
-      'calendar.{ts,html,scss}',
       'clock.{ts,html,scss}',
       'date-fields.{ts,html,scss}',
       'date-picker.{ts,html,scss}',
       'date-range-picker.{ts,html,scss}',
     ],
     requiredBasenames: [
-      'date',
-      'calendar',
       'clock',
       'date-fields',
       'date-picker',

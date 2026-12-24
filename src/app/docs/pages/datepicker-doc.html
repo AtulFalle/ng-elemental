@@ -31,7 +31,7 @@
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
           <p>
-            Adds both pickers. They need <code>icon</code>, <code>input</code> for the typed fields and
+            Adds both pickers. They need <a routerLink="/docs/components/calendar"><code>calendar</code></a>, <code>icon</code>, <code>input</code> for the typed fields and
             <code>segmented-button</code> for the AM and PM switch. The CLI adds them.
           </p>
         </ng-template>
@@ -238,11 +238,11 @@
         </tr>
         <tr>
           <td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td>
-          <td>Previous or next month.</td>
+          <td>Same day in the previous or next month; with <kbd>Shift</kbd>, the previous or next year.</td>
         </tr>
         <tr>
           <td><kbd>Home</kbd> / <kbd>End</kbd></td>
-          <td>First or last day of the month.</td>
+          <td>First or last day of the week.</td>
         </tr>
         <tr>
           <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>

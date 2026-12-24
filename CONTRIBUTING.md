@@ -229,7 +229,7 @@ Chromatic runs automatically on PRs that change `packages/ui`, `.storybook`, or 
 
 Story play tests check what a reader sees. Unit tests are for logic and keyboard behaviour that should fail fast, without Storybook. They sit next to the code:
 
-- `*.spec.ts` runs in Node (the `ui` Vitest project). Use it for plain functions such as `datepicker/date.ts` or `applyInputMask`.
+- `*.spec.ts` runs in Node (the `ui` Vitest project). Use it for plain functions such as `calendar/date.ts` or `applyInputMask`.
 - `*.dom.spec.ts` runs components in Angular's `TestBed` in headless Chromium (the `ui-dom` project). Press real keys with the helpers in `packages/ui/src/test/keyboard.ts` (`press`, `settle`, `parkPointer`) and check focus, `aria-*` and the model value. `select`, `autocomplete` and `menu` have examples.
 
 ```sh
