@@ -13,6 +13,7 @@ import {
   input,
   model,
   numberAttribute,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -29,12 +30,21 @@ import {
 import { ElProgress } from '../progress/progress';
 import { ElTableColumn } from './table-column';
 import { ElTableExpand } from './table-expand';
+import { ElTableFilter } from './table-filter';
+import {
+  tableDescribeFilter,
+  tableSetFilter,
+  type ElTableFilters,
+  type ElTableFilterValue,
+  type ElTableQuery,
+} from './table-query';
 import {
   EL_TABLE,
   type ElTableAppearance,
   type ElTableContext,
   type ElTableExpanded,
   type ElTableExpandVariant,
+  type ElTablePin,
   type ElTableSize,
   type ElTableSort,
 } from './table.token';
@@ -51,10 +61,26 @@ export type {
   ElTableContext,
   ElTableExpanded,
   ElTableExpandVariant,
+  ElTablePin,
   ElTableSize,
   ElTableSort,
   ElTableSortDirection,
 } from './table.token';
+export type {
+  ElTableDateRangeFilter,
+  ElTableFilterOption,
+  ElTableFilters,
+  ElTableFilterType,
+  ElTableFilterValue,
+  ElTableQuery,
+  ElTableRangeFilter,
+} from './table-query';
+export {
+  tableApplyQuery,
+  tableFilterIsEmpty,
+  tableSetFilter,
+} from './table-query';
+export { ElTableFilter } from './table-filter';
 export { EL_TABLE } from './table.token';
 export { ElTableColumn } from './table-column';
 export { ElTableHeader } from './table-header';
@@ -63,9 +89,17 @@ export { ElTableExpand } from './table-expand';
 
 @Component({
   selector: 'el-table',
-  imports: [NgTemplateOutlet, ElButton, ElCheckbox, ElIcon, ElEmptyState, ElProgress],
+  imports: [
+    NgTemplateOutlet,
+    ElButton,
+    ElCheckbox,
+    ElIcon,
+    ElEmptyState,
+    ElProgress,
+    ElTableFilter,
+  ],
   templateUrl: './table.html',
-  styleUrls: ['./table.scss', './table-select.scss'],
+  styleUrls: ['./table.scss', './table-select.scss', './table-pinned.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: EL_TABLE, useExisting: ElTable }],
   host: {
@@ -112,6 +146,16 @@ export class ElTable implements ElTableContext {
   readonly selection = model<readonly string[]>([]);
   /** Every row in `selectionTotal` is selected, also those on other pages. */
   readonly allSelected = model(false);
+  /** Active filters by column name. Two-way with `[(filters)]`. */
+  readonly filters = model<ElTableFilters>({});
+  /** Sort and filters together, each time either changes from the header. */
+  readonly queryChange = output<ElTableQuery>();
+
+  /** Sort and filters as one object, to send to a server or pass to `tableApplyQuery`. */
+  readonly query = computed<ElTableQuery>(() => ({
+    sort: this.sort(),
+    filters: this.filters(),
+  }));
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly uid = ElTable.nextId++;
@@ -119,6 +163,11 @@ export class ElTable implements ElTableContext {
   private readonly expandDef = contentChild(ElTableExpand);
   private readonly viewportRef =
     viewChild<ElementRef<HTMLElement>>('viewport');
+  private readonly headRowRef = viewChild<ElementRef<HTMLElement>>('headRow');
+  /** Sticky offsets of pinned cells, by key: `select`, `expand` or a column name. */
+  private readonly pinOffsets = signal<Readonly<Record<string, number>>>({});
+  /** Height of the header row, so a sticky filter row sits under it. */
+  protected readonly headHeight = signal(0);
 
   private readonly scrollTop = signal(0);
   private readonly viewportHeight = signal(0);
@@ -127,14 +176,50 @@ export class ElTable implements ElTableContext {
   /** The rows are wider or taller than the viewport, so the keyboard has to be able to scroll it. */
   protected readonly scrollable = signal(false);
 
+  /** Visible columns: those pinned to the start first, those pinned to the end last. */
   protected readonly columns = computed(() => {
     const hidden = this.hiddenColumns();
-    const all = this.columnsQuery();
-    if (hidden.length === 0) {
-      return all;
-    }
-    return all.filter((column) => !hidden.includes(column.name()));
+    const visible = this.columnsQuery().filter(
+      (column) => !hidden.includes(column.name()),
+    );
+    return [
+      ...visible.filter((column) => column.pinned() === 'start'),
+      ...visible.filter((column) => !column.pinned()),
+      ...visible.filter((column) => column.pinned() === 'end'),
+    ];
   });
+
+  protected readonly hasFilters = computed(() =>
+    this.columns().some((column) => !!column.filter()),
+  );
+
+  /** Name of the last column pinned to the start and of the first pinned to the end: they draw the edge. */
+  protected readonly pinEdges = computed(() => {
+    const columns = this.columns();
+    const starts = columns.filter((column) => column.pinned() === 'start');
+    const ends = columns.filter((column) => column.pinned() === 'end');
+    return new Set([starts[starts.length - 1]?.name(), ends[0]?.name()].filter(Boolean));
+  });
+
+  /** The checkbox and expand columns stay with the first column when it is pinned. */
+  protected readonly pinLeading = computed(
+    () => this.columns()[0]?.pinned() === 'start',
+  );
+
+  protected readonly filterMessage = computed(() => {
+    const filters = this.filters();
+    const parts = this.columnsQuery()
+      .filter((column) => filters[column.name()] !== undefined)
+      .map((column) =>
+        tableDescribeFilter(column.headerText(), filters[column.name()]),
+      );
+    if (parts.length === 0) {
+      return this.filtersTouched() ? 'No filters' : '';
+    }
+    return `Filtered by ${parts.join(', ')}`;
+  });
+
+  private readonly filtersTouched = signal(false);
   protected readonly expandTemplate = computed(
     () => this.expandDef()?.template,
   );
@@ -260,6 +345,7 @@ export class ElTable implements ElTableContext {
     'el-table--sticky': this.stickyHeader(),
     'el-table--virtual': this.virtual(),
     'el-table--fixed': this.hasWidths(),
+    'el-table--filters': this.hasFilters(),
   }));
 
   constructor() {
@@ -270,16 +356,24 @@ export class ElTable implements ElTableContext {
       if (!el || typeof ResizeObserver === 'undefined') {
         return;
       }
-      const measure = () =>
+      const measure = () => {
         this.scrollable.set(
           el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
         );
+        this.measurePins();
+      };
       const observer = new ResizeObserver(measure);
       observer.observe(el);
       if (el.firstElementChild) {
         observer.observe(el.firstElementChild);
       }
       onCleanup(() => observer.disconnect());
+    });
+
+    afterRenderEffect(() => {
+      this.columns();
+      this.selectable();
+      this.measurePins();
     });
 
     afterRenderEffect(() => {
@@ -301,13 +395,64 @@ export class ElTable implements ElTableContext {
     const current = this.sort();
     if (!current || current.name !== name) {
       this.sort.set({ name, direction: 'asc' });
-      return;
-    }
-    if (current.direction === 'asc') {
+    } else if (current.direction === 'asc') {
       this.sort.set({ name, direction: 'desc' });
+    } else {
+      this.sort.set(null);
+    }
+    this.queryChange.emit(this.query());
+  }
+
+  /** Sets one column's filter; an empty value removes it. */
+  setFilter(name: string, value: ElTableFilterValue | undefined): void {
+    this.filtersTouched.set(true);
+    this.filters.set(tableSetFilter(this.filters(), name, value));
+    this.queryChange.emit(this.query());
+  }
+
+  clearFilters(): void {
+    this.filtersTouched.set(true);
+    this.filters.set({});
+    this.queryChange.emit(this.query());
+  }
+
+  /** Inline offset of a pinned cell, or null for a cell that scrolls. */
+  protected pinOffset(key: string, pin: ElTablePin): number | null {
+    return pin ? (this.pinOffsets()[key] ?? 0) : null;
+  }
+
+  private measurePins(): void {
+    const row = this.headRowRef()?.nativeElement;
+    if (!row) {
       return;
     }
-    this.sort.set(null);
+    const cells = Array.from(row.children) as HTMLElement[];
+    const next: Record<string, number> = {};
+    let start = 0;
+    for (const cell of cells) {
+      if (cell.dataset['elPin'] === 'start') {
+        next[cell.dataset['elPinKey'] ?? ''] = start;
+        start += cell.offsetWidth;
+      }
+    }
+    let end = 0;
+    for (const cell of [...cells].reverse()) {
+      if (cell.dataset['elPin'] === 'end') {
+        next[cell.dataset['elPinKey'] ?? ''] = end;
+        end += cell.offsetWidth;
+      }
+    }
+    const current = this.pinOffsets();
+    const keys = Object.keys(next);
+    if (
+      keys.length !== Object.keys(current).length ||
+      keys.some((key) => current[key] !== next[key])
+    ) {
+      this.pinOffsets.set(next);
+    }
+    if (this.headHeight() !== row.offsetHeight) {
+      this.headHeight.set(row.offsetHeight);
+    }
   }
 
   isExpanded(rowId: string): boolean {

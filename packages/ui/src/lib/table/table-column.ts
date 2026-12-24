@@ -8,7 +8,8 @@ import {
 } from '@angular/core';
 import { ElTableCell } from './table-cell-def';
 import { ElTableHeader } from './table-header';
-import type { ElTableAlign } from './table.token';
+import type { ElTableFilterOption, ElTableFilterType } from './table-query';
+import type { ElTableAlign, ElTablePin } from './table.token';
 
 export { ElTableCell } from './table-cell-def';
 export { ElTableHeader } from './table-header';
@@ -32,6 +33,12 @@ export class ElTableColumn {
   readonly sortable = input(false, { transform: booleanAttribute });
   readonly width = input('');
   readonly align = input<ElTableAlign>('start');
+  /** Keeps the column in view while the rows scroll sideways: at the start or the end. */
+  readonly pinned = input<ElTablePin>(null);
+  /** Shows a filter under the header: free text, a choice, a number range or a date range. */
+  readonly filter = input<ElTableFilterType | null>(null);
+  /** The choices for `filter="choice"`. */
+  readonly filterOptions = input<readonly ElTableFilterOption[]>([]);
 
   private readonly headerDef = contentChild(ElTableHeader);
   private readonly cellDef = contentChild(ElTableCell);

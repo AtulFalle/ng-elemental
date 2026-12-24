@@ -16,7 +16,10 @@ import {
   ElTableColumn,
   ElTableExpand,
   ElTableHeader,
+  tableApplyQuery,
   type ElTableExpanded,
+  type ElTableFilters,
+  type ElTableFilterType,
   type ElTableSort,
 } from './table';
 
@@ -541,6 +544,167 @@ export const SelectionVirtual: Story = {
         'true',
       );
       await expect(canvas.getByTestId('virtual-count')).toHaveTextContent('999');
+    });
+  },
+};
+
+const INVOICES = [
+  { id: 'INV-2038', customer: 'Northfield Dental', status: 'Paid', amount: 1840, due: '2026-12-02', owner: 'Mara', region: 'North', plan: 'Clinic' },
+  { id: 'INV-2039', customer: 'Harbour & Pike Legal', status: 'Overdue', amount: 4250, due: '2026-12-05', owner: 'Ilya', region: 'Coast', plan: 'Team' },
+  { id: 'INV-2040', customer: 'Oak Street Bakery', status: 'Sent', amount: 290, due: '2026-12-20', owner: 'Mara', region: 'City', plan: 'Starter' },
+  { id: 'INV-2041', customer: 'Lumen Physio', status: 'Sent', amount: 960, due: '2026-12-31', owner: 'Noor', region: 'City', plan: 'Clinic' },
+  { id: 'INV-2042', customer: 'Brightwater Studio', status: 'Overdue', amount: 1500, due: '2027-01-02', owner: 'Ilya', region: 'Coast', plan: 'Team' },
+];
+
+const INVOICE_FILTERS: Record<string, ElTableFilterType> = {
+  customer: 'text',
+  status: 'choice',
+  amount: 'range',
+  due: 'date-range',
+};
+
+@Component({
+  selector: 'el-table-filter-story-host',
+  imports: [ElTable, ElTableColumn],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <el-table
+      [data]="rows()"
+      [(sort)]="sort"
+      [(filters)]="filters"
+      ariaLabel="Invoices"
+    >
+      <el-table-column name="id" label="Invoice" width="7rem" />
+      <el-table-column name="customer" label="Customer" filter="text" sortable />
+      <el-table-column
+        name="status"
+        label="Status"
+        filter="choice"
+        width="8rem"
+        [filterOptions]="statusOptions"
+      />
+      <el-table-column name="amount" label="Amount" filter="range" align="end" width="11rem" sortable />
+      <el-table-column name="due" label="Due" filter="date-range" width="18rem" />
+    </el-table>
+    <pre data-testid="query">{{ queryText() }}</pre>
+  `,
+})
+class TableFilterStoryHost {
+  protected readonly sort = signal<ElTableSort>(null);
+  protected readonly filters = signal<ElTableFilters>({});
+  protected readonly statusOptions = ['Paid', 'Sent', 'Overdue'].map((value) => ({
+    value,
+    label: value,
+  }));
+  protected readonly rows = computed(() =>
+    tableApplyQuery(INVOICES, { sort: this.sort(), filters: this.filters() }, INVOICE_FILTERS),
+  );
+  protected readonly queryText = computed(() =>
+    JSON.stringify({ sort: this.sort(), filters: this.filters() }),
+  );
+}
+
+/** Filters under the headers: text, a choice, a number range and a date range. */
+export const Filters: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [TableFilterStoryHost] },
+    template: `<el-table-filter-story-host />`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const rowCount = () => canvasElement.querySelectorAll('tbody tr.el-table__row:not(.el-table__row--status)').length;
+
+    await step('A text filter narrows the rows and is announced', async () => {
+      await userEvent.type(canvas.getByRole('searchbox', { name: 'Filter Customer' }), 'oak');
+      await expect(rowCount()).toBe(1);
+      await expect(canvas.getByText('Filtered by Customer: oak')).toHaveAttribute('role', 'status');
+      await userEvent.clear(canvas.getByRole('searchbox', { name: 'Filter Customer' }));
+      await expect(rowCount()).toBe(5);
+    });
+
+    await step('A choice filter', async () => {
+      await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Filter Status' }), 'Overdue');
+      await expect(rowCount()).toBe(2);
+      await expect(canvas.getByRole('combobox', { name: 'Filter Status' }).closest('el-table-filter')).toHaveClass('el-table-filter--active');
+    });
+
+    await step('A number range, and sort and filters in one object', async () => {
+      await userEvent.type(canvas.getByRole('spinbutton', { name: 'Amount, at least' }), '2000');
+      await expect(rowCount()).toBe(1);
+      await userEvent.click(canvas.getByRole('button', { name: 'Amount' }));
+      await expect(canvas.getByTestId('query')).toHaveTextContent(
+        '{"sort":{"name":"amount","direction":"asc"},"filters":{"status":"Overdue","amount":{"min":2000,"max":null}}}',
+      );
+    });
+  },
+};
+
+@Component({
+  selector: 'el-table-pinned-story-host',
+  imports: [ElTable, ElTableColumn],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="max-width: 32rem; height: 16rem; display: grid">
+      <el-table [data]="rows" stickyHeader selectable ariaLabel="Pinned invoices">
+        <el-table-column name="id" label="Invoice" width="7rem" pinned="start" />
+        <el-table-column name="customer" label="Customer" width="14rem" filter="text" />
+        <el-table-column name="owner" label="Owner" width="8rem" />
+        <el-table-column name="region" label="Region" width="8rem" />
+        <el-table-column name="plan" label="Plan" width="8rem" />
+        <el-table-column name="due" label="Due" width="8rem" />
+        <el-table-column name="amount" label="Amount" width="7rem" align="end" pinned="end" />
+      </el-table>
+    </div>
+  `,
+})
+class TablePinnedStoryHost {
+  protected readonly rows = [...INVOICES, ...INVOICES, ...INVOICES].map((row, i) => ({
+    ...row,
+    id: `${row.id}-${i}`,
+  }));
+}
+
+/** The invoice number and the checkbox stay at the start and the amount at the end while the rest scrolls. */
+export const PinnedColumns: Story = {
+  name: 'Pinned columns',
+  render: () => ({
+    moduleMetadata: { imports: [TablePinnedStoryHost] },
+    template: `<el-table-pinned-story-host />`,
+  }),
+  play: async ({ canvasElement, step }) => {
+    const viewport = canvasElement.querySelector('.el-table__viewport') as HTMLElement;
+    const head = () => canvasElement.querySelector('thead th[data-el-pin-key="id"]') as HTMLElement;
+    const amount = () => canvasElement.querySelector('thead th[data-el-pin-key="amount"]') as HTMLElement;
+
+    await step('Pinned cells stay in view while the rows scroll sideways', async () => {
+      const before = head().getBoundingClientRect().left;
+      viewport.scrollLeft = 200;
+      viewport.scrollTop = 120;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await expect(Math.round(head().getBoundingClientRect().left)).toBe(Math.round(before));
+      await expect(getComputedStyle(head()).position).toBe('sticky');
+      const box = viewport.getBoundingClientRect();
+      await expect(Math.round(amount().getBoundingClientRect().right)).toBeLessThanOrEqual(Math.round(box.right));
+      await expect(Math.round(head().getBoundingClientRect().top)).toBe(Math.round(box.top));
+    });
+  },
+};
+
+/** In right-to-left pages, start is on the right. */
+export const PinnedColumnsRtl: Story = {
+  name: 'Pinned columns, right to left',
+  render: () => ({
+    moduleMetadata: { imports: [TablePinnedStoryHost] },
+    template: `<div dir="rtl"><el-table-pinned-story-host /></div>`,
+  }),
+  play: async ({ canvasElement, step }) => {
+    await step('The column pinned to the start sits at the right edge', async () => {
+      const viewport = canvasElement.querySelector('.el-table__viewport') as HTMLElement;
+      const select = canvasElement.querySelector('thead th[data-el-pin-key="select"]') as HTMLElement;
+      viewport.scrollLeft = -200;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const gap = viewport.getBoundingClientRect().right - select.getBoundingClientRect().right;
+      await expect(viewport.scrollLeft).toBeLessThan(0);
+      await expect(Math.abs(gap)).toBeLessThanOrEqual(1);
     });
   },
 };

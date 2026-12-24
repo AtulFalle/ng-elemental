@@ -650,6 +650,21 @@
             "output": "registry/table"
           },
           {
+            "glob": "table-pinned.scss",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
+            "glob": "table-filter.ts",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
+            "glob": "table-query.ts",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
             "glob": "column-selector.{ts,html,scss}",
             "input": "packages/ui/src/lib/column-selector",
             "output": "registry/column-selector"

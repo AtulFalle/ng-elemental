@@ -972,10 +972,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Table',
     description:
-      'Data table with columns, sort, sticky header, expand rows, row selection with bulk actions, and optional virtualization.',
-    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'selection', 'bulk actions'],
+      'Data table with columns, sort, filters, pinned columns, sticky header, expand rows, row selection with bulk actions, and optional virtualization.',
+    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions'],
     selectors: ['el-table', 'el-table-column'],
-    classNames: ['ElTable', 'ElTableColumn', 'ElTableHeader', 'ElTableCell', 'ElTableExpand'],
+    classNames: ['ElTable', 'ElTableColumn', 'ElTableHeader', 'ElTableCell', 'ElTableExpand', 'ElTableFilter'],
     usage: `<el-table [data]="users">
   <el-table-column name="name" label="Name" sortable />
   <el-table-column name="status" label="Status">

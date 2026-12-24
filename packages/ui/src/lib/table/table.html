@@ -37,11 +37,19 @@
       }
       <thead class="el-table__head">
         <tr
+          #headRow
           class="el-table__row el-table__row--head"
           [attr.aria-rowindex]="virtual() ? 1 : null"
         >
           @if (selectable()) {
-            <th class="el-table__select-cell" scope="col">
+            <th
+              class="el-table__select-cell"
+              scope="col"
+              data-el-pin-key="select"
+              [attr.data-el-pin]="pinLeading() ? 'start' : null"
+              [class.el-table__pinned]="pinLeading()"
+              [style.inset-inline-start.px]="pinOffset('select', pinLeading() ? 'start' : null)"
+            >
               <el-checkbox
                 ariaLabel="Select all rows"
                 [checked]="pageAllSelected()"
@@ -52,7 +60,14 @@
             </th>
           }
           @if (canExpand()) {
-            <th class="el-table__expand-cell" scope="col">
+            <th
+              class="el-table__expand-cell"
+              scope="col"
+              data-el-pin-key="expand"
+              [attr.data-el-pin]="pinLeading() ? 'start' : null"
+              [class.el-table__pinned]="pinLeading()"
+              [style.inset-inline-start.px]="pinOffset('expand', pinLeading() ? 'start' : null)"
+            >
               <span class="el-table__sr-only">Expand</span>
             </th>
           }
@@ -60,6 +75,14 @@
             <th
               class="el-table__cell el-table__cell--head"
               scope="col"
+              [attr.data-el-pin]="column.pinned()"
+              [attr.data-el-pin-key]="column.name()"
+              [class.el-table__pinned]="!!column.pinned()"
+              [class.el-table__pinned--edge]="pinEdges().has(column.name())"
+              [class.el-table__pinned--end]="column.pinned() === 'end'"
+              [class.el-table__cell--filtered]="filters()[column.name()] !== undefined"
+              [style.inset-inline-start.px]="column.pinned() === 'start' ? pinOffset(column.name(), 'start') : null"
+              [style.inset-inline-end.px]="column.pinned() === 'end' ? pinOffset(column.name(), 'end') : null"
               [style.width]="column.width() || null"
               [style.text-align]="column.align()"
               [attr.aria-sort]="column.sortable() ? ariaSort(column.name()) : null"
@@ -89,6 +112,47 @@
             </th>
           }
         </tr>
+        @if (hasFilters()) {
+          <tr class="el-table__row el-table__row--filters">
+            @if (selectable()) {
+              <td
+                class="el-table__select-cell"
+                [class.el-table__pinned]="pinLeading()"
+                [style.inset-inline-start.px]="pinOffset('select', pinLeading() ? 'start' : null)"
+                [style.top.px]="stickyHeader() ? headHeight() : null"
+              ></td>
+            }
+            @if (canExpand()) {
+              <td
+                class="el-table__expand-cell"
+                [class.el-table__pinned]="pinLeading()"
+                [style.inset-inline-start.px]="pinOffset('expand', pinLeading() ? 'start' : null)"
+                [style.top.px]="stickyHeader() ? headHeight() : null"
+              ></td>
+            }
+            @for (column of columns(); track column.name()) {
+              <td
+                class="el-table__cell el-table__cell--head el-table__cell--filter"
+                [class.el-table__pinned]="!!column.pinned()"
+                [class.el-table__pinned--edge]="pinEdges().has(column.name())"
+                [class.el-table__pinned--end]="column.pinned() === 'end'"
+                [style.inset-inline-start.px]="column.pinned() === 'start' ? pinOffset(column.name(), 'start') : null"
+                [style.inset-inline-end.px]="column.pinned() === 'end' ? pinOffset(column.name(), 'end') : null"
+                [style.top.px]="stickyHeader() ? headHeight() : null"
+              >
+                @if (column.filter(); as type) {
+                  <el-table-filter
+                    [type]="type"
+                    [label]="column.headerText()"
+                    [options]="column.filterOptions()"
+                    [value]="filters()[column.name()]"
+                    (valueChange)="setFilter(column.name(), $event)"
+                  />
+                }
+              </td>
+            }
+          </tr>
+        }
       </thead>
       <tbody class="el-table__body">
         <tr
@@ -138,7 +202,12 @@
               [class.el-table__row--selected]="selectable() && isSelected(item.id)"
             >
               @if (selectable()) {
-                <td class="el-table__select-cell" (click)="onSelectCellClick($event)">
+                <td
+                  class="el-table__select-cell"
+                  [class.el-table__pinned]="pinLeading()"
+                  [style.inset-inline-start.px]="pinOffset('select', pinLeading() ? 'start' : null)"
+                  (click)="onSelectCellClick($event)"
+                >
                   <el-checkbox
                     [ariaLabel]="selectLabel(item.row)"
                     [checked]="isSelected(item.id)"
@@ -147,7 +216,11 @@
                 </td>
               }
               @if (canExpand()) {
-                <td class="el-table__expand-cell">
+                <td
+                  class="el-table__expand-cell"
+                  [class.el-table__pinned]="pinLeading()"
+                  [style.inset-inline-start.px]="pinOffset('expand', pinLeading() ? 'start' : null)"
+                >
                   <button
                     type="button"
                     class="el-table__expand"
@@ -171,6 +244,11 @@
               @for (column of columns(); track column.name(); let first = $first) {
                 <td
                   class="el-table__cell"
+                  [class.el-table__pinned]="!!column.pinned()"
+                  [class.el-table__pinned--edge]="pinEdges().has(column.name())"
+                  [class.el-table__pinned--end]="column.pinned() === 'end'"
+                  [style.inset-inline-start.px]="column.pinned() === 'start' ? pinOffset(column.name(), 'start') : null"
+                  [style.inset-inline-end.px]="column.pinned() === 'end' ? pinOffset(column.name(), 'end') : null"
                   [attr.id]="first && canExpand() ? rowCellId(item.id) : null"
                   [style.width]="column.width() || null"
                   [style.text-align]="column.align()"
@@ -217,6 +295,9 @@
   <div class="el-table__sr-only" role="status">{{ statusMessage() }}</div>
   @if (selectable()) {
     <div class="el-table__sr-only" role="status">{{ selectionMessage() }}</div>
+  }
+  @if (hasFilters()) {
+    <div class="el-table__sr-only" role="status">{{ filterMessage() }}</div>
   }
   <div class="el-table__footer">
     <ng-content select="el-pagination, [elTableFooter]" />

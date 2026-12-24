@@ -35,6 +35,12 @@ describe('add table e2e', () => {
       expect(tableTs).toContain('readonly selection');
       expect(tableTs).toContain('ElCheckbox');
       expect(existsSync(componentUiPath(tmp, 'table', 'table-select.scss'))).toBe(true);
+      expect(tableTs).toContain('readonly filters');
+      expect(tableTs).toContain('tableApplyQuery');
+      const filterTs = await readFile(componentUiPath(tmp, 'table', 'table-filter.ts'), 'utf8');
+      expect(filterTs).toContain("selector: 'el-table-filter'");
+      const queryTs = await readFile(componentUiPath(tmp, 'table', 'table-query.ts'), 'utf8');
+      expect(queryTs).toContain('export function tableApplyQuery');
       expect(existsSync(componentUiPath(tmp, 'checkbox', 'checkbox.ts'))).toBe(true);
       expect(existsSync(componentUiPath(tmp, 'button', 'button.ts'))).toBe(true);
 
