@@ -31,6 +31,11 @@ describe('add table e2e', () => {
       expect(tableTs).toContain('ElIcon');
       expect(tableTs).toContain('ElEmptyState');
       expect(tableTs).toContain('ElProgress');
+      expect(tableTs).toContain('readonly selectable');
+      expect(tableTs).toContain('readonly selection');
+      expect(tableTs).toContain('ElCheckbox');
+      expect(existsSync(componentUiPath(tmp, 'checkbox', 'checkbox.ts'))).toBe(true);
+      expect(existsSync(componentUiPath(tmp, 'button', 'button.ts'))).toBe(true);
 
       const columnTs = await readFile(
         componentUiPath(tmp, 'table', 'table-column.ts'),

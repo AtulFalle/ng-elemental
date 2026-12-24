@@ -16,6 +16,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ElButton } from '../button/button';
+import { ElCheckbox } from '../checkbox/checkbox';
 import { ElEmptyState } from '../empty-state/empty-state';
 import { ElIcon, type ElIconSource } from '../icon/icon';
 import {
@@ -39,6 +41,7 @@ import {
 import {
   tableCellText,
   tableRowId,
+  tableSelectRange,
   tableVirtualWindow,
 } from './table-virtual';
 
@@ -60,7 +63,7 @@ export { ElTableExpand } from './table-expand';
 
 @Component({
   selector: 'el-table',
-  imports: [NgTemplateOutlet, ElIcon, ElEmptyState, ElProgress],
+  imports: [NgTemplateOutlet, ElButton, ElCheckbox, ElIcon, ElEmptyState, ElProgress],
   templateUrl: './table.html',
   styleUrl: './table.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -93,8 +96,22 @@ export class ElTable implements ElTableContext {
   /** Column names to leave out of the header and rows (see `el-column-selector`). */
   readonly hiddenColumns = input<readonly string[]>([]);
 
+  /** Adds a checkbox column. Selected row ids are in `selection`. */
+  readonly selectable = input(false, { transform: booleanAttribute });
+  /**
+   * Rows in every page, when `data` holds one page of them. Once the whole page is selected,
+   * the bulk bar offers to select all of them and sets `allSelected`.
+   */
+  readonly selectionTotal = input<number | null>(null);
+  /** Names a row's checkbox: "Select Ada Lovelace". Defaults to the text of the first column. */
+  readonly rowLabel = input<((row: object) => string) | null>(null);
+
   readonly sort = model<ElTableSort>(null);
   readonly expanded = model<ElTableExpanded>('');
+  /** Ids (from the `track` field) of the selected rows. Two-way with `[(selection)]`. */
+  readonly selection = model<readonly string[]>([]);
+  /** Every row in `selectionTotal` is selected, also those on other pages. */
+  readonly allSelected = model(false);
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly uid = ElTable.nextId++;
@@ -126,10 +143,72 @@ export class ElTable implements ElTableContext {
     () => !!this.expandTemplate() && !this.virtual(),
   );
 
-  protected readonly colSpan = computed(() => {
-    const n = this.columns().length;
-    return this.canExpand() ? n + 1 : n;
+  protected readonly colSpan = computed(
+    () =>
+      this.columns().length +
+      (this.canExpand() ? 1 : 0) +
+      (this.selectable() ? 1 : 0),
+  );
+
+  private readonly selectedIds = computed(() => new Set(this.selection()));
+
+  /** Ids of the rows in `data`, which is the current page when the table is paged. */
+  private readonly pageIds = computed(() => {
+    const track = this.track();
+    return this.data().map((row, index) => tableRowId(row, index, track));
   });
+
+  private readonly pageSelected = computed(() => {
+    if (this.allSelected()) {
+      return this.pageIds().length;
+    }
+    const selected = this.selectedIds();
+    return this.pageIds().filter((id) => selected.has(id)).length;
+  });
+
+  protected readonly pageAllSelected = computed(
+    () => this.pageIds().length > 0 && this.pageSelected() === this.pageIds().length,
+  );
+
+  protected readonly pageSomeSelected = computed(
+    () => this.pageSelected() > 0 && !this.pageAllSelected(),
+  );
+
+  protected readonly selectedCount = computed(() =>
+    this.allSelected()
+      ? (this.selectionTotal() ?? this.data().length)
+      : this.selection().length,
+  );
+
+  protected readonly showBulkBar = computed(
+    () => this.selectable() && this.selectedCount() > 0,
+  );
+
+  /** "Select all 1,240": shown once the whole page is selected and more rows exist. */
+  protected readonly canSelectTotal = computed(() => {
+    const total = this.selectionTotal();
+    return (
+      total != null &&
+      total > this.selection().length &&
+      !this.allSelected() &&
+      this.pageAllSelected()
+    );
+  });
+
+  protected readonly selectionMessage = computed(() => {
+    const count = this.selectedCount();
+    if (this.allSelected()) {
+      return `All ${this.formatCount(count)} rows selected`;
+    }
+    if (count === 0) {
+      return this.selectionTouched() ? 'No rows selected' : '';
+    }
+    return count === 1 ? '1 row selected' : `${this.formatCount(count)} rows selected`;
+  });
+
+  private readonly selectionTouched = signal(false);
+  private rangeAnchor: number | null = null;
+  private shiftPressed = false;
 
   protected readonly hasWidths = computed(() =>
     this.columns().some((column) => !!column.width()),
@@ -262,6 +341,93 @@ export class ElTable implements ElTableContext {
     this.expanded.set(open);
   }
 
+  isSelected(rowId: string): boolean {
+    return this.allSelected() || this.selectedIds().has(rowId);
+  }
+
+  /** Header checkbox: selects or clears every row in `data`. */
+  toggleAll(checked: boolean): void {
+    const page = this.pageIds();
+    this.selectionTouched.set(true);
+    this.allSelected.set(false);
+    this.rangeAnchor = null;
+    if (checked) {
+      const next = [...this.selection()];
+      for (const id of page) {
+        if (!this.selectedIds().has(id)) {
+          next.push(id);
+        }
+      }
+      this.selection.set(next);
+      return;
+    }
+    const remove = new Set(page);
+    this.selection.set(this.selection().filter((id) => !remove.has(id)));
+  }
+
+  /** Selects or clears one row; with Shift held, every row since the last one clicked. */
+  toggleRow(index: number, rowId: string, checked: boolean): void {
+    const shift = this.shiftPressed;
+    this.shiftPressed = false;
+    this.selectionTouched.set(true);
+    if (this.allSelected()) {
+      this.allSelected.set(false);
+      this.selection.set(this.pageIds().filter((id) => id !== rowId || checked));
+      this.rangeAnchor = index;
+      return;
+    }
+    if (shift && this.rangeAnchor !== null) {
+      this.selection.set(
+        tableSelectRange({
+          ids: this.pageIds(),
+          selection: this.selection(),
+          anchor: this.rangeAnchor,
+          index,
+          checked,
+        }),
+      );
+    } else if (checked) {
+      if (!this.selectedIds().has(rowId)) {
+        this.selection.set([...this.selection(), rowId]);
+      }
+    } else {
+      this.selection.set(this.selection().filter((id) => id !== rowId));
+    }
+    this.rangeAnchor = index;
+  }
+
+  selectTotal(): void {
+    this.selectionTouched.set(true);
+    this.selection.set(this.pageIds());
+    this.allSelected.set(true);
+  }
+
+  clearSelection(): void {
+    this.selectionTouched.set(true);
+    this.selection.set([]);
+    this.allSelected.set(false);
+    this.rangeAnchor = null;
+  }
+
+  /** The click reaches the cell before the checkbox reports its change, so Shift is read here. */
+  protected onSelectCellClick(event: MouseEvent): void {
+    this.shiftPressed = event.shiftKey;
+  }
+
+  protected selectLabel(row: object): string {
+    const custom = this.rowLabel();
+    if (custom) {
+      return `Select ${custom(row)}`;
+    }
+    const first = this.columns()[0];
+    const text = first ? tableCellText(row, first.name()) : '';
+    return text ? `Select ${text}` : 'Select row';
+  }
+
+  protected formatCount(count: number): string {
+    return count.toLocaleString();
+  }
+
   protected cellText(row: object, name: string): string {
     return tableCellText(row, name);
   }
@@ -286,6 +452,8 @@ export class ElTable implements ElTableContext {
   protected rowExpandId(rowId: string): string {
     return `el-table-${this.uid}-expand-${rowId}`;
   }
+
+  protected readonly bulkLabelId = computed(() => `el-table-${this.uid}-bulk`);
 
   /** The first cell of a row names its expand button: "Expand row Ada Lovelace". */
   protected rowCellId(rowId: string): string {

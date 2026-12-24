@@ -1,5 +1,24 @@
 <div [class]="rootClass()">
   <div
+    class="el-table__bulk"
+    role="toolbar"
+    [attr.aria-labelledby]="bulkLabelId()"
+    [hidden]="!showBulkBar()"
+  >
+    <span class="el-table__bulk-count" [id]="bulkLabelId()">
+      {{ allSelected() ? 'All ' + formatCount(selectedCount()) : formatCount(selectedCount()) }} selected
+    </span>
+    @if (canSelectTotal()) {
+      <el-button variant="ghost" size="sm" (click)="selectTotal()">
+        Select all {{ formatCount(selectionTotal() ?? 0) }}
+      </el-button>
+    }
+    <div class="el-table__bulk-actions">
+      <ng-content select="[elTableBulkActions]" />
+    </div>
+    <el-button variant="ghost" size="sm" (click)="clearSelection()">Clear selection</el-button>
+  </div>
+  <div
     #viewport
     class="el-table__viewport"
     [attr.tabindex]="scrollable() ? 0 : null"
@@ -21,6 +40,17 @@
           class="el-table__row el-table__row--head"
           [attr.aria-rowindex]="virtual() ? 1 : null"
         >
+          @if (selectable()) {
+            <th class="el-table__select-cell" scope="col">
+              <el-checkbox
+                ariaLabel="Select all rows"
+                [checked]="pageAllSelected()"
+                [indeterminate]="pageSomeSelected()"
+                [disabled]="showStatus()"
+                (checkedChange)="toggleAll($event)"
+              />
+            </th>
+          }
           @if (canExpand()) {
             <th class="el-table__expand-cell" scope="col">
               <span class="el-table__sr-only">Expand</span>
@@ -105,7 +135,17 @@
               [attr.aria-rowindex]="virtual() ? item.index + 2 : null"
               [class.el-table__row--expanded]="canExpand() && isExpanded(item.id)"
               [class.el-table__row--odd]="item.index % 2 === 1"
+              [class.el-table__row--selected]="selectable() && isSelected(item.id)"
             >
+              @if (selectable()) {
+                <td class="el-table__select-cell" (click)="onSelectCellClick($event)">
+                  <el-checkbox
+                    [ariaLabel]="selectLabel(item.row)"
+                    [checked]="isSelected(item.id)"
+                    (checkedChange)="toggleRow(item.index, item.id, $event)"
+                  />
+                </td>
+              }
               @if (canExpand()) {
                 <td class="el-table__expand-cell">
                   <button
@@ -175,6 +215,9 @@
     </table>
   </div>
   <div class="el-table__sr-only" role="status">{{ statusMessage() }}</div>
+  @if (selectable()) {
+    <div class="el-table__sr-only" role="status">{{ selectionMessage() }}</div>
+  }
   <div class="el-table__footer">
     <ng-content select="el-pagination, [elTableFooter]" />
   </div>

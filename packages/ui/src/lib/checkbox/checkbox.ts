@@ -63,6 +63,8 @@ export class ElCheckbox {
   readonly value = input('');
   readonly inputId = input('');
   readonly tabIndex = input<number | null>(null);
+  /** Names a box that has no visible label, such as a row checkbox in a table. */
+  readonly ariaLabel = input<string>();
 
   /** Fires when focus leaves the control, so forms mark it touched. */
   readonly touch = output<void>();

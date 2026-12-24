@@ -294,6 +294,13 @@ create(event: Event) {
         'tabindex of the native input. Use -1 when a parent widget (a tree row, a list option) manages focus.',
     },
     {
+      name: 'ariaLabel',
+      type: 'string',
+      default: 'undefined',
+      description:
+        'Names a box with no visible label, such as a row checkbox in a table ("Select INV-2001").',
+    },
+    {
       name: 'name',
       type: 'string',
       default: "''",

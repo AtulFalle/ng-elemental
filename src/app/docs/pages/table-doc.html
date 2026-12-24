@@ -46,7 +46,8 @@
           <app-docs-snippet [code]="addCode" />
           <p>
             Needs <code>icon</code> for the sort and expand arrows, <code>progress</code> for the
-            loading row and <code>empty-state</code> for the empty row. The CLI adds them.
+            loading row, <code>empty-state</code> for the empty row, and <code>checkbox</code> and
+            <code>button</code> for row selection. The CLI adds them.
           </p>
         </ng-template>
       </el-tab>
@@ -209,44 +210,37 @@
   <section>
     <h2 id="select-rows-for-a-bulk-action">Select rows for a bulk action</h2>
     <p class="docs-page__section-lead">
-      The table has no selection model. Keep a <code>Set</code> of ids, add a narrow column with an
-      <code>el-checkbox</code> per row, and put a "select all" box in its
-      <code>elTableHeader</code>. Give every checkbox a hidden label, or screen readers announce
-      "checkbox" with no name.
+      <code>selectable</code> adds a checkbox column and <code>[(selection)]</code> holds the ids
+      of the selected rows, read from the <code>track</code> field. Shift + click a second row to
+      select every row in between. While rows are selected, a bar above the table shows the count
+      and the buttons you mark with <code>elTableBulkActions</code>.
     </p>
     <app-docs-example [code]="selectionCode">
       <div class="docs-stack docs-table-demo" appScrollFocus="Table">
-        <el-table [data]="invoices" ariaLabel="Invoices to send reminders for">
-          <el-table-column name="select" width="3rem">
-            <ng-template elTableHeader>
-              <el-checkbox
-                [checked]="allSelected()"
-                [indeterminate]="someSelected()"
-                (checkedChange)="selectAll($event)"
-              >
-                <span class="docs-page__sr-only">Select all invoices</span>
-              </el-checkbox>
-            </ng-template>
-            <ng-template elTableCell let-invoice>
-              <el-checkbox
-                [checked]="selected().has(invoice.id)"
-                (checkedChange)="toggleSelected(invoice.id, $event)"
-              >
-                <span class="docs-page__sr-only">Select {{ invoice.id }}</span>
-              </el-checkbox>
-            </ng-template>
-          </el-table-column>
+        <el-table
+          [data]="selectionPage()"
+          selectable
+          [selectionTotal]="allInvoices.length"
+          [(selection)]="selected"
+          [(allSelected)]="allInvoicesSelected"
+          ariaLabel="Open invoices"
+        >
+          <el-button elTableBulkActions size="sm" variant="outline">Download PDFs</el-button>
+          <el-button elTableBulkActions size="sm">Send reminders</el-button>
           <el-table-column name="id" label="Invoice" width="7rem" />
           <el-table-column name="customer" label="Customer" />
-          <el-table-column name="status" label="Status" width="7rem" />
+          <el-table-column name="due" label="Due" width="7.5rem" />
+          <el-pagination [total]="allInvoices.length" [(page)]="selectionPageIndex" [pageSize]="5" />
         </el-table>
-        <div class="docs-row">
-          <el-button size="sm" [disabled]="selected().size === 0">
-            Send {{ selected().size }} reminder{{ selected().size === 1 ? '' : 's' }}
-          </el-button>
-        </div>
       </div>
     </app-docs-example>
+    <p>
+      The header checkbox selects or clears the rows in <code>data</code>, which is the current
+      page when you page the table yourself. Set <code>selectionTotal</code> to the number of rows
+      in every page: once the whole page is selected, the bar offers "Select all 37" and sets
+      <code>[(allSelected)]</code>, so your bulk action can run on the server for every row.
+      Selection is kept by id, so it also works with <code>virtual</code> and survives sorting.
+    </p>
   </section>
 
   <section>
@@ -303,6 +297,11 @@
         <code>expandedChange</code> (<code>string | string[]</code>): a row was opened or closed. The
         change half of <code>[(expanded)]</code>.
       </li>
+      <li>
+        <code>selectionChange</code> (<code>readonly string[]</code>) and
+        <code>allSelectedChange</code> (<code>boolean</code>): the change halves of
+        <code>[(selection)]</code> and <code>[(allSelected)]</code>.
+      </li>
     </ul>
     <h3>Content</h3>
     <ul>
@@ -321,11 +320,15 @@
         loading content.
       </li>
       <li><code>el-pagination</code> or <code>[elTableFooter]</code>: the footer.</li>
+      <li>
+        <code>[elTableBulkActions]</code>: buttons in the bar that shows while rows are selected.
+      </li>
     </ul>
     <h3>Methods</h3>
     <p>
       <code>toggleSort(name)</code> and <code>toggleExpand(rowId)</code> do what a header or toggle
-      click does. Reach them with a template reference.
+      click does. <code>clearSelection()</code> empties the selection, for example after a bulk
+      action finishes. Reach them with a template reference.
     </p>
   </section>
 
@@ -345,6 +348,15 @@
         Expand toggles are buttons named after the row's first cell, such as "Expand row Ada
         Lovelace", with <code>aria-expanded</code> and <code>aria-controls</code> pointing at the
         detail row.
+      </li>
+      <li>
+        Row checkboxes are named after the row's first cell, such as "Select INV-2001"; pass
+        <code>rowLabel</code> to name them differently. The header checkbox is "Select all rows"
+        and shows the mixed state when only some rows on the page are selected.
+      </li>
+      <li>
+        A status message reads out the selection as it changes: "3 rows selected", "All 37 rows
+        selected", "No rows selected". The bulk bar is a toolbar named by its count.
       </li>
       <li>
         <code>loading</code> sets <code>aria-busy="true"</code> on the table. A status message says
@@ -370,11 +382,15 @@
       <tbody>
         <tr>
           <td><kbd>Tab</kbd></td>
-          <td>Moves through sort buttons, expand toggles and any controls in cells, in reading order.</td>
+          <td>Moves through the bulk bar, sort buttons, checkboxes, expand toggles and any controls in cells, in reading order.</td>
         </tr>
         <tr>
           <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
-          <td>On a sort button: next sort direction. On an expand toggle: opens or closes the row.</td>
+          <td>On a sort button: next sort direction. On an expand toggle: opens or closes the row. On a checkbox: selects or clears the row.</td>
+        </tr>
+        <tr>
+          <td><kbd>Shift</kbd> + <kbd>Space</kbd></td>
+          <td>On a row checkbox: selects or clears every row since the last one you changed.</td>
         </tr>
       </tbody>
     </table>

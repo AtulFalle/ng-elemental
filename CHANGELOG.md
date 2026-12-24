@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Table row selection: `selectable` adds a checkbox column, `[(selection)]` holds the selected row ids and Shift + click selects a range. The header checkbox shows the mixed state, a bar with the count and your `[elTableBulkActions]` buttons shows while rows are selected, and screen readers hear "3 rows selected". `selectionTotal` with `[(allSelected)]` selects every row across pages. Works with `virtual`. `add table` now also copies `checkbox` and `button` (N13).
+- Checkbox: `ariaLabel` names a box with no visible label.
+
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 
 ### Fixed
