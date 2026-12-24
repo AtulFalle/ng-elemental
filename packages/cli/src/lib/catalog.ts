@@ -972,8 +972,8 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Table',
     description:
-      'Data table with columns, sort, filters, pinned columns, sticky header, expand rows, row selection with bulk actions, and optional virtualization.',
-    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions'],
+      'Data table with columns, sort, filters, pinned columns, resizable and reorderable columns with a saved layout, sticky header, expand rows, row selection with bulk actions, and optional virtualization.',
+    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions', 'resize columns', 'reorder columns', 'column layout'],
     selectors: ['el-table', 'el-table-column'],
     classNames: ['ElTable', 'ElTableColumn', 'ElTableHeader', 'ElTableCell', 'ElTableExpand', 'ElTableFilter'],
     usage: `<el-table [data]="users">
@@ -984,7 +984,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     </ng-template>
   </el-table-column>
 </el-table>`,
-    registryDependencies: ['icon', 'empty-state', 'progress', 'checkbox', 'button'],
+    registryDependencies: ['icon', 'empty-state', 'progress', 'checkbox', 'button', 'menu'],
     npmDependencies: [],
     docsPath: '/components/table',
     category: 'components',

@@ -25,12 +25,28 @@ import {
   elIconChevronDown,
   elIconChevronUp,
   elIconInbox,
+  elIconMore,
   elIconSort,
 } from '../icon/icons';
+import {
+  ElMenu,
+  ElMenuItem,
+  ElMenuPanel,
+  ElMenuSeparator,
+  ElMenuTrigger,
+} from '../menu/menu';
 import { ElProgress } from '../progress/progress';
 import { ElTableColumn } from './table-column';
 import { ElTableExpand } from './table-expand';
 import { ElTableFilter } from './table-filter';
+import {
+  TABLE_DEFAULT_COLUMN_WIDTH,
+  tableClampWidth,
+  tableLayoutOrder,
+  tableMoveColumn,
+  tableSameList,
+  type ElTableLayout,
+} from './table-layout';
 import {
   tableDescribeFilter,
   tableSetFilter,
@@ -81,6 +97,8 @@ export {
   tableSetFilter,
 } from './table-query';
 export { ElTableFilter } from './table-filter';
+export type { ElTableLayout } from './table-layout';
+export { tableLayoutOrder, tableMoveColumn } from './table-layout';
 export { EL_TABLE } from './table.token';
 export { ElTableColumn } from './table-column';
 export { ElTableHeader } from './table-header';
@@ -97,9 +115,19 @@ export { ElTableExpand } from './table-expand';
     ElEmptyState,
     ElProgress,
     ElTableFilter,
+    ElMenu,
+    ElMenuItem,
+    ElMenuPanel,
+    ElMenuSeparator,
+    ElMenuTrigger,
   ],
   templateUrl: './table.html',
-  styleUrls: ['./table.scss', './table-select.scss', './table-pinned.scss'],
+  styleUrls: [
+    './table.scss',
+    './table-select.scss',
+    './table-pinned.scss',
+    './table-layout.scss',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: EL_TABLE, useExisting: ElTable }],
   host: {
@@ -110,6 +138,7 @@ export { ElTableExpand } from './table-expand';
 export class ElTable implements ElTableContext {
   protected readonly chevronDownIcon = elIconChevronDown;
   protected readonly inboxIcon = elIconInbox;
+  protected readonly moreIcon = elIconMore;
 
   private static nextId = 0;
 
@@ -148,6 +177,12 @@ export class ElTable implements ElTableContext {
   readonly allSelected = model(false);
   /** Active filters by column name. Two-way with `[(filters)]`. */
   readonly filters = model<ElTableFilters>({});
+  /** Drag the edge of a header, or focus it and press the arrow keys, to change a column's width. */
+  readonly resizable = input(false, { transform: booleanAttribute });
+  /** Drag a header to move its column, or use the column menu. Pinned columns move within their side. */
+  readonly reorderable = input(false, { transform: booleanAttribute });
+  /** Column order, widths and hidden columns as one object to save and load. Two-way with `[(layout)]`. */
+  readonly layout = model<ElTableLayout>({});
   /** Sort and filters together, each time either changes from the header. */
   readonly queryChange = output<ElTableQuery>();
 
@@ -176,18 +211,92 @@ export class ElTable implements ElTableContext {
   /** The rows are wider or taller than the viewport, so the keyboard has to be able to scroll it. */
   protected readonly scrollable = signal(false);
 
-  /** Visible columns: those pinned to the start first, those pinned to the end last. */
-  protected readonly columns = computed(() => {
-    const hidden = this.hiddenColumns();
-    const visible = this.columnsQuery().filter(
-      (column) => !hidden.includes(column.name()),
-    );
-    return [
-      ...visible.filter((column) => column.pinned() === 'start'),
-      ...visible.filter((column) => !column.pinned()),
-      ...visible.filter((column) => column.pinned() === 'end'),
-    ];
+  // Order and hidden columns are read apart from the widths, so resizing a column never touches
+  // the list the rows are rendered from.
+  private readonly layoutOrder = computed(() => this.layout().order, {
+    equal: tableSameList,
   });
+  private readonly layoutHidden = computed(() => this.layout().hidden, {
+    equal: tableSameList,
+  });
+
+  /** Every column name in display order, hidden ones included. */
+  private readonly orderedNames = computed(
+    () =>
+      tableLayoutOrder(
+        this.columnsQuery().map((column) => column.name()),
+        this.layoutOrder(),
+      ),
+    { equal: tableSameList },
+  );
+
+  /** Visible columns: those pinned to the start first, those pinned to the end last. */
+  protected readonly columns = computed(
+    () => {
+      const hidden = new Set([...this.hiddenColumns(), ...(this.layoutHidden() ?? [])]);
+      const byName = new Map(this.columnsQuery().map((column) => [column.name(), column]));
+      const visible = this.orderedNames()
+        .map((name) => byName.get(name))
+        .filter((column): column is ElTableColumn => !!column && !hidden.has(column.name()));
+      return [
+        ...visible.filter((column) => column.pinned() === 'start'),
+        ...visible.filter((column) => !column.pinned()),
+        ...visible.filter((column) => column.pinned() === 'end'),
+      ];
+    },
+    { equal: (a, b) => a.length === b.length && a.every((column, i) => column === b[i]) },
+  );
+
+  /** Width being dragged, kept out of `layout` until the pointer is released. */
+  private readonly draftWidth = signal<{ name: string; width: number } | null>(null);
+
+  /** Widths by column name: saved ones, with the one being dragged on top. */
+  protected readonly widths = computed<Readonly<Record<string, number>>>(() => {
+    const draft = this.draftWidth();
+    const saved = this.layout().widths ?? {};
+    return draft ? { ...saved, [draft.name]: draft.width } : saved;
+  });
+
+  /** A column was resized, so every column gets a width and the table is as wide as their sum. */
+  protected readonly sized = computed(
+    () => this.resizable() && Object.keys(this.widths()).length > 0,
+  );
+
+  /** The last column that is not pinned takes the room that is left, so the table still fills its box. */
+  private readonly fillColumn = computed(() => {
+    const middle = this.columns().filter((column) => !column.pinned());
+    return middle[middle.length - 1]?.name() ?? null;
+  });
+
+  /** Width of a `<col>` in pixels, or null to leave it to the table. */
+  protected colWidth(name: string): number | null {
+    if (!this.sized() || name === this.fillColumn()) {
+      return null;
+    }
+    return this.widths()[name] ?? TABLE_DEFAULT_COLUMN_WIDTH;
+  }
+
+  protected readonly tableWidth = computed(() => {
+    if (!this.sized()) {
+      return null;
+    }
+    const widths = this.widths();
+    const sum = this.columns().reduce(
+      (total, column) => total + (widths[column.name()] ?? TABLE_DEFAULT_COLUMN_WIDTH),
+      0,
+    );
+    const lead = (this.selectable() ? 1 : 0) + (this.canExpand() ? 1 : 0);
+    return lead ? `calc(${sum}px + ${lead * 2.75}rem)` : `${sum}px`;
+  });
+
+  /** The column whose header is being dragged, and where it would land. */
+  private readonly dragName = signal<string | null>(null);
+  protected readonly dropTarget = signal<{ name: string; side: 'before' | 'after' } | null>(null);
+  /** Read out after a column moves or the layout is reset. */
+  protected readonly layoutMessage = signal('');
+  /** Text direction of the table, so arrow keys and drag distances follow it. */
+  protected readonly rtl = signal(false);
+  private resizeStart: { name: string; x: number; width: number; min: number } | null = null;
 
   protected readonly hasFilters = computed(() =>
     this.columns().some((column) => !!column.filter()),
@@ -344,7 +453,8 @@ export class ElTable implements ElTableContext {
     'el-table--striped': this.striped(),
     'el-table--sticky': this.stickyHeader(),
     'el-table--virtual': this.virtual(),
-    'el-table--fixed': this.hasWidths(),
+    'el-table--fixed': this.hasWidths() || this.sized(),
+    'el-table--sized': this.sized(),
     'el-table--filters': this.hasFilters(),
   }));
 
@@ -357,6 +467,7 @@ export class ElTable implements ElTableContext {
         return;
       }
       const measure = () => {
+        this.rtl.set(getComputedStyle(el).direction === 'rtl');
         this.scrollable.set(
           el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
         );
@@ -373,6 +484,7 @@ export class ElTable implements ElTableContext {
     afterRenderEffect(() => {
       this.columns();
       this.selectable();
+      this.widths();
       this.measurePins();
     });
 
@@ -414,6 +526,203 @@ export class ElTable implements ElTableContext {
     this.filtersTouched.set(true);
     this.filters.set({});
     this.queryChange.emit(this.query());
+  }
+
+  /** Moves a column one place back or forward, or to the start or end of its side. */
+  moveColumn(name: string, to: 'back' | 'forward' | 'first' | 'last'): void {
+    const group = this.pinGroup(name);
+    const index = group.indexOf(name);
+    if (index < 0) {
+      return;
+    }
+    const targetIndex =
+      to === 'back' ? index - 1 : to === 'forward' ? index + 1 : to === 'first' ? 0 : group.length - 1;
+    const target = group[targetIndex];
+    if (!target || target === name) {
+      return;
+    }
+    this.placeColumn(name, target, targetIndex < index ? 'before' : 'after');
+  }
+
+  /** Changes a column's width by `delta` pixels and saves it in `layout`. */
+  resizeColumn(name: string, delta: number): void {
+    const column = this.columnsQuery().find((item) => item.name() === name);
+    if (!column) {
+      return;
+    }
+    const widths = this.seedWidths();
+    const width = tableClampWidth((widths[name] ?? TABLE_DEFAULT_COLUMN_WIDTH) + delta, column.minWidth());
+    this.layout.set({ ...this.layout(), widths: { ...widths, [name]: width } });
+  }
+
+  /** Clears order, widths and hidden columns. */
+  resetLayout(): void {
+    this.layout.set({});
+    this.layoutMessage.set('Columns reset');
+  }
+
+  protected resetWidth(name: string): void {
+    const widths = { ...(this.layout().widths ?? {}) };
+    delete widths[name];
+    const next = { ...this.layout(), widths };
+    if (Object.keys(widths).length === 0) {
+      delete (next as { widths?: unknown }).widths;
+    }
+    this.layout.set(next);
+  }
+
+  /** Names of the visible columns on the same side as `name`: pinned to the start, not pinned, or to the end. */
+  protected pinGroup(name: string): string[] {
+    const columns = this.columns();
+    const pin = columns.find((column) => column.name() === name)?.pinned() ?? null;
+    return columns.filter((column) => column.pinned() === pin).map((column) => column.name());
+  }
+
+  protected canMove(name: string, to: 'back' | 'forward'): boolean {
+    const group = this.pinGroup(name);
+    const index = group.indexOf(name);
+    return to === 'back' ? index > 0 : index >= 0 && index < group.length - 1;
+  }
+
+  protected columnWidth(name: string): number {
+    return this.widths()[name] ?? 0;
+  }
+
+  protected onResizeKeydown(event: KeyboardEvent, name: string): void {
+    const step = event.shiftKey ? 64 : 16;
+    const forward = this.rtl() ? 'ArrowLeft' : 'ArrowRight';
+    const back = this.rtl() ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key === forward) {
+      this.resizeColumn(name, step);
+    } else if (event.key === back) {
+      this.resizeColumn(name, -step);
+    } else if (event.key === 'Home') {
+      this.resizeColumn(name, -Infinity);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  }
+
+  protected onResizeStart(event: PointerEvent, name: string): void {
+    const column = this.columnsQuery().find((item) => item.name() === name);
+    if (!column || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const widths = this.seedWidths();
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    this.resizeStart = {
+      name,
+      x: event.clientX,
+      width: widths[name] ?? TABLE_DEFAULT_COLUMN_WIDTH,
+      min: column.minWidth(),
+    };
+  }
+
+  protected onResizeMove(event: PointerEvent): void {
+    const start = this.resizeStart;
+    if (!start) {
+      return;
+    }
+    const delta = (event.clientX - start.x) * (this.rtl() ? -1 : 1);
+    this.draftWidth.set({ name: start.name, width: tableClampWidth(start.width + delta, start.min) });
+  }
+
+  protected onResizeEnd(): void {
+    const start = this.resizeStart;
+    const draft = this.draftWidth();
+    this.resizeStart = null;
+    if (!start || !draft) {
+      this.draftWidth.set(null);
+      return;
+    }
+    this.layout.set({
+      ...this.layout(),
+      widths: { ...(this.layout().widths ?? {}), [draft.name]: draft.width },
+    });
+    this.draftWidth.set(null);
+  }
+
+  protected onHeaderDragStart(event: DragEvent, name: string): void {
+    if (!this.reorderable() || this.resizeStart) {
+      event.preventDefault();
+      return;
+    }
+    this.dragName.set(name);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', name);
+    }
+  }
+
+  protected onHeaderDragOver(event: DragEvent, name: string): void {
+    const dragged = this.dragName();
+    if (!dragged || dragged === name || !this.pinGroup(dragged).includes(name)) {
+      return;
+    }
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'move';
+    }
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const firstHalf = event.clientX < box.left + box.width / 2;
+    const side = firstHalf !== this.rtl() ? 'before' : 'after';
+    const current = this.dropTarget();
+    if (current?.name !== name || current.side !== side) {
+      this.dropTarget.set({ name, side });
+    }
+  }
+
+  protected onHeaderDrop(event: DragEvent): void {
+    const dragged = this.dragName();
+    const target = this.dropTarget();
+    event.preventDefault();
+    this.onHeaderDragEnd();
+    if (dragged && target) {
+      this.placeColumn(dragged, target.name, target.side);
+    }
+  }
+
+  protected onHeaderDragEnd(): void {
+    this.dragName.set(null);
+    this.dropTarget.set(null);
+  }
+
+  protected dropSide(name: string): 'before' | 'after' | null {
+    const target = this.dropTarget();
+    return target?.name === name ? target.side : null;
+  }
+
+  private placeColumn(name: string, target: string, side: 'before' | 'after'): void {
+    const order = tableMoveColumn(this.orderedNames(), name, target, side);
+    this.layout.set({ ...this.layout(), order });
+    const group = this.pinGroup(name);
+    const label = this.columnsQuery().find((column) => column.name() === name)?.headerText() ?? name;
+    this.layoutMessage.set(`${label} moved to position ${group.indexOf(name) + 1} of ${group.length}`);
+  }
+
+  /**
+   * Before the first resize the browser lays the columns out. Their current widths are measured
+   * once and saved, so sizing one column does not make the others jump.
+   */
+  private seedWidths(): Readonly<Record<string, number>> {
+    const saved = this.layout().widths ?? {};
+    const row = this.headRowRef()?.nativeElement;
+    const missing = this.columns().filter((column) => saved[column.name()] === undefined);
+    if (!row || missing.length === 0) {
+      return saved;
+    }
+    const next: Record<string, number> = { ...saved };
+    for (const column of missing) {
+      const cell = row.querySelector<HTMLElement>(
+        `:scope > th[data-el-pin-key="${CSS.escape(column.name())}"]`,
+      );
+      next[column.name()] = Math.round(cell?.offsetWidth || TABLE_DEFAULT_COLUMN_WIDTH);
+    }
+    this.layout.set({ ...this.layout(), widths: next });
+    return next;
   }
 
   /** Inline offset of a pinned cell, or null for a cell that scrolls. */

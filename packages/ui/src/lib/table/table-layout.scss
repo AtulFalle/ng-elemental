@@ -1,0 +1,111 @@
+// Resizing and moving columns, kept apart from table.scss so each stylesheet stays under the
+// 4 kB budget.
+.el-table__head-content,
+.el-table__head-label {
+  display: contents;
+}
+
+.el-table__head-content--menu {
+  display: flex;
+  align-items: center;
+  gap: var(--el-space-1);
+
+  .el-table__head-label {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+// The table is as wide as its columns once one is sized, and never narrower than its box.
+.el-table--sized .el-table__table {
+  min-width: 100%;
+}
+
+.el-table--sized .el-table__body .el-table__cell:not(.el-table__pinned--edge),
+.el-table--sized .el-table__head-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.el-table__col--lead {
+  width: 2.75rem;
+}
+
+.el-table__column-menu-trigger {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--el-radius-sm);
+  background: transparent;
+  color: var(--el-color-on-surface-variant);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--el-color-hover);
+    color: var(--el-color-on-surface);
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: calc(var(--el-border-width-thick) * -1);
+  }
+}
+
+.el-table__cell--head[draggable='true'] {
+  cursor: grab;
+}
+
+.el-table__cell--drop-before::before,
+.el-table__cell--drop-after::before {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--el-border-width-thick);
+  background: var(--el-color-primary);
+  content: '';
+}
+
+.el-table__cell--drop-after::before {
+  inset-inline: auto 0;
+}
+
+// A wide, invisible grip over the edge of the header, with a line that shows on hover and focus.
+.el-table__resize {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 0.5rem;
+  cursor: col-resize;
+  touch-action: none;
+
+  &::after {
+    position: absolute;
+    inset-block: 0.5rem;
+    inset-inline-start: calc(50% - var(--el-border-width));
+    width: var(--el-border-width-thick);
+    border-radius: var(--el-radius-full);
+    background: transparent;
+    content: '';
+  }
+
+  &:hover::after {
+    background: var(--el-color-outline);
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: calc(var(--el-border-width-thick) * -1);
+
+    &::after {
+      inset-block: 0;
+      background: var(--el-color-primary);
+    }
+  }
+}

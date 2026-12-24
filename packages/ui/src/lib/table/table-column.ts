@@ -5,6 +5,7 @@ import {
   computed,
   contentChild,
   input,
+  numberAttribute,
 } from '@angular/core';
 import { ElTableCell } from './table-cell-def';
 import { ElTableHeader } from './table-header';
@@ -39,6 +40,10 @@ export class ElTableColumn {
   readonly filter = input<ElTableFilterType | null>(null);
   /** The choices for `filter="choice"`. */
   readonly filterOptions = input<readonly ElTableFilterOption[]>([]);
+  /** Narrowest width, in pixels, when the table is `resizable`. */
+  readonly minWidth = input(64, { transform: numberAttribute });
+  /** Set to `false` to keep this column's width when the table is `resizable`. */
+  readonly resizable = input(true, { transform: booleanAttribute });
 
   private readonly headerDef = contentChild(ElTableHeader);
   private readonly cellDef = contentChild(ElTableCell);
