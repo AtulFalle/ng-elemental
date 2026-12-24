@@ -141,6 +141,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `input-group` | `el-input-group` | `ElInputGroup`, `ElInputGroupAddon` |
 | `number-input` | `el-number-input` | `ElNumberInput` |
 | `otp-input` | `el-otp-input` | `ElOtpInput` |
+| `password-input` | `el-password-input` | `ElPasswordInput` |
 | `textarea` | `el-textarea` | `ElTextarea` |
 | `checkbox` | `el-checkbox` | `ElCheckbox` |
 | `slide-toggle` | `el-slide-toggle` | `ElSlideToggle` |

@@ -76,6 +76,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['otp-input'],
   },
   {
+    name: 'password-input',
+    assetGlobs: ['password-input.{ts,html,scss}'],
+    requiredBasenames: ['password-input'],
+  },
+  {
     name: 'textarea',
     assetGlobs: ['textarea.{ts,html,scss}'],
     requiredBasenames: ['textarea'],

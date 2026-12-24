@@ -100,6 +100,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/otp-input-doc').then((m) => m.OtpInputDocPage),
       },
       {
+        path: 'components/password-input',
+        loadComponent: () =>
+          import('./docs/pages/password-input-doc').then(
+            (m) => m.PasswordInputDocPage,
+          ),
+      },
+      {
         path: 'components/textarea',
         loadComponent: () =>
           import('./docs/pages/textarea-doc').then((m) => m.TextareaDocPage),

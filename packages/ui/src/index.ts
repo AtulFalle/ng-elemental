@@ -69,6 +69,13 @@ export {
   type ElOtpCharacters,
 } from './lib/otp-input/otp-input';
 export {
+  EL_PASSWORD_STRENGTH_LABELS,
+  ElPasswordInput,
+  type ElPasswordAutocomplete,
+  type ElPasswordInputError,
+  type ElPasswordInputSize,
+} from './lib/password-input/password-input';
+export {
   ElTextarea,
   clampTextareaHeight,
   type ElTextareaResize,
