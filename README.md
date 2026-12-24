@@ -294,6 +294,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 
 **Form controls**
 `icon` · `button` · `label` · `form-error` · `field` · `input` · `input-group` · `textarea` · `checkbox` · `slide-toggle` · `radio` · `rating` · `select` · `autocomplete` · `datepicker` · `segmented-button` · `filter-bar`
+`icon` · `button` · `label` · `form-error` · `field` · `input` · `input-group` · `number-input` · `otp-input` · `password-input` · · `textarea` · `tag-input` · `checkbox` · `slide-toggle` · `radio` · `select` · `autocomplete` · `datepicker` · `segmented-button` · `filter-bar`
 
 **Data display**
 `chip` · `badge` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `stat` · `chart` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment` · `chat`

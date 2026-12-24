@@ -53,12 +53,43 @@ export {
   ElInputGroupAddon,
 } from './lib/input-group/input-group';
 export {
+  clampNumber,
+  ElNumberInput,
+  type ElNumberInputError,
+  type ElNumberInputSize,
+  numberSeparators,
+  parseLocaleNumber,
+  roundTo,
+  stepNumber,
+} from './lib/number-input/number-input';
+export {
+  cleanOtp,
+  ElOtpInput,
+  type ElOtpInputError,
+  type ElOtpCharacters,
+} from './lib/otp-input/otp-input';
+export {
+  EL_PASSWORD_STRENGTH_LABELS,
+  ElPasswordInput,
+  type ElPasswordAutocomplete,
+  type ElPasswordInputError,
+  type ElPasswordInputSize,
+} from './lib/password-input/password-input';
+export {
   ElTextarea,
   clampTextareaHeight,
   type ElTextareaResize,
   type ElTextareaSize,
   type ElTextareaError,
 } from './lib/textarea/textarea';
+export {
+  ElTagInput,
+  splitTags,
+  type ElTagInputError,
+  type ElTagRejected,
+  type ElTagRejectReason,
+  type ElTagValidator,
+} from './lib/tag-input/tag-input';
 export {
   ElAutocomplete,
   ElAutocompleteEmpty,
@@ -225,6 +256,12 @@ export {
   type ElSparklineType,
 } from './lib/chart/sparkline';
 export {
+  ElDonutChart,
+  type ElDonutFormat,
+  type ElDonutSlice,
+} from './lib/chart/donut-chart';
+export { ElGauge, type ElGaugeFormat } from './lib/chart/gauge';
+export {
   areaPath,
   bandIndexAt,
   bandScale,
@@ -364,6 +401,11 @@ export {
   ElChatMessageAvatar,
   type ElChatMessageStatus,
 } from './lib/chat/chat-message';
+export {
+  ElChatInput,
+  ElChatInputActions,
+  ElChatInputAttachments,
+} from './lib/chat/chat-input';
 export {
   ElFileUpload,
   type ElFileUploadSize,

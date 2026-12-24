@@ -88,9 +88,33 @@ export const appRoutes: Route[] = [
           import('./docs/pages/input-group-doc').then((m) => m.InputGroupDocPage),
       },
       {
+        path: 'components/number-input',
+        loadComponent: () =>
+          import('./docs/pages/number-input-doc').then(
+            (m) => m.NumberInputDocPage,
+          ),
+      },
+      {
+        path: 'components/otp-input',
+        loadComponent: () =>
+          import('./docs/pages/otp-input-doc').then((m) => m.OtpInputDocPage),
+      },
+      {
+        path: 'components/password-input',
+        loadComponent: () =>
+          import('./docs/pages/password-input-doc').then(
+            (m) => m.PasswordInputDocPage,
+          ),
+      },
+      {
         path: 'components/textarea',
         loadComponent: () =>
           import('./docs/pages/textarea-doc').then((m) => m.TextareaDocPage),
+      },
+      {
+        path: 'components/tag-input',
+        loadComponent: () =>
+          import('./docs/pages/tag-input-doc').then((m) => m.TagInputDocPage),
       },
       {
         path: 'components/checkbox',

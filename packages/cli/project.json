@@ -100,9 +100,29 @@
             "output": "registry/input-group"
           },
           {
+            "glob": "number-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/number-input",
+            "output": "registry/number-input"
+          },
+          {
+            "glob": "otp-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/otp-input",
+            "output": "registry/otp-input"
+          },
+          {
+            "glob": "password-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/password-input",
+            "output": "registry/password-input"
+          },
+          {
             "glob": "textarea.{ts,html,scss}",
             "input": "packages/ui/src/lib/textarea",
             "output": "registry/textarea"
+          },
+          {
+            "glob": "tag-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/tag-input",
+            "output": "registry/tag-input"
           },
           {
             "glob": "checkbox.{ts,html,scss}",
@@ -306,6 +326,16 @@
           },
           {
             "glob": "sparkline.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "donut-chart.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "gauge.{ts,html,scss}",
             "input": "packages/ui/src/lib/chart",
             "output": "registry/chart"
           },
@@ -541,6 +571,11 @@
           },
           {
             "glob": "chat-message.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
+          },
+          {
+            "glob": "chat-input.{ts,html,scss}",
             "input": "packages/ui/src/lib/chat",
             "output": "registry/chat"
           },
