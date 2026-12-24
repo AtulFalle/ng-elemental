@@ -80,7 +80,7 @@ The NgElemental CLI and MCP packages are dev-time tools. The copied source has n
 
 ## Five-minute quick start
 
-**Prerequisites:** Angular 21+, Node.js 24+.
+**Prerequisites:** Angular 22+, Node.js 24+.
 
 ```sh
 # 1. Create a new Angular project (skip if you already have one)
@@ -132,7 +132,7 @@ Components use encapsulated SCSS with BEM-style class names and CSS design token
 
 ## Quick start
 
-From any Angular 21+ project:
+From any Angular 22+ project:
 
 ```sh
 npx @ng-elemental/cli init
