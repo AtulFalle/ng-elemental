@@ -80,6 +80,7 @@
     position: sticky;
     inset-inline-start: 0;
     flex: none;
+    box-sizing: content-box;
     min-width: var(--el-code-block-gutter, 2ch);
     margin-inline-start: calc(-1 * var(--el-space-4));
     padding-inline: var(--el-space-4);
@@ -87,6 +88,11 @@
     color: var(--el-color-on-surface-variant);
     text-align: end;
     user-select: none;
+
+    // The bar of a marked line stays on the left edge while the line scrolls.
+    .el-code-block__line--highlighted > & {
+      box-shadow: inherit;
+    }
   }
 
   &__content {
