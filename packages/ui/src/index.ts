@@ -225,6 +225,12 @@ export {
   type ElSparklineType,
 } from './lib/chart/sparkline';
 export {
+  ElDonutChart,
+  type ElDonutFormat,
+  type ElDonutSlice,
+} from './lib/chart/donut-chart';
+export { ElGauge, type ElGaugeFormat } from './lib/chart/gauge';
+export {
   areaPath,
   bandIndexAt,
   bandScale,
@@ -364,6 +370,11 @@ export {
   ElChatMessageAvatar,
   type ElChatMessageStatus,
 } from './lib/chat/chat-message';
+export {
+  ElChatInput,
+  ElChatInputActions,
+  ElChatInputAttachments,
+} from './lib/chat/chat-input';
 export {
   ElFileUpload,
   type ElFileUploadSize,

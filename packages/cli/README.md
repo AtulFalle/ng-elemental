@@ -157,7 +157,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `key-value` | `el-key-value`, `el-key-value-item` | `ElKeyValue`, `ElKeyValueItem` |
 | `card` | `el-card` | `ElCard` |
 | `stat` | `el-stat` | `ElStat` |
-| `chart` | `el-chart`, `el-chart-legend`, `el-chart-tooltip`, `el-chart-table`, `el-sparkline` | `ElChart`, `ElChartLegend`, `ElChartTooltip`, `ElChartTable`, `ElSparkline` |
+| `chart` | `el-chart`, `el-chart-legend`, `el-chart-tooltip`, `el-chart-table`, `el-sparkline`, `el-donut-chart`, `el-gauge` | `ElChart`, `ElChartLegend`, `ElChartTooltip`, `ElChartTable`, `ElSparkline`, `ElDonutChart`, `ElGauge` |
 | `container` | `el-container` | `ElContainer` |
 | `stack` | `el-stack` | `ElStack` |
 | `grid` | `el-grid` | `ElGrid` |
@@ -175,7 +175,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `attachment` | `el-attachment` (+ parts) | `ElAttachment`, … |
 | `image` | `el-image` | `ElImage` |
 | `file-upload` | `el-file-upload` | `ElFileUpload` |
-| `chat` | `el-chat-list`, `el-chat-message`, `[elChatMessageAvatar]`, `[elChatMessageActions]` | `ElChatList`, `ElChatMessage`, `ElChatMessageAvatar`, `ElChatMessageActions` |
+| `chat` | `el-chat-list`, `el-chat-message`, `[elChatMessageAvatar]`, `[elChatMessageActions]`, `el-chat-input`, `[elChatInputAttachments]`, `[elChatInputActions]` | `ElChatList`, `ElChatMessage`, `ElChatMessageAvatar`, `ElChatMessageActions`, `ElChatInput`, `ElChatInputAttachments`, `ElChatInputActions` |
 | `icon` | `el-icon` | `ElIcon` |
 | `overlay` | — (base class and functions; added with dialog, sheet and drawer) | `ElEdgePanel`, `elLockScroll`, `elUnlockScroll` |
 | `motion` | — (services and functions) | `ElMotion`, `provideElMotion`, `elInViewport`, `elRafLoop`, `splitText`, `elSelectionIndicator` |
