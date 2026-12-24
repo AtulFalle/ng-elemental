@@ -550,6 +550,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'confirm',
+    assetGlobs: ['confirm.{ts,html,scss}'],
+    requiredBasenames: ['confirm'],
+  },
+  {
     name: 'alert',
     assetGlobs: ['alert.{ts,html,scss}'],
     requiredBasenames: ['alert'],

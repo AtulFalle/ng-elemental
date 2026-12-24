@@ -115,6 +115,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Tabs', path: '/docs/components/tabs', group: 'Navigation' },
 
   { label: 'Command', path: '/docs/components/command', group: 'Overlays' },
+  { label: 'Confirm', path: '/docs/components/confirm', group: 'Overlays' },
   { label: 'Dialog', path: '/docs/components/dialog', group: 'Overlays' },
   { label: 'Drawer', path: '/docs/components/drawer', group: 'Overlays' },
   { label: 'Hover Card', path: '/docs/components/hover-card', group: 'Overlays' },

@@ -303,7 +303,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `container` · `stack` · `grid` · `masonry` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`
 
 **Navigation & overlays**
-`tabs` · `stepper` · `accordion` · `menu` · `menubar` · `command` · `popover` · `hover-card` · `dialog` · `sheet` · `drawer` (all three share `overlay`: one scroll lock and the panel base) · `tooltip`
+`tabs` · `stepper` · `accordion` · `menu` · `menubar` · `command` · `popover` · `hover-card` · `dialog` · `confirm` · `sheet` · `drawer` (all three share `overlay`: one scroll lock and the panel base) · `tooltip`
 
 **Feedback**
 `alert` · `toast` · `snackbar` · `empty-state`

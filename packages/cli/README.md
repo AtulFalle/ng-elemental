@@ -217,6 +217,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `popover` | `el-popover`, `el-popover-panel` | `ElPopover`, `ElPopoverPanel`, `ElPopoverTrigger` |
 | `hover-card` | `[elHoverCard]` | `ElHoverCard` |
 | `dialog` | `el-dialog` | `ElDialog`, `ElDialogClose`, `ElDialogService` |
+| `confirm` | `el-confirm-dialog` | `ElConfirmService`, `ElConfirmDialog` |
 | `sheet` | `el-sheet` | `ElSheet`, `ElSheetClose`, `ElSheetService` |
 | `drawer` | `el-drawer` | `ElDrawer`, `ElDrawerClose`, `ElDrawerService` |
 | `alert` | `el-alert` | `ElAlert` |

@@ -493,6 +493,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/dialog-doc').then((m) => m.DialogDocPage),
       },
       {
+        path: 'components/confirm',
+        loadComponent: () =>
+          import('./docs/pages/confirm-doc').then((m) => m.ConfirmDocPage),
+      },
+      {
         path: 'components/sheet',
         loadComponent: () =>
           import('./docs/pages/sheet-doc').then((m) => m.SheetDocPage),
