@@ -1,0 +1,56 @@
+// Row selection: the checkbox column, the bulk bar and selected rows, kept apart from table.scss so
+// each stylesheet stays under the 4 kB budget.
+.el-table__select-cell {
+  box-sizing: border-box;
+  width: 2.75rem;
+  padding: var(--el-table-pad);
+  border-bottom: var(--el-border-width) solid var(--el-color-outline-variant);
+  background: var(--el-color-surface-container);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.el-table__body .el-table__select-cell {
+  background: transparent;
+}
+
+.el-table--sticky .el-table__select-cell:is(th) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.el-table__body .el-table__row:hover .el-table__select-cell {
+  background: var(--el-color-hover);
+}
+
+.el-table__bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--el-space-2);
+  padding: var(--el-space-2) var(--el-space-3);
+  border-bottom: var(--el-border-width) solid var(--el-color-outline-variant);
+  background: var(--el-color-surface-container-low);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.el-table__bulk-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.el-table__bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--el-space-2);
+  margin-inline-start: auto;
+}
+
+.el-table__body .el-table__row--selected:not(:hover) .el-table__cell,
+.el-table__body .el-table__row--selected:not(:hover) .el-table__select-cell {
+  background: var(--el-color-surface-container-high);
+}

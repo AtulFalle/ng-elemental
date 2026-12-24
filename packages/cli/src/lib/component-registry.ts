@@ -387,6 +387,7 @@ export const COMPONENT_REGISTRY = [
       'table-expand.ts',
       'table-virtual.ts',
       'table.token.ts',
+      'table-select.scss',
     ],
     requiredBasenames: [
       'table',
@@ -397,6 +398,7 @@ export const COMPONENT_REGISTRY = [
       'table-virtual',
       'table.token',
     ],
+    requiredFiles: ['table-select.scss'],
   },
   {
     name: 'column-selector',

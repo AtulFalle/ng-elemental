@@ -249,6 +249,7 @@ export class TableDocPage {
   protected readonly manualFilesCode = `ui/table/table.ts
 ui/table/table.html
 ui/table/table.scss
+ui/table/table-select.scss
 ui/table/table-column.ts
 ui/table/table-header.ts
 ui/table/table-cell-def.ts

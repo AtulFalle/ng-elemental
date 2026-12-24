@@ -65,7 +65,7 @@ export { ElTableExpand } from './table-expand';
   selector: 'el-table',
   imports: [NgTemplateOutlet, ElButton, ElCheckbox, ElIcon, ElEmptyState, ElProgress],
   templateUrl: './table.html',
-  styleUrl: './table.scss',
+  styleUrls: ['./table.scss', './table-select.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: EL_TABLE, useExisting: ElTable }],
   host: {
