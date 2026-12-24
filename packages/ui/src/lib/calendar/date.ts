@@ -1,7 +1,7 @@
 export type ElHourCycle = 'h12' | 'h23';
 export type ElDatePickerMode = 'date' | 'time' | 'datetime';
 export type ElDatePickerSize = 'sm' | 'md' | 'lg';
-export type ElCalendarMode = 'single' | 'range';
+export type ElCalendarMode = 'single' | 'multiple' | 'range';
 
 export const YEAR_MIN = 1900;
 export const YEAR_MAX = 2100;
@@ -40,6 +40,14 @@ export function startOfMonth(date: Date): Date {
 
 export function addMonths(date: Date, amount: number): Date {
   return new Date(date.getFullYear(), date.getMonth() + amount, 1);
+}
+
+/** The same day `amount` months away, or the last day of that month if it is shorter. */
+export function addMonthsKeepDay(date: Date, amount: number): Date {
+  const target = new Date(date.getFullYear(), date.getMonth() + amount, 1);
+  const last = daysInMonth(target.getFullYear(), target.getMonth());
+  target.setDate(Math.min(date.getDate(), last));
+  return target;
 }
 
 export function addDays(date: Date, amount: number): Date {

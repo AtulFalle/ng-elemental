@@ -247,6 +247,7 @@
           <p class="examples__text" aria-live="polite">{{ rangeText() }}</p>
         </div>
         <el-calendar
+          [navigation]="false"
           mode="range"
           locale="en-GB"
           [rangeStart]="range().start"

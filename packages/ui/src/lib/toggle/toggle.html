@@ -1,0 +1,18 @@
+<button
+  type="button"
+  class="el-toggle"
+  [class.el-toggle--outline]="variant() === 'outline'"
+  [class.el-toggle--sm]="size() === 'sm'"
+  [class.el-toggle--md]="size() === 'md'"
+  [class.el-toggle--lg]="size() === 'lg'"
+  [class.el-toggle--pressed]="isPressed()"
+  [disabled]="isDisabled()"
+  [attr.aria-pressed]="isPressed()"
+  [attr.aria-label]="ariaLabel() || null"
+  (click)="onClick()"
+>
+  @if (icon()) {
+  <el-icon class="el-toggle__icon" [icon]="icon()" [size]="iconSize()" />
+  }
+  <span class="el-toggle__label"><ng-content /></span>
+</button>

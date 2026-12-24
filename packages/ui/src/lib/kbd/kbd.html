@@ -1,0 +1,9 @@
+<kbd class="el-kbd__keys" aria-hidden="true">
+  @for (key of parsed(); track $index) { @if (!$first && variant() === 'plain'
+  && resolvedPlatform() === 'other') {
+  <span class="el-kbd__joiner">+</span>
+  }
+  <kbd class="el-kbd__key">{{ key.label }}</kbd>
+  }
+</kbd>
+<span class="el-kbd__spoken">{{ spoken() }}</span>

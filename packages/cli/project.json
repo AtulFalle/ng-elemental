@@ -65,6 +65,26 @@
             "output": "registry/button"
           },
           {
+            "glob": "button-group.{ts,scss}",
+            "input": "packages/ui/src/lib/button-group",
+            "output": "registry/button-group"
+          },
+          {
+            "glob": "toggle.{ts,html,scss}",
+            "input": "packages/ui/src/lib/toggle",
+            "output": "registry/toggle"
+          },
+          {
+            "glob": "toggle-group.ts",
+            "input": "packages/ui/src/lib/toggle",
+            "output": "registry/toggle"
+          },
+          {
+            "glob": "toggle.token.ts",
+            "input": "packages/ui/src/lib/toggle",
+            "output": "registry/toggle"
+          },
+          {
             "glob": "label.{ts,html,scss}",
             "input": "packages/ui/src/lib/label",
             "output": "registry/label"
@@ -133,6 +153,11 @@
             "glob": "slide-toggle.{ts,html,scss}",
             "input": "packages/ui/src/lib/slide-toggle",
             "output": "registry/slide-toggle"
+          },
+          {
+            "glob": "rating.{ts,html,scss}",
+            "input": "packages/ui/src/lib/rating",
+            "output": "registry/rating"
           },
           {
             "glob": "radio.{ts,html,scss}",
@@ -283,6 +308,11 @@
             "glob": "key-value-item.{ts,html,scss}",
             "input": "packages/ui/src/lib/key-value",
             "output": "registry/key-value"
+          },
+          {
+            "glob": "code-block.{ts,html,scss}",
+            "input": "packages/ui/src/lib/code-block",
+            "output": "registry/code-block"
           },
           {
             "glob": "card.{ts,html,scss}",
@@ -670,6 +700,11 @@
             "output": "registry/tooltip"
           },
           {
+            "glob": "kbd.{ts,html,scss}",
+            "input": "packages/ui/src/lib/kbd",
+            "output": "registry/kbd"
+          },
+          {
             "glob": "menu.{ts,html,scss}",
             "input": "packages/ui/src/lib/menu",
             "output": "registry/menu"
@@ -813,6 +848,11 @@
             "glob": "dialog-outlet.ts",
             "input": "packages/ui/src/lib/dialog",
             "output": "registry/dialog"
+          },
+          {
+            "glob": "confirm.{ts,html,scss}",
+            "input": "packages/ui/src/lib/confirm",
+            "output": "registry/confirm"
           },
           {
             "glob": "alert.{ts,html,scss}",
@@ -985,6 +1025,11 @@
             "output": "registry/accordion"
           },
           {
+            "glob": "collapsible.{ts,scss}",
+            "input": "packages/ui/src/lib/collapsible",
+            "output": "registry/collapsible"
+          },
+          {
             "glob": "navigation.{ts,html,scss}",
             "input": "packages/ui/src/lib/navigation",
             "output": "registry/navigation"
@@ -1061,13 +1106,13 @@
           },
           {
             "glob": "date.ts",
-            "input": "packages/ui/src/lib/datepicker",
-            "output": "registry/datepicker"
+            "input": "packages/ui/src/lib/calendar",
+            "output": "registry/calendar"
           },
           {
             "glob": "calendar.{ts,html,scss}",
-            "input": "packages/ui/src/lib/datepicker",
-            "output": "registry/datepicker"
+            "input": "packages/ui/src/lib/calendar",
+            "output": "registry/calendar"
           },
           {
             "glob": "clock.{ts,html,scss}",

@@ -1,0 +1,26 @@
+@if (filename()) {
+<div class="el-code-block__header">
+  <span class="el-code-block__filename">{{ filename() }}</span>
+</div>
+}
+<pre
+  #pre
+  class="el-code-block__pre"
+  dir="ltr"
+  [attr.tabindex]="scrolls() ? 0 : null"
+  [attr.role]="scrolls() ? 'group' : null"
+  [attr.aria-label]="scrolls() ? label() : null"
+><code class="el-code-block__code">@for (line of lines(); track line.number) {<span class="el-code-block__line" [class.el-code-block__line--highlighted]="line.highlighted">@if (lineNumbers()) {<span class="el-code-block__number" aria-hidden="true">{{ line.number }}</span>}<span class="el-code-block__content">@for (token of line.tokens; track $index) {@if (token.kind) {<span [class]="tokenClass(token.kind)">{{ token.text }}</span>} @else {{{ token.text }}}}</span></span>}</code></pre>
+@if (copyable()) {
+<el-button
+  class="el-code-block__copy"
+  variant="icon"
+  size="sm"
+  [iconStart]="justCopied() ? checkIcon : copyIcon"
+  [ariaLabel]="copyLabel()"
+  (click)="copy()"
+/>
+}
+<span class="el-code-block__status" aria-live="polite">
+  @if (justCopied()) { Copied }
+</span>
