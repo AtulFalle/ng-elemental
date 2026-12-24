@@ -1,0 +1,55 @@
+<section class="el-sign-up-block" [attr.aria-labelledby]="headingId">
+  <div class="el-sign-up-block__panel">
+    <h1 class="el-sign-up-block__heading" [id]="headingId">{{ heading() }}</h1>
+    <p class="el-sign-up-block__message">{{ message() }}</p>
+
+    @if (failure()) {
+      <el-alert class="el-sign-up-block__alert" color="error">{{ failure() }}</el-alert>
+    }
+
+    <!-- new-password tells password managers to offer a generated password and save it. -->
+    <form
+      class="el-sign-up-block__form"
+      method="post"
+      [formRoot]="details"
+      (submit)="attempted.set(true)"
+    >
+      <el-field label="Full name">
+        <el-input [formField]="details.name" autocomplete="name" />
+      </el-field>
+      <el-field label="Work email">
+        <el-input [formField]="details.email" type="email" autocomplete="username" />
+      </el-field>
+      <el-field label="Password" [description]="'At least ' + minPasswordLength() + ' characters.'">
+        <el-password-input
+          [formField]="details.password"
+          autocomplete="new-password"
+          capsLockHint
+          [strength]="strength()"
+        />
+      </el-field>
+      <!-- el-checkbox doesn't hand its errors to el-field, so the message is passed in. -->
+      <el-field [error]="termsError()">
+        <el-checkbox [formField]="details.terms">
+          I accept the
+          <a class="el-sign-up-block__link" [routerLink]="termsLink()">terms</a>
+          and the
+          <a class="el-sign-up-block__link" [routerLink]="privacyLink()">privacy policy</a>
+        </el-checkbox>
+      </el-field>
+      <el-button
+        class="el-sign-up-block__submit"
+        type="submit"
+        [loading]="details().submitting()"
+        loadingLabel="Creating account"
+      >
+        Create account
+      </el-button>
+    </form>
+
+    <p class="el-sign-up-block__footer">
+      Already have an account?
+      <a class="el-sign-up-block__link" [routerLink]="signInLink()">Sign in</a>
+    </p>
+  </div>
+</section>

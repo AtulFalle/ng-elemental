@@ -1,0 +1,45 @@
+<section class="el-sign-in-block" [attr.aria-labelledby]="headingId">
+  <div class="el-sign-in-block__panel">
+    <h1 class="el-sign-in-block__heading" [id]="headingId">{{ heading() }}</h1>
+    <p class="el-sign-in-block__message">{{ message() }}</p>
+
+    @if (failure()) {
+      <el-alert class="el-sign-in-block__alert" color="error">{{ failure() }}</el-alert>
+    }
+
+    <!-- method="post" and the autocomplete values let password managers fill and save the form. -->
+    <form class="el-sign-in-block__form" method="post" [formRoot]="credentials">
+      <el-field label="Email">
+        <el-input
+          [formField]="credentials.email"
+          type="email"
+          autocomplete="username"
+        />
+      </el-field>
+      <el-field label="Password">
+        <el-password-input
+          [formField]="credentials.password"
+          autocomplete="current-password"
+          capsLockHint
+        />
+      </el-field>
+      <div class="el-sign-in-block__row">
+        <el-checkbox [formField]="credentials.remember">Keep me signed in</el-checkbox>
+        <a class="el-sign-in-block__link" [routerLink]="forgotLink()">Forgot password?</a>
+      </div>
+      <el-button
+        class="el-sign-in-block__submit"
+        type="submit"
+        [loading]="credentials().submitting()"
+        loadingLabel="Signing in"
+      >
+        Sign in
+      </el-button>
+    </form>
+
+    <p class="el-sign-in-block__footer">
+      New here?
+      <a class="el-sign-in-block__link" [routerLink]="signUpLink()">Create an account</a>
+    </p>
+  </div>
+</section>

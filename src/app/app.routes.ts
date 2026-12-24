@@ -319,6 +319,20 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'blocks/sign-in',
+        loadComponent: () =>
+          import('./docs/pages/blocks/sign-in-doc').then(
+            (m) => m.SignInBlockDocPage,
+          ),
+      },
+      {
+        path: 'blocks/sign-up',
+        loadComponent: () =>
+          import('./docs/pages/blocks/sign-up-doc').then(
+            (m) => m.SignUpBlockDocPage,
+          ),
+      },
+      {
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),

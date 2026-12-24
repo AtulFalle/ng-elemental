@@ -1325,6 +1325,16 @@
             "output": "registry/block/not-found"
           },
           {
+            "glob": "sign-in.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/sign-in",
+            "output": "registry/block/sign-in"
+          },
+          {
+            "glob": "sign-up.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/sign-up",
+            "output": "registry/block/sign-up"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

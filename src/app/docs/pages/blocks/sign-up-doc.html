@@ -1,0 +1,86 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Sign up page</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Account sign-up with signal forms: name, email, a new password with a strength
+      meter, and the terms. A message your service ties to a field, such as an email
+      that is taken, shows under that field.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <el-sign-up-block
+      [signUp]="demoSignUp"
+      (signedUp)="signedUp.set($event)"
+      signInLink="/docs/blocks/sign-in"
+      termsLink="/docs/blocks/sign-up"
+      privacyLink="/privacy"
+    />
+  </app-docs-block-preview>
+  <p class="docs-page__section-lead" role="status">
+    @if (signedUp()) {
+      Account created for {{ signedUp() }}.
+    } @else {
+      In the preview, <code>{{ taken }}</code> is already registered.
+    }
+  </p>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass your sign-up call as <code>signUp</code> and navigate on <code>signedUp</code>.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="password-strength">Password strength</h2>
+    <p class="docs-page__section-lead">
+      <code>elPasswordScore</code> gives 0 to 4 from the length and the kinds of
+      characters. It is a rough guide, not a check against leaked passwords. Replace it
+      in your copy with the rules your service enforces.
+    </p>
+    <app-code-block [code]="scoreCode" language="ts" />
+    <p class="docs-page__not-supported">
+      Not supported yet: sign-up with Google or another provider, and confirming the
+      email address. The two-factor and reset password blocks come next.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>Every field has a visible label, and errors show under the field.</li>
+      <li>The strength meter is text as well as a bar, and the password field points at it.</li>
+      <li>The terms and privacy links sit inside the checkbox label and stay reachable with Tab.</li>
+      <li><code>autocomplete="new-password"</code> lets password managers offer a generated password and save it.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens and the
+      <code>--el-font-*</code> fonts. The panel is 24rem wide at most.
+    </p>
+  </section>
+</article>

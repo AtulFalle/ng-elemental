@@ -734,3 +734,14 @@ export {
   ElNotFoundBlock,
   type ElNotFoundLink,
 } from './lib/block/not-found/not-found';
+export {
+  ElSignInBlock,
+  type ElSignInCredentials,
+  type ElSignInResult,
+} from './lib/block/sign-in/sign-in';
+export {
+  ElSignUpBlock,
+  elPasswordScore,
+  type ElSignUpDetails,
+  type ElSignUpResult,
+} from './lib/block/sign-up/sign-up';

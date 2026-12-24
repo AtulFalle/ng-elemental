@@ -889,6 +889,16 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['not-found'],
   },
   {
+    name: 'block/sign-in',
+    assetGlobs: ['sign-in.{ts,html,scss}'],
+    requiredBasenames: ['sign-in'],
+  },
+  {
+    name: 'block/sign-up',
+    assetGlobs: ['sign-up.{ts,html,scss}'],
+    requiredBasenames: ['sign-up'],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],
