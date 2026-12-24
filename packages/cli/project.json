@@ -715,6 +715,11 @@
             "output": "registry/tooltip"
           },
           {
+            "glob": "tour.{ts,html,scss}",
+            "input": "packages/ui/src/lib/tour",
+            "output": "registry/tour"
+          },
+          {
             "glob": "kbd.{ts,html,scss}",
             "input": "packages/ui/src/lib/kbd",
             "output": "registry/kbd"

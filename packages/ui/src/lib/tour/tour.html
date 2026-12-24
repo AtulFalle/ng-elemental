@@ -1,0 +1,45 @@
+@if (current()) {
+<div
+  class="el-tour__highlight"
+  aria-hidden="true"
+  [class.el-tour__highlight--backdrop]="backdrop()"
+  [class.el-tour__highlight--still]="reduced()"
+  [style.transform]="highlightTransform()"
+  [style.width.px]="highlight()?.width ?? 0"
+  [style.height.px]="highlight()?.height ?? 0"
+  [style.visibility]="highlight() ? null : 'hidden'"
+></div>
+} @for (step of current() ? [current()!] : []; track step) {
+<div
+  #cardEl
+  class="el-tour__card"
+  role="dialog"
+  tabindex="-1"
+  [class.el-tour__card--still]="reduced()"
+  [attr.aria-label]="ariaLabel() + ': ' + step.title()"
+  [attr.aria-describedby]="bodyId"
+  [style.left.px]="card()?.left ?? 0"
+  [style.top.px]="card()?.top ?? 0"
+  [class.el-tour__card--measuring]="!card()"
+  (keydown)="onKeydown($event)"
+>
+  <p class="el-tour__count">{{ position().index }} of {{ position().total }}</p>
+  <h2 class="el-tour__title" [id]="titleId">{{ step.title() }}</h2>
+  <div class="el-tour__body" [id]="bodyId">
+    <ng-container [ngTemplateOutlet]="step.content()" />
+  </div>
+  <div class="el-tour__actions">
+    <el-button class="el-tour__skip" variant="ghost" size="sm" (click)="skip()"
+      >{{ skipLabel() }}</el-button
+    >
+    @if (!isFirst()) {
+    <el-button variant="secondary" size="sm" (click)="back()"
+      >{{ backLabel() }}</el-button
+    >
+    }
+    <el-button size="sm" (click)="next()"
+      >{{ isLast() ? doneLabel() : nextLabel() }}</el-button
+    >
+  </div>
+</div>
+}
