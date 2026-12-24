@@ -139,9 +139,14 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `field` | `el-field`, `el-fieldset` | `ElField`, `ElFieldset` |
 | `input` | `el-input` | `ElInput` |
 | `input-group` | `el-input-group` | `ElInputGroup`, `ElInputGroupAddon` |
+| `number-input` | `el-number-input` | `ElNumberInput` |
+| `otp-input` | `el-otp-input` | `ElOtpInput` |
+| `password-input` | `el-password-input` | `ElPasswordInput` |
 | `textarea` | `el-textarea` | `ElTextarea` |
+| `tag-input` | `el-tag-input` | `ElTagInput` |
 | `checkbox` | `el-checkbox` | `ElCheckbox` |
 | `slide-toggle` | `el-slide-toggle` | `ElSlideToggle` |
+| `rating` | `el-rating` | `ElRating` |
 | `radio` | `el-radio-group`, `el-radio` | `ElRadioGroup`, `ElRadio` |
 | `select` | `el-select`, `el-select-item`, `el-select-group` | `ElSelect`, `ElSelectItem`, `ElSelectGroup` |
 | `autocomplete` | `el-autocomplete`, `el-autocomplete-item` | `ElAutocomplete`, `ElAutocompleteItem` |
@@ -156,7 +161,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `key-value` | `el-key-value`, `el-key-value-item` | `ElKeyValue`, `ElKeyValueItem` |
 | `card` | `el-card` | `ElCard` |
 | `stat` | `el-stat` | `ElStat` |
-| `chart` | `el-chart`, `el-chart-legend`, `el-chart-tooltip`, `el-chart-table`, `el-sparkline` | `ElChart`, `ElChartLegend`, `ElChartTooltip`, `ElChartTable`, `ElSparkline` |
+| `chart` | `el-chart`, `el-chart-legend`, `el-chart-tooltip`, `el-chart-table`, `el-sparkline`, `el-donut-chart`, `el-gauge` | `ElChart`, `ElChartLegend`, `ElChartTooltip`, `ElChartTable`, `ElSparkline`, `ElDonutChart`, `ElGauge` |
 | `container` | `el-container` | `ElContainer` |
 | `stack` | `el-stack` | `ElStack` |
 | `grid` | `el-grid` | `ElGrid` |
@@ -174,7 +179,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `attachment` | `el-attachment` (+ parts) | `ElAttachment`, … |
 | `image` | `el-image` | `ElImage` |
 | `file-upload` | `el-file-upload` | `ElFileUpload` |
-| `chat` | `el-chat-list`, `el-chat-message`, `[elChatMessageAvatar]`, `[elChatMessageActions]` | `ElChatList`, `ElChatMessage`, `ElChatMessageAvatar`, `ElChatMessageActions` |
+| `chat` | `el-chat-list`, `el-chat-message`, `[elChatMessageAvatar]`, `[elChatMessageActions]`, `el-chat-input`, `[elChatInputAttachments]`, `[elChatInputActions]` | `ElChatList`, `ElChatMessage`, `ElChatMessageAvatar`, `ElChatMessageActions`, `ElChatInput`, `ElChatInputAttachments`, `ElChatInputActions` |
 | `icon` | `el-icon` | `ElIcon` |
 | `overlay` | — (base class and functions; added with dialog, sheet and drawer) | `ElEdgePanel`, `elLockScroll`, `elUnlockScroll` |
 | `motion` | — (services and functions) | `ElMotion`, `provideElMotion`, `elInViewport`, `elRafLoop`, `splitText`, `elSelectionIndicator` |
@@ -198,6 +203,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `tabs` | `el-tabs`, `el-tab` | `ElTabs`, `ElTab`, `ElTabContent`, `ElTabLabel` |
 | `stepper` | `el-stepper`, `el-step` | `ElStepper`, `ElStep`, `ElStepContent` |
 | `accordion` | `el-accordion`, `el-accordion-item` | `ElAccordion`, `ElAccordionItem`, `ElAccordionTitle`, `ElAccordionSubtitle`, `ElAccordionContent` |
+| `collapsible` | `el-collapsible`, `el-collapsible-content`, `[elCollapsibleTrigger]` | `ElCollapsible`, `ElCollapsibleTrigger`, `ElCollapsibleContent` |
 | `table` | `el-table`, `el-table-column` | `ElTable`, `ElTableColumn`, `ElTableHeader`, `ElTableCell`, `ElTableExpand` |
 | `column-selector` | `el-column-selector` | `ElColumnSelector` |
 | `pagination` | `el-pagination` | `ElPagination` |
@@ -213,6 +219,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `popover` | `el-popover`, `el-popover-panel` | `ElPopover`, `ElPopoverPanel`, `ElPopoverTrigger` |
 | `hover-card` | `[elHoverCard]` | `ElHoverCard` |
 | `dialog` | `el-dialog` | `ElDialog`, `ElDialogClose`, `ElDialogService` |
+| `confirm` | `el-confirm-dialog` | `ElConfirmService`, `ElConfirmDialog` |
 | `sheet` | `el-sheet` | `ElSheet`, `ElSheetClose`, `ElSheetService` |
 | `drawer` | `el-drawer` | `ElDrawer`, `ElDrawerClose`, `ElDrawerService` |
 | `alert` | `el-alert` | `ElAlert` |

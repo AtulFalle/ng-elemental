@@ -21,6 +21,23 @@ export {
   type ElButtonType,
   type ElButtonVariant,
 } from './lib/button/button';
+export {
+  ElButtonGroup,
+  ElButtonGroupBase,
+  toolbarButtons,
+  type ElButtonGroupOrientation,
+} from './lib/button-group/button-group';
+export {
+  ElToggle,
+  EL_TOGGLE_GROUP,
+  type ElToggleGroupApi,
+  type ElToggleSize,
+  type ElToggleVariant,
+} from './lib/toggle/toggle';
+export {
+  ElToggleGroup,
+  type ElToggleGroupValue,
+} from './lib/toggle/toggle-group';
 export { ElLabel, type ElLabelVariant } from './lib/label/label';
 export { ElFormError } from './lib/form-error/form-error';
 export { ElField, type ElFieldLayout } from './lib/field/field';
@@ -53,12 +70,43 @@ export {
   ElInputGroupAddon,
 } from './lib/input-group/input-group';
 export {
+  clampNumber,
+  ElNumberInput,
+  type ElNumberInputError,
+  type ElNumberInputSize,
+  numberSeparators,
+  parseLocaleNumber,
+  roundTo,
+  stepNumber,
+} from './lib/number-input/number-input';
+export {
+  cleanOtp,
+  ElOtpInput,
+  type ElOtpInputError,
+  type ElOtpCharacters,
+} from './lib/otp-input/otp-input';
+export {
+  EL_PASSWORD_STRENGTH_LABELS,
+  ElPasswordInput,
+  type ElPasswordAutocomplete,
+  type ElPasswordInputError,
+  type ElPasswordInputSize,
+} from './lib/password-input/password-input';
+export {
   ElTextarea,
   clampTextareaHeight,
   type ElTextareaResize,
   type ElTextareaSize,
   type ElTextareaError,
 } from './lib/textarea/textarea';
+export {
+  ElTagInput,
+  splitTags,
+  type ElTagInputError,
+  type ElTagRejected,
+  type ElTagRejectReason,
+  type ElTagValidator,
+} from './lib/tag-input/tag-input';
 export {
   ElAutocomplete,
   ElAutocompleteEmpty,
@@ -80,6 +128,13 @@ export {
   type ElSlideToggleSize,
   type ElSlideToggleError,
 } from './lib/slide-toggle/slide-toggle';
+export {
+  ElRating,
+  formatRating,
+  ratingFills,
+  type ElRatingError,
+  type ElRatingSize,
+} from './lib/rating/rating';
 export {
   ElRadio,
   ElRadioGroup,
@@ -160,6 +215,11 @@ export {
   type ElAccordionValue,
   type ElAccordionHeadingLevel,
 } from './lib/accordion/accordion';
+export {
+  ElCollapsible,
+  ElCollapsibleTrigger,
+  ElCollapsibleContent,
+} from './lib/collapsible/collapsible';
 export { ElProgress, type ElProgressSize } from './lib/progress/progress';
 export { ElProgressCircle } from './lib/progress/progress-circle';
 export {
@@ -217,6 +277,12 @@ export {
   type ElSparklineFormat,
   type ElSparklineType,
 } from './lib/chart/sparkline';
+export {
+  ElDonutChart,
+  type ElDonutFormat,
+  type ElDonutSlice,
+} from './lib/chart/donut-chart';
+export { ElGauge, type ElGaugeFormat } from './lib/chart/gauge';
 export {
   areaPath,
   bandIndexAt,
@@ -358,6 +424,11 @@ export {
   type ElChatMessageStatus,
 } from './lib/chat/chat-message';
 export {
+  ElChatInput,
+  ElChatInputActions,
+  ElChatInputAttachments,
+} from './lib/chat/chat-input';
+export {
   ElFileUpload,
   type ElFileUploadSize,
   type ElFileUploadError,
@@ -469,6 +540,7 @@ export { ElHoverCardPanel } from './lib/hover-card/hover-card-panel';
 export {
   ElDialog,
   ElDialogClose,
+  type ElDialogRole,
   type ElDialogSize,
 } from './lib/dialog/dialog';
 export {
@@ -477,6 +549,12 @@ export {
 } from './lib/dialog/dialog.service';
 export { ElDialogRef } from './lib/dialog/dialog-ref';
 export { EL_DIALOG, EL_DIALOG_DATA } from './lib/dialog/dialog.token';
+export {
+  ElConfirmDialog,
+  ElConfirmService,
+  type ElConfirmOptions,
+  type ElConfirmTone,
+} from './lib/confirm/confirm';
 export { ElAlert, type ElAlertColor } from './lib/alert/alert';
 export { ElToast, type ElToastColor } from './lib/toast/toast';
 export { ElToaster, type ElToasterPosition } from './lib/toast/toaster';

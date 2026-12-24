@@ -1,0 +1,35 @@
+:host(.el-confirm) {
+  display: block;
+  font-family: var(--el-font-sans);
+}
+
+.el-confirm {
+  &__form {
+    display: grid;
+    gap: var(--el-space-4);
+    margin: 0;
+  }
+
+  &__message {
+    margin: 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--el-color-error);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  // The safe button comes first in reading order and on the start side.
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--el-space-2);
+    padding-block-start: var(--el-space-2);
+  }
+}
