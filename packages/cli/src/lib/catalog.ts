@@ -1462,7 +1462,23 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     npmDependencies: [],
     docsPath: '/components/accordion',
     category: 'components',
+  },  {
+    name: 'collapsible',
+    kind: 'component',
+    title: 'Collapsible',
+    description:
+      'One section that opens and closes, where an accordion is too much: a "Show 3 more" list, advanced settings under a form, or long text with a preview. elCollapsibleTrigger on a button or el-button sets aria-expanded and aria-controls; el-collapsible-content opens with the accordion height motion and is inert while closed. Two-way open, disabled, previewHeight for "Show more" text.',
+    keywords: ['collapsible', 'show more', 'expand', 'collapse', 'disclosure', 'advanced settings', 'read more'],
+    selectors: ['el-collapsible', 'el-collapsible-content', '[elCollapsibleTrigger]'],
+    classNames: ['ElCollapsible', 'ElCollapsibleTrigger', 'ElCollapsibleContent'],
+    usage:
+      '<el-collapsible [(open)]="open"><el-button elCollapsibleTrigger variant="ghost">Advanced settings</el-button><el-collapsible-content>...</el-collapsible-content></el-collapsible>',
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/collapsible',
+    category: 'components',
   },
+
   {
     name: 'segmented-button',
     kind: 'component',

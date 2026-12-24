@@ -215,6 +215,11 @@ export {
   type ElAccordionValue,
   type ElAccordionHeadingLevel,
 } from './lib/accordion/accordion';
+export {
+  ElCollapsible,
+  ElCollapsibleTrigger,
+  ElCollapsibleContent,
+} from './lib/collapsible/collapsible';
 export { ElProgress, type ElProgressSize } from './lib/progress/progress';
 export { ElProgressCircle } from './lib/progress/progress-circle';
 export {

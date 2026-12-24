@@ -671,6 +671,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'collapsible',
+    assetGlobs: ['collapsible.{ts,scss}'],
+    requiredBasenames: ['collapsible'],
+  },
+  {
     name: 'navigation',
     assetGlobs: [
       'navigation.{ts,html,scss}',

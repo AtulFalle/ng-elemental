@@ -431,6 +431,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/accordion-doc').then((m) => m.AccordionDocPage),
       },
       {
+        path: 'components/collapsible',
+        loadComponent: () =>
+          import('./docs/pages/collapsible-doc').then((m) => m.CollapsibleDocPage),
+      },
+      {
         path: 'components/table',
         loadComponent: () =>
           import('./docs/pages/table-doc').then((m) => m.TableDocPage),

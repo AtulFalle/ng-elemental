@@ -1010,6 +1010,11 @@
             "output": "registry/accordion"
           },
           {
+            "glob": "collapsible.{ts,scss}",
+            "input": "packages/ui/src/lib/collapsible",
+            "output": "registry/collapsible"
+          },
+          {
             "glob": "navigation.{ts,html,scss}",
             "input": "packages/ui/src/lib/navigation",
             "output": "registry/navigation"

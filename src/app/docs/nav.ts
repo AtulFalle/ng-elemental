@@ -54,6 +54,7 @@ export interface ComponentPage extends DocNavItem {
 export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Accordion', path: '/docs/components/accordion', group: 'Layout' },
   { label: 'Aspect Ratio', path: '/docs/components/aspect-ratio', group: 'Layout' },
+  { label: 'Collapsible', path: '/docs/components/collapsible', group: 'Layout' },
   { label: 'Container', path: '/docs/components/container', group: 'Layout' },
   { label: 'Grid', path: '/docs/components/grid', group: 'Layout' },
   { label: 'Masonry', path: '/docs/components/masonry', group: 'Layout' },
