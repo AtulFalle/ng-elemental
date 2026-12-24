@@ -1,6 +1,8 @@
 # @ng-elemental/mcp
 
-MCP server for [NgElemental](https://github.com/AtulFalle/ng-elemental). It lets AI agents search, inspect, and install copy-paste Angular components through `@ng-elemental/cli`.
+MCP server for [NgElemental](https://ng-elemental.co.in), Angular components you copy into your project as source. It lets coding agents search, inspect and install the real components and icons through `@ng-elemental/cli`, instead of writing their own markup.
+
+[Docs](https://ng-elemental.co.in/docs) · [Repo](https://github.com/AtulFalle/ng-elemental) · [Glama listing](https://glama.ai/mcp/servers/AtulFalle/ng-elemental)
 
 ## Configure
 
@@ -39,7 +41,7 @@ This sits beside Angular CLI MCP (`npx @angular/cli mcp`). Use Angular MCP for w
 
 Also exposes resource `ng-elemental://guidelines`.
 
-## Remote (Vercel) Usage
+## Hosted endpoint
 
 The HTTP endpoint at `https://ng-elemental.co.in/mcp` is deployed with the website on every `master` commit. Pull requests get a preview of the same `/mcp` route.
 

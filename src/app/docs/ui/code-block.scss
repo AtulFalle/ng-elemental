@@ -1,76 +1,19 @@
+:host {
+  display: block;
+}
+
 .docs-code-block {
-  --docs-code-line: 1.375rem;
+  --el-code-block-bg: var(--docs-code-bg);
+  --el-code-block-fg: var(--docs-code-fg);
+  --el-code-block-comment: var(--docs-code-comment);
+  --el-code-block-punct: var(--docs-code-punct);
+  --el-code-block-keyword: var(--docs-code-keyword);
+  --el-code-block-string: var(--docs-code-string);
+  --el-code-block-attr: var(--docs-code-attr);
+  --el-code-block-tag: var(--docs-code-tag);
+  --el-code-block-name: var(--docs-code-name);
+  --el-code-block-max-height: 28rem;
 
-  position: relative;
+  border: 0;
   border-radius: var(--docs-code-radius, var(--el-radius-sm));
-  background: var(--docs-code-bg);
-}
-
-.docs-code-block__body {
-  max-height: 28rem;
-  margin: 0;
-  padding: var(--el-space-4) calc(var(--el-space-8) + var(--el-space-6))
-    var(--el-space-4) var(--el-space-4);
-  border-radius: inherit;
-  overflow: auto;
-}
-
-.docs-code-block__body:focus-visible {
-  outline: var(--el-border-width-thick) solid var(--docs-accent);
-  outline-offset: calc(-1 * var(--el-border-width-thick));
-}
-
-.docs-code-block__text {
-  font-family: var(--el-font-mono);
-  font-size: 0.8125rem;
-  line-height: var(--docs-code-line);
-  color: var(--docs-code-fg);
-  white-space: pre;
-  tab-size: 2;
-}
-
-.docs-code-block__comment {
-  color: var(--docs-code-comment);
-}
-
-.docs-code-block__keyword {
-  color: var(--docs-code-keyword);
-}
-
-.docs-code-block__string {
-  color: var(--docs-code-string);
-}
-
-.docs-code-block__tag {
-  color: var(--docs-code-tag);
-}
-
-.docs-code-block__attr {
-  color: var(--docs-code-attr);
-}
-
-.docs-code-block__name {
-  color: var(--docs-code-name);
-}
-
-.docs-code-block__punct {
-  color: var(--docs-code-punct);
-}
-
-// Centred on the first line, so it also sits in the middle of a one-line block.
-.docs-code-block__copy {
-  position: absolute;
-  top: calc((var(--docs-code-line) + 2 * var(--el-space-4) - 2rem) / 2);
-  right: var(--el-space-2);
-  border-radius: var(--el-radius-xs);
-  background: var(--docs-code-bg);
-}
-
-.docs-code-block__status {
-  position: absolute;
-  width: 0.0625rem;
-  height: 0.0625rem;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

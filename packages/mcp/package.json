@@ -2,14 +2,18 @@
   "name": "@ng-elemental/mcp",
   "version": "2.0.0",
   "license": "MIT",
-  "description": "MCP server for searching, inspecting, and installing NgElemental Angular components",
+  "description": "MCP server that lets coding agents search, inspect and install NgElemental Angular components and icons",
   "mcpName": "io.github.AtulFalle/ng-elemental",
   "keywords": [
     "angular",
+    "angular-components",
     "mcp",
+    "mcp-server",
     "modelcontextprotocol",
     "ui",
-    "components"
+    "components",
+    "copy-paste",
+    "icons"
   ],
   "type": "module",
   "main": "./index.cjs",
@@ -31,7 +35,7 @@
     "url": "git+https://github.com/AtulFalle/ng-elemental.git",
     "directory": "packages/mcp"
   },
-  "homepage": "https://github.com/AtulFalle/ng-elemental#readme",
+  "homepage": "https://ng-elemental.co.in",
   "bugs": {
     "url": "https://github.com/AtulFalle/ng-elemental/issues"
   },
