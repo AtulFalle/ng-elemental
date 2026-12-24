@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `el-menu-item` draws its `shortcut` with `el-kbd`: `mod+x` shows ⌘X on a Mac and Ctrl+X elsewhere, and screen readers hear "Control X" instead of the symbols. `add menu` now brings `kbd` (N10).
+- CLI: `verify` prints a fix that several problems share once, with every reason above it. `--json` still has one entry per problem.
 
 ### Changed
 
