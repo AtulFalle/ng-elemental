@@ -1,0 +1,114 @@
+:host(.el-tour-host) {
+  display: contents;
+}
+
+.el-tour {
+  &__highlight {
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    border: var(--el-border-width-thick) solid var(--el-color-primary);
+    border-radius: var(--el-radius-md);
+    pointer-events: none;
+    transition-duration: var(--el-duration-normal);
+    transition-property: transform, width, height;
+    transition-timing-function: var(--el-ease-standard);
+
+    &--backdrop {
+      box-shadow: 0 0 0 100vmax
+        color-mix(in srgb, var(--el-color-on-surface) 32%, transparent);
+    }
+
+    &--still {
+      transition: none;
+    }
+  }
+
+  &__card {
+    position: fixed;
+    z-index: 1001;
+    box-sizing: border-box;
+    width: min(22rem, calc(100vw - 1rem));
+    padding: var(--el-space-4);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-lg);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    box-shadow: var(--el-shadow-3);
+    font-family: var(--el-font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    animation: el-tour-in var(--el-duration-fast) var(--el-ease-standard);
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: var(--el-border-width-thick);
+    }
+
+    &--still {
+      animation-name: el-tour-fade;
+    }
+
+    // Rendered but not placed yet: still focusable, so focus can move to it at once.
+    &--measuring {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  &__count {
+    margin: 0 0 var(--el-space-1);
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__title {
+    margin: 0 0 var(--el-space-2);
+    font-family: var(--el-font-heading, var(--el-font-sans));
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__body {
+    color: var(--el-color-on-surface-variant);
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--el-space-2);
+    margin-top: var(--el-space-4);
+  }
+
+  &__skip {
+    margin-inline-end: auto;
+  }
+}
+
+// --el-motion-scale takes the movement out and leaves the fade under reduced motion.
+@keyframes el-tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(0.25rem * var(--el-motion-scale, 1)));
+  }
+}
+
+@keyframes el-tour-fade {
+  from {
+    opacity: 0;
+  }
+}

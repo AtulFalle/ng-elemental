@@ -1,0 +1,247 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Tour</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Points out parts of a page one at a time, for a first visit or a new
+      feature. Use a
+      <a routerLink="/docs/components/popover">Popover</a> instead when there is
+      only one thing to explain.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-tour-editor">
+      <div class="docs-tour-editor__head">
+        <strong>Invoice INV-2042</strong>
+        @if (!seen()) {
+        <el-button variant="secondary" size="sm" (click)="tour.start()"
+          >Show me around</el-button
+        >
+        } @else {
+        <el-button variant="ghost" size="sm" (click)="forget()"
+          >Forget that I saw the tour</el-button
+        >
+        }
+      </div>
+      <div class="docs-tour-editor__field">
+        <span>Customer</span>
+        <div class="docs-tour-editor__value" elTourTarget="customer">
+          Brightwater Studio
+        </div>
+      </div>
+      <ul
+        class="docs-tour-editor__lines"
+        elTourTarget="lines"
+        aria-label="Line items"
+      >
+        <li>
+          <span>Team plan, 12 seats, December</span><span>€1,380.00</span>
+        </li>
+        <li><span>Extra storage, 200 GB</span><span>€120.00</span></li>
+      </ul>
+      <div class="docs-tour-editor__foot">
+        <el-button elTourTarget="discount" variant="ghost" size="sm"
+          >Add discount</el-button
+        >
+        <el-button elTourTarget="send" size="sm">Send invoice</el-button>
+      </div>
+      <p class="docs-tour-editor__note">
+        Finishing or skipping the tour is saved in this browser, so the button
+        goes away.
+      </p>
+    </div>
+    <el-tour
+      #tour
+      ariaLabel="Invoice editor tour"
+      (finished)="markSeen()"
+      (skipped)="markSeen()"
+    >
+      <el-tour-step target="customer" title="Pick the customer">
+        Their address and payment terms fill in from the customer record.
+      </el-tour-step>
+      <el-tour-step target="lines" title="Check the line items" placement="end">
+        Seats and usage come from the subscription. Click a line to change it.
+      </el-tour-step>
+      <el-tour-step target="discount" title="Give a discount">
+        A percentage or a fixed amount, shown as its own line on the invoice.
+      </el-tour-step>
+      <el-tour-step target="send" title="Send it" placement="top">
+        The customer gets a link to pay by card or bank transfer.
+      </el-tour-step>
+    </el-tour>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            It brings <code>button</code>, <code>popover</code> and
+            <code>motion</code>.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Mark each element with <code>elTourTarget</code> and a name. Each
+      <code>el-tour-step</code>
+      points at a name, in the order the steps are written. Targets can sit in
+      any component on the page.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="remember-who-has-seen-it">Remember who has seen it</h2>
+    <p class="docs-page__section-lead">
+      The tour does not store anything. <code>finished</code> fires after Done
+      on the last step and <code>skipped</code> after Skip or Escape, with the
+      index of the step it was on. Save that where your app keeps user settings,
+      or in <code>localStorage</code> as the example above does.
+    </p>
+    <app-code-block [code]="rememberCode" language="typescript" />
+  </section>
+
+  <section>
+    <h2 id="steps-that-are-not-on-the-page">Steps that are not on the page</h2>
+    <p class="docs-page__section-lead">
+      A step whose target is missing, or hidden with <code>display: none</code>,
+      is left out. The count leaves it out too, so "2 of 3" stays true when a
+      user cannot see the discount button. If no target is on the page, the tour
+      does not open.
+    </p>
+    <p class="docs-page__not-supported">
+      Not supported yet: steps with no target (a centred card), waiting for a
+      target that appears later, and blocking clicks on the page while the tour
+      is open.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-tour inputs</h3>
+    <app-props-table [props]="tourProps" />
+    <h3>el-tour-step inputs</h3>
+    <app-props-table [props]="stepProps" />
+    <h3>Outputs</h3>
+    <ul>
+      <li>
+        <code>finished</code> (<code>void</code>): Done was pressed on the last
+        step.
+      </li>
+      <li>
+        <code>skipped</code> (<code>number</code>): Skip tour or Escape closed
+        it early. Carries the step index.
+      </li>
+      <li>
+        <code>openChange</code>, <code>stepChange</code>: the change halves of
+        the two-way inputs.
+      </li>
+    </ul>
+    <h3>Methods</h3>
+    <p>
+      <code>start()</code>, <code>next()</code>, <code>back()</code> and
+      <code>skip()</code>. Reach them with a template reference or
+      <code>viewChild(ElTour)</code>.
+    </p>
+    <h3>Content</h3>
+    <ul>
+      <li>
+        <code>el-tour-step</code>: one per step. Its content is the card text
+        and is created only while the step is shown.
+      </li>
+      <li>
+        <code>[elTourTarget]</code>: on any element, with the name a step points
+        at.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The card is a non-modal <code>role="dialog"</code> named "Invoice editor
+        tour: Pick the customer" and described by the step text. Focus moves to
+        it at each step, so screen readers read the new step, and returns to
+        where it was when the tour ends.
+      </li>
+      <li>The card shows "2 of 4" so people know how long the tour is.</li>
+      <li>
+        The highlight is decorative (<code>aria-hidden</code>). The target keeps
+        its own name and role.
+      </li>
+      <li>
+        The highlight slides from one target to the next and the card rises
+        0.25rem as it fades in. With reduced motion the highlight jumps and the
+        card only fades, over 150 ms.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves through Skip tour, Back and Next in the card.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>Presses the focused button.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Ends the tour, fires <code>skipped</code> and returns focus.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p>
+      The card uses <code>--el-color-surface</code>,
+      <code>--el-color-outline-variant</code>, <code>--el-radius-lg</code> and
+      <code>--el-shadow-3</code>. The highlight ring is
+      <code>--el-color-primary</code> and the dimmed page is
+      <code>--el-color-on-surface</code> at 32%. Motion uses
+      <code>--el-duration-fast</code>, <code>--el-duration-normal</code> and
+      <code>--el-ease-standard</code>.
+    </p>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>
