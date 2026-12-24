@@ -101,6 +101,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['slide-toggle'],
   },
   {
+    name: 'rating',
+    assetGlobs: ['rating.{ts,html,scss}'],
+    requiredBasenames: ['rating'],
+  },
+  {
     name: 'radio',
     assetGlobs: [
       'radio.{ts,html,scss}',

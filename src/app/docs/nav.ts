@@ -78,6 +78,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'One-time Code', path: '/docs/components/otp-input', group: 'Forms' },
   { label: 'Password Input', path: '/docs/components/password-input', group: 'Forms' },
   { label: 'Radio', path: '/docs/components/radio', group: 'Forms' },
+  { label: 'Rating', path: '/docs/components/rating', group: 'Forms' },
   { label: 'Segmented Button', path: '/docs/components/segmented-button', group: 'Forms' },
   { label: 'Select', path: '/docs/components/select', group: 'Forms' },
   { label: 'Slide Toggle', path: '/docs/components/slide-toggle', group: 'Forms' },

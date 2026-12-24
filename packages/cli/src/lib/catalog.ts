@@ -256,6 +256,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'rating',
+    kind: 'component',
+    title: 'Rating',
+    description:
+      'Stars, or any pair of icons, to read a score or to set one, for product reviews and feedback forms. Editable it is a radio group with a label for each value and optional half steps; read-only it is one image named with the score and shows fractions such as 4.3. max, allowHalf, clearable, showValue, own icon, three sizes. Works with signal, reactive and template-driven forms.',
+    keywords: ['rating', 'stars', 'star rating', 'review', 'score', 'feedback', 'hearts'],
+    selectors: ['el-rating'],
+    classNames: ['ElRating'],
+    usage: '<el-rating ariaLabel="Your rating" [(value)]="stars" allowHalf />',
+    registryDependencies: ['icon', 'field'],
+    npmDependencies: [],
+    docsPath: '/components/rating',
+    category: 'components',
+  },
+  {
     name: 'radio',
     kind: 'component',
     title: 'Radio',

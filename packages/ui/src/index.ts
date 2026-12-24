@@ -112,6 +112,13 @@ export {
   type ElSlideToggleError,
 } from './lib/slide-toggle/slide-toggle';
 export {
+  ElRating,
+  formatRating,
+  ratingFills,
+  type ElRatingError,
+  type ElRatingSize,
+} from './lib/rating/rating';
+export {
   ElRadio,
   ElRadioGroup,
   type ElRadioLabelPosition,

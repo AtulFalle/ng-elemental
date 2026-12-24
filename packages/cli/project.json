@@ -135,6 +135,11 @@
             "output": "registry/slide-toggle"
           },
           {
+            "glob": "rating.{ts,html,scss}",
+            "input": "packages/ui/src/lib/rating",
+            "output": "registry/rating"
+          },
+          {
             "glob": "radio.{ts,html,scss}",
             "input": "packages/ui/src/lib/radio",
             "output": "registry/radio"

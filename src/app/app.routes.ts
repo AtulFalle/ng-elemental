@@ -127,6 +127,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/slide-toggle-doc').then((m) => m.SlideToggleDocPage),
       },
       {
+        path: 'components/rating',
+        loadComponent: () =>
+          import('./docs/pages/rating-doc').then((m) => m.RatingDocPage),
+      },
+      {
         path: 'components/radio',
         loadComponent: () =>
           import('./docs/pages/radio-doc').then((m) => m.RadioDocPage),
