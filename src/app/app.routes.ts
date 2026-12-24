@@ -58,6 +58,16 @@ export const appRoutes: Route[] = [
           import('./docs/pages/button-doc').then((m) => m.ButtonDocPage),
       },
       {
+        path: 'components/button-group',
+        loadComponent: () =>
+          import('./docs/pages/button-group-doc').then((m) => m.ButtonGroupDocPage),
+      },
+      {
+        path: 'components/toggle',
+        loadComponent: () =>
+          import('./docs/pages/toggle-doc').then((m) => m.ToggleDocPage),
+      },
+      {
         path: 'components/icon',
         loadComponent: () =>
           import('./docs/pages/icon-doc').then((m) => m.IconDocPage),

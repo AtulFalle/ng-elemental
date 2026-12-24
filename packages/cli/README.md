@@ -134,6 +134,8 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `theme` | — | `ElThemeService` (+ `tokens.scss`) |
 | `font-inter` | — | — (`inter.scss`, one Inter woff2, `OFL.txt`) |
 | `button` | `el-button` | `ElButton` |
+| `button-group` | `el-button-group` | `ElButtonGroup` |
+| `toggle` | `el-toggle`, `el-toggle-group` | `ElToggle`, `ElToggleGroup` |
 | `label` | `el-label` | `ElLabel` |
 | `form-error` | `el-form-error` | `ElFormError` |
 | `field` | `el-field`, `el-fieldset` | `ElField`, `ElFieldset` |

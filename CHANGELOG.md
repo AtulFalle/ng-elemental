@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElButtonGroup` (`el-button-group`, `add button-group`): joins buttons, toggles and a menu trigger into one shape, for split buttons (Save with a menu next to it) and sets of related actions. `toolbar` makes it one tab stop with arrow keys between its buttons, also into groups inside it, right-to-left aware; `orientation`, and `attached` to turn the joined shape off (N8).
+- `ElToggle` and `ElToggleGroup` (`el-toggle`, `el-toggle-group`, `add toggle`): a button that stays pressed, with `aria-pressed`, alone with `[(pressed)]` or in a group with one choice at most or several (`multiple`), two-way `[(value)]`. Ghost and outline, three sizes, icon only (N8).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 
 ### Fixed

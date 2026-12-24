@@ -21,6 +21,23 @@ export {
   type ElButtonType,
   type ElButtonVariant,
 } from './lib/button/button';
+export {
+  ElButtonGroup,
+  ElButtonGroupBase,
+  toolbarButtons,
+  type ElButtonGroupOrientation,
+} from './lib/button-group/button-group';
+export {
+  ElToggle,
+  EL_TOGGLE_GROUP,
+  type ElToggleGroupApi,
+  type ElToggleSize,
+  type ElToggleVariant,
+} from './lib/toggle/toggle';
+export {
+  ElToggleGroup,
+  type ElToggleGroupValue,
+} from './lib/toggle/toggle-group';
 export { ElLabel, type ElLabelVariant } from './lib/label/label';
 export { ElFormError } from './lib/form-error/form-error';
 export { ElField, type ElFieldLayout } from './lib/field/field';

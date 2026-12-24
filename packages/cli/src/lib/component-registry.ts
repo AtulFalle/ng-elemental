@@ -41,6 +41,16 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['button'],
   },
   {
+    name: 'button-group',
+    assetGlobs: ['button-group.{ts,scss}'],
+    requiredBasenames: ['button-group'],
+  },
+  {
+    name: 'toggle',
+    assetGlobs: ['toggle.{ts,html,scss}', 'toggle-group.ts', 'toggle.token.ts'],
+    requiredBasenames: ['toggle', 'toggle-group', 'toggle.token'],
+  },
+  {
     name: 'label',
     assetGlobs: ['label.{ts,html,scss}'],
     requiredBasenames: ['label'],
