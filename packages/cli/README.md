@@ -198,7 +198,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `tabs` | `el-tabs`, `el-tab` | `ElTabs`, `ElTab`, `ElTabContent`, `ElTabLabel` |
 | `stepper` | `el-stepper`, `el-step` | `ElStepper`, `ElStep`, `ElStepContent` |
 | `accordion` | `el-accordion`, `el-accordion-item` | `ElAccordion`, `ElAccordionItem`, `ElAccordionTitle`, `ElAccordionSubtitle`, `ElAccordionContent` |
-| `table` | `el-table`, `el-table-column` | `ElTable`, `ElTableColumn`, `ElTableHeader`, `ElTableCell`, `ElTableExpand` |
+| `table` | `el-table`, `el-table-column` | `ElTable`, `ElTableColumn`, `ElTableHeader`, `ElTableCell`, `ElTableExpand`, `ElTableFilter` |
 | `column-selector` | `el-column-selector` | `ElColumnSelector` |
 | `pagination` | `el-pagination` | `ElPagination` |
 | `skeleton` | `el-skeleton`, `[elSkeleton]` | `ElSkeleton`, `ElSkeletonDirective` |

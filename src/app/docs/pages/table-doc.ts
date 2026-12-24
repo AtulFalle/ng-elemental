@@ -10,6 +10,9 @@ import {
   ElTableColumn,
   ElTableExpand,
   type ElTableExpanded,
+  tableApplyQuery,
+  type ElTableFilters,
+  type ElTableFilterType,
   type ElTableSort,
 } from '@ng-elemental/ui/table/table';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -144,6 +147,11 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
       min-width: 40rem;
     }
 
+    .docs-table-pinned {
+      display: grid;
+      height: 20rem;
+    }
+
     .docs-table-lines {
       display: grid;
       gap: var(--el-space-1);
@@ -217,6 +225,25 @@ export class TableDocPage {
     return this.allInvoices.slice(start, start + this.pageSize());
   });
 
+  protected readonly filters = signal<ElTableFilters>({ status: 'Sent' });
+  protected readonly filterSort = signal<ElTableSort>(null);
+  protected readonly statusOptions = (['Paid', 'Sent', 'Overdue', 'Draft'] as const).map(
+    (value) => ({ value, label: value }),
+  );
+  private readonly filterTypes: Record<string, ElTableFilterType> = {
+    customer: 'text',
+    status: 'choice',
+    amount: 'range',
+    due: 'date-range',
+  };
+  protected readonly filteredInvoices = computed(() =>
+    tableApplyQuery(
+      INVOICES,
+      { sort: this.filterSort(), filters: this.filters() },
+      this.filterTypes,
+    ),
+  );
+
   protected readonly selectionPage = computed(() => {
     const start = (this.selectionPageIndex() - 1) * 5;
     return this.allInvoices.slice(start, start + 5);
@@ -250,12 +277,15 @@ export class TableDocPage {
 ui/table/table.html
 ui/table/table.scss
 ui/table/table-select.scss
+ui/table/table-pinned.scss
 ui/table/table-column.ts
 ui/table/table-header.ts
 ui/table/table-cell-def.ts
 ui/table/table-expand.ts
 ui/table/table-virtual.ts
-ui/table/table.token.ts`;
+ui/table/table.token.ts
+ui/table/table-filter.ts
+ui/table/table-query.ts`;
 
   protected readonly importSnippet = `import { ElTable, ElTableCell, ElTableColumn } from './ui/table/table';`;
 
@@ -360,6 +390,49 @@ pagedInvoices = computed(() => {
 selected = signal<readonly string[]>([]);
 allSelected = signal(false); // true: every invoice, also on other pages
 `;
+
+  protected readonly filterCode = `<el-table
+  [data]="rows()"
+  [(sort)]="sort"
+  [(filters)]="filters"
+  ariaLabel="Invoices"
+>
+  <el-table-column name="id" label="Invoice" />
+  <el-table-column name="customer" label="Customer" filter="text" />
+  <el-table-column name="status" label="Status" filter="choice" [filterOptions]="statuses" />
+  <el-table-column name="amount" label="Amount" filter="range" align="end" sortable />
+  <el-table-column name="due" label="Due" filter="date-range" />
+</el-table>
+
+// component: filter in the browser
+filters = signal<ElTableFilters>({ status: 'Sent' });
+sort = signal<ElTableSort>(null);
+rows = computed(() =>
+  tableApplyQuery(this.invoices, { sort: this.sort(), filters: this.filters() }, {
+    customer: 'text', status: 'choice', amount: 'range', due: 'date-range',
+  }),
+);
+
+// or on a server: (queryChange)="load($event)"
+// { sort: { name: 'amount', direction: 'asc' }, filters: { status: 'Sent', amount: { min: 500, max: null } } }`;
+
+  protected readonly pinnedCode = `<el-table [data]="ledger" selectable stickyHeader ariaLabel="Payments">
+  <el-table-column name="id" label="Payment" width="8rem" pinned="start" />
+  <el-table-column name="date" label="Date" width="8rem" />
+  <el-table-column name="customer" label="Customer" width="14rem" />
+  <!-- more columns -->
+  <el-table-column name="amount" label="Amount" width="8rem" align="end" pinned="end" />
+</el-table>`;
+
+  protected readonly pinnedRows = Array.from({ length: 12 }, (_, i) => ({
+    id: `PAY-${10001 + i}`,
+    date: isoDay(300 + i),
+    customer: CUSTOMERS[(i * 3) % CUSTOMERS.length],
+    method: i % 3 === 0 ? 'Card' : 'Bank transfer',
+    reference: `Order ${4100 + i * 7}`,
+    region: ['North', 'Coast', 'City'][i % 3],
+    amount: 40 + ((i * 7919) % 3600),
+  }));
 
   protected readonly virtualCode = `<el-table
   [data]="ledger"
@@ -514,6 +587,12 @@ allSelected = signal(false); // true: every invoice, also on other pages
       default: '[]',
       description: 'Column names to leave out of the header and the rows.',
     },
+    {
+      name: 'filters',
+      type: 'ElTableFilters',
+      default: '{}',
+      description: 'Active filters by column name. Two-way with [(filters)].',
+    },
   ];
 
   protected readonly columnProps: PropDefinition[] = [
@@ -546,6 +625,25 @@ allSelected = signal(false); // true: every invoice, also on other pages
       type: "'start' | 'center' | 'end'",
       default: "'start'",
       description: 'Text alignment of the header and cells. Use end for amounts.',
+    },
+    {
+      name: 'filter',
+      type: "'text' | 'choice' | 'range' | 'date-range' | null",
+      default: 'null',
+      description: 'Shows a filter under the header.',
+    },
+    {
+      name: 'filterOptions',
+      type: '{ value: string; label: string }[]',
+      default: '[]',
+      description: 'The choices for filter="choice". The first option is always All.',
+    },
+    {
+      name: 'pinned',
+      type: "'start' | 'end' | null",
+      default: 'null',
+      description:
+        'Keeps the column in view while the rows scroll sideways. Columns pinned to the start move first, those pinned to the end last.',
     },
   ];
 }

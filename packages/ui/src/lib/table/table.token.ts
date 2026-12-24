@@ -10,6 +10,7 @@ export type ElTableSort = {
   direction: ElTableSortDirection;
 } | null;
 export type ElTableExpanded = string | string[];
+export type ElTablePin = 'start' | 'end' | null;
 
 export interface ElTableContext {
   sort(): ElTableSort;

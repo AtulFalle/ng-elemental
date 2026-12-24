@@ -1,0 +1,52 @@
+// Pinned columns and the filter row, kept apart from table.scss so each stylesheet stays under
+// the 4 kB budget. Pinned cells need an opaque background, or the cells scrolling under them show.
+.el-table__pinned {
+  position: sticky;
+  z-index: 1;
+}
+
+.el-table__body .el-table__pinned {
+  background-color: var(--el-color-surface);
+}
+
+// Above the sticky header cells, also the checkbox and expand cells, whose sticky rules are more specific.
+.el-table .el-table__head .el-table__pinned {
+  z-index: 3;
+  background-color: var(--el-color-surface-container);
+}
+
+.el-table__pinned--edge::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -1px;
+  width: var(--el-border-width);
+  background: var(--el-color-outline-variant);
+  content: '';
+}
+
+.el-table__pinned--end.el-table__pinned--edge::after {
+  inset-inline: -1px auto;
+}
+
+.el-table__cell--filter {
+  padding-block: 0 var(--el-space-2);
+}
+
+.el-table--sticky .el-table__row--filters > * {
+  position: sticky;
+  z-index: 2;
+}
+
+.el-table--sticky .el-table__head .el-table__row--filters > .el-table__pinned {
+  z-index: 3;
+}
+
+.el-table__cell--filtered {
+  color: var(--el-color-on-surface);
+}
+
+.el-table__body .el-table__row:hover .el-table__pinned {
+  background:
+    linear-gradient(var(--el-color-hover), var(--el-color-hover)),
+    var(--el-color-surface);
+}

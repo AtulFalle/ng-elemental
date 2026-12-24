@@ -244,6 +244,82 @@
   </section>
 
   <section>
+    <h2 id="filter-in-the-header">Filter in the header</h2>
+    <p class="docs-page__section-lead">
+      Set <code>filter</code> on a column to put a control under its header: free
+      <code>text</code>, a <code>choice</code> from <code>filterOptions</code>, a number
+      <code>range</code> or a <code>date-range</code>. <code>[(filters)]</code> holds the active
+      ones by column name. The table does not filter the rows itself: pass them through
+      <code>tableApplyQuery</code> in the browser, or send <code>queryChange</code> to your server.
+    </p>
+    <app-docs-example [code]="filterCode">
+      <div class="docs-table-demo" appScrollFocus="Table">
+        <el-table
+          [data]="filteredInvoices()"
+          [(sort)]="filterSort"
+          [(filters)]="filters"
+          ariaLabel="Invoices with filters"
+        >
+          <el-table-column name="id" label="Invoice" width="7rem" />
+          <el-table-column name="customer" label="Customer" filter="text" />
+          <el-table-column
+            name="status"
+            label="Status"
+            filter="choice"
+            width="8rem"
+            [filterOptions]="statusOptions"
+          >
+            <ng-template elTableCell let-invoice>
+              <el-badge [color]="statusColor(invoice.status)">{{ invoice.status }}</el-badge>
+            </ng-template>
+          </el-table-column>
+          <el-table-column name="amount" label="Amount" filter="range" align="end" width="11rem" sortable>
+            <ng-template elTableCell let-invoice>
+              <span class="docs-page__num">{{ invoice.amount | currency: 'EUR' }}</span>
+            </ng-template>
+          </el-table-column>
+          <el-table-column name="due" label="Due" filter="date-range" width="20rem" />
+          <p elTableEmpty>No invoices match these filters.</p>
+        </el-table>
+      </div>
+    </app-docs-example>
+    <p>
+      <code>queryChange</code> fires with sort and filters in one object each time either changes
+      from the header, such as
+      <code>{{ '{' }} sort: {{ '{' }} name: 'amount', direction: 'asc' {{ '}' }}, filters: {{ '{' }} status: 'Sent' {{ '}' }} {{ '}' }}</code>.
+      An empty control removes its key, so the object only lists the filters in use.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="pin-columns">Pin columns</h2>
+    <p class="docs-page__section-lead">
+      In a wide table, <code>pinned="start"</code> keeps the column that names the row in view and
+      <code>pinned="end"</code> keeps a total or an actions column in view while the rest scrolls
+      sideways. Pinned columns move to the start or the end of the row, the checkbox column stays
+      with a column pinned to the start, and both work with <code>stickyHeader</code> and in
+      right-to-left pages.
+    </p>
+    <app-docs-example [code]="pinnedCode">
+      <div class="docs-table-pinned" appScrollFocus="Table">
+        <el-table [data]="pinnedRows" selectable stickyHeader ariaLabel="Payments">
+          <el-table-column name="id" label="Payment" width="8rem" pinned="start" />
+          <el-table-column name="date" label="Date" width="8rem" />
+          <el-table-column name="customer" label="Customer" width="14rem" />
+          <el-table-column name="method" label="Method" width="9rem" />
+          <el-table-column name="reference" label="Reference" width="9rem" />
+          <el-table-column name="region" label="Region" width="7rem" />
+          <el-table-column name="amount" label="Amount" width="8rem" align="end" pinned="end">
+            <ng-template elTableCell let-payment>
+              <span class="docs-page__num">{{ payment.amount | currency: 'EUR' }}</span>
+            </ng-template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="scroll-thousands-of-rows">Scroll thousands of rows</h2>
     <p class="docs-page__section-lead">
       <code>virtual</code> renders only the rows in view plus <code>overscan</code> on each side.
@@ -298,6 +374,11 @@
         change half of <code>[(expanded)]</code>.
       </li>
       <li>
+        <code>queryChange</code> (<code>ElTableQuery</code>): sort or a filter changed from the
+        header; carries both. <code>filtersChange</code> is the change half of
+        <code>[(filters)]</code>.
+      </li>
+      <li>
         <code>selectionChange</code> (<code>readonly string[]</code>) and
         <code>allSelectedChange</code> (<code>boolean</code>): the change halves of
         <code>[(selection)]</code> and <code>[(allSelected)]</code>.
@@ -327,7 +408,8 @@
     <h3>Methods</h3>
     <p>
       <code>toggleSort(name)</code> and <code>toggleExpand(rowId)</code> do what a header or toggle
-      click does. <code>clearSelection()</code> empties the selection, for example after a bulk
+      click does. <code>setFilter(name, value)</code> and <code>clearFilters()</code> change the
+      filters and fire <code>queryChange</code>. <code>clearSelection()</code> empties the selection, for example after a bulk
       action finishes. Reach them with a template reference.
     </p>
   </section>
@@ -357,6 +439,11 @@
       <li>
         A status message reads out the selection as it changes: "3 rows selected", "All 37 rows
         selected", "No rows selected". The bulk bar is a toolbar named by its count.
+      </li>
+      <li>
+        Filter controls are named after their column ("Filter Status", "Amount, at least"). An
+        active filter is outlined, and a status message reads out the filters in use: "Filtered
+        by Status: Overdue, Amount: from 1000".
       </li>
       <li>
         <code>loading</code> sets <code>aria-busy="true"</code> on the table. A status message says
