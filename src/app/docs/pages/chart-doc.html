@@ -296,6 +296,50 @@
   </section>
 
   <section>
+    <h2 id="donut">Shares of a total</h2>
+    <p class="docs-page__section-lead">
+      <code>el-donut-chart</code> draws each value as a slice of a ring, with
+      the total in the middle. The legend writes out every label, value and
+      percentage, so the numbers can be read without the ring. Keep it to a
+      few slices; fold small ones into "Other".
+    </p>
+    <app-docs-example [code]="donutCode">
+      <el-donut-chart
+        style="inline-size: 100%; max-inline-size: 26rem"
+        label="Payments by method, March"
+        totalLabel="payments"
+        [data]="paymentMethods"
+      />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="gauge">One value against a range</h2>
+    <p class="docs-page__section-lead">
+      <code>el-gauge</code> fills a half ring from <code>min</code> to
+      <code>value</code>, with the value in the middle and the ends of the
+      range below. Screen readers get a meter: "Storage used, 72% of 100%".
+      For progress that moves, use
+      <a routerLink="/docs/components/progress">Progress</a> instead.
+    </p>
+    <app-docs-example [code]="gaugeCode">
+      <div
+        style="display: flex; flex-wrap: wrap; gap: var(--el-space-8); justify-content: center"
+      >
+        <el-gauge label="Storage used" [value]="72" [valueFormat]="percent" />
+        <el-gauge
+          label="Credit score"
+          [value]="720"
+          [min]="300"
+          [max]="850"
+          [valueFormat]="score"
+          color="var(--el-color-success)"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="your-own-chart">Building your own chart</h2>
     <p class="docs-page__section-lead">
       <code>scale.ts</code> has the functions <code>el-chart</code> uses. They
@@ -305,9 +349,8 @@
     </p>
     <app-code-block [code]="scaleCode" language="typescript" />
     <p class="docs-page__not-supported">
-      Not supported yet: stacked bars, area charts, a time axis and series with
-      thousands of points (planned with the line, area and bar charts), donut
-      charts, gauges and sparklines, horizontal bars, zoom and clicking a point.
+      Not supported yet: horizontal bars, zoom, clicking a point or a slice,
+      and a gauge split into coloured bands.
     </p>
   </section>
 
@@ -323,6 +366,10 @@
     <app-props-table [props]="tableProps" />
     <h3>el-sparkline inputs</h3>
     <app-props-table [props]="sparklineProps" />
+    <h3>el-donut-chart inputs</h3>
+    <app-props-table [props]="donutProps" />
+    <h3>el-gauge inputs</h3>
+    <app-props-table [props]="gaugeProps" />
     <h3>Functions in scale.ts</h3>
     <app-props-table [props]="scaleFunctions" />
   </section>
@@ -353,6 +400,19 @@
       <li>
         Right to left, the first category is on the right and the arrow keys
         follow the screen.
+      </li>
+      <li>
+        <code>el-donut-chart</code> is a <code>figure</code> named by
+        <code>label</code>. The ring is <code>aria-hidden</code>; the total and
+        the legend list are text, with the value and percentage of each slice.
+        Slices are not tab stops.
+      </li>
+      <li>
+        <code>el-gauge</code> has <code>role="meter"</code> with
+        <code>aria-valuemin</code>, <code>aria-valuemax</code>,
+        <code>aria-valuenow</code> and the formatted value as
+        <code>aria-valuetext</code>. With no data it has no
+        <code>aria-valuenow</code> and its text is "No data".
       </li>
       <li>
         The tooltip fades in over 150 ms. With

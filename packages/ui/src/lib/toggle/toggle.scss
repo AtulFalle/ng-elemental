@@ -1,0 +1,106 @@
+.el-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--el-space-2);
+  box-sizing: border-box;
+  max-width: 100%;
+  border: var(--el-border-width) solid transparent;
+  border-radius: var(--el-radius-xs);
+  background-color: transparent;
+  color: var(--el-color-on-surface-variant);
+  font-family: var(--el-font-sans);
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color var(--el-duration-fast, 0.15s) ease,
+    border-color var(--el-duration-fast, 0.15s) ease,
+    color var(--el-duration-fast, 0.15s) ease;
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    color: var(--el-color-disabled);
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--el-color-hover);
+    color: var(--el-color-on-surface);
+  }
+
+  &--sm {
+    padding: var(--el-space-1) var(--el-space-2);
+    min-width: 2rem;
+    min-height: 2rem;
+    font-size: 0.8125rem;
+  }
+
+  &--md {
+    padding: var(--el-space-2) var(--el-space-3);
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    font-size: 0.875rem;
+  }
+
+  &--lg {
+    padding: var(--el-space-3) var(--el-space-4);
+    min-width: 3rem;
+    min-height: 3rem;
+    font-size: 1rem;
+  }
+
+  &:has(.el-toggle__label:empty) {
+    padding-inline: 0;
+  }
+
+  &--outline {
+    border-color: var(--el-color-outline-variant);
+    background-color: var(--el-color-surface);
+  }
+
+  &--outline#{&}--pressed {
+    border-color: var(--el-color-outline);
+  }
+
+  /* Pressed differs from released in fill and text colour, and keeps its border in forced colours. */
+  &--pressed {
+    background-color: var(--el-color-surface-container-highest);
+    color: var(--el-color-on-surface);
+
+    &:hover:not(:disabled) {
+      background-color: color-mix(
+        in srgb,
+        var(--el-color-surface-container-highest) 88%,
+        var(--el-color-on-surface)
+      );
+    }
+
+    @media (forced-colors: active) {
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  &__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__icon {
+    flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

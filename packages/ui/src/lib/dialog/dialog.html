@@ -13,6 +13,7 @@
     [attr.aria-labelledby]="labelledBy()"
     [attr.aria-label]="ariaLabel() || null"
     [attr.aria-describedby]="ariaDescribedBy() || null"
+    [attr.role]="role() === 'alertdialog' ? 'alertdialog' : null"
     (cancel)="onCancel($event)"
     (close)="onNativeClose()"
   >
