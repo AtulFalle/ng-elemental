@@ -160,6 +160,20 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Border Beam', path: '/docs/components/border-beam', group: 'Motion' },
 ];
 
+export interface BlockPage extends DocNavItem {
+  /** One line for the list on /docs/blocks. */
+  description: string;
+}
+
+/** Every page under /docs/blocks, in the order the sidebar shows them. */
+export const BLOCK_PAGES: readonly BlockPage[] = [
+  {
+    label: 'Not found page',
+    path: '/docs/blocks/not-found',
+    description: 'For addresses the app does not know: a way home, a way back and suggested pages.',
+  },
+];
+
 function byLabel(a: DocNavItem, b: DocNavItem): number {
   return a.label.localeCompare(b.label, undefined, { sensitivity: 'base' });
 }
@@ -209,6 +223,13 @@ export const DOC_NAV: DocNavSection[] = [
     ],
   },
   ...componentSections(),
+  {
+    title: 'Blocks',
+    items: [
+      { label: 'Overview', path: '/docs/blocks' },
+      ...BLOCK_PAGES.map(({ label, path }) => ({ label, path })),
+    ],
+  },
 ];
 
 /** Sidebar-only links to files kept in the repository. */

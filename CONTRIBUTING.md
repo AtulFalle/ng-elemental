@@ -124,6 +124,16 @@ Follow existing conventions:
 - Selector prefix `el-`
 - Modern Angular patterns enforced by ESLint (`input()`, `inject()`, host metadata, `@if` control flow) and Stylelint (BEM selectors, no hex outside tokens)
 
+### Adding a block
+
+A block is a finished page or page part (a not found page, a sign-in screen) built only from our components and `--el-*` tokens. The steps are the ones above, with these differences:
+
+- Source goes in `packages/ui/src/lib/block/<name>/`, and the registry name is `block/<name>`. The CLI copies it to `<componentsDir>/block/<name>/`, so import components as `../../button/button`.
+- The catalog entry has `kind: 'block'` and `category: 'blocks'`, and lists every component it imports in `registryDependencies`.
+- Lay it out with container queries on the host (`container-type: inline-size`), not media queries, so it fits beside a sidebar and in the docs preview.
+- The docs page goes in `src/app/docs/pages/blocks/`, uses `app-docs-block-preview`, and gets a row in `BLOCK_PAGES` in `src/app/docs/nav.ts`.
+- Name the e2e test `packages/cli/src/e2e/add-block-<name>.spec.ts`.
+
 ## Pull requests
 
 Contributors merge work through PRs. CI runs lint, build, and test on every pull request and on every push to `master`. Chromatic visual **review** runs on pull requests only; a merge to `master` only updates the visual baseline. **Merging a PR does not publish anything to npm.**

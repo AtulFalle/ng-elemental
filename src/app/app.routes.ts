@@ -307,6 +307,18 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'blocks',
+        loadComponent: () =>
+          import('./docs/pages/blocks/blocks').then((m) => m.BlocksPage),
+      },
+      {
+        path: 'blocks/not-found',
+        loadComponent: () =>
+          import('./docs/pages/blocks/not-found-doc').then(
+            (m) => m.NotFoundBlockDocPage,
+          ),
+      },
+      {
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),

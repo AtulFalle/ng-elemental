@@ -49,6 +49,14 @@ describe('registryFolders', () => {
     });
     expect([...registryFolders(tar)].sort()).toEqual(['button', 'chip']);
   });
+
+  it('names a block by its folder under registry/block', () => {
+    const tar = tarOf({
+      'package/registry/block/not-found/not-found.ts': 'export {}',
+      'package/registry/button/button.ts': 'export {}',
+    });
+    expect([...registryFolders(tar)].sort()).toEqual(['block/not-found', 'button']);
+  });
 });
 
 describe('fetchPublishedCli', () => {

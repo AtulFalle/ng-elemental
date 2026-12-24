@@ -18,7 +18,7 @@ import { initProject } from './init-project';
 import { mcpPackageVersion } from './package-info';
 import { catalogStatus, formatCatalogStatus, type CatalogStatus } from './published';
 
-const KIND = z.enum(['component', 'directive', 'pipe', 'service', 'theme']).optional();
+const KIND = z.enum(['component', 'directive', 'pipe', 'service', 'theme', 'block']).optional();
 
 export function createNgElementalServer(): McpServer {
   const server = new McpServer(

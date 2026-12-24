@@ -3,8 +3,8 @@ import {
   type AvailableComponent,
 } from './component-registry';
 
-export type ComponentKind = 'component' | 'directive' | 'pipe' | 'service' | 'theme';
-export type ComponentCategory = 'layout' | 'components' | 'theming' | 'motion';
+export type ComponentKind = 'component' | 'directive' | 'pipe' | 'service' | 'theme' | 'block';
+export type ComponentCategory = 'layout' | 'components' | 'theming' | 'motion' | 'blocks';
 
 export interface CatalogEntry {
   readonly name: AvailableComponent;
@@ -2122,6 +2122,21 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     npmDependencies: [],
     docsPath: '/components/border-beam',
     category: 'motion',
+  },
+  {
+    name: 'block/not-found',
+    kind: 'block',
+    title: 'Not found page',
+    description:
+      'The page for an address the app does not know: the message, a link home, Go back (home when there is no history) and three pages the reader may have meant. Shows the requested address when you pass it. Lays out by its own width with container queries, so it fits beside a sidebar.',
+    keywords: ['404', 'not found', 'page not found', 'error page', 'missing page', 'block', 'page'],
+    selectors: ['el-not-found-block'],
+    classNames: ['ElNotFoundBlock'],
+    usage: '<el-not-found-block [path]="router.url" homeLink="/dashboard" />',
+    registryDependencies: ['button', 'icon'],
+    npmDependencies: [],
+    docsPath: '/blocks/not-found',
+    category: 'blocks',
   },
   {
     name: 'theme',

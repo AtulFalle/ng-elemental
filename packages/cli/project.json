@@ -1320,6 +1320,11 @@
             "output": "registry/border-beam"
           },
           {
+            "glob": "not-found.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/not-found",
+            "output": "registry/block/not-found"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

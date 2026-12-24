@@ -4,7 +4,11 @@ import { getCatalogEntry } from './catalog';
 import { CONFIG_FILENAME, readConfig } from './config';
 import { wrapText } from './format';
 import { cliVersion, hashDir, readLock } from './lock';
-import { getComponentRegistryDir, getRegistryRoot } from './registry';
+import {
+  getComponentRegistryDir,
+  getRegistryRoot,
+  installedFolderNames,
+} from './registry';
 import { STYLES_SNIPPET_MARKER, findStylesPath } from './styles';
 
 /**
@@ -73,11 +77,9 @@ export function verifyProject(cwd: string): VerifyReport {
   const lock = readLock(cwd);
 
   const onDisk = new Set<string>();
-  if (existsSync(root)) {
-    for (const entry of readdirSync(root, { withFileTypes: true })) {
-      if (entry.isDirectory() && isKnown(entry.name)) {
-        onDisk.add(entry.name);
-      }
+  for (const name of installedFolderNames(root)) {
+    if (isKnown(name)) {
+      onDisk.add(name);
     }
   }
   const components = [
