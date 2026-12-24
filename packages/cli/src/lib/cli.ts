@@ -5,6 +5,7 @@ import {
   formatCatalogJson,
   formatCatalogList,
   listCatalog,
+  type ComponentCategory,
   type ComponentKind,
 } from './catalog';
 import { readConfig } from './config';
@@ -58,7 +59,7 @@ export async function run(argv: string[]): Promise<void> {
 
   if (command === 'list') {
     const flags = parseListArgv(rest);
-    const entries = listCatalog({ kind: flags.kind });
+    const entries = listCatalog({ kind: flags.kind, category: flags.category });
     console.log(flags.json ? formatCatalogJson(entries) : formatCatalogList(entries));
     return;
   }
@@ -218,25 +219,38 @@ export function parseVerifyArgv(args: string[]): { json: boolean } {
 
 const CATALOG_KINDS = ['component', 'directive', 'pipe', 'service', 'theme', 'block'] as const;
 
-export function parseListArgv(args: string[]): { kind?: ComponentKind; json: boolean } {
+const CATALOG_CATEGORIES = ['components', 'layout', 'motion', 'theming', 'blocks'] as const;
+
+export function parseListArgv(args: string[]): {
+  kind?: ComponentKind;
+  category?: ComponentCategory;
+  json: boolean;
+} {
   const { values } = parseArgs({
     args,
     options: {
       kind: { type: 'string' },
+      category: { type: 'string' },
       json: { type: 'boolean', default: false },
     },
     strict: true,
     allowPositionals: false,
   });
 
-  const kind = values.kind;
-  if (kind !== undefined) {
-    if (!CATALOG_KINDS.includes(kind as ComponentKind)) {
-      throw new Error(`Unknown kind "${kind}". Use one of: ${CATALOG_KINDS.join(', ')}`);
-    }
-    return { kind: kind as ComponentKind, json: Boolean(values.json) };
+  const { kind, category } = values;
+  if (kind !== undefined && !CATALOG_KINDS.includes(kind as ComponentKind)) {
+    throw new Error(`Unknown kind "${kind}". Use one of: ${CATALOG_KINDS.join(', ')}`);
   }
-  return { json: Boolean(values.json) };
+  if (category !== undefined && !CATALOG_CATEGORIES.includes(category as ComponentCategory)) {
+    throw new Error(
+      `Unknown category "${category}". Use one of: ${CATALOG_CATEGORIES.join(', ')}`,
+    );
+  }
+  return {
+    kind: kind as ComponentKind | undefined,
+    category: category as ComponentCategory | undefined,
+    json: Boolean(values.json),
+  };
 }
 
 function printUsage(): void {
@@ -253,7 +267,7 @@ Usage:
   npx @ng-elemental/cli add <name> [more names…] [--force] [--dry-run]
   npx @ng-elemental/cli update [name…] [--all] [--force] [--dry-run]
   npx @ng-elemental/cli update --json
-  npx @ng-elemental/cli list [--kind <kind>] [--json]
+  npx @ng-elemental/cli list [--kind <kind>] [--category <name>] [--json]
   npx @ng-elemental/cli verify [--json]
 
 Commands:
@@ -286,6 +300,7 @@ Options:
                  update: print every diff and write nothing
   --all          update: apply every newer version
   --kind         list: component, directive, pipe, service or theme
+  --category     list: components, layout, motion, theming or blocks
   --json         list, update, verify: print JSON
 
 Examples:
