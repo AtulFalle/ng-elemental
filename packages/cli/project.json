@@ -105,6 +105,11 @@
             "output": "registry/number-input"
           },
           {
+            "glob": "otp-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/otp-input",
+            "output": "registry/otp-input"
+          },
+          {
             "glob": "password-input.{ts,html,scss}",
             "input": "packages/ui/src/lib/password-input",
             "output": "registry/password-input"

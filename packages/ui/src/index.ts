@@ -63,6 +63,12 @@ export {
   stepNumber,
 } from './lib/number-input/number-input';
 export {
+  cleanOtp,
+  ElOtpInput,
+  type ElOtpInputError,
+  type ElOtpCharacters,
+} from './lib/otp-input/otp-input';
+export {
   EL_PASSWORD_STRENGTH_LABELS,
   ElPasswordInput,
   type ElPasswordAutocomplete,

@@ -95,6 +95,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/otp-input',
+        loadComponent: () =>
+          import('./docs/pages/otp-input-doc').then((m) => m.OtpInputDocPage),
+      },
+      {
         path: 'components/password-input',
         loadComponent: () =>
           import('./docs/pages/password-input-doc').then(
