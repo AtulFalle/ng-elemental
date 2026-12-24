@@ -88,6 +88,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/input-group-doc').then((m) => m.InputGroupDocPage),
       },
       {
+        path: 'components/number-input',
+        loadComponent: () =>
+          import('./docs/pages/number-input-doc').then(
+            (m) => m.NumberInputDocPage,
+          ),
+      },
+      {
         path: 'components/password-input',
         loadComponent: () =>
           import('./docs/pages/password-input-doc').then(
