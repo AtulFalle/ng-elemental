@@ -121,6 +121,10 @@ export const GroupOfOne: Story = {
     const list = canvas.getByRole('button', { name: 'List' });
     const grid = canvas.getByRole('button', { name: 'Grid' });
     await expect(list).toHaveAttribute('aria-pressed', 'true');
+    // Joined toggles keep their labels on one line.
+    await expect(grid.getBoundingClientRect().height).toBe(
+      list.getBoundingClientRect().height,
+    );
     await userEvent.click(grid);
     await expect(grid).toHaveAttribute('aria-pressed', 'true');
     await expect(list).toHaveAttribute('aria-pressed', 'false');

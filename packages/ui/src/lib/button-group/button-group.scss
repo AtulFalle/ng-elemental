@@ -52,7 +52,8 @@ $filled: ':is(.el-button--primary, .el-button--secondary, .el-button--destructiv
 
 /* Neighbours overlap by one border, and filled buttons get a line in their own text colour. */
 :host(.el-button-group--attached:not(.el-button-group--vertical)) ::ng-deep {
-  @include items(':not(:first-child)') {
+  // On the item itself, not its button: a button pulled out of its host would be squeezed.
+  > :not(:first-child) {
     margin-inline-start: calc(-1 * var(--el-border-width));
   }
 
@@ -76,7 +77,7 @@ $filled: ':is(.el-button--primary, .el-button--secondary, .el-button--destructiv
 }
 
 :host(.el-button-group--attached.el-button-group--vertical) ::ng-deep {
-  @include items(':not(:first-child)') {
+  > :not(:first-child) {
     margin-block-start: calc(-1 * var(--el-border-width));
   }
 
