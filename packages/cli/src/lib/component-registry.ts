@@ -431,6 +431,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['tooltip', 'tooltip-bubble'],
   },
   {
+    name: 'kbd',
+    assetGlobs: ['kbd.{ts,html,scss}'],
+    requiredBasenames: ['kbd'],
+  },
+  {
     name: 'menu',
     assetGlobs: [
       'menu.{ts,html,scss}',

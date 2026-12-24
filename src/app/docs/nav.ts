@@ -91,6 +91,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Column Selector', path: '/docs/components/column-selector', group: 'Data display' },
   { label: 'Filter Bar', path: '/docs/components/filter-bar', group: 'Data display' },
   { label: 'Image', path: '/docs/components/image', group: 'Data display' },
+  { label: 'Kbd', path: '/docs/components/kbd', group: 'Data display' },
   { label: 'Kanban', path: '/docs/components/kanban', group: 'Data display' },
   { label: 'Key-Value', path: '/docs/components/key-value', group: 'Data display' },
   { label: 'List', path: '/docs/components/list', group: 'Data display' },

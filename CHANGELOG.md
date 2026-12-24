@@ -9,7 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ElKbd` (`el-kbd`, `add kbd`): a keyboard shortcut such as `keys="mod+k"`, drawn as ⌘ K on a Mac and Ctrl K elsewhere. Screen readers hear the key names ("Command K"), not the symbols. Server and first browser render give the same markup, and `EL_KBD_PLATFORM` fixes the platform. Keys in boxes or `plain`, two sizes; `parseKeys()` for your own markup (N10).
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
+
+### Changed
+
+- `el-menu-item` draws its `shortcut` with `el-kbd`: `mod+x` shows ⌘X on a Mac and Ctrl+X elsewhere, and screen readers hear "Control X" instead of the symbols. `add menu` now brings `kbd` (N10).
 
 ### Fixed
 

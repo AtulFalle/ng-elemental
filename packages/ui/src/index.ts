@@ -421,6 +421,16 @@ export {
   type ElTooltipPosition,
 } from './lib/tooltip/tooltip';
 export {
+  ElKbd,
+  EL_KBD_PLATFORM,
+  isApplePlatform,
+  parseKeys,
+  type ElKbdKey,
+  type ElKbdPlatform,
+  type ElKbdSize,
+  type ElKbdVariant,
+} from './lib/kbd/kbd';
+export {
   ElMenu,
   ElMenuTrigger,
   ElMenuPanel,
