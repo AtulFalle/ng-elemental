@@ -95,6 +95,13 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/password-input',
+        loadComponent: () =>
+          import('./docs/pages/password-input-doc').then(
+            (m) => m.PasswordInputDocPage,
+          ),
+      },
+      {
         path: 'components/textarea',
         loadComponent: () =>
           import('./docs/pages/textarea-doc').then((m) => m.TextareaDocPage),

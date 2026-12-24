@@ -75,6 +75,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Input Group', path: '/docs/components/input-group', group: 'Forms' },
   { label: 'Number Input', path: '/docs/components/number-input', group: 'Forms' },
   { label: 'Label', path: '/docs/components/label', group: 'Forms' },
+  { label: 'Password Input', path: '/docs/components/password-input', group: 'Forms' },
   { label: 'Radio', path: '/docs/components/radio', group: 'Forms' },
   { label: 'Segmented Button', path: '/docs/components/segmented-button', group: 'Forms' },
   { label: 'Select', path: '/docs/components/select', group: 'Forms' },

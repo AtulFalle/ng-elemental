@@ -158,6 +158,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     docsPath: '/components/number-input',
     category: 'components',
   },
+  {
+    name: 'password-input',
+    kind: 'component',
+    title: 'Password Input',
+    description:
+      'Password field for sign-in and sign-up: a show/hide button (aria-pressed) that keeps the caret and the same input element, autocomplete current-password or new-password for password managers, an optional Caps Lock hint and an optional strength meter fed a 0–4 score by your app (no scoring library). Works with signal, reactive and template-driven forms.',
+    keywords: ['password', 'password input', 'show password', 'reveal', 'sign in', 'sign up', 'login', 'strength', 'caps lock', 'new password'],
+    selectors: ['el-password-input'],
+    classNames: ['ElPasswordInput'],
+    usage:
+      '<el-password-input autocomplete="new-password" [strength]="score()" [(value)]="password" />',
+    registryDependencies: ['field', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/password-input',
+    category: 'components',
+  },
 
   {
     name: 'textarea',

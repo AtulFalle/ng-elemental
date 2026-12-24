@@ -105,6 +105,11 @@
             "output": "registry/number-input"
           },
           {
+            "glob": "password-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/password-input",
+            "output": "registry/password-input"
+          },
+          {
             "glob": "textarea.{ts,html,scss}",
             "input": "packages/ui/src/lib/textarea",
             "output": "registry/textarea"
