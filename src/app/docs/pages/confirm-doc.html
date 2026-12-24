@@ -1,0 +1,198 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Confirm</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      One call that asks before something that cannot be undone, such as
+      deleting, discarding or signing out, and gives back the answer. No dialog
+      component to write for each question.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack">
+      <div>
+        <el-button variant="outline" (click)="deleteInvoice()"
+          >Delete invoice</el-button
+        >
+      </div>
+      <p class="docs-page__section-lead" role="status">{{ invoiceStatus() }}</p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Adds <code>dialog</code>, <code>button</code>,
+            <code>field</code> and <code>input</code> too, which it uses.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, next to the
+                <code>dialog</code>, <code>button</code>, <code>field</code> and
+                <code>input</code> folders.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Inject <code>ElConfirmService</code> and await <code>confirm()</code>. It
+      resolves <code>true</code> when the user presses the confirm button and
+      <code>false</code> for Cancel or Escape. A click on the backdrop does
+      nothing, so a stray click never answers the question.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+  </section>
+
+  <section>
+    <h2 id="type-to-confirm">Type the name to confirm</h2>
+    <p class="docs-page__section-lead">
+      For actions that delete a lot, <code>confirmText</code> keeps the confirm
+      button off until the exact text is typed. Enter in the field confirms.
+    </p>
+    <app-docs-example [code]="typeCode">
+      <div class="docs-stack">
+        <div>
+          <el-button variant="outline" (click)="deleteProject()"
+            >Delete project</el-button
+          >
+        </div>
+        <p class="docs-page__section-lead" role="status">
+          {{ projectStatus() }}
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="wait-for-the-work">Wait for the work</h2>
+    <p class="docs-page__section-lead">
+      With <code>action</code>, the confirm button shows a spinner and the
+      dialog stays open until the work is done, so the user sees it finish. If
+      it throws, the message shows in the dialog and the user can try again or
+      cancel. The demo fails the first time.
+    </p>
+    <app-docs-example [code]="actionCode">
+      <div class="docs-stack">
+        <div>
+          <el-button variant="outline" (click)="signOutEverywhere()"
+            >Sign out everywhere</el-button
+          >
+        </div>
+        <p class="docs-page__section-lead" role="status">
+          {{ signOutStatus() }}
+        </p>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a third button such as "Save and close", and content
+      other than text in the message. Open your own component with
+      <code>ElDialogService</code> for those.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>confirm(options): Promise&lt;boolean&gt;</h3>
+    <app-props-table [props]="props" />
+    <h3>Added to el-dialog</h3>
+    <p>
+      The <code>role</code> input and option (<code>'dialog'</code> or
+      <code>'alertdialog'</code>), and
+      <code>ElDialogRef.setDismissible(false)</code>, which turns Escape and
+      backdrop closing off while your own dialog is busy.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The dialog has <code>role="alertdialog"</code>, is named by the title
+        and described by the message.
+      </li>
+      <li>
+        Focus starts on Cancel, the safe answer, so pressing Enter right away
+        does not confirm. Focus stays in the dialog and goes back to the button
+        that opened it.
+      </li>
+      <li>
+        While <code>action</code> runs, the confirm button has
+        <code>aria-busy="true"</code> and Cancel and Escape do nothing. A
+        failure is read out with <code>role="alert"</code>.
+      </li>
+      <li>
+        The danger tone is a filled red button with the action named in it, so
+        it does not rest on colour alone.
+      </li>
+      <li>
+        The dialog fades instead of scaling with
+        <code>prefers-reduced-motion: reduce</code>, as every
+        <code>el-dialog</code> does.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves between Cancel, the field and the confirm button.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd> or <kbd>Space</kbd></td>
+          <td>Presses the focused button. Enter in the field confirms.</td>
+        </tr>
+        <tr>
+          <td><kbd>Esc</kbd></td>
+          <td>Cancels, except while <code>action</code> runs.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        The panel uses the <code>el-dialog</code> tokens, at its small size.
+      </li>
+      <li>
+        Message: <code>--el-color-on-surface-variant</code>; error:
+        <code>--el-color-error</code>; text: <code>--el-font-sans</code>
+      </li>
+    </ul>
+  </section>
+</article>

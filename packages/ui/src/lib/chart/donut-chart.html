@@ -1,0 +1,53 @@
+<div class="el-donut-chart__ring" [style.inline-size.px]="size()">
+  <svg
+    class="el-donut-chart__svg"
+    viewBox="0 0 100 100"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <circle
+      class="el-donut-chart__track"
+      cx="50"
+      cy="50"
+      [attr.r]="radius()"
+      [attr.stroke-width]="strokeWidth()"
+    />
+    @for (slice of slices(); track slice.label) {
+    <circle
+      class="el-donut-chart__slice"
+      cx="50"
+      cy="50"
+      pathLength="100"
+      [attr.r]="radius()"
+      [attr.stroke-width]="strokeWidth()"
+      [attr.stroke-dasharray]="slice.dash"
+      [attr.stroke-dashoffset]="slice.offset"
+      [style.stroke]="slice.color"
+    />
+    }
+  </svg>
+  <div class="el-donut-chart__centre">
+    <span class="el-donut-chart__total">{{ totalText() }}</span>
+    @if (totalLabel()) {
+    <span class="el-donut-chart__total-label">{{ totalLabel() }}</span>
+    }
+  </div>
+</div>
+@if (slices().length) {
+<ul class="el-donut-chart__legend" [attr.aria-label]="label()">
+  @for (slice of slices(); track slice.label) {
+  <li class="el-donut-chart__item">
+    <span
+      class="el-donut-chart__marker"
+      [style.background]="slice.color"
+      aria-hidden="true"
+    ></span>
+    <span class="el-donut-chart__name">{{ slice.label }}</span>
+    <span class="el-donut-chart__value">{{ slice.valueText }}</span>
+    <span class="el-donut-chart__percent">{{ slice.percentText }}</span>
+  </li>
+  }
+</ul>
+} @else {
+<p class="el-donut-chart__empty">No data</p>
+}
