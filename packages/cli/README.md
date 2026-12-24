@@ -211,6 +211,7 @@ See [packages/mcp/README.md](../mcp/README.md) for Cursor, Claude Code, VS Code,
 | `breadcrumb` | `el-breadcrumb`, `el-breadcrumb-item` | `ElBreadcrumb`, `ElBreadcrumbItem` |
 | `navigation` | `el-nav`, `el-nav-item`, `el-nav-heading` | `ElNav`, `ElNavItem`, `ElNavHeading` |
 | `tooltip` | `[elTooltip]` | `ElTooltip` |
+| `kbd` | `el-kbd` | `ElKbd` |
 | `menu` | `el-menu`, `el-menu-panel`, `el-menu-item` | `ElMenu`, `ElMenuPanel`, `ElMenuItem`, `ElMenuTrigger` |
 | `sidebar` | `el-sidebar-layout`, `el-sidebar`, `el-sidebar-group`, `el-sidebar-section`, `[elSidebarItem]`, `el-sidebar-trigger` | `ElSidebarLayout`, `ElSidebar`, `ElSidebarGroup`, `ElSidebarSection`, `ElSidebarItem`, `ElSidebarTrigger` |
 | `menubar` | `el-menubar` | `ElMenubar` |

@@ -690,6 +690,11 @@
             "output": "registry/tooltip"
           },
           {
+            "glob": "kbd.{ts,html,scss}",
+            "input": "packages/ui/src/lib/kbd",
+            "output": "registry/kbd"
+          },
+          {
             "glob": "menu.{ts,html,scss}",
             "input": "packages/ui/src/lib/menu",
             "output": "registry/menu"

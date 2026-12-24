@@ -1141,6 +1141,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'kbd',
+    kind: 'component',
+    title: 'Kbd',
+    description:
+      'A keyboard shortcut such as keys="mod+k": ⌘ K on a Mac and Ctrl K elsewhere. Screen readers hear key names ("Command K"), not symbols. The server and the first browser render match; set EL_KBD_PLATFORM to fix the platform. Keys in boxes or plain text, two sizes. Used by el-menu-item shortcut.',
+    keywords: ['kbd', 'keyboard', 'shortcut', 'hotkey', 'keys', 'command key'],
+    selectors: ['el-kbd'],
+    classNames: ['ElKbd'],
+    usage: '<el-kbd keys="mod+k" />',
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/kbd',
+    category: 'components',
+  },
+  {
     name: 'menu',
     kind: 'component',
     title: 'Menu',
@@ -1155,7 +1170,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     <el-menu-item>Copy</el-menu-item>
   </el-menu-panel>
 </el-menu>`,
-    registryDependencies: ['icon', 'motion'],
+    registryDependencies: ['icon', 'kbd', 'motion'],
     npmDependencies: [],
     docsPath: '/components/menu',
     category: 'components',

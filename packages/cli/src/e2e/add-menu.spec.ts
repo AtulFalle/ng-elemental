@@ -29,6 +29,8 @@ describe('add menu e2e', () => {
       expect(itemTs).toContain("selector: 'el-menu-item'");
       expect(itemTs).toContain('ElIcon');
       expect(itemTs).toContain('selected');
+      expect(itemTs).toContain("from '../kbd/kbd'");
+      expect(existsSync(componentUiPath(tmp, 'kbd', 'kbd.ts'))).toBe(true);
 
       const triggerTs = await readFile(
         componentUiPath(tmp, 'menu', 'menu-trigger.ts'),
