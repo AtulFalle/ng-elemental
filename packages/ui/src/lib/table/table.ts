@@ -590,8 +590,9 @@ export class ElTable implements ElTableContext {
 
   protected onResizeKeydown(event: KeyboardEvent, name: string): void {
     const step = event.shiftKey ? 64 : 16;
-    const forward = this.rtl() ? 'ArrowLeft' : 'ArrowRight';
-    const back = this.rtl() ? 'ArrowRight' : 'ArrowLeft';
+    const rtl = this.readRtl(event.currentTarget);
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const back = rtl ? 'ArrowRight' : 'ArrowLeft';
     if (event.key === forward) {
       this.resizeColumn(name, step);
     } else if (event.key === back) {
@@ -626,7 +627,7 @@ export class ElTable implements ElTableContext {
     if (!start) {
       return;
     }
-    const delta = (event.clientX - start.x) * (this.rtl() ? -1 : 1);
+    const delta = (event.clientX - start.x) * (this.readRtl(event.currentTarget) ? -1 : 1);
     this.draftWidth.set({ name: start.name, width: tableClampWidth(start.width + delta, start.min) });
   }
 
@@ -668,7 +669,7 @@ export class ElTable implements ElTableContext {
     }
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const firstHalf = event.clientX < box.left + box.width / 2;
-    const side = firstHalf !== this.rtl() ? 'before' : 'after';
+    const side = firstHalf !== this.readRtl(event.currentTarget) ? 'before' : 'after';
     const current = this.dropTarget();
     if (current?.name !== name || current.side !== side) {
       this.dropTarget.set({ name, side });
@@ -693,6 +694,18 @@ export class ElTable implements ElTableContext {
   protected dropSide(name: string): 'before' | 'after' | null {
     const target = this.dropTarget();
     return target?.name === name ? target.side : null;
+  }
+
+  /**
+   * Text direction where the event happened. Read on each event rather than from the
+   * ResizeObserver, which may not have run yet when the first key is pressed.
+   */
+  private readRtl(target: EventTarget | null): boolean {
+    const rtl = target instanceof Element && getComputedStyle(target).direction === 'rtl';
+    if (rtl !== this.rtl()) {
+      this.rtl.set(rtl);
+    }
+    return rtl;
   }
 
   private placeColumn(name: string, target: string, side: 'before' | 'after'): void {
