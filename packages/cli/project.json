@@ -120,6 +120,11 @@
             "output": "registry/textarea"
           },
           {
+            "glob": "tag-input.{ts,html,scss}",
+            "input": "packages/ui/src/lib/tag-input",
+            "output": "registry/tag-input"
+          },
+          {
             "glob": "checkbox.{ts,html,scss}",
             "input": "packages/ui/src/lib/checkbox",
             "output": "registry/checkbox"

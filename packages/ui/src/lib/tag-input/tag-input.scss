@@ -1,0 +1,154 @@
+:host(.el-tag-input) {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  font-family: var(--el-font-sans);
+}
+
+.el-tag-input {
+  &__field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-1);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: 0.1875rem var(--el-space-2);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    font-size: 0.875rem;
+    line-height: 1.25;
+    cursor: text;
+
+    &:hover {
+      border-color: var(--el-color-outline);
+    }
+
+    &:has(.el-tag-input__control:focus-visible) {
+      border-color: var(--el-color-outline);
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  // The list takes no box of its own, so tags and the text box wrap as one row.
+  &__tags {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__tag {
+    display: inline-flex;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  &__control {
+    flex: 1 1 6rem;
+    min-inline-size: 6rem;
+    block-size: 2rem;
+    margin: 0;
+    padding: 0 var(--el-space-1);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    appearance: none;
+
+    &::placeholder {
+      color: var(--el-color-on-surface-variant);
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  &__listbox {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: calc(100% + var(--el-space-1));
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-block-size: 16rem;
+    margin: 0;
+    padding: var(--el-space-1) 0;
+    overflow: auto;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    box-shadow: var(--el-shadow-3);
+    list-style: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 2.25rem;
+    padding: var(--el-space-2) var(--el-space-3);
+    border-inline-start: var(--el-border-width-thick) solid transparent;
+    color: var(--el-color-on-surface);
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    &:hover,
+    &--active {
+      background: var(--el-color-hover);
+    }
+
+    // The active option is also marked without colour.
+    &--active {
+      border-inline-start-color: var(--el-color-primary);
+    }
+  }
+
+  &__sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* stylelint-disable no-descending-specificity -- error, read-only and disabled hosts come after the base rules on purpose */
+:host(.el-tag-input--error) .el-tag-input__field {
+  border-color: var(--el-color-error);
+
+  &:hover {
+    border-color: var(--el-color-error);
+  }
+
+  &:has(.el-tag-input__control:focus-visible) {
+    outline-color: var(--el-color-error);
+  }
+}
+
+:host(.el-tag-input--readonly) .el-tag-input__field {
+  background: var(--el-color-surface-container-low, var(--el-color-surface));
+}
+
+:host(.el-tag-input--disabled) .el-tag-input__field {
+  border-color: var(--el-color-outline-variant);
+  color: var(--el-color-disabled);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+/* stylelint-enable no-descending-specificity */

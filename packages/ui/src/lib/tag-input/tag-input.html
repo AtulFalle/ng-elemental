@@ -1,0 +1,78 @@
+<div class="el-tag-input__field" (pointerdown)="onFieldPointerDown($event)">
+  @if (value().length) {
+  <ul
+    class="el-tag-input__tags"
+    [attr.aria-label]="label() ? label() + ' tags' : null"
+  >
+    @for (tag of value(); track $index) {
+    <li class="el-tag-input__tag">
+      <el-chip
+        (keydown)="onTagKeydown($event, $index)"
+        (focusout)="onTagBlur($event)"
+        [removable]="!locked()"
+        [disabled]="disabled()"
+        [removeLabel]="removeLabelFor(tag)"
+        (removed)="onRemoveClick($index)"
+        >{{ tag }}</el-chip
+      >
+    </li>
+    }
+  </ul>
+  }
+  <input
+    #input
+    class="el-tag-input__control"
+    type="text"
+    autocomplete="off"
+    enterkeyhint="enter"
+    [attr.id]="controlId()"
+    [attr.name]="name() || null"
+    [attr.placeholder]="value().length ? null : placeholder() || null"
+    [disabled]="disabled()"
+    [readOnly]="isReadOnly()"
+    [attr.role]="hasSuggestions() ? 'combobox' : null"
+    [attr.aria-autocomplete]="hasSuggestions() ? 'list' : null"
+    [attr.aria-expanded]="hasSuggestions() ? expanded() : null"
+    [attr.aria-controls]="hasSuggestions() ? listboxId : null"
+    [attr.aria-activedescendant]="activeOptionId()"
+    [attr.aria-required]="required() || null"
+    [attr.aria-label]="label()"
+    [attr.aria-labelledby]="labelledBy()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-errormessage]="errorMessageId()"
+    [attr.aria-invalid]="showError() ? true : null"
+    (input)="onInput()"
+    (paste)="onPaste($event)"
+    (keydown)="onKeydown($event)"
+    (focus)="onFocus()"
+    (blur)="onBlur($event)"
+  />
+</div>
+@if (hasSuggestions()) {
+<ul
+  class="el-tag-input__listbox"
+  role="listbox"
+  [id]="listboxId"
+  [hidden]="!expanded()"
+  [attr.aria-label]="label() ? label() + ' suggestions' : 'Suggestions'"
+>
+  @for (option of matches(); track option) {
+  <li
+    class="el-tag-input__option"
+    role="option"
+    [id]="optionId($index)"
+    [class.el-tag-input__option--active]="$index === activeIndex()"
+    [attr.aria-selected]="$index === activeIndex()"
+    (pointerdown)="onOptionPointerDown($event, option)"
+  >
+    {{ option }}
+  </li>
+  }
+</ul>
+}
+<span class="el-tag-input__sr-only" [id]="instructionsId"
+  >{{ instructions() }}</span
+>
+<span class="el-tag-input__sr-only" aria-live="polite" aria-atomic="true"
+  >{{ announcement() }}</span
+>
