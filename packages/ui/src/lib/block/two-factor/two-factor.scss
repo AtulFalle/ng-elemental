@@ -65,6 +65,9 @@
     align-items: flex-start;
     gap: var(--el-space-1);
     margin-top: var(--el-space-4);
+
+    // Lines the text of the small ghost buttons up with the form; 0.625rem is their padding.
+    margin-inline-start: -0.625rem;
   }
 
   &__resend {
