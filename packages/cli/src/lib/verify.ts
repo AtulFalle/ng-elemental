@@ -414,10 +414,25 @@ function readPackageDependencies(cwd: string): Set<string> {
   }
 }
 
+/** Messages of the problems with this severity, by the command that fixes them. */
+function groupByFix(
+  problems: VerifyProblem[],
+  severity: ProblemSeverity,
+): Map<string, string[]> {
+  const groups = new Map<string, string[]>();
+  for (const problem of problems.filter((p) => p.severity === severity)) {
+    groups.set(problem.fix, [
+      ...(groups.get(problem.fix) ?? []),
+      problem.message,
+    ]);
+  }
+  return groups;
+}
+
 /** The report as terminal text, every line within 80 columns. */
 export function formatVerifyReport(report: VerifyReport): string {
-  const errors = report.problems.filter((p) => p.severity === 'error');
-  const notices = report.problems.filter((p) => p.severity === 'notice');
+  const errors = groupByFix(report.problems, 'error');
+  const notices = groupByFix(report.problems, 'notice');
   const lines: string[] = [];
 
   if (report.componentsDir !== undefined) {
@@ -428,34 +443,42 @@ export function formatVerifyReport(report: VerifyReport): string {
     );
   }
 
-  const section = (title: string, problems: VerifyProblem[]) => {
-    if (problems.length === 0) {
+  const section = (
+    title: string,
+    label: string,
+    groups: Map<string, string[]>,
+  ) => {
+    if (groups.size === 0) {
       return;
     }
     lines.push('', title, '');
-    for (const problem of problems) {
-      lines.push(
-        wrapText(problem.message, { indent: '  - ', hangingIndent: '    ' }),
+    for (const [fix, messages] of groups) {
+      messages.forEach((message, i) =>
+        lines.push(
+          wrapText(message, {
+            indent: i === 0 ? '  - ' : '    ',
+            hangingIndent: '    ',
+          }),
+        ),
       );
-      const label = problem.severity === 'error' ? '    Fix: ' : '    Run: ';
-      lines.push(
-        wrapText(problem.fix, { indent: label, hangingIndent: '         ' }),
-      );
+      lines.push(wrapText(fix, { indent: label, hangingIndent: '         ' }));
     }
   };
   section(
-    `${errors.length} ${errors.length === 1 ? 'problem' : 'problems'}:`,
+    `${errors.size} ${errors.size === 1 ? 'problem' : 'problems'}:`,
+    '    Fix: ',
     errors,
   );
   section(
-    `${notices.length} ${notices.length === 1 ? 'note' : 'notes'}:`,
+    `${notices.size} ${notices.size === 1 ? 'note' : 'notes'}:`,
+    '    Run: ',
     notices,
   );
 
   lines.push('');
-  if (errors.length === 0) {
+  if (errors.size === 0) {
     lines.push(
-      notices.length === 0
+      notices.size === 0
         ? 'No problems found.'
         : 'No problems found. The notes above do not fail the check.',
     );

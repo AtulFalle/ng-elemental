@@ -87,6 +87,7 @@ All names are checked first. If one is unknown, or one you asked for already exi
 
 ```sh
 npx @ng-elemental/cli update                   # list
+npx @ng-elemental/cli update --json            # the same list as JSON, for CI
 npx @ng-elemental/cli update card              # update card
 npx @ng-elemental/cli update --all             # update everything listed
 npx @ng-elemental/cli update card --dry-run    # print every difference, write nothing
