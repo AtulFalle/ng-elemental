@@ -2,14 +2,21 @@
   "name": "@ng-elemental/cli",
   "version": "2.0.0",
   "license": "MIT",
-  "description": "Copy Angular UI component source into your project with the NgElemental CLI",
+  "description": "Copy Angular components into your project as source: forms, overlays, data, charts, motion and icons. No Tailwind, no CDK.",
   "keywords": [
     "angular",
+    "angular-components",
     "ui",
+    "ui-library",
     "components",
+    "component-library",
     "cli",
     "copy-paste",
-    "scss"
+    "shadcn",
+    "scss",
+    "signals",
+    "signal-forms",
+    "icons"
   ],
   "type": "module",
   "main": "./index.cjs",
@@ -31,7 +38,7 @@
     "url": "git+https://github.com/AtulFalle/ng-elemental.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/AtulFalle/ng-elemental#readme",
+  "homepage": "https://ng-elemental.co.in",
   "bugs": {
     "url": "https://github.com/AtulFalle/ng-elemental/issues"
   },
