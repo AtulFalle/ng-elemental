@@ -223,6 +223,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['key-value', 'key-value-item'],
   },
   {
+    name: 'code-block',
+    assetGlobs: ['code-block.{ts,html,scss}'],
+    requiredBasenames: ['code-block'],
+  },
+  {
     name: 'card',
     assetGlobs: ['card.{ts,html,scss}'],
     requiredBasenames: ['card'],

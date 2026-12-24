@@ -532,6 +532,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'code-block',
+    kind: 'component',
+    title: 'Code Block',
+    description:
+      'Code on the page with a copy button that copies exactly the code. Optional file name bar, line numbers that are not copied or read out, and marked lines such as "2,4-6". No highlighter inside: pass a highlighter function that returns tokens to colour the code. Long lines scroll inside the block, which then takes keyboard focus.',
+    keywords: ['code', 'code block', 'snippet', 'pre', 'syntax', 'copy', 'line numbers', 'highlight'],
+    selectors: ['el-code-block'],
+    classNames: ['ElCodeBlock'],
+    usage: '<el-code-block filename="app.config.ts" [code]="code" lineNumbers highlightLines="6" />',
+    registryDependencies: ['button', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/code-block',
+    category: 'components',
+  },
+  {
     name: 'card',
     kind: 'component',
     title: 'Card',

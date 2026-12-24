@@ -206,6 +206,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/avatar-doc').then((m) => m.AvatarDocPage),
       },
       {
+        path: 'components/code-block',
+        loadComponent: () =>
+          import('./docs/pages/code-block-doc').then((m) => m.CodeBlockDocPage),
+      },
+      {
         path: 'components/key-value',
         loadComponent: () =>
           import('./docs/pages/key-value-doc').then((m) => m.KeyValueDocPage),
