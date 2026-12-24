@@ -74,15 +74,7 @@
 
   &__shortcut {
     flex-shrink: 0;
-    padding: 0.0625rem 0.25rem;
-    border: var(--el-border-width) solid var(--el-color-outline-variant);
-    border-radius: var(--el-radius-xs);
-    background: var(--el-color-surface-container);
     color: var(--el-color-on-surface-variant);
-    font-family: var(--el-font-mono);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    line-height: 1.2;
   }
 
   &__chevron {

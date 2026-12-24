@@ -1,0 +1,98 @@
+:host {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--el-space-1);
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+:host(.el-button-group--vertical) {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+:host(.el-button-group--attached) {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+// The buttons of the group's items: `el-button` and `el-toggle` render them as their first
+// child, and a menu trigger sits one level deeper inside `el-menu`. Buttons in menu panels
+// are deeper still, so they are left alone.
+@mixin items($item: '*', $button: ':is(.el-button, .el-toggle)') {
+  > #{$item} > #{$button},
+  > #{$item} > * > #{$button} {
+    @content;
+  }
+}
+
+$filled: ':is(.el-button--primary, .el-button--secondary, .el-button--destructive)';
+
+/* The buttons are projected, so their own styles have to be pierced. */
+/* stylelint-disable selector-pseudo-element-no-unknown */
+:host(.el-button-group--attached) ::ng-deep {
+  @include items {
+    position: relative;
+    border-radius: 0;
+
+    &:hover,
+    &:focus-visible {
+      z-index: 1;
+    }
+  }
+}
+
+:host(.el-button-group--vertical) ::ng-deep {
+  @include items {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* Neighbours overlap by one border, and filled buttons get a line in their own text colour. */
+:host(.el-button-group--attached:not(.el-button-group--vertical)) ::ng-deep {
+  // On the item itself, not its button: a button pulled out of its host would be squeezed.
+  > :not(:first-child) {
+    margin-inline-start: calc(-1 * var(--el-border-width));
+  }
+
+  @include items(':not(:first-child)', $filled) {
+    border-inline-start-color: color-mix(
+      in srgb,
+      currentcolor 30%,
+      transparent
+    );
+  }
+
+  @include items(':first-child') {
+    border-start-start-radius: var(--el-radius-xs);
+    border-end-start-radius: var(--el-radius-xs);
+  }
+
+  @include items(':last-child') {
+    border-start-end-radius: var(--el-radius-xs);
+    border-end-end-radius: var(--el-radius-xs);
+  }
+}
+
+:host(.el-button-group--attached.el-button-group--vertical) ::ng-deep {
+  > :not(:first-child) {
+    margin-block-start: calc(-1 * var(--el-border-width));
+  }
+
+  @include items(':not(:first-child)', $filled) {
+    border-block-start-color: color-mix(in srgb, currentcolor 30%, transparent);
+  }
+
+  @include items(':first-child') {
+    border-start-start-radius: var(--el-radius-xs);
+    border-start-end-radius: var(--el-radius-xs);
+  }
+
+  @include items(':last-child') {
+    border-end-start-radius: var(--el-radius-xs);
+    border-end-end-radius: var(--el-radius-xs);
+  }
+}
+/* stylelint-enable selector-pseudo-element-no-unknown */

@@ -1,0 +1,217 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Collapsible</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      One section that opens and closes: advanced settings under a form, the
+      rest of a long list, or the end of a long text. For several sections with
+      headings, use an
+      <a routerLink="/docs/components/accordion">accordion</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack">
+      <el-field label="Project name">
+        <el-input value="Billing" />
+      </el-field>
+      <el-collapsible
+        [open]="advancedOpen()"
+        (openChange)="advancedOpen.set($event)"
+      >
+        <el-button
+          elCollapsibleTrigger
+          variant="ghost"
+          [iconEnd]="advancedOpen() ? 'chevron-up' : 'chevron-down'"
+          >Advanced settings</el-button
+        >
+        <el-collapsible-content>
+          <div class="docs-stack">
+            <el-field label="Region">
+              <el-input value="eu-west-1" />
+            </el-field>
+            <el-slide-toggle>Keep logs for 90 days</el-slide-toggle>
+          </div>
+        </el-collapsible-content>
+      </el-collapsible>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put a trigger and the content inside <code>el-collapsible</code>. The
+      trigger can be a <code>button</code> or an <code>el-button</code>, before
+      or after the content. Bind <code>[(open)]</code> to change the label with
+      the state.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="show-more">Show more items</h2>
+    <p class="docs-page__section-lead">
+      Show the first items, and the rest on request. The trigger goes after the
+      content so it stays at the end of the list.
+    </p>
+    <app-docs-example [code]="listCode">
+      <div>
+        <ul>
+          @for (file of files; track file) {
+          <li>{{ file }}</li>
+          }
+        </ul>
+        <el-collapsible
+          [open]="filesOpen()"
+          (openChange)="filesOpen.set($event)"
+        >
+          <el-collapsible-content>
+            <ul>
+              @for (file of moreFiles; track file) {
+              <li>{{ file }}</li>
+              }
+            </ul>
+          </el-collapsible-content>
+          <el-button elCollapsibleTrigger variant="ghost" size="sm"
+            >{{ filesOpen() ? 'Show fewer' : 'Show 3 more' }}</el-button
+          >
+        </el-collapsible>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="preview">Text with a preview</h2>
+    <p class="docs-page__section-lead">
+      <code>previewHeight</code> keeps the first lines visible while closed and
+      fades them out at the end. Pick a multiple of the line height: 4.5rem is
+      three lines of 1.5rem.
+    </p>
+    <app-docs-example [code]="previewCode">
+      <el-collapsible [open]="notesOpen()" (openChange)="notesOpen.set($event)">
+        <el-collapsible-content previewHeight="4.5rem">
+          <p class="docs-page__section-lead">
+            Version 2.1 adds a split button to the editor toolbar, an export to
+            CSV that keeps the column order you set in the table, and search
+            results that show the matching line from each document. Exports made
+            before the update stay available for 30 days and are then deleted.
+            Projects archived for more than a year move to cold storage and open
+            in about a minute.
+          </p>
+        </el-collapsible-content>
+        <el-button elCollapsibleTrigger variant="ghost" size="sm"
+          >{{ notesOpen() ? 'Show less' : 'Show more' }}</el-button
+        >
+      </el-collapsible>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: opening the content when the browser's find-in-page
+      matches text inside it.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-collapsible inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>el-collapsible-content inputs</h3>
+    <app-props-table [props]="contentProps" />
+    <h3>Outputs and methods</h3>
+    <p>
+      <code>openChange</code> (<code>boolean</code>) on
+      <code>el-collapsible</code>, and <code>toggle()</code> to open or close it
+      from code.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The trigger gets <code>aria-expanded</code> and
+        <code>aria-controls</code> pointing at the content. On
+        <code>el-button</code> they go to the native button inside it.
+      </li>
+      <li>
+        Closed content is <code>inert</code>: Tab skips it and screen readers do
+        not read it, also the visible preview. Give the trigger a label that
+        says what opens, such as "Show 3 more".
+      </li>
+      <li>
+        The height opens in 250 ms on the accordion's tokens, and at once with
+        reduced motion.
+      </li>
+      <li>In forced-colours mode the preview has no fade.</li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd> <kbd>Space</kbd></td>
+          <td>Opens or closes, on the trigger.</td>
+        </tr>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves into the open content, or past the closed content.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Motion: <code>--el-duration-normal</code>,
+        <code>--el-ease-standard</code>, <code>--el-motion-scale</code>
+      </li>
+      <li>
+        <code>--el-collapsible-preview</code> is set from
+        <code>previewHeight</code>
+      </li>
+      <li>
+        The content has no colours, padding or font of its own: it inherits from
+        where you put it.
+      </li>
+    </ul>
+  </section>
+</article>

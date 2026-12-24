@@ -41,6 +41,16 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['button'],
   },
   {
+    name: 'button-group',
+    assetGlobs: ['button-group.{ts,scss}'],
+    requiredBasenames: ['button-group'],
+  },
+  {
+    name: 'toggle',
+    assetGlobs: ['toggle.{ts,html,scss}', 'toggle-group.ts', 'toggle.token.ts'],
+    requiredBasenames: ['toggle', 'toggle-group', 'toggle.token'],
+  },
+  {
     name: 'label',
     assetGlobs: ['label.{ts,html,scss}'],
     requiredBasenames: ['label'],
@@ -66,9 +76,29 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['input-group'],
   },
   {
+    name: 'number-input',
+    assetGlobs: ['number-input.{ts,html,scss}'],
+    requiredBasenames: ['number-input'],
+  },
+  {
+    name: 'otp-input',
+    assetGlobs: ['otp-input.{ts,html,scss}'],
+    requiredBasenames: ['otp-input'],
+  },
+  {
+    name: 'password-input',
+    assetGlobs: ['password-input.{ts,html,scss}'],
+    requiredBasenames: ['password-input'],
+  },
+  {
     name: 'textarea',
     assetGlobs: ['textarea.{ts,html,scss}'],
     requiredBasenames: ['textarea'],
+  },
+  {
+    name: 'tag-input',
+    assetGlobs: ['tag-input.{ts,html,scss}'],
+    requiredBasenames: ['tag-input'],
   },
   {
     name: 'checkbox',
@@ -79,6 +109,11 @@ export const COMPONENT_REGISTRY = [
     name: 'slide-toggle',
     assetGlobs: ['slide-toggle.{ts,html,scss}'],
     requiredBasenames: ['slide-toggle'],
+  },
+  {
+    name: 'rating',
+    assetGlobs: ['rating.{ts,html,scss}'],
+    requiredBasenames: ['rating'],
   },
   {
     name: 'radio',
@@ -188,6 +223,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['key-value', 'key-value-item'],
   },
   {
+    name: 'code-block',
+    assetGlobs: ['code-block.{ts,html,scss}'],
+    requiredBasenames: ['code-block'],
+  },
+  {
     name: 'card',
     assetGlobs: ['card.{ts,html,scss}'],
     requiredBasenames: ['card'],
@@ -206,8 +246,10 @@ export const COMPONENT_REGISTRY = [
       'chart-tooltip.{ts,html,scss}',
       'chart-table.{ts,html,scss}',
       'sparkline.{ts,html,scss}',
+      'donut-chart.{ts,html,scss}',
+      'gauge.{ts,html,scss}',
     ],
-    requiredBasenames: ['scale', 'chart', 'chart-legend', 'chart-tooltip', 'chart-table', 'sparkline'],
+    requiredBasenames: ['scale', 'chart', 'chart-legend', 'chart-tooltip', 'chart-table', 'sparkline', 'donut-chart', 'gauge'],
   },
   {
     name: 'container',
@@ -373,9 +415,10 @@ export const COMPONENT_REGISTRY = [
     assetGlobs: [
       'chat-list.{ts,html,scss}',
       'chat-message.{ts,html,scss}',
+      'chat-input.{ts,html,scss}',
       'chat.token.ts',
     ],
-    requiredBasenames: ['chat-list', 'chat-message', 'chat.token'],
+    requiredBasenames: ['chat-list', 'chat-message', 'chat-input', 'chat.token'],
   },
   {
     name: 'table',
@@ -429,6 +472,11 @@ export const COMPONENT_REGISTRY = [
     name: 'tooltip',
     assetGlobs: ['tooltip.ts', 'tooltip-bubble.{ts,html,scss}'],
     requiredBasenames: ['tooltip', 'tooltip-bubble'],
+  },
+  {
+    name: 'kbd',
+    assetGlobs: ['kbd.{ts,html,scss}'],
+    requiredBasenames: ['kbd'],
   },
   {
     name: 'menu',
@@ -520,6 +568,11 @@ export const COMPONENT_REGISTRY = [
       'dialog.service',
       'dialog-outlet',
     ],
+  },
+  {
+    name: 'confirm',
+    assetGlobs: ['confirm.{ts,html,scss}'],
+    requiredBasenames: ['confirm'],
   },
   {
     name: 'alert',
@@ -626,6 +679,11 @@ export const COMPONENT_REGISTRY = [
       'accordion-content',
       'accordion.token',
     ],
+  },
+  {
+    name: 'collapsible',
+    assetGlobs: ['collapsible.{ts,scss}'],
+    requiredBasenames: ['collapsible'],
   },
   {
     name: 'navigation',
