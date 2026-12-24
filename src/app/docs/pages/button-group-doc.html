@@ -1,0 +1,267 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Button Group</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Joins buttons into one shape: a split button with the main action and a
+      menu of the others, or a set of related actions such as Previous and Next.
+      As a toolbar it is one tab stop, and the arrow keys move between its
+      buttons.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack">
+      <el-button-group ariaLabel="Save">
+        <el-button iconStart="save" (click)="save('Saved')">Save</el-button>
+        <el-menu ariaLabel="More ways to save">
+          <el-button
+            elMenuTrigger
+            iconStart="chevron-down"
+            ariaLabel="More ways to save"
+          />
+          <el-menu-panel>
+            <el-menu-item (click)="save('Saved as draft')"
+              >Save as draft</el-menu-item
+            >
+            <el-menu-item (click)="save('Saved and closed')"
+              >Save and close</el-menu-item
+            >
+            <el-menu-item (click)="save('Saved a copy')"
+              >Save a copy</el-menu-item
+            >
+          </el-menu-panel>
+        </el-menu>
+      </el-button-group>
+      <p class="docs-page__section-lead" role="status">{{ saved() }}</p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            The group has no dependencies. Add <code>button</code>,
+            <code>toggle</code> or <code>menu</code> for what goes inside it.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put <code>el-button</code>, <code>el-toggle</code> or an
+      <code>el-menu</code> with its trigger inside, and name the group with
+      <code>ariaLabel</code>. Neighbours share one border; filled buttons get a
+      divider in their label colour.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="toolbar">Editor toolbar</h2>
+    <p class="docs-page__section-lead">
+      <code>toolbar</code> makes the outer group one tab stop. Tab in, then use
+      the arrow keys across all three groups; Tab again leaves the toolbar.
+      <code>[attached]="false"</code> keeps the groups apart.
+    </p>
+    <app-docs-example [code]="toolbarCode">
+      <el-button-group toolbar [attached]="false" ariaLabel="Formatting">
+        <el-toggle-group
+          multiple
+          ariaLabel="Text style"
+          [value]="textStyle()"
+          (valueChange)="textStyle.set($event)"
+        >
+          <el-toggle
+            variant="outline"
+            value="bold"
+            icon="bold"
+            ariaLabel="Bold"
+          />
+          <el-toggle
+            variant="outline"
+            value="italic"
+            icon="italic"
+            ariaLabel="Italic"
+          />
+          <el-toggle
+            variant="outline"
+            value="underline"
+            icon="underline"
+            ariaLabel="Underline"
+          />
+        </el-toggle-group>
+        <el-toggle-group
+          ariaLabel="List"
+          [value]="list()"
+          (valueChange)="list.set($event)"
+        >
+          <el-toggle
+            variant="outline"
+            value="bullets"
+            icon="list"
+            ariaLabel="Bulleted list"
+          />
+          <el-toggle
+            variant="outline"
+            value="numbers"
+            icon="list-ordered"
+            ariaLabel="Numbered list"
+          />
+        </el-toggle-group>
+        <el-button-group ariaLabel="History">
+          <el-button variant="outline" iconStart="undo" ariaLabel="Undo" />
+          <el-button variant="outline" iconStart="redo" ariaLabel="Redo" />
+        </el-button-group>
+      </el-button-group>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="vertical">Vertical</h2>
+    <p class="docs-page__section-lead">
+      <code>orientation="vertical"</code> stacks the buttons at one width, for a
+      side panel. As a toolbar, Up and Down move between them.
+    </p>
+    <app-docs-example [code]="verticalCode">
+      <el-button-group toolbar orientation="vertical" ariaLabel="Zoom">
+        <el-button variant="outline" iconStart="plus">Zoom in</el-button>
+        <el-button variant="outline" iconStart="minus">Zoom out</el-button>
+        <el-button variant="outline" iconStart="maximize"
+          >Fit to screen</el-button
+        >
+      </el-button-group>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="which-one">Button group, toggle group or segmented button</h2>
+    <ul>
+      <li>
+        <strong>Button group</strong>: actions that run when clicked, such as
+        Save and its menu.
+      </li>
+      <li>
+        <strong>Toggle group</strong>: settings that stay on, where none, one or
+        several can be on, such as Bold and Italic. See
+        <a routerLink="/docs/components/toggle">Toggle</a>.
+      </li>
+      <li>
+        <strong>Segmented button</strong>: exactly one of a few options is
+        always picked, such as Day, Week or Month. It is a radio group and works
+        with Angular forms. See
+        <a routerLink="/docs/components/segmented-button">Segmented Button</a>.
+      </li>
+    </ul>
+    <p class="docs-page__not-supported">
+      Not supported yet: a toolbar that moves buttons it has no room for into an
+      overflow menu.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-button-group inputs</h3>
+    <app-props-table [props]="props" />
+    <p>
+      <code>el-toggle-group</code> takes the same inputs, plus its own value.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The group has <code>role="group"</code>, or
+        <code>role="toolbar"</code> with <code>toolbar</code>, named by
+        <code>ariaLabel</code>.
+      </li>
+      <li>
+        In a toolbar only one button is in the tab order: the last one focused,
+        else the first pressed toggle, else the first button. Disabled buttons
+        and open menus are skipped.
+      </li>
+      <li>
+        Icon-only buttons need an <code>ariaLabel</code>, such as "More ways to
+        save" on a split button's menu trigger.
+      </li>
+      <li>
+        Each button keeps its 2 px focus ring, drawn above its neighbours.
+        Nothing moves, so there is nothing to change for reduced motion.
+      </li>
+      <li>
+        In right-to-left pages the first button is on the right, and Left moves
+        to the next one.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action (with <code>toolbar</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd></td>
+          <td>Moves into the toolbar, then out of it.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd> <kbd>→</kbd></td>
+          <td>
+            Previous or next button; vertical uses <kbd>↑</kbd> <kbd>↓</kbd>.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> <kbd>End</kbd></td>
+          <td>First or last button.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd> on a menu trigger</td>
+          <td>Opens the menu, as it does outside a group.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Outer corners: <code>--el-radius-xs</code>; shared border:
+        <code>--el-border-width</code>
+      </li>
+      <li>Gap when not attached: <code>--el-space-1</code></li>
+      <li>The buttons inside keep their own tokens.</li>
+    </ul>
+  </section>
+</article>

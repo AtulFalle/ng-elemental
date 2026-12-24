@@ -64,6 +64,38 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'button-group',
+    kind: 'component',
+    title: 'Button Group',
+    description:
+      'Joins buttons, toggles and a menu trigger into one shape: a split button (Save with a menu of other ways to save) or a set of related actions. With toolbar it is one tab stop and the arrow keys move between its buttons, also into groups inside it; horizontal or vertical, right-to-left aware.',
+    keywords: ['button group', 'split button', 'toolbar', 'joined buttons', 'action group'],
+    selectors: ['el-button-group'],
+    classNames: ['ElButtonGroup'],
+    usage:
+      '<el-button-group ariaLabel="Pages"><el-button variant="outline">Previous</el-button><el-button variant="outline">Next</el-button></el-button-group>',
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/button-group',
+    category: 'components',
+  },
+  {
+    name: 'toggle',
+    kind: 'component',
+    title: 'Toggle',
+    description:
+      'A button that stays pressed until it is clicked again, such as Bold in an editor toolbar, with aria-pressed. el-toggle-group shares one value between toggles: one choice at most, or several with multiple. Ghost and outline, three sizes, icon only with an ariaLabel.',
+    keywords: ['toggle', 'toggle button', 'pressed', 'toggle group', 'bold italic', 'editor toolbar'],
+    selectors: ['el-toggle', 'el-toggle-group'],
+    classNames: ['ElToggle', 'ElToggleGroup'],
+    usage:
+      '<el-toggle-group multiple ariaLabel="Text style" [(value)]="styles"><el-toggle value="bold" icon="bold" ariaLabel="Bold" /></el-toggle-group>',
+    registryDependencies: ['icon', 'button-group'],
+    npmDependencies: [],
+    docsPath: '/components/toggle',
+    category: 'components',
+  },
+  {
     name: 'label',
     kind: 'component',
     title: 'Label',

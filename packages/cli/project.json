@@ -65,6 +65,26 @@
             "output": "registry/button"
           },
           {
+            "glob": "button-group.{ts,scss}",
+            "input": "packages/ui/src/lib/button-group",
+            "output": "registry/button-group"
+          },
+          {
+            "glob": "toggle.{ts,html,scss}",
+            "input": "packages/ui/src/lib/toggle",
+            "output": "registry/toggle"
+          },
+          {
+            "glob": "toggle-group.ts",
+            "input": "packages/ui/src/lib/toggle",
+            "output": "registry/toggle"
+          },
+          {
+            "glob": "toggle.token.ts",
+            "input": "packages/ui/src/lib/toggle",
+            "output": "registry/toggle"
+          },
+          {
             "glob": "label.{ts,html,scss}",
             "input": "packages/ui/src/lib/label",
             "output": "registry/label"
