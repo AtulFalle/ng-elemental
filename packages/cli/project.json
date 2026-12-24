@@ -305,6 +305,16 @@
             "output": "registry/chart"
           },
           {
+            "glob": "donut-chart.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
+            "glob": "gauge.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chart",
+            "output": "registry/chart"
+          },
+          {
             "glob": "container.{ts,html,scss}",
             "input": "packages/ui/src/lib/container",
             "output": "registry/container"

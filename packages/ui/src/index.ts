@@ -218,6 +218,12 @@ export {
   type ElSparklineType,
 } from './lib/chart/sparkline';
 export {
+  ElDonutChart,
+  type ElDonutFormat,
+  type ElDonutSlice,
+} from './lib/chart/donut-chart';
+export { ElGauge, type ElGaugeFormat } from './lib/chart/gauge';
+export {
   areaPath,
   bandIndexAt,
   bandScale,
