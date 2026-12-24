@@ -129,6 +129,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Popover', path: '/docs/components/popover', group: 'Overlays' },
   { label: 'Sheet', path: '/docs/components/sheet', group: 'Overlays' },
   { label: 'Tooltip', path: '/docs/components/tooltip', group: 'Overlays' },
+  { label: 'Tour', path: '/docs/components/tour', group: 'Overlays' },
 
   { label: 'Alert', path: '/docs/components/alert', group: 'Feedback' },
   { label: 'Empty State', path: '/docs/components/empty-state', group: 'Feedback' },

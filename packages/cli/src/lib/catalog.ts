@@ -288,6 +288,24 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'tour',
+    kind: 'component',
+    title: 'Tour',
+    description:
+      'Points out parts of a page step by step, for onboarding and new features. Steps attach to any element with elTourTarget; the target is highlighted and scrolled into view, and the card is placed with the popover logic. Next, Back, Skip and Escape; finished and skipped outputs so the app can remember who has seen it. Missing targets are skipped.',
+    keywords: ['tour', 'onboarding', 'walkthrough', 'coach marks', 'product tour', 'guide', 'steps'],
+    selectors: ['el-tour', 'el-tour-step', '[elTourTarget]'],
+    classNames: ['ElTour', 'ElTourStep', 'ElTourTarget'],
+    usage: `<button elTourTarget="export">Export</button>
+<el-tour #tour ariaLabel="Reports tour" (finished)="markSeen()">
+  <el-tour-step target="export" title="Export a report">CSV or PDF, for the dates you picked.</el-tour-step>
+</el-tour>`,
+    registryDependencies: ['button', 'popover', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/tour',
+    category: 'components',
+  },
+  {
     name: 'rating',
     kind: 'component',
     title: 'Rating',
