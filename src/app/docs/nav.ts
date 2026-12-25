@@ -282,6 +282,15 @@ export const DOC_NAV: DocNavSection[] = [
   },
 ];
 
+/** The label of the page at `path`. An "Overview" goes by its section, which tells it from the others. */
+export function docPageName(path: string): string | undefined {
+  for (const { title, items } of DOC_NAV) {
+    const item = items.find((page) => page.path === path);
+    if (item) return item.label === 'Overview' ? title : item.label;
+  }
+  return undefined;
+}
+
 /** Sidebar-only links to files kept in the repository. */
 export const DOC_REFERENCE_LINKS: readonly DocNavLink[] = [
   {
