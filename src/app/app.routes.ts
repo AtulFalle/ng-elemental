@@ -368,6 +368,27 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'blocks/billing',
+        loadComponent: () =>
+          import('./docs/pages/blocks/billing-doc').then(
+            (m) => m.BillingBlockDocPage,
+          ),
+      },
+      {
+        path: 'blocks/settings',
+        loadComponent: () =>
+          import('./docs/pages/blocks/settings-doc').then(
+            (m) => m.SettingsBlockDocPage,
+          ),
+      },
+      {
+        path: 'blocks/team-members',
+        loadComponent: () =>
+          import('./docs/pages/blocks/team-members-doc').then(
+            (m) => m.TeamMembersBlockDocPage,
+          ),
+      },
+      {
         path: 'components/stat',
         loadComponent: () =>
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),

@@ -924,6 +924,21 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['top-nav-shell'],
   },
   {
+    name: 'block/billing',
+    assetGlobs: ['billing.{ts,html,scss}'],
+    requiredBasenames: ['billing'],
+  },
+  {
+    name: 'block/settings',
+    assetGlobs: ['settings.{ts,html,scss}'],
+    requiredBasenames: ['settings'],
+  },
+  {
+    name: 'block/team-members',
+    assetGlobs: ['team-members.{ts,html,scss}'],
+    requiredBasenames: ['team-members'],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],

@@ -201,6 +201,8 @@ export class ElTable implements ElTableContext {
   private readonly headRowRef = viewChild<ElementRef<HTMLElement>>('headRow');
   /** Sticky offsets of pinned cells, by key: `select`, `expand` or a column name. */
   private readonly pinOffsets = signal<Readonly<Record<string, number>>>({});
+  /** Rendered width of each header cell, so a resize handle can report a value before any resize. */
+  private readonly renderedWidths = signal<Readonly<Record<string, number>>>({});
   /** Height of the header row, so a sticky filter row sits under it. */
   protected readonly headHeight = signal(0);
 
@@ -585,7 +587,7 @@ export class ElTable implements ElTableContext {
   }
 
   protected columnWidth(name: string): number {
-    return this.widths()[name] ?? 0;
+    return this.widths()[name] ?? this.renderedWidths()[name] ?? 0;
   }
 
   protected onResizeKeydown(event: KeyboardEvent, name: string): void {
@@ -749,6 +751,20 @@ export class ElTable implements ElTableContext {
       return;
     }
     const cells = Array.from(row.children) as HTMLElement[];
+    const rendered: Record<string, number> = {};
+    for (const cell of cells) {
+      const key = cell.dataset['elPinKey'];
+      if (key) {
+        rendered[key] = Math.round(cell.offsetWidth);
+      }
+    }
+    const shown = this.renderedWidths();
+    if (
+      Object.keys(rendered).length !== Object.keys(shown).length ||
+      Object.keys(rendered).some((key) => shown[key] !== rendered[key])
+    ) {
+      this.renderedWidths.set(rendered);
+    }
     const next: Record<string, number> = {};
     let start = 0;
     for (const cell of cells) {

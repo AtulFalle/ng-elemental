@@ -18,7 +18,7 @@
         <button
           type="button"
           class="el-calendar__period"
-          aria-label="Choose year"
+          [attr.aria-label]="yearName() + ', choose year'"
           [disabled]="disabled()"
           (click)="openYearView()"
         >
@@ -28,7 +28,7 @@
         <button
           type="button"
           class="el-calendar__period"
-          aria-label="Choose month"
+          [attr.aria-label]="monthName() + ', choose month'"
           [disabled]="disabled()"
           (click)="openMonthView()"
         >
@@ -37,7 +37,7 @@
         <button
           type="button"
           class="el-calendar__period"
-          aria-label="Choose year"
+          [attr.aria-label]="yearName() + ', choose year'"
           [disabled]="disabled()"
           (click)="openYearView()"
         >

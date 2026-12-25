@@ -65,10 +65,11 @@
     padding-inline: var(--el-space-4) calc(var(--el-space-4) + 2rem);
     background: inherit;
 
+    // Light enough that every token colour keeps 4.5:1 against it; the bar marks the line.
     &--highlighted {
       background: color-mix(
         in oklab,
-        var(--el-color-primary) 12%,
+        var(--el-color-primary) 5%,
         var(--el-code-block-bg, var(--el-color-surface-container-low))
       );
       box-shadow: inset var(--el-border-width-thick) 0 0 var(--el-color-primary);
