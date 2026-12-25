@@ -62,6 +62,13 @@ export const Default: Story = {
     );
     await expect(picked(canvasElement)).toEqual(['14']);
     await expect(grid).not.toHaveAttribute('aria-multiselectable');
+    // The visible month and year start the buttons' names, so voice control can say "click March".
+    await expect(
+      canvas.getByRole('button', { name: 'March, choose month' }),
+    ).toHaveTextContent('March');
+    await expect(
+      canvas.getByRole('button', { name: '2026, choose year' }),
+    ).toHaveTextContent('2026');
 
     await userEvent.click(canvas.getByRole('button', { name: 'Next month' }));
     await expect(

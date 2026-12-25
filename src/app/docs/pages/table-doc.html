@@ -176,6 +176,7 @@
             [total]="allInvoices.length"
             [pageSizeOptions]="[5, 10, 20]"
             showPageSize
+            ariaLabel="All invoices, pages"
           />
         </el-table>
       </div>
@@ -230,7 +231,7 @@
           <el-table-column name="id" label="Invoice" width="7rem" />
           <el-table-column name="customer" label="Customer" />
           <el-table-column name="due" label="Due" width="7.5rem" />
-          <el-pagination [total]="allInvoices.length" [(page)]="selectionPageIndex" [pageSize]="5" />
+          <el-pagination [total]="allInvoices.length" [(page)]="selectionPageIndex" [pageSize]="5" ariaLabel="Open invoices, pages" />
         </el-table>
       </div>
     </app-docs-example>
