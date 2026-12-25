@@ -23,6 +23,7 @@ export interface CatalogEntry {
 
 export interface CatalogQuery {
   readonly kind?: ComponentKind;
+  readonly category?: ComponentCategory;
 }
 
 export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
@@ -2402,8 +2403,10 @@ function levenshteinDistance(a: string, b: string): number {
 }
 
 export function listCatalog(query: CatalogQuery = {}): CatalogEntry[] {
-  return COMPONENT_CATALOG.filter((entry) => !query.kind || entry.kind === query.kind).map(
-    (entry) => entry,
+  return COMPONENT_CATALOG.filter(
+    (entry) =>
+      (!query.kind || entry.kind === query.kind) &&
+      (!query.category || entry.category === query.category),
   );
 }
 

@@ -48,4 +48,31 @@ describe('list command', () => {
     expect(parsed.some((entry) => entry['name'] === 'tooltip')).toBe(true);
     log.mockRestore();
   });
+
+  it('filters by --category', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await run(['list', '--category', 'motion']);
+    const output = log.mock.calls.map((call) => String(call[0])).join('\n');
+    expect(output).toContain('count-up');
+    expect(output).not.toContain('datepicker');
+    log.mockRestore();
+  });
+
+  it('combines --category with --kind and --json', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await run(['list', '--category', 'motion', '--kind', 'directive', '--json']);
+    const output = log.mock.calls.map((call) => String(call[0])).join('\n');
+    const parsed = JSON.parse(output) as Array<Record<string, unknown>>;
+    expect(parsed.some((entry) => entry['name'] === 'border-beam')).toBe(true);
+    expect(
+      parsed.every((entry) => entry['category'] === 'motion' && entry['kind'] === 'directive'),
+    ).toBe(true);
+    log.mockRestore();
+  });
+
+  it('lists the valid categories for an unknown one', async () => {
+    await expect(run(['list', '--category', 'nope'])).rejects.toThrow(
+      'Unknown category "nope". Use one of: components, layout, motion, theming, blocks',
+    );
+  });
 });

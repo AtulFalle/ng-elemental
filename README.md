@@ -212,7 +212,7 @@ Change `componentsDir` during `init` (`--path` or the interactive prompt) if you
 | Command | Description |
 | --- | --- |
 | `npx @ng-elemental/cli init [--yes] [--path <dir>] [--skip-theme]` | Create config, prompt for the components path, and install theme tokens |
-| `npx @ng-elemental/cli list [--kind <kind>] [--json]` | Print the copy-paste catalog (name, title, kind), as a table or JSON |
+| `npx @ng-elemental/cli list [--kind <kind>] [--category <name>] [--json]` | Print the copy-paste catalog (name, title, kind), as a table or JSON |
 | `npx @ng-elemental/cli add <name> [more names…] [--force] [--dry-run]` | Copy one or more components, plus missing dependencies, into your project |
 | `npx @ng-elemental/cli update [name…] [--all] [--force] [--dry-run]` | List copied components with a newer version; with a name, update it and keep files you changed |
 | `npx @ng-elemental/cli verify [--json]` | Check copied components for missing files, dependencies, npm packages and theme tokens, with the command that fixes each; exits 1 when something is missing |

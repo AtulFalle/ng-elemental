@@ -50,11 +50,12 @@ While Inter loads, text uses `Inter Fallback`: a local Arial or Liberation Sans 
 
 ### `list`
 
-Prints the copy-paste catalog (name, title, kind). Use `--kind` to filter.
+Prints the copy-paste catalog (name, title, kind). Use `--kind` and `--category` (`components`, `layout`, `motion`, `theming`, `blocks`) to filter.
 
 ```sh
 npx @ng-elemental/cli list
 npx @ng-elemental/cli list --kind directive
+npx @ng-elemental/cli list --category motion
 ```
 
 ### `add <component> [more components…]`
