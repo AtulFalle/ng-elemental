@@ -1,0 +1,235 @@
+// Sizes follow the width the block is given, not the window.
+:host(.el-billing-block-host) {
+  display: block;
+  container-type: inline-size;
+}
+
+.el-billing-block {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-6);
+  max-width: 64rem;
+  padding: var(--el-space-6) var(--el-space-4);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+
+  @container (min-width: 48rem) {
+    padding: var(--el-space-8);
+  }
+
+  &__heading {
+    margin: 0;
+    font-family: var(--el-font-heading, var(--el-font-sans));
+    font-size: 1.5rem;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  &__lead {
+    margin: var(--el-space-1) 0 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  &__alert {
+    display: block;
+  }
+
+  &__alert-text {
+    margin: 0 0 var(--el-space-3);
+    overflow-wrap: anywhere;
+  }
+
+  // Plan and card side by side from 40rem.
+  &__cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--el-space-4);
+
+    @container (min-width: 40rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-3);
+    min-width: 0;
+    padding: var(--el-space-4);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    background-color: var(--el-color-surface);
+
+    @container (min-width: 32rem) {
+      padding: var(--el-space-6);
+    }
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__panel--invoices &__title {
+    color: var(--el-color-on-surface);
+    font-size: 1rem;
+  }
+
+  &__placeholder {
+    display: grid;
+    gap: var(--el-space-3);
+  }
+
+  &__plan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--el-space-2);
+    margin: 0;
+  }
+
+  &__plan-name {
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  &__price {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  &__amount {
+    color: var(--el-color-on-surface);
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__features {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-1);
+    margin: 0;
+    padding-inline-start: 1.125rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  &__meta {
+    display: block;
+    margin: 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  // Pushes the buttons to the bottom, so both cards line up.
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--el-space-2);
+    margin-top: auto;
+    padding-top: var(--el-space-2);
+  }
+
+  &__card {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-3);
+    margin: 0;
+  }
+
+  &__card-icon {
+    flex: none;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__card-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__card-number {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  &__table {
+    display: block;
+  }
+
+  // A dot and a word, so the status doesn't rest on colour alone.
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+
+    &::before {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background-color: var(--el-color-outline);
+      content: '';
+    }
+
+    &--paid::before {
+      background-color: var(--el-color-success);
+    }
+
+    &--open::before {
+      background-color: var(--el-color-warning);
+    }
+
+    &--failed::before {
+      background-color: var(--el-color-error);
+    }
+  }
+
+  &__date {
+    display: block;
+    white-space: nowrap;
+  }
+
+  &__download {
+    display: inline-flex;
+    font-size: 0.8125rem;
+    align-items: center;
+    gap: var(--el-space-1);
+    color: var(--el-color-on-surface);
+    font-variant-numeric: tabular-nums;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    white-space: nowrap;
+
+    &:focus-visible {
+      border-radius: var(--el-radius-xs);
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

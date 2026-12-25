@@ -1,0 +1,133 @@
+<section class="el-settings-block" [attr.aria-labelledby]="id + '-heading'">
+  <header class="el-settings-block__header">
+    <h1 class="el-settings-block__heading" [id]="id + '-heading'">{{ heading() }}</h1>
+    <p class="el-settings-block__lead">Your profile and the emails we send you.</p>
+  </header>
+
+  @if (error()) {
+    <el-alert class="el-settings-block__alert" color="error" title="Your settings didn't load">
+      <p class="el-settings-block__alert-text">{{ error() }}</p>
+      <el-button variant="outline" size="sm" (click)="retry.emit()">Try again</el-button>
+    </el-alert>
+  } @else if (loading()) {
+    <div class="el-settings-block__loading" aria-busy="true">
+      <span class="el-settings-block__sr-only" role="status">Loading settings</span>
+      @for (section of [1, 2]; track section) {
+        <div class="el-settings-block__section">
+          <div class="el-settings-block__intro">
+            <el-skeleton width="8rem" height="1.25rem" />
+            <el-skeleton width="12rem" />
+          </div>
+          <div class="el-settings-block__fields">
+            <el-skeleton variant="rectangular" height="2.5rem" />
+            <el-skeleton variant="rectangular" height="2.5rem" />
+            <el-skeleton variant="rectangular" height="2.5rem" />
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <form
+      class="el-settings-block__form"
+      method="post"
+      [formRoot]="account"
+    >
+      @if (failure()) {
+        <el-alert class="el-settings-block__alert" color="error">{{ failure() }}</el-alert>
+      }
+
+      <section class="el-settings-block__section" [attr.aria-labelledby]="id + '-profile'">
+        <div class="el-settings-block__intro">
+          <h2 class="el-settings-block__title" [id]="id + '-profile'">Profile</h2>
+          <p class="el-settings-block__note">
+            Your name is shown to the people in your workspace. Receipts and sign-in links go to
+            your email.
+          </p>
+        </div>
+        <div class="el-settings-block__fields">
+          <el-field label="Name">
+            <el-input [formField]="account.name" autocomplete="name" />
+          </el-field>
+          <el-field label="Email">
+            <el-input [formField]="account.email" type="email" autocomplete="email" />
+          </el-field>
+          <div class="el-settings-block__select">
+            <span class="el-settings-block__label" [id]="id + '-zone'">Time zone</span>
+            <el-select [formField]="account.timeZone" [ariaLabelledby]="id + '-zone'">
+              @for (zone of timeZones(); track zone.value) {
+                <el-select-item [value]="zone.value" [label]="zone.label">{{
+                  zone.label
+                }}</el-select-item>
+              }
+            </el-select>
+            <p class="el-settings-block__hint">Dates and invoice times use this zone.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="el-settings-block__section" [attr.aria-labelledby]="id + '-emails'">
+        <div class="el-settings-block__intro">
+          <h2 class="el-settings-block__title" [id]="id + '-emails'">Email notifications</h2>
+          <p class="el-settings-block__note">Choose which emails you get. Each one has its own switch.</p>
+        </div>
+        <div class="el-settings-block__fields">
+          <div class="el-settings-block__switch">
+            <el-slide-toggle [formField]="account.billingEmails">
+              <span class="el-settings-block__switch-label">Billing</span>
+              <span class="el-settings-block__switch-hint">An invoice is issued or a payment fails.</span>
+            </el-slide-toggle>
+          </div>
+          <div class="el-settings-block__switch">
+            <el-slide-toggle [formField]="account.securityEmails">
+              <span class="el-settings-block__switch-label">Security</span>
+              <span class="el-settings-block__switch-hint"
+                >A sign-in from a new device, or your password changes.</span
+              >
+            </el-slide-toggle>
+          </div>
+          <div class="el-settings-block__switch">
+            <el-slide-toggle [formField]="account.productEmails">
+              <span class="el-settings-block__switch-label">Product updates</span>
+              <span class="el-settings-block__switch-hint">New features, about once a month.</span>
+            </el-slide-toggle>
+          </div>
+        </div>
+      </section>
+
+      <div class="el-settings-block__actions">
+        <p class="el-settings-block__status" role="status">
+          @if (justSaved() && !account().dirty()) {
+            Changes saved.
+          }
+        </p>
+        <el-button
+          variant="ghost"
+          [disabled]="!account().dirty() || account().submitting()"
+          (click)="discard()"
+        >
+          Discard
+        </el-button>
+        <el-button type="submit" [loading]="account().submitting()" loadingLabel="Saving">
+          Save changes
+        </el-button>
+      </div>
+    </form>
+
+    <section
+      class="el-settings-block__section el-settings-block__section--danger"
+      [attr.aria-labelledby]="id + '-delete'"
+    >
+      <div class="el-settings-block__intro">
+        <h2 class="el-settings-block__title" [id]="id + '-delete'">Delete account</h2>
+        <p class="el-settings-block__note">
+          Removes your profile and signs you out everywhere. Invoices stay with the workspace.
+        </p>
+      </div>
+      <div class="el-settings-block__fields">
+        <el-button class="el-settings-block__delete" variant="destructive" (click)="deleteAccount.emit()">
+          Delete account
+        </el-button>
+      </div>
+    </section>
+  }
+</section>
