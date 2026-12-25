@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -9,6 +10,7 @@ import {
   inject,
   input,
   numberAttribute,
+  PLATFORM_ID,
 } from '@angular/core';
 
 export type ElMasonryGap = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '8';
@@ -62,6 +64,7 @@ export class ElMasonry {
     return `repeat(${cols}, minmax(0, 1fr))`;
   });
 
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private resize: ResizeObserver | null = null;
   private mutations: MutationObserver | null = null;
 
@@ -97,6 +100,10 @@ export class ElMasonry {
 
   /** Recomputes every item's span. Call after changing item content that the browser cannot observe. */
   relayout(): void {
+    // Spans come from measured heights, so there is nothing to do when rendering on a server.
+    if (!this.browser) {
+      return;
+    }
     const gap = this.gapPx();
     for (const item of this.items()) {
       this.applySpan(item, gap);

@@ -35,7 +35,7 @@ export class App {
     if (!link) {
       link = this.document.createElement('link');
       link.rel = 'canonical';
-      this.document.head.append(link);
+      this.document.head.appendChild(link);
     }
     link.href = SITE_ORIGIN + url.split(/[?#]/)[0];
   }
