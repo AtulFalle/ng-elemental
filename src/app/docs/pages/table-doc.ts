@@ -381,6 +381,7 @@ expanded = signal<ElTableExpanded>(['INV-2039']);`;
     [total]="allInvoices.length"
     [pageSizeOptions]="[5, 10, 20]"
     showPageSize
+    ariaLabel="All invoices, pages"
   />
 </el-table>
 
@@ -415,7 +416,7 @@ pagedInvoices = computed(() => {
   <el-table-column name="id" label="Invoice" />
   <el-table-column name="customer" label="Customer" />
   <el-table-column name="due" label="Due" />
-  <el-pagination [total]="invoices.length" [(page)]="pageIndex" [pageSize]="5" />
+  <el-pagination [total]="invoices.length" [(page)]="pageIndex" [pageSize]="5" ariaLabel="Open invoices, pages" />
 </el-table>
 
 // component

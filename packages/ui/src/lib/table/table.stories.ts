@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -878,6 +878,7 @@ export const ColumnLayout: Story = {
       const handle = canvas.getByRole('separator', { name: 'Resize Customer' });
       handle.focus();
       const before = customerHead().offsetWidth;
+      await waitFor(() => expect(handle).toHaveAttribute('aria-valuenow', String(before)));
       await userEvent.keyboard('{ArrowRight}');
       const saved = layoutText(canvasElement).widths ?? {};
       await expect(saved['customer']).toBe(before + 16);

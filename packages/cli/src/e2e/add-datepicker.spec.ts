@@ -88,8 +88,8 @@ describe('add datepicker e2e', () => {
         componentUiPath(tmp, 'calendar', 'calendar.html'),
         'utf8',
       );
-      expect(calendarHtml).toContain('Choose month');
-      expect(calendarHtml).toContain('Choose year');
+      expect(calendarHtml).toContain("', choose month'");
+      expect(calendarHtml).toContain("', choose year'");
 
       const datePickerScss = await readFile(
         componentUiPath(tmp, 'datepicker', 'date-picker.scss'),
