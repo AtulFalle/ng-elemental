@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npx nx run mcp:build-vercel && npx nx run ng-elemental:build:production",
+  "buildCommand": "npx nx run mcp:build-vercel && npx nx run ng-elemental:build:production && cp dist/ng-elemental/browser/404/index.html dist/ng-elemental/browser/404.html",
   "outputDirectory": "dist/ng-elemental/browser",
   "installCommand": "npm ci",
   "trailingSlash": false,
@@ -19,8 +19,7 @@
   },
   "rewrites": [
     { "source": "/mcp", "destination": "/api/mcp" },
-    { "source": "/mcp/(.*)", "destination": "/api/mcp" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/mcp/(.*)", "destination": "/api/mcp" }
   ],
   "headers": [
     {

@@ -134,8 +134,10 @@
     <app-docs-example [code]="valueTemplateCode">
       <div class="docs-stack docs-page__narrow">
         <el-label id="labels-label">Ticket labels</el-label>
+        <!-- The value template's branch changes once the options register, which hydration cannot follow yet. -->
         <el-select
           #labelSelect
+          ngSkipHydration
           multiple
           [(value)]="ticketLabels"
           ariaLabelledby="labels-label" ariaLabel="Ticket labels"

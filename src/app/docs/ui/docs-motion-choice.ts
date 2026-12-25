@@ -1,8 +1,10 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
+  signal,
 } from '@angular/core';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElMotion } from '@ng-elemental/ui/motion/motion';
@@ -27,7 +29,9 @@ export function storedMotionChoice(): 'never' | 'system' {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ElButton],
   template: `
-    @if (playing()) {
+    @if (!inBrowser()) {
+      <!-- Prerendered pages cannot know the device setting, so nothing is shown until the browser can. -->
+    } @else if (playing()) {
       <p class="choice">
         Animations play here although your device asks for less motion.
         <el-button size="sm" variant="ghost" (click)="set(false)"
@@ -62,9 +66,14 @@ export function storedMotionChoice(): 'never' | 'system' {
 })
 export class DocsMotionChoice {
   protected readonly motion = inject(ElMotion);
+  protected readonly inBrowser = signal(false);
   protected readonly playing = computed(
     () => this.motion.preference() === 'never',
   );
+
+  constructor() {
+    afterNextRender(() => this.inBrowser.set(true));
+  }
 
   protected set(play: boolean): void {
     this.motion.setReducedMotion(play ? 'never' : 'system');

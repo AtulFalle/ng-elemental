@@ -122,6 +122,7 @@ Follow existing conventions:
 - Design tokens via CSS custom properties in `packages/ui/src/lib/theme/tokens.scss` (generic MD3 color roles + density). Do not add `--el-<name>-*` widget aliases; unique sizes stay in that widget’s SCSS. Hex only in the theme file.
 - Fonts come only from `var(--el-font-sans)`, `var(--el-font-mono)`, `var(--el-font-heading, var(--el-font-sans))` or `inherit`; stylelint rejects any other `font-family`. Do not size a control so its text only fits Inter: give text room with padding and `line-height`, and check the `Foundations/Fonts` stories.
 - Selector prefix `el-`
+- Server rendering: the docs site writes every page to HTML at build time and then hydrates it, so components and docs pages run once on the server. Touch `window`, `document` layout APIs (`getComputedStyle`, `getBoundingClientRect`), `localStorage` or observers only inside `afterNextRender` or behind `isPlatformBrowser`. The production build fails on any page that throws there. A component whose first render in the browser differs from the server's (for example, content that depends on options registering) needs a fix, or `ngSkipHydration` on its host in the docs page with a comment.
 - Modern Angular patterns enforced by ESLint (`input()`, `inject()`, host metadata, `@if` control flow) and Stylelint (BEM selectors, no hex outside tokens)
 
 ### Adding a block

@@ -640,6 +640,12 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('./site/privacy').then((m) => m.PrivacyPage),
   },
   {
+    // Prerendered once and served as 404.html for every address that matches no page.
+    path: '404',
+    loadComponent: () =>
+      import('./not-found/not-found').then((m) => m.NotFoundPage),
+  },
+  {
     path: '**',
     loadComponent: () =>
       import('./not-found/not-found').then((m) => m.NotFoundPage),
