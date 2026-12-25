@@ -1,0 +1,87 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Account settings page</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Name, email, time zone and email notifications in one form, saved together, and a way
+      to delete the account. Built with signal forms.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <el-settings-block [save]="demoSave" (saved)="savedName.set($event.name)" />
+  </app-docs-block-preview>
+  <p class="docs-page__section-lead" role="status">
+    @if (savedName()) {
+      Saved for {{ savedName() }}. The preview keeps nothing; your <code>save</code> would run here.
+    } @else {
+      Change a field and press Save changes. An email at example.com is refused, to show the
+      failure message.
+    }
+  </p>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the saved settings and your <code>save</code> call. Return a message when the
+      server refuses, and the block shows it and keeps what was typed.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="loading">Loading and errors</h2>
+    <p class="docs-page__section-lead">
+      <code>loading</code> shows placeholders in place of the form. <code>error</code> shows
+      your message and Try again, which emits <code>retry</code>. A new account needs no
+      empty state: the form shows whatever is filled in.
+    </p>
+    <app-docs-block-preview [code]="template">
+      <el-settings-block loading />
+    </app-docs-block-preview>
+    <app-docs-block-preview [code]="template">
+      <el-settings-block error="We couldn't load your settings. Check your connection and try again." />
+    </app-docs-block-preview>
+    <p class="docs-page__not-supported">
+      Not supported yet: a profile photo, language, changing the password and two-factor
+      setup. The reset password and two-factor blocks cover the last two.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>One h1, and an h2 for Profile, Email notifications and Delete account.</li>
+      <li>Every control has a visible label. The switches are named by their label and say on or off.</li>
+      <li>Errors show under the field. A refusal from your server is an alert; "Changes saved" is a status, read without moving focus.</li>
+      <li>Name and email carry <code>autocomplete</code> values, so browsers can fill them.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens and the <code>--el-font-*</code>
+      fonts. Each section's title sits beside its fields from 48rem of the block, above them
+      below that.
+    </p>
+  </section>
+</article>

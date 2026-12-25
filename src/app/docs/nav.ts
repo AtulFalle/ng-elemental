@@ -207,6 +207,21 @@ export const BLOCK_PAGES: readonly BlockPage[] = [
     path: '/docs/blocks/dashboard',
     description: 'Four figures with trends, revenue by month and the latest invoices.',
   },
+  {
+    label: 'Account settings page',
+    path: '/docs/blocks/settings',
+    description: 'Profile, time zone and email switches, saved together.',
+  },
+  {
+    label: 'Billing page',
+    path: '/docs/blocks/billing',
+    description: 'The plan, the card on file and past invoices.',
+  },
+  {
+    label: 'Team members page',
+    path: '/docs/blocks/team-members',
+    description: 'Invite by email, change roles and remove people.',
+  },
 ];
 
 function byLabel(a: DocNavItem, b: DocNavItem): number {

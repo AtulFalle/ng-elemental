@@ -1,0 +1,170 @@
+<section class="el-team-members-block" [attr.aria-labelledby]="id + '-heading'">
+  <header class="el-team-members-block__header">
+    <h1 class="el-team-members-block__heading" [id]="id + '-heading'">{{ heading() }}</h1>
+    <p class="el-team-members-block__lead">
+      Who can sign in to this workspace, and what they can change.
+    </p>
+  </header>
+
+  @if (error()) {
+    <el-alert class="el-team-members-block__alert" color="error" title="The team didn't load">
+      <p class="el-team-members-block__alert-text">{{ error() }}</p>
+      <el-button variant="outline" size="sm" (click)="retry.emit()">Try again</el-button>
+    </el-alert>
+  } @else {
+    <section class="el-team-members-block__panel" [attr.aria-labelledby]="id + '-invite'">
+      <h2 class="el-team-members-block__title" [id]="id + '-invite'">Invite people</h2>
+      <p class="el-team-members-block__note">
+        They get an email with a link to join. Admins can manage billing and members.
+      </p>
+      <form class="el-team-members-block__invite" method="post" [formRoot]="inviteForm">
+        <el-field label="Email">
+          <el-input
+            [formField]="inviteForm.email"
+            type="email"
+            autocomplete="off"
+            placeholder="name@company.com"
+          />
+        </el-field>
+        <div class="el-team-members-block__role">
+          <span class="el-team-members-block__label" [id]="id + '-role'">Role</span>
+          <el-select [formField]="inviteForm.role" [ariaLabelledby]="id + '-role'">
+            <el-select-item value="member" label="Member">Member</el-select-item>
+            <el-select-item value="admin" label="Admin">Admin</el-select-item>
+          </el-select>
+        </div>
+        <el-button
+          class="el-team-members-block__send"
+          type="submit"
+          [iconStart]="inviteIcon"
+          [disabled]="loading() || seatsFull()"
+          [loading]="inviteForm().submitting()"
+          loadingLabel="Sending invitation"
+        >
+          Send invite
+        </el-button>
+      </form>
+      @if (seats() > 0 && !loading()) {
+        <p class="el-team-members-block__seats">
+          {{ list().length }} of {{ seats() }} seats used.
+          @if (seatsFull()) {
+            Remove someone or change your plan to invite more.
+          }
+        </p>
+      }
+    </section>
+
+    @if (failure()) {
+      <el-alert class="el-team-members-block__alert" color="error">{{ failure() }}</el-alert>
+    }
+    <p class="el-team-members-block__sr-only" role="status">{{ notice() }}</p>
+
+    <section class="el-team-members-block__panel" [attr.aria-labelledby]="id + '-list'">
+      <!-- tabindex="-1" takes focus after a row is removed. -->
+      <h2 class="el-team-members-block__title" [id]="id + '-list'" tabindex="-1">
+        Members
+        @if (!loading()) {
+          <span class="el-team-members-block__count">{{ list().length }}</span>
+        }
+      </h2>
+
+      @if (loading()) {
+        <div class="el-team-members-block__rows" aria-busy="true">
+          <span class="el-team-members-block__sr-only" role="status">Loading members</span>
+          @for (row of [1, 2, 3]; track row) {
+            <div class="el-team-members-block__row">
+              <el-skeleton variant="circular" width="2.5rem" height="2.5rem" />
+              <div class="el-team-members-block__person">
+                <el-skeleton width="8rem" />
+                <el-skeleton width="11rem" />
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <ul class="el-team-members-block__rows" [attr.aria-labelledby]="id + '-list'">
+          @for (member of list(); track member.id) {
+            <li class="el-team-members-block__row">
+              <el-avatar [initials]="initials(member)" size="md" />
+              <div class="el-team-members-block__person">
+                <span class="el-team-members-block__name">
+                  {{ member.pending && member.name === member.email ? member.email : member.name }}
+                  @if (isMe(member)) {
+                    <span class="el-team-members-block__tag">You</span>
+                  }
+                  @if (member.pending) {
+                    <span class="el-team-members-block__tag">Invited</span>
+                  }
+                </span>
+                @if (member.name !== member.email) {
+                  <span class="el-team-members-block__address">{{ member.email }}</span>
+                }
+              </div>
+
+              @if (confirming() === member.id) {
+                <div class="el-team-members-block__confirm" role="group" [attr.aria-label]="'Remove ' + member.name">
+                  <span class="el-team-members-block__question">
+                    {{ member.pending ? 'Withdraw the invitation?' : 'Remove from the team?' }}
+                  </span>
+                  <el-button
+                    variant="destructive"
+                    size="sm"
+                    [loading]="isBusy(member)"
+                    loadingLabel="Removing"
+                    (click)="confirmRemove(member)"
+                  >
+                    {{ member.pending ? 'Withdraw' : 'Remove' }}
+                  </el-button>
+                  <el-button
+                    variant="ghost"
+                    size="sm"
+                    [attr.data-cancel]="member.id"
+                    [disabled]="isBusy(member)"
+                    (click)="cancelRemove(member)"
+                  >
+                    Cancel
+                  </el-button>
+                </div>
+              } @else {
+                <div class="el-team-members-block__controls">
+                  @if (canEdit(member)) {
+                    <el-select
+                      class="el-team-members-block__role-select"
+                      size="sm"
+                      [value]="member.role"
+                      [disabled]="isBusy(member)"
+                      [ariaLabel]="roleLabel(member)"
+                      (valueChange)="setRole(member, $event)"
+                    >
+                      <el-select-item value="member" label="Member">Member</el-select-item>
+                      <el-select-item value="admin" label="Admin">Admin</el-select-item>
+                    </el-select>
+                    <el-button
+                      variant="icon"
+                      size="sm"
+                      [attr.data-remove]="member.id"
+                      [iconStart]="trashIcon"
+                      [ariaLabel]="(member.pending ? 'Withdraw invitation to ' : 'Remove ') + member.name"
+                      (click)="askRemove(member)"
+                    />
+                  } @else {
+                    <span class="el-team-members-block__role-text">{{ roleNames[member.role] }}</span>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+        @if (others().length === 0) {
+          <el-empty-state
+            class="el-team-members-block__empty"
+            size="sm"
+            [icon]="inviteIcon"
+            title="No one else yet"
+            description="Invite people above. They show here as Invited until they join."
+          />
+        }
+      }
+    </section>
+  }
+</section>

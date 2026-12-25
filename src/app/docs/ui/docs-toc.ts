@@ -125,10 +125,10 @@ export class DocsToc {
     const found: HTMLElement[] = [];
 
     for (const heading of headings) {
-      // Card titles inside a live example are not page sections.
+      // Card titles inside a live example or block preview are not page sections.
       if (
         !(heading instanceof HTMLHeadingElement) ||
-        heading.closest('app-docs-example, app-docs-motion-preview')
+        heading.closest('app-docs-example, app-docs-motion-preview, app-docs-block-preview')
       ) {
         continue;
       }

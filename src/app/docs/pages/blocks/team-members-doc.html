@@ -1,0 +1,102 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Team members page</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Who is in the workspace and what they can change: invite by email, change a role, and
+      remove someone with a confirmation in the row.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <el-team-members-block
+      [invite]="demoInvite"
+      (invited)="lastChange.set('Invited ' + $event.email)"
+      (roleChanged)="lastChange.set($event.member.name + ' is now ' + $event.role)"
+      (removed)="lastChange.set('Removed ' + $event.name)"
+    />
+  </app-docs-block-preview>
+  <p class="docs-page__section-lead" role="status">
+    @if (lastChange()) {
+      {{ lastChange() }}. The preview stores nothing; your calls would run here.
+    } @else {
+      Invite someone at northfield.co, change a role or remove a member. Other addresses are
+      refused, to show the failure message.
+    }
+  </p>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the members and the signed-in person's id, and your three calls. The list updates
+      when a call succeeds, so you don't have to reload it.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="only-you">Only you so far</h2>
+    <p class="docs-page__section-lead">
+      With no one else in the workspace, the list says so under your own row.
+    </p>
+    <app-docs-block-preview [code]="template">
+      <el-team-members-block [members]="onlyMe" [invite]="demoInvite" />
+    </app-docs-block-preview>
+  </section>
+
+  <section>
+    <h2 id="loading">Loading and errors</h2>
+    <p class="docs-page__section-lead">
+      <code>loading</code> shows placeholder rows. <code>error</code> shows your message and
+      Try again, which emits <code>retry</code>.
+    </p>
+    <app-docs-block-preview [code]="template">
+      <el-team-members-block loading />
+    </app-docs-block-preview>
+    <app-docs-block-preview [code]="template">
+      <el-team-members-block error="We couldn't load the team. Check your connection and try again." />
+    </app-docs-block-preview>
+    <p class="docs-page__not-supported">
+      Not supported yet: searching the list, sending an invitation again, transferring
+      ownership and custom roles.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>The members are a list named Members. Each role select is named for its person, such as "Role for Lena Brandt".</li>
+      <li>The remove button is named for its person. Pressing it puts the question in the row and moves focus to Cancel, so Enter doesn't remove anyone by accident.</li>
+      <li>Cancel returns focus to the remove button. After a removal, focus moves to the Members heading, since the row is gone.</li>
+      <li>Invitations sent, role changes and removals are read out as a status. Failures are alerts.</li>
+      <li>You and Invited are words, not colours.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens and the <code>--el-font-*</code>
+      fonts. The invite form is one row from 40rem of the block; each member is one row from
+      32rem.
+    </p>
+  </section>
+</article>
