@@ -724,6 +724,12 @@ export {
   type ElBorderBeamVariant,
 } from './lib/border-beam/border-beam';
 export {
+  ElLoader,
+  type ElLoaderColor,
+  type ElLoaderSize,
+  type ElLoaderVariant,
+} from './lib/loader/loader';
+export {
   ElTour,
   ElTourStep,
   ElTourTarget,

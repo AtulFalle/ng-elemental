@@ -1,0 +1,209 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Loader</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Shows that something is happening when you do not know how long it will
+      take. Use <a routerLink="/docs/components/progress">Progress</a> when you
+      know the amount, and
+      <a routerLink="/docs/components/skeleton">Skeleton</a> when you know the
+      layout of what is coming.
+    </p>
+  </header>
+
+  <app-docs-motion-preview
+    label="Loader"
+    [controls]="controls"
+    [(values)]="values"
+    [code]="heroCode()"
+  >
+    <ng-template appMotionPreviewContent>
+      <el-loader
+        [variant]="variant()"
+        [size]="size()"
+        [color]="color()"
+        [speed]="speed()"
+        [showLabel]="showLabel()"
+        label="Loading invoices"
+      />
+    </ng-template>
+  </app-docs-motion-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, with the
+                <a routerLink="/docs/motion">motion base</a> next to them.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Update the import path to match your project.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Give it a label that names what is loading. The label is read by screen
+      readers even when it is not shown.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="looks">Pick a look</h2>
+    <p class="docs-page__section-lead">
+      All four take the same inputs. The ring is the quietest and works at every
+      size; the grid needs <code>md</code> or <code>lg</code> to read well.
+    </p>
+    <app-docs-motion-preview label="Looks" [code]="looksCode">
+      <ng-template appMotionPreviewContent>
+        <div class="docs-loader-looks">
+          @for (look of looks; track look) {
+          <el-loader [variant]="look" showLabel [label]="look" />
+          }
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="inline">Inside a line of text</h2>
+    <p class="docs-page__section-lead">
+      <code>size="sm"</code> is 16 px and sits on the text's middle line. With
+      no <code>color</code> it takes the colour of the text around it.
+    </p>
+    <app-docs-motion-preview label="Inline" [code]="inlineCode">
+      <ng-template appMotionPreviewContent>
+        <p class="docs-loader-inline">
+          Syncing 3 calendars
+          <el-loader size="sm" label="Syncing calendars" />
+        </p>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="say-what-is-loading">Say what is loading</h2>
+    <p class="docs-page__section-lead">
+      Change <code>label</code> as the work moves on. The host is a status
+      region, so each new label is announced once, and the moving drawing never
+      is.
+    </p>
+    <app-docs-motion-preview label="Changing label" [code]="labelCode">
+      <ng-template appMotionPreviewContent>
+        <div class="docs-loader-panel">
+          <el-loader
+            variant="bars"
+            color="primary"
+            showLabel
+            [label]="stepLabel()"
+          />
+          <el-button size="sm" variant="outline" (click)="nextStep()">
+            Next step
+          </el-button>
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
+    <h2 id="decorative">Next to text that already says it</h2>
+    <p class="docs-page__section-lead">
+      When visible text names the state, add <code>decorative</code>. The loader
+      drops its status role and label, so a screen reader does not hear
+      "Uploading" twice. Put <code>aria-busy</code> on the region that is
+      changing.
+    </p>
+    <app-docs-motion-preview label="Upload list" [code]="decorativeCode">
+      <ng-template appMotionPreviewContent>
+        <ul class="docs-loader-files">
+          <li aria-busy="true">
+            receipt-0412.pdf
+            <span class="docs-loader-files__status">
+              <el-loader size="sm" decorative />
+              Uploading
+            </span>
+          </li>
+          <li>
+            invoice-0398.pdf
+            <span class="docs-loader-files__status">Uploaded</span>
+          </li>
+        </ul>
+      </ng-template>
+    </app-docs-motion-preview>
+    <p>
+      Not supported yet: finishing with a success or error mark, and a delay
+      before the loader appears. Wrap it in an <code>&#64;if</code> that turns
+      on after 300–500 ms so quick requests show nothing.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api-reference">API Reference</h2>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="standards-and-checks">Standards and checks</h2>
+    <ul>
+      <li>
+        The host is <code>role="status"</code> and its only text is the label.
+        The drawing is <code>aria-hidden="true"</code> and adds no text, so the
+        loop is never announced.
+      </li>
+      <li>
+        A new <code>label</code> updates the same text node in the region, which
+        screen readers announce once.
+      </li>
+      <li>
+        With <code>prefers-reduced-motion: reduce</code> or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code> the
+        loop stops on a still frame: a part-drawn ring, fading dots, stepped
+        bars or a grid that is brightest in the middle. The server renders the
+        same frame.
+      </li>
+      <li>
+        The loop pauses while the loader is off-screen. Only
+        <code>transform</code> and <code>opacity</code> animate. Keyframes and
+        custom properties are prefixed and scoped to the component, so loaders
+        with different speeds and colours on one page do not affect each other.
+      </li>
+      <li>
+        Colour comes from <code>currentColor</code> or a
+        <code>--el-color-*</code> role. Pick a role with 3:1 contrast against
+        the background, as for any icon that carries meaning.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="styling-and-tokens">Styling &amp; tokens</h2>
+    <app-code-block [code]="tokensCode" language="scss" />
+  </section>
+</article>

@@ -158,6 +158,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Text Type', path: '/docs/components/text-type', group: 'Motion' },
   { label: 'Card Stack', path: '/docs/components/card-stack', group: 'Motion' },
   { label: 'Border Beam', path: '/docs/components/border-beam', group: 'Motion' },
+  { label: 'Loader', path: '/docs/components/loader', group: 'Motion' },
 ];
 
 export interface BlockPage extends DocNavItem {

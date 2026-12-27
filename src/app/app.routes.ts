@@ -307,6 +307,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/loader',
+        loadComponent: () =>
+          import('./docs/pages/loader-doc').then((m) => m.LoaderDocPage),
+      },
+      {
         path: 'blocks',
         loadComponent: () =>
           import('./docs/pages/blocks/blocks').then((m) => m.BlocksPage),
