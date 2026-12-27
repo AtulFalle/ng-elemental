@@ -882,6 +882,11 @@ export const COMPONENT_REGISTRY = [
     assetGlobs: ['border-beam.{ts,scss}'],
     requiredBasenames: ['border-beam'],
   },
+  {
+    name: 'loader',
+    assetGlobs: ['loader.{ts,html,scss}'],
+    requiredBasenames: ['loader'],
+  },
   // Blocks: whole page parts, copied to <componentsDir>/block/<name>.
   {
     name: 'block/not-found',

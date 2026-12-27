@@ -1,0 +1,15 @@
+<span class="el-loader__drawing" aria-hidden="true">
+  @switch (variant()) { @case ('dots') { @for (i of [0, 1, 2]; track i) {
+  <span class="el-loader__dot" [style.--el-loader-i]="i"></span>
+  } } @case ('bars') { @for (i of [0, 1, 2, 3, 4]; track i) {
+  <span class="el-loader__bar" [style.--el-loader-i]="i"></span>
+  } } @case ('grid') { @for (ring of gridRings; track $index) {
+  <span class="el-loader__cell" [style.--el-loader-i]="ring"></span>
+  } } @default {
+  <span class="el-loader__track"></span>
+  <span class="el-loader__arc"><span class="el-loader__head"></span></span>
+  } }
+</span>
+@if (!decorative()) {
+<span class="el-loader__label">{{ label() }}</span>
+}
