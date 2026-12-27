@@ -443,7 +443,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     name: 'progress',
     kind: 'component',
     title: 'Progress',
-    description: 'Line and circle progress indicators with determinate and indeterminate modes.',
+    description: 'Line and circle progress indicators with determinate and indeterminate modes. The circle has a ring look and a liquid look that fills up to the value with a slow wave; reduced motion gives a flat surface.',
     keywords: ['progress', 'spinner', 'loading', 'percent', 'circle'],
     selectors: ['el-progress', 'el-progress-circle'],
     classNames: ['ElProgress', 'ElProgressCircle'],

@@ -171,6 +171,37 @@
   </section>
 
   <section>
+    <h2 id="fill-the-circle">Fill the circle</h2>
+    <p class="docs-page__section-lead">
+      <code>variant="liquid"</code> fills the circle up to the value, with a
+      slow wave on the surface. It suits one quota or goal shown large, such as
+      backup space. The number switches colour where the liquid covers it, so
+      it stays readable at any level.
+    </p>
+    <app-docs-example [code]="liquidCode">
+      <div class="docs-row docs-page__gap-3">
+        <el-progress-circle
+          variant="liquid"
+          size="lg"
+          aria-labelledby="progress-backup-label"
+          [value]="backupGb()"
+          showValue
+        />
+        <div class="docs-stack">
+          <span id="progress-backup-label" class="docs-page__meter-label">
+            Backup · {{ backupGb() }} of 100 GB
+          </span>
+          <div>
+            <el-button size="sm" variant="outline" (click)="addBackup()">
+              {{ backupGb() >= 100 ? 'Clear backup' : 'Back up 21 GB' }}
+            </el-button>
+          </div>
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="when-you-cant-measure-it">When you can't measure it</h2>
     <p class="docs-page__section-lead">
       <code>indeterminate</code> animates without a value, for a server job that
@@ -227,11 +258,19 @@
         yourself, for example with an Alert or a Toast when the upload is done.
       </li>
       <li>
-        It is not focusable and has no keyboard interaction. The circle's SVG is
-        hidden from screen readers.
+        It is not focusable and has no keyboard interaction. The circle's
+        drawing, including both copies of the liquid look's number, is hidden
+        from screen readers; they read the values on the element.
       </li>
       <li>
-        Animations stop under <code>prefers-reduced-motion: reduce</code>.
+        The liquid look's number uses <code>--el-color-on-surface</code> above
+        the surface and <code>--el-color-on-primary</code> below it, 4.5:1 or
+        more on both sides in light and dark with the default theme.
+      </li>
+      <li>
+        Animations stop under <code>prefers-reduced-motion: reduce</code> or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code>.
+        The liquid then has a flat surface and jumps to a new value.
       </li>
     </ul>
   </section>
@@ -239,7 +278,8 @@
   <section>
     <h2 id="tokens">Tokens</h2>
     <ul>
-      <li>Fill: <code>--el-color-primary</code></li>
+      <li>Fill and liquid: <code>--el-color-primary</code></li>
+      <li>Number on the liquid: <code>--el-color-on-primary</code></li>
       <li>Track: <code>--el-color-outline-variant</code></li>
       <li>
         Label: <code>--el-color-on-surface-variant</code>,

@@ -13,6 +13,12 @@ import {
   type ElProgressSize,
 } from './progress-utils';
 
+/**
+ * `ring` draws the share as an arc. `liquid` fills the circle from the bottom
+ * up, with a slow wave on the surface.
+ */
+export type ElProgressCircleVariant = 'ring' | 'liquid';
+
 /** Circle circumference for r=15.9155 in a 36×36 viewBox (~100). */
 const CIRCLE_CIRCUMFERENCE = 100;
 
@@ -35,6 +41,17 @@ export class ElProgressCircle {
   readonly indeterminate = input(false, { transform: booleanAttribute });
   readonly showValue = input(false, { transform: booleanAttribute });
   readonly size = input<ElProgressSize>('md');
+  /**
+   * `liquid` needs a value, so with `indeterminate` the ring is shown.
+   */
+  readonly variant = input<ElProgressCircleVariant>('ring');
+
+  protected readonly liquid = computed(
+    () => this.variant() === 'liquid' && !this.indeterminate(),
+  );
+
+  /** Fill level, 0–1, for the liquid look. */
+  protected readonly level = computed(() => this.percent() / 100);
 
   protected readonly ariaMax = computed(() => effectiveProgressMax(this.max()));
 
@@ -74,5 +91,9 @@ export class ElProgressCircle {
     'el-progress-circle--md': this.size() === 'md',
     'el-progress-circle--lg': this.size() === 'lg',
     'el-progress-circle--indeterminate': this.indeterminate(),
+    'el-progress-circle--liquid': this.liquid(),
+    // No wave at either end: empty shows nothing, full is a flat disc.
+    'el-progress-circle--settled':
+      this.liquid() && (this.percent() <= 0 || this.percent() >= 100),
   }));
 }

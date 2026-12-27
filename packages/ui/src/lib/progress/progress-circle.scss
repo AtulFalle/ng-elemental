@@ -59,6 +59,72 @@
   font-variant-numeric: tabular-nums;
 }
 
+// liquid: the circle fills from the bottom. The liquid is a rounded square
+// three times the size of the circle that turns slowly, so its top edge rises and
+// falls a little: the wave. Its height is a translate, so a new value glides.
+// At 0 and 100 the surface sits 12% outside the circle, which is more than the
+// wave's height, so no crest shows at either end.
+.el-progress-circle__vessel {
+  --el-progress-wave: 7s;
+  --el-progress-glide: 0.6s;
+  --el-progress-shift: calc(
+    ((1 - var(--el-progress-level, 0)) * 124 - 12) * 1%
+  );
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: var(--el-progress-circle-stroke) solid var(--el-color-outline-variant);
+  border-radius: 50%;
+
+  // Clip the turning square to the circle in every engine.
+  isolation: isolate;
+}
+
+.el-progress-circle__liquid {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 300%;
+  height: 300%;
+  overflow: hidden;
+  border-radius: 46%;
+  background: var(--el-color-primary);
+
+  // A third of the shift: translate percentages refer to this box, three
+  // times as tall as the circle.
+  translate: 0 calc(var(--el-progress-shift) / 3);
+  animation: el-progress-circle-wave var(--el-progress-wave) linear infinite;
+  transition: translate var(--el-progress-glide) var(--el-ease-standard, ease);
+}
+
+.el-progress-circle__label--on-liquid {
+  // Undo the liquid's turn and shift, so this copy lines up with the one
+  // underneath and only the part inside the liquid shows.
+  inset: 0 auto auto 33.333%;
+  width: 33.333%;
+  height: 33.333%;
+  color: var(--el-color-on-primary);
+  transform: translateY(calc(var(--el-progress-shift) * -1));
+  transform-origin: 50% 150%;
+  animation: el-progress-circle-unwave var(--el-progress-wave) linear infinite;
+  transition: transform var(--el-progress-glide) var(--el-ease-standard, ease);
+}
+
+.el-progress-circle--liquid .el-progress-circle__label {
+  color: var(--el-color-on-surface);
+  font-weight: 600;
+}
+
+.el-progress-circle--liquid .el-progress-circle__label--on-liquid {
+  color: var(--el-color-on-primary);
+}
+
+.el-progress-circle--settled .el-progress-circle__liquid,
+.el-progress-circle--settled .el-progress-circle__label--on-liquid {
+  animation: none;
+}
+
 .el-progress-circle--sm {
   --el-progress-circle-size: 2.5rem;
   --el-progress-circle-stroke: 0.2rem;
@@ -83,8 +149,35 @@
   }
 }
 
+@keyframes el-progress-circle-wave {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes el-progress-circle-unwave {
+  to {
+    rotate: -1turn;
+  }
+}
+
+// Reduced motion: no wave, a flat surface, and the level jumps to the value.
+:host-context([data-el-motion='reduce']) {
+  .el-progress-circle__liquid,
+  .el-progress-circle__label--on-liquid {
+    animation: none;
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .el-progress-circle__fill {
+    transition: none;
+  }
+
+  .el-progress-circle__liquid,
+  .el-progress-circle__label--on-liquid {
+    animation: none;
     transition: none;
   }
 
