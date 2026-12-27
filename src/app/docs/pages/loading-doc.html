@@ -1,0 +1,175 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Loading states</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Every way to show a wait, side by side, and how to pick one. The choice
+      depends on what you know: how much is left, what the result will look
+      like, or nothing at all.
+    </p>
+  </header>
+
+  <section>
+    <h2 id="choose-a-state">Choose a state</h2>
+    <div class="loading-doc-table">
+      <table class="docs-page__keys">
+        <thead>
+          <tr>
+            <th scope="col">You know</th>
+            <th scope="col">Use</th>
+            <th scope="col">For example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>How much is done and how much is left</td>
+            <td><a routerLink="/docs/components/progress">Progress</a></td>
+            <td>Importing 2,000 rows, uploading a 40 MB file</td>
+          </tr>
+          <tr>
+            <td>The layout of what is coming</td>
+            <td><a routerLink="/docs/components/skeleton">Skeleton</a></td>
+            <td>A customer card, a table, a list of invoices</td>
+          </tr>
+          <tr>
+            <td>Nothing: the wait is open-ended</td>
+            <td><a routerLink="/docs/components/loader">Loader</a></td>
+            <td>Checking a payment, running a report</td>
+          </tr>
+          <tr>
+            <td>The wait belongs to one control</td>
+            <td>
+              <a routerLink="/docs/components/button">Button</a> with
+              <code>loading</code>
+            </td>
+            <td>Save, Send, Pay</td>
+          </tr>
+          <tr>
+            <td>A model is preparing a reply</td>
+            <td>
+              Thinking text (coming with the shiny text
+              <code>thinking</code> option)
+            </td>
+            <td>
+              "Checking the order history…" before the first words stream in
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="every-look">Every look</h2>
+    <p class="docs-page__section-lead">
+      All at the same size (56 px where the look has a size), in the primary
+      colour. Copy the markup from a tile and open its page for the options.
+      Tiles off screen don't render, so the page stays light on a phone.
+    </p>
+    <div class="loading-doc-gallery" role="list">
+      @for (look of looks; track look.name) {
+      <div class="loading-doc-gallery__tile" role="listitem">
+        <div class="loading-doc-gallery__stage">
+          @switch (look.kind) { @case ('loader') {
+          <el-loader
+            size="lg"
+            [variant]="look.variant ?? 'ring'"
+            [label]="look.name"
+          />
+          } @case ('progress') {
+          <el-progress
+            class="loading-doc-gallery__progress"
+            aria-label="Importing customers"
+            [value]="64"
+          />
+          } @case ('progress-circle') {
+          <el-progress-circle aria-label="Uploading" [value]="64" />
+          } @case ('liquid') {
+          <el-progress-circle
+            variant="liquid"
+            aria-label="Backup"
+            [value]="64"
+          />
+          } @case ('skeleton') {
+          <div class="loading-doc-gallery__skeleton">
+            <el-skeleton variant="circular" width="2rem" height="2rem" />
+            <el-skeleton
+              class="loading-doc-gallery__skeleton-lines"
+              [lines]="2"
+            />
+          </div>
+          } @case ('button') {
+          <el-button size="sm" [loading]="true" loadingLabel="Saving…"
+            >Save</el-button
+          >
+          } }
+        </div>
+        <div class="loading-doc-gallery__body">
+          <div class="loading-doc-gallery__text">
+            <p class="loading-doc-gallery__name">
+              <a class="loading-doc-gallery__link" [routerLink]="look.docs"
+                >{{ look.name }}</a
+              >
+            </p>
+            <p class="loading-doc-gallery__note">{{ look.note }}</p>
+          </div>
+          <el-button
+            variant="icon"
+            size="sm"
+            [iconStart]="copied() === look.name ? checkIcon : copyIcon"
+            [ariaLabel]="'Copy markup for ' + look.name"
+            (click)="copy(look)"
+          />
+        </div>
+      </div>
+      }
+    </div>
+    <span class="loading-doc-status" role="status">
+      {{ copied() ? 'Copied markup for ' + copied() : '' }}
+    </span>
+    <p class="docs-page__not-supported">
+      Coming soon, once they are merged: the button that closes into a round
+      loader and confirms with a check, the skeleton group whose bars share one
+      light band, and the thinking text.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="advice">Advice</h2>
+    <ul>
+      <li>
+        <strong>Wait a moment before showing a loader.</strong> Most requests
+        finish in under 300 ms, and a loader that flashes for 100 ms reads as a
+        glitch. Start a timer when the request starts and show the loader only
+        if it is still running.
+      </li>
+      <li>
+        <strong>One loader per region.</strong> Five spinners in one dashboard
+        compete for attention and say less than one in the panel that is
+        loading. Put a loader where the result will appear, not in the page
+        header.
+      </li>
+      <li>
+        <strong>Always say what is loading.</strong> "Loading invoices" tells a
+        screen reader user and a sighted user what they are waiting for. Every
+        loader has a <code>label</code>; set <code>showLabel</code> when the
+        wait is long.
+      </li>
+      <li>
+        <strong>Switch to progress when you can measure.</strong> If the server
+        reports rows or bytes, a bar that moves tells the reader the wait will
+        end.
+      </li>
+      <li>
+        <strong>Keep the layout still.</strong> A skeleton the size of the real
+        content, or a button that keeps its width while busy, stops the page
+        from jumping when the result arrives.
+      </li>
+    </ul>
+    <app-code-block [code]="delayCode" language="typescript" />
+  </section>
+</article>

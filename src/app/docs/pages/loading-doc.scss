@@ -1,0 +1,87 @@
+.loading-doc-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--el-space-3);
+  margin: var(--el-space-4) 0 0;
+
+  &__tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    background: var(--el-color-surface);
+    // Tiles off screen are not rendered, so their loops cost nothing while
+    // the reader is elsewhere on the page.
+    content-visibility: auto;
+    contain-intrinsic-size: auto 12rem;
+  }
+
+  &__stage {
+    display: grid;
+    place-items: center;
+    height: 6rem;
+    padding: var(--el-space-3);
+    border-bottom: var(--el-border-width) solid var(--el-color-outline-variant);
+    color: var(--el-color-primary);
+  }
+
+  &__skeleton {
+    display: flex;
+    gap: var(--el-space-2);
+    align-items: center;
+    width: 100%;
+  }
+
+  &__skeleton-lines {
+    flex: 1;
+  }
+
+  &__progress {
+    width: 100%;
+  }
+
+  &__body {
+    display: flex;
+    gap: var(--el-space-2);
+    align-items: flex-start;
+    padding: var(--el-space-2) var(--el-space-2) var(--el-space-2)
+      var(--el-space-3);
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--el-color-on-surface);
+  }
+
+  &__note {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__link {
+    color: inherit;
+  }
+}
+
+.loading-doc-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.loading-doc-table {
+  overflow-x: auto;
+}
