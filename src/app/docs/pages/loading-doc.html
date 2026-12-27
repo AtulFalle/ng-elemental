@@ -102,6 +102,14 @@
               [lines]="2"
             />
           </div>
+          } @case ('button-morph') {
+          <el-button
+            size="sm"
+            loadingStyle="morph"
+            loadingLabel="Paying invoice"
+            [loading]="true"
+            >Pay invoice</el-button
+          >
           } @case ('button') {
           <el-button size="sm" [loading]="true" loadingLabel="Saving…"
             >Save</el-button
@@ -132,8 +140,7 @@
       {{ copied() ? 'Copied markup for ' + copied() : '' }}
     </span>
     <p class="docs-page__not-supported">
-      Coming soon, once they are merged: the button that closes into a round
-      loader and confirms with a check, the skeleton group whose bars share one
+      Coming soon, once they are merged: the skeleton group whose bars share one
       light band, and the thinking text.
     </p>
   </section>

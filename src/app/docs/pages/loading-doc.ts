@@ -10,7 +10,13 @@ import { CodeBlock } from '../ui/code-block';
 import { DocsPager } from '../ui/docs-pager';
 
 type Kind =
-  'loader' | 'progress' | 'progress-circle' | 'liquid' | 'skeleton' | 'button';
+  | 'loader'
+  | 'progress'
+  | 'progress-circle'
+  | 'liquid'
+  | 'skeleton'
+  | 'button'
+  | 'button-morph';
 
 interface Look {
   readonly name: string;
@@ -81,6 +87,21 @@ const LOOKS: readonly Look[] = [
     kind: 'button',
     note: 'The wait belongs to one action',
     markup: `<el-button [loading]="saving()" loadingLabel="Saving…">Save</el-button>`,
+    docs: '/docs/components/button',
+  },
+  {
+    name: 'Button · morph',
+    kind: 'button-morph',
+    note: 'Closes into a loader, keeps its place and focus',
+    markup: `<el-button
+  loadingStyle="morph"
+  loadingLabel="Paying invoice"
+  successLabel="Paid"
+  [loading]="paying()"
+  [success]="paid()"
+>
+  Pay invoice
+</el-button>`,
     docs: '/docs/components/button',
   },
 ];
