@@ -51,6 +51,8 @@
     <span class="el-loader__card" [style.--el-loader-i]="i"></span>
     }
   </span>
+  } @case ('halftone') {
+  <el-loader-halftone [cells]="halftoneCells()" [speed]="safeSpeed()" />
   } @default {
   <span class="el-loader__track"></span>
   <span class="el-loader__arc"><span class="el-loader__head"></span></span>

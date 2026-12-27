@@ -23,6 +23,7 @@ const meta: Meta<ElLoader> = {
         'hourglass',
         'cradle',
         'cards',
+        'halftone',
       ],
     },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
@@ -292,6 +293,98 @@ export const Cards: Story = {
   },
 };
 
+const inked = (canvas: HTMLCanvasElement) => {
+  const context = canvas.getContext('2d') as CanvasRenderingContext2D;
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+  let count = 0;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] > 200) {
+      count++;
+      r = data[i - 3];
+      g = data[i - 2];
+      b = data[i - 1];
+    }
+  }
+  return { count, rgb: `rgb(${r}, ${g}, ${b})`, data: [...data] };
+};
+
+/**
+ * A blob drawn as a grid of dots whose size follows its shape. Canvas, with
+ * an SVG still frame underneath for the server and reduced motion.
+ */
+export const Halftone: Story = {
+  args: { variant: 'halftone', size: 'lg' },
+  play: async ({ canvasElement }) => {
+    const still = part(canvasElement, '.el-loader-halftone__still');
+    const circles = still.querySelectorAll('circle');
+    await expect(circles.length).toBeGreaterThan(20);
+    // Different sizes: the dots follow the blob.
+    const radii = new Set([...circles].map((c) => c.getAttribute('r')));
+    await expect(radii.size).toBeGreaterThan(5);
+    const canvas = part(
+      canvasElement,
+      '.el-loader-halftone__canvas',
+    ) as HTMLCanvasElement;
+    // Sized for the device pixel ratio.
+    await expect(canvas.width).toBe(
+      Math.round(56 * Math.min(devicePixelRatio || 1, 3)),
+    );
+    // Once the canvas has drawn, the still frame under it hides.
+    await waitFor(() =>
+      expect(getComputedStyle(still).visibility).toBe('hidden'),
+    );
+    await expect(inked(canvas).count).toBeGreaterThan(50);
+    // The blob moves.
+    const first = inked(canvas).data;
+    await waitFor(() =>
+      expect(inked(canvas).data.some((v, i) => v !== first[i])).toBe(true),
+    );
+  },
+};
+
+/** The canvas follows a colour change, such as a theme switch, without a reload. */
+export const HalftoneColor: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [ElLoader] },
+    template: `<div id="ink" style="color: rgb(0, 0, 0)"><el-loader variant="halftone" size="lg" /></div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = part(
+      canvasElement,
+      '.el-loader-halftone__canvas',
+    ) as HTMLCanvasElement;
+    await waitFor(() => expect(inked(canvas).rgb).toBe('rgb(0, 0, 0)'));
+    part(canvasElement, '#ink').style.color = 'rgb(255, 0, 0)';
+    await waitFor(() => expect(inked(canvas).rgb).toBe('rgb(255, 0, 0)'));
+  },
+};
+
+/** Four at the large size on one page each draw their own blob. */
+export const HalftoneFour: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [ElLoader] },
+    template: `
+      <div style="display:flex;gap:2rem">
+        <el-loader variant="halftone" size="lg" />
+        <el-loader variant="halftone" size="lg" color="primary" />
+        <el-loader variant="halftone" size="lg" [speed]="2" />
+        <el-loader variant="halftone" size="lg" color="success" />
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvases = canvasElement.querySelectorAll<HTMLCanvasElement>(
+      '.el-loader-halftone__canvas',
+    );
+    await expect(canvases.length).toBe(4);
+    for (const canvas of canvases) {
+      await waitFor(() => expect(inked(canvas).count).toBeGreaterThan(50));
+    }
+  },
+};
+
 /** 16, 32 and 56 px. The small one sits in a line of text. */
 export const Sizes: Story = {
   render: () => ({
@@ -326,6 +419,7 @@ export const AllLooks: Story = {
         'hourglass',
         'cradle',
         'cards',
+        'halftone',
       ],
       sizes: ['sm', 'md', 'lg'],
     },
@@ -340,7 +434,7 @@ export const AllLooks: Story = {
       </div>`,
   }),
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll('el-loader').length).toBe(27);
+    await expect(canvasElement.querySelectorAll('el-loader').length).toBe(30);
   },
 };
 
@@ -484,6 +578,7 @@ export const ReducedMotion: Story = {
         'hourglass',
         'cradle',
         'cards',
+        'halftone',
       ],
     },
     moduleMetadata: { imports: [ElLoader] },
@@ -550,5 +645,12 @@ export const ReducedMotion: Story = {
       Number(getComputedStyle(cards[2]).zIndex),
     );
     await expect(Number(getComputedStyle(cards[0]).opacity)).toBe(1);
+    // The halftone shows its SVG still frame and no canvas.
+    await expect(
+      canvasElement.querySelector('.el-loader-halftone__canvas'),
+    ).toBeNull();
+    const still = part(canvasElement, '.el-loader-halftone__still');
+    await expect(getComputedStyle(still).visibility).toBe('visible');
+    await expect(still.querySelectorAll('circle').length).toBeGreaterThan(5);
   },
 };

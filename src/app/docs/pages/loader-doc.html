@@ -189,17 +189,20 @@
         <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code> the
         loop stops on a still frame: a part-drawn ring, fading dots, stepped
         bars, a grid that is brightest in the middle, a half-run hourglass, a
-        cradle with its first ball held out, or a resting stack of cards. The
-        server renders the same frame.
+        cradle with its first ball held out, a resting stack of cards, or the
+        halftone blob at its starting shape. The server renders the same frame.
       </li>
       <li>
         The loop pauses while the loader is off-screen. Only
         <code>transform</code>, <code>opacity</code> and the motion-path
         position (<code>offset-distance</code>) animate; the orbit also steps
         <code>z-index</code> to pass behind the centre, and the cards to move
-        the front card to the back. Keyframes and custom properties are prefixed
-        and scoped to the component, so loaders with different speeds and
-        colours on one page do not affect each other.
+        the front card to the back. The halftone look draws on a canvas through
+        the shared animation-frame loop, which stops while the loader is
+        off-screen or the tab is hidden; it reads the text colour again when the
+        theme changes. Keyframes and custom properties are prefixed and scoped
+        to the component, so loaders with different speeds and colours on one
+        page do not affect each other.
       </li>
       <li>
         Colour comes from <code>currentColor</code> or a

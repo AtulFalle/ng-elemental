@@ -9,6 +9,7 @@ import {
   numberAttribute,
 } from '@angular/core';
 import { elInViewport, ElMotion } from '../motion/motion';
+import { ElLoaderHalftone } from './loader-halftone';
 
 /**
  * `ring` turns an arc with a fading tail around a track. `dots` bounces three
@@ -18,7 +19,8 @@ import { elInViewport, ElMotion } from '../motion/motion';
  * eight. `hourglass` runs sand from the top half to the bottom, then turns
  * the glass over. `cradle` swings the outer balls of five in turn while the
  * middle three stay still. `cards` moves the front card of a stack of three to
- * the back as the next one steps forward.
+ * the back as the next one steps forward. `halftone` draws a blob as a grid
+ * of dots whose size follows a shape that drifts and changes outline.
  */
 export type ElLoaderVariant =
   | 'ring'
@@ -29,7 +31,8 @@ export type ElLoaderVariant =
   | 'infinity'
   | 'hourglass'
   | 'cradle'
-  | 'cards';
+  | 'cards'
+  | 'halftone';
 
 /** `sm` is 16 px and fits in a line of text, `md` 32 px, `lg` 56 px. */
 export type ElLoaderSize = 'sm' | 'md' | 'lg';
@@ -66,6 +69,9 @@ const TAIL = Array.from({ length: 12 }, (_, i) => i);
 /** Balls of `cradle`, from the start side; only the first and last swing. */
 const CRADLE = [0, 1, 2, 3, 4];
 
+/** Dots across the `halftone` grid at each size. */
+const HALFTONE_CELLS: Record<ElLoaderSize, number> = { sm: 5, md: 8, lg: 11 };
+
 /** Cards of `cards`, by their place in the stack at the start: 0 is in front. */
 const CARDS = [0, 1, 2];
 
@@ -74,7 +80,8 @@ const CARDS = [0, 1, 2];
  * Use `el-progress` when the amount is known and `el-skeleton` when the layout
  * is known.
  *
- * CSS only: the component sets classes and custom properties. The host is a
+ * CSS only, except `halftone`, which draws on a canvas: the component sets
+ * classes and custom properties. The host is a
  * `role="status"` region whose text is `label`, so a changed label is
  * announced once and the loop never is. The drawing is `aria-hidden`. Off
  * screen the loop pauses; under reduced motion and on the server it shows one
@@ -82,6 +89,7 @@ const CARDS = [0, 1, 2];
  */
 @Component({
   selector: 'el-loader',
+  imports: [ElLoaderHalftone],
   templateUrl: './loader.html',
   styleUrls: ['./loader.scss', './loader-objects.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -121,6 +129,10 @@ export class ElLoader {
   protected readonly tail = TAIL;
   protected readonly cradle = CRADLE;
   protected readonly cards = CARDS;
+
+  protected readonly halftoneCells = computed(
+    () => HALFTONE_CELLS[this.size()] ?? HALFTONE_CELLS.md,
+  );
 
   protected readonly still = computed(() => this.motion.reduced());
 

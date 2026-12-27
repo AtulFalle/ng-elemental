@@ -123,6 +123,7 @@ export class LoaderDocPage {
         'hourglass',
         'cradle',
         'cards',
+        'halftone',
       ],
     },
     {
@@ -194,6 +195,7 @@ export class LoaderDocPage {
     'hourglass',
     'cradle',
     'cards',
+    'halftone',
   ];
 
   protected readonly looksCode = `<el-loader variant="ring" />
@@ -204,7 +206,8 @@ export class LoaderDocPage {
 <el-loader variant="infinity" />
 <el-loader variant="hourglass" />
 <el-loader variant="cradle" />
-<el-loader variant="cards" />`;
+<el-loader variant="cards" />
+<el-loader variant="halftone" />`;
 
   protected readonly inlineCode = `<p>
   Syncing 3 calendars
@@ -242,7 +245,8 @@ npx @ng-elemental/cli add motion loader`;
 ui/loader/loader.ts
 ui/loader/loader.html
 ui/loader/loader.scss
-ui/loader/loader-objects.scss`;
+ui/loader/loader-objects.scss
+ui/loader/loader-halftone.ts`;
 
   protected readonly importSnippet = `import { ElLoader } from './ui/loader/loader';`;
 
@@ -258,10 +262,10 @@ ui/loader/loader-objects.scss`;
   protected readonly props: PropDefinition[] = [
     {
       name: 'variant',
-      type: "'ring' | 'dots' | 'bars' | 'grid' | 'orbit' | 'infinity' | 'hourglass' | 'cradle' | 'cards'",
+      type: "'ring' | 'dots' | 'bars' | 'grid' | 'orbit' | 'infinity' | 'hourglass' | 'cradle' | 'cards' | 'halftone'",
       default: "'ring'",
       description:
-        'ring turns an arc with a fading tail. dots bounces three dots in turn. bars swells five bars in a wave. grid lights a 5 × 5 grid from the centre out. orbit sends two bodies round a still centre, behind it for half of each lap; at sm it keeps one. infinity runs a head with a fading tail along a figure of eight. hourglass runs sand into the bottom bulb, then turns over. cradle swings the outer two of five balls in turn. cards moves the front card of a stack of three to the back.',
+        'ring turns an arc with a fading tail. dots bounces three dots in turn. bars swells five bars in a wave. grid lights a 5 × 5 grid from the centre out. orbit sends two bodies round a still centre, behind it for half of each lap; at sm it keeps one. infinity runs a head with a fading tail along a figure of eight. hourglass runs sand into the bottom bulb, then turns over. cradle swings the outer two of five balls in turn. cards moves the front card of a stack of three to the back. halftone draws a drifting blob as a grid of dots of different sizes, on a canvas.',
     },
     {
       name: 'size',
