@@ -1,0 +1,349 @@
+// The hourglass, cradle and cards looks of ElLoader. Kept apart from
+// loader.scss so each stylesheet stays inside the component style budget; the
+// host classes and custom properties are the ones loader.scss documents.
+
+.el-loader {
+  // hourglass, cradle and cards draw hairlines one real pixel or more wide,
+  // whatever the scale of the space.
+  &__glass,
+  &__beam,
+  &__pendulum {
+    --loader-line: calc(var(--loader-stroke) / var(--loader-space) / 2);
+  }
+
+  // hourglass: sand runs from the top bulb to the bottom one, then the glass
+  // turns over. The full bottom pile, turned, is the full top: the turn ends
+  // on the same picture the next cycle starts from.
+  &__glass {
+    position: absolute;
+    inset: 0;
+    animation: el-loader-turn-over calc(2.6s / var(--loader-speed)) infinite;
+  }
+
+  &__cap {
+    position: absolute;
+    left: 22px;
+    width: 56px;
+    height: 6px;
+    border-radius: 3px;
+    background: currentcolor;
+
+    &--top {
+      top: 10px;
+    }
+
+    &--bottom {
+      top: 84px;
+    }
+  }
+
+  &__bulb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: color-mix(in srgb, currentcolor 45%, transparent);
+    stroke-width: var(--loader-line);
+    stroke-linejoin: round;
+  }
+
+  // Each bulb's sand is a triangle with its point at the waist. Turned half a
+  // turn about the centre, the bottom box lands exactly on the top one.
+  &__sand {
+    position: absolute;
+    left: 34px;
+    width: 32px;
+    height: 24px;
+    background: currentcolor;
+
+    &--top {
+      top: 21px;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+
+      // The level drops: a smaller triangle with the same point.
+      transform-origin: 50% 100%;
+      animation: el-loader-drain calc(2.6s / var(--loader-speed)) infinite;
+    }
+
+    &--bottom {
+      top: 55px;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      transform-origin: 50% 100%;
+      transform: scaleY(0);
+      animation: el-loader-fill calc(2.6s / var(--loader-speed)) infinite;
+    }
+  }
+
+  &__stream {
+    position: absolute;
+    top: 45px;
+    left: calc(50px - var(--loader-line) / 2);
+    width: var(--loader-line);
+    height: 34px;
+    background: currentcolor;
+    opacity: 0;
+    animation: el-loader-pour calc(2.6s / var(--loader-speed)) infinite;
+  }
+
+  // cradle: five balls on strings from one beam. The outer balls swing out in
+  // turn like pendulums, fastest at the bottom and slowest at the top; the
+  // middle three stay still.
+  &__beam {
+    position: absolute;
+    top: calc(22px - var(--loader-line));
+    left: 14px;
+    width: 72px;
+    height: var(--loader-line);
+    border-radius: var(--loader-line);
+    background: color-mix(in srgb, currentcolor 45%, transparent);
+  }
+
+  &__pendulum {
+    --cradle-ball: 12px;
+    --cradle-swing: 26deg;
+
+    position: absolute;
+    top: 22px;
+    left: calc(50px + (var(--el-loader-i) - 2) * var(--cradle-ball));
+    width: 0;
+    height: calc(50px + var(--cradle-ball) / 2);
+    transform-origin: 50% 0;
+
+    &::before {
+      position: absolute;
+      top: 0;
+      left: calc(var(--loader-line) / -2);
+      width: var(--loader-line);
+      height: 50px;
+      background: color-mix(in srgb, currentcolor 45%, transparent);
+      content: '';
+    }
+
+    &::after {
+      position: absolute;
+      bottom: 0;
+      left: calc(var(--cradle-ball) / -2);
+      width: var(--cradle-ball);
+      height: var(--cradle-ball);
+      border-radius: 50%;
+      background: currentcolor;
+      content: '';
+    }
+
+    &--start {
+      animation: el-loader-swing-start calc(1.6s / var(--loader-speed)) infinite;
+    }
+
+    &--end {
+      animation: el-loader-swing-end calc(1.6s / var(--loader-speed)) infinite;
+    }
+  }
+
+  // cards: a stack of three. The front card drops away and comes back at the
+  // rear while the other two each step forward one place.
+  &__card {
+    position: absolute;
+    top: 40px;
+    left: 18px;
+    width: 64px;
+    height: 42px;
+    box-sizing: border-box;
+    border-radius: 8px;
+
+    // Two lines of "text" in the surface colour, so the shape reads as a card.
+    background:
+      linear-gradient(var(--el-color-surface, Canvas) 0 0) 12px 12px / 30px 5px
+        no-repeat,
+      linear-gradient(var(--el-color-surface, Canvas) 0 0) 12px 22px / 40px 5px
+        no-repeat,
+      currentcolor;
+
+    // A ring in the surface colour keeps each edge visible over the card behind.
+    box-shadow: 0 0 0 4px var(--el-color-surface, Canvas);
+    transform-origin: 50% 0;
+    animation: el-loader-deal calc(2.7s / var(--loader-speed)) infinite;
+    animation-delay: calc(
+      (var(--el-loader-i) * -0.9s - 2.7s) / var(--loader-speed)
+    );
+  }
+}
+
+:host(.el-loader--sm) .el-loader__pendulum {
+  --cradle-ball: 16px;
+  --cradle-swing: 20deg;
+}
+
+:host(.el-loader--sm) .el-loader__card {
+  background: currentcolor;
+  box-shadow: 0 0 0 7px var(--el-color-surface, Canvas);
+}
+
+// Reduced motion and the server.
+:host(.el-loader--still) {
+  // Half the sand has run through.
+  .el-loader__sand--top {
+    transform: scale(0.7);
+  }
+
+  .el-loader__sand--bottom {
+    transform: scaleY(0.5);
+  }
+
+  .el-loader__stream {
+    opacity: 1;
+  }
+
+  // The first ball held out, ready to fall.
+  .el-loader__pendulum--start {
+    transform: rotate(var(--cradle-swing));
+  }
+
+  // The stack as it stands between two moves.
+  .el-loader__card {
+    z-index: calc(3 - var(--el-loader-i));
+    opacity: calc(1 - var(--el-loader-i) * 0.3);
+    transform: translateY(calc(var(--el-loader-i) * -12px))
+      scale(calc(1 - var(--el-loader-i) * 0.1));
+  }
+}
+
+// hourglass. Sand runs for three quarters of the cycle, then the glass turns
+// half a turn. 0% and 100% show the same picture.
+@keyframes el-loader-turn-over {
+  0%,
+  76% {
+    transform: none;
+    animation-timing-function: var(--el-ease-standard, ease);
+  }
+
+  100% {
+    transform: rotate(0.5turn);
+  }
+}
+
+// The top level drops slowly at first, while the wide part of the bulb
+// empties, and faster near the waist.
+@keyframes el-loader-drain {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.6);
+  }
+
+  72%,
+  100% {
+    transform: scale(0);
+  }
+}
+
+@keyframes el-loader-fill {
+  0%,
+  3% {
+    transform: scaleY(0);
+    animation-timing-function: cubic-bezier(0.25, 0.4, 0.55, 1);
+  }
+
+  72%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes el-loader-pour {
+  0%,
+  74%,
+  100% {
+    opacity: 0;
+  }
+
+  3%,
+  70% {
+    opacity: 1;
+  }
+}
+
+// cradle. Each outer ball leaves the bottom at full speed and slows to a stop
+// at the top (sine out), then falls back faster and faster (sine in). The last
+// ball goes out in the first half of the cycle, the first in the second half.
+@keyframes el-loader-swing-end {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+  }
+
+  25% {
+    transform: rotate(calc(var(--cradle-swing) * -1));
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+  }
+
+  50%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes el-loader-swing-start {
+  0%,
+  50% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+  }
+
+  75% {
+    transform: rotate(var(--cradle-swing));
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+// cards. One cycle takes a card from the front (place 0) to the back (place 2)
+// and forward again, one place per third. Each card is a third behind the one
+// in front of it.
+@keyframes el-loader-deal {
+  0%,
+  20% {
+    z-index: 3;
+    opacity: 1;
+    transform: none;
+    animation-timing-function: var(--el-ease-accelerate, ease-in);
+  }
+
+  27% {
+    z-index: 3;
+    opacity: 0;
+    transform: translateY(16px) scale(1.04);
+  }
+
+  27.1% {
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(-30px) scale(0.8);
+    animation-timing-function: var(--el-ease-decelerate, ease-out);
+  }
+
+  33.3%,
+  53.3% {
+    z-index: 1;
+    opacity: 0.4;
+    transform: translateY(-24px) scale(0.8);
+    animation-timing-function: var(--el-ease-standard, ease);
+  }
+
+  66.6%,
+  86.6% {
+    z-index: 2;
+    opacity: 0.7;
+    transform: translateY(-12px) scale(0.9);
+    animation-timing-function: var(--el-ease-standard, ease);
+  }
+
+  100% {
+    z-index: 3;
+    opacity: 1;
+    transform: none;
+  }
+}
