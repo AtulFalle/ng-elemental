@@ -160,3 +160,56 @@ export const ReducedMotion: Story = {
     }
   },
 };
+
+/** Three dots that appear in turn, for the wait before a reply starts. */
+export const Thinking: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [ElShinyText] },
+    template: `<p style="margin:0;font:500 1rem/1.5 var(--el-font-sans)">
+      <el-shiny-text thinking>Checking the order history</el-shiny-text>
+    </p>
+    <p style="margin:0;font:500 1rem/1.5 var(--el-font-sans)">
+      <el-shiny-text data-testid="plain">Checking the order history</el-shiny-text>
+    </p>`,
+  }),
+  play: async ({ canvasElement, canvas }) => {
+    const thinking = host(canvasElement);
+    const dots = thinking.querySelector('.el-shiny-text__dots') as HTMLElement;
+    await expect(dots).toHaveAttribute('aria-hidden', 'true');
+    await expect(dots.querySelectorAll('.el-shiny-text__dot')).toHaveLength(3);
+    // The accessible text is the label alone.
+    await expect(thinking.textContent?.trim()).toBe('Checking the order history');
+    // The dots reserve their width: it does not change while they fade.
+    const width = dots.getBoundingClientRect().width;
+    await expect(width).toBeGreaterThan(0);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await expect(dots.getBoundingClientRect().width).toBe(width);
+    // Without thinking, nothing is added.
+    await expect(canvas.getByTestId('plain').querySelector('.el-shiny-text__dots')).toBeNull();
+    // The dots fade in turn unless motion is reduced.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delays = [...dots.children].map((dot) => getComputedStyle(dot).animationDelay);
+    if (!still) {
+      await expect(delays).toEqual(['0s', '0.2s', '0.4s']);
+    }
+  },
+};
+
+/** Reduced motion: the dots stand still, all three shown. */
+export const ThinkingReducedMotion: Story = {
+  name: 'Thinking, reduced motion',
+  decorators: [
+    applicationConfig({ providers: [provideElMotion({ reducedMotion: 'always' })] }),
+  ],
+  render: () => ({
+    moduleMetadata: { imports: [ElShinyText] },
+    template: `<el-shiny-text thinking>Thinking</el-shiny-text>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const dots = canvasElement.querySelectorAll('.el-shiny-text__dot');
+    for (const dot of dots) {
+      await expect(getComputedStyle(dot).animationName).toBe('none');
+      await expect(getComputedStyle(dot).opacity).toBe('1');
+    }
+  },
+};

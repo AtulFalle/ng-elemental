@@ -1,0 +1,44 @@
+// The sweep runs on the group and inherits into every bar, so all bars share
+// one position and stay in step.
+@property --el-skeleton-sweep {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:host(.el-skeleton-group) {
+  display: block;
+}
+
+:host(.el-skeleton-group--sweep) {
+  animation: el-skeleton-group-sweep 1.6s ease-in-out infinite;
+}
+
+// Right to left: the same band, travelling from the right edge.
+:host(.el-skeleton-group--sweep:dir(rtl)) {
+  animation-direction: reverse;
+}
+
+:host(.el-skeleton-group--paused) {
+  animation-play-state: paused;
+}
+
+:host(.el-skeleton-group--still) {
+  animation: none;
+}
+
+@keyframes el-skeleton-group-sweep {
+  from {
+    --el-skeleton-sweep: 0;
+  }
+
+  to {
+    --el-skeleton-sweep: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host(.el-skeleton-group--sweep) {
+    animation: none;
+  }
+}

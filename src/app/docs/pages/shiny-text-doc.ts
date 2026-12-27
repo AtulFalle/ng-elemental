@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ElShinyText } from '@ng-elemental/ui/shiny-text/shiny-text';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -12,6 +13,7 @@ import { PropsTable } from '../ui/props-table';
   selector: 'app-shiny-text-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     ElShinyText,
     ElTabs,
     ElTab,
@@ -48,6 +50,8 @@ ui/shiny-text/shiny-text.scss`;
   <el-shiny-text [speed]="2">Generating summary…</el-shiny-text>
 </p>`;
 
+  protected readonly thinkingCode = `<el-shiny-text thinking>Checking the order history</el-shiny-text>`;
+
   protected readonly gradientCode = `<h2>
   <el-shiny-text variant="gradient" [speed]="6">Theme anything</el-shiny-text>
 </h2>
@@ -82,6 +86,13 @@ ui/shiny-text/shiny-text.scss`;
       type: 'boolean',
       default: 'false',
       description: 'Shows the static colours without animation.',
+    },
+    {
+      name: 'thinking',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Adds three dots after the text that appear in turn. They keep their width and are hidden from screen readers.',
     },
   ];
 
