@@ -52,12 +52,29 @@
     }
   </span>
   } @case ('halftone') {
-  <el-loader-halftone [cells]="halftoneCells()" [speed]="safeSpeed()" />
+  <el-loader-halftone
+    [cells]="halftoneCells()"
+    [speed]="safeSpeed()"
+    [running]="state() === 'loading'"
+  />
   } @default {
   <span class="el-loader__track"></span>
   <span class="el-loader__arc"><span class="el-loader__head"></span></span>
   } }
+  <svg class="el-loader__mark" viewBox="0 0 100 100" focusable="false">
+    <circle class="el-loader__mark-ring" cx="50" cy="50" r="45" pathLength="1" />
+    <path
+      class="el-loader__mark-check"
+      d="M 29 52 L 44 66 L 72 36"
+      pathLength="1"
+    />
+    <path
+      class="el-loader__mark-cross"
+      d="M 34 34 L 66 66 M 66 34 L 34 66"
+      pathLength="1"
+    />
+  </svg>
 </span>
 @if (!decorative()) {
-<span class="el-loader__label">{{ label() }}</span>
+<span class="el-loader__label">{{ currentLabel() }}</span>
 }

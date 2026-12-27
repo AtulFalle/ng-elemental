@@ -1,0 +1,133 @@
+// The success and error states of ElLoader. The look fades out and a ring
+// with a check or a cross draws itself in. For `ring` the arc instead runs on
+// to a full circle over the track, then the mark draws. Every change is a
+// transition, so going back to loading reverses from wherever it is.
+
+:host {
+  --loader-mark-stroke: 9.4;
+  --loader-turn: calc(
+    var(--el-duration-normal, 250ms) * var(--el-motion-scale, 1)
+  );
+}
+
+:host(.el-loader--sm) {
+  --loader-mark-stroke: 12.5;
+}
+
+:host(.el-loader--lg) {
+  --loader-mark-stroke: 8;
+}
+
+.el-loader__drawing > :not(.el-loader__mark) {
+  transition: opacity var(--loader-turn) var(--el-ease-standard, ease);
+}
+
+.el-loader__mark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: var(--loader-mark-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: scale(0.8);
+  transition:
+    opacity var(--loader-turn) var(--el-ease-standard, ease),
+    transform var(--loader-turn) var(--el-ease-standard, ease);
+}
+
+.el-loader__mark-ring,
+.el-loader__mark-check,
+.el-loader__mark-cross {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--loader-turn) var(--el-ease-standard, ease);
+}
+
+// Drawn from the top, clockwise, like the ring's arc.
+.el-loader__mark-ring {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+:host(.el-loader--success),
+:host(.el-loader--error) {
+  .el-loader__drawing > :not(.el-loader__mark) {
+    opacity: 0;
+  }
+
+  .el-loader__drawing * {
+    animation-play-state: paused;
+  }
+
+  .el-loader__mark {
+    opacity: 1;
+    transform: none;
+  }
+
+  .el-loader__mark-ring {
+    stroke-dashoffset: 0;
+  }
+}
+
+// The mark draws once the ring has closed. Going back, it goes first.
+:host(.el-loader--success) {
+  color: var(--el-color-success);
+
+  .el-loader__mark-check {
+    stroke-dashoffset: 0;
+    transition-delay: var(--loader-turn);
+  }
+}
+
+:host(.el-loader--error) {
+  color: var(--el-color-error);
+
+  .el-loader__mark-cross {
+    stroke-dashoffset: 0;
+    transition-delay: var(--loader-turn);
+  }
+}
+
+// Reduced motion: no drawing, only a fade under 150 ms.
+:host(.el-loader--still) {
+  .el-loader__mark,
+  .el-loader__drawing > :not(.el-loader__mark) {
+    transform: none;
+    transition: opacity 120ms linear;
+  }
+
+  .el-loader__mark-ring,
+  .el-loader__mark-check,
+  .el-loader__mark-cross {
+    transition: none;
+  }
+}
+
+// ring: the mark's circle sits on the track and starts as long as the arc, so
+// the arc seems to run on to a full circle. The track stays.
+:host(.el-loader--ring) {
+  .el-loader__mark {
+    transform: none;
+    transition: none;
+  }
+
+  .el-loader__mark-ring {
+    stroke-dashoffset: 0.7;
+  }
+}
+
+:host(.el-loader--ring.el-loader--success),
+:host(.el-loader--ring.el-loader--error) {
+  .el-loader__track {
+    opacity: 1;
+  }
+
+  .el-loader__mark-ring {
+    stroke-dashoffset: 0;
+  }
+}

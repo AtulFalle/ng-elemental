@@ -43,6 +43,12 @@ describe('add loader e2e', () => {
       expect(halftone).toContain('export class ElLoaderHalftone');
       expect(halftone).toContain("from '../motion/motion'");
 
+      const state = await readFile(
+        componentUiPath(tmp, 'loader', 'loader-state.scss'),
+        'utf8',
+      );
+      expect(state).toContain('.el-loader__mark-check');
+
       expect(existsSync(componentUiPath(tmp, 'motion', 'motion.ts'))).toBe(
         true,
       );

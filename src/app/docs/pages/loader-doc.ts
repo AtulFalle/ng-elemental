@@ -10,6 +10,7 @@ import {
   ElLoader,
   type ElLoaderColor,
   type ElLoaderSize,
+  type ElLoaderState,
   type ElLoaderVariant,
 } from '@ng-elemental/ui/loader/loader';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -220,6 +221,19 @@ export class LoaderDocPage {
     this.step.update((step) => (step + 1) % IMPORT_STEPS.length);
   }
 
+  protected readonly result = signal<ElLoaderState>('loading');
+
+  protected readonly resultCode = `<el-loader
+  color="primary"
+  showLabel
+  label="Publishing release notes"
+  successLabel="Published"
+  errorLabel="Could not publish"
+  [state]="state()"
+/>
+
+// state() is 'loading' while the request runs, then 'success' or 'error'.`;
+
   protected readonly labelCode = `<el-loader
   variant="bars"
   color="primary"
@@ -246,7 +260,8 @@ ui/loader/loader.ts
 ui/loader/loader.html
 ui/loader/loader.scss
 ui/loader/loader-objects.scss
-ui/loader/loader-halftone.ts`;
+ui/loader/loader-halftone.ts
+ui/loader/loader-state.scss`;
 
   protected readonly importSnippet = `import { ElLoader } from './ui/loader/loader';`;
 
@@ -300,6 +315,27 @@ ui/loader/loader-halftone.ts`;
       default: 'false',
       description:
         'Shows the label beside a sm loader and under md and lg. Otherwise only screen readers get it.',
+    },
+    {
+      name: 'state',
+      type: "'loading' | 'success' | 'error'",
+      default: "'loading'",
+      description:
+        'success closes into a ring with a check, error into a ring with a cross. The ring look runs its arc on to a full circle; the others cross-fade to the same mark. Going back to loading works from any point.',
+    },
+    {
+      name: 'successLabel',
+      type: 'string',
+      default: "'Done'",
+      description:
+        'Replaces label in the status region when state is success, so it is announced once.',
+    },
+    {
+      name: 'errorLabel',
+      type: 'string',
+      default: "'Failed'",
+      description:
+        'Replaces label in the status region when state is error, so it is announced once.',
     },
     {
       name: 'decorative',

@@ -888,9 +888,10 @@ export const COMPONENT_REGISTRY = [
       'loader.{ts,html,scss}',
       'loader-objects.scss',
       'loader-halftone.ts',
+      'loader-state.scss',
     ],
     requiredBasenames: ['loader', 'loader-halftone'],
-    requiredFiles: ['loader-objects.scss'],
+    requiredFiles: ['loader-objects.scss', 'loader-state.scss'],
   },
   // Blocks: whole page parts, copied to <componentsDir>/block/<name>.
   {
