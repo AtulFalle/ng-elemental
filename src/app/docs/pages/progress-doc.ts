@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElProgress } from '@ng-elemental/ui/progress/progress';
 import { ElProgressCircle } from '@ng-elemental/ui/progress/progress-circle';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -14,6 +15,7 @@ import { PropsTable } from '../ui/props-table';
   selector: 'app-progress-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ElButton,
     RouterLink,
     ElProgress,
     ElProgressCircle,
@@ -69,6 +71,20 @@ import { ElProgressCircle } from './ui/progress/progress-circle';`;
   protected readonly circleCode = `<el-progress-circle size="sm" aria-labelledby="storage-label" [value]="7.2" [max]="10" />
 <span id="storage-label">Storage · 7.2 of 10 GB used</span>`;
 
+  protected readonly backupGb = signal(38);
+  protected addBackup(): void {
+    this.backupGb.update((gb) => (gb >= 100 ? 0 : Math.min(gb + 21, 100)));
+  }
+
+  protected readonly liquidCode = `<el-progress-circle
+  variant="liquid"
+  size="lg"
+  aria-labelledby="backup-label"
+  [value]="backupGb()"
+  showValue
+/>
+<span id="backup-label">Backup · {{ backupGb() }} of 100 GB</span>`;
+
   protected readonly indeterminateCode = `<span id="report-label">Building the Q4 revenue report</span>
 <el-progress aria-labelledby="report-label" indeterminate />
 
@@ -111,6 +127,13 @@ import { ElProgressCircle } from './ui/progress/progress-circle';`;
       default: 'false',
       description:
         'Shows the rounded percent: after the bar, or inside the circle.',
+    },
+    {
+      name: 'variant',
+      type: "'ring' | 'liquid'",
+      default: "'ring'",
+      description:
+        'Circle only. liquid fills the circle from the bottom with a slow wave on the surface. With indeterminate the ring is shown.',
     },
     {
       name: 'size',

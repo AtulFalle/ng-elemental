@@ -1,4 +1,21 @@
 <span class="el-count-up__label">{{ finalText() }}</span>
+@if (display() === 'roll') {
+<!-- Each digit is a column of the ten digits, moved to its value. Places are
+     keyed from the end, so the ones column stays the ones column at 99 → 100. -->
+<span class="el-count-up__roll" aria-hidden="true">
+  @for (part of rollParts(); track part.key) { @if (part.digit >= 0) {
+  <span class="el-count-up__column">
+    <span class="el-count-up__strip" [style.--el-count-up-digit]="part.digit">
+      @for (digit of digits(); track $index) {
+      <span class="el-count-up__slot">{{ digit }}</span>
+      }
+    </span>
+  </span>
+  } @else {
+  <span class="el-count-up__mark">{{ part.char }}</span>
+  } }
+</span>
+} @else {
 <!-- The widest of the start and end values reserves the width, so the count never shifts the layout. -->
 <span class="el-count-up__sizer" aria-hidden="true">{{ startText() }}</span>
 <span class="el-count-up__sizer" aria-hidden="true">{{ finalText() }}</span>
@@ -8,3 +25,4 @@
   aria-hidden="true"
   [textContent]="text()"
 ></span>
+}

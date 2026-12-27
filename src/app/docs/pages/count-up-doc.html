@@ -209,6 +209,49 @@
   </section>
 
   <section>
+    <h2 id="rolling-digits">Rolling digits</h2>
+    <p class="docs-page__section-lead">
+      <code>display="roll"</code> turns each digit into a column that rolls to
+      its next value. Separators and the percent sign stay still, and a new
+      place, such as the hundreds at 100%, opens from zero width.
+    </p>
+    <app-docs-example [code]="rollCode">
+      <div class="docs-count-up-upload">
+        <div class="docs-count-up-upload__head">
+          <span class="docs-count-up-upload__name">Uploading 24 photos</span>
+          <span class="docs-count-up-upload__value">
+            <el-count-up
+              display="roll"
+              [to]="upload()"
+              format="percent"
+              [duration]="500"
+              locale="en-US"
+            />
+          </span>
+        </div>
+        <el-progress
+          [value]="upload() * 100"
+          size="sm"
+          aria-label="Upload progress"
+        />
+        <div class="docs-row">
+          <el-button
+            variant="outline"
+            size="sm"
+            [disabled]="upload() >= 1"
+            (click)="nextChunk()"
+          >
+            Next chunk
+          </el-button>
+          <el-button variant="ghost" size="sm" (click)="upload.set(0.12)">
+            Restart
+          </el-button>
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="counting-down">Counting down</h2>
     <app-docs-example [code]="downCode">
       <div class="docs-row" style="align-items: center; gap: 1.5rem">
@@ -257,6 +300,12 @@
       <li>
         Width is reserved from the formatted start and end values and digits are
         tabular, so text after the number does not move while it counts.
+      </li>
+      <li>
+        With <code>display="roll"</code> the digits stay in fixed-width
+        columns laid out left to right, also on right-to-left pages, and only
+        <code>transform</code> and the width of a new column animate. Reduced
+        motion shows the final number with no roll.
       </li>
       <li>
         Frames are written to the text node directly; change detection does not

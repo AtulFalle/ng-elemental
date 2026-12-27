@@ -1320,6 +1320,26 @@
             "output": "registry/border-beam"
           },
           {
+            "glob": "loader.{ts,html,scss}",
+            "input": "packages/ui/src/lib/loader",
+            "output": "registry/loader"
+          },
+          {
+            "glob": "loader-objects.scss",
+            "input": "packages/ui/src/lib/loader",
+            "output": "registry/loader"
+          },
+          {
+            "glob": "loader-halftone.ts",
+            "input": "packages/ui/src/lib/loader",
+            "output": "registry/loader"
+          },
+          {
+            "glob": "loader-state.scss",
+            "input": "packages/ui/src/lib/loader",
+            "output": "registry/loader"
+          },
+          {
             "glob": "not-found.{ts,html,scss}",
             "input": "packages/ui/src/lib/block/not-found",
             "output": "registry/block/not-found"

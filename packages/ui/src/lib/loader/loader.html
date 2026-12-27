@@ -1,0 +1,80 @@
+<span class="el-loader__drawing" aria-hidden="true">
+  @switch (variant()) { @case ('dots') { @for (i of [0, 1, 2]; track i) {
+  <span class="el-loader__dot" [style.--el-loader-i]="i"></span>
+  } } @case ('bars') { @for (i of [0, 1, 2, 3, 4]; track i) {
+  <span class="el-loader__bar" [style.--el-loader-i]="i"></span>
+  } } @case ('grid') { @for (ring of gridRings; track $index) {
+  <span class="el-loader__cell" [style.--el-loader-i]="ring"></span>
+  } } @case ('orbit') {
+  <span class="el-loader__space">
+    <span class="el-loader__body el-loader__body--wide"></span>
+    <span class="el-loader__centre"></span>
+    <span class="el-loader__body el-loader__body--steep"></span>
+  </span>
+  } @case ('infinity') {
+  <span class="el-loader__space">
+    <svg class="el-loader__lane" viewBox="0 0 100 100" focusable="false">
+      <path [attr.d]="infinityPath" />
+    </svg>
+    @for (i of tail; track i) {
+    <span class="el-loader__spark" [style.--el-loader-i]="i"></span>
+    }
+  </span>
+  } @case ('hourglass') {
+  <span class="el-loader__space">
+    <span class="el-loader__glass">
+      <span class="el-loader__cap el-loader__cap--top"></span>
+      <svg class="el-loader__bulb" viewBox="0 0 100 100" focusable="false">
+        <path d="M 28 16 H 72 L 52 48 V 52 L 72 84 H 28 L 48 52 V 48 Z" />
+      </svg>
+      <span class="el-loader__sand el-loader__sand--top"></span>
+      <span class="el-loader__stream"></span>
+      <span class="el-loader__sand el-loader__sand--bottom"></span>
+      <span class="el-loader__cap el-loader__cap--bottom"></span>
+    </span>
+  </span>
+  } @case ('cradle') {
+  <span class="el-loader__space">
+    <span class="el-loader__beam"></span>
+    @for (i of cradle; track i) {
+    <span
+      class="el-loader__pendulum"
+      [class.el-loader__pendulum--start]="i === 0"
+      [class.el-loader__pendulum--end]="i === 4"
+      [style.--el-loader-i]="i"
+    ></span>
+    }
+  </span>
+  } @case ('cards') {
+  <span class="el-loader__space">
+    @for (i of cards; track i) {
+    <span class="el-loader__card" [style.--el-loader-i]="i"></span>
+    }
+  </span>
+  } @case ('halftone') {
+  <el-loader-halftone
+    [cells]="halftoneCells()"
+    [speed]="safeSpeed()"
+    [running]="state() === 'loading'"
+  />
+  } @default {
+  <span class="el-loader__track"></span>
+  <span class="el-loader__arc"><span class="el-loader__head"></span></span>
+  } }
+  <svg class="el-loader__mark" viewBox="0 0 100 100" focusable="false">
+    <circle class="el-loader__mark-ring" cx="50" cy="50" r="45" pathLength="1" />
+    <path
+      class="el-loader__mark-check"
+      d="M 29 52 L 44 66 L 72 36"
+      pathLength="1"
+    />
+    <path
+      class="el-loader__mark-cross"
+      d="M 34 34 L 66 66 M 66 34 L 34 66"
+      pathLength="1"
+    />
+  </svg>
+</span>
+@if (!decorative()) {
+<span class="el-loader__label">{{ currentLabel() }}</span>
+}

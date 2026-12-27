@@ -443,7 +443,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     name: 'progress',
     kind: 'component',
     title: 'Progress',
-    description: 'Line and circle progress indicators with determinate and indeterminate modes.',
+    description: 'Line and circle progress indicators with determinate and indeterminate modes. The circle has a ring look and a liquid look that fills up to the value with a slow wave; reduced motion gives a flat surface.',
     keywords: ['progress', 'spinner', 'loading', 'percent', 'circle'],
     selectors: ['el-progress', 'el-progress-circle'],
     classNames: ['ElProgress', 'ElProgressCircle'],
@@ -1754,7 +1754,7 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     kind: 'component',
     title: 'Count Up',
     description:
-      'Number that counts from a start value to its target when it scrolls into view, formatted with Intl.NumberFormat (locale, currency, percent, compact). Width is reserved so the layout does not shift; a new target counts on from the number on screen. Screen readers read the final value once, and reduced motion shows it immediately.',
+      'Number that counts from a start value to its target when it scrolls into view, formatted with Intl.NumberFormat (locale, currency, percent, compact). Width is reserved so the layout does not shift; a new target counts on from the number on screen. display="roll" rolls each digit in its own fixed-width column like an odometer, with separators and signs still and a new place opening from zero width. Screen readers read the final value once, and reduced motion shows it immediately.',
     keywords: [
       'count up',
       'counter',
@@ -2124,6 +2124,40 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     category: 'motion',
   },
   {
+    name: 'loader',
+    kind: 'component',
+    title: 'Loader',
+    description:
+      'Shows that something is happening when the duration is unknown. Looks: ring (a turning arc with a fading tail), dots (three dots that jump in turn), bars (a wave of rounded bars) and grid (a 5 x 5 grid lighting up from the centre), orbit (two bodies circling a still centre on tilted paths, passing behind it), infinity (a head with a fading tail on a figure of eight), hourglass (sand running into the bottom bulb, then the glass turning over), cradle (five balls on strings whose outer ones swing in turn) cards (a stack of three whose front card moves to the back) and halftone (a drifting blob drawn as a grid of dots of different sizes, on a canvas). state="success" or "error" finishes with a ring and a check or a cross (the ring look morphs, the others cross-fade) and announces successLabel or errorLabel once. Sizes sm (16 px, inline), md (32 px) and lg (56 px), a colour role or currentColor, and a speed multiplier. The host is role="status" with the label as text; decorative drops both for use inside a busy control. CSS only except halftone (canvas with an SVG still frame), pauses off-screen and in hidden tabs, one still frame under reduced motion and on the server.',
+    keywords: [
+      'loader',
+      'spinner',
+      'loading',
+      'loading indicator',
+      'activity indicator',
+      'busy',
+      'dots',
+      'bars',
+      'orbit',
+      'infinity',
+      'hourglass',
+      'cradle',
+      'cards',
+      'halftone',
+      'pending',
+      'motion',
+    ],
+    selectors: ['el-loader'],
+    classNames: ['ElLoader'],
+    usage: `<el-loader label="Loading invoices" />
+
+<el-loader variant="dots" size="sm" color="primary" showLabel label="Saving draft" />`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/loader',
+    category: 'motion',
+  },
+  {
     name: 'block/not-found',
     kind: 'block',
     title: 'Not found page',
@@ -2423,20 +2457,27 @@ export function searchCatalog(
     .map((row) => row.entry);
 }
 
-export function formatCatalogJson(entries: readonly CatalogEntry[]): string {
+export function formatCatalogJson(
+  entries: readonly CatalogEntry[],
+  installed?: ReadonlySet<string>,
+): string {
   return JSON.stringify(
     entries.map(({ name, kind, category, docsPath }) => ({
       name,
       kind,
       category,
       docsPath,
+      ...(installed ? { installed: installed.has(name) } : {}),
     })),
     null,
     2,
   );
 }
 
-export function formatCatalogList(entries: readonly CatalogEntry[]): string {
+export function formatCatalogList(
+  entries: readonly CatalogEntry[],
+  installed?: ReadonlySet<string>,
+): string {
   if (entries.length === 0) {
     return 'No components found.';
   }
@@ -2446,7 +2487,7 @@ export function formatCatalogList(entries: readonly CatalogEntry[]): string {
   return entries
     .map(
       (entry) =>
-        `${entry.name.padEnd(nameWidth)}  ${entry.title.padEnd(titleWidth)}  ${entry.kind.padEnd(kindWidth)}  ${entry.description}`,
+        `${entry.name.padEnd(nameWidth)}  ${entry.title.padEnd(titleWidth)}  ${entry.kind.padEnd(kindWidth)}  ${entry.description}${installed?.has(entry.name) ? ' (installed)' : ''}`,
     )
     .join('\n');
 }

@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { addComponents } from './add';
 import { addIcons } from './icons';
@@ -7,7 +9,7 @@ import {
   listCatalog,
   type ComponentKind,
 } from './catalog';
-import { readConfig } from './config';
+import { CONFIG_FILENAME, readConfig } from './config';
 import { initCommand } from './init';
 import { isInteractive } from './prompt';
 import {
@@ -59,7 +61,18 @@ export async function run(argv: string[]): Promise<void> {
   if (command === 'list') {
     const flags = parseListArgv(rest);
     const entries = listCatalog({ kind: flags.kind });
-    console.log(flags.json ? formatCatalogJson(entries) : formatCatalogList(entries));
+    const cwd = process.cwd();
+    const installed = existsSync(join(cwd, CONFIG_FILENAME))
+      ? new Set(checkUpdates(cwd).map(({ name }) => name))
+      : undefined;
+    const selected = flags.installed
+      ? entries.filter(({ name }) => installed?.has(name))
+      : entries;
+    console.log(
+      flags.json
+        ? formatCatalogJson(selected, installed)
+        : formatCatalogList(selected, installed),
+    );
     return;
   }
 
@@ -218,11 +231,16 @@ export function parseVerifyArgv(args: string[]): { json: boolean } {
 
 const CATALOG_KINDS = ['component', 'directive', 'pipe', 'service', 'theme', 'block'] as const;
 
-export function parseListArgv(args: string[]): { kind?: ComponentKind; json: boolean } {
+export function parseListArgv(args: string[]): {
+  kind?: ComponentKind;
+  json: boolean;
+  installed: boolean;
+} {
   const { values } = parseArgs({
     args,
     options: {
       kind: { type: 'string' },
+      installed: { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
     },
     strict: true,
@@ -232,11 +250,17 @@ export function parseListArgv(args: string[]): { kind?: ComponentKind; json: boo
   const kind = values.kind;
   if (kind !== undefined) {
     if (!CATALOG_KINDS.includes(kind as ComponentKind)) {
-      throw new Error(`Unknown kind "${kind}". Use one of: ${CATALOG_KINDS.join(', ')}`);
+      throw new Error(
+        `Unknown kind "${kind}". Use one of: ${CATALOG_KINDS.join(', ')}`,
+      );
     }
-    return { kind: kind as ComponentKind, json: Boolean(values.json) };
+    return {
+      kind: kind as ComponentKind,
+      json: Boolean(values.json),
+      installed: Boolean(values.installed),
+    };
   }
-  return { json: Boolean(values.json) };
+  return { json: Boolean(values.json), installed: Boolean(values.installed) };
 }
 
 function printUsage(): void {
@@ -253,7 +277,7 @@ Usage:
   npx @ng-elemental/cli add <name> [more names…] [--force] [--dry-run]
   npx @ng-elemental/cli update [name…] [--all] [--force] [--dry-run]
   npx @ng-elemental/cli update --json
-  npx @ng-elemental/cli list [--kind <kind>] [--json]
+  npx @ng-elemental/cli list [--kind <kind>] [--installed] [--json]
   npx @ng-elemental/cli verify [--json]
 
 Commands:
@@ -285,6 +309,7 @@ Options:
   --dry-run      add: list the files without writing them
                  update: print every diff and write nothing
   --all          update: apply every newer version
+  --installed    list: show only components copied into this project
   --kind         list: component, directive, pipe, service or theme
   --json         list, update, verify: print JSON
 
