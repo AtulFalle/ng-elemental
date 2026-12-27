@@ -705,6 +705,11 @@
             "output": "registry/skeleton"
           },
           {
+            "glob": "skeleton-group.{ts,scss}",
+            "input": "packages/ui/src/lib/skeleton",
+            "output": "registry/skeleton"
+          },
+          {
             "glob": "breadcrumb.{ts,html,scss}",
             "input": "packages/ui/src/lib/breadcrumb",
             "output": "registry/breadcrumb"

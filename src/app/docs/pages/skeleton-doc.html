@@ -166,6 +166,29 @@
   </section>
 
   <section>
+    <h2 id="light-a-card-as-one-surface">Light a card as one surface</h2>
+    <p class="docs-page__section-lead">
+      Wrap the skeletons of one card in <code>el-skeleton-group</code> and a single
+      band crosses the avatar, the lines and the image together, instead of each bar
+      running its own shimmer. The group measures where each bar sits, so the band
+      stays continuous when the card resizes, and it runs from the right in
+      right-to-left layouts. Set <code>[sweep]="false"</code> to keep the separate
+      shimmers.
+    </p>
+    <app-docs-example [code]="groupCode">
+      <el-skeleton-group class="docs-page__narrow">
+        <div class="docs-row docs-page__gap-6" style="align-items: flex-start">
+          <el-skeleton variant="circular" width="2.5rem" height="2.5rem" />
+          <div class="docs-stack" style="flex: 1">
+            <el-skeleton [lines]="2" />
+            <el-skeleton variant="rectangular" height="6rem" />
+          </div>
+        </div>
+      </el-skeleton-group>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="keep-it-still">Keep it still</h2>
     <p class="docs-page__section-lead">
       Turn the shimmer off for placeholders that sit on screen for a long time,
@@ -194,6 +217,8 @@
     <app-props-table [props]="props" />
     <h3><code>[elSkeleton]</code> inputs</h3>
     <app-props-table [props]="directiveProps" />
+    <h3><code>el-skeleton-group</code> inputs</h3>
+    <app-props-table [props]="groupProps" />
   </section>
 
   <section>

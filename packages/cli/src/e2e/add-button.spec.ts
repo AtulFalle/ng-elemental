@@ -36,6 +36,12 @@ describe('add button e2e', () => {
       expect(buttonScss).toContain('.el-button');
       expect(buttonScss).toContain('--el-font-sans');
 
+      expect(buttonTs).toContain("loadingStyle = input<ElButtonLoadingStyle>('inline')");
+
+      // The morph loading style draws el-loader, so the CLI brings it and the motion foundation.
+      expect(existsSync(componentUiPath(tmp, 'loader', 'loader.ts'))).toBe(true);
+      expect(existsSync(componentUiPath(tmp, 'motion', 'motion.ts'))).toBe(true);
+
       expect(existsSync(componentUiPath(tmp, 'button', 'button.stories.ts'))).toBe(false);
     });
   });
