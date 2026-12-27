@@ -46,7 +46,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Button',
     description:
-      'Action button with primary, secondary, outline, ghost, destructive, and icon variants plus optional icons.',
+      'Action button with primary, secondary, outline, ghost, destructive, and icon variants plus optional icons. loading shows a spinner and loadingLabel (loadingStyle="inline", the default) or closes the button into a round el-loader that keeps its place in the layout and its focus (loadingStyle="morph"); success shows a check and successLabel until the app clears it. Loading and success are announced in a status region, and presses are ignored while busy or done.',
     keywords: [
       'button',
       'action',
@@ -54,11 +54,13 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
       'submit',
       'outline',
       'destructive',
+      'loading button',
+      'success state',
     ],
     selectors: ['el-button'],
     classNames: ['ElButton'],
     usage: '<el-button variant="primary" iconStart="plus">Add item</el-button>',
-    registryDependencies: ['icon'],
+    registryDependencies: ['icon', 'motion', 'loader'],
     npmDependencies: [],
     docsPath: '/components/button',
     category: 'components',
