@@ -1,6 +1,6 @@
 .loading-doc-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(clamp(8.5rem, 30%, 11rem), 1fr));
   gap: var(--el-space-3);
   margin: var(--el-space-4) 0 0;
 
@@ -35,6 +35,11 @@
 
   &__skeleton-lines {
     flex: 1;
+  }
+
+  &__thinking {
+    font-size: 0.875rem;
+    font-weight: 500;
   }
 
   &__progress {

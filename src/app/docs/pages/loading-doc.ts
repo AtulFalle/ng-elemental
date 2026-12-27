@@ -5,12 +5,21 @@ import { elIconCheck, elIconCopy } from '@ng-elemental/ui/icon/icons';
 import { ElLoader, type ElLoaderVariant } from '@ng-elemental/ui/loader/loader';
 import { ElProgress } from '@ng-elemental/ui/progress/progress';
 import { ElProgressCircle } from '@ng-elemental/ui/progress/progress-circle';
-import { ElSkeleton } from '@ng-elemental/ui/skeleton/skeleton';
+import { ElShinyText } from '@ng-elemental/ui/shiny-text/shiny-text';
+import { ElSkeleton, ElSkeletonGroup } from '@ng-elemental/ui/skeleton/skeleton';
 import { CodeBlock } from '../ui/code-block';
 import { DocsPager } from '../ui/docs-pager';
 
 type Kind =
-  'loader' | 'progress' | 'progress-circle' | 'liquid' | 'skeleton' | 'button';
+  | 'loader'
+  | 'progress'
+  | 'progress-circle'
+  | 'liquid'
+  | 'skeleton'
+  | 'button'
+  | 'button-morph'
+  | 'skeleton-group'
+  | 'thinking';
 
 interface Look {
   readonly name: string;
@@ -77,10 +86,42 @@ const LOOKS: readonly Look[] = [
     docs: '/docs/components/skeleton',
   },
   {
+    name: 'Skeleton group',
+    kind: 'skeleton-group',
+    note: 'One band crosses the whole card',
+    markup: `<el-skeleton-group>
+  <el-skeleton variant="circular" />
+  <el-skeleton [lines]="2" />
+</el-skeleton-group>`,
+    docs: '/docs/components/skeleton',
+  },
+  {
+    name: 'Thinking text',
+    kind: 'thinking',
+    note: 'A model is preparing a reply',
+    markup: `<el-shiny-text thinking>Checking the order history</el-shiny-text>`,
+    docs: '/docs/components/shiny-text',
+  },
+  {
     name: 'Button · loading',
     kind: 'button',
     note: 'The wait belongs to one action',
     markup: `<el-button [loading]="saving()" loadingLabel="Saving…">Save</el-button>`,
+    docs: '/docs/components/button',
+  },
+  {
+    name: 'Button · morph',
+    kind: 'button-morph',
+    note: 'Closes into a loader, keeps its place and focus',
+    markup: `<el-button
+  loadingStyle="morph"
+  loadingLabel="Paying invoice"
+  successLabel="Paid"
+  [loading]="paying()"
+  [success]="paid()"
+>
+  Pay invoice
+</el-button>`,
     docs: '/docs/components/button',
   },
 ];
@@ -94,7 +135,9 @@ const LOOKS: readonly Look[] = [
     ElLoader,
     ElProgress,
     ElProgressCircle,
+    ElShinyText,
     ElSkeleton,
+    ElSkeletonGroup,
     CodeBlock,
     DocsPager,
   ],

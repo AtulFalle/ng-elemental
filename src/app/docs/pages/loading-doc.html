@@ -51,8 +51,8 @@
           <tr>
             <td>A model is preparing a reply</td>
             <td>
-              Thinking text (coming with the shiny text
-              <code>thinking</code> option)
+              <a routerLink="/docs/components/shiny-text">Shiny Text</a> with
+              <code>thinking</code>
             </td>
             <td>
               "Checking the order history…" before the first words stream in
@@ -102,6 +102,28 @@
               [lines]="2"
             />
           </div>
+          } @case ('skeleton-group') {
+          <el-skeleton-group class="loading-doc-gallery__progress">
+            <div class="loading-doc-gallery__skeleton">
+              <el-skeleton variant="circular" width="2rem" height="2rem" />
+              <el-skeleton
+                class="loading-doc-gallery__skeleton-lines"
+                [lines]="2"
+              />
+            </div>
+          </el-skeleton-group>
+          } @case ('thinking') {
+          <el-shiny-text class="loading-doc-gallery__thinking" thinking
+            >Thinking</el-shiny-text
+          >
+          } @case ('button-morph') {
+          <el-button
+            size="sm"
+            loadingStyle="morph"
+            loadingLabel="Paying invoice"
+            [loading]="true"
+            >Pay invoice</el-button
+          >
           } @case ('button') {
           <el-button size="sm" [loading]="true" loadingLabel="Saving…"
             >Save</el-button
@@ -131,11 +153,6 @@
     <span class="loading-doc-status" role="status">
       {{ copied() ? 'Copied markup for ' + copied() : '' }}
     </span>
-    <p class="docs-page__not-supported">
-      Coming soon, once they are merged: the button that closes into a round
-      loader and confirms with a check, the skeleton group whose bars share one
-      light band, and the thinking text.
-    </p>
   </section>
 
   <section>
