@@ -27,6 +27,10 @@ const meta: Meta<ElLoader> = {
       ],
     },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    state: {
+      control: 'inline-radio',
+      options: ['loading', 'success', 'error'],
+    },
     color: {
       control: 'select',
       options: [undefined, 'primary', 'info', 'success', 'warning', 'error'],
@@ -39,13 +43,14 @@ const meta: Meta<ElLoader> = {
     color: undefined,
     speed: 1,
     label: 'Loading',
+    state: 'loading',
     showLabel: false,
     decorative: false,
   },
   render: (args) => ({
     props: args,
     moduleMetadata: { imports: [ElLoader] },
-    template: `<el-loader [variant]="variant" [size]="size" [color]="color" [speed]="speed" [label]="label" [showLabel]="showLabel" [decorative]="decorative" />`,
+    template: `<el-loader [variant]="variant" [size]="size" [color]="color" [speed]="speed" [label]="label" [state]="state" [showLabel]="showLabel" [decorative]="decorative" />`,
   }),
 };
 
@@ -382,6 +387,129 @@ export const HalftoneFour: Story = {
     for (const canvas of canvases) {
       await waitFor(() => expect(inked(canvas).count).toBeGreaterThan(50));
     }
+  },
+};
+
+const offset = (el: Element) =>
+  Number(getComputedStyle(el).strokeDashoffset.replace('px', ''));
+
+/**
+ * `state="success"`: the ring runs on to a full circle and a check draws in;
+ * the label changes to `successLabel` in the same status region.
+ */
+export const Success: Story = {
+  render: () => {
+    const state = signal<'loading' | 'success' | 'error'>('loading');
+    return {
+      props: {
+        state,
+        set: (next: 'loading' | 'success' | 'error') => state.set(next),
+      },
+      moduleMetadata: { imports: [ElLoader] },
+      template: `
+        <div style="display:flex;gap:1rem;align-items:center;font:1rem/1.5 var(--el-font-sans)">
+          <el-loader size="lg" showLabel label="Saving" successLabel="Saved" errorLabel="Not saved" [state]="state()" />
+          <button type="button" (click)="set('success')">Succeed</button>
+          <button type="button" (click)="set('error')">Fail</button>
+          <button type="button" (click)="set('loading')">Again</button>
+        </div>`,
+    };
+  },
+  play: async ({ canvasElement }) => {
+    const host = loader(canvasElement);
+    const label = part(canvasElement, '.el-loader__label');
+    const check = part(canvasElement, '.el-loader__mark-check');
+    const cross = part(canvasElement, '.el-loader__mark-cross');
+    const ring = part(canvasElement, '.el-loader__mark-ring');
+    const button = (name: string) =>
+      [...canvasElement.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === name,
+      ) as HTMLButtonElement;
+    await expect(offset(check)).toBe(1);
+    const records: MutationRecord[] = [];
+    const observer = new MutationObserver((list) => records.push(...list));
+    observer.observe(label, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+
+    button('Succeed').click();
+    await waitFor(() => expect(label.textContent?.trim()).toBe('Saved'));
+    await expect(host.classList).toContain('el-loader--success');
+    await expect(host.getAttribute('role')).toBe('status');
+    // The ring closes, then the check draws; the cross stays hidden.
+    await waitFor(() => expect(offset(ring)).toBe(0), { timeout: 2000 });
+    await waitFor(() => expect(offset(check)).toBe(0), { timeout: 2000 });
+    await expect(offset(cross)).toBe(1);
+    // The loop under the mark is paused.
+    await expect(
+      getComputedStyle(part(canvasElement, '.el-loader__arc'))
+        .animationPlayState,
+    ).toBe('paused');
+    // One change, one text update.
+    await expect(records.length).toBe(1);
+
+    // Back to loading in the middle of the error transition.
+    button('Fail').click();
+    await waitFor(() => expect(label.textContent?.trim()).toBe('Not saved'));
+    button('Again').click();
+    await waitFor(() => expect(label.textContent?.trim()).toBe('Saving'));
+    await waitFor(() => expect(offset(cross)).toBe(1), { timeout: 2000 });
+    await waitFor(() => expect(offset(check)).toBe(1), { timeout: 2000 });
+    await expect(
+      getComputedStyle(part(canvasElement, '.el-loader__arc'))
+        .animationPlayState,
+    ).toBe('running');
+    await expect(records.length).toBe(3);
+    observer.disconnect();
+  },
+};
+
+/** The error mark is a cross, so the state does not rest on colour alone. */
+export const ErrorState: Story = {
+  args: { variant: 'dots', state: 'error', showLabel: true, label: 'Sending' },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [ElLoader] },
+    template: `<el-loader [variant]="variant" [state]="state" [showLabel]="showLabel" [label]="label" errorLabel="Not sent" />`,
+  }),
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(offset(part(canvasElement, '.el-loader__mark-cross'))).toBe(0),
+    );
+    await expect(offset(part(canvasElement, '.el-loader__mark-check'))).toBe(1);
+    await expect(
+      part(canvasElement, '.el-loader__label').textContent?.trim(),
+    ).toBe('Not sent');
+    // Other looks cross-fade: the dots are hidden behind the mark.
+    await waitFor(() =>
+      expect(
+        getComputedStyle(part(canvasElement, '.el-loader__dot')).opacity,
+      ).toBe('0'),
+    );
+  },
+};
+
+/** Reduced motion: the mark appears at once, with a fade under 150 ms. */
+export const ReducedMotionResult: Story = {
+  decorators: [
+    applicationConfig({
+      providers: [provideElMotion({ reducedMotion: 'always' })],
+    }),
+  ],
+  args: { state: 'success', size: 'lg' },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [ElLoader] },
+    template: `<el-loader [state]="state" [size]="size" />`,
+  }),
+  play: async ({ canvasElement }) => {
+    const check = part(canvasElement, '.el-loader__mark-check');
+    await expect(getComputedStyle(check).transitionProperty).toBe('none');
+    await expect(offset(check)).toBe(0);
+    const mark = getComputedStyle(part(canvasElement, '.el-loader__mark'));
+    await expect(parseFloat(mark.transitionDuration)).toBeLessThan(0.15);
   },
 };
 

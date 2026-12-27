@@ -136,6 +136,54 @@
   </section>
 
   <section>
+    <h2 id="result">Finish with a result</h2>
+    <p class="docs-page__section-lead">
+      Set <code>state</code> to <code>success</code> or <code>error</code> when
+      the work ends. The ring closes and a check or a cross draws in where the
+      reader is already looking, and the new label is announced once. The mark
+      differs, not only the colour.
+    </p>
+    <app-docs-motion-preview label="Result" [code]="resultCode">
+      <ng-template appMotionPreviewContent>
+        <div class="docs-loader-panel">
+          <el-loader
+            size="lg"
+            color="primary"
+            showLabel
+            label="Publishing release notes"
+            successLabel="Published"
+            errorLabel="Could not publish"
+            [state]="result()"
+          />
+          <div class="docs-row">
+            <el-button
+              size="sm"
+              variant="outline"
+              (click)="result.set('success')"
+            >
+              Succeed
+            </el-button>
+            <el-button
+              size="sm"
+              variant="outline"
+              (click)="result.set('error')"
+            >
+              Fail
+            </el-button>
+            <el-button
+              size="sm"
+              variant="ghost"
+              (click)="result.set('loading')"
+            >
+              Run again
+            </el-button>
+          </div>
+        </div>
+      </ng-template>
+    </app-docs-motion-preview>
+  </section>
+
+  <section>
     <h2 id="decorative">Next to text that already says it</h2>
     <p class="docs-page__section-lead">
       When visible text names the state, add <code>decorative</code>. The loader

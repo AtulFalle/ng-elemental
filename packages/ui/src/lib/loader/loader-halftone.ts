@@ -134,6 +134,8 @@ export class ElLoaderHalftone {
   readonly cells = input(8);
   /** Multiplies how fast the blob drifts. */
   readonly speed = input(1);
+  /** Off stops drawing, e.g. while the loader shows a result. */
+  readonly running = input(true);
 
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -157,13 +159,14 @@ export class ElLoaderHalftone {
   private time = 0;
 
   constructor() {
-    elRafLoop(
+    const loop = elRafLoop(
       (dt) => {
         this.time += (dt / 1000) * this.speed();
         this.draw();
       },
       { host: this.host },
     );
+    effect(() => (this.running() ? loop.start() : loop.stop()));
 
     effect((onCleanup) => {
       const canvas = this.canvas()?.nativeElement;

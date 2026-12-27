@@ -34,6 +34,13 @@ export type ElLoaderVariant =
   | 'cards'
   | 'halftone';
 
+/**
+ * `loading` runs the look. `success` closes into a ring with a check, `error`
+ * into a ring with a cross; the label changes to `successLabel` or
+ * `errorLabel`.
+ */
+export type ElLoaderState = 'loading' | 'success' | 'error';
+
 /** `sm` is 16 px and fits in a line of text, `md` 32 px, `lg` 56 px. */
 export type ElLoaderSize = 'sm' | 'md' | 'lg';
 
@@ -91,7 +98,7 @@ const CARDS = [0, 1, 2];
   selector: 'el-loader',
   imports: [ElLoaderHalftone],
   templateUrl: './loader.html',
-  styleUrls: ['./loader.scss', './loader-objects.scss'],
+  styleUrls: ['./loader.scss', './loader-objects.scss', './loader-state.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'el-loader',
@@ -111,6 +118,12 @@ export class ElLoader {
   readonly speed = input(1, { transform: numberAttribute });
   /** What is loading. Read by screen readers, and shown with `showLabel`. */
   readonly label = input('Loading');
+  /** Finish as a check or a cross where the reader is already looking. */
+  readonly state = input<ElLoaderState>('loading');
+  /** Read, and shown with `showLabel`, when `state` is `success`. */
+  readonly successLabel = input('Done');
+  /** Read, and shown with `showLabel`, when `state` is `error`. */
+  readonly errorLabel = input('Failed');
   /** Show the label next to (`sm`) or under (`md`, `lg`) the drawing. */
   readonly showLabel = input(false, { transform: booleanAttribute });
   /**
@@ -134,6 +147,16 @@ export class ElLoader {
     () => HALFTONE_CELLS[this.size()] ?? HALFTONE_CELLS.md,
   );
 
+  /** The text of the status region: one change, one announcement. */
+  protected readonly currentLabel = computed(() => {
+    const state = this.state();
+    return state === 'success'
+      ? this.successLabel()
+      : state === 'error'
+        ? this.errorLabel()
+        : this.label();
+  });
+
   protected readonly still = computed(() => this.motion.reduced());
 
   protected readonly colorToken = computed(() => {
@@ -151,6 +174,8 @@ export class ElLoader {
       `el-loader--${this.variant()}`,
       `el-loader--${this.size()}`,
       this.showLabel() ? 'el-loader--labelled' : '',
+      this.state() === 'success' ? 'el-loader--success' : '',
+      this.state() === 'error' ? 'el-loader--error' : '',
       this.still() ? 'el-loader--still' : '',
       !this.still() && !this.visible() ? 'el-loader--paused' : '',
     ]
