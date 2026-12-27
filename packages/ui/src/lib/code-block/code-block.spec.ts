@@ -1,3 +1,7 @@
+// code-block.ts imports el-button, which reaches @angular/common through el-loader and the
+// motion foundation. This runner has no Angular linker, so load the JIT compiler for its
+// partially compiled declarations.
+import '@angular/compiler';
 import { parseCodeLines, splitCodeLines } from './code-block';
 
 describe('parseCodeLines', () => {
