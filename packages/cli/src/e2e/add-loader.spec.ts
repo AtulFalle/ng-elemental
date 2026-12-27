@@ -28,6 +28,14 @@ describe('add loader e2e', () => {
       );
       expect(scss).toContain('@keyframes el-loader-turn');
 
+      const objects = await readFile(
+        componentUiPath(tmp, 'loader', 'loader-objects.scss'),
+        'utf8',
+      );
+      expect(objects).toContain('@keyframes el-loader-turn-over');
+      expect(objects).toContain('@keyframes el-loader-swing-start');
+      expect(objects).toContain('@keyframes el-loader-deal');
+
       expect(existsSync(componentUiPath(tmp, 'motion', 'motion.ts'))).toBe(
         true,
       );

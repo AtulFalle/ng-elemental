@@ -15,7 +15,10 @@ import { elInViewport, ElMotion } from '../motion/motion';
  * dots in turn. `bars` swells a row of bars in a wave. `grid` lights a 5 × 5
  * grid in rings from the centre. `orbit` sends two bodies round a still centre
  * on tilted paths. `infinity` runs a head with a fading tail along a figure of
- * eight.
+ * eight. `hourglass` runs sand from the top half to the bottom, then turns
+ * the glass over. `cradle` swings the outer balls of five in turn while the
+ * middle three stay still. `cards` moves the front card of a stack of three to
+ * the back as the next one steps forward.
  */
 export type ElLoaderVariant =
   | 'ring'
@@ -23,7 +26,10 @@ export type ElLoaderVariant =
   | 'bars'
   | 'grid'
   | 'orbit'
-  | 'infinity';
+  | 'infinity'
+  | 'hourglass'
+  | 'cradle'
+  | 'cards';
 
 /** `sm` is 16 px and fits in a line of text, `md` 32 px, `lg` 56 px. */
 export type ElLoaderSize = 'sm' | 'md' | 'lg';
@@ -57,6 +63,12 @@ const INFINITY_PATH =
 /** Head plus tail of `infinity`: index 0 is the head. */
 const TAIL = Array.from({ length: 12 }, (_, i) => i);
 
+/** Balls of `cradle`, from the start side; only the first and last swing. */
+const CRADLE = [0, 1, 2, 3, 4];
+
+/** Cards of `cards`, by their place in the stack at the start: 0 is in front. */
+const CARDS = [0, 1, 2];
+
 /**
  * Shows that something is happening when you do not know how long it takes.
  * Use `el-progress` when the amount is known and `el-skeleton` when the layout
@@ -71,7 +83,7 @@ const TAIL = Array.from({ length: 12 }, (_, i) => i);
 @Component({
   selector: 'el-loader',
   templateUrl: './loader.html',
-  styleUrl: './loader.scss',
+  styleUrls: ['./loader.scss', './loader-objects.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'el-loader',
@@ -107,6 +119,8 @@ export class ElLoader {
   protected readonly gridRings = GRID_RINGS;
   protected readonly infinityPath = INFINITY_PATH;
   protected readonly tail = TAIL;
+  protected readonly cradle = CRADLE;
+  protected readonly cards = CARDS;
 
   protected readonly still = computed(() => this.motion.reduced());
 

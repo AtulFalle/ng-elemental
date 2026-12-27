@@ -13,7 +13,17 @@ const meta: Meta<ElLoader> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['ring', 'dots', 'bars', 'grid', 'orbit', 'infinity'],
+      options: [
+        'ring',
+        'dots',
+        'bars',
+        'grid',
+        'orbit',
+        'infinity',
+        'hourglass',
+        'cradle',
+        'cards',
+      ],
     },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
     color: {
@@ -176,6 +186,112 @@ export const InfinityLook: Story = {
   },
 };
 
+/** Pause every animation inside the canvas at the same share of its cycle. */
+const seek = (root: Element, share: number) => {
+  for (const animation of root.getAnimations({ subtree: true })) {
+    const duration = Number(animation.effect?.getTiming().duration);
+    animation.pause();
+    animation.currentTime = duration * share;
+  }
+};
+
+const box = (el: Element) => {
+  const { x, y, width, height } = el.getBoundingClientRect();
+  return [x, y, width, height].map((n) => Math.round(n * 10) / 10);
+};
+
+/** Sand runs into the bottom bulb, then the glass turns over and starts again. */
+export const Hourglass: Story = {
+  args: { variant: 'hourglass', size: 'lg' },
+  play: async ({ canvasElement }) => {
+    const top = part(canvasElement, '.el-loader__sand--top');
+    const bottom = part(canvasElement, '.el-loader__sand--bottom');
+    const glass = part(canvasElement, '.el-loader__glass');
+    await expect(getComputedStyle(glass).animationName).toMatch(
+      /el-loader-turn-over$/,
+    );
+    // Start of a cycle: the top bulb is full.
+    seek(canvasElement, 0);
+    const full = box(top);
+    await expect(full[3]).toBeGreaterThan(10);
+    await expect(bottom.getBoundingClientRect().height).toBeLessThan(0.5);
+    // Half way: sand in both bulbs.
+    seek(canvasElement, 0.4);
+    await expect(top.getBoundingClientRect().height).toBeGreaterThan(1);
+    await expect(top.getBoundingClientRect().height).toBeLessThan(full[3]);
+    await expect(bottom.getBoundingClientRect().height).toBeGreaterThan(1);
+    // End of a cycle, after the turn: the full bottom pile sits exactly where
+    // the full top sand starts the next cycle.
+    seek(canvasElement, 0.9999);
+    await expect(top.getBoundingClientRect().height).toBeLessThan(0.5);
+    const turned = box(bottom);
+    for (let i = 0; i < 4; i++) {
+      await expect(Math.abs(turned[i] - full[i])).toBeLessThan(0.6);
+    }
+  },
+};
+
+/** Five balls; the outer ones swing out in turn like pendulums. */
+export const Cradle: Story = {
+  args: { variant: 'cradle', size: 'lg' },
+  play: async ({ canvasElement }) => {
+    const pendulums = canvasElement.querySelectorAll<HTMLElement>(
+      '.el-loader__pendulum',
+    );
+    await expect(pendulums.length).toBe(5);
+    // The middle three have no animation.
+    for (const i of [1, 2, 3]) {
+      await expect(getComputedStyle(pendulums[i]).animationName).toBe('none');
+    }
+    const angle = (el: HTMLElement) => {
+      const m = new DOMMatrix(getComputedStyle(el).transform);
+      return Math.abs((Math.atan2(m.b, m.a) * 180) / Math.PI);
+    };
+    // The last ball swings up in the first quarter of the cycle. Like a
+    // pendulum it is fastest at the bottom: half the time covers far more
+    // than half the angle.
+    seek(canvasElement, 0.25);
+    const peak = angle(pendulums[4]);
+    await expect(peak).toBeGreaterThan(15);
+    seek(canvasElement, 0.125);
+    await expect(angle(pendulums[4])).toBeGreaterThan(peak * 0.6);
+    // And slowest at the top: the last tenth of the rise covers little.
+    seek(canvasElement, 0.225);
+    await expect(angle(pendulums[4])).toBeGreaterThan(peak * 0.95);
+    // The first ball waits while the last is out, then takes its turn.
+    seek(canvasElement, 0.25);
+    await expect(angle(pendulums[0])).toBe(0);
+    seek(canvasElement, 0.75);
+    await expect(angle(pendulums[0])).toBeGreaterThan(15);
+    await expect(angle(pendulums[4])).toBe(0);
+  },
+};
+
+/** A stack of three cards: the front one moves to the back. */
+export const Cards: Story = {
+  args: { variant: 'cards', size: 'lg' },
+  play: async ({ canvasElement }) => {
+    const cards =
+      canvasElement.querySelectorAll<HTMLElement>('.el-loader__card');
+    await expect(cards.length).toBe(3);
+    const front = () =>
+      [...cards].reduce((a, b) =>
+        Number(getComputedStyle(b).zIndex) > Number(getComputedStyle(a).zIndex)
+          ? b
+          : a,
+      );
+    // Between moves the stack has one card per place, front card on top.
+    seek(canvasElement, 0.1);
+    const zs = [...cards].map((c) => Number(getComputedStyle(c).zIndex));
+    await expect(new Set(zs).size).toBe(3);
+    const first = front();
+    // One third later the next card is in front and the first is at the back.
+    seek(canvasElement, 0.1 + 1 / 3);
+    await expect(front()).not.toBe(first);
+    await expect(Number(getComputedStyle(first).zIndex)).toBe(Math.min(...zs));
+  },
+};
+
 /** 16, 32 and 56 px. The small one sits in a line of text. */
 export const Sizes: Story = {
   render: () => ({
@@ -200,7 +316,17 @@ export const Sizes: Story = {
 export const AllLooks: Story = {
   render: () => ({
     props: {
-      variants: ['ring', 'dots', 'bars', 'grid', 'orbit', 'infinity'],
+      variants: [
+        'ring',
+        'dots',
+        'bars',
+        'grid',
+        'orbit',
+        'infinity',
+        'hourglass',
+        'cradle',
+        'cards',
+      ],
       sizes: ['sm', 'md', 'lg'],
     },
     moduleMetadata: { imports: [ElLoader] },
@@ -214,7 +340,7 @@ export const AllLooks: Story = {
       </div>`,
   }),
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll('el-loader').length).toBe(18);
+    await expect(canvasElement.querySelectorAll('el-loader').length).toBe(27);
   },
 };
 
@@ -348,7 +474,17 @@ export const ReducedMotion: Story = {
   ],
   render: () => ({
     props: {
-      variants: ['ring', 'dots', 'bars', 'grid', 'orbit', 'infinity'],
+      variants: [
+        'ring',
+        'dots',
+        'bars',
+        'grid',
+        'orbit',
+        'infinity',
+        'hourglass',
+        'cradle',
+        'cards',
+      ],
     },
     moduleMetadata: { imports: [ElLoader] },
     template: `
@@ -371,6 +507,10 @@ export const ReducedMotion: Story = {
       '.el-loader__cell',
       '.el-loader__body',
       '.el-loader__spark',
+      '.el-loader__glass',
+      '.el-loader__sand--top',
+      '.el-loader__pendulum--start',
+      '.el-loader__card',
     ]) {
       await expect(
         getComputedStyle(part(canvasElement, selector)).animationName,
@@ -389,5 +529,26 @@ export const ReducedMotion: Story = {
       Number(getComputedStyle(part(canvasElement, selector)).zIndex);
     await expect(z('.el-loader__body--wide')).toBeGreaterThan(centre);
     await expect(z('.el-loader__body--steep')).toBeLessThan(centre);
+    // The hourglass rests half run through, upright, with sand falling.
+    const top = part(canvasElement, '.el-loader__sand--top');
+    const bottom = part(canvasElement, '.el-loader__sand--bottom');
+    await expect(top.getBoundingClientRect().height).toBeGreaterThan(0);
+    await expect(bottom.getBoundingClientRect().height).toBeGreaterThan(0);
+    await expect(
+      getComputedStyle(part(canvasElement, '.el-loader__stream')).opacity,
+    ).toBe('1');
+    // The cradle holds its first ball out; the rest hang straight.
+    const pendulums = canvasElement.querySelectorAll<HTMLElement>(
+      '.el-loader__pendulum',
+    );
+    await expect(getComputedStyle(pendulums[0]).transform).not.toBe('none');
+    await expect(getComputedStyle(pendulums[4]).transform).toBe('none');
+    // The cards rest as a stack: front card on top and fully opaque.
+    const cards =
+      canvasElement.querySelectorAll<HTMLElement>('.el-loader__card');
+    await expect(Number(getComputedStyle(cards[0]).zIndex)).toBeGreaterThan(
+      Number(getComputedStyle(cards[2]).zIndex),
+    );
+    await expect(Number(getComputedStyle(cards[0]).opacity)).toBe(1);
   },
 };

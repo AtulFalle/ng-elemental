@@ -79,9 +79,10 @@
     <h2 id="looks">Pick a look</h2>
     <p class="docs-page__section-lead">
       Every look takes the same inputs. The ring is the quietest and works at
-      every size. The grid and the orbit need <code>md</code> or
+      every size. The grid, the orbit and the cradle need <code>md</code> or
       <code>lg</code> to read well; at <code>sm</code> the orbit drops to one
-      body.
+      body. The hourglass suits a wait the reader is told about, such as an
+      export; the cards suit moving through a queue of items.
     </p>
     <app-docs-motion-preview label="Looks" [code]="looksCode">
       <ng-template appMotionPreviewContent>
@@ -187,16 +188,18 @@
         With <code>prefers-reduced-motion: reduce</code> or
         <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code> the
         loop stops on a still frame: a part-drawn ring, fading dots, stepped
-        bars or a grid that is brightest in the middle. The server renders the
-        same frame.
+        bars, a grid that is brightest in the middle, a half-run hourglass, a
+        cradle with its first ball held out, or a resting stack of cards. The
+        server renders the same frame.
       </li>
       <li>
         The loop pauses while the loader is off-screen. Only
         <code>transform</code>, <code>opacity</code> and the motion-path
         position (<code>offset-distance</code>) animate; the orbit also steps
-        <code>z-index</code> to pass behind the centre. Keyframes and custom
-        properties are prefixed and scoped to the component, so loaders with
-        different speeds and colours on one page do not affect each other.
+        <code>z-index</code> to pass behind the centre, and the cards to move
+        the front card to the back. Keyframes and custom properties are prefixed
+        and scoped to the component, so loaders with different speeds and
+        colours on one page do not affect each other.
       </li>
       <li>
         Colour comes from <code>currentColor</code> or a

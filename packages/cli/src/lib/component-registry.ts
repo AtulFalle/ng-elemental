@@ -884,8 +884,9 @@ export const COMPONENT_REGISTRY = [
   },
   {
     name: 'loader',
-    assetGlobs: ['loader.{ts,html,scss}'],
+    assetGlobs: ['loader.{ts,html,scss}', 'loader-objects.scss'],
     requiredBasenames: ['loader'],
+    requiredFiles: ['loader-objects.scss'],
   },
   // Blocks: whole page parts, copied to <componentsDir>/block/<name>.
   {
