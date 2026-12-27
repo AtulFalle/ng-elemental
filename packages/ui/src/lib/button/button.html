@@ -12,38 +12,69 @@
   [class.el-button--with-icon-start]="iconStart()"
   [class.el-button--with-icon-end]="iconEnd()"
   [class.el-button--loading]="loading()"
+  [class.el-button--morph]="isMorph()"
+  [class.el-button--round]="isRound()"
+  [class.el-button--success]="showSuccess()"
+  [class.el-button--blocked]="isBlocked()"
   [disabled]="isDisabled()"
   [type]="type()"
   [attr.aria-label]="ariaLabel() || null"
   [attr.aria-busy]="loading() ? 'true' : null"
+  [attr.aria-disabled]="isBlocked() ? 'true' : null"
   [attr.aria-current]="ariaCurrent() || null"
   [attr.aria-pressed]="ariaPressed() === undefined ? null : ariaPressed()"
+  (click)="onClick($event)"
 >
-  @if (loading()) {
-    <el-icon
-      class="el-button__icon el-button__icon--spinning"
-      [icon]="spinnerIcon"
-      [size]="iconSize()"
-    />
-  } @else if (iconStart()) {
-    <el-icon
-      class="el-button__icon"
-      [icon]="iconStart()"
-      [size]="iconSize()"
-    />
-  }
-  <span class="el-button__label">
-    @if (loading() && !isIconOnly()) {
-      {{ loadingLabel() }}
-    } @else {
-      <ng-content />
+  <span class="el-button__face">
+    @if (inlineLoading()) {
+      <el-icon
+        class="el-button__icon el-button__icon--spinning"
+        [icon]="spinnerIcon"
+        [size]="iconSize()"
+      />
+    } @else if (inlineSuccess()) {
+      <el-icon class="el-button__icon" [icon]="checkIcon" [size]="iconSize()" />
+    } @else if (iconStart()) {
+      <el-icon
+        class="el-button__icon"
+        [icon]="iconStart()"
+        [size]="iconSize()"
+      />
+    }
+    <span class="el-button__label">
+      @if (inlineLoading() && !isIconOnly()) {
+        {{ loadingLabel() }}
+      } @else if (inlineSuccess() && !isIconOnly()) {
+        {{ successLabel() }}
+      } @else {
+        <ng-content />
+      }
+    </span>
+    @if (!inlineLoading() && !inlineSuccess() && iconEnd()) {
+      <el-icon
+        class="el-button__icon"
+        [icon]="iconEnd()"
+        [size]="iconSize()"
+      />
     }
   </span>
-  @if (!loading() && iconEnd()) {
-    <el-icon
-      class="el-button__icon"
-      [icon]="iconEnd()"
-      [size]="iconSize()"
-    />
+  @if (isMorph()) {
+    <span class="el-button__face el-button__face--success" aria-hidden="true">
+      <el-icon class="el-button__icon" [icon]="checkIcon" [size]="iconSize()" />
+      @if (!isIconOnly()) {
+        <span class="el-button__label">{{ successLabel() }}</span>
+      }
+    </span>
+    <span class="el-button__spinner" aria-hidden="true">
+      @if (loading()) {
+        <el-loader variant="ring" size="sm" decorative />
+      }
+    </span>
   }
 </button>
+@if (isMorph()) {
+  <span class="el-button__ring" aria-hidden="true"></span>
+}
+@if (isMorph() || success()) {
+  <span class="el-button__status" role="status">{{ statusText() }}</span>
+}
