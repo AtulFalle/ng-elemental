@@ -81,12 +81,19 @@ describe('addCommand result', () => {
     const result = addComponents({ cwd: tmp, names: ['dialog'], dryRun: true });
     const output = log.mock.calls.map((call) => String(call[0])).join('\n');
 
-    expect(result.dependencies).toEqual(['icon', 'button', 'theme', 'motion', 'overlay']);
+    expect(result.dependencies).toEqual([
+      'icon',
+      'theme',
+      'motion',
+      'loader',
+      'button',
+      'overlay',
+    ]);
     expect(result.added[0].name).toBe('dialog');
     expect(result.added[0].files).toContain('dialog.ts');
     expect(output).toContain('Dry run');
     expect(output).toContain('src/app/ui/dialog/dialog.ts');
-    expect(output).toContain('Component dependencies: icon, button, theme, motion, overlay');
+    expect(output).toContain('Component dependencies: icon, theme, motion, loader, button, overlay');
     expect(existsSync(join(tmp, 'src/app/ui/dialog'))).toBe(false);
     expect(existsSync(join(tmp, 'src/app/ui/icon'))).toBe(false);
     expect(existsSync(join(tmp, 'src/app/ui/button'))).toBe(false);
