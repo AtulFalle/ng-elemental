@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElCountUp } from '@ng-elemental/ui/count-up/count-up';
+import { ElProgress } from '@ng-elemental/ui/progress/progress';
 import { ElStat } from '@ng-elemental/ui/stat/stat';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -18,6 +19,7 @@ import { PropsTable } from '../ui/props-table';
     RouterLink,
     ElButton,
     ElCountUp,
+    ElProgress,
     ElStat,
     ElTabs,
     ElTab,
@@ -30,10 +32,45 @@ import { PropsTable } from '../ui/props-table';
   ],
   templateUrl: './count-up-doc.html',
   styleUrl: './page.scss',
+  styles: `
+    .docs-count-up-upload {
+      display: grid;
+      gap: var(--el-space-3);
+      width: min(100%, 22rem);
+    }
+
+    .docs-count-up-upload__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--el-space-4);
+    }
+
+    .docs-count-up-upload__name {
+      color: var(--el-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    .docs-count-up-upload__value {
+      font: 600 1.5rem/1.2 var(--el-font-sans);
+    }
+  `,
 })
 export class CountUpDocPage {
   protected readonly installTab = signal('cli');
   protected readonly seats = signal(40);
+  protected readonly upload = signal(0.12);
+
+  protected nextChunk(): void {
+    this.upload.set(
+      Math.min(Math.round((this.upload() + 0.29) * 100) / 100, 1),
+    );
+  }
+
+  protected readonly rollCode = `<span class="upload-value">
+  <el-count-up display="roll" [to]="progress()" format="percent" [duration]="500" />
+</span>
+<el-progress [value]="progress() * 100" size="sm" aria-label="Upload progress" />`;
 
   protected readonly addCode = `npx @ng-elemental/cli add theme motion
 npx @ng-elemental/cli add count-up`;
@@ -135,6 +172,13 @@ ui/count-up/count-up.scss`;
       default: 'true',
       description:
         'With in-view, count the first time only. Set to false to count again each time it scrolls back in.',
+    },
+    {
+      name: 'display',
+      type: "'text' | 'roll'",
+      default: "'text'",
+      description:
+        'text writes each frame of the count as text. roll turns each digit into a column that rolls to its value, like an odometer; separators and signs stay still.',
     },
     {
       name: '(finished)',

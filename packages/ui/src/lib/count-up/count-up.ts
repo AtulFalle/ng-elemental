@@ -5,6 +5,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -21,6 +22,27 @@ import { ElMotion, elInViewport, elRafLoop } from '../motion/motion';
 export type ElCountUpFormat = 'number' | 'compact' | 'currency' | 'percent';
 export type ElCountUpEasing = 'standard' | 'decelerate' | 'linear';
 export type ElCountUpTrigger = 'mount' | 'in-view' | 'manual';
+/**
+ * `text` writes each frame of the count as text. `roll` turns each digit into
+ * a column that rolls to its next value, like an odometer; separators and
+ * signs stay still.
+ */
+export type ElCountUpDisplay = 'text' | 'roll';
+
+/** One character of the rolled number. `digit` is -1 for anything else. */
+export interface ElCountUpRollPart {
+  /** Place counted from the end, so the ones column keeps its key at 99 → 100. */
+  readonly key: number;
+  readonly char: string;
+  readonly digit: number;
+}
+
+// CSS easing for the roll, matching the easing input.
+const ROLL_EASINGS: Record<ElCountUpEasing, string> = {
+  standard: 'var(--el-ease-standard, ease)',
+  decelerate: 'var(--el-ease-decelerate, ease-out)',
+  linear: 'linear',
+};
 
 /**
  * A CSS `cubic-bezier()` as a function of progress, so the count follows the
@@ -94,6 +116,10 @@ function decimals(value: number): number {
  * and digits are tabular, so the surrounding layout does not move. Screen
  * readers read the final value once; reduced motion and the server show it
  * immediately.
+ *
+ * With `display="roll"` the count is a CSS transition instead: each digit is a
+ * column of the locale's ten digits that slides to its new value, and a new
+ * column (99 → 100) opens from zero width.
  */
 @Component({
   selector: 'el-count-up',
@@ -103,6 +129,11 @@ function decimals(value: number): number {
   host: {
     class: 'el-count-up',
     '[class.el-count-up--playing]': 'state() === "playing"',
+    '[class.el-count-up--roll]': 'display() === "roll"',
+    '[class.el-count-up--still]': 'still()',
+    '[class.el-count-up--entered]': 'entered()',
+    '[style.--el-count-up-roll-duration.ms]': 'safeDuration()',
+    '[style.--el-count-up-roll-ease]': 'rollEase()',
   },
 })
 export class ElCountUp {
@@ -127,6 +158,8 @@ export class ElCountUp {
   readonly trigger = input<ElCountUpTrigger>('in-view');
   /** With `in-view`: count only the first time. Off, it counts again each time it enters. */
   readonly once = input(true, { transform: booleanAttribute });
+  /** `text` writes the count frame by frame; `roll` rolls each digit like an odometer. */
+  readonly display = input<ElCountUpDisplay>('text');
 
   /** The count reached `to`. Emitted right away under reduced motion. */
   readonly finished = output<void>();
@@ -135,8 +168,7 @@ export class ElCountUp {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly appLocale = inject(LOCALE_ID);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly ticker =
-    viewChild.required<ElementRef<HTMLElement>>('ticker');
+  private readonly ticker = viewChild<ElementRef<HTMLElement>>('ticker');
 
   /**
    * `idle`: showing `to` (server, reduced motion, finished). `pending`:
@@ -191,6 +223,39 @@ export class ElCountUp {
   );
   protected readonly text = computed(() => this.held() ?? this.finalText());
 
+  /** First render done: from now on a new roll column opens and rolls in. */
+  protected readonly entered = signal(false);
+  /** No rolling: on the server, under reduced motion. */
+  protected readonly still = computed(
+    () => !this.browser || this.motion.reduced(),
+  );
+  protected readonly safeDuration = computed(() =>
+    Math.max(Number(this.duration()) || 0, 0),
+  );
+  protected readonly rollEase = computed(
+    () => ROLL_EASINGS[this.easing()] ?? ROLL_EASINGS.decelerate,
+  );
+
+  /** The locale's digits 0–9, so a roll column holds the same glyphs as the text. */
+  protected readonly digits = computed(() => {
+    const { locale, numberingSystem } = this.formatter().resolvedOptions();
+    const plain = new Intl.NumberFormat(locale, {
+      numberingSystem,
+      useGrouping: false,
+    });
+    return Array.from({ length: 10 }, (_, i) => plain.format(i));
+  });
+
+  protected readonly rollParts = computed<ElCountUpRollPart[]>(() => {
+    const digits = this.digits();
+    const chars = [...this.text()];
+    return chars.map((char, i) => ({
+      key: chars.length - 1 - i,
+      char,
+      digit: digits.indexOf(char),
+    }));
+  });
+
   private readonly visible = elInViewport(this.host, { threshold: 0.4 });
   private readonly loop = elRafLoop((dt) => this.tick(dt), {
     host: this.host,
@@ -202,11 +267,13 @@ export class ElCountUp {
   private target = 0;
   private elapsed = 0;
   private played = false;
+  private rollTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     if (!this.browser) {
       return;
     }
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.rollTimer));
 
     // Show `from` before the first paint when a count is coming; under
     // reduced motion jump to the end, even mid-count.
@@ -242,6 +309,9 @@ export class ElCountUp {
           if (to !== this.target) {
             this.retarget(to);
           }
+        } else if (this.display() === 'roll') {
+          // The digits roll to the new value through their CSS transition.
+          this.current = to;
         } else if (
           this.played &&
           !this.motion.reduced() &&
@@ -258,6 +328,7 @@ export class ElCountUp {
     });
 
     afterNextRender(() => {
+      this.entered.set(true);
       if (this.trigger() === 'mount') {
         this.play();
       }
@@ -292,8 +363,31 @@ export class ElCountUp {
     this.held.set(this.startText());
     this.write(this.startText());
     this.state.set('playing');
+    if (this.display() === 'roll') {
+      this.roll();
+      return;
+    }
     this.retarget(this.to());
     this.loop.start();
+  }
+
+  /**
+   * Show `from` for one frame, then `to`: the digit columns roll there by
+   * their transition, and the count finishes when the transition does.
+   */
+  private roll(): void {
+    clearTimeout(this.rollTimer);
+    requestAnimationFrame(() => {
+      if (this.state() !== 'playing') {
+        return;
+      }
+      this.current = this.to();
+      this.held.set(null);
+      this.rollTimer = setTimeout(
+        () => this.complete(true),
+        this.safeDuration(),
+      );
+    });
   }
 
   /** Stop and show `from` again, ready for the trigger or `play()`. */
@@ -302,6 +396,7 @@ export class ElCountUp {
       return;
     }
     this.loop.stop();
+    clearTimeout(this.rollTimer);
     this.played = false;
     this.current = this.from();
     this.held.set(this.startText());
@@ -332,6 +427,7 @@ export class ElCountUp {
   /** Show `to` and stop. */
   private complete(emit: boolean): void {
     this.loop.stop();
+    clearTimeout(this.rollTimer);
     this.current = this.to();
     this.write(this.finalText());
     this.held.set(null);
@@ -343,8 +439,8 @@ export class ElCountUp {
 
   /** Writes a frame without change detection; skips unchanged text. */
   private write(text: string): void {
-    const node = this.ticker().nativeElement;
-    if (node.textContent !== text) {
+    const node = this.ticker()?.nativeElement;
+    if (node && node.textContent !== text) {
       node.textContent = text;
     }
   }

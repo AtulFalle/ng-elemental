@@ -3,6 +3,7 @@ import { applicationConfig } from '@storybook/angular-vite';
 import { expect, waitFor } from 'storybook/test';
 import { provideElMotion } from '../motion/motion';
 import { ElButton } from '../button/button';
+import { ElProgress } from '../progress/progress';
 import { ElStat } from '../stat/stat';
 import { ElCountUp } from './count-up';
 
@@ -265,5 +266,180 @@ export const ReducedMotion: Story = {
     await expect(canvas.getByTestId('done')).toHaveTextContent('1');
     await expect(shown(host)).toBe('12,400');
     await expect(host).not.toHaveClass('el-count-up--playing');
+  },
+};
+
+/** The number as `roll` shows it: digits only, in order, signs included. */
+const rolled = (host: Element) =>
+  [...(host.querySelector('.el-count-up__roll')?.children ?? [])]
+    .map((part) =>
+      part.classList.contains('el-count-up__column')
+        ? (part.querySelectorAll('.el-count-up__slot')[
+            Number(
+              (
+                part.querySelector('.el-count-up__strip') as HTMLElement
+              ).style.getPropertyValue('--el-count-up-digit'),
+            )
+          ]?.textContent ?? '')
+        : (part.textContent ?? ''),
+    )
+    .join('');
+
+/**
+ * `display="roll"`: each digit is a column that rolls to its value; the
+ * percent sign stays still. Columns are all as wide as each other.
+ */
+export const Roll: Story = {
+  render: () => ({
+    props: { done: 0 },
+    moduleMetadata: { imports: [ElCountUp] },
+    template: `<p style="font:600 2.5rem/1.2 var(--el-font-sans);margin:0">
+      <el-count-up display="roll" [to]="0.87" format="percent" locale="en-US" [duration]="600" trigger="mount" (finished)="done = done + 1" />
+    </p>
+    <p data-testid="done" style="font-size:0.75rem">{{ done }}</p>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const host = canvasElement.querySelector('el-count-up') as HTMLElement;
+    await expect(host).toHaveClass('el-count-up--roll');
+    await expect(host.querySelector('.el-count-up__value')).toBeNull();
+    await waitFor(() =>
+      expect(canvas.getByTestId('done')).toHaveTextContent('1'),
+    );
+    await expect(rolled(host)).toBe('87%');
+    await expect(spoken(host)).toBe('87%');
+    const columns = host.querySelectorAll<HTMLElement>('.el-count-up__column');
+    await expect(columns.length).toBe(2);
+    await expect(columns[0].getBoundingClientRect().width).toBeCloseTo(
+      columns[1].getBoundingClientRect().width,
+      1,
+    );
+    // The strip is moved by transform and has a transition to roll with.
+    const strip = getComputedStyle(
+      columns[0].querySelector('.el-count-up__strip') as HTMLElement,
+    );
+    await expect(strip.transitionProperty).toContain('transform');
+    await expect(strip.transform).not.toBe('none');
+    await expect(host.querySelector('.el-count-up__mark')).toHaveTextContent(
+      '%',
+    );
+  },
+};
+
+/**
+ * 99 → 100: the existing columns stay (keyed from the end) and roll to 0; the
+ * new hundreds column opens from zero width instead of pushing in.
+ */
+export const RollAddsAColumn: Story = {
+  render: () => ({
+    props: { value: 99 },
+    moduleMetadata: { imports: [ElCountUp, ElButton] },
+    template: `<p style="font:600 2.5rem/1.2 var(--el-font-sans);margin:0 0 1rem">
+      <el-count-up display="roll" [from]="99" [to]="value" locale="en-US" [duration]="800" trigger="mount" />
+    </p>
+    <el-button (click)="value = 100">Set to 100</el-button>`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('el-count-up') as HTMLElement;
+    await expect(rolled(host)).toBe('99');
+    const [, ones] = host.querySelectorAll('.el-count-up__column');
+    const before = host.getBoundingClientRect().width;
+    await userEvent.click(canvas.getByRole('button', { name: 'Set to 100' }));
+    await waitFor(() => expect(rolled(host)).toBe('100'));
+    // Same node: the ones column rolls from 9 to 0 rather than being replaced.
+    await expect(host.querySelectorAll('.el-count-up__column')[2]).toBe(ones);
+    // The new column starts narrow, so the width grows instead of jumping.
+    const widths: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      widths.push(host.getBoundingClientRect().width);
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    }
+    await expect(widths[0] - before).toBeLessThan((widths[11] - before) / 2);
+    await expect(widths[11]).toBeGreaterThan(before);
+    await expect(spoken(host)).toBe('100');
+  },
+};
+
+/** Grouping follows the locale; separators stay still. */
+export const RollLocale: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [ElCountUp] },
+    template: `<p style="font:600 2rem/1.2 var(--el-font-sans);margin:0">
+      <el-count-up display="roll" [to]="1234567" locale="de-DE" [duration]="300" trigger="mount" />
+    </p>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-count-up') as HTMLElement;
+    await waitFor(() => expect(rolled(host)).toBe('1.234.567'));
+    await expect(host.querySelectorAll('.el-count-up__mark').length).toBe(2);
+  },
+};
+
+/** On a right-to-left page the digits still read left to right. */
+export const RollRightToLeft: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [ElCountUp] },
+    template: `<p dir="rtl" style="font:600 2rem/1.2 var(--el-font-sans);margin:0">
+      <el-count-up display="roll" [to]="0.42" format="percent" locale="en-US" [duration]="300" trigger="mount" />
+    </p>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-count-up') as HTMLElement;
+    await waitFor(() => expect(rolled(host)).toBe('42%'));
+    // Let the new tens column finish opening.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const [tens, ones] = host.querySelectorAll('.el-count-up__column');
+    await expect(tens.getBoundingClientRect().x).toBeLessThan(
+      ones.getBoundingClientRect().x,
+    );
+  },
+};
+
+/** A percentage above a thin progress bar. */
+export const RollWithProgress: Story = {
+  render: () => ({
+    props: { value: 0.18 },
+    moduleMetadata: { imports: [ElCountUp, ElProgress, ElButton] },
+    template: `<div style="max-width:20rem;font-family:var(--el-font-sans)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.5rem">
+        <span style="font-size:0.875rem;color:var(--el-color-on-surface-variant)">Uploading 24 photos</span>
+        <span style="font:600 1.25rem/1.2 var(--el-font-sans)">
+          <el-count-up display="roll" [from]="0" [to]="value" format="percent" locale="en-US" [duration]="500" trigger="mount" />
+        </span>
+      </div>
+      <el-progress [value]="value * 100" size="sm" aria-label="Upload progress" />
+      <el-button style="margin-top:1rem" size="sm" variant="outline" (click)="value = value + 0.27 > 1 ? 1 : value + 0.27">Next chunk</el-button>
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const host = canvasElement.querySelector('el-count-up') as HTMLElement;
+    await waitFor(() => expect(rolled(host)).toBe('18%'));
+    await userEvent.click(canvas.getByRole('button', { name: 'Next chunk' }));
+    await waitFor(() => expect(rolled(host)).toBe('45%'));
+    await expect(spoken(host)).toBe('45%');
+  },
+};
+
+/** Reduced motion: the final number at once, with no transitions. */
+export const RollReducedMotion: Story = {
+  decorators: [
+    applicationConfig({
+      providers: [provideElMotion({ reducedMotion: 'always' })],
+    }),
+  ],
+  render: () => ({
+    moduleMetadata: { imports: [ElCountUp] },
+    template: `<p style="font:600 2rem/1.2 var(--el-font-sans);margin:0">
+      <el-count-up display="roll" [to]="12400" locale="en-US" trigger="manual" />
+    </p>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-count-up') as HTMLElement;
+    await expect(host).toHaveClass('el-count-up--still');
+    await expect(rolled(host)).toBe('12,400');
+    for (const strip of host.querySelectorAll<HTMLElement>(
+      '.el-count-up__strip',
+    )) {
+      await expect(getComputedStyle(strip).transitionProperty).toBe('none');
+    }
   },
 };
