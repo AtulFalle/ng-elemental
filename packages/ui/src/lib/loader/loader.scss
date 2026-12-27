@@ -6,6 +6,7 @@
 :host {
   --loader-box: 32px;
   --loader-stroke: 3px;
+  --loader-space: 0.32;
   --loader-speed: var(--el-loader-speed, 1);
 
   display: inline-flex;
@@ -18,6 +19,7 @@
 :host(.el-loader--sm) {
   --loader-box: 16px;
   --loader-stroke: 2px;
+  --loader-space: 0.16;
 
   gap: var(--el-space-1);
 }
@@ -25,6 +27,7 @@
 :host(.el-loader--lg) {
   --loader-box: 56px;
   --loader-stroke: 4.5px;
+  --loader-space: 0.56;
 }
 
 // A shown label sits next to a small loader and under the larger ones.
@@ -122,6 +125,92 @@
     );
   }
 
+  // orbit and infinity draw in a 100 × 100 space scaled to the box, so their
+  // motion paths can be written once in fixed units.
+  &__space {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100px;
+    height: 100px;
+    transform: scale(var(--loader-space));
+    transform-origin: 0 0;
+  }
+
+  // orbit: a still centre with two bodies on tilted ellipses. Each path starts
+  // at an end of its long axis and runs over the far side first, so the body
+  // is behind the centre for the first half of the lap.
+  &__centre {
+    position: absolute;
+    top: 37px;
+    left: 37px;
+    z-index: 1;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: currentcolor;
+  }
+
+  &__body {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: currentcolor;
+
+    // A ring in the surface colour keeps a body readable in front of the centre.
+    box-shadow: 0 0 0 4px var(--el-color-surface, Canvas);
+    offset-rotate: 0deg;
+    animation: el-loader-orbit calc(1.8s / var(--loader-speed)) linear
+      infinite;
+
+    &--wide {
+      offset-path: path('M 11.9 67.7 A 42 18 -25 0 1 88.1 32.3 A 42 18 -25 0 1 11.9 67.7 Z');
+    }
+
+    &--steep {
+      width: 14px;
+      height: 14px;
+      offset-path: path('M 18.9 28.2 A 38 16 35 0 1 81.1 71.8 A 38 16 35 0 1 18.9 28.2 Z');
+      animation-duration: calc(1.3s / var(--loader-speed));
+      animation-delay: calc(-0.65s / var(--loader-speed));
+    }
+  }
+
+  // infinity: a faint figure of eight with a head and a fading tail of dots,
+  // all on the same path, each a little behind the one before.
+  &__lane {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: color-mix(in srgb, currentcolor 16%, transparent);
+    stroke-width: 7;
+  }
+
+  &__spark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentcolor;
+    opacity: calc(1 - var(--el-loader-i) * 0.075);
+    transform: scale(calc(1.25 - var(--el-loader-i) * 0.06));
+    offset-path: path('M 50 50 C 62 30 92 30 92 50 C 92 70 62 70 50 50 C 38 30 8 30 8 50 C 8 70 38 70 50 50 Z');
+    offset-rotate: 0deg;
+    animation: el-loader-trace calc(1.8s / var(--loader-speed)) linear infinite;
+    animation-delay: calc(
+      (var(--el-loader-i) * -0.035s - 1.8s) / var(--loader-speed)
+    );
+  }
+
   // Screen-reader text unless showLabel is set.
   &__label {
     position: absolute;
@@ -150,6 +239,26 @@
 :host(.el-loader--grid.el-loader--sm) .el-loader__drawing {
   gap: 1px;
   padding: 0;
+}
+
+// At 16 px two bodies blur into the centre: keep one, larger.
+:host(.el-loader--sm) .el-loader__body--steep {
+  display: none;
+}
+
+:host(.el-loader--sm) .el-loader__body--wide {
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 0 0 6px var(--el-color-surface, Canvas);
+}
+
+:host(.el-loader--sm) .el-loader__lane {
+  stroke-width: 11;
+}
+
+:host(.el-loader--sm) .el-loader__spark {
+  width: 14px;
+  height: 14px;
 }
 
 :host(.el-loader--labelled) .el-loader__label {
@@ -189,6 +298,21 @@
 
   .el-loader__cell {
     opacity: calc(1 - var(--el-loader-i) * 0.38);
+  }
+
+  // One body in front of the centre, one behind it.
+  .el-loader__body--wide {
+    z-index: 2;
+    offset-distance: 62%;
+  }
+
+  .el-loader__body--steep {
+    opacity: 0.5;
+    offset-distance: 15%;
+  }
+
+  .el-loader__spark {
+    offset-distance: calc(20% - var(--el-loader-i) * 1.9%);
   }
 }
 
@@ -249,5 +373,47 @@
   25% {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes el-loader-orbit {
+  0% {
+    z-index: 0;
+    offset-distance: 0%;
+    opacity: 0.8;
+    transform: none;
+  }
+
+  25% {
+    opacity: 0.45;
+    transform: scale(0.75);
+  }
+
+  49.9% {
+    z-index: 0;
+  }
+
+  50% {
+    z-index: 2;
+    opacity: 0.8;
+    transform: none;
+  }
+
+  75% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  100% {
+    z-index: 2;
+    offset-distance: 100%;
+    opacity: 0.8;
+    transform: none;
+  }
+}
+
+@keyframes el-loader-trace {
+  to {
+    offset-distance: 100%;
   }
 }
