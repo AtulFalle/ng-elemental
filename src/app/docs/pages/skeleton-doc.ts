@@ -3,7 +3,11 @@ import { RouterLink } from '@angular/router';
 import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElInput } from '@ng-elemental/ui/input/input';
-import { ElSkeleton, ElSkeletonDirective } from '@ng-elemental/ui/skeleton/skeleton';
+import {
+  ElSkeleton,
+  ElSkeletonDirective,
+  ElSkeletonGroup,
+} from '@ng-elemental/ui/skeleton/skeleton';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -21,6 +25,7 @@ import { PropsTable } from '../ui/props-table';
     ElButton,
     ElSkeleton,
     ElSkeletonDirective,
+    ElSkeletonGroup,
     ElInput,
     ElTabs,
     ElTab,
@@ -46,9 +51,11 @@ ui/skeleton/skeleton.html
 ui/skeleton/skeleton.scss
 ui/skeleton/skeleton-cover.ts
 ui/skeleton/skeleton-cover.scss
-ui/skeleton/skeleton-target.ts`;
+ui/skeleton/skeleton-target.ts
+ui/skeleton/skeleton-group.ts
+ui/skeleton/skeleton-group.scss`;
 
-  protected readonly importSnippet = `import { ElSkeleton, ElSkeletonDirective } from './ui/skeleton/skeleton';`;
+  protected readonly importSnippet = `import { ElSkeleton, ElSkeletonDirective, ElSkeletonGroup } from './ui/skeleton/skeleton';`;
 
   protected readonly usageSnippet = `<section [attr.aria-busy]="loading()">
   @if (loading()) {
@@ -130,6 +137,26 @@ ui/skeleton/skeleton-target.ts`;
       type: 'boolean',
       default: 'true',
       description: 'Shimmer. Off under prefers-reduced-motion either way.',
+    },
+  ];
+
+  protected readonly groupCode = `<el-skeleton-group>
+  <div class="customer-card">
+    <el-skeleton variant="circular" width="2.5rem" height="2.5rem" />
+    <div class="customer-card__body">
+      <el-skeleton [lines]="2" />
+      <el-skeleton variant="rectangular" height="6rem" />
+    </div>
+  </div>
+</el-skeleton-group>`;
+
+  protected readonly groupProps: PropDefinition[] = [
+    {
+      name: 'sweep',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'One band crosses every skeleton inside in step. false keeps each skeleton\'s own shimmer. Flat under reduced motion, paused off screen.',
     },
   ];
 

@@ -1044,14 +1044,19 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     name: 'skeleton',
     kind: 'component',
     title: 'Skeleton',
-    description: 'Text, circular, and rectangular placeholders, plus [elSkeleton] to cover a host.',
-    keywords: ['skeleton', 'placeholder', 'loading', 'shimmer'],
-    selectors: ['el-skeleton', '[elSkeleton]'],
-    classNames: ['ElSkeleton', 'ElSkeletonDirective'],
+    description:
+      'Text, circular, and rectangular placeholders, plus [elSkeleton] to cover a host. el-skeleton-group wraps the skeletons of one surface so a single light band sweeps across all of them in step (sweep, on by default), measured again on resize and reversed in right-to-left layouts; flat under reduced motion.',
+    keywords: ['skeleton', 'placeholder', 'loading', 'shimmer', 'sweep', 'skeleton group'],
+    selectors: ['el-skeleton', '[elSkeleton]', 'el-skeleton-group'],
+    classNames: ['ElSkeleton', 'ElSkeletonDirective', 'ElSkeletonGroup'],
     usage: `<el-skeleton [lines]="3" />
 <button [elSkeleton]="loading">Save</button>
-<input [elSkeleton]="loading" />`,
-    registryDependencies: [],
+<input [elSkeleton]="loading" />
+<el-skeleton-group>
+  <el-skeleton variant="circular" />
+  <el-skeleton [lines]="2" />
+</el-skeleton-group>`,
+    registryDependencies: ['motion'],
     npmDependencies: [],
     docsPath: '/components/skeleton',
     category: 'components',
@@ -1985,7 +1990,7 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     kind: 'component',
     title: 'Shiny Text',
     description:
-      'CSS-only text effects: a light band sweeping across muted text (shine) or an animated multi-colour fill from theme colour roles (gradient). Projected content stays real text. Stops off-screen, when disabled, and under reduced motion, where it shows static colours.',
+      'CSS-only text effects: a light band sweeping across muted text (shine) or an animated multi-colour fill from theme colour roles (gradient). thinking adds three dots that appear in turn, for the wait before a streamed reply; they keep their width and are hidden from screen readers. Projected content stays real text. Stops off-screen, when disabled, and under reduced motion, where it shows static colours.',
     keywords: [
       'shiny text',
       'shimmer text',

@@ -467,8 +467,14 @@ export const COMPONENT_REGISTRY = [
       'skeleton.{ts,html,scss}',
       'skeleton-cover.{ts,scss}',
       'skeleton-target.ts',
+      'skeleton-group.{ts,scss}',
     ],
-    requiredBasenames: ['skeleton', 'skeleton-cover', 'skeleton-target'],
+    requiredBasenames: [
+      'skeleton',
+      'skeleton-cover',
+      'skeleton-target',
+      'skeleton-group',
+    ],
   },
   {
     name: 'breadcrumb',

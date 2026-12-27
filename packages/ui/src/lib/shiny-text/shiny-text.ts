@@ -19,11 +19,15 @@ const ROLE = /^[a-z]+(-[a-z]+)*$/;
  * properties and classes, the stylesheet does the rest.
  *
  * The text stays real text. The animation stops off-screen, when `disabled`,
- * under reduced motion and on the server.
+ * under reduced motion and on the server. `thinking` adds three dots that
+ * appear in turn; they are drawn shapes, not text, so the clipped text fill
+ * does not paint them.
  */
 @Component({
   selector: 'el-shiny-text',
-  template: '<ng-content />',
+  template: `<ng-content />@if (thinking()) {<span class="el-shiny-text__dots" aria-hidden="true"
+      ><span class="el-shiny-text__dot"></span><span class="el-shiny-text__dot"></span
+      ><span class="el-shiny-text__dot"></span></span>}`,
   styleUrl: './shiny-text.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -31,6 +35,7 @@ const ROLE = /^[a-z]+(-[a-z]+)*$/;
     '[class.el-shiny-text--shine]': 'variant() === "shine"',
     '[class.el-shiny-text--gradient]': 'variant() === "gradient"',
     '[class.el-shiny-text--still]': 'still()',
+    '[class.el-shiny-text--thinking]': 'thinking()',
     '[class.el-shiny-text--paused]': '!visible()',
     '[style.--el-shiny-text-speed]': 'speed() + "s"',
     '[style.--el-shiny-text-colors]': 'gradientColors()',
@@ -45,6 +50,12 @@ export class ElShinyText {
    * `info`, `success`, `warning`, `error`, `on-surface`… At least two.
    */
   readonly colors = input<readonly string[]>(['info', 'success', 'warning']);
+  /**
+   * Adds three dots after the text that appear in turn, for the wait before a
+   * reply starts, such as "Thinking". The dots keep their width, so the text
+   * never moves, and screen readers skip them.
+   */
+  readonly thinking = input(false, { transform: booleanAttribute });
   /** Show the static colours without animation. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
