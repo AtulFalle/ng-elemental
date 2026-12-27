@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- CLI list marks installed catalog entries in configured projects; use `--installed` to filter and `--json` for the installed boolean.
 - `ElCalendar` (`el-calendar`, `add calendar`): a calendar on the page for one date (`[(value)]`), several dates (`mode="multiple"`, `[(values)]`) or a range (`mode="range"`, `[(range)]`), over one or more months (`[months]="2"`), with previous and next buttons. An `elCalendarDay` template adds prices or event dots under the number, and `dateDisabled` blocks days by function. Month names and the first day of the week follow `locale` (N12).
 - `ElCodeBlock` (`el-code-block`, `add code-block`): code with a copy button that copies exactly the code, an optional file name bar, line numbers that are not copied or read out, and marked lines such as `highlightLines="2,6-10"`. No highlighter inside: pass a `highlighter` function that returns text pieces with a kind. Long lines scroll inside the block, which then takes keyboard focus. The docs site now uses it for every code sample (N11).
 - `ElKbd` (`el-kbd`, `add kbd`): a keyboard shortcut such as `keys="mod+k"`, drawn as ⌘ K on a Mac and Ctrl K elsewhere. Screen readers hear the key names ("Command K"), not the symbols. Server and first browser render give the same markup, and `EL_KBD_PLATFORM` fixes the platform. Keys in boxes or `plain`, two sizes; `parseKeys()` for your own markup (N10).
