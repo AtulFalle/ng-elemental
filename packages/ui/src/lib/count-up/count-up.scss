@@ -27,4 +27,67 @@
   &__sizer {
     visibility: hidden;
   }
+
+  // roll: digits in fixed-width columns, laid out left to right whatever the
+  // page direction, like the number text itself.
+  &__roll {
+    --count-up-roll: calc(
+      var(--el-count-up-roll-duration, 1000ms) * var(--el-motion-scale, 1)
+    );
+
+    display: inline-flex;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  &__column {
+    display: inline-block;
+    height: 1lh;
+    overflow: hidden;
+    max-width: 1em;
+    transition: max-width calc(var(--count-up-roll) / 2)
+      var(--el-count-up-roll-ease, ease-out);
+  }
+
+  &__strip {
+    display: flex;
+    flex-direction: column;
+    transform: translateY(calc(var(--el-count-up-digit, 0) * -10%));
+    transition: transform var(--count-up-roll)
+      var(--el-count-up-roll-ease, ease-out);
+  }
+
+  &__slot {
+    height: 1lh;
+    text-align: center;
+  }
+
+  &__mark {
+    white-space: pre;
+  }
+}
+
+// After the first render, a new place (99 → 100) opens from nothing instead
+// of pushing in, and rolls up from below its zero. Places shown on first
+// render are already there.
+:host(.el-count-up--entered) {
+  .el-count-up__column {
+    @starting-style {
+      max-width: 0;
+    }
+  }
+
+  .el-count-up__strip {
+    @starting-style {
+      transform: translateY(10%);
+    }
+  }
+}
+
+// Server and reduced motion: the final number, with nothing moving.
+:host(.el-count-up--still) {
+  .el-count-up__column,
+  .el-count-up__strip {
+    transition: none;
+  }
 }

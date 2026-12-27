@@ -1754,7 +1754,7 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     kind: 'component',
     title: 'Count Up',
     description:
-      'Number that counts from a start value to its target when it scrolls into view, formatted with Intl.NumberFormat (locale, currency, percent, compact). Width is reserved so the layout does not shift; a new target counts on from the number on screen. Screen readers read the final value once, and reduced motion shows it immediately.',
+      'Number that counts from a start value to its target when it scrolls into view, formatted with Intl.NumberFormat (locale, currency, percent, compact). Width is reserved so the layout does not shift; a new target counts on from the number on screen. display="roll" rolls each digit in its own fixed-width column like an odometer, with separators and signs still and a new place opening from zero width. Screen readers read the final value once, and reduced motion shows it immediately.',
     keywords: [
       'count up',
       'counter',
