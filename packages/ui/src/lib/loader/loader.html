@@ -5,7 +5,22 @@
   <span class="el-loader__bar" [style.--el-loader-i]="i"></span>
   } } @case ('grid') { @for (ring of gridRings; track $index) {
   <span class="el-loader__cell" [style.--el-loader-i]="ring"></span>
-  } } @default {
+  } } @case ('orbit') {
+  <span class="el-loader__space">
+    <span class="el-loader__body el-loader__body--wide"></span>
+    <span class="el-loader__centre"></span>
+    <span class="el-loader__body el-loader__body--steep"></span>
+  </span>
+  } @case ('infinity') {
+  <span class="el-loader__space">
+    <svg class="el-loader__lane" viewBox="0 0 100 100" focusable="false">
+      <path [attr.d]="infinityPath" />
+    </svg>
+    @for (i of tail; track i) {
+    <span class="el-loader__spark" [style.--el-loader-i]="i"></span>
+    }
+  </span>
+  } @default {
   <span class="el-loader__track"></span>
   <span class="el-loader__arc"><span class="el-loader__head"></span></span>
   } }

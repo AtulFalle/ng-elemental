@@ -13,9 +13,17 @@ import { elInViewport, ElMotion } from '../motion/motion';
 /**
  * `ring` turns an arc with a fading tail around a track. `dots` bounces three
  * dots in turn. `bars` swells a row of bars in a wave. `grid` lights a 5 × 5
- * grid in rings from the centre.
+ * grid in rings from the centre. `orbit` sends two bodies round a still centre
+ * on tilted paths. `infinity` runs a head with a fading tail along a figure of
+ * eight.
  */
-export type ElLoaderVariant = 'ring' | 'dots' | 'bars' | 'grid';
+export type ElLoaderVariant =
+  | 'ring'
+  | 'dots'
+  | 'bars'
+  | 'grid'
+  | 'orbit'
+  | 'infinity';
 
 /** `sm` is 16 px and fits in a line of text, `md` 32 px, `lg` 56 px. */
 export type ElLoaderSize = 'sm' | 'md' | 'lg';
@@ -36,6 +44,18 @@ const ROLE = /^[a-z][a-z-]*$/;
 const GRID_RINGS = Array.from({ length: 25 }, (_, i) =>
   Math.max(Math.abs((i % 5) - 2), Math.abs(Math.floor(i / 5) - 2)),
 );
+
+/**
+ * Figure of eight in a 100 × 100 box. The two lobes meet at the centre with the
+ * same tangent, so a head passes through the crossing without a kink. The
+ * `infinity` head and tail follow the same path with `offset-path` in the
+ * stylesheet; keep the two in step.
+ */
+const INFINITY_PATH =
+  'M 50 50 C 62 30 92 30 92 50 C 92 70 62 70 50 50 C 38 30 8 30 8 50 C 8 70 38 70 50 50 Z';
+
+/** Head plus tail of `infinity`: index 0 is the head. */
+const TAIL = Array.from({ length: 12 }, (_, i) => i);
 
 /**
  * Shows that something is happening when you do not know how long it takes.
@@ -85,6 +105,8 @@ export class ElLoader {
   );
 
   protected readonly gridRings = GRID_RINGS;
+  protected readonly infinityPath = INFINITY_PATH;
+  protected readonly tail = TAIL;
 
   protected readonly still = computed(() => this.motion.reduced());
 

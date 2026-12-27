@@ -11,7 +11,10 @@ const meta: Meta<ElLoader> = {
   title: 'Motion/Loader',
   component: ElLoader,
   argTypes: {
-    variant: { control: 'select', options: ['ring', 'dots', 'bars', 'grid'] },
+    variant: {
+      control: 'select',
+      options: ['ring', 'dots', 'bars', 'grid', 'orbit', 'infinity'],
+    },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
     color: {
       control: 'select',
@@ -117,6 +120,62 @@ export const Grid: Story = {
   },
 };
 
+/** Two bodies circle a still centre on tilted paths, passing behind it. */
+export const Orbit: Story = {
+  args: { variant: 'orbit', size: 'lg' },
+  play: async ({ canvasElement }) => {
+    const centre = part(canvasElement, '.el-loader__centre');
+    const body = part(canvasElement, '.el-loader__body--wide');
+    await expect(getComputedStyle(body).offsetPath).toContain('path(');
+    const [animation] = body.getAnimations();
+    await expect(animation).toBeDefined();
+    animation.pause();
+    const duration = Number(animation.effect?.getTiming().duration);
+    const zAt = (share: number) => {
+      animation.currentTime = duration * share;
+      return Number(getComputedStyle(body).zIndex);
+    };
+    const centreZ = Number(getComputedStyle(centre).zIndex);
+    // Behind the centre on the far half of the lap, in front on the near half.
+    await expect(zAt(0.25)).toBeLessThan(centreZ);
+    await expect(zAt(0.75)).toBeGreaterThan(centreZ);
+  },
+};
+
+/** At 16 px one larger body stays, so the look still reads. */
+export const OrbitSmall: Story = {
+  args: { variant: 'orbit', size: 'sm' },
+  play: async ({ canvasElement }) => {
+    await expect(
+      getComputedStyle(part(canvasElement, '.el-loader__body--steep')).display,
+    ).toBe('none');
+    await expect(loader(canvasElement).getBoundingClientRect().width).toBe(16);
+  },
+};
+
+/** A head with a fading tail runs along a figure of eight. */
+export const InfinityLook: Story = {
+  args: { variant: 'infinity', size: 'lg' },
+  play: async ({ canvasElement }) => {
+    const sparks =
+      canvasElement.querySelectorAll<HTMLElement>('.el-loader__spark');
+    await expect(sparks.length).toBe(12);
+    const head = getComputedStyle(sparks[0]);
+    const tip = getComputedStyle(sparks[11]);
+    await expect(head.animationName).toMatch(/el-loader-trace$/);
+    await expect(head.animationTimingFunction).toBe('linear');
+    await expect(Number(head.opacity)).toBeGreaterThan(Number(tip.opacity));
+    // The head and the lane share one path.
+    const lane = part(canvasElement, '.el-loader__lane path').getAttribute('d');
+    await expect(head.offsetPath).toContain(lane as string);
+    // It moves.
+    const first = sparks[0].getBoundingClientRect();
+    await waitFor(() =>
+      expect(sparks[0].getBoundingClientRect().x).not.toBe(first.x),
+    );
+  },
+};
+
 /** 16, 32 and 56 px. The small one sits in a line of text. */
 export const Sizes: Story = {
   render: () => ({
@@ -141,7 +200,7 @@ export const Sizes: Story = {
 export const AllLooks: Story = {
   render: () => ({
     props: {
-      variants: ['ring', 'dots', 'bars', 'grid'],
+      variants: ['ring', 'dots', 'bars', 'grid', 'orbit', 'infinity'],
       sizes: ['sm', 'md', 'lg'],
     },
     moduleMetadata: { imports: [ElLoader] },
@@ -155,7 +214,7 @@ export const AllLooks: Story = {
       </div>`,
   }),
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll('el-loader').length).toBe(12);
+    await expect(canvasElement.querySelectorAll('el-loader').length).toBe(18);
   },
 };
 
@@ -288,7 +347,9 @@ export const ReducedMotion: Story = {
     }),
   ],
   render: () => ({
-    props: { variants: ['ring', 'dots', 'bars', 'grid'] },
+    props: {
+      variants: ['ring', 'dots', 'bars', 'grid', 'orbit', 'infinity'],
+    },
     moduleMetadata: { imports: [ElLoader] },
     template: `
       <div style="display:flex;gap:2rem;align-items:center">
@@ -308,6 +369,8 @@ export const ReducedMotion: Story = {
       '.el-loader__dot',
       '.el-loader__bar',
       '.el-loader__cell',
+      '.el-loader__body',
+      '.el-loader__spark',
     ]) {
       await expect(
         getComputedStyle(part(canvasElement, selector)).animationName,
@@ -318,5 +381,13 @@ export const ReducedMotion: Story = {
     await expect(Number(getComputedStyle(dots[0]).opacity)).toBeGreaterThan(
       Number(getComputedStyle(dots[2]).opacity),
     );
+    // One orbit body rests in front of the centre and one behind it.
+    const centre = Number(
+      getComputedStyle(part(canvasElement, '.el-loader__centre')).zIndex,
+    );
+    const z = (selector: string) =>
+      Number(getComputedStyle(part(canvasElement, selector)).zIndex);
+    await expect(z('.el-loader__body--wide')).toBeGreaterThan(centre);
+    await expect(z('.el-loader__body--steep')).toBeLessThan(centre);
   },
 };

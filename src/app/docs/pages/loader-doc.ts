@@ -55,7 +55,7 @@ const IMPORT_STEPS = [
   styles: `
     .docs-loader-looks {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
       gap: var(--el-space-6);
       width: 100%;
       justify-items: center;
@@ -113,7 +113,7 @@ export class LoaderDocPage {
       name: 'variant',
       label: 'Look',
       type: 'select',
-      options: ['ring', 'dots', 'bars', 'grid'],
+      options: ['ring', 'dots', 'bars', 'grid', 'orbit', 'infinity'],
     },
     {
       name: 'size',
@@ -179,12 +179,16 @@ export class LoaderDocPage {
     'dots',
     'bars',
     'grid',
+    'orbit',
+    'infinity',
   ];
 
   protected readonly looksCode = `<el-loader variant="ring" />
 <el-loader variant="dots" />
 <el-loader variant="bars" />
-<el-loader variant="grid" />`;
+<el-loader variant="grid" />
+<el-loader variant="orbit" />
+<el-loader variant="infinity" />`;
 
   protected readonly inlineCode = `<p>
   Syncing 3 calendars
@@ -237,10 +241,10 @@ ui/loader/loader.scss`;
   protected readonly props: PropDefinition[] = [
     {
       name: 'variant',
-      type: "'ring' | 'dots' | 'bars' | 'grid'",
+      type: "'ring' | 'dots' | 'bars' | 'grid' | 'orbit' | 'infinity'",
       default: "'ring'",
       description:
-        'ring turns an arc with a fading tail. dots bounces three dots in turn. bars swells five bars in a wave. grid lights a 5 × 5 grid from the centre out.',
+        'ring turns an arc with a fading tail. dots bounces three dots in turn. bars swells five bars in a wave. grid lights a 5 × 5 grid from the centre out. orbit sends two bodies round a still centre, behind it for half of each lap; at sm it keeps one. infinity runs a head with a fading tail along a figure of eight.',
     },
     {
       name: 'size',
