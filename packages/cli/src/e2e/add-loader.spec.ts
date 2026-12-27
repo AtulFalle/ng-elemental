@@ -36,6 +36,13 @@ describe('add loader e2e', () => {
       expect(objects).toContain('@keyframes el-loader-swing-start');
       expect(objects).toContain('@keyframes el-loader-deal');
 
+      const halftone = await readFile(
+        componentUiPath(tmp, 'loader', 'loader-halftone.ts'),
+        'utf8',
+      );
+      expect(halftone).toContain('export class ElLoaderHalftone');
+      expect(halftone).toContain("from '../motion/motion'");
+
       expect(existsSync(componentUiPath(tmp, 'motion', 'motion.ts'))).toBe(
         true,
       );
