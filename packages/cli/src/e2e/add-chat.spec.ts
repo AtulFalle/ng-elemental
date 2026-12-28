@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { componentUiPath, withCliConsumer } from './helpers';
 
 describe('add chat e2e', () => {
-  it('installs @ng-elemental/cli from npm and adds ElChatList, ElChatMessage, ElChatInput and ElChatModelPicker', async () => {
+  it('installs @ng-elemental/cli from npm and adds ElChatList, ElChatMessage, ElChatInput, ElChatModelPicker and ElChatMarker', async () => {
     await withCliConsumer(async ({ tmp, runCli }) => {
       runCli('add', 'chat');
 
@@ -68,6 +68,22 @@ describe('add chat e2e', () => {
       expect(
         existsSync(componentUiPath(tmp, 'chat', 'chat-model-picker.scss')),
       ).toBe(true);
+
+      const markerTs = await readFile(
+        componentUiPath(tmp, 'chat', 'chat-marker.ts'),
+        'utf8',
+      );
+      expect(markerTs).toContain("selector: 'el-chat-marker'");
+      expect(markerTs).toContain("from '../loader/loader'");
+      const markerHtml = await readFile(
+        componentUiPath(tmp, 'chat', 'chat-marker.html'),
+        'utf8',
+      );
+      expect(markerHtml).toContain('<time');
+      expect(
+        existsSync(componentUiPath(tmp, 'chat', 'chat-marker.scss')),
+      ).toBe(true);
+      expect(existsSync(componentUiPath(tmp, 'loader', 'loader.ts'))).toBe(true);
 
       const token = await readFile(
         componentUiPath(tmp, 'chat', 'chat.token.ts'),
