@@ -35,7 +35,7 @@ export interface ElChatModel {
       [(value)]="value"
       [ariaLabel]="ariaLabel()"
       [disabled]="disabled()"
-      placeholder="Model"
+      [placeholder]="placeholder()"
     >
       @for (option of models(); track option.value) {
         <el-select-item
@@ -70,5 +70,7 @@ export class ElChatModelPicker {
   readonly value = model('');
   /** Accessible name of the picker. */
   readonly ariaLabel = input('Model');
+  /** Trigger text before a model is chosen. */
+  readonly placeholder = input('Model');
   readonly disabled = input(false, { transform: booleanAttribute });
 }

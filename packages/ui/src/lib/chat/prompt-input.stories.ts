@@ -1,8 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/angular-vite';
+import {
+  applicationConfig,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 // Storybook loads the tokens globally; the vitest runner does not.
 import '../../styles/tokens.scss';
-import { type ElChatCommand, ElChatInput, ElChatInputModel } from './chat-input';
+import {
+  type ElChatCommand,
+  ElChatInput,
+  ElChatInputModel,
+} from './chat-input';
+import { provideElMotion } from '../motion/motion';
 import { type ElChatModel, ElChatModelPicker } from './chat-model-picker';
 
 interface PromptArgs {
@@ -23,12 +32,25 @@ const COMMANDS: readonly ElChatCommand[] = [
 ];
 
 const MODELS: readonly ElChatModel[] = [
-  { value: 'fast', label: 'Fast model', description: 'Quick replies, lower cost' },
-  { value: 'deep', label: 'Deep model', description: 'Long reasoning and tools', badge: 'New' },
+  {
+    value: 'fast',
+    label: 'Fast model',
+    description: 'Quick replies, lower cost',
+  },
+  {
+    value: 'deep',
+    label: 'Deep model',
+    description: 'Long reasoning and tools',
+    badge: 'New',
+  },
   { value: 'local', label: 'Local model', description: 'Runs on your server' },
 ];
 
-const SUGGESTIONS = ['Summarise this ticket', 'Draft a reply', 'Find similar issues'];
+const SUGGESTIONS = [
+  'Summarise this ticket',
+  'Draft a reply',
+  'Find similar issues',
+];
 
 const field = (root: HTMLElement) =>
   root.querySelector('.el-chat-input__field') as HTMLTextAreaElement;
@@ -45,8 +67,16 @@ const meta: Meta<PromptArgs> = {
     commandSelected: fn(),
   },
   render: (args) => ({
-    props: { ...args, commands: COMMANDS, models: MODELS, suggestions: SUGGESTIONS, model: 'fast' },
-    moduleMetadata: { imports: [ElChatInput, ElChatInputModel, ElChatModelPicker] },
+    props: {
+      ...args,
+      commands: COMMANDS,
+      models: MODELS,
+      suggestions: SUGGESTIONS,
+      model: 'fast',
+    },
+    moduleMetadata: {
+      imports: [ElChatInput, ElChatInputModel, ElChatModelPicker],
+    },
     template: `<div style="max-width: 40rem; padding-block: 1rem 16rem">
       <el-chat-input
         attachable
@@ -76,14 +106,12 @@ export const Default: Story = {
   play: async ({ canvas }) => {
     const chips = canvas.getByRole('group', { name: 'Suggestions' });
     await expect(within(chips).getAllByRole('button')).toHaveLength(3);
-    await expect(canvas.getByRole('combobox', { name: 'Message' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
-    await expect(canvas.getByRole('meter', { name: '82,000 of 128,000 tokens used' })).toHaveAttribute(
-      'aria-valuenow',
-      '64',
-    );
+    await expect(
+      canvas.getByRole('combobox', { name: 'Message' }),
+    ).toHaveAttribute('aria-expanded', 'false');
+    await expect(
+      canvas.getByRole('meter', { name: '82,000 of 128,000 tokens used' }),
+    ).toHaveAttribute('aria-valuenow', '64');
     await expect(canvas.getByText('64% of context')).toBeVisible();
   },
 };
@@ -176,7 +204,12 @@ export const Composing: Story = {
     await userEvent.keyboard('/re');
     for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
       text.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }),
+        new KeyboardEvent('keydown', {
+          key: 'Enter',
+          bubbles: true,
+          cancelable: true,
+          ...init,
+        }),
       );
     }
     await expect(args.commandSelected).not.toHaveBeenCalled();
@@ -189,7 +222,9 @@ export const Composing: Story = {
 export const SuggestionFill: Story = {
   name: 'Suggestion fills',
   play: async ({ args, canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Draft a reply' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Draft a reply' }),
+    );
     await expect(args.suggestion).toHaveBeenCalledWith('Draft a reply');
     await expect(args.send).not.toHaveBeenCalled();
     await expect(field(canvasElement).value).toBe('Draft a reply');
@@ -202,7 +237,9 @@ export const SuggestionSend: Story = {
   name: 'Suggestion sends',
   args: { suggestionMode: 'send' },
   play: async ({ args, canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Summarise this ticket' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Summarise this ticket' }),
+    );
     await expect(args.send).toHaveBeenCalledWith('Summarise this ticket');
     await expect(field(canvasElement).value).toBe('');
   },
@@ -212,16 +249,22 @@ export const SuggestionSend: Story = {
 export const ModelPicker: Story = {
   name: 'Model picker',
   play: async ({ canvas, canvasElement }) => {
-    const picker = canvasElement.querySelector('el-chat-model-picker') as HTMLElement;
+    const picker = canvasElement.querySelector(
+      'el-chat-model-picker',
+    ) as HTMLElement;
     const trigger = within(picker).getByRole('combobox', { name: 'Model' });
     await expect(trigger).toHaveTextContent('Fast model');
     await userEvent.click(trigger);
-    const deep = await waitFor(() => within(document.body).getByRole('option', { name: /Deep model/ }));
+    const deep = await waitFor(() =>
+      within(document.body).getByRole('option', { name: /Deep model/ }),
+    );
     await expect(deep).toHaveTextContent('Long reasoning and tools');
     await expect(deep).toHaveTextContent('New');
     await userEvent.click(deep);
     await waitFor(() => expect(trigger).toHaveTextContent('Deep model'));
-    await expect(canvas.getByRole('combobox', { name: 'Message' })).toBeInTheDocument();
+    await expect(
+      canvas.getByRole('combobox', { name: 'Message' }),
+    ).toBeInTheDocument();
   },
 };
 
@@ -230,15 +273,21 @@ export const ContextMeter: Story = {
   name: 'Context meter',
   args: { contextUsed: 121_000 },
   play: async ({ canvas, canvasElement }) => {
-    const meter = canvas.getByRole('meter', { name: '121,000 of 128,000 tokens used' });
+    const meter = canvas.getByRole('meter', {
+      name: '121,000 of 128,000 tokens used',
+    });
     await expect(meter).toHaveAttribute('aria-valuenow', '95');
     await expect(meter).toHaveClass('el-chat-input__context--full');
     meter.focus();
     await waitFor(() =>
-      expect(within(document.body).getByRole('tooltip')).toHaveTextContent('121,000 of 128,000 tokens used'),
+      expect(within(document.body).getByRole('tooltip')).toHaveTextContent(
+        '121,000 of 128,000 tokens used',
+      ),
     );
     // No limit, no meter.
-    await expect(canvasElement.querySelectorAll('.el-chat-input__context')).toHaveLength(1);
+    await expect(
+      canvasElement.querySelectorAll('.el-chat-input__context'),
+    ).toHaveLength(1);
   },
 };
 
@@ -257,8 +306,12 @@ export const ListAbove: Story = {
     await userEvent.click(canvas.getByRole('combobox', { name: 'Message' }));
     await userEvent.keyboard('/');
     const list = canvas.getByRole('listbox', { name: 'Commands' });
-    const box = canvasElement.querySelector('.el-chat-input__box') as HTMLElement;
-    await expect(list.getBoundingClientRect().bottom).toBeLessThanOrEqual(box.getBoundingClientRect().top);
+    const box = canvasElement.querySelector(
+      '.el-chat-input__box',
+    ) as HTMLElement;
+    await expect(list.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      box.getBoundingClientRect().top,
+    );
   },
 };
 
@@ -266,8 +319,16 @@ export const ListAbove: Story = {
 export const Narrow: Story = {
   name: 'At 320 px, right to left',
   render: (args) => ({
-    props: { ...args, commands: COMMANDS, models: MODELS, suggestions: SUGGESTIONS, model: 'fast' },
-    moduleMetadata: { imports: [ElChatInput, ElChatInputModel, ElChatModelPicker] },
+    props: {
+      ...args,
+      commands: COMMANDS,
+      models: MODELS,
+      suggestions: SUGGESTIONS,
+      model: 'fast',
+    },
+    moduleMetadata: {
+      imports: [ElChatInput, ElChatInputModel, ElChatModelPicker],
+    },
     template: `<div dir="rtl" style="width: 288px">
       <el-chat-input [suggestions]="suggestions" [commands]="commands" [contextUsed]="contextUsed" [contextLimit]="contextLimit">
         <el-chat-model-picker elChatInputModel [models]="models" [(value)]="model" />
@@ -278,5 +339,26 @@ export const Narrow: Story = {
     const host = canvasElement.querySelector('el-chat-input') as HTMLElement;
     await expect(host.getBoundingClientRect().width).toBeLessThanOrEqual(288);
     await expect(host.scrollWidth).toBeLessThanOrEqual(host.clientWidth + 1);
+  },
+};
+
+/** Reduced motion: the chips change colour without a transition, and the slash list still opens. */
+export const ReducedMotion: Story = {
+  name: 'Reduced motion',
+  decorators: [
+    applicationConfig({
+      providers: [provideElMotion({ reducedMotion: 'always' })],
+    }),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    const chip = canvas.getByRole('button', { name: 'Draft a reply' });
+    await expect(getComputedStyle(chip).transitionDuration).toMatch(/^0s/);
+    const text = canvas.getByRole('combobox', { name: 'Message' });
+    await userEvent.click(text);
+    await userEvent.keyboard('/re');
+    await expect(
+      canvas.getByRole('listbox', { name: 'Commands' }),
+    ).toBeVisible();
+    await expect(field(canvasElement)).toHaveAttribute('aria-expanded', 'true');
   },
 };
