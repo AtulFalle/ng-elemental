@@ -303,15 +303,19 @@ export {
 } from './lib/stat/stat';
 export {
   ElChart,
+  type ElChartAxis,
   type ElChartDatum,
   type ElChartFormat,
   type ElChartDateFormat,
   type ElChartDots,
   type ElChartFill,
+  type ElChartOrientation,
   type ElChartSeries,
   type ElChartStacked,
   type ElChartType,
+  type ElChartValueLabels,
   type ElChartXType,
+  type ElChartYScale,
 } from './lib/charts/chart/chart';
 export {
   ElChartLegend,

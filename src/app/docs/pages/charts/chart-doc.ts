@@ -19,6 +19,11 @@ const euroFormat = new Intl.NumberFormat('en-GB', {
   maximumFractionDigits: 0,
 });
 
+const percentFormat = new Intl.NumberFormat('en-GB', {
+  style: 'percent',
+  maximumFractionDigits: 0,
+});
+
 const euroShortFormat = new Intl.NumberFormat('en-GB', {
   style: 'currency',
   currency: 'EUR',
@@ -200,6 +205,67 @@ export class ChartDocPage {
   xLabel="Month"
   [valueFormat]="euro"
   [activeIndex]="6"
+/>`;
+
+  protected readonly revenueAndMargin: ElChartDatum[] = [
+    { month: 'Jan', revenue: 118000, margin: 0.18 },
+    { month: 'Feb', revenue: 134000, margin: 0.21 },
+    { month: 'Mar', revenue: 127000, margin: 0.19 },
+    { month: 'Apr', revenue: 149000, margin: 0.23 },
+    { month: 'May', revenue: 168000, margin: 0.26 },
+    { month: 'Jun', revenue: 161000, margin: 0.24 },
+    { month: 'Jul', revenue: 187000, margin: 0.28 },
+    { month: 'Aug', revenue: 206000, margin: 0.31 },
+  ];
+
+  protected readonly revenueBarsMarginLine: ElChartSeries[] = [
+    { key: 'revenue', label: 'Revenue', type: 'bar' },
+    { key: 'margin', label: 'Margin', type: 'line', axis: 'right' },
+  ];
+
+  protected readonly percent = (value: number) => percentFormat.format(value);
+
+  protected readonly twoAxesCode = `<el-chart
+  label="Revenue and margin per month, 2026"
+  [data]="revenueAndMargin"
+  [series]="[
+    { key: 'revenue', label: 'Revenue', type: 'bar' },
+    { key: 'margin', label: 'Margin', type: 'line', axis: 'right' },
+  ]"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euroShort"
+  [tickFormat]="euroShort"
+  [y2Format]="percent"
+  [y2Max]="0.4"
+  xTitle="2026"
+  yTitle="Revenue"
+  y2Title="Margin"
+  dots="all"
+/>`;
+
+  protected readonly downloads: ElChartDatum[] = [
+    { version: '1.0', downloads: 40 },
+    { version: '1.2', downloads: 310 },
+    { version: '1.4', downloads: 2600 },
+    { version: '2.0', downloads: 18400 },
+    { version: '2.1', downloads: 92000 },
+  ];
+
+  protected readonly downloadSeries: ElChartSeries[] = [
+    { key: 'downloads', label: 'Downloads' },
+  ];
+
+  protected readonly logCode = `<el-chart
+  type="line"
+  label="Downloads per version"
+  [data]="downloads"
+  [series]="[{ key: 'downloads', label: 'Downloads' }]"
+  xKey="version"
+  xLabel="Version"
+  yScale="log"
+  yTitle="Downloads, log scale"
+  dots="all"
 />`;
 
   protected readonly net: ElChartSeries[] = [
@@ -443,7 +509,7 @@ ui/charts/chart/chart.scss`;
       type: 'ElChartSeries[]',
       default: 'required',
       description:
-        'The fields to draw: { key, label, color? }. Colours follow the order, from --el-color-chart-1.',
+        "The fields to draw: { key, label, color?, type?, axis? }. Colours follow the order, from --el-color-chart-1. type ('bar', 'line' or 'area') overrides the chart's type for one series; axis: 'right' puts it on a second y axis. With two axes, the legend, tooltip, table and announcements add the side to each name: \"Margin (right axis)\".",
     },
     {
       name: 'xKey',
@@ -500,11 +566,46 @@ ui/charts/chart/chart.scss`;
       description: 'Bars only. Emphasises the bars of the row at this index and dims the others.',
     },
     {
+      name: 'y2Min / y2Max',
+      type: 'number | undefined',
+      default: 'undefined',
+      description:
+        "Range of the right y axis, for series with axis: 'right'. Defaults to 0, or a round number under negative data, up to a round number above the data.",
+    },
+    {
+      name: 'y2Format',
+      type: '((value: number) => string) | null',
+      default: 'null',
+      description:
+        'Formats the right axis labels and the values of its series in the tooltip, the table and what is announced. Defaults to the app locale.',
+    },
+    {
+      name: 'yTicks',
+      type: 'number | undefined',
+      default: 'undefined',
+      description:
+        'About how many steps the y axes get. Ticks stay on round numbers, so the count can differ by one. Defaults to one per 56 px of height.',
+    },
+    {
+      name: 'yScale',
+      type: "'linear' | 'log'",
+      default: "'linear'",
+      description:
+        'log spaces the left axis by powers of ten, for values across several orders of magnitude. Values at or below zero are left out, and series on a log axis do not stack.',
+    },
+    {
+      name: 'xTitle / yTitle / y2Title',
+      type: 'string',
+      default: "''",
+      description:
+        'Titles under the x axis and beside the left and right y axes. The left title reads from bottom to top, the right one from top to bottom.',
+    },
+    {
       name: 'stacked',
       type: "boolean | 'expand'",
       default: 'false',
       description:
-        "Stacks the series of each row: bars on top of each other, areas as layers. The y axis covers the totals. 'expand' stacks each row's shares to 100 % with a percent axis. Lines are not stacked.",
+        "Stacks the series of each row: bars on top of each other, areas as layers. The y axis covers the totals. 'expand' stacks each row's shares to 100 % with a percent axis. Lines are not stacked. Bars and areas stack separately, and so does each axis.",
     },
     {
       name: 'curve',

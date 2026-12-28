@@ -90,9 +90,10 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
   protected readonly legendProps: PropDefinition[] = [
     {
       name: 'items',
-      type: '{ label: string; color: string }[]',
+      type: "{ label: string; color: string; marker?: 'square' | 'line' }[]",
       default: 'required',
-      description: 'Series names and colours, in order.',
+      description:
+        'Series names and colours, in order. An item\'s marker overrides the legend\'s, for charts that mix bars and lines.',
     },
     {
       name: 'marker',
@@ -193,7 +194,21 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
       type: 'string',
       default: "curve 'linear', gaps 'gap', radius 4",
       description:
-        "SVG path data. curve is 'linear', 'monotone' (smooth, never past a point) or a step; a null point breaks the line unless gaps is 'connect'. A bar is rounded at the end away from the base.",
+        "SVG path data. curve is 'linear', 'monotone' (smooth, never past a point) or a step; a null point breaks the line unless gaps is 'connect'. A bar is rounded at the end away from the base; radius 0 gives a plain rectangle.",
+    },
+    {
+      name: 'barPathH(y, height, base, value, radius?)',
+      type: 'string',
+      default: 'radius 4',
+      description:
+        'The same for a horizontal bar: base and value are x positions, and the end away from the base is rounded.',
+    },
+    {
+      name: 'logScale(domain, range) / logDomain(min, max) / logTicks(min, max, count?)',
+      type: '(value: number) => number / [number, number] / number[]',
+      default: 'count 5',
+      description:
+        'A base-10 scale for values above zero. logDomain rounds out to powers of ten; logTicks gives the powers of ten, with 2 and 5 times each when there are fewer decades than count.',
     },
     {
       name: 'areaPath(top, bottom, curve?, gaps?)',

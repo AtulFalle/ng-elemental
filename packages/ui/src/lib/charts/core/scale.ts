@@ -133,6 +133,57 @@ export function bandScale(
 }
 
 /**
+ * Logarithmic scale (base 10) from `domain` to `range`. The domain must be
+ * above zero; values at or below zero map to the start of the range.
+ */
+export function logScale(
+  domain: readonly [number, number],
+  range: readonly [number, number],
+): (value: number) => number {
+  const d0 = Math.log10(Math.max(domain[0], Number.MIN_VALUE));
+  const d1 = Math.log10(Math.max(domain[1], Number.MIN_VALUE));
+  const [r0, r1] = range;
+  const span = d1 - d0 || 1;
+  return (value) =>
+    value <= 0 ? r0 : r0 + ((Math.log10(value) - d0) / span) * (r1 - r0);
+}
+
+/** Powers of ten around `[min, max]`, for a log axis. Both must be above zero. */
+export function logDomain(min: number, max: number): [number, number] {
+  const lo = Math.max(min, Number.MIN_VALUE);
+  const hi = Math.max(max, lo);
+  const low = 10 ** Math.floor(Math.log10(lo));
+  let high = 10 ** Math.ceil(Math.log10(hi));
+  if (high <= low) {
+    high = low * 10;
+  }
+  return [low, high];
+}
+
+/**
+ * Ticks of a log axis from `min` to `max`: the powers of ten, with 2 and 5
+ * times each power in between when there are fewer decades than `count`.
+ */
+export function logTicks(min: number, max: number, count = 5): number[] {
+  if (min <= 0 || max <= min) {
+    return min > 0 ? [min] : [];
+  }
+  const first = Math.floor(Math.log10(min));
+  const last = Math.ceil(Math.log10(max));
+  const steps = last - first < count ? [1, 2, 5] : [1];
+  const ticks: number[] = [];
+  for (let e = first; e <= last; e++) {
+    for (const m of steps) {
+      const value = Number((m * 10 ** e).toPrecision(12));
+      if (value >= min * (1 - 1e-9) && value <= max * (1 + 1e-9)) {
+        ticks.push(value);
+      }
+    }
+  }
+  return ticks;
+}
+
+/**
  * Index of the band under `position` when `[start, end]` is split into
  * `count` equal slots (gaps count towards the nearest band). Clamped to the
  * first and last band.
