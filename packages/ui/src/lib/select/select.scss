@@ -81,6 +81,9 @@
     flex-direction: column;
     box-sizing: border-box;
     width: 100%;
+
+    // A panel can be wider than a short trigger, such as a model picker.
+    min-width: var(--el-select-panel-min-width, 0);
     max-height: 16rem;
     overflow: auto;
     border: var(--el-border-width) solid var(--el-color-outline-variant);

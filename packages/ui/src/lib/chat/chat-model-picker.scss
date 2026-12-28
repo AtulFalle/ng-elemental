@@ -1,0 +1,35 @@
+:host(.el-chat-model-picker) {
+  display: inline-block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-family: var(--el-font-sans);
+
+  // The trigger shows only the name; the list needs room for the descriptions.
+  --el-select-panel-min-width: min(18rem, 80vw);
+}
+
+.el-chat-model-picker {
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-3);
+    inline-size: 100%;
+  }
+
+  &__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  &__name {
+    font-weight: 500;
+  }
+
+  &__description {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+}

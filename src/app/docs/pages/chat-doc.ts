@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
 import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElChatList } from '@ng-elemental/ui/chat/chat-list';
+import { type ElChatModel, ElChatModelPicker } from '@ng-elemental/ui/chat/chat-model-picker';
 import {
   ElChatMessage,
   ElChatMessageActions,
@@ -16,8 +17,10 @@ import {
   type ElChatMessageStatus,
 } from '@ng-elemental/ui/chat/chat-message';
 import {
+  type ElChatCommand,
   ElChatInput,
   ElChatInputAttachments,
+  ElChatInputModel,
 } from '@ng-elemental/ui/chat/chat-input';
 import { ElAttachment } from '@ng-elemental/ui/attachment/attachment';
 import { ElAttachmentAction } from '@ng-elemental/ui/attachment/attachment-action';
@@ -119,6 +122,8 @@ function history(count: number): Message[] {
     ElMarkdown,
     ElChatInput,
     ElChatInputAttachments,
+    ElChatInputModel,
+    ElChatModelPicker,
     ElAttachment,
     ElAttachmentAction,
     ElAttachmentActions,
@@ -382,7 +387,7 @@ export class ChatDocPage {
 
   protected readonly addCode = `npx @ng-elemental/cli add chat`;
 
-  protected readonly manualDepsCode = `npx @ng-elemental/cli add button icon motion skeleton`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add badge button command icon motion select skeleton tooltip`;
 
   protected readonly manualFilesCode = `ui/chat/chat-list.ts
 ui/chat/chat-list.html
@@ -393,11 +398,14 @@ ui/chat/chat-message.scss
 ui/chat/chat-input.ts
 ui/chat/chat-input.html
 ui/chat/chat-input.scss
+ui/chat/chat-model-picker.ts
+ui/chat/chat-model-picker.scss
 ui/chat/chat.token.ts`;
 
   protected readonly importSnippet = `import { ElChatList } from './ui/chat/chat-list';
 import { ElChatMessage } from './ui/chat/chat-message';
-import { ElChatInput } from './ui/chat/chat-input';`;
+import { ElChatInput } from './ui/chat/chat-input';
+import { ElChatModelPicker } from './ui/chat/chat-model-picker';`;
 
   protected readonly usageSnippet = `<el-chat-list ariaLabel="Ticket #4821" style="height: 24rem">
   @for (message of messages(); track message.id) {
@@ -506,7 +514,119 @@ import { ElChatInput } from './ui/chat/chat-input';`;
       default: "'Send', 'Stop', 'Attach files'",
       description: 'Accessible names of the icon buttons.',
     },
+    {
+      name: 'suggestions',
+      type: 'readonly string[]',
+      default: '[]',
+      description: 'Prompts shown as chips above the box.',
+    },
+    {
+      name: 'suggestionMode',
+      type: "'fill' | 'send'",
+      default: "'fill'",
+      description: 'fill puts a chip\'s text in the field to edit; send sends it at once.',
+    },
+    {
+      name: 'commands',
+      type: 'readonly ElChatCommand[]',
+      default: '[]',
+      description:
+        'Slash commands, { name, description?, keywords? }. Typing / at the start of the field opens the ones that match what follows.',
+    },
+    {
+      name: 'commandListPosition',
+      type: "'above' | 'below'",
+      default: "'below'",
+      description: 'Where the command list opens. Use above for a box at the bottom of the screen.',
+    },
+    {
+      name: 'noCommandsText',
+      type: 'string',
+      default: "'No matching commands'",
+      description: 'Shown when nothing matches. An empty string hides the list instead.',
+    },
+    {
+      name: 'contextUsed, contextLimit',
+      type: 'number',
+      default: '0, 0',
+      description: 'Tokens used and the model\'s limit. A limit above 0 shows the context meter.',
+    },
+    {
+      name: 'contextText, contextDetail',
+      type: 'string',
+      default: "'{percent}% of context', '{used} of {limit} tokens used'",
+      description: 'The text beside the ring, and its tooltip and accessible name. {used}, {limit} and {percent} are replaced.',
+    },
+    {
+      name: 'locale',
+      type: 'string',
+      default: 'the browser\'s',
+      description: 'Locale for the numbers in the meter.',
+    },
+    {
+      name: 'suggestionsLabel, commandsLabel',
+      type: 'string',
+      default: "'Suggestions', 'Commands'",
+      description: 'Accessible names of the chip group and the command list.',
+    },
   ];
+
+  protected readonly pickerProps: PropDefinition[] = [
+    {
+      name: 'models',
+      type: 'readonly ElChatModel[]',
+      default: '[]',
+      description: 'The models: { value, label, description?, badge?, disabled? }.',
+    },
+    { name: 'value', type: 'string', default: "''", description: 'The chosen model\'s value. Two-way with [(value)].' },
+    { name: 'ariaLabel', type: 'string', default: "'Model'", description: 'Accessible name of the picker.' },
+    { name: 'disabled', type: 'boolean', default: 'false', description: 'Turns the picker off.' },
+  ];
+
+  protected readonly promptSuggestions = ['Summarise this ticket', 'Draft a reply', 'Find similar issues'];
+  protected readonly promptCommands: readonly ElChatCommand[] = [
+    { name: 'refund', description: 'Refund a charge', keywords: ['money back'] },
+    { name: 'reference', description: 'Cite a document' },
+    { name: 'reassign', description: 'Hand to a person' },
+    { name: 'summary', description: 'Summarise the ticket' },
+  ];
+  protected readonly promptModels: readonly ElChatModel[] = [
+    { value: 'fast', label: 'Fast model', description: 'Quick replies, lower cost' },
+    { value: 'deep', label: 'Deep model', description: 'Long reasoning and tools', badge: 'New' },
+    { value: 'local', label: 'Local model', description: 'Runs on your server' },
+  ];
+  protected readonly promptModel = signal('fast');
+  /** Sample numbers: each prompt adds 6,400 tokens to the conversation. */
+  protected readonly contextUsed = signal(82_000);
+  protected readonly lastPrompt = signal('');
+
+  protected sendPrompt(text: string): void {
+    const model = this.promptModels.find((m) => m.value === this.promptModel())?.label ?? '';
+    this.lastPrompt.set(`Sent to ${model}: ${text}`);
+    this.contextUsed.update((used) => Math.min(128_000, used + 6_400));
+  }
+
+  protected readonly promptCode = `<el-chat-input
+  [suggestions]="['Summarise this ticket', 'Draft a reply']"
+  [commands]="commands"
+  [contextUsed]="tokensUsed()"
+  [contextLimit]="128000"
+  (commandSelected)="onCommand($event)"
+  (send)="ask($event)"
+>
+  <el-chat-model-picker elChatInputModel [models]="models" [(value)]="model" />
+</el-chat-input>
+
+// component
+commands: ElChatCommand[] = [
+  { name: 'refund', description: 'Refund a charge', keywords: ['money back'] },
+  { name: 'reassign', description: 'Hand to a person' },
+];
+models: ElChatModel[] = [
+  { value: 'fast', label: 'Fast model', description: 'Quick replies, lower cost' },
+  { value: 'deep', label: 'Deep model', description: 'Long reasoning and tools', badge: 'New' },
+];
+model = signal('fast');`;
 
   protected readonly streamCode = `<el-chat-message sender="Daniel Okafor" time="09:18" [streaming]="reply().streaming">
   <el-markdown [source]="reply().text" [streaming]="reply().streaming" />
