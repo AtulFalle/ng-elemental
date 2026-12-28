@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- CLI list marks installed catalog entries in configured projects; use `--installed` to filter and `--json` for the installed boolean.
+- CLI: `list` marks the catalog entries a project already has; `--installed` shows only those, and `--json` adds an `installed` field. Thanks @piyushh62.
 - `ElCalendar` (`el-calendar`, `add calendar`): a calendar on the page for one date (`[(value)]`), several dates (`mode="multiple"`, `[(values)]`) or a range (`mode="range"`, `[(range)]`), over one or more months (`[months]="2"`), with previous and next buttons. An `elCalendarDay` template adds prices or event dots under the number, and `dateDisabled` blocks days by function. Month names and the first day of the week follow `locale` (N12).
 - `ElCodeBlock` (`el-code-block`, `add code-block`): code with a copy button that copies exactly the code, an optional file name bar, line numbers that are not copied or read out, and marked lines such as `highlightLines="2,6-10"`. No highlighter inside: pass a `highlighter` function that returns text pieces with a kind. Long lines scroll inside the block, which then takes keyboard focus. The docs site now uses it for every code sample (N11).
 - `ElKbd` (`el-kbd`, `add kbd`): a keyboard shortcut such as `keys="mod+k"`, drawn as ⌘ K on a Mac and Ctrl K elsewhere. Screen readers hear the key names ("Command K"), not the symbols. Server and first browser render give the same markup, and `EL_KBD_PLATFORM` fixes the platform. Keys in boxes or `plain`, two sizes; `parseKeys()` for your own markup (N10).
@@ -25,22 +25,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ElSparkline` (`el-sparkline`, part of `add chart`): a small line, area or bar trend with no axes, as wide as its container, for the `elStatChart` slot of `el-stat`. Screen readers hear the label with the first, last, lowest and highest value (G3).
 - `ElDonutChart` (`el-donut-chart`, part of `add chart`): shares of a total as a ring, with the total in the middle and a legend that writes out each label, value and percentage. Zero slices are left out; no data says so (G3).
 - `ElGauge` (`el-gauge`, part of `add chart`): one value against a range as a half ring, with the value in the middle and the ends of the range below. It is a `meter` for screen readers, with the formatted value as its text; values past the range fill the arc and keep their real number (G3).
-- CLI: `update --json` prints the list of copied components as JSON, for scripts and CI.
-- CLI: `list --category` shows one category, such as `motion`. It combines with `--kind` and `--json`.
+- CLI: `update --json` prints the list of copied components as JSON, for scripts and CI. Thanks @jeevanparajuli856.
+- CLI: `list --category` shows one category, such as `motion`. It combines with `--kind` and `--json`. Thanks @jeevanparajuli856.
+- `ElLoader` (`el-loader`, `add loader`): one component for waits of unknown length, with ten looks (`variant`): `ring`, `dots`, `bars`, `grid`, `orbit`, `infinity`, `hourglass`, `cradle`, `cards` and `halftone`. Sizes `sm` (16 px, fits in a line of text), `md` and `lg`, `color`, `speed`, a `label` that screen readers hear (`showLabel` to show it, `decorative` to hide it). It pauses when off screen and shows a still frame under reduced motion and on the server. `state="success"` or `"error"` closes the look into a ring with a check or a cross and reads out `successLabel` or `errorLabel` (LD1–LD4, LD7).
+- `el-button`: `loadingStyle="morph"` closes the button into a round loader while `loading` is set, and `success` opens it again with a check and `successLabel`. The button keeps its box, so nothing beside it moves, and it stays focused through the whole cycle while presses are ignored, so a form cannot be sent twice (LD8).
+- `el-progress-circle`: `variant="liquid"` fills the circle from the bottom up to the value, with a slow wave on top. The ring stays the default (LD5).
+- `el-count-up`: `display="roll"` turns each digit into a column that rolls to its next value, like an odometer. `text` stays the default (LD6).
+- `ElSkeletonGroup` (`el-skeleton-group`, part of `add skeleton`): skeletons inside it share one light band that crosses the whole group in step. `el-shiny-text` gets a `thinking` option with three dots that appear in turn, for the wait before a reply starts streaming (LD9).
+- `ElTour` (`el-tour`, `add tour`): points out parts of a page one step at a time, for a first visit or a new feature. Mark elements with `elTourTarget`, list `el-tour-step`s with a `target`, `title` and `placement`; the target is highlighted and scrolled into view and the card uses the popover's placement. Two-way `open` and `step`, `start()`, `next()`, `back()`, `skip()`, and `finished` and `skipped` outputs (N16).
+- `ElButtonGroup` (`el-button-group`, `add button-group`) and `ElToggle` / `ElToggleGroup` (`el-toggle`, `el-toggle-group`, `add toggle`): split buttons and editor toolbars. The group joins buttons, toggles and a menu trigger into one shape; with `toolbar` it becomes one tab stop with arrow keys, Home and End. `el-toggle` is a native button with `aria-pressed` and `[(pressed)]`; `el-toggle-group` holds one value or several with `multiple` (N8).
+- `el-table` row selection: `selectable` adds a checkbox column, `[(selection)]` holds the ids of the selected rows, Shift + click selects a range, and a bar above the table shows the count and the buttons marked `elTableBulkActions`. `selectionTotal` and `[(allSelected)]` select every row across pages (N13).
+- `el-table` filters and pinned columns: a column with `filter` gets a text, choice, number range or date range control under its header, `[(filters)]` holds them, and `queryChange` sends sort and filters as one object for a server. `tableApplyQuery` applies them in the browser. `pinned="start"` or `"end"` keeps a column in view while the rest scrolls sideways (N14).
+- `el-table` column layout: `resizable` and `reorderable`, with a keyboard way for both (resize handles are focusable separators; the column menu has Move left and Move right). `[(layout)]` is one plain object (`{ order, widths, hidden }`) to save and load, and `moveColumn()`, `resizeColumn()` and `resetLayout()` do the same from code. Resizing does not re-render rows (N15).
+- `el-chart`: `type="area"`, `stacked` bars and areas, and `xType="time"` for dates, with round ticks from seconds to years and gaps for missing days. It stays smooth with 1,000 points (G2).
+- Blocks: whole page parts built from the components, added with `add block/<name>` like a component, with their own section at `/docs/blocks` and previews at phone, tablet and desktop width. Eleven so far: `not-found`, `sign-in`, `sign-up`, `reset-password`, `two-factor` (all four auth pages use signal forms and `el-field`), `sidebar-shell`, `top-nav-shell`, `dashboard`, `settings`, `billing` and `team-members`. The settings pages show placeholders while loading, an error with Try again, and an empty state (L1–L4).
+- `ElMarkdown` (`el-markdown`, `add markdown`): renders markdown from model replies and user text as safe HTML, with its own parser: headings, emphasis, strikethrough, inline code, links, nested and task lists, quotes, fenced code in `el-code-block`, and tables. Raw HTML stays text and only `http`, `https`, `mailto` and relative links survive. `streaming` keeps finished blocks in place and hides unclosed syntax while a reply arrives (AI1).
+- `ElTrace` (`el-trace`, `el-trace-step`, `add trace`): the steps an agent takes, each with a status (pending, running, done, failed), an optional duration, details that open with Enter or Space and render only while open, and nested steps. A summary line folds the list. Status changes are read out once through one polite live region (AI2).
+- `ElReasoning` (`el-reasoning`, `add reasoning`): a model's reasoning while it streams, folded once to "Thought for 12 s" when it ends, unless the reader toggled it. The titles are inputs, so they can be translated. Built on `el-collapsible` (AI3).
+- `ElToolCall` (`el-tool-call`, `add tool-call`): a tool an agent calls, with its state, duration, input (`elToolCallInput`) and output (`elToolCallOutput`). In `awaiting-approval` it asks for Approve or Deny with an optional reason. The buttons are named after the tool, focus moves to the card afterwards, and state changes are read out once (AI4).
+- Docs: a loading states guide at `/docs/loading` with a table that helps pick a loader, a gallery of every look with a copy button for its markup, and advice for each case (LD10).
+- Docs: every page is prerendered to HTML at build time and hydrated in the browser, so it paints about 1.2 s sooner on a throttled phone, link previews show the real page, and unknown addresses return a real 404 (W10).
+- Docs: each page has its own browser tab title, such as `Dialog · NgElemental`. Thanks @jeevanparajuli856.
+- Docs: a new home page that shows the whole design system: live screens next to the heading, a tile for each part (components, motion, charts, blocks, theming, tooling), six working screens in tabs, a theme playground that restyles the page, motion tiles, live block previews, and the CLI and MCP setup (W13).
 
 ### Changed
 
+- CLI: the dark mode hint that `init` prints now shows `provideElTheme({ mode: 'dark' })`.
+- Docs: the CLI command list, `add` output, motion durations, overlay placement and icon bundle size on the site now match the code.
 - `el-menu-item` draws its `shortcut` with `el-kbd`: `mod+x` shows ⌘X on a Mac and Ctrl+X elsewhere, and screen readers hear "Control X" instead of the symbols. `add menu` now brings `kbd` (N10).
-- CLI: `verify` prints a fix that several problems share once, with every reason above it. `--json` still has one entry per problem.
-
-### Changed
-
+- CLI: `verify` prints a fix that several problems share once, with every reason above it. `--json` still has one entry per problem. Thanks @jeevanparajuli856.
 - The calendar inside the date pickers is now its own registry item, `calendar`, with `date.ts`. `add datepicker` adds it; imports in the pickers point at `../calendar/`. Copies of the pickers you already have keep working (N12).
 - Date picker keyboard: Page Up and Page Down keep the day of the month (they jumped to the 1st), Shift with them changes the year, Home and End go to the start and end of the week, and the grid's tab stop starts on the picked day or today. In right to left pages the left and right arrows follow the reading direction (N12).
 
 ### Fixed
 
-- Segmented button: items rendered with `@for` no longer throw `NG0950: Input "value" is required but no value is available yet`. The error stopped the page from rendering, so on the Motion, Fonts, Tilt and Split Text docs pages the preview's Replay button and options were blank, Split Text showed nothing and Tilt did not follow the mouse
+- Segmented button: items rendered with `@for` no longer throw `NG0950: Input "value" is required but no value is available yet`. The error stopped the page from rendering, so on the Motion, Fonts, Tilt and Split Text docs pages the preview's Replay button and options were blank, Split Text showed nothing and Tilt did not follow the mouse.
+- `el-otp-input` and `el-tag-input` no longer throw `Cannot read properties of null` with `[(ngModel)]` or after `reset()` on a nullable `FormControl`. Number, password, one-time code, tag and rating inputs now have tests with all three kinds of forms (F6).
+- Tree: Tab reaches the tree when the first item is disabled, type-ahead and `*` work, rows from `nodes` have `aria-setsize` and `aria-posinset`, and a virtual tree scrolls to a row reached with End, Home or type-ahead (Q5).
+- Carousel: slides have a role and a name ("1 of 3"), slide changes are announced, focus inside stops autoplay until the resume button is pressed, and reduced motion from `provideElMotion` stops autoplay and hides the pause button (Q5).
+- Table: sort buttons are named by their header, only the sorted column has `aria-sort`, expand buttons name their row ("Expand row Ada Lovelace"), virtual tables report the full row count, and loading and empty results are announced (Q5).
+- Table resize handles always report a width, code block marked lines keep 4.5:1 contrast, and the calendar's month and year buttons are named by what they show ("March, choose month"), which also fixes the date picker (W10).
 
 ## [2.0.0] - 2026-12-23
 
