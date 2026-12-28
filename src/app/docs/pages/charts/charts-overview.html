@@ -58,6 +58,16 @@
                   [size]="96"
                 />
               }
+              @case ('charts/scatter') {
+                <el-scatter-chart
+                  class="docs-charts__chart"
+                  label="Response time against load, sample data"
+                  xLabel="Load (requests/s)"
+                  yLabel="Response time (ms)"
+                  [series]="latency"
+                  [height]="140"
+                />
+              }
             }
           </div>
           <a class="docs-charts__link" [routerLink]="chart.path">{{ chart.label }}</a>

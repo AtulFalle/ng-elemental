@@ -1,0 +1,148 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Scatter Chart</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Points on two value axes, to show how two measures relate. Give points a
+      size to draw bubbles. For values over categories or time, use
+      <a routerLink="/docs/charts/chart">Chart</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-scatter-chart
+      style="inline-size: 100%"
+      label="Price against rating, sample data"
+      xLabel="Price (EUR)"
+      yLabel="Rating"
+      [series]="products"
+    />
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Copies <code>charts/scatter</code> and the shared
+            <code>charts/core</code>, for the scales, the legend, the tooltip
+            and the table. No other chart is copied.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the theme and the shared chart files.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass one or more series of points. Name the axes with
+      <code>xLabel</code> and <code>yLabel</code>; give a point a
+      <code>label</code> to head its tooltip and its table row.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="bubbles">Bubbles and the table</h2>
+    <p class="docs-page__section-lead">
+      A <code>size</code> on a point turns it into a bubble whose area follows
+      the size, between the radii in <code>bubbleRange</code>. Bigger bubbles
+      are drawn first, so small ones stay on top. <code>showTable</code> shows
+      the data table that screen readers always get.
+    </p>
+    <app-docs-example [code]="bubbleCode">
+      <el-scatter-chart
+        style="inline-size: 100%"
+        label="Open deals, sample data"
+        xLabel="Value (k EUR)"
+        yLabel="Chance to close"
+        sizeLabel="Seats"
+        [series]="deals"
+        [yFormat]="percent"
+        showTable
+      />
+    </app-docs-example>
+  </section>
+
+  <p class="docs-page__not-supported">
+    Not supported yet: zoom, clicking a point, a log scale, and mirroring the
+    axes right to left (the x axis grows to the right in every direction).
+  </p>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-scatter-chart inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host is a <code>figure</code> named by <code>label</code>. The
+        drawing is <code>aria-hidden</code>; the plot is one tab stop, a
+        <code>group</code> described by a summary such as "7 points in 2
+        series. Price (EUR) from 24 to 149, Rating from 3.9 to 4.7."
+      </li>
+      <li>
+        On focus the leftmost point is selected. Left and Right step through
+        the points by x, Up and Down jump to the nearest point of the previous
+        or next series, Home and End go to the first and last, Escape lets go.
+        Each step is announced, for example "Desk lamps, Arc: Price (EUR) 24,
+        Rating 3.9. 1 of 7."
+      </li>
+      <li>
+        Every point is also a row in a data table, hidden on screen unless
+        <code>showTable</code> is set.
+      </li>
+      <li>
+        The pointer picks the point whose edge is nearest, within 24 pixels.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Series: <code>--el-color-chart-1</code> to
+        <code>--el-color-chart-8</code>, in order
+      </li>
+      <li>Grid: <code>--el-color-outline-variant</code></li>
+      <li>
+        Text: <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+    </ul>
+  </section>
+</article>
