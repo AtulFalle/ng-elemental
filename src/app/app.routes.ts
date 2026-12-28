@@ -501,6 +501,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/timeline-doc').then((m) => m.TimelineDocPage),
       },
       {
+        path: 'components/trace',
+        loadComponent: () =>
+          import('./docs/pages/trace-doc').then((m) => m.TraceDocPage),
+      },
+      {
         path: 'components/infinite-scroll',
         loadComponent: () =>
           import('./docs/pages/infinite-scroll-doc').then(

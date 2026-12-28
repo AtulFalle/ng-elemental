@@ -1,0 +1,277 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Trace</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      The steps an agent takes, in order, with a status for each. Readers
+      follow what it is doing and open a step for its query or result. Use
+      Timeline for events that already happened to a record.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__full">
+      <el-trace ariaLabel="Agent steps">
+        <el-trace-step
+          label="Read ticket #4821"
+          description="Maya Lindqvist: charged twice for INV-2041"
+          [icon]="icons.file"
+          [duration]="420"
+        />
+        <el-trace-step
+          label="Search charges for order 4821"
+          [icon]="icons.db"
+          [duration]="1400"
+          [open]="true"
+        >
+          <ng-template elTraceStepDetail>
+            <el-code-block
+              language="sql"
+              [code]="query"
+              [highlighter]="highlighter"
+            />
+          </ng-template>
+        </el-trace-step>
+        <el-trace-step
+          label="Check the refund policy"
+          [icon]="icons.search"
+          status="running"
+        />
+        <el-trace-step label="Refund the second charge" status="pending" />
+      </el-trace>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            It brings <code>icon</code>, <code>loader</code>,
+            <code>shiny-text</code> and <code>motion</code>.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the imports at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      One <code>el-trace-step</code> per step. A step is
+      <code>done</code> unless you set <code>status</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="follow-a-run">Follow a run as it happens</h2>
+    <p class="docs-page__section-lead">
+      Change each step's <code>status</code> as events arrive. Each change is
+      read out once, such as "Search charges for order 4821: Done", through one
+      polite live region. Steps that are already there when the page loads are
+      not read out.
+    </p>
+    <app-docs-example [code]="liveCode">
+      <div class="docs-stack docs-page__full">
+        <div class="docs-row">
+          <el-button size="sm" (click)="startRun()" [disabled]="running()"
+            >Run the agent</el-button
+          >
+        </div>
+        <el-trace ariaLabel="Agent steps">
+          @for (step of run(); track step.label) {
+          <el-trace-step
+            [label]="step.label"
+            [status]="step.status"
+            [duration]="step.duration"
+          />
+          }
+        </el-trace>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="fold-behind-a-summary">Fold the steps behind a summary</h2>
+    <p class="docs-page__section-lead">
+      With <code>summary</code>, the list folds behind one line that opens it.
+      Folded steps are not rendered, so a run of a thousand steps costs one
+      line until the reader opens it.
+    </p>
+    <app-docs-example [code]="summaryCode">
+      <div class="docs-page__full">
+        <el-trace
+          summary="Ran 4 steps in 4 s"
+          [collapsed]="folded()"
+          (collapsedChange)="folded.set($event)"
+        >
+          <el-trace-step label="Read ticket #4821" [duration]="600" />
+          <el-trace-step label="Search charges for order 4821" [duration]="1400" />
+          <el-trace-step label="Check the refund policy" [duration]="1100" />
+          <el-trace-step label="Refund the second charge" [duration]="900" />
+        </el-trace>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="nested-steps">Open a step into its own steps</h2>
+    <p class="docs-page__section-lead">
+      An <code>elTraceStepDetail</code> template holds what the step opens to:
+      text, <code>el-code-block</code>, a markdown reply, or an
+      <code>el-trace</code> of smaller steps. The template renders only while
+      the step is open.
+    </p>
+    <app-docs-example [code]="nestedCode">
+      <div class="docs-page__full">
+        <el-trace ariaLabel="Agent steps">
+          <el-trace-step
+            label="Looked through 3 sources"
+            [icon]="icons.search"
+            [duration]="5200"
+            [open]="true"
+          >
+            <ng-template elTraceStepDetail>
+              <el-trace ariaLabel="Sources">
+                <el-trace-step label="Billing history" [duration]="1800" />
+                <el-trace-step
+                  label="Refund policy, section 4"
+                  [duration]="2100"
+                  [open]="true"
+                >
+                  <ng-template elTraceStepDetail>
+                    <p>{{ policy }}</p>
+                  </ng-template>
+                </el-trace-step>
+                <el-trace-step
+                  label="Card network rules"
+                  status="error"
+                  description="The page timed out after 10 s"
+                />
+              </el-trace>
+            </ng-template>
+          </el-trace-step>
+          <el-trace-step
+            label="Write the reply"
+            [icon]="icons.send"
+            status="running"
+          />
+        </el-trace>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="actions">Link a step or open more</h2>
+    <p class="docs-page__section-lead">
+      Content inside a step sits after its label: a link to a page, or a button
+      that opens a dialog, sheet or popover with the full log.
+    </p>
+    <app-docs-example [code]="actionsCode">
+      <div class="docs-page__full">
+        <el-trace ariaLabel="Agent steps">
+          <el-trace-step
+            label="Ran the test suite"
+            status="error"
+            description="3 of 214 tests failed"
+            [duration]="48000"
+          >
+            <el-button size="sm" variant="ghost">Open log</el-button>
+          </el-trace-step>
+          <el-trace-step label="Opened pull request #312">
+            <a href="https://github.com/AtulFalle/ng-elemental/pulls">View</a>
+          </el-trace-step>
+        </el-trace>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a horizontal layout, and timestamps per step (use
+      <code>description</code>).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-trace inputs</h3>
+    <app-props-table [props]="traceProps" />
+    <h3>el-trace-step inputs</h3>
+    <app-props-table [props]="stepProps" />
+    <h3>Templates and content</h3>
+    <p>
+      <code>&lt;ng-template elTraceStepDetail&gt;</code> inside a step: what it
+      opens to. Other content inside a step: shown after its label.
+      <code>formatTraceDuration(ms)</code> returns the duration text the step
+      shows.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The trace is a list (<code>role="list"</code>) named by
+        <code>ariaLabel</code>; each step is a list item.
+      </li>
+      <li>
+        A step with detail is a button with <code>aria-expanded</code>. Enter
+        or Space toggles it and focus stays on it. Its name ends in the status:
+        "Search charges, Running".
+      </li>
+      <li>
+        Status changes are read out once through a polite live region in the
+        outermost trace, not on every render.
+      </li>
+      <li>
+        Under reduced motion the running label does not shimmer. Status is
+        still shown by the marker and, for running and failed steps, a word.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Markers: <code>--el-color-success</code> (done),
+        <code>--el-color-error</code> and
+        <code>--el-color-error-container</code> (failed),
+        <code>--el-color-outline</code> (pending)
+      </li>
+      <li>
+        Lines and text: <code>--el-color-outline-variant</code>,
+        <code>--el-color-on-surface-variant</code>,
+        <code>--el-font-sans</code>
+      </li>
+      <li>
+        Motion: <code>--el-duration-fast</code>,
+        <code>--el-ease-standard</code> for the chevron
+      </li>
+    </ul>
+  </section>
+</article>

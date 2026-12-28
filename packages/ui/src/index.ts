@@ -398,6 +398,19 @@ export {
   type ElTimelineItemTone,
 } from './lib/timeline/timeline-item';
 export {
+  ElTrace,
+  EL_TRACE,
+  EL_TRACE_STATUS_LABELS,
+  type ElTraceContext,
+  type ElTraceStatus,
+  type ElTraceStatusLabels,
+} from './lib/trace/trace';
+export {
+  ElTraceStep,
+  ElTraceStepDetail,
+  formatTraceDuration,
+} from './lib/trace/trace-step';
+export {
   ElSortableList,
   ElSortableItem,
   ElSortableGroup,

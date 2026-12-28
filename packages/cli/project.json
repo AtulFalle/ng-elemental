@@ -540,6 +540,21 @@
             "output": "registry/timeline"
           },
           {
+            "glob": "trace.{ts,html,scss}",
+            "input": "packages/ui/src/lib/trace",
+            "output": "registry/trace"
+          },
+          {
+            "glob": "trace-step.{ts,html,scss}",
+            "input": "packages/ui/src/lib/trace",
+            "output": "registry/trace"
+          },
+          {
+            "glob": "trace.token.ts",
+            "input": "packages/ui/src/lib/trace",
+            "output": "registry/trace"
+          },
+          {
             "glob": "infinite-scroll.ts",
             "input": "packages/ui/src/lib/infinite-scroll",
             "output": "registry/infinite-scroll"
