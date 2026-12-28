@@ -1364,6 +1364,7 @@ export class ElChart {
     if (!plot) {
       return;
     }
+    this.checkDirection();
     const width = plot.clientWidth;
     if (width > 0 && width !== this.width()) {
       this.width.set(width);
@@ -1414,7 +1415,16 @@ export class ElChart {
     }
   }
 
+  /** Reads the layout direction again, so the axis names follow a change of `dir`. */
+  private checkDirection(): void {
+    const rtl = this.isRtl(this.host.nativeElement);
+    if (rtl !== this.rtl()) {
+      this.rtl.set(rtl);
+    }
+  }
+
   protected onFocus(): void {
+    this.checkDirection();
     this.focused = true;
     if (this.active() === null && !this.empty()) {
       this.active.set(0);
