@@ -90,7 +90,9 @@
       Set <code>streaming</code> while the text arrives and add each chunk to
       the same message. It shows three dots until there is text, then a caret at
       the end. The list follows the text as it grows. The message is read out
-      once, when <code>streaming</code> turns false.
+      once, when <code>streaming</code> turns false. Model replies are usually
+      markdown: render them with
+      <a href="/docs/components/markdown">el-markdown</a>, as this reply does.
     </p>
     <app-docs-example [code]="streamCode">
       <div class="docs-stack docs-page__full">
@@ -113,7 +115,12 @@
           >
             @if (!message.mine) {
             <el-avatar elChatMessageAvatar initials="DO" size="sm" />
-            } {{ message.text }}
+            } @if (!message.mine) {
+            <el-markdown
+              [source]="message.text"
+              [streaming]="!!message.streaming"
+            />
+            } @else { {{ message.text }} }
           </el-chat-message>
           }
         </el-chat-list>

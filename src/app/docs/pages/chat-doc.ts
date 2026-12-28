@@ -27,6 +27,7 @@ import { ElAttachmentDescription } from '@ng-elemental/ui/attachment/attachment-
 import { ElAttachmentMedia } from '@ng-elemental/ui/attachment/attachment-media';
 import { ElAttachmentTitle } from '@ng-elemental/ui/attachment/attachment-title';
 import { ElIcon } from '@ng-elemental/ui/icon/icon';
+import { ElMarkdown } from '@ng-elemental/ui/markdown/markdown';
 import { elIconCopy, elIconFileText } from '@ng-elemental/ui/icon/icons';
 import {
   ElSegmentedButton,
@@ -82,6 +83,14 @@ const TICKET: readonly Message[] = [
 const REPLY =
   'Refunds usually reach your card in 5 to 10 business days. You will get an email with the refund receipt today, and the corrected invoice is attached to ticket #4821.';
 
+/** The streamed reply under "Stream a reply", written in markdown as a model would. */
+const MARKDOWN_REPLY = `I refunded the second charge of **€49.00** for invoice INV-2041.
+
+- It reaches your card in *5 to 10 business days*.
+- The refund receipt is emailed to you today.
+
+The corrected invoice is attached to ticket \`#4821\`.`;
+
 const AGENT_LINES = [
   'I have added a note so this does not happen on your next renewal.',
   'The corrected invoice now reads Lindqvist Design AB.',
@@ -107,6 +116,7 @@ function history(count: number): Message[] {
   selector: 'app-chat-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ElMarkdown,
     ElChatInput,
     ElChatInputAttachments,
     ElAttachment,
@@ -217,11 +227,11 @@ export class ChatDocPage {
     let length = 0;
     const step = () => {
       length += 5;
-      const done = length >= REPLY.length;
+      const done = length >= MARKDOWN_REPLY.length;
       this.streamed.update((list) =>
         list.map((m) =>
           m.id === id
-            ? { ...m, text: REPLY.slice(0, length), streaming: !done }
+            ? { ...m, text: MARKDOWN_REPLY.slice(0, length), streaming: !done }
             : m,
         ),
       );
@@ -499,7 +509,7 @@ import { ElChatInput } from './ui/chat/chat-input';`;
   ];
 
   protected readonly streamCode = `<el-chat-message sender="Daniel Okafor" time="09:18" [streaming]="reply().streaming">
-  {{ reply().text }}
+  <el-markdown [source]="reply().text" [streaming]="reply().streaming" />
 </el-chat-message>
 
 // component: append each chunk to the same message

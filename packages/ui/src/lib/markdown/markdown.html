@@ -1,0 +1,255 @@
+<ng-container
+  [ngTemplateOutlet]="blocksTpl"
+  [ngTemplateOutletContext]="{ $implicit: blocks(), tight: false }"
+/>
+
+<ng-template #blocksTpl let-list let-tight="tight">
+  @for (block of asBlocks(list); track $index) {
+  @switch (block.type) {
+  @case ('heading') {
+  @if (block.type === 'heading') {
+  @switch (block.level) {
+  @case (1) {
+  <h1 class="el-markdown__heading el-markdown__heading--1">
+    <ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: block.children }"
+    />
+  </h1>
+  }
+  @case (2) {
+  <h2 class="el-markdown__heading el-markdown__heading--2">
+    <ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: block.children }"
+    />
+  </h2>
+  }
+  @case (3) {
+  <h3 class="el-markdown__heading el-markdown__heading--3">
+    <ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: block.children }"
+    />
+  </h3>
+  }
+  @case (4) {
+  <h4 class="el-markdown__heading el-markdown__heading--4">
+    <ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: block.children }"
+    />
+  </h4>
+  }
+  @case (5) {
+  <h5 class="el-markdown__heading el-markdown__heading--5">
+    <ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: block.children }"
+    />
+  </h5>
+  }
+  @default {
+  <h6 class="el-markdown__heading el-markdown__heading--6">
+    <ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: block.children }"
+    />
+  </h6>
+  }
+  }
+  }
+  }
+  @case ('paragraph') {
+  @if (block.type === 'paragraph') {
+  @if (tight) {
+  <ng-container
+    [ngTemplateOutlet]="inlineTpl"
+    [ngTemplateOutletContext]="{ $implicit: block.children }"
+  />
+  } @else {
+  <p class="el-markdown__paragraph">
+    <ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: block.children }"
+    />
+  </p>
+  }
+  }
+  }
+  @case ('code') {
+  @if (block.type === 'code') {
+  <el-code-block
+    class="el-markdown__code-block"
+    [code]="block.code"
+    [language]="block.language"
+    [highlighter]="highlighter()"
+    [ariaLabel]="block.language ? block.language + ' code' : ''"
+  />
+  }
+  }
+  @case ('quote') {
+  @if (block.type === 'quote') {
+  <blockquote class="el-markdown__quote">
+    <ng-container
+      [ngTemplateOutlet]="blocksTpl"
+      [ngTemplateOutletContext]="{ $implicit: block.children, tight: false }"
+    />
+  </blockquote>
+  }
+  }
+  @case ('list') {
+  @if (block.type === 'list') {
+  @if (block.ordered) {
+  <ol
+    class="el-markdown__list el-markdown__list--ordered"
+    [attr.start]="block.start !== 1 ? block.start : null"
+  >
+    @for (item of block.items; track $index) {
+    <li
+      class="el-markdown__item"
+      [class.el-markdown__item--task]="item.checked !== null"
+    >
+      @if (item.checked !== null) {
+      <input
+        class="el-markdown__check"
+        type="checkbox"
+        disabled
+        [checked]="item.checked"
+      />
+      }
+      <ng-container
+        [ngTemplateOutlet]="blocksTpl"
+        [ngTemplateOutletContext]="{
+          $implicit: item.children,
+          tight: block.tight
+        }"
+      />
+    </li>
+    }
+  </ol>
+  } @else {
+  <ul
+    class="el-markdown__list"
+    [class.el-markdown__list--tasks]="block.items[0]?.checked !== null"
+  >
+    @for (item of block.items; track $index) {
+    <li
+      class="el-markdown__item"
+      [class.el-markdown__item--task]="item.checked !== null"
+    >
+      @if (item.checked !== null) {
+      <input
+        class="el-markdown__check"
+        type="checkbox"
+        disabled
+        [checked]="item.checked"
+      />
+      }
+      <ng-container
+        [ngTemplateOutlet]="blocksTpl"
+        [ngTemplateOutletContext]="{
+          $implicit: item.children,
+          tight: block.tight
+        }"
+      />
+    </li>
+    }
+  </ul>
+  }
+  }
+  }
+  @case ('table') {
+  @if (block.type === 'table') {
+  <div class="el-markdown__table-wrap" role="group" aria-label="Table">
+    <table class="el-markdown__table">
+      <thead>
+        <tr>
+          @for (cell of block.head; track $index) {
+          <th
+            class="el-markdown__cell el-markdown__cell--head"
+            scope="col"
+            [style.text-align]="block.align[$index] || null"
+          >
+            <ng-container
+              [ngTemplateOutlet]="inlineTpl"
+              [ngTemplateOutletContext]="{ $implicit: cell }"
+            />
+          </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of block.rows; track $index) {
+        <tr>
+          @for (cell of row; track $index) {
+          <td
+            class="el-markdown__cell"
+            [style.text-align]="block.align[$index] || null"
+          >
+            <ng-container
+              [ngTemplateOutlet]="inlineTpl"
+              [ngTemplateOutletContext]="{ $implicit: cell }"
+            />
+          </td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+  }
+  @case ('rule') {
+  <hr class="el-markdown__rule" />
+  }
+  }
+  }
+</ng-template>
+
+<ng-template #inlineTpl let-nodes>
+  @for (node of asInline(nodes); track $index) {
+  @switch (node.type) {
+  @case ('text') {
+  @if (node.type === 'text') {{{ node.text }}}
+  }
+  @case ('code') {
+  @if (node.type === 'code') {<code class="el-markdown__code">{{ node.text }}</code>}
+  }
+  @case ('break') {<br />}
+  @case ('strong') {
+  @if (node.type === 'strong') {<strong class="el-markdown__strong"
+    ><ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+  /></strong>}
+  }
+  @case ('em') {
+  @if (node.type === 'em') {<em class="el-markdown__em"
+    ><ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+  /></em>}
+  }
+  @case ('del') {
+  @if (node.type === 'del') {<del class="el-markdown__del"
+    ><ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+  /></del>}
+  }
+  @case ('link') {
+  @if (node.type === 'link') {<a
+    class="el-markdown__link"
+    [href]="node.href"
+    rel="noopener noreferrer"
+    [attr.title]="node.title || null"
+    [attr.target]="linkTarget() || null"
+    ><ng-container
+      [ngTemplateOutlet]="inlineTpl"
+      [ngTemplateOutletContext]="{ $implicit: node.children }"
+  /></a>}
+  }
+  }
+  }
+</ng-template>
