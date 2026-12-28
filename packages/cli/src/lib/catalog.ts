@@ -23,6 +23,7 @@ export interface CatalogEntry {
 
 export interface CatalogQuery {
   readonly kind?: ComponentKind;
+  readonly category?: ComponentCategory;
 }
 
 export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
@@ -564,6 +565,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['button', 'icon'],
     npmDependencies: [],
     docsPath: '/components/code-block',
+    category: 'components',
+  },
+  {
+    name: 'markdown',
+    kind: 'component',
+    title: 'Markdown',
+    description:
+      'Renders markdown as safe HTML, for model replies and text people write. Its own parser, no package: headings, paragraphs, emphasis, strikethrough, inline code, links, nested and task lists, quotes, fenced code (el-code-block) and tables. Raw HTML shows as text; links keep only http, https, mailto and relative URLs and get rel="noopener noreferrer". streaming keeps finished blocks in place as text arrives and hides an open ** or a half-written table. Renders on the server.',
+    keywords: ['markdown', 'md', 'commonmark', 'gfm', 'rich text', 'chat reply', 'llm', 'agent', 'streaming', 'render'],
+    selectors: ['el-markdown'],
+    classNames: ['ElMarkdown'],
+    usage: '<el-markdown [source]="reply().text" [streaming]="reply().streaming" />',
+    registryDependencies: ['code-block'],
+    npmDependencies: [],
+    docsPath: '/components/markdown',
     category: 'components',
   },
   {
@@ -2443,8 +2459,10 @@ function levenshteinDistance(a: string, b: string): number {
 }
 
 export function listCatalog(query: CatalogQuery = {}): CatalogEntry[] {
-  return COMPONENT_CATALOG.filter((entry) => !query.kind || entry.kind === query.kind).map(
-    (entry) => entry,
+  return COMPONENT_CATALOG.filter(
+    (entry) =>
+      (!query.kind || entry.kind === query.kind) &&
+      (!query.category || entry.category === query.category),
   );
 }
 

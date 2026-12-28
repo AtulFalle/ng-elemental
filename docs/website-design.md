@@ -3,6 +3,9 @@
 How the docs site at ng-elemental.co.in should look, read, and be built. Every pull request that changes the website
 follows this file. If a PR needs to break a rule, change this file in the same PR and say why.
 
+The `ng-elemental-website` skill in `.claude/skills/` turns these rules into a build process and a review checklist
+that coding agents load for website work; keep the two in step.
+
 The short version: the site is a reference manual for people who are about to paste our code into their app. It
 should feel like a well-kept README with live examples, not a product launch page. Show real code and real
 components, say exactly what they do, and remove everything that is only there to look busy.
