@@ -271,6 +271,7 @@ export {
   type ElMarkdownListItem,
   type ElMarkdownParseOptions,
 } from './lib/markdown/markdown';
+export { ElReasoning, elReasoningDoneLabel } from './lib/reasoning/reasoning';
 export { ElCard, type ElCardAppearance, type ElCardSize } from './lib/card/card';
 export {
   ElStat,

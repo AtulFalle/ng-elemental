@@ -583,6 +583,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'reasoning',
+    kind: 'component',
+    title: 'Reasoning',
+    description:
+      'Shows the model\'s reasoning while it streams, then folds away so the answer stays in front. Open with a shimmering "Thinking" title while streaming; when streaming turns false it folds once to "Thought for 12 s", unless the reader opened or closed it on purpose. Built on el-collapsible, so the reader can open it again. Titles are inputs for translation. Screen readers hear the title and state, not each streamed word.',
+    keywords: ['reasoning', 'thinking', 'thoughts', 'chain of thought', 'ai', 'agent', 'llm', 'collapsible', 'streaming'],
+    selectors: ['el-reasoning'],
+    classNames: ['ElReasoning'],
+    usage: `<el-reasoning [streaming]="thinking()" [duration]="seconds()">
+  <el-markdown [source]="reasoning()" [streaming]="thinking()" />
+</el-reasoning>`,
+    registryDependencies: ['collapsible', 'icon', 'shiny-text', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/reasoning',
+    category: 'components',
+  },
+  {
     name: 'card',
     kind: 'component',
     title: 'Card',

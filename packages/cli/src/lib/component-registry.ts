@@ -233,6 +233,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['markdown', 'markdown-parse'],
   },
   {
+    name: 'reasoning',
+    assetGlobs: ['reasoning.{ts,html,scss}'],
+    requiredBasenames: ['reasoning'],
+  },
+  {
     name: 'card',
     assetGlobs: ['card.{ts,html,scss}'],
     requiredBasenames: ['card'],
