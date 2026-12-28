@@ -153,6 +153,37 @@
   </section>
 
   <section>
+    <h2 id="interaction">Switch series off, and pick a point</h2>
+    <p class="docs-page__section-lead">
+      The legend items are buttons: press one to hide its series, and the
+      axis rescales to what is left. <code>hiddenSeries</code> holds the hidden
+      keys and works with <code>[(hiddenSeries)]</code>. Click a bar, or press
+      <kbd>Enter</kbd> on the focused chart, and <code>pointClick</code> says
+      which one.
+    </p>
+    <app-docs-example [code]="interactionCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Paid and overdue invoices, January to June"
+          [data]="firstHalf"
+          [series]="paidAndOverdue"
+          xKey="month"
+          xLabel="Month"
+          [valueFormat]="euro"
+          [(hiddenSeries)]="hidden"
+          (pointClick)="picked.set($event)"
+        />
+        <p class="docs-page__section-lead" aria-live="polite">
+          @if (picked(); as point) { {{ point.x }}, {{ point.key }}:
+          {{ point.value === null ? 'no value' : euro(point.value) }} } @else {
+          Click a bar or press Enter on the chart. } Hidden: {{
+          hidden().length ? hidden().join(', ') : 'none' }}.
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="two-axes">Revenue bars with a margin line on its own axis</h2>
     <p class="docs-page__section-lead">
       A series can set its own <code>type</code>, so bars and a line share one
@@ -460,6 +491,23 @@
     <h2 id="api">API</h2>
     <h3>el-chart inputs</h3>
     <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <ul>
+      <li>
+        <code>pointClick</code> (<code>&#123; key, index, x, value &#125;</code>): a
+        point or bar was clicked or tapped, or chosen with <kbd>Enter</kbd> or
+        <kbd>Space</kbd>. <code>x</code> is the row's value under
+        <code>xKey</code>; <code>value</code> is null when the row has none.
+      </li>
+      <li>
+        <code>legendClick</code> (<code>&#123; key, hidden &#125;</code>): a legend
+        button was pressed, and whether its series is now hidden.
+      </li>
+      <li>
+        <code>hiddenSeriesChange</code>: the new list of hidden keys, for
+        <code>[(hiddenSeries)]</code>.
+      </li>
+    </ul>
     <p>
       The legend, tooltip and table, and the functions in <code>scale.ts</code>,
       come from <code>charts/core</code>; their inputs are on
@@ -511,6 +559,17 @@
         text next to the plot.
       </li>
       <li>
+        Legend items are buttons with <code>aria-pressed</code>: pressed while
+        the series is shown. Hovering or focusing one dims the other series,
+        and so does pointing at a series in the plot. Switched-off series are
+        left out of the plot, the tooltip, the table and the announcements, and
+        the y axes rescale.
+      </li>
+      <li>
+        On touch screens a tap shows the tooltip for that category and it
+        stays when the finger lifts. A tap anywhere outside the chart hides it.
+      </li>
+      <li>
         Value labels are <code>aria-hidden</code> like the drawing; the
         announcements and the table carry the same values. Labels inside a bar
         sit on a chip in the surface colour, so they keep their contrast on
@@ -532,11 +591,21 @@
       <tbody>
         <tr>
           <td><kbd>→</kbd> / <kbd>←</kbd></td>
-          <td>Next or previous category, stopping at the ends.</td>
+          <td>
+            Next or previous category, stopping at the ends. With horizontal
+            bars, the next or previous series.
+          </td>
         </tr>
         <tr>
           <td><kbd>↓</kbd> / <kbd>↑</kbd></td>
-          <td>With horizontal bars, the next or previous bar.</td>
+          <td>
+            Next or previous series: the others dim and only its value is
+            announced. With horizontal bars, the next or previous bar.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+          <td>Emits <code>pointClick</code> for the point, or the first series with a value in that row.</td>
         </tr>
         <tr>
           <td><kbd>Home</kbd> / <kbd>End</kbd></td>
@@ -544,7 +613,10 @@
         </tr>
         <tr>
           <td><kbd>Esc</kbd></td>
-          <td>Hides the tooltip. An arrow key brings it back.</td>
+          <td>
+            Hides the tooltip and stops singling out a series. An arrow key
+            brings the tooltip back.
+          </td>
         </tr>
       </tbody>
     </table>

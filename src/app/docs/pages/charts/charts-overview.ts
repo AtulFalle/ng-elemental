@@ -90,10 +90,17 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
   protected readonly legendProps: PropDefinition[] = [
     {
       name: 'items',
-      type: "{ label: string; color: string; marker?: 'square' | 'line' }[]",
+      type: "{ label: string; color: string; marker?: 'square' | 'line'; hidden?: boolean }[]",
       default: 'required',
       description:
-        'Series names and colours, in order. An item\'s marker overrides the legend\'s, for charts that mix bars and lines.',
+        'Series names and colours, in order. An item\'s marker overrides the legend\'s, for charts that mix bars and lines. hidden draws the item as switched off.',
+    },
+    {
+      name: 'toggleable',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Makes each item a button with aria-pressed. Emits itemToggle with the item\'s index when pressed, and itemHover with the index on hover or focus (null when it leaves).',
     },
     {
       name: 'marker',

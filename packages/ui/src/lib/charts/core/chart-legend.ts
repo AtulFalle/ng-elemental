@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 /** One entry in a chart legend. */
 export interface ElChartLegendItem {
@@ -7,6 +7,8 @@ export interface ElChartLegendItem {
   readonly color: string;
   /** This item's marker, when series of one chart are drawn differently. Defaults to the legend's `marker`. */
   readonly marker?: ElChartLegendMarker;
+  /** Drawn as switched off, when the legend toggles series. */
+  readonly hidden?: boolean;
 }
 
 /** `square` for bars and slices, `line` for lines. */
@@ -28,4 +30,10 @@ export class ElChartLegend {
   readonly marker = input<ElChartLegendMarker>('square');
   /** Accessible name of the list. */
   readonly ariaLabel = input('Legend');
+  /** Makes each item a button that switches its series on and off, with `aria-pressed`. */
+  readonly toggleable = input(false, { transform: booleanAttribute });
+  /** Index of the item pressed. */
+  readonly itemToggle = output<number>();
+  /** Index of the item under the pointer or focused, or null when it leaves. */
+  readonly itemHover = output<number | null>();
 }

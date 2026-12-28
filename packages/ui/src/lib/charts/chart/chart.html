@@ -3,6 +3,9 @@
   class="el-chart__legend"
   [items]="legendItems()"
   [marker]="type() === 'line' ? 'line' : 'square'"
+  [toggleable]="legendToggle()"
+  (itemToggle)="onLegendToggle($event)"
+  (itemHover)="onLegendHover($event)"
 />
 } @if (empty()) {
 <div class="el-chart__empty">{{ emptyText() }}</div>
@@ -45,7 +48,8 @@
     [attr.aria-describedby]="hintId"
     (pointerdown)="onPointer($event)"
     (pointermove)="onPointer($event)"
-    (pointerleave)="onPointerLeave()"
+    (pointerleave)="onPointerLeave($event)"
+    (click)="onClick($event)"
     (focus)="onFocus()"
     (blur)="onBlur()"
     (keydown)="onKeydown($event)"
@@ -133,7 +137,15 @@
         [attr.y2]="baseline()"
       />
       }
-      @for (mark of orderedMarks(); track mark.key) { @if (mark.type === 'bar') {
+      @for (mark of orderedMarks(); track mark.key) {
+      <g
+        class="el-chart__series"
+        [class.el-chart__series--dim]="emphasised() !== null && emphasised() !== mark.key"
+        [attr.data-series]="mark.key"
+        (pointerenter)="onSeriesHover(mark.key)"
+        (pointerleave)="onSeriesHover(null)"
+      >
+      @if (mark.type === 'bar') {
       <path class="el-chart__bar" [attr.d]="mark.d" [attr.fill]="mark.color" />
       @if (mark.dim) {
       <path
@@ -161,7 +173,9 @@
         [attr.d]="mark.d"
         [attr.stroke]="mark.color"
       />
-      } } @for (dot of staticDots(); track dot.id) {
+      }
+      </g>
+      } @for (dot of staticDots(); track dot.id) {
       <circle
         class="el-chart__dot"
         [attr.r]="dotSize()"
@@ -270,13 +284,13 @@
 </div>
 @if (horizontal()) {
 <span class="el-chart__sr-only" [id]="hintId"
-  >Up and down arrow keys move between bars. Home and End go to the first and
-  last.</span
+  >Up and down arrow keys move between bars, left and right between series.
+  Home and End go to the first and last. Enter chooses the bar.</span
 >
 } @else {
 <span class="el-chart__sr-only" [id]="hintId"
-  >Left and right arrow keys move between points. Home and End go to the first
-  and last.</span
+  >Left and right arrow keys move between points, up and down between series.
+  Home and End go to the first and last. Enter chooses the point.</span
 >
 }
 <div class="el-chart__sr-only" aria-live="polite">{{ announcement() }}</div>

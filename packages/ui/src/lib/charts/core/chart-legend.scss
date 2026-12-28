@@ -25,8 +25,41 @@
     overflow-wrap: anywhere;
   }
 
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    min-width: 0;
+    margin: calc(var(--el-space-1) * -1) calc(var(--el-space-2) * -1);
+    padding: var(--el-space-1) var(--el-space-2);
+    border: 0;
+    border-radius: var(--el-radius-xs);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 0;
+    }
+  }
+
+  // A series switched off: the marker is an outline and the name is struck through.
+  &__item--hidden {
+    color: var(--el-color-on-surface-variant);
+    text-decoration: line-through;
+  }
+
   &__marker {
     flex: none;
+    box-sizing: border-box;
+    border: 1.5px solid transparent;
     width: 0.625rem;
     height: 0.625rem;
     border-radius: 2px;
@@ -35,6 +68,7 @@
     &--line {
       width: 1rem;
       height: 2px;
+      border-width: 1px 0;
       border-radius: 1px;
     }
   }

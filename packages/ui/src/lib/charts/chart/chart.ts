@@ -10,6 +10,8 @@ import {
   inject,
   input,
   LOCALE_ID,
+  model,
+  output,
   numberAttribute,
   signal,
   viewChild,
@@ -107,6 +109,24 @@ export type ElChartDateFormat = (value: Date) => string;
 
 /** Formats a number for the tooltip, table, announcements or axis. */
 export type ElChartFormat = (value: number) => string;
+
+/** A point that was clicked, or chosen with Enter. */
+export interface ElChartPointEvent {
+  /** Key of the series. */
+  readonly key: string;
+  /** Index of the row in `data`. */
+  readonly index: number;
+  /** The row's value under `xKey`: the category, or the date on a time axis. */
+  readonly x: string | number | Date | null | undefined;
+  /** The series' value in that row, or null when it has none. */
+  readonly value: number | null;
+}
+
+/** A legend item that was pressed, and whether its series is now hidden. */
+export interface ElChartLegendEvent {
+  readonly key: string;
+  readonly hidden: boolean;
+}
 
 interface ResolvedSeries {
   readonly key: string;
@@ -297,6 +317,14 @@ export class ElChart {
   readonly yTitle = input('');
   /** Title beside the right y axis, e.g. "Margin". */
   readonly y2Title = input('');
+  /** Keys of the series that are switched off. The legend's buttons change it, and the y axes rescale to what is left. */
+  readonly hiddenSeries = model<readonly string[]>([]);
+  /** Makes legend items buttons that switch their series on and off. */
+  readonly legendToggle = input(true, { transform: booleanAttribute });
+  /** A point was clicked or tapped, or chosen with Enter or Space. */
+  readonly pointClick = output<ElChartPointEvent>();
+  /** A legend item was pressed. */
+  readonly legendClick = output<ElChartLegendEvent>();
   /** Shows the legend when there are two or more series. */
   readonly legend = input(true, { transform: booleanAttribute });
   /** Horizontal grid lines at each y tick. */
@@ -328,7 +356,8 @@ export class ElChart {
 
   private readonly log = computed(() => this.yScale() === 'log');
 
-  protected readonly resolvedSeries = computed<ResolvedSeries[]>(() => {
+  /** Every series, switched off or not, for the legend. */
+  private readonly allSeries = computed<ResolvedSeries[]>(() => {
     const stacking = !!this.stacked();
     const log = this.log();
     return this.series().map((s, i) => {
@@ -345,6 +374,25 @@ export class ElChart {
     });
   });
 
+  /** The series that are drawn: every one not in `hiddenSeries`. */
+  protected readonly resolvedSeries = computed<ResolvedSeries[]>(() => {
+    const hidden = this.hiddenSeries();
+    return this.allSeries().filter((s) => !hidden.includes(s.key));
+  });
+
+  /** Key of the series under the pointer or on a hovered or focused legend item. */
+  protected readonly hoveredSeries = signal<string | null>(null);
+  /** Index (among drawn series) of the series chosen with the keyboard, or null for all of them. */
+  protected readonly activeSeries = signal<number | null>(null);
+
+  /** Key of the series to emphasise, if any. */
+  protected readonly emphasised = computed(() => {
+    // A series chosen with the keyboard wins over one under a resting pointer.
+    const keyboard = this.activeSeries();
+    const chosen = keyboard === null ? null : (this.resolvedSeries()[keyboard]?.key ?? null);
+    return chosen ?? this.hoveredSeries();
+  });
+
   /** True when some series use the right y axis. */
   protected readonly dual = computed(() =>
     this.resolvedSeries().some((s) => s.axis === 'right'),
@@ -357,7 +405,10 @@ export class ElChart {
 
   /** A series' name, with the side of its axis when there are two axes: "Margin (right axis)". */
   protected seriesName(si: number): string {
-    const s = this.resolvedSeries()[si];
+    return this.nameOf(this.resolvedSeries()[si]);
+  }
+
+  private nameOf(s: ResolvedSeries | undefined): string {
     if (!s) {
       return '';
     }
@@ -368,13 +419,32 @@ export class ElChart {
     return `${s.label} (${side} axis)`;
   }
 
-  protected readonly legendItems = computed<ElChartLegendItem[]>(() =>
-    this.resolvedSeries().map((s, si) => ({
-      label: this.seriesName(si),
+  protected readonly legendItems = computed<ElChartLegendItem[]>(() => {
+    const hidden = this.hiddenSeries();
+    return this.allSeries().map((s) => ({
+      label: this.nameOf(s),
       color: s.color,
       marker: s.type === 'line' ? 'line' : 'square',
-    })),
-  );
+      hidden: hidden.includes(s.key),
+    }));
+  });
+
+  protected onLegendToggle(index: number): void {
+    const s = this.allSeries()[index];
+    if (!s) {
+      return;
+    }
+    const hidden = this.hiddenSeries();
+    const now = !hidden.includes(s.key);
+    this.hiddenSeries.set(now ? [...hidden, s.key] : hidden.filter((k) => k !== s.key));
+    this.activeSeries.set(null);
+    this.legendClick.emit({ key: s.key, hidden: now });
+  }
+
+  protected onLegendHover(index: number | null): void {
+    const s = index === null ? null : this.allSeries()[index];
+    this.hoveredSeries.set(s && !this.hiddenSeries().includes(s.key) ? s.key : null);
+  }
 
   protected readonly isTime = computed(() => this.xType() === 'time');
 
@@ -1250,7 +1320,7 @@ export class ElChart {
   /** A point's label: the value, or its share with `stacked="expand"`. */
   private pointText(i: number, si: number): string {
     const row = this.data()[i];
-    const v = this.value(row, this.series()[si].key);
+    const v = this.value(row, this.resolvedSeries()[si].key);
     if (v === null) {
       return '';
     }
@@ -1318,7 +1388,7 @@ export class ElChart {
 
   protected readonly tableColumns = computed(() => [
     this.xLabel() || this.xKey(),
-    ...this.series().map((_, si) => this.seriesName(si)),
+    ...this.resolvedSeries().map((_, si) => this.seriesName(si)),
   ]);
 
   protected readonly tableRows = computed(() =>
@@ -1328,7 +1398,7 @@ export class ElChart {
   /** Each series' value at row `i`, formatted. With `withShare` and 100 % stacks, the share follows in brackets. */
   private rowValues(i: number, withShare = false): string[] {
     const row = this.data()[i];
-    return this.series().map((s, si) => {
+    return this.resolvedSeries().map((s, si) => {
       const v = this.value(row, s.key);
       if (v === null) {
         return 'No value';
@@ -1343,6 +1413,16 @@ export class ElChart {
   constructor() {
     afterNextRender(() => {
       this.rtl.set(this.isRtl(this.host.nativeElement));
+      // A tap outside the chart hides the tooltip a tap opened.
+      const doc = this.host.nativeElement.ownerDocument;
+      const outside = (event: PointerEvent) => {
+        if (!this.focused && !this.host.nativeElement.contains(event.target as Node)) {
+          this.active.set(null);
+          this.hoveredSeries.set(null);
+        }
+      };
+      doc.addEventListener('pointerdown', outside);
+      this.destroyRef.onDestroy(() => doc.removeEventListener('pointerdown', outside));
       const plot = this.plotRef()?.nativeElement;
       if (!plot || typeof ResizeObserver === 'undefined') {
         return;
@@ -1409,8 +1489,10 @@ export class ElChart {
     this.active.set(index < 0 ? null : index);
   }
 
-  protected onPointerLeave(): void {
-    if (!this.focused) {
+  protected onPointerLeave(event: PointerEvent): void {
+    this.hoveredSeries.set(null);
+    // After a tap the tooltip stays until a tap elsewhere.
+    if (!this.focused && event.pointerType !== 'touch') {
       this.active.set(null);
     }
   }
@@ -1444,52 +1526,130 @@ export class ElChart {
     }
     const current = this.active() ?? 0;
     const forward = this.isRtl(event.currentTarget as HTMLElement) ? -1 : 1;
-    let next: number;
+    const horizontal = this.horizontal();
+    let next = current;
+    let seriesStep = 0;
     switch (event.key) {
       case 'ArrowRight':
-        next = current + forward;
+      case 'ArrowLeft': {
+        const step = event.key === 'ArrowRight' ? forward : -forward;
+        if (horizontal) {
+          seriesStep = event.key === 'ArrowRight' ? 1 : -1;
+        } else {
+          next = current + step;
+        }
         break;
-      case 'ArrowLeft':
-        next = current - forward;
-        break;
+      }
       case 'ArrowDown':
-        if (!this.horizontal()) {
-          return;
+      case 'ArrowUp': {
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        if (horizontal) {
+          next = current + step;
+        } else {
+          seriesStep = step;
         }
-        next = current + 1;
         break;
-      case 'ArrowUp':
-        if (!this.horizontal()) {
-          return;
-        }
-        next = current - 1;
-        break;
+      }
       case 'Home':
         next = 0;
         break;
       case 'End':
         next = count - 1;
         break;
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        this.emitPoint(current, this.activeSeries() ?? this.firstSeriesAt(current));
+        return;
       case 'Escape':
-        if (this.active() === null) {
+        if (this.active() === null && this.activeSeries() === null) {
           return;
         }
         event.preventDefault();
         this.active.set(null);
+        this.activeSeries.set(null);
         this.announcement.set('');
         return;
       default:
         return;
     }
     event.preventDefault();
+    if (seriesStep) {
+      const total = this.resolvedSeries().length;
+      if (!total) {
+        return;
+      }
+      const at = this.activeSeries();
+      const target =
+        at === null ? (seriesStep > 0 ? 0 : total - 1) : at + seriesStep;
+      this.activeSeries.set(Math.min(total - 1, Math.max(0, target)));
+    }
     next = Math.min(count - 1, Math.max(0, next));
     this.active.set(next);
     this.announce(next);
   }
 
+  /** First drawn series with a value in row `i`, or 0. */
+  private firstSeriesAt(i: number): number {
+    const row = this.data()[i];
+    const found = this.resolvedSeries().findIndex(
+      (s) => row && this.value(row, s.key) !== null,
+    );
+    return Math.max(0, found);
+  }
+
+  private emitPoint(i: number, si: number): void {
+    const row = this.data()[i];
+    const s = this.resolvedSeries()[si];
+    if (!row || !s) {
+      return;
+    }
+    this.pointClick.emit({
+      key: s.key,
+      index: i,
+      x: row[this.xKey()] as ElChartPointEvent['x'],
+      value: this.value(row, s.key),
+    });
+  }
+
+  /** A click or tap: the point of the series under the pointer, or the closest one in that row. */
+  protected onClick(event: MouseEvent): void {
+    const i = this.active();
+    if (i === null) {
+      return;
+    }
+    const target = (event.target as Element | null)?.closest?.('[data-series]');
+    const key = target?.getAttribute('data-series');
+    let si = key ? this.resolvedSeries().findIndex((s) => s.key === key) : -1;
+    if (si < 0) {
+      const plot = event.currentTarget as HTMLElement;
+      const rect = plot.getBoundingClientRect();
+      const y = ((event.clientY - rect.top) / rect.height) * this.height();
+      let best = Infinity;
+      this.resolvedSeries().forEach((_, index) => {
+        const v = this.topValue(i, index);
+        if (v === null) {
+          return;
+        }
+        const distance = Math.abs(this.scaleOf(index)(v) - y);
+        if (distance < best) {
+          best = distance;
+          si = index;
+        }
+      });
+    }
+    this.emitPoint(i, si < 0 ? this.firstSeriesAt(i) : si);
+  }
+
+  protected onSeriesHover(key: string | null): void {
+    this.hoveredSeries.set(key);
+  }
+
   private announce(i: number): void {
+    const at = this.activeSeries();
     const values = this.rowValues(i, true)
       .map((value, si) => `${this.seriesName(si)} ${value}`)
+      .filter((_, si) => at === null || si === at)
       .join(', ');
     this.announcement.set(
       `${this.categories()[i]}: ${values}. ${i + 1} of ${this.data().length}`,
