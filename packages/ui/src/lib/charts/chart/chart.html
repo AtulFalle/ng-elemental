@@ -41,6 +41,21 @@
       preserveAspectRatio="none"
       [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
     >
+      @if (type() === 'area' && fill() === 'gradient') {
+      <defs>
+        @for (mark of marks(); track mark.key; let si = $index) {
+        <linearGradient [attr.id]="gradientId(si)" x1="0" y1="0" x2="0" y2="1">
+          <stop
+            offset="0"
+            class="el-chart__stop el-chart__stop--top"
+            [class.el-chart__stop--stacked]="stacked()"
+            [style.stop-color]="mark.color"
+          />
+          <stop offset="1" class="el-chart__stop" [style.stop-color]="mark.color" />
+        </linearGradient>
+        }
+      </defs>
+      }
       @if (grid()) { @for (tick of yTicks(); track tick.value) {
       <line
         class="el-chart__grid"
@@ -75,13 +90,15 @@
       />
       @for (mark of marks(); track mark.key) { @if (type() === 'bar') {
       <path class="el-chart__bar" [attr.d]="mark.d" [attr.fill]="mark.color" />
-      } @else if (type() === 'area') {
+      } @else if (type() === 'area') { @if (fill() !== 'none') {
       <path
         class="el-chart__area"
-        [class.el-chart__area--stacked]="stacked()"
+        [class.el-chart__area--stacked]="stacked() && fill() === 'solid'"
+        [class.el-chart__area--gradient]="fill() === 'gradient'"
         [attr.d]="mark.d"
-        [attr.fill]="mark.color"
+        [attr.fill]="fill() === 'gradient' ? 'url(#' + gradientId($index) + ')' : mark.color"
       />
+      }
       <path
         class="el-chart__line"
         [attr.d]="mark.line"
@@ -93,16 +110,36 @@
         [attr.d]="mark.d"
         [attr.stroke]="mark.color"
       />
-      } } @for (dot of activeDots(); track dot.key) {
+      } } @for (dot of staticDots(); track dot.id) {
       <circle
         class="el-chart__dot"
-        r="4"
+        [attr.r]="dotSize()"
+        [attr.cx]="dot.x"
+        [attr.cy]="dot.y"
+        [attr.fill]="dot.color"
+      />
+      } @for (dot of activeDots(); track dot.id) {
+      <circle
+        class="el-chart__dot"
+        [attr.r]="dotSize()"
         [attr.cx]="dot.x"
         [attr.cy]="dot.y"
         [attr.fill]="dot.color"
       />
       }
     </svg>
+    @if (pointLabelBoxes().length > 0) {
+    <div class="el-chart__labels" aria-hidden="true">
+      @for (box of pointLabelBoxes(); track $index) {
+      <span
+        class="el-chart__point-label"
+        [style.inset-inline-start.%]="box.percent"
+        [style.top.px]="box.top"
+        >{{ box.text }}</span
+      >
+      }
+    </div>
+    }
     @if (tooltipPlacement(); as place) {
     <el-chart-tooltip
       class="el-chart__tooltip"

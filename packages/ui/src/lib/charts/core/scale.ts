@@ -228,41 +228,141 @@ export function barPath(
   ].join('');
 }
 
+/** How a line goes from one point to the next. */
+export type ElChartCurve = 'linear' | 'monotone' | 'step' | 'step-before' | 'step-after';
+
+/** What a line or area does at a missing value: break (`gap`) or join the points either side (`connect`). */
+export type ElChartGaps = 'gap' | 'connect';
+
+type Point = { x: number; y: number };
+
 /**
- * SVG path through `points`. A null point breaks the line, so a missing month
- * shows as a gap instead of a made-up slope.
+ * Slope at each point for a monotone cubic through `points` (Steffen's method).
+ * Between two points the curve never goes above the higher or below the lower
+ * one, so a smooth line does not invent peaks or dips the data does not have.
  */
-export function linePath(
-  points: readonly ({ x: number; y: number } | null)[],
-): string {
-  let d = '';
-  let pen = false;
-  for (const point of points) {
-    if (!point) {
-      pen = false;
+function monotoneTangents(points: readonly Point[]): number[] {
+  const n = points.length;
+  const h: number[] = [];
+  const s: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    h.push(points[i + 1].x - points[i].x);
+    s.push(h[i] === 0 ? 0 : (points[i + 1].y - points[i].y) / h[i]);
+  }
+  const m = new Array<number>(n).fill(0);
+  if (n < 2) {
+    return m;
+  }
+  m[0] = s[0];
+  m[n - 1] = s[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (s[i - 1] * s[i] <= 0) {
+      m[i] = 0;
       continue;
     }
-    d += `${pen ? 'L' : 'M'}${num(point.x)},${num(point.y)}`;
-    pen = true;
+    const span = h[i - 1] + h[i];
+    const p = span === 0 ? 0 : (s[i - 1] * h[i] + s[i] * h[i - 1]) / span;
+    m[i] =
+      Math.sign(s[i]) *
+      2 *
+      Math.min(Math.abs(s[i - 1]), Math.abs(s[i]), 0.5 * Math.abs(p));
+  }
+  return m;
+}
+
+/** Path commands from the first point of a run (already moved to) through the rest. */
+function curveCommands(points: readonly Point[], curve: ElChartCurve): string {
+  let d = '';
+  if (curve === 'monotone' && points.length > 2) {
+    const m = monotoneTangents(points);
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i];
+      const b = points[i + 1];
+      const third = (b.x - a.x) / 3;
+      d += `C${num(a.x + third)},${num(a.y + m[i] * third)} ${num(b.x - third)},${num(b.y - m[i + 1] * third)} ${num(b.x)},${num(b.y)}`;
+    }
+    return d;
+  }
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (curve === 'step') {
+      const mid = (a.x + b.x) / 2;
+      d += `H${num(mid)}V${num(b.y)}H${num(b.x)}`;
+    } else if (curve === 'step-before') {
+      d += `V${num(b.y)}H${num(b.x)}`;
+    } else if (curve === 'step-after') {
+      d += `H${num(b.x)}V${num(b.y)}`;
+    } else {
+      d += `L${num(b.x)},${num(b.y)}`;
+    }
   }
   return d;
 }
 
+/** The same curve drawn the other way, for the lower edge of an area. */
+function reversedCurve(curve: ElChartCurve): ElChartCurve {
+  return curve === 'step-before' ? 'step-after' : curve === 'step-after' ? 'step-before' : curve;
+}
+
 /**
- * SVG path for a filled area between `top` and `bottom`, point by point. A
- * null in either breaks the area, like a gap in a line.
+ * SVG path through `points`. A null point breaks the line, so a missing month
+ * shows as a gap instead of a made-up slope. `curve` sets how the line goes
+ * from point to point: straight (`linear`), smooth without overshooting
+ * (`monotone`), or in steps that change halfway (`step`), at the start of the
+ * next point (`step-before`) or at the end (`step-after`). `gaps="connect"`
+ * skips missing points and joins the ones either side.
  */
-export function areaPath(
-  top: readonly ({ x: number; y: number } | null)[],
-  bottom: readonly ({ x: number; y: number } | null)[],
+export function linePath(
+  points: readonly (Point | null)[],
+  curve: ElChartCurve = 'linear',
+  gaps: ElChartGaps = 'gap',
 ): string {
   let d = '';
-  let upper: { x: number; y: number }[] = [];
-  let lower: { x: number; y: number }[] = [];
+  for (const run of runs(points, gaps)) {
+    d += `M${num(run[0].x)},${num(run[0].y)}${curveCommands(run, curve)}`;
+  }
+  return d;
+}
+
+/** Runs of points without a gap. With `connect`, one run of every point there is. */
+function runs(points: readonly (Point | null)[], gaps: ElChartGaps): Point[][] {
+  const result: Point[][] = [];
+  let run: Point[] = [];
+  for (const point of points) {
+    if (point) {
+      run.push(point);
+    } else if (gaps === 'gap' && run.length > 0) {
+      result.push(run);
+      run = [];
+    }
+  }
+  if (run.length > 0) {
+    result.push(run);
+  }
+  return result;
+}
+
+/**
+ * SVG path for a filled area between `top` and `bottom`, point by point. A
+ * null in either breaks the area, like a gap in a line; with
+ * `gaps="connect"` the points either side are joined instead. Both edges
+ * follow `curve`.
+ */
+export function areaPath(
+  top: readonly (Point | null)[],
+  bottom: readonly (Point | null)[],
+  curve: ElChartCurve = 'linear',
+  gaps: ElChartGaps = 'gap',
+): string {
+  let d = '';
+  let upper: Point[] = [];
+  let lower: Point[] = [];
   const close = (): void => {
     if (upper.length > 0) {
-      d += upper.map((p, n) => `${n ? 'L' : 'M'}${num(p.x)},${num(p.y)}`).join('');
-      d += lower.reverse().map((p) => `L${num(p.x)},${num(p.y)}`).join('');
+      const back = [...lower].reverse();
+      d += `M${num(upper[0].x)},${num(upper[0].y)}${curveCommands(upper, curve)}`;
+      d += `L${num(back[0].x)},${num(back[0].y)}${curveCommands(back, reversedCurve(curve))}`;
       d += 'Z';
     }
     upper = [];
@@ -274,7 +374,7 @@ export function areaPath(
     if (t && b) {
       upper.push(t);
       lower.push(b);
-    } else {
+    } else if (gaps === 'gap') {
       close();
     }
   }
@@ -289,19 +389,32 @@ export type ElChartStackSpan = readonly [number, number];
  * Stacks the values under `keys`, row by row, in key order. Positive values
  * stack up from 0 and negative values down from 0, so a negative month does
  * not hide behind a positive one. A missing value gets null and adds nothing.
+ * With `expand`, each value becomes its share of the row's total (positive
+ * and negative values counted by size), so every stack spans 1, or 100 %.
  */
 export function stackValues(
   rows: readonly Readonly<Record<string, unknown>>[],
   keys: readonly string[],
+  expand = false,
 ): (ElChartStackSpan | null)[][] {
   return rows.map((row) => {
     let up = 0;
     let down = 0;
+    let total = 0;
+    if (expand) {
+      for (const key of keys) {
+        const value = row[key];
+        if (typeof value === 'number' && Number.isFinite(value)) {
+          total += Math.abs(value);
+        }
+      }
+    }
     return keys.map((key) => {
-      const value = row[key];
-      if (typeof value !== 'number' || !Number.isFinite(value)) {
+      const raw = row[key];
+      if (typeof raw !== 'number' || !Number.isFinite(raw)) {
         return null;
       }
+      const value = expand ? (total === 0 ? 0 : raw / total) : raw;
       if (value >= 0) {
         const span: ElChartStackSpan = [up, up + value];
         up += value;
@@ -468,4 +581,61 @@ export function timeTicks(
     ticks.push(t);
   }
   return { ticks, unit };
+}
+
+/** A value label to write next to a point, in plot pixels. */
+export interface ElChartLabelCandidate {
+  readonly x: number;
+  readonly y: number;
+  readonly text: string;
+  /** Higher goes first when labels compete for room. */
+  readonly priority: number;
+}
+
+/** A label that has room, with where its box sits. */
+export interface ElChartPlacedLabel extends ElChartLabelCandidate {
+  /** Top of the label box. Above the point, or below it when the top is too close. */
+  readonly top: number;
+  readonly width: number;
+}
+
+/**
+ * Picks the labels that fit without overlapping, highest priority first, and
+ * puts each one above its point, or below it near the top of the plot. Widths
+ * are estimated from the text length and `charWidth`, so pass a size that is
+ * generous for your font; labels that would touch are left out, never moved
+ * away from their point.
+ */
+export function placeLabels(
+  candidates: readonly ElChartLabelCandidate[],
+  width: number,
+  options: { charWidth?: number; lineHeight?: number; gap?: number } = {},
+): ElChartPlacedLabel[] {
+  const charWidth = options.charWidth ?? 7.5;
+  const lineHeight = options.lineHeight ?? 16;
+  const gap = options.gap ?? 6;
+  const placed: ElChartPlacedLabel[] = [];
+  const order = candidates
+    .map((candidate, index) => ({ candidate, index }))
+    .sort((a, b) => b.candidate.priority - a.candidate.priority || a.index - b.index);
+  for (const { candidate } of order) {
+    const labelWidth = candidate.text.length * charWidth + 4;
+    const left = candidate.x - labelWidth / 2;
+    if (left < -labelWidth / 4 || left + labelWidth > width + labelWidth / 4) {
+      continue;
+    }
+    const above = candidate.y - gap - lineHeight;
+    const top = above >= 0 ? above : candidate.y + gap;
+    const clash = placed.some(
+      (other) =>
+        left < other.x + other.width / 2 + 2 &&
+        left + labelWidth > other.x - other.width / 2 - 2 &&
+        top < other.top + lineHeight &&
+        top + lineHeight > other.top,
+    );
+    if (!clash) {
+      placed.push({ ...candidate, top, width: labelWidth });
+    }
+  }
+  return placed.sort((a, b) => a.x - b.x);
 }

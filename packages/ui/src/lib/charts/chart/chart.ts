@@ -27,6 +27,7 @@ import {
   linePath,
   nearestIndex,
   niceDomain,
+  placeLabels,
   niceTicks,
   stackExtent,
   stackValues,
@@ -36,8 +37,13 @@ import {
   toTime,
   valueExtent,
   type ElChartBand,
+  type ElChartCurve,
+  type ElChartGaps,
+  type ElChartLabelCandidate,
   type ElChartTimeUnit,
 } from '../core/scale';
+
+export type { ElChartCurve, ElChartGaps } from '../core/scale';
 
 /**
  * One row of chart data: the category under `xKey` (or, with `xType="time"`,
@@ -58,6 +64,19 @@ export interface ElChartSeries {
 }
 
 export type ElChartType = 'bar' | 'line' | 'area';
+
+/** Which points of a line or area get a dot: none, every point, the last one, or the one under the pointer. */
+export type ElChartDots = 'none' | 'all' | 'last' | 'hover';
+
+/** How an area is filled: flat (`solid`), fading to transparent towards the bottom (`gradient`), or not at all. */
+export type ElChartFill = 'solid' | 'gradient' | 'none';
+
+/** `true` stacks the values; `expand` stacks each row's shares, so every stack reaches 100 %. */
+export type ElChartStacked = boolean | 'expand';
+
+function stackedAttribute(value: unknown): ElChartStacked {
+  return value === 'expand' ? 'expand' : booleanAttribute(value);
+}
 
 /** `category`: one evenly spaced slot per row. `time`: rows placed by their date. */
 export type ElChartXType = 'category' | 'time';
@@ -84,6 +103,7 @@ interface Mark {
 
 interface Dot {
   readonly key: string;
+  readonly id: string;
   readonly color: string;
   readonly x: number;
   readonly y: number;
@@ -141,8 +161,24 @@ export class ElChart {
   /** Header of the category column in the table, e.g. "Month". Defaults to `xKey`. */
   readonly xLabel = input('');
   readonly type = input<ElChartType>('bar');
-  /** Stacks the series of each row: bars on top of each other, areas as layers. Lines are never stacked. */
-  readonly stacked = input(false, { transform: booleanAttribute });
+  /**
+   * Stacks the series of each row: bars on top of each other, areas as layers.
+   * `expand` stacks each row's shares instead, so every stack reaches 100 %
+   * and the y axis reads in percent. Lines are never stacked.
+   */
+  readonly stacked = input<ElChartStacked, unknown>(false, { transform: stackedAttribute });
+  /** How lines and the tops of areas go from point to point. `monotone` is smooth and never overshoots a point. */
+  readonly curve = input<ElChartCurve>('linear');
+  /** Dots on lines and areas: `hover` (only the point under the pointer or keyboard), `all`, `last` or `none`. */
+  readonly dots = input<ElChartDots>('hover');
+  /** Radius of the dots in pixels. They have an outline in the surface colour. */
+  readonly dotSize = input(4, { transform: numberAttribute });
+  /** Writes the value above points of lines and areas. Labels that would overlap another are left out. */
+  readonly pointLabels = input(false, { transform: booleanAttribute });
+  /** How areas are filled: `solid`, `gradient` (fades towards the bottom) or `none` (the line only). */
+  readonly fill = input<ElChartFill>('solid');
+  /** A missing value leaves a gap (`gap`), or the points either side are joined (`connect`). */
+  readonly gaps = input<ElChartGaps>('gap');
   /** With `time`, rows are placed by the date under `xKey` and the axis shows round dates. Rows must be in time order. */
   readonly xType = input<ElChartXType>('category');
   /** Formats dates in the tooltip, table and announcements when `xType` is `time`. Defaults to the app locale. */
@@ -249,14 +285,28 @@ export class ElChart {
     () => this.valueFormat() ?? ((v) => this.numberFormat().format(v)),
   );
 
+  /** True for 100 % stacks, where the axis and labels read in percent. */
+  protected readonly expanded = computed(
+    () => this.stacked() === 'expand' && this.type() !== 'line',
+  );
+
   /** Start and end of each value in its stack, when stacking applies. */
   private readonly stacks = computed(() =>
     this.stacked() && this.type() !== 'line'
       ? stackValues(
           this.data(),
           this.series().map((s) => s.key),
+          this.expanded(),
         )
       : null,
+  );
+
+  private readonly percentFormat = computed(
+    () =>
+      new Intl.NumberFormat(this.locale, {
+        style: 'percent',
+        maximumFractionDigits: 0,
+      }),
   );
 
   private readonly domain = computed<[number, number]>(() => {
@@ -294,6 +344,10 @@ export class ElChart {
     const custom = this.tickFormat();
     if (custom) {
       return custom;
+    }
+    if (this.expanded()) {
+      const percent = this.percentFormat();
+      return (v) => percent.format(v);
     }
     const [lo, hi] = this.domain();
     const compact = Math.max(Math.abs(lo), Math.abs(hi)) >= 10_000;
@@ -434,6 +488,8 @@ export class ElChart {
     const stacks = this.stacks();
     const base = this.baseline();
     const type = this.type();
+    const curve = this.curve();
+    const gaps = this.gaps();
     if (type === 'line' || type === 'area') {
       return series.map((s, si) => {
         const top = rows.map((row, i) => {
@@ -444,7 +500,7 @@ export class ElChart {
           const v = this.value(row, s.key);
           return v === null ? null : { x: bands[i].centre, y: y(v) };
         });
-        const line = linePath(top);
+        const line = linePath(top, curve, gaps);
         if (type === 'line') {
           return { key: s.key, color: s.color, d: line };
         }
@@ -455,7 +511,7 @@ export class ElChart {
           }
           return { x: bands[i].centre, y: span ? y(span[0]) : base };
         });
-        return { key: s.key, color: s.color, d: areaPath(top, bottom), line };
+        return { key: s.key, color: s.color, d: areaPath(top, bottom, curve, gaps), line };
       });
     }
     if (stacks) {
@@ -523,29 +579,120 @@ export class ElChart {
     return i === null ? null : (this.bands()[i] ?? null);
   });
 
+  /** Top of each series at row `i`: the value, or the end of its stack. */
+  private topValue(i: number, si: number): number | null {
+    const stacks = this.stacks();
+    if (stacks) {
+      return stacks[i]?.[si]?.[1] ?? null;
+    }
+    const row = this.data()[i];
+    const s = this.series()[si];
+    return row && s ? this.value(row, s.key) : null;
+  }
+
   protected readonly activeDots = computed<Dot[]>(() => {
     const i = this.active();
     const band = this.activeBand();
-    if (i === null || !band || this.type() === 'bar') {
+    if (i === null || !band || this.type() === 'bar' || this.dots() === 'none') {
       return [];
     }
-    const row = this.data()[i];
     const y = this.y();
-    const stacks = this.stacks();
     return this.resolvedSeries().flatMap((s, si) => {
-      const v = stacks ? (stacks[i][si]?.[1] ?? null) : this.value(row, s.key);
+      const v = this.topValue(i, si);
       return v === null
         ? []
-        : [{ key: s.key, color: s.color, x: band.centre, y: y(v) }];
+        : [{ key: s.key, id: `${s.key}-active`, color: s.color, x: band.centre, y: y(v) }];
     });
   });
+
+  /** Dots that stay on screen with `dots="all"` or `"last"`. */
+  protected readonly staticDots = computed<Dot[]>(() => {
+    const mode = this.dots();
+    if (this.type() === 'bar' || (mode !== 'all' && mode !== 'last')) {
+      return [];
+    }
+    const bands = this.bands();
+    const y = this.y();
+    const count = this.data().length;
+    return this.resolvedSeries().flatMap((s, si) => {
+      const dots: Dot[] = [];
+      for (let i = count - 1; i >= 0; i--) {
+        const v = this.topValue(i, si);
+        if (v === null) {
+          continue;
+        }
+        dots.push({ key: s.key, id: `${s.key}-${i}`, color: s.color, x: bands[i].centre, y: y(v) });
+        if (mode === 'last') {
+          break;
+        }
+      }
+      return dots;
+    });
+  });
+
+  /** Values written at the points with `pointLabels`, without overlaps. */
+  protected readonly pointLabelBoxes = computed(() => {
+    if (!this.pointLabels() || this.type() === 'bar' || this.empty()) {
+      return [];
+    }
+    const bands = this.bands();
+    const y = this.y();
+    const width = this.width();
+    const count = this.data().length;
+    const candidates: ElChartLabelCandidate[] = [];
+    this.series().forEach((_, si) => {
+      const values = Array.from({ length: count }, (_, i) => this.topValue(i, si));
+      const present = values.flatMap((v, i) => (v === null ? [] : [i]));
+      const first = present[0];
+      const last = present[present.length - 1];
+      for (const i of present) {
+        const v = values[i] as number;
+        const before = values[i - 1];
+        const after = values[i + 1];
+        const extreme =
+          before !== null && before !== undefined && after !== null && after !== undefined &&
+          ((v > before && v > after) || (v < before && v < after));
+        candidates.push({
+          x: bands[i].centre,
+          y: y(v),
+          text: this.pointText(i, si),
+          priority: i === last ? 3 : i === first ? 2 : extreme ? 1 : 0,
+        });
+      }
+    });
+    return placeLabels(candidates, width).map((label) => ({
+      ...label,
+      percent: (label.x / width) * 100,
+    }));
+  });
+
+  /** A point's label: the value, or its share with `stacked="expand"`. */
+  private pointText(i: number, si: number): string {
+    const row = this.data()[i];
+    const v = this.value(row, this.series()[si].key);
+    if (v === null) {
+      return '';
+    }
+    return this.expanded() ? this.shareText(i, si) : this.formatValue()(v);
+  }
+
+  /** Share of row `i` that series `si` has, as a percentage, from its stack span. */
+  private shareText(i: number, si: number): string {
+    const span = this.stacks()?.[i]?.[si];
+    return span ? this.percentFormat().format(Math.abs(span[1] - span[0])) : '';
+  }
+
+  /** Id of the gradient a series' area uses with `fill="gradient"`. */
+  protected gradientId(si: number): string {
+    return `${this.hintId}-fill-${si}`;
+  }
 
   protected readonly tooltipRows = computed<ElChartTooltipRow[]>(() => {
     const i = this.active();
     if (i === null || !this.data()[i]) {
       return [];
     }
-    return this.rowValues(i).map((value, si) => ({
+    return this.rowValues(i, true).map((value, si) => ({
       label: this.resolvedSeries()[si].label,
       color: this.resolvedSeries()[si].color,
       value,
@@ -584,12 +731,17 @@ export class ElChart {
     this.data().map((_, i) => [this.categories()[i], ...this.rowValues(i)]),
   );
 
-  private rowValues(i: number): string[] {
+  /** Each series' value at row `i`, formatted. With `withShare` and 100 % stacks, the share follows in brackets. */
+  private rowValues(i: number, withShare = false): string[] {
     const row = this.data()[i];
     const format = this.formatValue();
-    return this.series().map((s) => {
+    const share = withShare && this.expanded();
+    return this.series().map((s, si) => {
       const v = this.value(row, s.key);
-      return v === null ? 'No value' : format(v);
+      if (v === null) {
+        return 'No value';
+      }
+      return share ? `${format(v)} (${this.shareText(i, si)})` : format(v);
     });
   }
 
@@ -713,7 +865,7 @@ export class ElChart {
   }
 
   private announce(i: number): void {
-    const values = this.rowValues(i)
+    const values = this.rowValues(i, true)
       .map((value, si) => `${this.series()[si].label} ${value}`)
       .join(', ');
     this.announcement.set(

@@ -168,6 +168,93 @@ export class ChartDocPage {
     { key: 'opened', label: 'Tickets opened' },
   ];
 
+  /** Sample data: active users per month, in thousands. */
+  protected readonly activeUsers: ElChartDatum[] = [
+    { month: 'Jan', users: 18 },
+    { month: 'Feb', users: 24 },
+    { month: 'Mar', users: 21 },
+    { month: 'Apr', users: 30 },
+    { month: 'May', users: 38 },
+    { month: 'Jun', users: 34 },
+    { month: 'Jul', users: 45 },
+    { month: 'Aug', users: 52 },
+  ];
+
+  protected readonly users: ElChartSeries[] = [{ key: 'users', label: 'Active users' }];
+
+  protected readonly seats: ElChartDatum[] = [
+    { month: 'Jan', seats: 10 },
+    { month: 'Feb', seats: 10 },
+    { month: 'Mar', seats: 15 },
+    { month: 'Apr', seats: 15 },
+    { month: 'May', seats: 25 },
+    { month: 'Jun', seats: 25 },
+    { month: 'Jul', seats: 25 },
+    { month: 'Aug', seats: 40 },
+  ];
+
+  protected readonly seatSeries: ElChartSeries[] = [{ key: 'seats', label: 'Seats' }];
+
+  protected readonly devices: ElChartDatum[] = [
+    { month: 'Jan', desktop: 620, mobile: 380 },
+    { month: 'Feb', desktop: 640, mobile: 410 },
+    { month: 'Mar', desktop: 560, mobile: 470 },
+    { month: 'Apr', desktop: 700, mobile: 380 },
+    { month: 'May', desktop: 660, mobile: 400 },
+    { month: 'Jun', desktop: 590, mobile: 460 },
+  ];
+
+  protected readonly deviceSeries: ElChartSeries[] = [
+    { key: 'desktop', label: 'Desktop' },
+    { key: 'mobile', label: 'Mobile' },
+  ];
+
+  protected readonly curveCode = `<el-chart
+  type="line"
+  curve="monotone"
+  dots="all"
+  pointLabels
+  label="Active users per month, thousands"
+  [data]="activeUsers"
+  [series]="[{ key: 'users', label: 'Active users' }]"
+  xKey="month"
+  xLabel="Month"
+/>
+
+<el-chart
+  type="line"
+  curve="step"
+  label="Seats included in the plan per month"
+  [data]="seats"
+  [series]="[{ key: 'seats', label: 'Seats' }]"
+  xKey="month"
+/>`;
+
+  protected readonly gradientCode = `<el-chart
+  type="area"
+  curve="monotone"
+  fill="gradient"
+  dots="last"
+  label="Active users per month, thousands"
+  [data]="activeUsers"
+  [series]="[{ key: 'users', label: 'Active users' }]"
+  xKey="month"
+  xLabel="Month"
+/>`;
+
+  protected readonly expandCode = `<el-chart
+  type="area"
+  stacked="expand"
+  label="Visits by device, share per month"
+  [data]="devices"
+  [series]="[
+    { key: 'desktop', label: 'Desktop' },
+    { key: 'mobile', label: 'Mobile' },
+  ]"
+  xKey="month"
+  xLabel="Month"
+/>`;
+
   protected readonly addCode = `npx @ng-elemental/cli add charts/chart`;
 
   protected readonly manualDepsCode = `npx @ng-elemental/cli add theme`;
@@ -329,10 +416,49 @@ ui/charts/chart/chart.scss`;
     },
     {
       name: 'stacked',
+      type: "boolean | 'expand'",
+      default: 'false',
+      description:
+        "Stacks the series of each row: bars on top of each other, areas as layers. The y axis covers the totals. 'expand' stacks each row's shares to 100 % with a percent axis. Lines are not stacked.",
+    },
+    {
+      name: 'curve',
+      type: "'linear' | 'monotone' | 'step' | 'step-before' | 'step-after'",
+      default: "'linear'",
+      description:
+        'How lines and area edges go from point to point: straight, smooth without overshooting a point, or in steps that change halfway, at the next point or at the end.',
+    },
+    {
+      name: 'dots',
+      type: "'hover' | 'all' | 'last' | 'none'",
+      default: "'hover'",
+      description:
+        'Dots on lines and areas: on the point under the pointer or keyboard, on every point, on the last point of each series, or none.',
+    },
+    {
+      name: 'dotSize',
+      type: 'number',
+      default: '4',
+      description: 'Radius of the dots in pixels. They have an outline in the surface colour.',
+    },
+    {
+      name: 'pointLabels',
       type: 'boolean',
       default: 'false',
       description:
-        'Stacks the series of each row: bars on top of each other, areas as layers. The y axis covers the totals. Lines are not stacked.',
+        'Writes the value at points of lines and areas, formatted by valueFormat (the share with stacked="expand"). A label that would overlap another is left out; the last, first and turning points go first.',
+    },
+    {
+      name: 'fill',
+      type: "'solid' | 'gradient' | 'none'",
+      default: "'solid'",
+      description: 'How areas are filled: flat, fading towards the bottom, or not at all (the line only).',
+    },
+    {
+      name: 'gaps',
+      type: "'gap' | 'connect'",
+      default: "'gap'",
+      description: 'A missing value breaks the line and area, or the points either side are joined.',
     },
     {
       name: 'xType',

@@ -6,6 +6,7 @@ import {
   chartColor,
   linearScale,
   linePath,
+  placeLabels,
   nearestIndex,
   niceDomain,
   niceStep,
@@ -287,5 +288,117 @@ describe('timeTicks', () => {
   it('handles one point and bad input', () => {
     expect(timeTicks(5, 5).ticks).toEqual([5]);
     expect(timeTicks(NaN, 5).ticks).toEqual([]);
+  });
+});
+
+describe('curves', () => {
+  const points = [
+    { x: 0, y: 80 },
+    { x: 50, y: 60 },
+    { x: 100, y: 70 },
+    { x: 150, y: 10 },
+    { x: 200, y: 12 },
+    { x: 250, y: 90 },
+  ];
+
+  /** Points along each cubic of a path made of `C` commands. */
+  function sampleCubics(d: string): { from: number; to: number; ys: number[] }[] {
+    const start = /^M([\d.-]+),([\d.-]+)/.exec(d);
+    let [px, py] = [Number(start?.[1]), Number(start?.[2])];
+    const out: { from: number; to: number; ys: number[] }[] = [];
+    for (const m of d.matchAll(/C([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+)/g)) {
+      const [, , y1, , y2, x3, y3] = m.map(Number);
+      const ys: number[] = [];
+      for (let t = 0; t <= 1; t += 0.02) {
+        const u = 1 - t;
+        ys.push(u * u * u * py + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3);
+      }
+      out.push({ from: py, to: y3, ys });
+      [px, py] = [x3, y3];
+    }
+    expect(px).toBe(250);
+    return out;
+  }
+
+  it('draws the same straight path as before by default', () => {
+    expect(linePath(points)).toBe(linePath(points, 'linear', 'gap'));
+    expect(linePath([{ x: 0, y: 1 }, { x: 10, y: 2 }])).toBe('M0,1L10,2');
+  });
+
+  it('never goes above or below the points on either side with monotone', () => {
+    const segments = sampleCubics(linePath(points, 'monotone'));
+    expect(segments).toHaveLength(points.length - 1);
+    for (const { from, to, ys } of segments) {
+      const lo = Math.min(from, to) - 1e-6;
+      const hi = Math.max(from, to) + 1e-6;
+      for (const y of ys) {
+        expect(y).toBeGreaterThanOrEqual(lo);
+        expect(y).toBeLessThanOrEqual(hi);
+      }
+    }
+  });
+
+  it('draws steps that change halfway, before or after', () => {
+    const two = [
+      { x: 0, y: 10 },
+      { x: 20, y: 30 },
+    ];
+    expect(linePath(two, 'step')).toBe('M0,10H10V30H20');
+    expect(linePath(two, 'step-before')).toBe('M0,10V30H20');
+    expect(linePath(two, 'step-after')).toBe('M0,10H20V30');
+  });
+
+  it('breaks at a missing point, or joins the points either side with connect', () => {
+    const gappy = [{ x: 0, y: 1 }, null, { x: 20, y: 3 }];
+    expect(linePath(gappy)).toBe('M0,1M20,3');
+    expect(linePath(gappy, 'linear', 'connect')).toBe('M0,1L20,3');
+    const bottom = [{ x: 0, y: 9 }, { x: 10, y: 9 }, { x: 20, y: 9 }];
+    expect(areaPath(gappy, bottom, 'linear', 'connect')).toBe('M0,1L20,3L20,9L0,9Z');
+  });
+
+  it('draws the lower edge of a stepped area as the same steps', () => {
+    const top = [{ x: 0, y: 1 }, { x: 10, y: 2 }];
+    const bottom = [{ x: 0, y: 5 }, { x: 10, y: 6 }];
+    expect(areaPath(top, bottom, 'step-after')).toBe('M0,1H10V2L10,6V5H0Z');
+  });
+});
+
+describe('stackValues with expand', () => {
+  it('turns each row into shares that add up to 1', () => {
+    const stacks = stackValues(
+      [
+        { a: 30, b: 10 },
+        { a: 0, b: 0 },
+      ],
+      ['a', 'b'],
+      true,
+    );
+    expect(stacks[0]).toEqual([
+      [0, 0.75],
+      [0.75, 1],
+    ]);
+    expect(stacks[1]).toEqual([
+      [0, 0],
+      [0, 0],
+    ]);
+  });
+});
+
+describe('placeLabels', () => {
+  it('keeps the higher priority label when two would overlap', () => {
+    const placed = placeLabels(
+      [
+        { x: 100, y: 50, text: '1,200', priority: 0 },
+        { x: 110, y: 52, text: '1,240', priority: 1 },
+        { x: 300, y: 50, text: '900', priority: 0 },
+      ],
+      400,
+    );
+    expect(placed.map((label) => label.text)).toEqual(['1,240', '900']);
+  });
+
+  it('puts a label under its point near the top of the plot', () => {
+    const [label] = placeLabels([{ x: 100, y: 4, text: '52', priority: 0 }], 400);
+    expect(label.top).toBeGreaterThan(4);
   });
 });
