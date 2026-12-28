@@ -32,6 +32,7 @@ import {
   ElSegmentedButton,
   ElSegmentedButtonItem,
 } from '@ng-elemental/ui/segmented-button/segmented-button';
+import { ElShinyText } from '@ng-elemental/ui/shiny-text/shiny-text';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
 import { CodeBlock } from '../ui/code-block';
@@ -47,6 +48,8 @@ interface Message {
   readonly mine?: boolean;
   readonly status?: ElChatMessageStatus;
   readonly streaming?: boolean;
+  /** Waiting for the first words: show what the agent is doing. */
+  readonly thinking?: string;
 }
 
 const TICKET: readonly Message[] = [
@@ -125,6 +128,7 @@ function history(count: number): Message[] {
     ElSegmentedButtonItem,
     ElTab,
     ElTabContent,
+    ElShinyText,
     ElTabs,
     CodeBlock,
     DocsExample,
@@ -227,6 +231,39 @@ export class ChatDocPage {
     };
     // Three dots first, as while a model or an agent is still writing.
     this.timers.push(setTimeout(step, 900));
+  }
+
+  /** The conversation under "Show what the agent is doing". */
+  protected readonly thought = signal<readonly Message[]>(TICKET.slice(0, 2));
+
+  protected thinkThenStream(): void {
+    const id = this.nextId++;
+    this.thought.update((list) => [
+      ...list.filter((m) => !m.streaming && !m.thinking),
+      { id, time: '09:18', text: '', thinking: 'Checking the refund status' },
+    ]);
+    let length = 0;
+    const step = () => {
+      length += 5;
+      const done = length >= REPLY.length;
+      this.thought.update((list) =>
+        list.map((m) =>
+          m.id === id
+            ? { id, time: m.time, text: REPLY.slice(0, length), streaming: !done }
+            : m,
+        ),
+      );
+      if (!done) {
+        this.timers.push(setTimeout(step, 50));
+      }
+    };
+    // The thinking text stays until the first words arrive.
+    this.timers.push(setTimeout(step, 2200));
+  }
+
+  protected resetThought(): void {
+    this.timers.forEach(clearTimeout);
+    this.thought.set(TICKET.slice(0, 2));
   }
 
   protected resetStream(): void {
@@ -471,6 +508,20 @@ onChunk(chunk: string) {
 }
 onDone() {
   this.reply.update((r) => ({ ...r, streaming: false }));
+}`;
+
+  protected readonly thinkingCode = `<el-chat-message sender="Daniel Okafor" time="09:18" [streaming]="reply().streaming">
+  @if (!reply().text) {
+    <el-shiny-text thinking>Checking the refund status</el-shiny-text>
+  } @else {
+    {{ reply().text }}
+  }
+</el-chat-message>
+
+// component: show the thinking text until the first chunk arrives
+reply = signal({ text: '', streaming: false });
+onChunk(chunk: string) {
+  this.reply.update((r) => ({ text: r.text + chunk, streaming: true }));
 }`;
 
   protected readonly longCode = `<el-chat-list #chat ariaLabel="Ticket #4821" style="height: 22rem">

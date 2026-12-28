@@ -49,6 +49,11 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./docs/pages/motion-doc').then((m) => m.MotionDocPage),
       },
       {
+        path: 'loading',
+        loadComponent: () =>
+          import('./docs/pages/loading-doc').then((m) => m.LoadingDocPage),
+      },
+      {
         path: 'cli',
         loadComponent: () => import('./docs/pages/cli-doc').then((m) => m.CliDocPage),
       },

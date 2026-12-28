@@ -81,7 +81,8 @@ describe('verifyProject', () => {
 
   it('reports a missing theme once, not every token', async () => {
     tmp = await makeApp({ theme: false });
-    addComponents({ cwd: tmp, names: ['button'], quiet: true });
+    // label pulls in nothing else; button would bring the theme along with motion.
+    addComponents({ cwd: tmp, names: ['label'], quiet: true });
     const report = verifyProject(tmp);
     expect(report.ok).toBe(false);
     expect(report.problems.map((p) => [p.kind, p.fix])).toEqual([

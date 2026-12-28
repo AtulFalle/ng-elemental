@@ -99,6 +99,22 @@
   </section>
 
   <section>
+    <h2 id="thinking">Thinking</h2>
+    <p class="docs-page__section-lead">
+      <code>thinking</code> adds three dots that appear in turn after the text, for the
+      wait before a reply starts streaming. The dots keep their width, so the text never
+      shifts, and screen readers read only the words. Swap the text for the first words
+      of the reply when they arrive; the <a routerLink="/docs/components/chat"
+      fragment="show-what-the-agent-is-doing">chat example</a> shows the whole flow.
+    </p>
+    <app-docs-example [code]="thinkingCode">
+      <p style="margin: 0; font-size: 1rem; font-weight: 500">
+        <el-shiny-text thinking>Checking the order history</el-shiny-text>
+      </p>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="gradient">Gradient</h2>
     <p class="docs-page__section-lead">
       <code>variant="gradient"</code> fills the text with theme colours that

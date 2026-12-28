@@ -473,6 +473,7 @@ export {
 export {
   ElSkeleton,
   ElSkeletonDirective,
+  ElSkeletonGroup,
   type ElSkeletonVariant,
 } from './lib/skeleton/skeleton';
 export { ElBreadcrumb, ElBreadcrumbItem } from './lib/breadcrumb/breadcrumb';

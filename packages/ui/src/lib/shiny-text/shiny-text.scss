@@ -72,3 +72,51 @@
     --el-shiny-text-x: 100%;
   }
 }
+
+// Thinking dots: boxes rather than glyphs, so background-clip: text leaves them
+// alone and they can fade on their own. They always take their space.
+.el-shiny-text__dots {
+  display: inline-flex;
+  gap: 0.18em;
+  align-items: flex-end;
+  margin-inline-start: 0.2em;
+  vertical-align: baseline;
+}
+
+.el-shiny-text__dot {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background-color: var(--el-shiny-text-base);
+  animation: el-shiny-text-dot 1.2s ease-in-out infinite;
+
+  &:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+
+:host(.el-shiny-text--paused) .el-shiny-text__dot {
+  animation-play-state: paused;
+}
+
+// Still: all three dots shown.
+:host(.el-shiny-text--still) .el-shiny-text__dot {
+  animation: none;
+}
+
+@keyframes el-shiny-text-dot {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+
+  35%,
+  65% {
+    opacity: 1;
+  }
+}

@@ -271,6 +271,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Fonts', path: '/docs/fonts' },
       { label: 'Icons', path: '/docs/icons' },
       { label: 'Forms', path: '/docs/forms' },
+      { label: 'Loading states', path: '/docs/loading' },
     ],
   },
   ...componentSections(),

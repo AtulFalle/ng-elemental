@@ -46,6 +46,18 @@ describe('add skeleton e2e', () => {
       expect(coverTs).toContain("selector: 'el-skeleton-cover'");
       expect(coverTs).toContain('export class ElSkeletonCover');
 
+      const groupTs = await readFile(
+        componentUiPath(tmp, 'skeleton', 'skeleton-group.ts'),
+        'utf8',
+      );
+      expect(groupTs).toContain("selector: 'el-skeleton-group'");
+      expect(groupTs).toContain('export class ElSkeletonGroup');
+      expect(
+        existsSync(componentUiPath(tmp, 'skeleton', 'skeleton-group.scss')),
+      ).toBe(true);
+      // The group pauses off-screen and under reduced motion with the motion foundation.
+      expect(existsSync(componentUiPath(tmp, 'motion', 'motion.ts'))).toBe(true);
+
       expect(
         existsSync(componentUiPath(tmp, 'skeleton', 'skeleton.stories.ts')),
       ).toBe(false);

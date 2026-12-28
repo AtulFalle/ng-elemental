@@ -122,6 +122,40 @@
   </section>
 
   <section>
+    <h2 id="show-what-the-agent-is-doing">Show what the agent is doing</h2>
+    <p class="docs-page__section-lead">
+      Before the first words arrive, put an <code>el-shiny-text</code> with
+      <code>thinking</code> in the message to say what is happening, such as checking an
+      order. Replace it with the text and set <code>streaming</code> when the first chunk
+      comes in. Screen readers read the words once and skip the dots.
+    </p>
+    <app-docs-example [code]="thinkingCode">
+      <div class="docs-stack docs-page__full">
+        <div class="docs-row">
+          <el-button size="sm" (click)="thinkThenStream()">Ask about the refund</el-button>
+          <el-button size="sm" variant="ghost" (click)="resetThought()">Reset</el-button>
+        </div>
+        <el-chat-list ariaLabel="Ticket #4821" class="chat-doc__frame">
+          @for (message of thought(); track message.id) {
+          <el-chat-message
+            [sender]="message.mine ? '' : 'Daniel Okafor'"
+            [outgoing]="!!message.mine"
+            [time]="message.time"
+            [streaming]="!!message.streaming"
+          >
+            @if (!message.mine) {
+            <el-avatar elChatMessageAvatar initials="DO" size="sm" />
+            } @if (message.thinking) {
+            <el-shiny-text thinking>{{ message.thinking }}</el-shiny-text>
+            } @else { {{ message.text }} }
+          </el-chat-message>
+          }
+        </el-chat-list>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="write-a-message">Write a message</h2>
     <p class="docs-page__section-lead">
       <code>el-chat-input</code> goes under the list. It grows with the text

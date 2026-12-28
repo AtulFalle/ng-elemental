@@ -10,6 +10,8 @@
       Runs an action on the current page: save a form, open a dialog, delete a row. To go
       to another page, use a link; <code>el-button</code> always renders a
       <code>&lt;button&gt;</code>.
+      For every way to show a wait, see
+      <a routerLink="/docs/loading">Loading states</a>.
     </p>
   </header>
 
@@ -30,7 +32,8 @@
           <app-docs-snippet [code]="addCode" />
           <p>
             Needs <code>icon</code> for <code>iconStart</code>, <code>iconEnd</code>, the
-            icon variant and the loading spinner. The CLI adds it.
+            icon variant and the loading spinner, and <code>loader</code> with
+            <code>motion</code> for <code>loadingStyle="morph"</code>. The CLI adds them.
           </p>
         </ng-template>
       </el-tab>
@@ -38,7 +41,10 @@
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Add the icon component, which buttons use for icons and the spinner.</p>
+              <p>
+                Add the icon component, which buttons use for icons and the spinner, and the
+                loader, which the morph loading style draws.
+              </p>
               <app-docs-snippet [code]="manualIconCode" />
             </li>
             <li>
@@ -127,6 +133,38 @@
   </section>
 
   <section>
+    <h2 id="close-into-a-loader">Close into a loader, then confirm</h2>
+    <p class="docs-page__section-lead">
+      <code>loadingStyle="morph"</code> closes the button into a round loader while
+      <code>loading</code> is set, and <code>success</code> opens it again with a check and
+      <code>successLabel</code>. The button keeps its box the whole time, so nothing next
+      to it moves, and it stays focusable: presses are ignored instead of disabling it, so
+      focus doesn't jump to the page. Clear <code>success</code> yourself, for example
+      after two seconds or when the form changes. Press the button to see the cycle.
+    </p>
+    <app-docs-example [code]="morphCode">
+      <el-button
+        variant="primary"
+        loadingStyle="morph"
+        loadingLabel="Paying invoice"
+        successLabel="Paid"
+        [loading]="paying()"
+        [success]="paid()"
+        (click)="pay()"
+      >
+        Pay invoice
+      </el-button>
+      <el-button variant="ghost">Cancel</el-button>
+    </app-docs-example>
+    <p>
+      Keep <code>successLabel</code> about as long as the label: the button is as wide as
+      the longer of the two. With reduced motion the loader and the check appear in place
+      without the change of shape. <code>success</code> also works with the inline style,
+      where the icon becomes a check and the label changes.
+    </p>
+  </section>
+
+  <section>
     <h2 id="animate-a-status-change">Animate a status change</h2>
     <p class="docs-page__section-lead">
       Recipes built on <code>el-button</code>, not part of its API. Copy the one you need
@@ -151,10 +189,15 @@
     <h3>Outputs</h3>
     <p>
       None. Bind the native <code>(click)</code> on <code>el-button</code>; it doesn't
-      fire while the button is <code>disabled</code> or <code>loading</code>.
+      fire while the button is <code>disabled</code>, <code>loading</code> or showing
+      <code>success</code>.
     </p>
     <h3>Content</h3>
-    <p>The label. Ignored when <code>variant="icon"</code> or while loading.</p>
+    <p>
+      The label. Ignored when <code>variant="icon"</code>, and replaced by
+      <code>loadingLabel</code> or <code>successLabel</code> in the inline style. In the
+      morph style it stays the button's accessible name throughout.
+    </p>
   </section>
 
   <section>
@@ -166,8 +209,18 @@
         <code>type="submit"</code>.
       </li>
       <li>
-        <code>disabled</code> and <code>loading</code> set the native
+        <code>disabled</code> and inline <code>loading</code> set the native
         <code>disabled</code> attribute, which removes the button from the tab order.
+      </li>
+      <li>
+        Morph <code>loading</code> and <code>success</code> set
+        <code>aria-disabled="true"</code> instead and ignore presses, so a focused button
+        keeps focus through the whole cycle and a form can't be sent twice.
+      </li>
+      <li>
+        With <code>loadingStyle="morph"</code> or <code>success</code>, a
+        <code>role="status"</code> region next to the button reads
+        <code>loadingLabel</code> and then <code>successLabel</code>, once each.
       </li>
       <li>
         <code>ariaLabel</code> becomes <code>aria-label</code>. Icon-only buttons have no
@@ -177,7 +230,10 @@
         While loading, the button has <code>aria-busy="true"</code> and its text is
         <code>loadingLabel</code>.
       </li>
-      <li>Focus shows a 2 px <code>--el-color-primary</code> ring on <code>:focus-visible</code>.</li>
+      <li>
+        Focus shows a 2 px <code>--el-color-primary</code> ring on
+        <code>:focus-visible</code>, drawn round the circle while the button is round.
+      </li>
     </ul>
     <table class="docs-page__keys">
       <thead>
@@ -197,7 +253,9 @@
         </tr>
         <tr>
           <td><kbd>Tab</kbd></td>
-          <td>Moves focus to the next control; skips disabled and loading buttons.</td>
+          <td>
+            Moves focus to the next control; skips disabled and inline loading buttons.
+          </td>
         </tr>
       </tbody>
     </table>

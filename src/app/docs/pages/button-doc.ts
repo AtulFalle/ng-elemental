@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -37,13 +43,31 @@ import { PropsTable } from '../ui/props-table';
 })
 export class ButtonDocPage {
   protected readonly installTab = signal('cli');
+  protected readonly paying = signal(false);
+  protected readonly paid = signal(false);
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+  }
+
+  /** Stands in for a request: 1.6 s of loading, then 2 s of success. */
+  protected pay(): void {
+    this.paying.set(true);
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.paying.set(false);
+      this.paid.set(true);
+      this.timer = setTimeout(() => this.paid.set(false), 2000);
+    }, 1600);
+  }
 
   protected readonly heroCode = `<el-button variant="primary">Save invoice</el-button>
 <el-button variant="secondary">Preview</el-button>`;
 
   protected readonly addCode = `npx @ng-elemental/cli add button`;
 
-  protected readonly manualIconCode = `npx @ng-elemental/cli add icon`;
+  protected readonly manualIconCode = `npx @ng-elemental/cli add icon loader`;
 
   protected readonly manualFilesCode = `ui/button/button.ts
 ui/button/button.html
@@ -80,6 +104,19 @@ ui/button/button.scss`;
 <el-button variant="secondary" [loading]="exporting()" loadingLabel="Exporting…">
   Export PDF
 </el-button>`;
+
+  protected readonly morphCode = `<el-button
+  variant="primary"
+  loadingStyle="morph"
+  loadingLabel="Paying invoice"
+  successLabel="Paid"
+  [loading]="paying()"
+  [success]="paid()"
+  (click)="pay()"
+>
+  Pay invoice
+</el-button>
+<el-button variant="ghost">Cancel</el-button>`;
 
   protected readonly scopedTokensCode = `.checkout-panel {
   --el-color-primary: #059669;
@@ -168,13 +205,34 @@ ui/button/button.scss`;
       type: 'boolean',
       default: 'false',
       description:
-        'Shows a spinner, marks the button busy, and disables activation while work is in progress.',
+        'Shows a spinner or a round loader, marks the button busy, and ignores presses while work is in progress.',
     },
     {
       name: 'loadingLabel',
       type: 'string',
       default: "'Loading'",
-      description: 'Text announced and shown for non-icon loading buttons.',
+      description:
+        'Text shown for inline loading buttons, and announced in the morph style.',
+    },
+    {
+      name: 'loadingStyle',
+      type: "'inline' | 'morph'",
+      default: "'inline'",
+      description:
+        'inline disables the button and shows a spinner with loadingLabel. morph closes it into a round loader that keeps its place and its focus.',
+    },
+    {
+      name: 'success',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Shows a check and successLabel and ignores presses until you set it back to false. loading wins while both are set.',
+    },
+    {
+      name: 'successLabel',
+      type: 'string',
+      default: "'Done'",
+      description: 'Text shown and announced while success is set.',
     },
   ];
 }
