@@ -228,6 +228,16 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['code-block'],
   },
   {
+    name: 'citation',
+    assetGlobs: ['citation.{ts,html,scss}'],
+    requiredBasenames: ['citation'],
+  },
+  {
+    name: 'sources',
+    assetGlobs: ['sources.{ts,html,scss}'],
+    requiredBasenames: ['sources'],
+  },
+  {
     name: 'markdown',
     assetGlobs: ['markdown.{ts,html,scss}', 'markdown-parse.ts'],
     requiredBasenames: ['markdown', 'markdown-parse'],

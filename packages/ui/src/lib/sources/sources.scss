@@ -1,0 +1,113 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.el-sources {
+  &__trigger {
+    display: inline-flex;
+    gap: var(--el-space-1);
+    align-items: center;
+    min-height: 2rem;
+    margin-inline-start: calc(var(--el-space-2) * -1);
+    padding: var(--el-space-1) var(--el-space-2);
+    border: 0;
+    border-radius: var(--el-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: var(--el-border-width);
+    }
+  }
+
+  &__chevron {
+    transform: rotate(-90deg);
+    transition: transform
+      calc(var(--el-duration-fast) * var(--el-motion-scale, 1))
+      var(--el-ease-standard);
+
+    &:dir(rtl) {
+      transform: rotate(90deg);
+    }
+
+    :host(.el-sources--open) & {
+      transform: none;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-2);
+    margin: var(--el-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    gap: var(--el-space-2);
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  &__number {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface-container-high);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 1.5rem;
+  }
+
+  &__text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--el-space-2);
+    align-items: baseline;
+    min-width: 0;
+    padding-block: 0.125rem;
+    overflow-wrap: anywhere;
+  }
+
+  &__link {
+    color: var(--el-color-primary);
+    text-underline-offset: 0.2em;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: var(--el-border-width);
+      border-radius: var(--el-radius-xs);
+    }
+  }
+
+  &__site {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+  }
+}
