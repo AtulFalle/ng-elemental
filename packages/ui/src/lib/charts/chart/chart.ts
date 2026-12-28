@@ -22,6 +22,7 @@ import {
   bandIndexAt,
   bandScale,
   barPath,
+  barPathH,
   chartColor,
   linearScale,
   linePath,
@@ -78,6 +79,12 @@ function stackedAttribute(value: unknown): ElChartStacked {
   return value === 'expand' ? 'expand' : booleanAttribute(value);
 }
 
+/** Which way bars run: up from the x axis (`vertical`) or along it from the category axis (`horizontal`). */
+export type ElChartOrientation = 'vertical' | 'horizontal';
+
+/** Where bars write their value: `inside` the bar, `outside` past its end (a stack's total), or `none`. */
+export type ElChartValueLabels = 'none' | 'inside' | 'outside';
+
 /** `category`: one evenly spaced slot per row. `time`: rows placed by their date. */
 export type ElChartXType = 'category' | 'time';
 
@@ -99,7 +106,23 @@ interface Mark {
   readonly d: string;
   /** For an area, the line along its top. */
   readonly line?: string;
+  /** For bars with `activeIndex`, the bars of the other rows, drawn dimmed. */
+  readonly dim?: string;
 }
+
+/** A value label before it is placed: values in data units. */
+interface ValueLabelItem {
+  readonly i: number;
+  /** Series index, or -1 for a stack's total. */
+  readonly si: number;
+  readonly text: string;
+  /** Start of the bar or segment, or null for a bar that starts at the baseline. */
+  readonly from: number | null;
+  readonly to: number;
+  readonly inside: boolean;
+}
+
+type ValueLabelPlace = 'above' | 'below' | 'after' | 'before' | 'centre';
 
 interface Dot {
   readonly key: string;
@@ -129,6 +152,14 @@ const BAR_GAP = 2;
 const TIME_TICK_ROOM = 96;
 /** Half the width of a time label: closer than this to an end, it lines up with the end. */
 const EDGE_ROOM = 40;
+/** Room per value tick on the axis of horizontal bars, in pixels. */
+const VALUE_TICK_ROOM = 80;
+/** Estimated width of one character of a value label, generous for any font. */
+const LABEL_CHAR = 7;
+/** Height of a value label. */
+const LABEL_LINE = 16;
+/** Space between a bar's end and its outside label. */
+const LABEL_GAP = 4;
 
 /**
  * Bar, line or area chart over categories or time, drawn in SVG. Series can
@@ -146,6 +177,7 @@ const EDGE_ROOM = 40;
     class: 'el-chart',
     '[class.el-chart--line]': 'type() === "line"',
     '[class.el-chart--area]': 'type() === "area"',
+    '[class.el-chart--horizontal]': 'horizontal()',
     '[style.--el-chart-height.px]': 'height()',
   },
 })
@@ -161,6 +193,26 @@ export class ElChart {
   /** Header of the category column in the table, e.g. "Month". Defaults to `xKey`. */
   readonly xLabel = input('');
   readonly type = input<ElChartType>('bar');
+  /**
+   * Bars only. `horizontal` lists the categories down the side, top to bottom
+   * in row order, and draws the values along the bottom. Long category names
+   * wrap onto a second line. Set `height` to fit the rows.
+   */
+  readonly orientation = input<ElChartOrientation>('vertical');
+  /** Radius of the rounded end of bars in pixels. In a stack only the outer end is rounded. `0` gives square bars. */
+  readonly barRadius = input(4, { transform: numberAttribute });
+  /**
+   * Bars only. `inside` writes each value inside its bar or stack segment
+   * when it fits. `outside` writes it past the end of the bar, or a stack's
+   * total past the end of the stack. Labels that do not fit are left out.
+   */
+  readonly valueLabels = input<ElChartValueLabels>('none');
+  /** Formats value labels. Defaults to `valueFormat`. With `stacked="expand"` it gets the share, from 0 to 1. */
+  readonly valueLabelFormat = input<ElChartFormat | null>(null);
+  /** Bars only. Emphasises the bars of the row at this index and dims the rest. */
+  readonly activeIndex = input<number | undefined, unknown>(undefined, {
+    transform: optionalNumber,
+  });
   /**
    * Stacks the series of each row: bars on top of each other, areas as layers.
    * `expand` stacks each row's shares instead, so every stack reaches 100 %
@@ -235,6 +287,23 @@ export class ElChart {
   );
 
   protected readonly isTime = computed(() => this.xType() === 'time');
+
+  /** Bars running along the x axis, with the categories down the side. */
+  protected readonly horizontal = computed(
+    () => this.type() === 'bar' && this.orientation() === 'horizontal',
+  );
+
+  /** Length of the value axis in pixels: the height, or the width for horizontal bars. */
+  private readonly valueLength = computed(() =>
+    this.horizontal() ? this.width() : this.height(),
+  );
+
+  /** Number of steps on the value axis that fit its length. */
+  private readonly tickCount = computed(() =>
+    this.horizontal()
+      ? Math.max(2, Math.floor(this.width() / VALUE_TICK_ROOM))
+      : tickCountFor(this.height()),
+  );
 
   /** Timestamps of the rows with `xType="time"`, else empty. */
   private readonly times = computed(() =>
@@ -316,28 +385,40 @@ export class ElChart {
       (stacks ? stackExtent(stacks) : valueExtent(this.data(), keys)) ?? [0, 0];
     const min = this.yMin() ?? Math.min(0, lo);
     const max = this.yMax() ?? Math.max(0, hi);
-    const count = tickCountFor(this.height());
-    const [niceLo, niceHi] = niceDomain(min, max, count);
+    const [niceLo, niceHi] = niceDomain(min, max, this.tickCount());
     return [this.yMin() ?? niceLo, this.yMax() ?? niceHi];
   });
 
-  private readonly y = computed(() =>
-    linearScale(this.domain(), [this.height(), 0]),
-  );
+  /**
+   * The value scale: data value to y position, or to x position for
+   * horizontal bars. Outside value labels get room at the ends.
+   */
+  private readonly y = computed(() => {
+    const [low, high] = this.labelRoom();
+    return this.horizontal()
+      ? linearScale(this.domain(), [low, this.width() - high])
+      : linearScale(this.domain(), [this.height() - low, high]);
+  });
 
   protected readonly yTicks = computed(() => {
     const [lo, hi] = this.domain();
     const format = this.tickFormatter();
     const y = this.y();
-    const height = this.height();
-    return niceTicks(lo, hi, tickCountFor(height))
+    const length = this.valueLength();
+    return niceTicks(lo, hi, this.tickCount())
       .filter((value) => value >= lo && value <= hi)
       .map((value) => ({
         value,
         label: format(value),
         y: y(value),
-        percent: (y(value) / height) * 100,
+        percent: (y(value) / length) * 100,
       }));
+  });
+
+  /** True when the value axis runs through zero, so the zero line is drawn stronger. */
+  protected readonly crossesZero = computed(() => {
+    const [lo, hi] = this.domain();
+    return lo < 0 && hi > 0;
   });
 
   private readonly tickFormatter = computed<ElChartFormat>(() => {
@@ -360,6 +441,9 @@ export class ElChart {
   /** Where each row sits on the x axis. On a time axis, a band is as wide as the closest two rows allow. */
   protected readonly bands = computed<ElChartBand[]>(() => {
     const width = this.width();
+    if (this.horizontal()) {
+      return bandScale(this.data().length, [0, this.height()], 0.2, 0.1);
+    }
     if (!this.isTime()) {
       return bandScale(this.data().length, [0, width], 0.2, 0.1);
     }
@@ -426,10 +510,33 @@ export class ElChart {
       .join('\n'),
   );
 
+  /** Category names down the side of horizontal bars, at the centre of each row. */
+  protected readonly categoryLabels = computed(() => {
+    const height = this.height();
+    return this.bands().map((band, i) => ({
+      label: this.categories()[i],
+      percent: (band.centre / height) * 100,
+    }));
+  });
+
   protected readonly xLabels = computed(() => {
     const width = this.width();
     const step = this.xLabelStep();
     const domain = this.timeDomain();
+    if (this.horizontal()) {
+      // The values run along the bottom.
+      return this.yTicks().map((tick, i) => ({
+        label: tick.label,
+        percent: tick.percent,
+        hidden: i % step !== 0,
+        edge:
+          tick.y < EDGE_ROOM / 2
+            ? 'start'
+            : tick.y > width - EDGE_ROOM / 2
+              ? 'end'
+              : null,
+      }));
+    }
     if (this.isTime()) {
       if (!domain) {
         return [];
@@ -514,6 +621,24 @@ export class ElChart {
         return { key: s.key, color: s.color, d: areaPath(top, bottom, curve, gaps), line };
       });
     }
+    const radius = Math.max(0, this.barRadius());
+    const focus = this.activeIndex();
+    // One path per series; with `activeIndex`, the other rows go in a second, dimmed path.
+    const split = (bars: { i: number; d: string }[]) => ({
+      d: bars
+        .filter((bar) => focus === undefined || bar.i === focus)
+        .map((bar) => bar.d)
+        .join(''),
+      dim: bars
+        .filter((bar) => focus !== undefined && bar.i !== focus)
+        .map((bar) => bar.d)
+        .join(''),
+    });
+    const shape = this.horizontal()
+      ? (start: number, size: number, from: number, to: number, r: number) =>
+          barPathH(start, size, from, to, r)
+      : (start: number, size: number, from: number, to: number, r: number) =>
+          barPath(start, size, from, to, r);
     if (stacks) {
       // Only the outer end of each stack is rounded.
       const outer = stacks.map((row) => {
@@ -531,47 +656,228 @@ export class ElChart {
       return series.map((s, si) => ({
         key: s.key,
         color: s.color,
-        d: rows
-          .map((_, i) => {
-            const span = stacks[i][si];
-            if (!span) {
-              return '';
-            }
-            const band = bands[i];
-            const barWidth = Math.max(1, Math.min(MAX_BAR, band.width));
-            const rounded = outer[i].up === si || outer[i].down === si;
-            return barPath(
-              band.centre - barWidth / 2,
-              barWidth,
-              y(span[0]),
-              y(span[1]),
-              rounded ? 4 : 0,
-            );
-          })
-          .join(''),
+        ...split(rows.flatMap((_, i) => {
+          const span = stacks[i][si];
+          if (!span) {
+            return [];
+          }
+          const band = bands[i];
+          const barWidth = Math.max(1, Math.min(MAX_BAR, band.width));
+          const rounded = outer[i].up === si || outer[i].down === si;
+          const d = shape(
+            band.centre - barWidth / 2,
+            barWidth,
+            y(span[0]),
+            y(span[1]),
+            rounded ? radius : 0,
+          );
+          return d ? [{ i, d }] : [];
+        })),
       }));
     }
-    const n = Math.max(1, series.length);
     return series.map((s, si) => ({
       key: s.key,
       color: s.color,
-      d: rows
-        .map((row, i) => {
-          const v = this.value(row, s.key);
-          if (v === null) {
-            return '';
-          }
-          const band = bands[i];
-          const barWidth = Math.max(
-            1,
-            Math.min(MAX_BAR, (band.width - BAR_GAP * (n - 1)) / n),
-          );
-          const groupWidth = barWidth * n + BAR_GAP * (n - 1);
-          const x = band.centre - groupWidth / 2 + si * (barWidth + BAR_GAP);
-          return barPath(x, barWidth, base, y(v));
-        })
-        .join(''),
+      ...split(rows.flatMap((row, i) => {
+        const v = this.value(row, s.key);
+        if (v === null) {
+          return [];
+        }
+        const { start, size } = this.barSlot(bands[i], si);
+        const d = shape(start, size, base, y(v), radius);
+        return d ? [{ i, d }] : [];
+      })),
     }));
+  });
+
+  /** Where series `si` sits across a band of grouped bars: its start and thickness. */
+  private barSlot(band: ElChartBand, si: number): { start: number; size: number } {
+    const n = Math.max(1, this.series().length);
+    const size = Math.max(
+      1,
+      Math.min(MAX_BAR, (band.width - BAR_GAP * (n - 1)) / n),
+    );
+    const groupWidth = size * n + BAR_GAP * (n - 1);
+    return { start: band.centre - groupWidth / 2 + si * (size + BAR_GAP), size };
+  }
+
+  /** Value labels of bars, before they are placed. */
+  private readonly valueLabelItems = computed<ValueLabelItem[]>(() => {
+    const mode = this.valueLabels();
+    if (mode === 'none' || this.type() !== 'bar' || this.empty()) {
+      return [];
+    }
+    const inside = mode === 'inside';
+    const stacks = this.stacks();
+    const expanded = this.expanded();
+    const custom = this.valueLabelFormat();
+    const format = custom ?? this.formatValue();
+    const keys = this.series().map((s) => s.key);
+    const items: ValueLabelItem[] = [];
+    this.data().forEach((row, i) => {
+      if (stacks && !inside) {
+        // A 100 % stack always totals 100 %, so it gets no total.
+        if (expanded) {
+          return;
+        }
+        let total = 0;
+        let up = 0;
+        let down = 0;
+        let any = false;
+        keys.forEach((key, si) => {
+          const v = this.value(row, key);
+          const span = stacks[i][si];
+          if (v !== null && span) {
+            any = true;
+            total += v;
+            up = Math.max(up, span[1]);
+            down = Math.min(down, span[1]);
+          }
+        });
+        if (any) {
+          items.push({ i, si: -1, text: format(total), from: 0, to: total < 0 ? down : up, inside });
+        }
+        return;
+      }
+      keys.forEach((key, si) => {
+        const v = this.value(row, key);
+        if (v === null) {
+          return;
+        }
+        const span = stacks?.[i][si];
+        if (stacks && !span) {
+          return;
+        }
+        const share = span ? Math.abs(span[1] - span[0]) : 0;
+        const text = expanded
+          ? custom
+            ? custom(share)
+            : this.shareText(i, si)
+          : format(v);
+        items.push({
+          i,
+          si,
+          text,
+          from: span ? span[0] : null,
+          to: span ? span[1] : v,
+          inside,
+        });
+      });
+    });
+    return items;
+  });
+
+  /** Pixels kept free at the low and high end of the value axis for outside labels. */
+  private readonly labelRoom = computed<[number, number]>(() => {
+    const outside = this.valueLabelItems().filter((item) => !item.inside);
+    if (!outside.length) {
+      return [0, 0];
+    }
+    const negative = (item: ValueLabelItem) => item.to < (item.from ?? 0);
+    if (!this.horizontal()) {
+      const room = LABEL_LINE + LABEL_GAP;
+      return [
+        outside.some(negative) ? room : 0,
+        outside.some((item) => !negative(item)) ? room : 0,
+      ];
+    }
+    const widest = (list: ValueLabelItem[]) =>
+      list.reduce(
+        (max, item) => Math.max(max, item.text.length * LABEL_CHAR + LABEL_GAP * 2),
+        0,
+      );
+    const cap = this.width() * 0.3;
+    return [
+      Math.min(cap, widest(outside.filter(negative))),
+      Math.min(cap, widest(outside.filter((item) => !negative(item)))),
+    ];
+  });
+
+  /** Value labels placed by their bars. Labels that do not fit or would overlap another are left out. */
+  protected readonly valueLabelBoxes = computed(() => {
+    const items = this.valueLabelItems();
+    if (!items.length) {
+      return [];
+    }
+    const horizontal = this.horizontal();
+    const bands = this.bands();
+    const y = this.y();
+    const base = this.baseline();
+    const width = this.width();
+    const height = this.height();
+    const stacked = !!this.stacks();
+    const focus = this.activeIndex();
+    const placed: {
+      text: string;
+      percent: number;
+      top: number;
+      place: ValueLabelPlace;
+      dim: boolean;
+      box: [number, number, number, number];
+    }[] = [];
+    for (const item of items) {
+      const band = bands[item.i];
+      if (!band) {
+        continue;
+      }
+      const slot =
+        stacked || item.si < 0
+          ? { start: band.centre - Math.min(MAX_BAR, band.width) / 2, size: Math.max(1, Math.min(MAX_BAR, band.width)) }
+          : this.barSlot(band, item.si);
+      const across = slot.start + slot.size / 2;
+      const from = item.from === null ? base : y(item.from);
+      const to = y(item.to);
+      const length = Math.abs(to - from);
+      const textWidth = item.text.length * LABEL_CHAR + 4;
+      // The end of the bar is towards higher values: up on screen, or right.
+      const forward = horizontal ? to > from : to < from;
+      let x: number;
+      let top: number;
+      let place: ValueLabelPlace;
+      if (item.inside) {
+        const fits = horizontal
+          ? length >= textWidth + LABEL_GAP * 2 && slot.size >= LABEL_LINE - 2
+          : length >= LABEL_LINE + LABEL_GAP && slot.size >= textWidth;
+        if (!fits) {
+          continue;
+        }
+        place = 'centre';
+        x = horizontal ? (from + to) / 2 : across;
+        top = horizontal ? across : (from + to) / 2;
+      } else if (horizontal) {
+        place = forward ? 'after' : 'before';
+        x = to + (forward ? LABEL_GAP : -LABEL_GAP);
+        top = across;
+      } else {
+        place = forward ? 'above' : 'below';
+        x = across;
+        top = to + (forward ? -LABEL_GAP : LABEL_GAP);
+      }
+      const left =
+        place === 'after' ? x : place === 'before' ? x - textWidth : x - textWidth / 2;
+      const upper =
+        place === 'above' ? top - LABEL_LINE : place === 'below' ? top : top - LABEL_LINE / 2;
+      if (left < -LABEL_GAP || left + textWidth > width + LABEL_GAP || upper < -LABEL_LINE || upper + LABEL_LINE > height + LABEL_LINE) {
+        continue;
+      }
+      const box: [number, number, number, number] = [left, upper, left + textWidth, upper + LABEL_LINE];
+      const clash = placed.some(
+        (other) =>
+          box[0] < other.box[2] && box[2] > other.box[0] && box[1] < other.box[3] && box[3] > other.box[1],
+      );
+      if (clash) {
+        continue;
+      }
+      placed.push({
+        text: item.text,
+        percent: (x / width) * 100,
+        top,
+        place,
+        dim: focus !== undefined && focus !== item.i,
+        box,
+      });
+    }
+    return placed;
   });
 
   protected readonly activeBand = computed(() => {
@@ -710,16 +1016,27 @@ export class ElChart {
       return null;
     }
     const width = this.width();
+    if (this.horizontal()) {
+      // Beside the row's end of the plot, below the row in the top half and above it in the bottom half.
+      const below = band.centre <= this.height() / 2;
+      return {
+        start: null,
+        end: 0,
+        room: null,
+        top: below ? band.start + band.width + 4 : null,
+        bottom: below ? null : this.height() - band.start + 4,
+      };
+    }
     const after = band.centre <= width / 2;
     const room = after ? width - band.start - band.width : band.start;
     if (room < TOOLTIP_ROOM) {
       return after
-        ? { start: null, end: 0, room: null }
-        : { start: 0, end: null, room: null };
+        ? { start: null, end: 0, room: null, top: null, bottom: null }
+        : { start: 0, end: null, room: null, top: null, bottom: null };
     }
     return after
-      ? { start: ((band.start + band.width) / width) * 100, end: null, room }
-      : { start: null, end: 100 - (band.start / width) * 100, room };
+      ? { start: ((band.start + band.width) / width) * 100, end: null, room, top: null, bottom: null }
+      : { start: null, end: 100 - (band.start / width) * 100, room, top: null, bottom: null };
   });
 
   protected readonly tableColumns = computed(() => [
@@ -797,6 +1114,11 @@ export class ElChart {
   protected onPointer(event: PointerEvent): void {
     const plot = event.currentTarget as HTMLElement;
     const rect = plot.getBoundingClientRect();
+    if (this.horizontal()) {
+      const index = bandIndexAt(event.clientY - rect.top, this.data().length, [0, rect.height]);
+      this.active.set(index < 0 ? null : index);
+      return;
+    }
     let position = event.clientX - rect.left;
     if (this.isRtl(plot)) {
       position = rect.width - position;
@@ -840,6 +1162,18 @@ export class ElChart {
         break;
       case 'ArrowLeft':
         next = current - forward;
+        break;
+      case 'ArrowDown':
+        if (!this.horizontal()) {
+          return;
+        }
+        next = current + 1;
+        break;
+      case 'ArrowUp':
+        if (!this.horizontal()) {
+          return;
+        }
+        next = current - 1;
         break;
       case 'Home':
         next = 0;

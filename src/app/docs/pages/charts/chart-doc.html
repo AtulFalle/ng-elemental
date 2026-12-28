@@ -133,7 +133,9 @@
     <p class="docs-page__section-lead">
       <code>stacked</code> puts the series of a month on top of each other, so
       the bar is the total and each part its share. The y axis covers the
-      totals. Negative values stack down from zero.
+      totals. Negative values stack down from zero. With
+      <code>valueLabels="outside"</code> each stack has its total on top, and
+      only the top of a stack is rounded.
     </p>
     <app-docs-example [code]="stackedCode">
       <div class="docs-page__full">
@@ -144,6 +146,55 @@
           xKey="month"
           xLabel="Month"
           stacked
+          valueLabels="outside"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="horizontal">Revenue per region, horizontal</h2>
+    <p class="docs-page__section-lead">
+      <code>orientation="horizontal"</code> suits long category names and
+      rankings. The names run down the side in row order and wrap when they
+      are long; the values run along the bottom. Up and down arrow keys move
+      between bars. The figures are sample data.
+    </p>
+    <app-docs-example [code]="horizontalCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Revenue per region, 2026"
+          [data]="regions"
+          [series]="revenue"
+          xKey="region"
+          xLabel="Region"
+          orientation="horizontal"
+          [height]="220"
+          valueLabels="outside"
+          [valueFormat]="euro"
+          [valueLabelFormat]="euroShort"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="active-index">One month emphasised</h2>
+    <p class="docs-page__section-lead">
+      <code>activeIndex</code> keeps the bars of one row at full strength and
+      dims the rest, for example to point at the month a text talks about. It
+      does not move the keyboard or the tooltip.
+    </p>
+    <app-docs-example [code]="activeCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Invoices paid per month, 2026"
+          [data]="invoices"
+          [series]="paid"
+          xKey="month"
+          xLabel="Month"
+          [valueFormat]="euro"
+          [activeIndex]="6"
         />
       </div>
     </app-docs-example>
@@ -287,8 +338,9 @@
   <section>
     <h2 id="negative-values">Cash flow below zero</h2>
     <p class="docs-page__section-lead">
-      With negative values the axis extends below zero and bars grow down from
-      the zero line.
+      With negative values the axis extends below zero, bars grow down from
+      the zero line and the zero line is drawn stronger. Outside labels go
+      below bars that point down.
     </p>
     <app-docs-example [code]="negativeCode">
       <div class="docs-page__full">
@@ -300,6 +352,7 @@
           xLabel="Quarter"
           [height]="200"
           [valueFormat]="euro"
+          valueLabels="outside"
         />
       </div>
     </app-docs-example>
@@ -394,8 +447,19 @@
         share, "Desktop 620 (62%)".
       </li>
       <li>
-        The tooltip fades in over 150 ms. With
-        <code>prefers-reduced-motion: reduce</code> it appears at once.
+        Horizontal bars are announced the same way, category first: "Nordics:
+        Revenue €42,000. 1 of 5", in the order of the table rows.
+      </li>
+      <li>
+        Value labels are <code>aria-hidden</code> like the drawing; the
+        announcements and the table carry the same values. Labels inside a bar
+        sit on a chip in the surface colour, so they keep their contrast on
+        every series colour.
+      </li>
+      <li>
+        The tooltip fades in over 150 ms, and bars dimmed by
+        <code>activeIndex</code> fade over the same time. With
+        <code>prefers-reduced-motion: reduce</code> both change at once.
       </li>
     </ul>
     <table class="docs-page__keys">
@@ -409,6 +473,10 @@
         <tr>
           <td><kbd>→</kbd> / <kbd>←</kbd></td>
           <td>Next or previous category, stopping at the ends.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd> / <kbd>↑</kbd></td>
+          <td>With horizontal bars, the next or previous bar.</td>
         </tr>
         <tr>
           <td><kbd>Home</kbd> / <kbd>End</kbd></td>

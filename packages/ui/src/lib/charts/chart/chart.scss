@@ -33,6 +33,13 @@
     overflow: hidden;
     visibility: hidden;
     white-space: nowrap;
+
+    // The side column is as wide as the longest name, up to a limit; longer names wrap.
+    &--categories > span {
+      max-inline-size: min(9rem, 35vw);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   &__y-label {
@@ -40,6 +47,17 @@
     inset-inline-end: 0;
     translate: 0 -50%;
     white-space: nowrap;
+
+    // Category names of horizontal bars wrap onto two lines at most.
+    &--category {
+      display: -webkit-box;
+      inset-inline-start: 0;
+      overflow: hidden;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
   }
 
   &__plot {
@@ -82,6 +100,11 @@
 
   &__baseline {
     stroke: var(--el-color-outline);
+
+    &--zero {
+      stroke: var(--el-color-on-surface-variant);
+      stroke-width: var(--el-border-width-thick);
+    }
   }
 
   &__crosshair {
@@ -90,6 +113,15 @@
 
   &__highlight {
     fill: var(--el-color-hover);
+  }
+
+  &__bar {
+    transition: opacity calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
+
+    &--dim {
+      opacity: 0.35;
+    }
   }
 
   &__area {
@@ -147,6 +179,64 @@
 
     &:dir(rtl) {
       translate: 50% 0;
+    }
+  }
+
+  &__value-label {
+    position: absolute;
+    color: var(--el-color-on-surface);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: opacity calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
+
+    &--above {
+      translate: -50% -100%;
+
+      &:dir(rtl) {
+        translate: 50% -100%;
+      }
+    }
+
+    &--below {
+      translate: -50% 0;
+
+      &:dir(rtl) {
+        translate: 50% 0;
+      }
+    }
+
+    &--after,
+    &--after:dir(rtl) {
+      translate: 0 -50%;
+    }
+
+    &--before {
+      translate: -100% -50%;
+
+      &:dir(rtl) {
+        translate: 100% -50%;
+      }
+    }
+
+    // Inside a bar the label sits on a chip in the surface colour, so it reads
+    // on every chart colour in light and dark.
+    &--inside {
+      padding-inline: 0.25rem;
+      border-radius: var(--el-radius-xs);
+      background: color-mix(in srgb, var(--el-color-surface) 88%, transparent);
+      translate: -50% -50%;
+
+      &:dir(rtl) {
+        translate: 50% -50%;
+      }
+    }
+
+    &--dim {
+      opacity: 0.35;
     }
   }
 
