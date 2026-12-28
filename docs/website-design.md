@@ -219,6 +219,7 @@ Rules:
 - Banned: seamless, powerful, robust, effortless, beautiful, modern, blazing, supercharge, elevate, unlock, delightful,
   thoughtful defaults, best-in-class, "out of the box", "and much more", exclamation marks, emoji.
 - Headings are sentence case and describe the content: "Install with the CLI", not "Install your way".
+- Every claim is true of the code on master: counts, sizes, timings, keys, roles, defaults, commands, flags and command output. Check each against the source or produce it from the code (`COMPONENT_PAGES.length`, a real CLI run). A PR that changes behaviour updates every page that describes it. Planned features are never described as available.
 
 Before and after, from the current site:
 

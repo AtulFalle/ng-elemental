@@ -111,6 +111,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Stat', path: '/docs/components/stat', group: 'Data display' },
   { label: 'Table', path: '/docs/components/table', group: 'Data display' },
   { label: 'Timeline', path: '/docs/components/timeline', group: 'Data display' },
+  { label: 'Trace', path: '/docs/components/trace', group: 'Data display' },
   { label: 'Tree', path: '/docs/components/tree', group: 'Data display' },
   { label: 'User Profile', path: '/docs/components/user-profile', group: 'Data display' },
 

@@ -1,0 +1,26 @@
+@if (summary()) {
+<button
+  type="button"
+  class="el-trace__summary"
+  [attr.aria-expanded]="!collapsed()"
+  [attr.aria-controls]="listId"
+  (click)="toggle()"
+>
+  <span class="el-trace__summary-text">{{ summary() }}</span>
+  <el-icon class="el-trace__chevron" [icon]="chevronIcon" size="sm" />
+</button>
+}
+<div
+  class="el-trace__list"
+  role="list"
+  [id]="listId"
+  [attr.aria-label]="ariaLabel() || summary() || null"
+  [hidden]="folded()"
+>
+  @if (!folded()) {
+  <ng-content />
+  }
+</div>
+@if (!parent) {
+<span class="el-trace__live" aria-live="polite">{{ message() }}</span>
+}

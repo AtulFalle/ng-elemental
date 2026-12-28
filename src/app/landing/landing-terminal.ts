@@ -91,6 +91,9 @@ export class LandingTerminal {
           'src/app/ui/card/card.ts',
           'src/app/ui/card/card.html',
           'src/app/ui/card/card.scss',
+          'src/app/ui/icon/ (needed by button)',
+          'src/app/ui/motion/ (needed by button)',
+          'src/app/ui/loader/ (needed by button)',
         ]
       : [],
   );

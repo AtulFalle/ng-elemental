@@ -383,6 +383,15 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['timeline', 'timeline-item'],
   },
   {
+    name: 'trace',
+    assetGlobs: [
+      'trace.{ts,html,scss}',
+      'trace-step.{ts,html,scss}',
+      'trace.token.ts',
+    ],
+    requiredBasenames: ['trace', 'trace-step', 'trace.token'],
+  },
+  {
     name: 'infinite-scroll',
     assetGlobs: ['infinite-scroll.ts'],
     requiredBasenames: ['infinite-scroll'],
