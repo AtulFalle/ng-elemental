@@ -9,21 +9,66 @@
 }
 
 .el-chart {
+  // Columns: left title, left axis, plot, right axis, right title. Empty
+  // columns take no room.
   &__body {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--el-space-2);
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
     padding-block-start: 0.5rem;
+  }
+
+  &__axis-title {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+
+    &--y,
+    &--y2 {
+      grid-row: 1;
+      align-self: center;
+      max-block-size: var(--el-chart-height);
+      overflow: hidden;
+      writing-mode: vertical-rl;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    // The left title reads from bottom to top, the right one from top to bottom.
+    &--y {
+      grid-column: 1;
+      margin-inline-end: var(--el-space-2);
+      rotate: 180deg;
+    }
+
+    &--y2 {
+      grid-column: 5;
+      margin-inline-start: var(--el-space-2);
+    }
+
+    &--x {
+      grid-column: 3;
+      padding-block-start: var(--el-space-1);
+      text-align: center;
+    }
   }
 
   &__y-axis {
     position: relative;
     grid-row: 1;
+    grid-column: 2;
+    margin-inline-end: var(--el-space-2);
     color: var(--el-color-on-surface-variant);
     font-size: 0.75rem;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
     text-align: end;
+  }
+
+  &__y-axis--right {
+    grid-column: 4;
+    margin-inline: var(--el-space-2) 0;
+    text-align: start;
   }
 
   &__y-sizer {
@@ -48,6 +93,10 @@
     translate: 0 -50%;
     white-space: nowrap;
 
+    &--right {
+      inset-inline: 0 auto;
+    }
+
     // Category names of horizontal bars wrap onto two lines at most.
     &--category {
       display: -webkit-box;
@@ -63,6 +112,7 @@
   &__plot {
     position: relative;
     grid-row: 1;
+    grid-column: 3;
     height: var(--el-chart-height);
     border-radius: var(--el-radius-xs);
     outline: none;
@@ -253,7 +303,7 @@
 
   &__x-axis {
     position: relative;
-    grid-column: 2;
+    grid-column: 3;
     height: 1.5rem;
     color: var(--el-color-on-surface-variant);
     font-size: 0.75rem;
