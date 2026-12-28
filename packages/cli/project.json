@@ -315,6 +315,16 @@
             "output": "registry/code-block"
           },
           {
+            "glob": "citation.{ts,html,scss}",
+            "input": "packages/ui/src/lib/citation",
+            "output": "registry/citation"
+          },
+          {
+            "glob": "sources.{ts,html,scss}",
+            "input": "packages/ui/src/lib/sources",
+            "output": "registry/sources"
+          },
+          {
             "glob": "markdown.{ts,html,scss}",
             "input": "packages/ui/src/lib/markdown",
             "output": "registry/markdown"

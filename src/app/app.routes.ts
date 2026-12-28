@@ -226,6 +226,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/markdown-doc').then((m) => m.MarkdownDocPage),
       },
       {
+        path: 'components/sources',
+        loadComponent: () =>
+          import('./docs/pages/sources-doc').then((m) => m.SourcesDocPage),
+      },
+      {
         path: 'components/reasoning',
         loadComponent: () =>
           import('./docs/pages/reasoning-doc').then((m) => m.ReasoningDocPage),

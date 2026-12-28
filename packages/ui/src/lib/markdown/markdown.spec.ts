@@ -321,3 +321,34 @@ describe('streaming', () => {
     }
   });
 });
+
+describe('parseMarkdown citations', () => {
+  const citation = (index: number): ElMarkdownInline => ({
+    type: 'citation',
+    index,
+    text: `[^${index}]`,
+  });
+
+  it('reads [^n] as a numbered citation', () => {
+    expect(parseInline('Refunds take 5 days [^2].')).toEqual([
+      text('Refunds take 5 days '),
+      citation(2),
+      text('.'),
+    ]);
+  });
+
+  it('leaves [^0], [^x] and links alone', () => {
+    expect(plainText(parseInline('[^0] [^x]'))).toBe('[^0] [^x]');
+    expect(parseInline('[^1](https://x.dev)')[0]).toEqual(citation(1));
+  });
+
+  it('keeps the reference text for plainText', () => {
+    expect(plainText(parseInline('Within 60 days[^1][^3]'))).toBe('Within 60 days[^1][^3]');
+  });
+
+  it('hides a reference that is still arriving', () => {
+    expect(
+      shape(parseMarkdown('Card refunds take 5 days [^1', { streaming: true })),
+    ).toEqual([{ type: 'paragraph', children: [text('Card refunds take 5 days ')] }]);
+  });
+});
