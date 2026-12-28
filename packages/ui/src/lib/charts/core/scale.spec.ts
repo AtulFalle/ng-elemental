@@ -277,6 +277,13 @@ describe('toTime', () => {
 });
 
 describe('timeTicks', () => {
+  it('steps down to a finer unit when the coarse one has fewer than two ticks', () => {
+    // 2 to 31 March with room for two labels: no first of a month inside, so days or weeks.
+    const { ticks, unit } = timeTicks(new Date(2026, 2, 2).getTime(), new Date(2026, 2, 31).getTime(), 2);
+    expect(ticks.length).toBeGreaterThanOrEqual(2);
+    expect(unit).toBe('day');
+  });
+
   it('puts day ticks on local midnights', () => {
     const start = new Date(2026, 2, 1, 9).getTime();
     const end = new Date(2026, 2, 5, 18).getTime();

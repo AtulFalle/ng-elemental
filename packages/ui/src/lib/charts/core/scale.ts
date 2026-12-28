@@ -599,6 +599,20 @@ export function timeTicks(
   end: number,
   count = 5,
 ): { readonly ticks: number[]; readonly unit: ElChartTimeUnit } {
+  // A coarse unit can fall between its round dates (30 days in March has no
+  // first of a month after the 2nd): try finer steps until two ticks fit.
+  let result = timeTicksAt(start, end, count);
+  for (let more = Math.max(1, count) + 1; result.ticks.length < 2 && more <= Math.max(1, count) * 4 + 4; more++) {
+    result = timeTicksAt(start, end, more);
+  }
+  return result;
+}
+
+function timeTicksAt(
+  start: number,
+  end: number,
+  count: number,
+): { readonly ticks: number[]; readonly unit: ElChartTimeUnit } {
   const lo = Math.min(start, end);
   const hi = Math.max(start, end);
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) {
