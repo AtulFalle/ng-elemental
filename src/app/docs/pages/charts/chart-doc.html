@@ -10,8 +10,8 @@
       Bars, lines or areas over categories such as months, or over dates, drawn
       in SVG with axes, a legend and a tooltip. Series can sit side by side or
       stack. The data is also a table, for screen readers or for
-      everyone. For one number with its change, use
-      <a routerLink="/docs/components/stat">Stat</a>.
+      everyone. For a small trend next to a number, use
+      <a routerLink="/docs/charts/sparkline">Sparkline</a>.
     </p>
   </header>
 
@@ -45,7 +45,9 @@
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
           <p>
-            Reads the chart colours from <code>theme</code>. If your
+            Copies <code>charts/chart</code> and the shared
+            <code>charts/core</code> it needs. Reads the chart colours from
+            <code>theme</code>. If your
             <code>tokens.scss</code> is older than this component, run
             <code>npx &#64;ng-elemental/cli add theme</code> again or copy the
             <code>--el-color-chart-*</code> lines.
@@ -256,122 +258,19 @@
     </app-docs-example>
   </section>
 
-  <section>
-    <h2 id="sparkline">A trend beside a number</h2>
-    <p class="docs-page__section-lead">
-      <code>el-sparkline</code> draws a list of numbers as a small line, area
-      or bar chart with no axes, as wide as its container. It fits the
-      <code>elStatChart</code> slot of
-      <a routerLink="/docs/components/stat">Stat</a>. Screen readers hear one
-      sentence: the label, the first and last value, the low and the high.
-    </p>
-    <app-docs-example [code]="sparklineCode">
-      <div
-        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--el-space-6); inline-size: 100%"
-      >
-        <div style="display: grid; gap: var(--el-space-2)">
-          <span style="color: var(--el-color-on-surface-variant)">Sign-ups</span>
-          <el-sparkline label="Daily sign-ups, last 14 days" [data]="signupTrend" />
-        </div>
-        <div style="display: grid; gap: var(--el-space-2)">
-          <span style="color: var(--el-color-on-surface-variant)">Revenue</span>
-          <el-sparkline
-            type="area"
-            label="Daily revenue, last 14 days"
-            [data]="revenueTrend"
-            [valueFormat]="euro"
-          />
-        </div>
-        <div style="display: grid; gap: var(--el-space-2)">
-          <span style="color: var(--el-color-on-surface-variant)">Refunds</span>
-          <el-sparkline
-            type="bar"
-            label="Refunds per day, last 14 days"
-            [data]="refundTrend"
-            color="var(--el-color-chart-2)"
-          />
-        </div>
-      </div>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="donut">Shares of a total</h2>
-    <p class="docs-page__section-lead">
-      <code>el-donut-chart</code> draws each value as a slice of a ring, with
-      the total in the middle. The legend writes out every label, value and
-      percentage, so the numbers can be read without the ring. Keep it to a
-      few slices; fold small ones into "Other".
-    </p>
-    <app-docs-example [code]="donutCode">
-      <el-donut-chart
-        style="inline-size: 100%; max-inline-size: 26rem"
-        label="Payments by method, March"
-        totalLabel="payments"
-        [data]="paymentMethods"
-      />
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="gauge">One value against a range</h2>
-    <p class="docs-page__section-lead">
-      <code>el-gauge</code> fills a half ring from <code>min</code> to
-      <code>value</code>, with the value in the middle and the ends of the
-      range below. Screen readers get a meter: "Storage used, 72% of 100%".
-      For progress that moves, use
-      <a routerLink="/docs/components/progress">Progress</a> instead.
-    </p>
-    <app-docs-example [code]="gaugeCode">
-      <div
-        style="display: flex; flex-wrap: wrap; gap: var(--el-space-8); justify-content: center"
-      >
-        <el-gauge label="Storage used" [value]="72" [valueFormat]="percent" />
-        <el-gauge
-          label="Credit score"
-          [value]="720"
-          [min]="300"
-          [max]="850"
-          [valueFormat]="score"
-          color="var(--el-color-success)"
-        />
-      </div>
-    </app-docs-example>
-  </section>
-
-  <section>
-    <h2 id="your-own-chart">Building your own chart</h2>
-    <p class="docs-page__section-lead">
-      <code>scale.ts</code> has the functions <code>el-chart</code> uses. They
-      are plain functions with no DOM, so they run on the server and in unit
-      tests. <code>el-chart-legend</code>, <code>el-chart-tooltip</code> and
-      <code>el-chart-table</code> work on their own too.
-    </p>
-    <app-code-block [code]="scaleCode" language="typescript" />
-    <p class="docs-page__not-supported">
-      Not supported yet: horizontal bars, zoom, clicking a point or a slice,
-      and a gauge split into coloured bands.
-    </p>
-  </section>
+  <p class="docs-page__not-supported">
+    Not supported yet: horizontal bars, zoom, and clicking a point.
+  </p>
 
   <section>
     <h2 id="api">API</h2>
     <h3>el-chart inputs</h3>
     <app-props-table [props]="props" />
-    <h3>el-chart-legend inputs</h3>
-    <app-props-table [props]="legendProps" />
-    <h3>el-chart-tooltip inputs</h3>
-    <app-props-table [props]="tooltipProps" />
-    <h3>el-chart-table inputs</h3>
-    <app-props-table [props]="tableProps" />
-    <h3>el-sparkline inputs</h3>
-    <app-props-table [props]="sparklineProps" />
-    <h3>el-donut-chart inputs</h3>
-    <app-props-table [props]="donutProps" />
-    <h3>el-gauge inputs</h3>
-    <app-props-table [props]="gaugeProps" />
-    <h3>Functions in scale.ts</h3>
-    <app-props-table [props]="scaleFunctions" />
+    <p>
+      The legend, tooltip and table, and the functions in <code>scale.ts</code>,
+      come from <code>charts/core</code>; their inputs are on
+      <a routerLink="/docs/charts" fragment="core">Charts</a>.
+    </p>
   </section>
 
   <section>
@@ -400,19 +299,6 @@
       <li>
         Right to left, the first category is on the right and the arrow keys
         follow the screen.
-      </li>
-      <li>
-        <code>el-donut-chart</code> is a <code>figure</code> named by
-        <code>label</code>. The ring is <code>aria-hidden</code>; the total and
-        the legend list are text, with the value and percentage of each slice.
-        Slices are not tab stops.
-      </li>
-      <li>
-        <code>el-gauge</code> has <code>role="meter"</code> with
-        <code>aria-valuemin</code>, <code>aria-valuemax</code>,
-        <code>aria-valuenow</code> and the formatted value as
-        <code>aria-valuetext</code>. With no data it has no
-        <code>aria-valuenow</code> and its text is "No data".
       </li>
       <li>
         The tooltip fades in over 150 ms. With

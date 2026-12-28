@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { COMPONENT_GROUPS, COMPONENT_PAGES, type ComponentPage } from '../nav';
+import { CHART_PAGES, COMPONENT_GROUPS, COMPONENT_PAGES, type DocNavItem } from '../nav';
 import { CodeBlock } from '../ui/code-block';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { ScrollFocus } from '../ui/scroll-focus';
 
 interface ComponentGroupLinks {
   title: string;
-  pages: ComponentPage[];
+  pages: readonly DocNavItem[];
 }
 
 @Component({
@@ -26,9 +26,14 @@ export class HomePage {
         .slice()
         .sort((a, b) => a.label.localeCompare(b.label)),
     }),
-  ).filter((group) => group.pages.length > 0);
+  )
+    .filter((group) => group.pages.length > 0)
+    // Charts are their own module, listed where the sidebar has them: before Motion.
+    .flatMap((group) =>
+      group.title === 'Motion' ? [{ title: 'Charts', pages: CHART_PAGES }, group] : [group],
+    );
 
-  protected readonly componentCount = COMPONENT_PAGES.length;
+  protected readonly componentCount = COMPONENT_PAGES.length + CHART_PAGES.length;
 
   protected readonly initCode = `npx @ng-elemental/cli init`;
 

@@ -350,44 +350,49 @@
             "output": "registry/stat"
           },
           {
-            "glob": "scale.ts",
-            "input": "packages/ui/src/lib/chart",
-            "output": "registry/chart"
+            "glob": "core.ts",
+            "input": "packages/ui/src/lib/charts/core",
+            "output": "registry/charts/core"
           },
           {
-            "glob": "chart.{ts,html,scss}",
-            "input": "packages/ui/src/lib/chart",
-            "output": "registry/chart"
+            "glob": "scale.ts",
+            "input": "packages/ui/src/lib/charts/core",
+            "output": "registry/charts/core"
           },
           {
             "glob": "chart-legend.{ts,html,scss}",
-            "input": "packages/ui/src/lib/chart",
-            "output": "registry/chart"
+            "input": "packages/ui/src/lib/charts/core",
+            "output": "registry/charts/core"
           },
           {
             "glob": "chart-tooltip.{ts,html,scss}",
-            "input": "packages/ui/src/lib/chart",
-            "output": "registry/chart"
+            "input": "packages/ui/src/lib/charts/core",
+            "output": "registry/charts/core"
           },
           {
             "glob": "chart-table.{ts,html,scss}",
-            "input": "packages/ui/src/lib/chart",
-            "output": "registry/chart"
+            "input": "packages/ui/src/lib/charts/core",
+            "output": "registry/charts/core"
+          },
+          {
+            "glob": "chart.{ts,html,scss}",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
           },
           {
             "glob": "sparkline.{ts,html,scss}",
-            "input": "packages/ui/src/lib/chart",
-            "output": "registry/chart"
+            "input": "packages/ui/src/lib/charts/sparkline",
+            "output": "registry/charts/sparkline"
           },
           {
             "glob": "donut-chart.{ts,html,scss}",
-            "input": "packages/ui/src/lib/chart",
-            "output": "registry/chart"
+            "input": "packages/ui/src/lib/charts/donut",
+            "output": "registry/charts/donut"
           },
           {
             "glob": "gauge.{ts,html,scss}",
-            "input": "packages/ui/src/lib/chart",
-            "output": "registry/chart"
+            "input": "packages/ui/src/lib/charts/gauge",
+            "output": "registry/charts/gauge"
           },
           {
             "glob": "container.{ts,html,scss}",

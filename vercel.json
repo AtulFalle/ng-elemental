@@ -17,6 +17,9 @@
       "includeFiles": "{packages/ui/src/lib/**,packages/mcp/src/lib/guidelines.md,packages/mcp/package.json}"
     }
   },
+  "redirects": [
+    { "source": "/docs/components/chart", "destination": "/docs/charts/chart", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/mcp", "destination": "/api/mcp" },
     { "source": "/mcp/(.*)", "destination": "/api/mcp" }

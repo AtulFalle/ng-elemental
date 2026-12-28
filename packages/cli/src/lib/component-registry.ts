@@ -18,6 +18,8 @@ export interface ComponentRegistryEntry {
   readonly requiredBasenames: readonly string[];
   /** Additional required files with extensions (e.g. "tokens.scss"). */
   readonly requiredFiles?: readonly string[];
+  /** Main file without `.ts`, when it is not the last part of the name (`donut-chart` for `charts/donut`). */
+  readonly mainFile?: string;
 }
 
 /**
@@ -257,19 +259,38 @@ export const COMPONENT_REGISTRY = [
     assetGlobs: ['stat.{ts,html,scss}'],
     requiredBasenames: ['stat'],
   },
+  // Charts: one entry per chart and a shared core, copied to <componentsDir>/charts/<name>.
   {
-    name: 'chart',
+    name: 'charts/core',
     assetGlobs: [
+      'core.ts',
       'scale.ts',
-      'chart.{ts,html,scss}',
       'chart-legend.{ts,html,scss}',
       'chart-tooltip.{ts,html,scss}',
       'chart-table.{ts,html,scss}',
-      'sparkline.{ts,html,scss}',
-      'donut-chart.{ts,html,scss}',
-      'gauge.{ts,html,scss}',
     ],
-    requiredBasenames: ['scale', 'chart', 'chart-legend', 'chart-tooltip', 'chart-table', 'sparkline', 'donut-chart', 'gauge'],
+    requiredBasenames: ['core', 'scale', 'chart-legend', 'chart-tooltip', 'chart-table'],
+  },
+  {
+    name: 'charts/chart',
+    assetGlobs: ['chart.{ts,html,scss}'],
+    requiredBasenames: ['chart'],
+  },
+  {
+    name: 'charts/sparkline',
+    assetGlobs: ['sparkline.{ts,html,scss}'],
+    requiredBasenames: ['sparkline'],
+  },
+  {
+    name: 'charts/donut',
+    assetGlobs: ['donut-chart.{ts,html,scss}'],
+    requiredBasenames: ['donut-chart'],
+    mainFile: 'donut-chart',
+  },
+  {
+    name: 'charts/gauge',
+    assetGlobs: ['gauge.{ts,html,scss}'],
+    requiredBasenames: ['gauge'],
   },
   {
     name: 'container',
@@ -1022,9 +1043,26 @@ export function getComponentSourceDir(entry: ComponentRegistryEntry): string {
 /** Registry names of blocks start with this, such as `block/not-found`. */
 export const BLOCK_PREFIX = 'block/';
 
-/** File name a component's main file has: `not-found` for `block/not-found`. */
+/** Registry names of charts start with this, such as `charts/sparkline`. */
+export const CHARTS_PREFIX = 'charts/';
+
+/** Folders that hold one component per subfolder: `block/<name>` and `charts/<name>`. */
+export const MODULE_PREFIXES = [BLOCK_PREFIX, CHARTS_PREFIX] as const;
+
+/**
+ * Old registry names that still work with `add`, and what they install now.
+ * `chart` was one entry with every chart until the charts module split it.
+ */
+export const COMPONENT_ALIASES: Readonly<Record<string, AvailableComponent>> = {
+  chart: 'charts/chart',
+};
+
+/** File name a component's main file has: `not-found` for `block/not-found`, `donut-chart` for `charts/donut`. */
 export function componentBasename(name: string): string {
-  return name.slice(name.lastIndexOf('/') + 1);
+  const entry = (COMPONENT_REGISTRY as readonly ComponentRegistryEntry[]).find(
+    (item) => item.name === name,
+  );
+  return entry?.mainFile ?? name.slice(name.lastIndexOf('/') + 1);
 }
 
 export function isRegistryFilenameAllowed(filename: string): boolean {

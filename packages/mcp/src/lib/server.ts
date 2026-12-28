@@ -19,6 +19,9 @@ import { mcpPackageVersion } from './package-info';
 import { catalogStatus, formatCatalogStatus, type CatalogStatus } from './published';
 
 const KIND = z.enum(['component', 'directive', 'pipe', 'service', 'theme', 'block']).optional();
+const CATEGORY = z
+  .enum(['components', 'layout', 'charts', 'motion', 'theming', 'blocks'])
+  .optional();
 
 export function createNgElementalServer(): McpServer {
   const server = new McpServer(
@@ -72,14 +75,16 @@ export function createNgElementalServer(): McpServer {
     'list_components',
     {
       title: 'List components',
-      description: 'List NgElemental copy-paste components. Optionally filter by kind.',
+      description:
+        'List NgElemental copy-paste components. Optionally filter by kind or by category (charts lists the charts module).',
       inputSchema: z.object({
         kind: KIND.describe('Optional kind filter'),
+        category: CATEGORY.describe('Optional category filter, such as charts or blocks'),
       }),
     },
-    async ({ kind }) => {
+    async ({ kind, category }) => {
       const status = await catalogStatus();
-      const entries = listComponents(kind);
+      const entries = listComponents(kind, category);
       return textResult(
         JSON.stringify(entries.map((entry) => markPublished(compactCatalog(entry), status)), null, 2),
         formatCatalogStatus(status, entries.map((entry) => entry.name)),

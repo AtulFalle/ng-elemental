@@ -164,6 +164,16 @@ export async function updateComponents(
     options.ask ??
     ((question: string) => promptYesNo(question, false, Boolean(interactive)));
 
+  const legacy = names.filter((name) => name in LEGACY_FOLDERS);
+  for (const name of legacy) {
+    const note = legacyFolderNote(cwd, name);
+    log(
+      note ??
+        `${name} is now ${LEGACY_FOLDERS[name].map(({ entry }) => entry).join(', ')}. Run \`npx @ng-elemental/cli add ${name}\` to copy it.`,
+    );
+  }
+  names.splice(0, names.length, ...names.filter((name) => !(name in LEGACY_FOLDERS)));
+
   for (const name of names) {
     getCatalogEntry(name);
     if (!existsSync(join(cwd, config.componentsDir, name))) {
@@ -286,6 +296,57 @@ export async function updateComponents(
     writeLock(cwd, lock);
   }
   return results;
+}
+
+/**
+ * Folders an older CLI copied that are split up now. `chart` held every chart in one
+ * folder; the charts module keeps the shared files in charts/core and one folder per chart.
+ */
+export const LEGACY_FOLDERS: Readonly<
+  Record<string, readonly { entry: string; files: readonly string[] }[]>
+> = {
+  chart: [
+    {
+      entry: 'charts/core',
+      files: ['scale.ts', 'chart-legend.*', 'chart-tooltip.*', 'chart-table.*'],
+    },
+    { entry: 'charts/chart', files: ['chart.*'] },
+    { entry: 'charts/sparkline', files: ['sparkline.*'] },
+    { entry: 'charts/donut', files: ['donut-chart.*'] },
+    { entry: 'charts/gauge', files: ['gauge.*'] },
+  ],
+};
+
+/**
+ * How to move an old folder, such as `ui/chart`, to the new layout, or undefined when
+ * the app has no such folder. Nothing is moved for you: your imports point at the old
+ * paths, and the files may hold your changes.
+ */
+export function legacyFolderNote(cwd: string, name: string): string | undefined {
+  const parts = LEGACY_FOLDERS[name];
+  const { componentsDir } = readConfig(cwd);
+  if (!parts || !existsSync(join(cwd, componentsDir, name))) {
+    return undefined;
+  }
+  const width = Math.max(...parts.map(({ entry }) => entry.length)) + 2;
+  return [
+    `${componentsDir}/${name} is from an older version. Its files are now in ${parts.length} folders:`,
+    '',
+    ...parts.map(
+      ({ entry, files }) =>
+        `  ${`${componentsDir}/${entry}`.padEnd(width + componentsDir.length + 1)}${files.join(', ')}`,
+    ),
+    '',
+    'To move to the new layout, copy the charts you use, point your imports at the',
+    'new folders, then delete the old one:',
+    '',
+    `  npx @ng-elemental/cli add ${parts
+      .filter(({ entry }) => !entry.endsWith('/core'))
+      .map(({ entry }) => entry)
+      .join(' ')}`,
+    '',
+    `${componentsDir}/${name} was left as it is.`,
+  ].join('\n');
 }
 
 export function formatUpdateList(

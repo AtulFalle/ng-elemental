@@ -3,75 +3,87 @@ import { readFile } from 'node:fs/promises';
 import { componentUiPath, withCliConsumer } from './helpers';
 
 describe('add chart e2e', () => {
-  it('installs @ng-elemental/cli from npm and adds ElChart', async () => {
+  it('installs charts/core and charts/chart for the old name chart, and says so', async () => {
     await withCliConsumer(async ({ tmp, runCli }) => {
-      runCli('add', 'chart');
+      const output = runCli('add', 'chart');
+      expect(output).toContain(
+        'chart is now charts/chart. Installing charts/core and charts/chart.',
+      );
+      expect(output).toContain('charts/sparkline');
 
       const ts = await readFile(
-        componentUiPath(tmp, 'chart', 'chart.ts'),
+        componentUiPath(tmp, 'charts/chart', 'chart.ts'),
         'utf8',
       );
       expect(ts).toContain("selector: 'el-chart'");
       expect(ts).toContain('export class ElChart');
-      expect(ts).toContain("from './scale'");
+      expect(ts).toContain("from '../core/scale'");
+      expect(ts).toContain("from '../core/chart-legend'");
 
       const html = await readFile(
-        componentUiPath(tmp, 'chart', 'chart.html'),
+        componentUiPath(tmp, 'charts/chart', 'chart.html'),
         'utf8',
       );
       expect(html).toContain('el-chart__plot');
       expect(html).toContain('<el-chart-table');
 
       const scss = await readFile(
-        componentUiPath(tmp, 'chart', 'chart.scss'),
+        componentUiPath(tmp, 'charts/chart', 'chart.scss'),
         'utf8',
       );
       expect(scss).toContain('.el-chart');
       expect(scss).toContain('--el-motion-scale');
 
       const scale = await readFile(
-        componentUiPath(tmp, 'chart', 'scale.ts'),
+        componentUiPath(tmp, 'charts/core', 'scale.ts'),
         'utf8',
       );
       expect(scale).toContain('export function niceTicks');
       expect(scale).toContain('export function chartColor');
 
-      const sparkline = await readFile(
-        componentUiPath(tmp, 'chart', 'sparkline.ts'),
-        'utf8',
-      );
-      expect(sparkline).toContain("selector: 'el-sparkline'");
-      expect(sparkline).toContain("from './scale'");
-
-      for (const [file, selector] of [
-        ['donut-chart.ts', 'el-donut-chart'],
-        ['gauge.ts', 'el-gauge'],
-      ]) {
-        const source = await readFile(componentUiPath(tmp, 'chart', file), 'utf8');
-        expect(source).toContain(`selector: '${selector}'`);
-        expect(source).toContain("from './scale'");
-      }
-
-      for (const part of [
-        'chart-legend',
-        'chart-tooltip',
-        'chart-table',
-        'sparkline',
-        'donut-chart',
-        'gauge',
-      ]) {
+      for (const part of ['chart-legend', 'chart-tooltip', 'chart-table']) {
         for (const ext of ['ts', 'html', 'scss']) {
           expect(
-            existsSync(componentUiPath(tmp, 'chart', `${part}.${ext}`)),
+            existsSync(componentUiPath(tmp, 'charts/core', `${part}.${ext}`)),
           ).toBe(true);
         }
       }
+      expect(existsSync(componentUiPath(tmp, 'charts/core', 'core.ts'))).toBe(
+        true,
+      );
 
+      // Only what el-chart needs: the other charts are their own entries.
+      for (const other of ['sparkline', 'donut', 'gauge']) {
+        expect(existsSync(componentUiPath(tmp, 'charts', other)), other).toBe(
+          false,
+        );
+      }
+      expect(existsSync(componentUiPath(tmp, 'chart', 'chart.ts'))).toBe(false);
       expect(
-        existsSync(componentUiPath(tmp, 'chart', 'chart.stories.ts')),
+        existsSync(componentUiPath(tmp, 'charts/chart', 'chart.stories.ts')),
       ).toBe(false);
-      expect(existsSync(componentUiPath(tmp, 'chart', 'scale.spec.ts'))).toBe(
-        false,
+      expect(
+        existsSync(componentUiPath(tmp, 'charts/core', 'scale.spec.ts')),
+      ).toBe(false);
+    });
+  });
+
+  it('adds charts/donut and charts/gauge with their own main files', async () => {
+    await withCliConsumer(async ({ tmp, runCli }) => {
+      const output = runCli('add', 'charts/donut', 'charts/gauge');
+      expect(output).toContain("from './ui/charts/donut/donut-chart'");
+      expect(output).toContain("from './ui/charts/gauge/gauge'");
+
+      for (const [dir, file, selector] of [
+        ['charts/donut', 'donut-chart.ts', 'el-donut-chart'],
+        ['charts/gauge', 'gauge.ts', 'el-gauge'],
+      ]) {
+        const source = await readFile(componentUiPath(tmp, dir, file), 'utf8');
+        expect(source).toContain(`selector: '${selector}'`);
+        expect(source).toContain("from '../core/scale'");
+      }
+      expect(existsSync(componentUiPath(tmp, 'charts/core', 'scale.ts'))).toBe(
+        true,
       );
     });
   });

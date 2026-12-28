@@ -1,0 +1,136 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Gauge</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      One value against a range as a half ring, with the value in the middle and
+      the ends of the range below. For progress that moves, use
+      <a routerLink="/docs/components/progress">Progress</a> instead.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div
+      style="display: flex; flex-wrap: wrap; gap: var(--el-space-8); justify-content: center"
+    >
+      <el-gauge label="Storage used" [value]="72" [valueFormat]="percent" />
+      <el-gauge
+        label="Credit score"
+        [value]="720"
+        [min]="300"
+        [max]="850"
+        [valueFormat]="score"
+        color="var(--el-color-success)"
+      />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Copies <code>charts/gauge</code> and the shared
+            <code>charts/core</code>, for <code>scale.ts</code>. No other chart
+            is copied.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the theme and the shared chart files.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the value and a label. The range is 0 to 100 unless you set
+      <code>min</code> and <code>max</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="over-the-limit">Over the limit, and no data yet</h2>
+    <p class="docs-page__section-lead">
+      A value past <code>max</code> fills the whole arc and still shows its real
+      number. <code>null</code> shows "No data".
+    </p>
+    <app-docs-example [code]="edgeCode">
+      <div
+        style="display: flex; flex-wrap: wrap; gap: var(--el-space-8); justify-content: center"
+      >
+        <el-gauge label="API calls" [value]="11400" [max]="10000" [size]="160" />
+        <el-gauge label="Uptime" [value]="null" [size]="160" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <p class="docs-page__not-supported">
+    Not supported yet: a gauge split into coloured bands.
+  </p>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-gauge inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host has <code>role="meter"</code> with
+        <code>aria-valuemin</code>, <code>aria-valuemax</code>,
+        <code>aria-valuenow</code> and the formatted value as
+        <code>aria-valuetext</code>: "Storage used, 72% of 100%".
+      </li>
+      <li>
+        With no data it has no <code>aria-valuenow</code> and its text is "No
+        data".
+      </li>
+      <li>The arc and the printed numbers are <code>aria-hidden</code>.</li>
+      <li>Right to left, the arc fills from the right.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>Filled part: <code>--el-color-chart-1</code>, unless <code>color</code> is set</li>
+      <li>Rest of the arc: <code>--el-color-surface-container-high</code></li>
+      <li>
+        Text: <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+    </ul>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

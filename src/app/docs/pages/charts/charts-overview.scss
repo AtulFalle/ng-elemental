@@ -1,0 +1,51 @@
+// `.docs-page ul` indents bulleted lists; this one is a grid of cards.
+.docs-page .docs-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--el-space-4);
+  margin: var(--el-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-1);
+    padding: var(--el-space-4);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+  }
+
+  &__preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 10rem;
+    margin-block-end: var(--el-space-3);
+  }
+
+  &__chart,
+  &__sparkline {
+    inline-size: 100%;
+  }
+
+  &__link {
+    font-weight: 600;
+  }
+
+  &__description {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  &__name {
+    align-self: flex-start;
+    margin-block-start: var(--el-space-1);
+    font-size: 0.8125rem;
+  }
+}
+
+// Space between the file tree and the paragraph under it.
+.docs-page .docs-charts-note {
+  margin-top: var(--el-space-4);
+}

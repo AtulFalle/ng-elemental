@@ -14,9 +14,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ElChartLegend, type ElChartLegendItem } from './chart-legend';
-import { ElChartTable } from './chart-table';
-import { ElChartTooltip, type ElChartTooltipRow } from './chart-tooltip';
+import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
+import { ElChartTable } from '../core/chart-table';
+import { ElChartTooltip, type ElChartTooltipRow } from '../core/chart-tooltip';
 import {
   areaPath,
   bandIndexAt,
@@ -37,7 +37,7 @@ import {
   valueExtent,
   type ElChartBand,
   type ElChartTimeUnit,
-} from './scale';
+} from '../core/scale';
 
 /**
  * One row of chart data: the category under `xKey` (or, with `xType="time"`,

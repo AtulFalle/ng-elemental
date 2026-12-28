@@ -1,7 +1,13 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCatalogEntry } from './catalog';
-import { componentBasename, isRegistryFilenameAllowed } from './component-registry';
+import {
+  AVAILABLE_COMPONENTS,
+  CHARTS_PREFIX,
+  COMPONENT_ALIASES,
+  componentBasename,
+  isRegistryFilenameAllowed,
+} from './component-registry';
 import { readConfig } from './config';
 import { recordComponent } from './lock';
 import { formatImport, formatSnippet, wrapText } from './format';
@@ -135,9 +141,15 @@ export interface AddManyResult {
  */
 export function addComponents(options: AddManyOptions): AddManyResult {
   const { cwd, force, dryRun, quiet } = options;
-  const names = [...new Set(options.names.map((name) => name.trim()).filter(Boolean))];
+  const given = options.names.map((name) => name.trim()).filter(Boolean);
+  const names: string[] = [...new Set(given.map((name) => COMPONENT_ALIASES[name] ?? name))];
   if (names.length === 0) {
     throw new Error('Usage: ng-elemental add <component> [more components…] [--force] [--dry-run]');
+  }
+  if (!quiet) {
+    for (const alias of new Set(given.filter((name) => name in COMPONENT_ALIASES))) {
+      console.log(wrapText(aliasNote(alias), { hangingIndent: '  ' }));
+    }
   }
 
   const unknown = names.filter((name) => !isKnownComponent(name));
@@ -259,6 +271,18 @@ export function addComponents(options: AddManyOptions): AddManyResult {
     dependencies,
     warnings,
   };
+}
+
+/** The line `add` prints for an old name, such as `chart`. */
+export function aliasNote(alias: string): string {
+  const target = COMPONENT_ALIASES[alias];
+  const installs = [...collectDependencies([target]).filter((name) => name !== 'theme'), target];
+  const others = AVAILABLE_COMPONENTS.filter(
+    (name) =>
+      name.startsWith(CHARTS_PREFIX) && target.startsWith(CHARTS_PREFIX) && !installs.includes(name),
+  );
+  const rest = others.length > 0 ? ` The others are ${listNames(others)}.` : '';
+  return `${alias} is now ${target}. Installing ${listNames(installs)}.${rest}`;
 }
 
 function isKnownComponent(name: string): boolean {

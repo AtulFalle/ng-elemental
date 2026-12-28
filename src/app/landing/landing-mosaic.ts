@@ -8,7 +8,7 @@ import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
 import { ElBadge } from '@ng-elemental/ui/badge/badge';
 import { ElBorderBeam } from '@ng-elemental/ui/border-beam/border-beam';
 import { ElButton } from '@ng-elemental/ui/button/button';
-import { ElSparkline } from '@ng-elemental/ui/chart/sparkline';
+import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
 import { ElCommand } from '@ng-elemental/ui/command/command';
 import { ElCommandGroup } from '@ng-elemental/ui/command/command-group';
 import { ElCommandItem } from '@ng-elemental/ui/command/command-item';

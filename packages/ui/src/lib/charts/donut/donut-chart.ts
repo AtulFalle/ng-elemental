@@ -7,7 +7,7 @@ import {
   LOCALE_ID,
   numberAttribute,
 } from '@angular/core';
-import { chartColor } from './scale';
+import { chartColor } from '../core/scale';
 
 /** One share of a donut chart. */
 export interface ElDonutSlice {

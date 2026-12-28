@@ -10,11 +10,14 @@ describe('add block/dashboard e2e', () => {
       const ts = await readFile(componentUiPath(tmp, 'block/dashboard', 'dashboard.ts'), 'utf8');
       expect(ts).toContain("selector: 'el-dashboard-block'");
       expect(ts).toContain('export class ElDashboardBlock');
-      expect(ts).toContain("from '../../chart/chart'");
+      expect(ts).toContain("from '../../charts/chart/chart'");
+      expect(ts).toContain("from '../../charts/sparkline/sparkline'");
 
-      for (const dep of ['chart', 'stat', 'table', 'icon']) {
-        expect(existsSync(componentUiPath(tmp, dep, `${dep}.ts`)), dep).toBe(true);
+      for (const dep of ['charts/chart', 'charts/sparkline', 'stat', 'table', 'icon']) {
+        const file = dep.slice(dep.lastIndexOf('/') + 1);
+        expect(existsSync(componentUiPath(tmp, dep, `${file}.ts`)), dep).toBe(true);
       }
+      expect(existsSync(componentUiPath(tmp, 'charts/core', 'scale.ts'))).toBe(true);
       expect(existsSync(componentUiPath(tmp, 'block/dashboard', 'dashboard.stories.ts'))).toBe(false);
     });
   });

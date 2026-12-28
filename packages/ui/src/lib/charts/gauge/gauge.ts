@@ -8,7 +8,7 @@ import {
   LOCALE_ID,
   numberAttribute,
 } from '@angular/core';
-import { chartColor } from './scale';
+import { chartColor } from '../core/scale';
 
 /** Formats the value, the minimum and the maximum. */
 export type ElGaugeFormat = (value: number) => string;

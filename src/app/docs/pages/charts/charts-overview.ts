@@ -1,0 +1,240 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import {
+  ElChart,
+  type ElChartDatum,
+  type ElChartSeries,
+} from '@ng-elemental/ui/charts/chart/chart';
+import {
+  ElDonutChart,
+  type ElDonutSlice,
+} from '@ng-elemental/ui/charts/donut/donut-chart';
+import { ElGauge } from '@ng-elemental/ui/charts/gauge/gauge';
+import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
+import { CHART_PAGES, type PropDefinition } from '../../nav';
+import { CodeBlock } from '../../ui/code-block';
+import { DocsPager } from '../../ui/docs-pager';
+import { DocsSnippet } from '../../ui/docs-snippet';
+import { PropsTable } from '../../ui/props-table';
+
+/** /docs/charts: the charts module, every chart with a live preview, and the shared core. */
+@Component({
+  selector: 'app-charts-overview-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    ElChart,
+    ElDonutChart,
+    ElGauge,
+    ElSparkline,
+    CodeBlock,
+    DocsPager,
+    DocsSnippet,
+    PropsTable,
+  ],
+  templateUrl: './charts-overview.html',
+  styleUrls: ['../page.scss', './charts-overview.scss'],
+})
+export class ChartsOverviewPage {
+  protected readonly charts = CHART_PAGES;
+
+  /** Sample data: invoices paid per month. */
+  protected readonly invoices: ElChartDatum[] = [
+    { month: 'Jan', paid: 4200 },
+    { month: 'Feb', paid: 3800 },
+    { month: 'Mar', paid: 5100 },
+    { month: 'Apr', paid: 4700 },
+    { month: 'May', paid: 5600 },
+    { month: 'Jun', paid: 6100 },
+  ];
+
+  protected readonly paid: ElChartSeries[] = [{ key: 'paid', label: 'Paid' }];
+
+  protected readonly signupTrend = [
+    61, 58, 70, 74, 69, 81, 88, 84, 92, 97, 95, 104, 109, 112,
+  ];
+
+  protected readonly paymentMethods: ElDonutSlice[] = [
+    { label: 'Card', value: 1240 },
+    { label: 'Bank transfer', value: 460 },
+    { label: 'PayPal', value: 210 },
+  ];
+
+  protected readonly percent = (value: number) => `${value}%`;
+
+  protected readonly addCode = 'npx @ng-elemental/cli add charts/sparkline';
+
+  protected readonly listCode = 'npx @ng-elemental/cli list --category charts';
+
+  protected readonly treeCode = `src/app/ui/
+  charts/
+    core/
+      core.ts
+      scale.ts
+      chart-legend.ts
+      chart-tooltip.ts
+      chart-table.ts
+    sparkline/
+      sparkline.ts
+      sparkline.html
+      sparkline.scss
+  theme/`;
+
+  protected readonly scaleCode = `import { bandScale, linearScale, linePath, niceTicks } from './ui/charts/core/scale';
+
+const ticks = niceTicks(0, 4280, 4);         // [0, 2000, 4000, 6000]
+const y = linearScale([0, 6000], [120, 0]);  // value to pixel, 0 at the bottom
+const bands = bandScale(12, [0, 480]);       // one slot per month
+const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
+
+  protected readonly legendProps: PropDefinition[] = [
+    {
+      name: 'items',
+      type: '{ label: string; color: string }[]',
+      default: 'required',
+      description: 'Series names and colours, in order.',
+    },
+    {
+      name: 'marker',
+      type: "'square' | 'line'",
+      default: "'square'",
+      description: 'Square for bars and slices, a short line for lines.',
+    },
+    {
+      name: 'ariaLabel',
+      type: 'string',
+      default: "'Legend'",
+      description: 'Accessible name of the list.',
+    },
+  ];
+
+  protected readonly tooltipProps: PropDefinition[] = [
+    {
+      name: 'heading',
+      type: 'string',
+      default: "''",
+      description: 'The category, such as the month.',
+    },
+    {
+      name: 'rows',
+      type: '{ label: string; value: string; color: string }[]',
+      default: 'required',
+      description:
+        'One line per series with its formatted value. The card is aria-hidden: announce the same text yourself.',
+    },
+  ];
+
+  protected readonly tableProps: PropDefinition[] = [
+    {
+      name: 'caption',
+      type: 'string',
+      default: 'required',
+      description: 'What the table shows, usually the chart label.',
+    },
+    {
+      name: 'columns',
+      type: 'string[]',
+      default: 'required',
+      description: 'Column headers. The first heads the row names.',
+    },
+    {
+      name: 'rows',
+      type: 'string[][]',
+      default: 'required',
+      description: 'Cell text per row. The first cell is the row header.',
+    },
+    {
+      name: 'visible',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Shows the table on screen. Hidden, it is still read by screen readers.',
+    },
+  ];
+
+  protected readonly scaleFunctions: PropDefinition[] = [
+    {
+      name: 'niceTicks(min, max, count?)',
+      type: 'number[]',
+      default: 'count 5',
+      description:
+        'Round tick values (1, 2 or 5 times a power of ten) covering min to max.',
+    },
+    {
+      name: 'niceDomain(min, max, count?)',
+      type: '[number, number]',
+      default: 'count 5',
+      description:
+        'min and max widened to whole steps, so the axis starts and ends on a tick.',
+    },
+    {
+      name: 'linearScale(domain, range)',
+      type: '(value: number) => number',
+      default: '',
+      description:
+        'Maps values to pixels in a straight line. Pass [height, 0] as range for a y axis.',
+    },
+    {
+      name: 'bandScale(count, range, inner?, outer?)',
+      type: 'ElChartBand[]',
+      default: 'inner 0.2, outer 0.1',
+      description:
+        'Splits the range into equal slots with gaps: { start, width, centre } each.',
+    },
+    {
+      name: 'bandIndexAt(position, count, range)',
+      type: 'number',
+      default: '',
+      description:
+        'The slot under a pointer position, clamped to the first and last.',
+    },
+    {
+      name: 'linePath(points) / barPath(x, width, base, value, radius?)',
+      type: 'string',
+      default: 'radius 4',
+      description:
+        'SVG path data. A null point breaks the line; a bar is rounded at the end away from the base.',
+    },
+    {
+      name: 'areaPath(top, bottom)',
+      type: 'string',
+      default: '',
+      description:
+        'SVG path of the area between two lines of points. A null in either breaks the area.',
+    },
+    {
+      name: 'stackValues(rows, keys) / stackExtent(stacks)',
+      type: '[number, number] | null',
+      default: '',
+      description:
+        'Start and end of each value in its stack, positives up and negatives down from 0, and the range all stacks cover.',
+    },
+    {
+      name: 'timeTicks(start, end, count?)',
+      type: '{ ticks: number[]; unit }',
+      default: 'count 5',
+      description:
+        'Round dates between two timestamps: whole minutes, hours, local midnights, firsts of the month or new years.',
+    },
+    {
+      name: 'nearestIndex(sorted, position)',
+      type: 'number',
+      default: '',
+      description:
+        'Index of the closest of ascending positions, by binary search.',
+    },
+    {
+      name: 'chartColor(index)',
+      type: 'string',
+      default: '',
+      description:
+        'var(--el-color-chart-N) for a 0-based series index. Repeats after eight.',
+    },
+    {
+      name: 'tickLabelStep(count, available, labelWidth)',
+      type: 'number',
+      default: '',
+      description: 'Show every n-th label so labels of that width fit.',
+    },
+  ];
+}
