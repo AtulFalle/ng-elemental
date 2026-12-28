@@ -258,6 +258,19 @@ export {
   type ElCodeLines,
   type ElCodeToken,
 } from './lib/code-block/code-block';
+export {
+  ElMarkdown,
+  parseInline,
+  parseMarkdown,
+  plainText,
+  safeMarkdownUrl,
+  type ElMarkdownAlign,
+  type ElMarkdownBlock,
+  type ElMarkdownInline,
+  type ElMarkdownLinkTarget,
+  type ElMarkdownListItem,
+  type ElMarkdownParseOptions,
+} from './lib/markdown/markdown';
 export { ElCard, type ElCardAppearance, type ElCardSize } from './lib/card/card';
 export {
   ElStat,

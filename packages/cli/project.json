@@ -315,6 +315,16 @@
             "output": "registry/code-block"
           },
           {
+            "glob": "markdown.{ts,html,scss}",
+            "input": "packages/ui/src/lib/markdown",
+            "output": "registry/markdown"
+          },
+          {
+            "glob": "markdown-parse.ts",
+            "input": "packages/ui/src/lib/markdown",
+            "output": "registry/markdown"
+          },
+          {
             "glob": "card.{ts,html,scss}",
             "input": "packages/ui/src/lib/card",
             "output": "registry/card"

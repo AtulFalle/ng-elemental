@@ -1,0 +1,223 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Markdown</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Renders markdown from a model reply or a user's comment as safe HTML.
+      Raw HTML stays text and only <code>http</code>, <code>https</code> and
+      <code>mailto</code> links survive, so you can pass it untrusted text.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__full">
+      <el-markdown [source]="reply" />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>It brings <code>code-block</code> for fenced code.</p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the text as <code>source</code>. The parser is part of the
+      component, with no package to install.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="stream-a-reply">Stream a reply</h2>
+    <p class="docs-page__section-lead">
+      Set <code>streaming</code> while chunks arrive. Blocks that are finished
+      keep their DOM nodes, so text does not jump and a reader's selection
+      survives. The last block hides syntax that is not closed yet: an open
+      <code>**</code> shows as plain text, and a table appears once its divider
+      row arrives.
+    </p>
+    <app-docs-example [code]="streamCode">
+      <div class="docs-stack docs-page__full">
+        <div class="docs-row">
+          <el-button size="sm" (click)="streamReply()" [disabled]="streaming()"
+            >Stream the reply</el-button
+          >
+          <el-button size="sm" variant="ghost" (click)="resetStream()"
+            >Reset</el-button
+          >
+        </div>
+        <div>
+          <el-markdown [source]="streamed()" [streaming]="streaming()" />
+        </div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="in-a-chat">An agent's reply in a chat</h2>
+    <p class="docs-page__section-lead">
+      Put <code>el-markdown</code> inside <code>el-chat-message</code> and set
+      <code>streaming</code> on both. The
+      <a href="/docs/components/chat#stream-a-reply">chat page</a> streams one
+      this way.
+    </p>
+    <app-docs-snippet [code]="chatCode" />
+  </section>
+
+  <section>
+    <h2 id="colour-code">Colour the code in a reply</h2>
+    <p class="docs-page__section-lead">
+      Fenced code renders as <code>el-code-block</code> with the fence's
+      language and a copy button. Pass a <code>highlighter</code> to colour it;
+      this page uses the site's own.
+    </p>
+    <app-docs-example [code]="highlightCode">
+      <div class="docs-page__full">
+        <el-markdown [source]="codeReply" [highlighter]="highlighter" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="untrusted-text">Show text you did not write</h2>
+    <p class="docs-page__section-lead">
+      Tags in the source show as text and are never parsed as HTML. A link
+      with any other scheme, such as <code>javascript:</code> or
+      <code>data:</code>, keeps its words and loses the link. Every link gets
+      <code>rel="noopener noreferrer"</code>; <code>linkTarget="_blank"</code>
+      also opens it in a new tab.
+    </p>
+    <app-docs-example [code]="untrustedCode">
+      <div class="docs-page__full">
+        <el-markdown [source]="untrusted" linkTarget="_blank" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="task-lists">Task lists</h2>
+    <p class="docs-page__section-lead">
+      <code>- [x]</code> and <code>- [ ]</code> render as checkboxes that
+      cannot be changed. Nest items by indenting them under the text of the
+      item above.
+    </p>
+    <app-docs-example [code]="checklistCode">
+      <div class="docs-page__full">
+        <el-markdown [source]="checklist" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="syntax">What it reads</h2>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Write</th>
+          <th scope="col">Renders</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of syntax; track row[0]) {
+        <tr>
+          <td><code>{{ row[0] }}</code></td>
+          <td>{{ row[1] }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    <p class="docs-page__not-supported">
+      Not supported yet: raw HTML, images (an image becomes a link named by its
+      alt text), footnotes, reference-style links (<code>[text][ref]</code>),
+      indented code blocks and heading anchors.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-markdown inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Functions</h3>
+    <p>
+      <code>parseMarkdown(source, {{ '{' }} streaming {{ '}' }})</code> returns
+      the block tree the component renders, for your own markup or tests.
+      <code>safeMarkdownUrl(url)</code> returns the URL, or
+      <code>null</code> when the scheme is not allowed.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Headings keep the level in the source and the component adds none of
+        its own. Ask the model to start at <code>###</code> when its reply sits
+        under your page's <code>h2</code>.
+      </li>
+      <li>
+        Lists, quotes, tables (<code>th scope="col"</code>) and code are the
+        native elements, so screen readers announce them as such.
+      </li>
+      <li>
+        While <code>streaming</code> is set the host has
+        <code>aria-busy="true"</code>, so a live region around it reads the
+        reply once it is complete.
+      </li>
+      <li>
+        A table wider than its box scrolls inside it and becomes a Tab stop,
+        named "Table", so it can be scrolled with the arrow keys.
+      </li>
+      <li>Links are underlined, not only coloured.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Text: <code>--el-font-sans</code>, <code>--el-font-mono</code>,
+        <code>--el-font-heading</code>, the <code>--el-text-h*</code> weights
+        and <code>--el-text-code-size</code>. Sizes are relative to the
+        surrounding text.
+      </li>
+      <li>
+        Lines and fills: <code>--el-color-outline-variant</code>,
+        <code>--el-color-surface-container</code>,
+        <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-primary</code> for links and checkboxes
+      </li>
+    </ul>
+  </section>
+</article>
