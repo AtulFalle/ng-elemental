@@ -255,6 +255,17 @@ export const EmptyAndNarrow: Story = {
       ).toBe('320'),
     );
     await expect(chart.scrollWidth).toBeLessThanOrEqual(320);
+    // Every tick sits on the axis: the first and last ticks are its ends.
+    const yTicks = Array.from(
+      chart.querySelectorAll('.el-scatter-chart__tick--y'),
+    ).map((t) => Number(t.getAttribute('y')));
+    await expect(Math.min(...yTicks)).toBe(8);
+    await expect(Math.max(...yTicks)).toBe(200 - 28);
+    const xTicks = Array.from(
+      chart.querySelectorAll('.el-scatter-chart__tick--x'),
+    ).map((t) => Number(t.getAttribute('x')));
+    await expect(Math.min(...xTicks)).toBe(48);
+    await expect(Math.max(...xTicks)).toBe(320 - 12);
     await expect(
       canvasElement.querySelectorAll('.el-scatter-chart__point'),
     ).toHaveLength(7);

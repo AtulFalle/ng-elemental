@@ -16,7 +16,7 @@ import {
 import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
 import { ElChartTooltip, type ElChartTooltipRow } from '../core/chart-tooltip';
-import { chartColor, linearScale, niceDomain, niceTicks } from '../core/scale';
+import { chartColor, linearScale, niceTicks } from '../core/scale';
 
 /** One point. With `size`, the point is a bubble whose area follows the size. */
 export interface ElScatterPoint {
@@ -189,18 +189,28 @@ export class ElScatterChart {
     this.hasSize() ? this.bubbleRange()[1] : this.radius(),
   );
 
-  private readonly xDomain = computed(() => {
+  /** Round ticks over the padded values; the axis runs from the first to the last. */
+  private readonly xTickValues = computed(() => {
     const e = this.extent();
     const pad = ((e.x1 - e.x0) * (this.maxRadius() + 2)) / this.plotWidth();
     // Padding never pushes an axis that starts at zero or above below zero.
     const lo = e.x0 >= 0 ? Math.max(0, e.x0 - pad) : e.x0 - pad;
-    return niceDomain(lo, e.x1 + pad, this.xTickCount());
+    return niceTicks(lo, e.x1 + pad, this.xTickCount());
   });
-  private readonly yDomain = computed(() => {
+  private readonly yTickValues = computed(() => {
     const e = this.extent();
     const pad = ((e.y1 - e.y0) * (this.maxRadius() + 2)) / this.plotHeight();
     const lo = e.y0 >= 0 ? Math.max(0, e.y0 - pad) : e.y0 - pad;
-    return niceDomain(lo, e.y1 + pad, this.yTickCount());
+    return niceTicks(lo, e.y1 + pad, this.yTickCount());
+  });
+
+  private readonly xDomain = computed<[number, number]>(() => {
+    const ticks = this.xTickValues();
+    return [ticks[0], ticks[ticks.length - 1]];
+  });
+  private readonly yDomain = computed<[number, number]>(() => {
+    const ticks = this.yTickValues();
+    return [ticks[0], ticks[ticks.length - 1]];
   });
 
   private readonly xScale = computed(() =>
@@ -211,10 +221,9 @@ export class ElScatterChart {
   );
 
   protected readonly xTicks = computed<Tick[]>(() => {
-    const [lo, hi] = this.xDomain();
     const scale = this.xScale();
     const format = this.fx();
-    return niceTicks(lo, hi, this.xTickCount()).map((value) => ({
+    return this.xTickValues().map((value) => ({
       value,
       at: scale(value),
       text: format(value),
@@ -222,10 +231,9 @@ export class ElScatterChart {
   });
 
   protected readonly yTicks = computed<Tick[]>(() => {
-    const [lo, hi] = this.yDomain();
     const scale = this.yScale();
     const format = this.fy();
-    return niceTicks(lo, hi, this.yTickCount()).map((value) => ({
+    return this.yTickValues().map((value) => ({
       value,
       at: scale(value),
       text: format(value),
