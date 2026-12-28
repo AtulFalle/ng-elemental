@@ -22,6 +22,7 @@ ng-elemental is a design system: components, motion, charts, page blocks, themin
 - The hero shows several parts at once: a form, a stat or chart, a menu or list, a motion element. It is live, not a picture.
 - Every part has a tile with a tiny live demo, one checkable fact with a number from the catalog or `nav.ts`, and a link to its docs.
 - Counts are generated from the catalog or nav, never typed by hand.
+- No screenshots or images of the UI anywhere on the site. Every preview, block thumbnails included, is the real El* component (scaled down in a fixed frame where needed), so it stays responsive and follows theme, colour, radius, density, font and dark mode live. Screenshots belong only in issues and pull requests, as review references.
 
 ## Principles
 
