@@ -1,6 +1,6 @@
 {
   "name": "@ng-elemental/cli",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "MIT",
   "description": "Copy Angular components into your project as source: forms, overlays, data, charts, motion and icons. No Tailwind, no CDK.",
   "keywords": [
