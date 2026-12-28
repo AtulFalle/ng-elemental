@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ElBadge } from '@ng-elemental/ui/badge/badge';
 import { ElButton } from '@ng-elemental/ui/button/button';
-import { ElChart, type ElChartSeries } from '@ng-elemental/ui/chart/chart';
+import { ElChart, type ElChartSeries } from '@ng-elemental/ui/charts/chart/chart';
 import { ElInput } from '@ng-elemental/ui/input/input';
 import { ElLabel } from '@ng-elemental/ui/label/label';
 import {

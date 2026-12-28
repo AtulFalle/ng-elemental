@@ -4,8 +4,8 @@ import {
   Component,
   input,
 } from '@angular/core';
-import { ElChart, type ElChartDatum, type ElChartSeries } from '../../chart/chart';
-import { ElSparkline } from '../../chart/sparkline';
+import { ElChart, type ElChartDatum, type ElChartSeries } from '../../charts/chart/chart';
+import { ElSparkline } from '../../charts/sparkline/sparkline';
 import { ElStat } from '../../stat/stat';
 import { ElTable } from '../../table/table';
 import { ElTableCell } from '../../table/table-cell-def';

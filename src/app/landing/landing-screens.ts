@@ -16,9 +16,9 @@ import {
   startOfDay,
   type ElDateRange,
 } from '@ng-elemental/ui/calendar/date';
-import { ElChart, type ElChartSeries } from '@ng-elemental/ui/chart/chart';
-import { ElDonutChart, type ElDonutSlice } from '@ng-elemental/ui/chart/donut-chart';
-import { ElGauge } from '@ng-elemental/ui/chart/gauge';
+import { ElChart, type ElChartSeries } from '@ng-elemental/ui/charts/chart/chart';
+import { ElDonutChart, type ElDonutSlice } from '@ng-elemental/ui/charts/donut/donut-chart';
+import { ElGauge } from '@ng-elemental/ui/charts/gauge/gauge';
 import { ElChatList } from '@ng-elemental/ui/chat/chat-list';
 import { ElChatMessage } from '@ng-elemental/ui/chat/chat-message';
 import { ElCheckbox } from '@ng-elemental/ui/checkbox/checkbox';
@@ -67,7 +67,7 @@ import { ElTimelineItem } from '@ng-elemental/ui/timeline/timeline-item';
 import { ElTooltip } from '@ng-elemental/ui/tooltip/tooltip';
 import { ElTrace } from '@ng-elemental/ui/trace/trace';
 import { ElTraceStep } from '@ng-elemental/ui/trace/trace-step';
-import { COMPONENT_PAGES, type DocNavItem } from '../docs/nav';
+import { CHART_PAGES, COMPONENT_PAGES, type DocNavItem } from '../docs/nav';
 
 type Status = 'Paid' | 'Sent' | 'Overdue';
 
@@ -98,9 +98,11 @@ const euro = new Intl.NumberFormat('en-IE', {
   maximumFractionDigits: 0,
 });
 
-/** The component pages a screen uses, by their labels in `COMPONENT_PAGES`. */
+/** The component and chart pages a screen uses, by their labels in `COMPONENT_PAGES` and `CHART_PAGES`. */
 function pages(...labels: string[]): readonly DocNavItem[] {
-  return labels.flatMap((label) => COMPONENT_PAGES.filter((page) => page.label === label));
+  return labels.flatMap((label) =>
+    [...COMPONENT_PAGES, ...CHART_PAGES].filter((page) => page.label === label),
+  );
 }
 
 /**
@@ -172,7 +174,7 @@ export class LandingScreens {
     forms: pages('Input', 'Password Input', 'Checkbox', 'One-time Code', 'Rating', 'Slider', 'Calendar'),
     data: pages('Table', 'Badge', 'Segmented Button', 'Stat', 'Count Up', 'Progress'),
     overlays: pages('Menu', 'Popover', 'Dialog', 'Tooltip', 'Hover Card'),
-    charts: pages('Chart'),
+    charts: pages('Chart', 'Donut Chart', 'Gauge', 'Segmented Button'),
     agent: pages('Chat', 'Trace', 'Markdown'),
     planning: pages('Kanban', 'Timeline'),
   };

@@ -6,6 +6,7 @@ import {
   searchCatalog,
   toAppImportPath,
   type CatalogEntry,
+  type ComponentCategory,
   type ComponentKind,
   type ElementalConfig,
 } from '@ng-elemental/cli';
@@ -36,8 +37,8 @@ export function searchComponents(query: string, kind?: ComponentKind): CatalogEn
   return searchCatalog(query, { kind });
 }
 
-export function listComponents(kind?: ComponentKind): CatalogEntry[] {
-  return listCatalog({ kind });
+export function listComponents(kind?: ComponentKind, category?: ComponentCategory): CatalogEntry[] {
+  return listCatalog({ kind, category });
 }
 
 export function formatWireIn(entry: CatalogEntry, importPath: string): string {

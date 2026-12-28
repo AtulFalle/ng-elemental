@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect } from 'storybook/test';
-import { ElStat } from '../stat/stat';
+import { ElStat } from '../../stat/stat';
 import { ElSparkline } from './sparkline';
 
 const signups = [61, 58, 70, 74, 69, 81, 88, 84, 92, 97, 95, 104, 109, 112];

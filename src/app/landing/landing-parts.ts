@@ -3,17 +3,17 @@ import { RouterLink } from '@angular/router';
 import { ElBadge } from '@ng-elemental/ui/badge/badge';
 import { ElNotFoundBlock } from '@ng-elemental/ui/block/not-found/not-found';
 import { ElButton } from '@ng-elemental/ui/button/button';
-import type { ElChartType } from '@ng-elemental/ui/chart/chart';
-import { ElSparkline } from '@ng-elemental/ui/chart/sparkline';
+import type { ElChartType } from '@ng-elemental/ui/charts/chart/chart';
+import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
 import { ElLoader } from '@ng-elemental/ui/loader/loader';
 import { ElShinyText } from '@ng-elemental/ui/shiny-text/shiny-text';
 import { ElSlideToggle } from '@ng-elemental/ui/slide-toggle/slide-toggle';
 import { BRAND_TOKENS } from '../docs/theme-generator/brand-tokens';
-import { BLOCK_PAGES, COMPONENT_GROUPS, COMPONENT_PAGES } from '../docs/nav';
+import { BLOCK_PAGES, CHART_PAGES, COMPONENT_GROUPS, COMPONENT_PAGES } from '../docs/nav';
 import { LandingScaled } from './landing-scaled';
 import { LANDING_COLOURS, LandingTheme } from './landing-theme';
 
-/** `ElChartType` in packages/ui/src/lib/chart/chart.ts. */
+/** `ElChartType` in packages/ui/src/lib/charts/chart/chart.ts. */
 export const CHART_TYPES = ['bar', 'line', 'area'] as const satisfies readonly ElChartType[];
 /** The commands in packages/cli/src/lib/cli.ts. */
 export const CLI_COMMANDS = ['init', 'add', 'update', 'list', 'verify'] as const;
@@ -49,6 +49,7 @@ export class LandingParts {
   protected readonly groupCount = groups.length;
   protected readonly motionCount = motion.length;
   protected readonly chartTypes = CHART_TYPES.length;
+  protected readonly chartCount = CHART_PAGES.length;
   protected readonly blockCount = BLOCK_PAGES.length;
   protected readonly tokenCount = BRAND_TOKENS.length;
   protected readonly commandCount = CLI_COMMANDS.length;

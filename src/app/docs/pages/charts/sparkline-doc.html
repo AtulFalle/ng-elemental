@@ -1,0 +1,155 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Sparkline</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A list of numbers as a small line, area or bar chart with no axes, as wide
+      as its container. Use it beside a figure; for a chart people read values
+      from, use <a routerLink="/docs/charts/chart">Chart</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div
+      style="display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--el-space-6); inline-size: 100%"
+    >
+      <div style="display: grid; gap: var(--el-space-2)">
+        <span style="color: var(--el-color-on-surface-variant)">Sign-ups</span>
+        <el-sparkline label="Daily sign-ups, last 14 days" [data]="signupTrend" />
+      </div>
+      <div style="display: grid; gap: var(--el-space-2)">
+        <span style="color: var(--el-color-on-surface-variant)">Revenue</span>
+        <el-sparkline
+          type="area"
+          label="Daily revenue, last 14 days"
+          [data]="revenueTrend"
+          [valueFormat]="euro"
+        />
+      </div>
+      <div style="display: grid; gap: var(--el-space-2)">
+        <span style="color: var(--el-color-on-surface-variant)">Refunds</span>
+        <el-sparkline
+          type="bar"
+          label="Refunds per day, last 14 days"
+          [data]="refundTrend"
+          color="var(--el-color-chart-2)"
+        />
+      </div>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Copies <code>charts/sparkline</code> and the shared
+            <code>charts/core</code>, for <code>scale.ts</code>. No other chart
+            is copied.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the theme and the shared chart files.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the numbers in order and a label that says what they are.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="in-a-stat">A trend beside a number</h2>
+    <p class="docs-page__section-lead">
+      It fits the <code>elStatChart</code> slot of
+      <a routerLink="/docs/components/stat">Stat</a>.
+    </p>
+    <app-docs-example [code]="statCode">
+      <el-stat
+        style="inline-size: 100%; max-inline-size: 20rem"
+        label="Sign-ups"
+        value="112"
+        delta="+84%"
+        deltaLabel="vs 14 days ago"
+      >
+        <el-sparkline elStatChart label="Daily sign-ups, last 14 days" [data]="signupTrend" />
+      </el-stat>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="missing-values">A day with no data</h2>
+    <p class="docs-page__section-lead">
+      <code>null</code> leaves a gap in the line instead of joining the days on
+      either side.
+    </p>
+    <app-docs-example [code]="gapCode">
+      <div style="inline-size: 100%; max-inline-size: 20rem">
+        <el-sparkline label="Uptime per day, last 7 days" [data]="uptimeTrend" [height]="48" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-sparkline inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host has <code>role="img"</code> and one sentence as its name: the
+        label, the first and last value, the low, the high and the count. For
+        the first example: "Daily sign-ups, last 14 days: from 61 to 112, low
+        58, high 112, 14 values".
+      </li>
+      <li>The drawing is <code>aria-hidden</code> and not a tab stop.</li>
+      <li>With no values the name ends in "no data".</li>
+      <li>Right to left, the first value is on the right.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Colour: <code>--el-color-chart-1</code>, unless <code>color</code> is
+        set. Override the token on a wrapper to change every sparkline inside it.
+      </li>
+    </ul>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

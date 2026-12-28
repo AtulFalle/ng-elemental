@@ -135,6 +135,18 @@ A block is a finished page or page part (a not found page, a sign-in screen) bui
 - The docs page goes in `src/app/docs/pages/blocks/`, uses `app-docs-block-preview`, and gets a row in `BLOCK_PAGES` in `src/app/docs/nav.ts`.
 - Name the e2e test `packages/cli/src/e2e/add-block-<name>.spec.ts`.
 
+### Adding a chart
+
+Charts are a module of their own, like blocks: one shared core and one registry entry per chart.
+
+- Source goes in `packages/ui/src/lib/charts/<name>/`, and the registry name is `charts/<name>`. The CLI copies it to `<componentsDir>/charts/<name>/`.
+- What every chart shares lives in `charts/core`: `scale.ts` (scales, ticks, paths, stacking, time axes, `chartColor`), the legend, the tooltip and the data table. Import it as `../core/scale`, never copy it into the chart's folder. Put helpers that a second chart will need in `charts/core` too.
+- The catalog entry has `category: 'charts'` and lists `charts/core` in `registryDependencies` (and `motion` when the chart animates through the motion foundation).
+- When the main file is not `<name>.ts` (`donut-chart.ts` for `charts/donut`), set `mainFile` on the registry entry so the printed import is right.
+- Every chart writes its data into `el-chart-table` or gives an equivalent text alternative, and takes its colours from `--el-color-chart-1` to `-8` through `chartColor`.
+- The docs page goes in `src/app/docs/pages/charts/`, at `/docs/charts/<name>`, and gets a row in `CHART_PAGES` in `src/app/docs/nav.ts`, which adds it to the sidebar, the Charts overview and the home page counts.
+- Name the e2e test `packages/cli/src/e2e/add-charts-<name>.spec.ts`.
+
 ## Pull requests
 
 Contributors merge work through PRs. CI runs lint, build, and test on every pull request and on every push to `master`. Chromatic visual **review** runs on pull requests only; a merge to `master` only updates the visual baseline. **Merging a PR does not publish anything to npm.**

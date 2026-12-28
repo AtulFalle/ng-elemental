@@ -7,7 +7,7 @@ import {
   LOCALE_ID,
   numberAttribute,
 } from '@angular/core';
-import { areaPath, barPath, chartColor, linearScale, linePath } from './scale';
+import { areaPath, barPath, chartColor, linearScale, linePath } from '../core/scale';
 
 export type ElSparklineType = 'line' | 'area' | 'bar';
 

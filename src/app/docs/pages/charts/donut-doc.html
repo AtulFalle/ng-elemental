@@ -1,0 +1,130 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Donut Chart</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Each value as a slice of a ring, with the total in the middle. The legend
+      writes out every label, value and percentage, so the numbers can be read
+      without the ring. To compare more than a few values, use
+      <a routerLink="/docs/charts/chart">Chart</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-donut-chart
+      style="inline-size: 100%; max-inline-size: 26rem"
+      label="Payments by method, March"
+      totalLabel="payments"
+      [data]="paymentMethods"
+    />
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Copies <code>charts/donut</code> and the shared
+            <code>charts/core</code>, for <code>scale.ts</code>. No other chart
+            is copied.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the theme and the shared chart files.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the slices with a label and a value each. Keep it to a few slices;
+      fold small ones into "Other".
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="colours-and-size">Your own colours, a thinner ring</h2>
+    <p class="docs-page__section-lead">
+      <code>color</code> on a slice overrides the series colour; a neutral one
+      keeps "Other" quiet. <code>size</code> and <code>thickness</code> set the
+      ring, and <code>valueFormat</code> formats the total and the legend.
+    </p>
+    <app-docs-example [code]="costsCode">
+      <el-donut-chart
+        style="inline-size: 100%; max-inline-size: 24rem"
+        label="Software costs, March"
+        totalLabel="per month"
+        [data]="costs"
+        [size]="120"
+        [thickness]="0.2"
+        [valueFormat]="euro"
+      />
+    </app-docs-example>
+  </section>
+
+  <p class="docs-page__not-supported">Not supported yet: clicking a slice.</p>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-donut-chart inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host is a <code>figure</code> named by <code>label</code>. The ring
+        is <code>aria-hidden</code>; the total and the legend list are text,
+        with the value and percentage of each slice.
+      </li>
+      <li>Slices are not tab stops.</li>
+      <li>Right to left, the slices run anticlockwise from the top.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Slices: <code>--el-color-chart-1</code> to
+        <code>--el-color-chart-8</code>, in order
+      </li>
+      <li>
+        Text: <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>Ring behind the slices: <code>--el-color-surface-container-high</code></li>
+    </ul>
+    <app-code-block [code]="scopedTokensCode" language="scss" />
+  </section>
+</article>

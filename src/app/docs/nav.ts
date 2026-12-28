@@ -97,7 +97,6 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Calendar', path: '/docs/components/calendar', group: 'Data display' },
   { label: 'Card', path: '/docs/components/card', group: 'Data display' },
   { label: 'Carousel', path: '/docs/components/carousel', group: 'Data display' },
-  { label: 'Chart', path: '/docs/components/chart', group: 'Data display' },
   { label: 'Code Block', path: '/docs/components/code-block', group: 'Data display' },
   { label: 'Column Selector', path: '/docs/components/column-selector', group: 'Data display' },
   { label: 'Filter Bar', path: '/docs/components/filter-bar', group: 'Data display' },
@@ -165,6 +164,47 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Card Stack', path: '/docs/components/card-stack', group: 'Motion' },
   { label: 'Border Beam', path: '/docs/components/border-beam', group: 'Motion' },
   { label: 'Loader', path: '/docs/components/loader', group: 'Motion' },
+];
+
+export interface ChartPage extends DocNavItem {
+  /** One line for the list on /docs/charts. */
+  description: string;
+  /** Registry name, for `npx @ng-elemental/cli add <name>`. */
+  name: string;
+  /** Element the page documents. */
+  selector: string;
+}
+
+/** Every chart page under /docs/charts, in the order the sidebar shows them. */
+export const CHART_PAGES: readonly ChartPage[] = [
+  {
+    label: 'Chart',
+    path: '/docs/charts/chart',
+    name: 'charts/chart',
+    selector: 'el-chart',
+    description: 'Bars, lines or areas over categories or dates, side by side or stacked.',
+  },
+  {
+    label: 'Sparkline',
+    path: '/docs/charts/sparkline',
+    name: 'charts/sparkline',
+    selector: 'el-sparkline',
+    description: 'A small trend with no axes, for the slot of a stat.',
+  },
+  {
+    label: 'Donut Chart',
+    path: '/docs/charts/donut',
+    name: 'charts/donut',
+    selector: 'el-donut-chart',
+    description: 'Shares of a total, with every value written out in the legend.',
+  },
+  {
+    label: 'Gauge',
+    path: '/docs/charts/gauge',
+    name: 'charts/gauge',
+    selector: 'el-gauge',
+    description: 'One value against a range, as a half ring.',
+  },
 ];
 
 export interface BlockPage extends DocNavItem {
@@ -255,6 +295,17 @@ function componentSections(): DocNavSection[] {
   }).filter((section) => section.items.length > 0);
 }
 
+/** The Charts group: its overview, then one page per chart. */
+function chartSection(): DocNavSection {
+  return {
+    title: 'Charts',
+    items: [
+      { label: 'Overview', path: '/docs/charts' },
+      ...CHART_PAGES.map(({ label, path }) => ({ label, path })),
+    ],
+  };
+}
+
 /**
  * Site pages in reading order. Guide sections keep the order written here; component
  * groups are sorted by label. The sidebar, search and previous/next pager all read this.
@@ -286,7 +337,9 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Agent UI', path: '/docs/agent-ui' },
     ],
   },
-  ...componentSections(),
+  ...componentSections().flatMap((section) =>
+    section.title === 'Motion' ? [chartSection(), section] : [section],
+  ),
   {
     title: 'Blocks',
     items: [

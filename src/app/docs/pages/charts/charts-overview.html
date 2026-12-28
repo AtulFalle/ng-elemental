@@ -1,0 +1,101 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Charts</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      {{ charts.length }} charts drawn in SVG with no chart library, on the same
+      tokens as the components. Each one is its own entry in the CLI and shares
+      <code>charts/core</code>, so you copy only the charts you use.
+    </p>
+  </header>
+
+  <section>
+    <h2 id="all-charts">All charts</h2>
+    <ul class="docs-charts">
+      @for (chart of charts; track chart.path) {
+        <li class="docs-charts__item">
+          <div class="docs-charts__preview">
+            @switch (chart.name) {
+              @case ('charts/chart') {
+                <el-chart
+                  class="docs-charts__chart"
+                  label="Invoices paid per month, sample data"
+                  [data]="invoices"
+                  [series]="paid"
+                  xKey="month"
+                  xLabel="Month"
+                  [height]="120"
+                />
+              }
+              @case ('charts/sparkline') {
+                <el-sparkline
+                  class="docs-charts__sparkline"
+                  label="Daily sign-ups, sample data"
+                  [data]="signupTrend"
+                  [height]="48"
+                />
+              }
+              @case ('charts/donut') {
+                <el-donut-chart
+                  label="Payments by method, sample data"
+                  totalLabel="payments"
+                  [data]="paymentMethods"
+                  [size]="96"
+                />
+              }
+              @case ('charts/gauge') {
+                <el-gauge label="Storage used" [value]="72" [valueFormat]="percent" [size]="160" />
+              }
+            }
+          </div>
+          <a class="docs-charts__link" [routerLink]="chart.path">{{ chart.label }}</a>
+          <span class="docs-charts__description">{{ chart.description }}</span>
+          <code class="docs-charts__name">{{ chart.selector }} · {{ chart.name }}</code>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="add-a-chart">Add a chart</h2>
+    <p class="docs-page__section-lead">
+      Prefix the name with <code>charts/</code>. The CLI copies the chart to
+      <code>ui/charts/&lt;name&gt;</code>, and <code>charts/core</code> and the
+      theme too if you don't have them yet.
+    </p>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="treeCode" language="text" />
+    <p class="docs-page__section-lead docs-charts-note">
+      <code>list --category charts</code> lists them.
+      <code>update</code> and <code>verify</code> treat each chart like any
+      other component. The old name <code>chart</code> still works with
+      <code>add</code> and installs <code>charts/chart</code>. If your app has a
+      <code>ui/chart</code> folder from an older version, <code>update</code>
+      lists where each of its files lives now.
+    </p>
+    <app-docs-snippet [code]="listCode" />
+  </section>
+
+  <section>
+    <h2 id="core">Build your own on charts/core</h2>
+    <p class="docs-page__section-lead">
+      <code>scale.ts</code> has the functions every chart uses. They are plain
+      functions with no DOM, so they run on the server and in unit tests.
+      <code>el-chart-legend</code>, <code>el-chart-tooltip</code> and
+      <code>el-chart-table</code> work on their own too.
+    </p>
+    <app-code-block [code]="scaleCode" language="typescript" />
+    <h3>el-chart-legend inputs</h3>
+    <app-props-table [props]="legendProps" />
+    <h3>el-chart-tooltip inputs</h3>
+    <app-props-table [props]="tooltipProps" />
+    <h3>el-chart-table inputs</h3>
+    <app-props-table [props]="tableProps" />
+    <h3>Functions in scale.ts</h3>
+    <app-props-table [props]="scaleFunctions" />
+  </section>
+</article>

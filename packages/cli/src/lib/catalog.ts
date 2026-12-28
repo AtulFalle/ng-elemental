@@ -4,7 +4,7 @@ import {
 } from './component-registry';
 
 export type ComponentKind = 'component' | 'directive' | 'pipe' | 'service' | 'theme' | 'block';
-export type ComponentCategory = 'layout' | 'components' | 'theming' | 'motion' | 'blocks';
+export type ComponentCategory = 'layout' | 'components' | 'charts' | 'theming' | 'motion' | 'blocks';
 
 export interface CatalogEntry {
   readonly name: AvailableComponent;
@@ -688,14 +688,31 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
-    name: 'chart',
+    name: 'charts/core',
+    kind: 'component',
+    title: 'Charts core',
+    description:
+      'What every chart shares: scale.ts with the scale, tick, path, stack, time-axis and colour functions (chartColor reads --el-color-chart-1 to -8), el-chart-legend, el-chart-tooltip and el-chart-table, the table every chart writes its data into for screen readers. Each chart lists it as a dependency, so it is copied once. Use it on its own to build a chart of yours.',
+    keywords: ['chart', 'charts', 'scale', 'ticks', 'legend', 'tooltip', 'data table', 'axis', 'svg path', 'data visualization'],
+    selectors: ['el-chart-legend', 'el-chart-tooltip', 'el-chart-table'],
+    classNames: ['ElChartLegend', 'ElChartTooltip', 'ElChartTable'],
+    usage: `import { linearScale, niceTicks, linePath } from './ui/charts/core/scale';
+
+<el-chart-legend [items]="[{ label: 'Paid', color: 'var(--el-color-chart-1)' }]" />`,
+    registryDependencies: ['theme'],
+    npmDependencies: [],
+    docsPath: '/charts',
+    category: 'charts',
+  },
+  {
+    name: 'charts/chart',
     kind: 'component',
     title: 'Chart',
     description:
-      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side or stacked; a time axis with round dates; stays smooth with 1,000 points. el-sparkline is a small line, area or bar trend for the slot of el-stat; el-donut-chart shows shares of a total with the values written out in its legend; el-gauge shows one value against a range as a half ring (role meter). Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8. scale.ts exports the scale, tick and path functions for your own charts.',
-    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'area chart', 'stacked bar', 'time series', 'sparkline', 'trend', 'donut chart', 'pie chart', 'share', 'gauge', 'meter', 'progress', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
-    selectors: ['el-chart', 'el-chart-legend', 'el-chart-tooltip', 'el-chart-table', 'el-sparkline', 'el-donut-chart', 'el-gauge'],
-    classNames: ['ElChart', 'ElChartLegend', 'ElChartTooltip', 'ElChartTable', 'ElSparkline', 'ElDonutChart', 'ElGauge'],
+      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side or stacked; a time axis with round dates; stays smooth with 1,000 points. Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8.',
+    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'area chart', 'stacked bar', 'time series', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
+    selectors: ['el-chart'],
+    classNames: ['ElChart'],
     usage: `<el-chart
   label="Invoices paid per month"
   [data]="months"
@@ -703,10 +720,59 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
   xKey="month"
   xLabel="Month"
 />`,
-    registryDependencies: ['theme'],
+    registryDependencies: ['charts/core'],
     npmDependencies: [],
-    docsPath: '/components/chart',
-    category: 'components',
+    docsPath: '/charts/chart',
+    category: 'charts',
+  },
+  {
+    name: 'charts/sparkline',
+    kind: 'component',
+    title: 'Sparkline',
+    description:
+      'A small line, area or bar trend with no axes, as wide as its container, for the slot of el-stat. Screen readers hear one sentence: the label, the first and last value, the low and the high.',
+    keywords: ['sparkline', 'trend', 'mini chart', 'stat', 'kpi', 'chart'],
+    selectors: ['el-sparkline'],
+    classNames: ['ElSparkline'],
+    usage: '<el-sparkline label="Daily sign-ups, last 14 days" [data]="[61, 58, 70, 74, 69, 81, 88]" />',
+    registryDependencies: ['charts/core'],
+    npmDependencies: [],
+    docsPath: '/charts/sparkline',
+    category: 'charts',
+  },
+  {
+    name: 'charts/donut',
+    kind: 'component',
+    title: 'Donut Chart',
+    description:
+      'Shares of a total as slices of a ring, with the total in the middle and every label, value and percentage written out in its legend, so the numbers can be read without the ring.',
+    keywords: ['donut chart', 'pie chart', 'share', 'proportion', 'ring', 'chart'],
+    selectors: ['el-donut-chart'],
+    classNames: ['ElDonutChart'],
+    usage: `<el-donut-chart
+  label="Payments by method, March"
+  totalLabel="payments"
+  [data]="[{ label: 'Card', value: 1240 }, { label: 'Bank transfer', value: 460 }]"
+/>`,
+    registryDependencies: ['charts/core'],
+    npmDependencies: [],
+    docsPath: '/charts/donut',
+    category: 'charts',
+  },
+  {
+    name: 'charts/gauge',
+    kind: 'component',
+    title: 'Gauge',
+    description:
+      'One value against a range as a half ring, with the value in the middle and the ends of the range below. role="meter" with the formatted value as aria-valuetext.',
+    keywords: ['gauge', 'meter', 'dial', 'usage', 'quota', 'chart'],
+    selectors: ['el-gauge'],
+    classNames: ['ElGauge'],
+    usage: '<el-gauge label="Storage used" [value]="72" />',
+    registryDependencies: ['charts/core'],
+    npmDependencies: [],
+    docsPath: '/charts/gauge',
+    category: 'charts',
   },
   {
     name: 'container',
@@ -2364,7 +2430,7 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     selectors: ['el-dashboard-block'],
     classNames: ['ElDashboardBlock'],
     usage: '<el-dashboard-block [stats]="stats()" [revenue]="revenue()" [invoices]="invoices()" [loading]="loading()" />',
-    registryDependencies: ['chart', 'stat', 'table'],
+    registryDependencies: ['charts/chart', 'charts/sparkline', 'stat', 'table'],
     npmDependencies: [],
     docsPath: '/blocks/dashboard',
     category: 'blocks',

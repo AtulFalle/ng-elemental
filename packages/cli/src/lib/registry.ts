@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from 'node:fs';
-import { BLOCK_PREFIX } from './component-registry';
+import { MODULE_PREFIXES } from './component-registry';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,7 +24,7 @@ export function getComponentRegistryDir(name: string): string {
 
 /**
  * Folders under the components directory that may hold a copied component:
- * `button`, `theme`, and `block/<name>` for blocks.
+ * `button`, `theme`, `block/<name>` for blocks and `charts/<name>` for charts.
  */
 export function installedFolderNames(root: string): string[] {
   if (!existsSync(root)) {
@@ -36,10 +36,11 @@ export function installedFolderNames(root: string): string[] {
       continue;
     }
     names.push(entry.name);
-    if (`${entry.name}/` === BLOCK_PREFIX) {
-      for (const block of readdirSync(join(root, entry.name), { withFileTypes: true })) {
-        if (block.isDirectory()) {
-          names.push(`${BLOCK_PREFIX}${block.name}`);
+    const prefix = MODULE_PREFIXES.find((item) => item === `${entry.name}/`);
+    if (prefix) {
+      for (const child of readdirSync(join(root, entry.name), { withFileTypes: true })) {
+        if (child.isDirectory()) {
+          names.push(`${prefix}${child.name}`);
         }
       }
     }

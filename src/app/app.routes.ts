@@ -433,10 +433,32 @@ export const appRoutes: Route[] = [
           import('./docs/pages/stat-doc').then((m) => m.StatDocPage),
       },
       {
-        path: 'components/chart',
+        path: 'charts',
         loadComponent: () =>
-          import('./docs/pages/chart-doc').then((m) => m.ChartDocPage),
+          import('./docs/pages/charts/charts-overview').then((m) => m.ChartsOverviewPage),
       },
+      {
+        path: 'charts/chart',
+        loadComponent: () =>
+          import('./docs/pages/charts/chart-doc').then((m) => m.ChartDocPage),
+      },
+      {
+        path: 'charts/sparkline',
+        loadComponent: () =>
+          import('./docs/pages/charts/sparkline-doc').then((m) => m.SparklineDocPage),
+      },
+      {
+        path: 'charts/donut',
+        loadComponent: () =>
+          import('./docs/pages/charts/donut-doc').then((m) => m.DonutDocPage),
+      },
+      {
+        path: 'charts/gauge',
+        loadComponent: () =>
+          import('./docs/pages/charts/gauge-doc').then((m) => m.GaugeDocPage),
+      },
+      // The charts had one page under components until they became a module.
+      { path: 'components/chart', redirectTo: 'charts/chart', pathMatch: 'full' },
       {
         path: 'components/split-text',
         loadComponent: () =>

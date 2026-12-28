@@ -17,6 +17,8 @@ import {
   checkUpdates,
   formatUpdateJson,
   formatUpdateList,
+  LEGACY_FOLDERS,
+  legacyFolderNote,
   updateComponents,
 } from './update';
 import { formatVerifyJson, formatVerifyReport, verifyProject } from './verify';
@@ -97,6 +99,14 @@ export async function run(argv: string[]): Promise<void> {
           ? formatUpdateJson(statuses)
           : formatUpdateList(statuses, readConfig(cwd).componentsDir),
       );
+      if (!flags.json) {
+        for (const legacy of Object.keys(LEGACY_FOLDERS)) {
+          const note = legacyFolderNote(cwd, legacy);
+          if (note) {
+            console.log(`\n${note}`);
+          }
+        }
+      }
       return;
     }
     await updateComponents({
@@ -232,7 +242,7 @@ export function parseVerifyArgv(args: string[]): { json: boolean } {
 
 const CATALOG_KINDS = ['component', 'directive', 'pipe', 'service', 'theme', 'block'] as const;
 
-const CATALOG_CATEGORIES = ['components', 'layout', 'motion', 'theming', 'blocks'] as const;
+const CATALOG_CATEGORIES = ['components', 'layout', 'charts', 'motion', 'theming', 'blocks'] as const;
 
 export function parseListArgv(args: string[]): {
   kind?: ComponentKind;
@@ -318,7 +328,8 @@ Options:
   --all          update: apply every newer version
   --installed    list: show only components copied into this project
   --kind         list: component, directive, pipe, service or theme
-  --category     list: components, layout, motion, theming or blocks
+  --category     list: components, layout, charts, motion, theming or
+                 blocks
   --json         list, update, verify: print JSON
 
 Examples:

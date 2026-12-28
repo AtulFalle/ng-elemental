@@ -1,0 +1,412 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import {
+  ElChart,
+  type ElChartDatum,
+  type ElChartSeries,
+} from '@ng-elemental/ui/charts/chart/chart';
+import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
+import type { PropDefinition } from '../../nav';
+import { CodeBlock } from '../../ui/code-block';
+import { DocsExample } from '../../ui/docs-example';
+import { DocsPager } from '../../ui/docs-pager';
+import { DocsSnippet } from '../../ui/docs-snippet';
+import { PropsTable } from '../../ui/props-table';
+
+const euroFormat = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'EUR',
+  maximumFractionDigits: 0,
+});
+
+@Component({
+  selector: 'app-chart-doc-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    ElChart,
+    ElTabs,
+    ElTab,
+    ElTabContent,
+    CodeBlock,
+    DocsExample,
+    DocsPager,
+    DocsSnippet,
+    PropsTable,
+  ],
+  templateUrl: './chart-doc.html',
+  styleUrl: '../page.scss',
+})
+export class ChartDocPage {
+  protected readonly installTab = signal('cli');
+
+  protected readonly euro = (value: number) => euroFormat.format(value);
+
+  protected readonly invoices: ElChartDatum[] = [
+    { month: 'Jan', paid: 4200, overdue: 640 },
+    { month: 'Feb', paid: 3800, overdue: 910 },
+    { month: 'Mar', paid: 5100, overdue: 420 },
+    { month: 'Apr', paid: 4700, overdue: 380 },
+    { month: 'May', paid: 5600, overdue: 720 },
+    { month: 'Jun', paid: 6100, overdue: 510 },
+    { month: 'Jul', paid: 5300, overdue: 300 },
+    { month: 'Aug', paid: 4900, overdue: 460 },
+    { month: 'Sep', paid: 6400, overdue: 590 },
+    { month: 'Oct', paid: 6900, overdue: 350 },
+    { month: 'Nov', paid: 7200, overdue: 410 },
+    { month: 'Dec', paid: 6600, overdue: 820 },
+  ];
+
+  protected readonly firstHalf = this.invoices.slice(0, 6);
+
+  protected readonly signups: ElChartDatum[] = [
+    { month: 'Jan', free: 320, team: 120, business: 40 },
+    { month: 'Feb', free: 360, team: 140, business: 46 },
+    { month: 'Mar', free: 410, team: 150, business: 52 },
+    { month: 'Apr', free: 390, team: 170, business: 61 },
+    { month: 'May', free: 450, team: 190, business: 70 },
+    { month: 'Jun', free: 520, team: 210, business: 74 },
+  ];
+
+  protected readonly plans: ElChartSeries[] = [
+    { key: 'free', label: 'Free' },
+    { key: 'team', label: 'Team' },
+    { key: 'business', label: 'Business' },
+  ];
+
+  protected readonly ms = (value: number) => `${value} ms`;
+
+  /** 1,000 minutes from 08:00, with the median and the slowest 5 %. */
+  protected readonly responseTimes: ElChartDatum[] = Array.from(
+    { length: 1000 },
+    (_, i) => {
+      // Busier around lunch, a little noise, and a slow request now and then.
+      const load = Math.exp(-(((i - 300) / 220) ** 2));
+      const noise = ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 8;
+      const spike = i % 137 === 60 ? 140 : 0;
+      const p50 = Math.round(95 + load * 55 + noise);
+      return {
+        at: new Date(2026, 2, 1, 8, i),
+        p50,
+        p95: Math.round(p50 * 2.1 + Math.abs(noise) * 3 + spike),
+      };
+    },
+  );
+
+  protected readonly percentiles: ElChartSeries[] = [
+    { key: 'p50', label: 'Median' },
+    { key: 'p95', label: '95th percentile' },
+  ];
+
+  protected readonly stackedCode = `<el-chart
+  label="New sign-ups per plan, January to June"
+  [data]="signups"
+  [series]="[
+    { key: 'free', label: 'Free' },
+    { key: 'team', label: 'Team' },
+    { key: 'business', label: 'Business' },
+  ]"
+  xKey="month"
+  xLabel="Month"
+  stacked
+/>`;
+
+  protected readonly areaCode = `<el-chart
+  type="area"
+  label="New sign-ups per plan, January to June"
+  [data]="signups"
+  [series]="plans"
+  xKey="month"
+  xLabel="Month"
+  stacked
+/>`;
+
+  protected readonly timeCode = `<el-chart
+  type="line"
+  label="API response time per minute, 1 March 2026"
+  [data]="responseTimes"
+  [series]="[
+    { key: 'p50', label: 'Median' },
+    { key: 'p95', label: '95th percentile' },
+  ]"
+  xKey="at"
+  xLabel="Time"
+  xType="time"
+  [valueFormat]="ms"
+/>
+
+// responseTimes = [{ at: new Date(2026, 2, 1, 8, 0), p50: 96, p95: 226 }, …]
+// ms = (value: number) => \`\${value} ms\`;`;
+
+  protected readonly paid: ElChartSeries[] = [{ key: 'paid', label: 'Paid' }];
+
+  protected readonly paidAndOverdue: ElChartSeries[] = [
+    { key: 'paid', label: 'Paid' },
+    { key: 'overdue', label: 'Overdue' },
+  ];
+
+  protected readonly cashFlow: ElChartDatum[] = [
+    { quarter: 'Q1', net: 12400 },
+    { quarter: 'Q2', net: -3800 },
+    { quarter: 'Q3', net: 8100 },
+    { quarter: 'Q4', net: -1200 },
+  ];
+
+  protected readonly net: ElChartSeries[] = [
+    { key: 'net', label: 'Net cash flow' },
+  ];
+
+  protected readonly tickets: ElChartDatum[] = [
+    { day: 'Mon', opened: 42 },
+    { day: 'Tue', opened: 38 },
+    { day: 'Wed', opened: null },
+    { day: 'Thu', opened: 51 },
+    { day: 'Fri', opened: 47 },
+  ];
+
+  protected readonly opened: ElChartSeries[] = [
+    { key: 'opened', label: 'Tickets opened' },
+  ];
+
+  protected readonly addCode = `npx @ng-elemental/cli add charts/chart`;
+
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add theme`;
+
+  protected readonly manualFilesCode = `ui/charts/core/core.ts
+ui/charts/core/scale.ts
+ui/charts/core/chart-legend.ts
+ui/charts/core/chart-legend.html
+ui/charts/core/chart-legend.scss
+ui/charts/core/chart-tooltip.ts
+ui/charts/core/chart-tooltip.html
+ui/charts/core/chart-tooltip.scss
+ui/charts/core/chart-table.ts
+ui/charts/core/chart-table.html
+ui/charts/core/chart-table.scss
+ui/charts/chart/chart.ts
+ui/charts/chart/chart.html
+ui/charts/chart/chart.scss`;
+
+  protected readonly importSnippet = `import { ElChart, type ElChartDatum } from './ui/charts/chart/chart';`;
+
+  protected readonly usageSnippet = `months: ElChartDatum[] = [
+  { month: 'Jan', paid: 4200 },
+  { month: 'Feb', paid: 3800 },
+  { month: 'Mar', paid: 5100 },
+];
+
+<el-chart
+  label="Invoices paid per month"
+  [data]="months"
+  [series]="[{ key: 'paid', label: 'Paid' }]"
+  xKey="month"
+  xLabel="Month"
+/>`;
+
+  protected readonly heroCode = `<el-chart
+  label="Invoices paid per month, 2026"
+  [data]="invoices"
+  [series]="[{ key: 'paid', label: 'Paid' }]"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+/>
+
+// euro = (v: number) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);`;
+
+  protected readonly lineCode = `<el-chart
+  type="line"
+  label="Paid and overdue invoices, 2026"
+  [data]="invoices"
+  [series]="[
+    { key: 'paid', label: 'Paid' },
+    { key: 'overdue', label: 'Overdue' },
+  ]"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+/>`;
+
+  protected readonly groupedCode = `<el-chart
+  label="Paid and overdue invoices, January to June"
+  [data]="firstHalf"
+  [series]="[
+    { key: 'paid', label: 'Paid' },
+    { key: 'overdue', label: 'Overdue' },
+  ]"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+/>`;
+
+  protected readonly negativeCode = `<el-chart
+  label="Net cash flow per quarter"
+  [data]="[
+    { quarter: 'Q1', net: 12400 },
+    { quarter: 'Q2', net: -3800 },
+    { quarter: 'Q3', net: 8100 },
+    { quarter: 'Q4', net: -1200 },
+  ]"
+  [series]="[{ key: 'net', label: 'Net cash flow' }]"
+  xKey="quarter"
+  xLabel="Quarter"
+  [height]="200"
+  [valueFormat]="euro"
+/>`;
+
+  protected readonly missingCode = `<el-chart
+  type="line"
+  label="Support tickets opened per day"
+  [data]="[
+    { day: 'Mon', opened: 42 },
+    { day: 'Tue', opened: 38 },
+    { day: 'Wed', opened: null },
+    { day: 'Thu', opened: 51 },
+    { day: 'Fri', opened: 47 },
+  ]"
+  [series]="[{ key: 'opened', label: 'Tickets opened' }]"
+  xKey="day"
+  xLabel="Day"
+  [height]="180"
+  showTable
+/>`;
+
+  protected readonly emptyCode = `<el-chart
+  label="Invoices paid per month"
+  [data]="[]"
+  [series]="[{ key: 'paid', label: 'Paid' }]"
+  xKey="month"
+  emptyText="No invoices paid yet"
+  [height]="160"
+/>`;
+
+  protected readonly scopedTokensCode = `.billing-dashboard {
+  --el-color-chart-1: light-dark(#0f766e, #2dd4bf); /* paid */
+  --el-color-chart-2: light-dark(#b45309, #fbbf24); /* overdue */
+}`;
+
+  protected readonly props: PropDefinition[] = [
+    {
+      name: 'label',
+      type: 'string',
+      default: 'required',
+      description:
+        'What the chart shows. Names the plot and is the caption of the data table.',
+    },
+    {
+      name: 'data',
+      type: 'ElChartDatum[]',
+      default: 'required',
+      description:
+        'One row per category, drawn in this order. A row holds the category under xKey and a number per series.',
+    },
+    {
+      name: 'series',
+      type: 'ElChartSeries[]',
+      default: 'required',
+      description:
+        'The fields to draw: { key, label, color? }. Colours follow the order, from --el-color-chart-1.',
+    },
+    {
+      name: 'xKey',
+      type: 'string',
+      default: 'required',
+      description: 'Field in each row that holds the category name.',
+    },
+    {
+      name: 'xLabel',
+      type: 'string',
+      default: "''",
+      description:
+        'Header of the category column in the table. Defaults to xKey.',
+    },
+    {
+      name: 'type',
+      type: "'bar' | 'line' | 'area'",
+      default: "'bar'",
+      description:
+        'Bars side by side per category, one line per series, or a line with the space under it filled.',
+    },
+    {
+      name: 'stacked',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Stacks the series of each row: bars on top of each other, areas as layers. The y axis covers the totals. Lines are not stacked.',
+    },
+    {
+      name: 'xType',
+      type: "'category' | 'time'",
+      default: "'category'",
+      description:
+        'With time, xKey holds a Date, a timestamp or a date string, rows are placed by date and the axis shows round dates. Rows must be in time order.',
+    },
+    {
+      name: 'xFormat',
+      type: '((value: Date) => string) | null',
+      default: 'null',
+      description:
+        'Formats dates in the tooltip, table and announcements with xType="time". Defaults to the app locale, with the time when any row has one.',
+    },
+    {
+      name: 'height',
+      type: 'number',
+      default: '240',
+      description:
+        'Height of the plot in pixels. The width follows the container. About one y tick per 56 px.',
+    },
+    {
+      name: 'yMin',
+      type: 'number | undefined',
+      default: 'undefined',
+      description:
+        'Lowest value on the y axis. Defaults to 0, or a round number under negative data.',
+    },
+    {
+      name: 'yMax',
+      type: 'number | undefined',
+      default: 'undefined',
+      description:
+        'Highest value on the y axis. Defaults to a round number above the data.',
+    },
+    {
+      name: 'valueFormat',
+      type: '((value: number) => string) | null',
+      default: 'null',
+      description:
+        'Formats values in the tooltip, the table and what is announced. Defaults to Intl.NumberFormat in the app locale.',
+    },
+    {
+      name: 'tickFormat',
+      type: '((value: number) => string) | null',
+      default: 'null',
+      description:
+        'Formats y-axis labels. Defaults to the app locale, compact (12K) when the axis reaches 10,000.',
+    },
+    {
+      name: 'legend',
+      type: 'boolean',
+      default: 'true',
+      description: 'Shows the legend. It only appears with two or more series.',
+    },
+    {
+      name: 'grid',
+      type: 'boolean',
+      default: 'true',
+      description: 'Horizontal lines at each y tick.',
+    },
+    {
+      name: 'showTable',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Shows the data table under the chart. Without it the table is still there for screen readers.',
+    },
+    {
+      name: 'emptyText',
+      type: 'string',
+      default: "'No data to show'",
+      description: 'Shown in place of the plot when data is empty.',
+    },
+  ];
+}

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ElButton } from '@ng-elemental/ui/button/button';
-import { ElSparkline } from '@ng-elemental/ui/chart/sparkline';
+import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
 import { ElStat } from '@ng-elemental/ui/stat/stat';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';

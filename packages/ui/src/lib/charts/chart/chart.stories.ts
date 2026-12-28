@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, waitFor } from 'storybook/test';
 import { ElChart, type ElChartDatum, type ElChartSeries } from './chart';
-import { ElChartLegend } from './chart-legend';
-import { ElChartTooltip } from './chart-tooltip';
-import { chartColor } from './scale';
+import { ElChartLegend } from '../core/chart-legend';
+import { ElChartTooltip } from '../core/chart-tooltip';
+import { chartColor } from '../core/scale';
 
 const invoices: ElChartDatum[] = [
   { month: 'Jan', paid: 4200, overdue: 640 },

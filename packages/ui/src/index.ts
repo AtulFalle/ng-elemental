@@ -309,28 +309,28 @@ export {
   type ElChartSeries,
   type ElChartType,
   type ElChartXType,
-} from './lib/chart/chart';
+} from './lib/charts/chart/chart';
 export {
   ElChartLegend,
   type ElChartLegendItem,
   type ElChartLegendMarker,
-} from './lib/chart/chart-legend';
+} from './lib/charts/core/chart-legend';
 export {
   ElChartTooltip,
   type ElChartTooltipRow,
-} from './lib/chart/chart-tooltip';
-export { ElChartTable } from './lib/chart/chart-table';
+} from './lib/charts/core/chart-tooltip';
+export { ElChartTable } from './lib/charts/core/chart-table';
 export {
   ElSparkline,
   type ElSparklineFormat,
   type ElSparklineType,
-} from './lib/chart/sparkline';
+} from './lib/charts/sparkline/sparkline';
 export {
   ElDonutChart,
   type ElDonutFormat,
   type ElDonutSlice,
-} from './lib/chart/donut-chart';
-export { ElGauge, type ElGaugeFormat } from './lib/chart/gauge';
+} from './lib/charts/donut/donut-chart';
+export { ElGauge, type ElGaugeFormat } from './lib/charts/gauge/gauge';
 export {
   areaPath,
   bandIndexAt,
@@ -354,7 +354,7 @@ export {
   type ElChartBand,
   type ElChartStackSpan,
   type ElChartTimeUnit,
-} from './lib/chart/scale';
+} from './lib/charts/core/scale';
 export { ElContainer, type ElContainerSize } from './lib/container/container';
 export {
   ElStack,

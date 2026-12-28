@@ -76,7 +76,7 @@ describe('list command', () => {
 
   it('lists the valid categories for an unknown one', async () => {
     await expect(run(['list', '--category', 'nope'])).rejects.toThrow(
-      'Unknown category "nope". Use one of: components, layout, motion, theming, blocks',
+      'Unknown category "nope". Use one of: components, layout, charts, motion, theming, blocks',
     );
   });
 });
