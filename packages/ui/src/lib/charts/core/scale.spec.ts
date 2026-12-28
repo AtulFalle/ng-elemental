@@ -3,6 +3,7 @@ import {
   bandIndexAt,
   bandScale,
   barPath,
+  barPathH,
   chartColor,
   linearScale,
   linePath,
@@ -176,8 +177,29 @@ describe('barPath', () => {
 
   it('shrinks the radius for thin or short bars and skips empty ones', () => {
     expect(barPath(0, 4, 10, 8, 4)).toBe('M0,10V10Q0,8 2,8H2Q4,8 4,10V10Z');
+    expect(barPath(0, 20, 50, 30, 0)).toBe('M0,50V30H20V50Z');
     expect(barPath(0, 20, 50, 50)).toBe('');
     expect(barPath(0, 0, 50, 10)).toBe('');
+  });
+});
+
+describe('barPathH', () => {
+  it('rounds the far end of a bar going right and keeps the base square', () => {
+    expect(barPathH(10, 20, 0, 60, 4)).toBe(
+      'M0,10H56Q60,10 60,14V26Q60,30 56,30H0Z',
+    );
+  });
+
+  it('rounds the start of a bar going left from zero', () => {
+    expect(barPathH(10, 20, 50, 20, 4)).toBe(
+      'M50,10H24Q20,10 20,14V26Q20,30 24,30H50Z',
+    );
+  });
+
+  it('draws square ends with no radius and skips empty bars', () => {
+    expect(barPathH(0, 10, 0, 30, 0)).toBe('M0,0H30V10H0Z');
+    expect(barPathH(0, 10, 20, 20)).toBe('');
+    expect(barPathH(0, 0, 0, 20)).toBe('');
   });
 });
 

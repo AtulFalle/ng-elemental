@@ -218,6 +218,9 @@ export function barPath(
   const r = Math.max(0, Math.min(radius, width / 2, height));
   const dir = value < base ? 1 : -1;
   const x1 = x + width;
+  if (r === 0) {
+    return `M${num(x)},${num(base)}V${num(value)}H${num(x1)}V${num(base)}Z`;
+  }
   return [
     `M${num(x)},${num(base)}`,
     `V${num(value + dir * r)}`,
@@ -225,6 +228,38 @@ export function barPath(
     `H${num(x1 - r)}`,
     `Q${num(x1)},${num(value)} ${num(x1)},${num(value + dir * r)}`,
     `V${num(base)}Z`,
+  ].join('');
+}
+
+/**
+ * SVG path for a horizontal bar from `base` to `value` (both x positions),
+ * `y` to `y + height`, with the end away from the base rounded by `radius`.
+ * The end at the base stays square. Works for bars going either way.
+ */
+export function barPathH(
+  y: number,
+  height: number,
+  base: number,
+  value: number,
+  radius = 4,
+): string {
+  const length = Math.abs(value - base);
+  if (height <= 0 || length === 0) {
+    return '';
+  }
+  const r = Math.max(0, Math.min(radius, height / 2, length));
+  const dir = value > base ? 1 : -1;
+  const y1 = y + height;
+  if (r === 0) {
+    return `M${num(base)},${num(y)}H${num(value)}V${num(y1)}H${num(base)}Z`;
+  }
+  return [
+    `M${num(base)},${num(y)}`,
+    `H${num(value - dir * r)}`,
+    `Q${num(value)},${num(y)} ${num(value)},${num(y + r)}`,
+    `V${num(y1 - r)}`,
+    `Q${num(value)},${num(y1)} ${num(value - dir * r)},${num(y1)}`,
+    `H${num(base)}Z`,
   ].join('');
 }
 

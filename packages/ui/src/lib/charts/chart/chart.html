@@ -9,6 +9,19 @@
 } @else {
 <div class="el-chart__body">
   <div class="el-chart__y-axis" aria-hidden="true">
+    @if (horizontal()) {
+    <div class="el-chart__y-sizer el-chart__y-sizer--categories">
+      @for (row of categoryLabels(); track $index) {
+      <span>{{ row.label }}</span>
+      }
+    </div>
+    @for (row of categoryLabels(); track $index) {
+    <span
+      class="el-chart__y-label el-chart__y-label--category"
+      [style.top.%]="row.percent"
+      >{{ row.label }}</span
+    >
+    } } @else {
     <div class="el-chart__y-sizer">
       @for (tick of yTicks(); track tick.value) {
       <span>{{ tick.label }}</span>
@@ -18,7 +31,7 @@
     <span class="el-chart__y-label" [style.top.%]="tick.percent"
       >{{ tick.label }}</span
     >
-    }
+    } }
   </div>
   <div
     #plot
@@ -56,7 +69,16 @@
         }
       </defs>
       }
-      @if (grid()) { @for (tick of yTicks(); track tick.value) {
+      @if (grid()) { @for (tick of yTicks(); track tick.value) { @if
+      (horizontal()) {
+      <line
+        class="el-chart__grid"
+        y1="0"
+        [attr.y2]="height()"
+        [attr.x1]="tick.y"
+        [attr.x2]="tick.y"
+      />
+      } @else {
       <line
         class="el-chart__grid"
         x1="0"
@@ -64,7 +86,15 @@
         [attr.y1]="tick.y"
         [attr.y2]="tick.y"
       />
-      } } @if (activeBand(); as band) { @if (type() === 'bar') {
+      } } } @if (activeBand(); as band) { @if (horizontal()) {
+      <rect
+        class="el-chart__highlight"
+        x="0"
+        [attr.y]="band.start"
+        [attr.height]="band.width"
+        [attr.width]="width()"
+      />
+      } @else if (type() === 'bar') {
       <rect
         class="el-chart__highlight"
         y="0"
@@ -81,16 +111,34 @@
         [attr.y2]="height()"
       />
       } }
+      @if (horizontal()) {
       <line
         class="el-chart__baseline"
+        [class.el-chart__baseline--zero]="crossesZero()"
+        y1="0"
+        [attr.y2]="height()"
+        [attr.x1]="baseline()"
+        [attr.x2]="baseline()"
+      />
+      } @else {
+      <line
+        class="el-chart__baseline"
+        [class.el-chart__baseline--zero]="crossesZero()"
         x1="0"
         [attr.x2]="width()"
         [attr.y1]="baseline()"
         [attr.y2]="baseline()"
       />
+      }
       @for (mark of marks(); track mark.key) { @if (type() === 'bar') {
       <path class="el-chart__bar" [attr.d]="mark.d" [attr.fill]="mark.color" />
-      } @else if (type() === 'area') { @if (fill() !== 'none') {
+      @if (mark.dim) {
+      <path
+        class="el-chart__bar el-chart__bar--dim"
+        [attr.d]="mark.dim"
+        [attr.fill]="mark.color"
+      />
+      } } @else if (type() === 'area') { @if (fill() !== 'none') {
       <path
         class="el-chart__area"
         [class.el-chart__area--stacked]="stacked() && fill() === 'solid'"
@@ -140,6 +188,24 @@
       }
     </div>
     }
+    @if (valueLabelBoxes().length > 0) {
+    <div class="el-chart__labels" aria-hidden="true">
+      @for (box of valueLabelBoxes(); track $index) {
+      <span
+        class="el-chart__value-label"
+        [class.el-chart__value-label--above]="box.place === 'above'"
+        [class.el-chart__value-label--below]="box.place === 'below'"
+        [class.el-chart__value-label--after]="box.place === 'after'"
+        [class.el-chart__value-label--before]="box.place === 'before'"
+        [class.el-chart__value-label--inside]="box.place === 'centre'"
+        [class.el-chart__value-label--dim]="box.dim"
+        [style.inset-inline-start.%]="box.percent"
+        [style.top.px]="box.top"
+        >{{ box.text }}</span
+      >
+      }
+    </div>
+    }
     @if (tooltipPlacement(); as place) {
     <el-chart-tooltip
       class="el-chart__tooltip"
@@ -156,6 +222,10 @@
       [style.inset-inline-end]="
         place.end === null ? null : 'calc(' + place.end + '% + 0.5rem)'
       "
+      [style.inset-block-start]="
+        place.top !== null ? place.top + 'px' : place.bottom !== null ? 'auto' : null
+      "
+      [style.inset-block-end.px]="place.bottom"
     />
     }
   </div>
@@ -172,10 +242,17 @@
     }
   </div>
 </div>
+@if (horizontal()) {
+<span class="el-chart__sr-only" [id]="hintId"
+  >Up and down arrow keys move between bars. Home and End go to the first and
+  last.</span
+>
+} @else {
 <span class="el-chart__sr-only" [id]="hintId"
   >Left and right arrow keys move between points. Home and End go to the first
   and last.</span
 >
+}
 <div class="el-chart__sr-only" aria-live="polite">{{ announcement() }}</div>
 }
 <el-chart-table

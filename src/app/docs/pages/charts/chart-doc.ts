@@ -19,6 +19,12 @@ const euroFormat = new Intl.NumberFormat('en-GB', {
   maximumFractionDigits: 0,
 });
 
+const euroShortFormat = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'EUR',
+  notation: 'compact',
+});
+
 @Component({
   selector: 'app-chart-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,6 +115,7 @@ export class ChartDocPage {
   xKey="month"
   xLabel="Month"
   stacked
+  valueLabels="outside"
 />`;
 
   protected readonly areaCode = `<el-chart
@@ -151,6 +158,49 @@ export class ChartDocPage {
     { quarter: 'Q3', net: 8100 },
     { quarter: 'Q4', net: -1200 },
   ];
+
+  protected readonly regions: ElChartDatum[] = [
+    { region: 'Nordics', revenue: 42000 },
+    { region: 'DACH', revenue: 35000 },
+    { region: 'Benelux', revenue: 28000 },
+    { region: 'United Kingdom and Ireland', revenue: 22000 },
+    { region: 'Southern Europe', revenue: 14000 },
+  ];
+
+  protected readonly revenue: ElChartSeries[] = [
+    { key: 'revenue', label: 'Revenue' },
+  ];
+
+  protected readonly euroShort = (value: number) => euroShortFormat.format(value);
+
+  protected readonly horizontalCode = `<el-chart
+  label="Revenue per region, 2026"
+  [data]="[
+    { region: 'Nordics', revenue: 42000 },
+    { region: 'DACH', revenue: 35000 },
+    { region: 'Benelux', revenue: 28000 },
+    { region: 'United Kingdom and Ireland', revenue: 22000 },
+    { region: 'Southern Europe', revenue: 14000 },
+  ]"
+  [series]="[{ key: 'revenue', label: 'Revenue' }]"
+  xKey="region"
+  xLabel="Region"
+  orientation="horizontal"
+  [height]="220"
+  valueLabels="outside"
+  [valueFormat]="euro"
+  [valueLabelFormat]="euroShort"
+/>`;
+
+  protected readonly activeCode = `<el-chart
+  label="Invoices paid per month, 2026"
+  [data]="invoices"
+  [series]="[{ key: 'paid', label: 'Paid' }]"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+  [activeIndex]="6"
+/>`;
 
   protected readonly net: ElChartSeries[] = [
     { key: 'net', label: 'Net cash flow' },
@@ -339,6 +389,7 @@ ui/charts/chart/chart.scss`;
   xLabel="Quarter"
   [height]="200"
   [valueFormat]="euro"
+  valueLabels="outside"
 />`;
 
   protected readonly missingCode = `<el-chart
@@ -415,6 +466,40 @@ ui/charts/chart/chart.scss`;
         'Bars side by side per category, one line per series, or a line with the space under it filled.',
     },
     {
+      name: 'orientation',
+      type: "'vertical' | 'horizontal'",
+      default: "'vertical'",
+      description:
+        'Bars only. horizontal lists the categories down the side, top to bottom in row order, with the values along the bottom. Names longer than the side column wrap onto two lines. Set height to fit the rows.',
+    },
+    {
+      name: 'barRadius',
+      type: 'number',
+      default: '4',
+      description:
+        'Radius of the rounded end of bars in pixels. In a stack only the outer end is rounded. 0 gives square bars.',
+    },
+    {
+      name: 'valueLabels',
+      type: "'none' | 'inside' | 'outside'",
+      default: "'none'",
+      description:
+        'Bars only. inside writes each value in its bar or stack segment when it fits. outside writes it past the end of the bar, and a stack gets its total there (100 % stacks get none). Labels that do not fit or would overlap are left out.',
+    },
+    {
+      name: 'valueLabelFormat',
+      type: '((value: number) => string) | null',
+      default: 'null',
+      description:
+        'Formats value labels. Defaults to valueFormat, or the share in percent with stacked="expand", where the function gets the share from 0 to 1.',
+    },
+    {
+      name: 'activeIndex',
+      type: 'number | undefined',
+      default: 'undefined',
+      description: 'Bars only. Emphasises the bars of the row at this index and dims the others.',
+    },
+    {
       name: 'stacked',
       type: "boolean | 'expand'",
       default: 'false',
@@ -479,7 +564,7 @@ ui/charts/chart/chart.scss`;
       type: 'number',
       default: '240',
       description:
-        'Height of the plot in pixels. The width follows the container. About one y tick per 56 px.',
+        'Height of the plot in pixels. The width follows the container. About one value tick per 56 px of height, or per 80 px of width for horizontal bars.',
     },
     {
       name: 'yMin',
@@ -507,7 +592,7 @@ ui/charts/chart/chart.scss`;
       type: '((value: number) => string) | null',
       default: 'null',
       description:
-        'Formats y-axis labels. Defaults to the app locale, compact (12K) when the axis reaches 10,000.',
+        'Formats the labels of the value axis: the y axis, or the bottom axis of horizontal bars. Defaults to the app locale, compact (12K) when the axis reaches 10,000.',
     },
     {
       name: 'legend',
@@ -519,7 +604,7 @@ ui/charts/chart/chart.scss`;
       name: 'grid',
       type: 'boolean',
       default: 'true',
-      description: 'Horizontal lines at each y tick.',
+      description: 'Lines at each value tick: across the plot, or up it for horizontal bars.',
     },
     {
       name: 'showTable',
