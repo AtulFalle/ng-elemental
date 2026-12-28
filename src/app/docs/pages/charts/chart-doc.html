@@ -153,6 +153,60 @@
   </section>
 
   <section>
+    <h2 id="two-axes">Revenue bars with a margin line on its own axis</h2>
+    <p class="docs-page__section-lead">
+      A series can set its own <code>type</code>, so bars and a line share one
+      chart, and <code>axis: 'right'</code> gives it a second y axis with its
+      own range (<code>y2Min</code>, <code>y2Max</code>) and format
+      (<code>y2Format</code>). The grid follows the left axis only. Lines are
+      drawn over bars. The figures are sample data.
+    </p>
+    <app-docs-example [code]="twoAxesCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Revenue and margin per month, 2026"
+          [data]="revenueAndMargin"
+          [series]="revenueBarsMarginLine"
+          xKey="month"
+          xLabel="Month"
+          [valueFormat]="euroShort"
+          [tickFormat]="euroShort"
+          [y2Format]="percent"
+          [y2Max]="0.4"
+          xTitle="2026"
+          yTitle="Revenue"
+          y2Title="Margin"
+          dots="all"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="log-scale">Downloads on a log scale</h2>
+    <p class="docs-page__section-lead">
+      With <code>yScale="log"</code> each power of ten is the same distance
+      apart, so 40 and 92,000 both read. Say so in the axis title. The figures
+      are sample data.
+    </p>
+    <app-docs-example [code]="logCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="line"
+          label="Downloads per version"
+          [data]="downloads"
+          [series]="downloadSeries"
+          xKey="version"
+          xLabel="Version"
+          yScale="log"
+          yTitle="Downloads, log scale"
+          dots="all"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="horizontal">Revenue per region, horizontal</h2>
     <p class="docs-page__section-lead">
       <code>orientation="horizontal"</code> suits long category names and
@@ -449,6 +503,12 @@
       <li>
         Horizontal bars are announced the same way, category first: "Nordics:
         Revenue €42,000. 1 of 5", in the order of the table rows.
+      </li>
+      <li>
+        With a second axis, every name says its side: "Aug: Revenue (left
+        axis) €206k, Margin (right axis) 31%. 8 of 8". Right to left, the axes
+        change sides and the names follow the screen. Axis titles are plain
+        text next to the plot.
       </li>
       <li>
         Value labels are <code>aria-hidden</code> like the drawing; the

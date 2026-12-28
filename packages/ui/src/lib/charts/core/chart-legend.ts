@@ -5,6 +5,8 @@ export interface ElChartLegendItem {
   readonly label: string;
   /** Any CSS colour, usually `chartColor(index)`. */
   readonly color: string;
+  /** This item's marker, when series of one chart are drawn differently. Defaults to the legend's `marker`. */
+  readonly marker?: ElChartLegendMarker;
 }
 
 /** `square` for bars and slices, `line` for lines. */

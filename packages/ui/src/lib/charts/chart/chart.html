@@ -8,6 +8,9 @@
 <div class="el-chart__empty">{{ emptyText() }}</div>
 } @else {
 <div class="el-chart__body">
+  @if (yTitle()) {
+  <span class="el-chart__axis-title el-chart__axis-title--y">{{ yTitle() }}</span>
+  }
   <div class="el-chart__y-axis" aria-hidden="true">
     @if (horizontal()) {
     <div class="el-chart__y-sizer el-chart__y-sizer--categories">
@@ -23,11 +26,11 @@
     >
     } } @else {
     <div class="el-chart__y-sizer">
-      @for (tick of yTicks(); track tick.value) {
+      @for (tick of leftTicks(); track tick.value) {
       <span>{{ tick.label }}</span>
       }
     </div>
-    @for (tick of yTicks(); track tick.value) {
+    @for (tick of leftTicks(); track tick.value) {
     <span class="el-chart__y-label" [style.top.%]="tick.percent"
       >{{ tick.label }}</span
     >
@@ -54,22 +57,22 @@
       preserveAspectRatio="none"
       [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
     >
-      @if (type() === 'area' && fill() === 'gradient') {
+      @if (gradients()) {
       <defs>
-        @for (mark of marks(); track mark.key; let si = $index) {
-        <linearGradient [attr.id]="gradientId(si)" x1="0" y1="0" x2="0" y2="1">
+        @for (mark of marks(); track mark.key) { @if (mark.type === 'area') {
+        <linearGradient [attr.id]="gradientId(mark.si)" x1="0" y1="0" x2="0" y2="1">
           <stop
             offset="0"
             class="el-chart__stop el-chart__stop--top"
-            [class.el-chart__stop--stacked]="stacked()"
+            [class.el-chart__stop--stacked]="mark.stacked"
             [style.stop-color]="mark.color"
           />
           <stop offset="1" class="el-chart__stop" [style.stop-color]="mark.color" />
         </linearGradient>
-        }
+        } }
       </defs>
       }
-      @if (grid()) { @for (tick of yTicks(); track tick.value) { @if
+      @if (grid()) { @for (tick of leftTicks(); track tick.value) { @if
       (horizontal()) {
       <line
         class="el-chart__grid"
@@ -94,7 +97,7 @@
         [attr.height]="band.width"
         [attr.width]="width()"
       />
-      } @else if (type() === 'bar') {
+      } @else if (hasBars()) {
       <rect
         class="el-chart__highlight"
         y="0"
@@ -130,7 +133,7 @@
         [attr.y2]="baseline()"
       />
       }
-      @for (mark of marks(); track mark.key) { @if (type() === 'bar') {
+      @for (mark of orderedMarks(); track mark.key) { @if (mark.type === 'bar') {
       <path class="el-chart__bar" [attr.d]="mark.d" [attr.fill]="mark.color" />
       @if (mark.dim) {
       <path
@@ -138,13 +141,13 @@
         [attr.d]="mark.dim"
         [attr.fill]="mark.color"
       />
-      } } @else if (type() === 'area') { @if (fill() !== 'none') {
+      } } @else if (mark.type === 'area') { @if (fill() !== 'none') {
       <path
         class="el-chart__area"
-        [class.el-chart__area--stacked]="stacked() && fill() === 'solid'"
+        [class.el-chart__area--stacked]="mark.stacked && fill() === 'solid'"
         [class.el-chart__area--gradient]="fill() === 'gradient'"
         [attr.d]="mark.d"
-        [attr.fill]="fill() === 'gradient' ? 'url(#' + gradientId($index) + ')' : mark.color"
+        [attr.fill]="fill() === 'gradient' ? 'url(#' + gradientId(mark.si) + ')' : mark.color"
       />
       }
       <path
@@ -231,6 +234,24 @@
     />
     }
   </div>
+  @if (rightTicks().length > 0) {
+  <div class="el-chart__y-axis el-chart__y-axis--right" aria-hidden="true">
+    <div class="el-chart__y-sizer">
+      @for (tick of rightTicks(); track tick.value) {
+      <span>{{ tick.label }}</span>
+      }
+    </div>
+    @for (tick of rightTicks(); track tick.value) {
+    <span
+      class="el-chart__y-label el-chart__y-label--right"
+      [style.top.%]="tick.percent"
+      >{{ tick.label }}</span
+    >
+    }
+  </div>
+  } @if (y2Title() && dual()) {
+  <span class="el-chart__axis-title el-chart__axis-title--y2">{{ y2Title() }}</span>
+  }
   <div #xAxis class="el-chart__x-axis" aria-hidden="true">
     @for (tick of xLabels(); track $index) {
     <span
@@ -243,6 +264,9 @@
     >
     }
   </div>
+  @if (xTitle()) {
+  <span class="el-chart__axis-title el-chart__axis-title--x">{{ xTitle() }}</span>
+  }
 </div>
 @if (horizontal()) {
 <span class="el-chart__sr-only" [id]="hintId"
