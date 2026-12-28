@@ -4,6 +4,9 @@ import {
   bandScale,
   barPath,
   barPathH,
+  logDomain,
+  logScale,
+  logTicks,
   chartColor,
   linearScale,
   linePath,
@@ -422,5 +425,26 @@ describe('placeLabels', () => {
   it('puts a label under its point near the top of the plot', () => {
     const [label] = placeLabels([{ x: 100, y: 4, text: '52', priority: 0 }], 400);
     expect(label.top).toBeGreaterThan(4);
+  });
+});
+
+describe('log scale', () => {
+  it('rounds the domain out to powers of ten', () => {
+    expect(logDomain(3, 4200)).toEqual([1, 10000]);
+    expect(logDomain(10, 10)).toEqual([10, 100]);
+  });
+
+  it('places each power of ten an equal step apart', () => {
+    const y = logScale([1, 1000], [300, 0]);
+    expect(y(1)).toBe(300);
+    expect(y(10)).toBeCloseTo(200);
+    expect(y(100)).toBeCloseTo(100);
+    expect(y(1000)).toBeCloseTo(0);
+    expect(y(0)).toBe(300);
+  });
+
+  it('ticks at powers of ten, with 2 and 5 when there are few decades', () => {
+    expect(logTicks(1, 100000, 4)).toEqual([1, 10, 100, 1000, 10000, 100000]);
+    expect(logTicks(1, 100, 5)).toEqual([1, 2, 5, 10, 20, 50, 100]);
   });
 });
