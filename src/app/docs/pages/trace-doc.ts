@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -55,6 +56,7 @@ const POLICY =
   selector: 'app-trace-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     ElButton,
     ElCodeBlock,
     ElTrace,

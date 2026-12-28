@@ -997,6 +997,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['team-members'],
   },
   {
+    name: 'block/agent-chat',
+    assetGlobs: ['agent-chat.{ts,html,scss}'],
+    requiredBasenames: ['agent-chat'],
+  },
+  {
     name: 'theme',
     sourceDir: 'packages/ui/src/lib/theme',
     assetGlobs: ['theme.ts', 'theme.token.ts', 'tokens.scss', 'typography.scss'],
