@@ -424,9 +424,23 @@
         />
       </div>
     </app-docs-example>
+    <app-docs-example [code]="incidentCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="area"
+          label="Errors per day, March 2026"
+          [data]="errorDays"
+          [series]="errorSeries"
+          xKey="day"
+          xLabel="Day"
+          xType="time"
+          [references]="incidentReferences"
+        />
+      </div>
+    </app-docs-example>
     <p>
       With <code>axis: 'x'</code> a line or band uses the categories, or dates
-      on a time axis, and a band covers whole categories. With
+      on a time axis, as in the incident above, and a band covers whole categories. With
       <code>axis: 'y2'</code> it uses the right axis. On horizontal bars the
       directions swap: value lines run down the plot. A reference outside a
       set <code>yMin</code> or <code>yMax</code>, or a date outside the data,

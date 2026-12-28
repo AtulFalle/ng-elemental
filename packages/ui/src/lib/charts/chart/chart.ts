@@ -1438,6 +1438,55 @@ export class ElChart {
     return placed;
   });
 
+  /**
+   * Boxes the drawn data covers, in plot pixels: bars, and points along each
+   * line or area top. Reference labels avoid them so they never hide data.
+   */
+  private readonly dataBoxes = computed<[number, number, number, number][]>(() => {
+    if (!this.references().length || this.empty()) {
+      return [];
+    }
+    const horizontal = this.horizontal();
+    const bands = this.bands();
+    const count = this.data().length;
+    const boxes: [number, number, number, number][] = [];
+    const dot = (x: number, y: number) => boxes.push([x - 3, y - 3, x + 3, y + 3]);
+    this.resolvedSeries().forEach((s, si) => {
+      const y = this.scaleOf(si);
+      const base = this.baseOf(si);
+      let previous: { x: number; y: number } | null = null;
+      for (let i = 0; i < count; i++) {
+        const v = this.topValue(i, si);
+        if (v === null) {
+          previous = null;
+          continue;
+        }
+        if (s.type === 'bar') {
+          const { start, size } = this.barSlot(bands[i], si);
+          const span = s.stacked ? this.stacks()?.[i]?.[si] : null;
+          const a = span ? y(span[0]) : base;
+          const b = y(v);
+          const lo = Math.min(a, b);
+          const hi = Math.max(a, b);
+          boxes.push(horizontal ? [lo, start, hi, start + size] : [start, lo, start + size, hi]);
+          continue;
+        }
+        const point = { x: bands[i].centre, y: y(v) };
+        if (previous) {
+          // Points along the segment, so a label never sits across the line.
+          const steps = Math.max(1, Math.ceil(Math.abs(point.x - previous.x) / 8));
+          for (let k = 1; k < steps; k++) {
+            const t = k / steps;
+            dot(previous.x + (point.x - previous.x) * t, previous.y + (point.y - previous.y) * t);
+          }
+        }
+        dot(point.x, point.y);
+        previous = point;
+      }
+    });
+    return boxes;
+  });
+
   /** Measured width of each reference label in pixels, by reference index. */
   private readonly referenceWidths = signal<Readonly<Record<number, number>>>({});
 
@@ -1463,10 +1512,16 @@ export class ElChart {
     const measured = this.referenceWidths();
     const labels: ReferenceLabel[] = [];
     const boxes: [number, number, number, number][] = [];
-    const clashes = (box: [number, number, number, number]) =>
-      boxes.some((o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1]);
+    const overlaps = (box: [number, number, number, number], others: [number, number, number, number][]) =>
+      others.some((o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1]);
+    const data = this.dataBoxes();
+    const clashes = (box: [number, number, number, number]) => overlaps(box, boxes);
+    const coversData = (box: [number, number, number, number]) => overlaps(box, data);
     const clampTop = (top: number) => Math.min(Math.max(0, top), height - REFERENCE_LINE);
-    for (const ref of this.placedReferences()) {
+    // Event tags are placed first, then lines, then bands, which have the most room.
+    const rank = { marker: 0, line: 1, band: 2 } as const;
+    const order = [...this.placedReferences()].sort((a, b) => rank[a.kind] - rank[b.kind]);
+    for (const ref of order) {
       const text = refs[ref.id]?.label ?? '';
       if (!text) {
         continue;
@@ -1477,19 +1532,24 @@ export class ElChart {
       const fit = (left: number) => Math.min(Math.max(0, left), Math.max(0, width - textWidth));
       const tries: { left: number; top: number }[] = [];
       if (ref.direction === 'across') {
-        const left = fit(width - textWidth - LABEL_GAP);
-        if (ref.kind === 'band' && ref.end - ref.at >= REFERENCE_LINE) {
-          tries.push({ left, top: (ref.at + ref.end - REFERENCE_LINE) / 2 });
+        // At the end of the line first, then at its start.
+        for (const left of [fit(width - textWidth - LABEL_GAP), fit(LABEL_GAP)]) {
+          if (ref.kind === 'band' && ref.end - ref.at >= REFERENCE_LINE) {
+            tries.push({ left, top: (ref.at + ref.end - REFERENCE_LINE) / 2 });
+          }
+          if (tag) {
+            tries.push({ left, top: clampTop(ref.at - REFERENCE_LINE / 2) });
+          }
+          tries.push(
+            { left, top: ref.at - REFERENCE_LINE - 2 },
+            { left, top: ref.end + 2 },
+          );
         }
-        if (tag) {
-          tries.push({ left, top: clampTop(ref.at - REFERENCE_LINE / 2) });
-        }
-        tries.push(
-          { left, top: ref.at - REFERENCE_LINE - 2 },
-          { left, top: ref.end + 2 },
-        );
       } else {
-        const tops = [0, REFERENCE_LINE + 4, (REFERENCE_LINE + 4) * 2];
+        const tops: number[] = [];
+        for (let top = 0; top + REFERENCE_LINE <= height; top += REFERENCE_LINE + 4) {
+          tops.push(top);
+        }
         let lefts: number[];
         if (tag) {
           lefts = [fit(ref.at - textWidth / 2)];
@@ -1507,8 +1567,16 @@ export class ElChart {
         }
       }
       const inside = tries.filter((t) => t.top >= 0 && t.top + REFERENCE_LINE <= height);
+      const boxOf = (t: { left: number; top: number }): [number, number, number, number] => [
+        t.left,
+        t.top,
+        t.left + textWidth,
+        t.top + REFERENCE_LINE,
+      ];
+      // Clear of other labels and of the data; else clear of labels; else the first place.
       const chosen =
-        inside.find((t) => !clashes([t.left, t.top, t.left + textWidth, t.top + REFERENCE_LINE])) ??
+        inside.find((t) => !clashes(boxOf(t)) && !coversData(boxOf(t))) ??
+        inside.find((t) => !clashes(boxOf(t))) ??
         inside[0] ??
         { left: tries[0].left, top: clampTop(tries[0].top) };
       boxes.push([chosen.left, chosen.top, chosen.left + textWidth, chosen.top + REFERENCE_LINE]);
@@ -1521,7 +1589,8 @@ export class ElChart {
         top: chosen.top,
       });
     }
-    return labels;
+    // In reference order, so the labels read in the same order as the table.
+    return labels.sort((a, b) => a.id - b.id);
   });
 
   /** A reference value in words: a formatted number, a category or a date. */

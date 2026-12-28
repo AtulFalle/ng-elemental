@@ -1665,6 +1665,17 @@ export const References: Story = {
       'v2.0 released',
     ]);
     await expect(labels[2]).toHaveClass('el-chart__reference-label--tag');
+    // The line ends above the target, by its label's default place: the label moves rather than cover it.
+    await waitFor(() => {
+      const d = canvasElement.querySelector('.el-chart__line')?.getAttribute('d') ?? '';
+      const [x, y] = (d.match(/(-?[\d.]+),(-?[\d.]+)$/) ?? []).slice(1).map(Number);
+      const plotBox = plotOf(canvasElement).getBoundingClientRect();
+      const box = labels[0].getBoundingClientRect();
+      const px = plotBox.left + x;
+      const py = plotBox.top + y;
+      const covered = px > box.left && px < box.right && py > box.top && py < box.bottom;
+      expect(covered).toBe(false);
+    });
     // Every label stays inside the plot.
     const plot = plotOf(canvasElement).getBoundingClientRect();
     await waitFor(() => {
@@ -1822,8 +1833,14 @@ export const ReferencesRtlNarrow: Story = {
         expect(box.right).toBeLessThanOrEqual(plot.right + 1);
       }
     });
-    // Right to left the line's label sits at the left end, where the plot ends.
-    const target = labels[0].getBoundingClientRect();
-    await expect(target.left - plot.left).toBeLessThan(plot.right - target.right);
+    // No two labels cover each other.
+    const boxes = labels.map((label) => label.getBoundingClientRect());
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const [a, b] = [boxes[i], boxes[j]];
+        const overlap = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        await expect(overlap).toBe(false);
+      }
+    }
   },
 };

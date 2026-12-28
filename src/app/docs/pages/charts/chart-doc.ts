@@ -110,6 +110,42 @@ export class ChartDocPage {
     { kind: 'marker', label: 'v2.0 released', at: 'Apr' },
   ];
 
+  /** Sample data: errors per day in March 2026, with a four-day incident. */
+  protected readonly errorDays: ElChartDatum[] = Array.from({ length: 31 }, (_, i) => ({
+    day: new Date(2026, 2, i + 1),
+    errors: 40 + Math.round(18 * Math.sin(i / 3)) + (i >= 12 && i <= 15 ? 60 : 0),
+  }));
+
+  protected readonly errorSeries: ElChartSeries[] = [{ key: 'errors', label: 'Errors' }];
+
+  protected readonly incidentReferences: ElChartReference[] = [
+    {
+      kind: 'band',
+      axis: 'x',
+      label: 'Incident',
+      from: new Date(2026, 2, 13),
+      to: new Date(2026, 2, 16),
+      color: 'error',
+    },
+    { kind: 'marker', label: 'Release 4.2', at: new Date(2026, 2, 13) },
+    { kind: 'line', label: 'Alert at 100', value: 100, color: 'error', style: 'solid' },
+  ];
+
+  protected readonly incidentCode = `<el-chart
+  type="area"
+  label="Errors per day, March 2026"
+  [data]="errorDays"
+  [series]="[{ key: 'errors', label: 'Errors' }]"
+  xKey="day"
+  xLabel="Day"
+  xType="time"
+  [references]="[
+    { kind: 'band', axis: 'x', label: 'Incident', from: new Date(2026, 2, 13), to: new Date(2026, 2, 16), color: 'error' },
+    { kind: 'marker', label: 'Release 4.2', at: new Date(2026, 2, 13) },
+    { kind: 'line', label: 'Alert at 100', value: 100, color: 'error', style: 'solid' },
+  ]"
+/>`;
+
   protected readonly referencesCode = `<el-chart
   type="line"
   curve="monotone"
