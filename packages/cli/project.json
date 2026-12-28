@@ -645,6 +645,11 @@
             "output": "registry/chat"
           },
           {
+            "glob": "chat-marker.{ts,html,scss}",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
+          },
+          {
             "glob": "chat.token.ts",
             "input": "packages/ui/src/lib/chat",
             "output": "registry/chat"

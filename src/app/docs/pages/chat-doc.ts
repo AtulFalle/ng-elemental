@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
 import { ElAvatar } from '@ng-elemental/ui/avatar/avatar';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElChatList } from '@ng-elemental/ui/chat/chat-list';
+import { ElChatMarker } from '@ng-elemental/ui/chat/chat-marker';
 import { type ElChatModel, ElChatModelPicker } from '@ng-elemental/ui/chat/chat-model-picker';
 import {
   ElChatMessage,
@@ -31,7 +32,7 @@ import { ElAttachmentMedia } from '@ng-elemental/ui/attachment/attachment-media'
 import { ElAttachmentTitle } from '@ng-elemental/ui/attachment/attachment-title';
 import { ElIcon } from '@ng-elemental/ui/icon/icon';
 import { ElMarkdown } from '@ng-elemental/ui/markdown/markdown';
-import { elIconCopy, elIconFileText } from '@ng-elemental/ui/icon/icons';
+import { elIconCopy, elIconFileText, elIconSearch, elIconUser } from '@ng-elemental/ui/icon/icons';
 import {
   ElSegmentedButton,
   ElSegmentedButtonItem,
@@ -136,6 +137,7 @@ function history(count: number): Message[] {
     ElAvatar,
     ElButton,
     ElChatList,
+    ElChatMarker,
     ElChatMessage,
     ElChatMessageActions,
     ElChatMessageAvatar,
@@ -580,8 +582,37 @@ import { ElChatModelPicker } from './ui/chat/chat-model-picker';`;
     },
     { name: 'value', type: 'string', default: "''", description: 'The chosen model\'s value. Two-way with [(value)].' },
     { name: 'ariaLabel', type: 'string', default: "'Model'", description: 'Accessible name of the picker.' },
+    { name: 'placeholder', type: 'string', default: "'Model'", description: 'Trigger text before a model is chosen.' },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Turns the picker off.' },
   ];
+
+  protected readonly markerProps: PropDefinition[] = [
+    { name: 'variant', type: "'date' | 'status' | 'activity'", default: "'status'", description: 'A rule with the day, a centred event line, or work in progress.' },
+    { name: 'label', type: 'string', default: "''", description: 'The text. On a date marker it replaces the formatted day.' },
+    { name: 'date', type: 'Date | string | number | null', default: 'null', description: 'The day of a date marker. Rendered as <time datetime="YYYY-MM-DD">.' },
+    { name: 'locale', type: 'string', default: "the browser's", description: 'Locale for the day name and month.' },
+    { name: 'todayLabel, yesterdayLabel', type: 'string', default: "'Today', 'Yesterday'", description: 'Shown for those days. Empty shows the date instead.' },
+    { name: 'icon', type: 'ElIconSource', default: "''", description: 'Icon in front of a status or activity marker.' },
+    { name: 'loading', type: 'boolean', default: 'false', description: 'Shows a small loader after an activity label.' },
+    { name: 'sticky', type: 'boolean', default: 'false', description: 'A date marker stays at the top of the list while its messages scroll by.' },
+  ];
+
+  protected readonly markerDay = new Date(2026, 11, 3);
+  protected readonly userIcon = elIconUser;
+  protected readonly searchIcon = elIconSearch;
+  protected readonly searching = signal(true);
+  protected readonly markerCode = `<el-chat-list ariaLabel="Ticket #4821">
+  <el-chat-marker variant="date" [date]="day" sticky />
+  <el-chat-message sender="Maya Lindqvist" time="09:12">Hi, I was charged twice for INV-2041.</el-chat-message>
+  <el-chat-marker label="Agent joined the conversation" [icon]="userIcon" />
+  <el-chat-message sender="Tomás Vega" time="09:14">Thanks Maya, let me check the charges.</el-chat-message>
+  <el-chat-marker
+    variant="activity"
+    [label]="searching() ? 'Searching orders' : 'Found 2 charges for INV-2041'"
+    [icon]="searchIcon"
+    [loading]="searching()"
+  />
+</el-chat-list>`;
 
   protected readonly promptSuggestions = ['Summarise this ticket', 'Draft a reply', 'Find similar issues'];
   protected readonly promptCommands: readonly ElChatCommand[] = [

@@ -109,6 +109,11 @@ export class ElChatList implements ElChatListContext {
     return this.isRendered;
   }
 
+  /** Reads a line out once, such as a marker's "Agent joined the conversation". */
+  announceLine(text: string): void {
+    this.announce([text]);
+  }
+
   /** Scrolls to the newest message and follows new ones again. */
   scrollToLatest(): void {
     this.atBottom.set(true);

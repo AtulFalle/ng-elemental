@@ -47,8 +47,8 @@
           <app-docs-snippet [code]="addCode" />
           <p>
             Needs <code>badge</code>, <code>button</code>,
-            <code>command</code>, <code>icon</code>, <code>motion</code>,
-            <code>select</code>, <code>skeleton</code> and
+            <code>command</code>, <code>icon</code>, <code>loader</code>,
+            <code>motion</code>, <code>select</code>, <code>skeleton</code> and
             <code>tooltip</code>. The CLI adds them.
             The examples also use <code>avatar</code>.
           </p>
@@ -310,6 +310,51 @@
   </section>
 
   <section>
+    <h2 id="mark-dates-and-events">Mark dates and events</h2>
+    <p class="docs-page__section-lead">
+      <code>el-chat-marker</code> goes between messages. A
+      <code>date</code> marker is a rule with the day in a
+      <code>&lt;time&gt;</code> element, shown as Today, Yesterday or
+      "Thursday 3 December". A <code>status</code> marker is a centred line
+      for events such as a person joining. An <code>activity</code> marker
+      shows work in progress, with a small loader while
+      <code>loading</code> is set. Press Finish search: the new text is read
+      out once.
+    </p>
+    <app-docs-example [code]="markerCode">
+      <div class="docs-stack docs-page__full">
+        <el-chat-list ariaLabel="Ticket #4821, sample conversation" class="chat-doc__frame chat-doc__frame--auto">
+          <el-chat-marker variant="date" [date]="markerDay" locale="en-GB" />
+          <el-chat-message sender="Maya Lindqvist" time="09:12">
+            <el-avatar elChatMessageAvatar initials="ML" size="sm" />
+            Hi, I was charged twice for INV-2041.
+          </el-chat-message>
+          <el-chat-marker label="Agent joined the conversation" [icon]="userIcon" />
+          <el-chat-message sender="Tomás Vega" time="09:14">
+            <el-avatar elChatMessageAvatar initials="TV" size="sm" />
+            Thanks Maya, let me check the charges.
+          </el-chat-message>
+          <el-chat-marker
+            variant="activity"
+            [label]="searching() ? 'Searching orders' : 'Found 2 charges for INV-2041'"
+            [icon]="searchIcon"
+            [loading]="searching()"
+          />
+        </el-chat-list>
+        <div class="docs-row">
+          <el-button size="sm" variant="secondary" (click)="searching.set(!searching())">{{
+            searching() ? 'Finish search' : 'Search again'
+          }}</el-button>
+        </div>
+      </div>
+    </app-docs-example>
+    <p>
+      With <code>sticky</code>, a date marker stays at the top of the list
+      while that day's messages scroll under it.
+    </p>
+  </section>
+
+  <section>
     <h2 id="keep-the-readers-place">Keep the reader's place</h2>
     <p class="docs-page__section-lead">
       Scroll up in the list below, then press Agent replies. The list does not
@@ -454,6 +499,8 @@
     <app-props-table [props]="inputProps" />
     <h3>el-chat-model-picker inputs</h3>
     <app-props-table [props]="pickerProps" />
+    <h3>el-chat-marker inputs</h3>
+    <app-props-table [props]="markerProps" />
     <h3>el-chat-input methods</h3>
     <p>
       <code>focus()</code> focuses the field. <code>submit()</code> sends as
@@ -490,7 +537,7 @@
     <h3>Content</h3>
     <ul>
       <li>
-        <code>el-chat-list</code>: <code>el-chat-message</code> elements, and
+        <code>el-chat-list</code>: <code>el-chat-message</code> and <code>el-chat-marker</code> elements, and
         one element marked <code>elChatEmpty</code>.
       </li>
       <li>
@@ -512,6 +559,15 @@
   <section>
     <h2 id="accessibility">Accessibility</h2>
     <ul>
+      <li>
+        A date marker's day is a <code>&lt;time&gt;</code> with a
+        <code>datetime</code> such as <code>2026-12-03</code>; its rules are
+        hidden from screen readers. Status and activity markers that arrive
+        after the list first rendered are read out once through the list's
+        polite live region, and again only when their label changes. Markers
+        there on load are history and are not read out. The activity loader is
+        decorative, because the label says what is happening.
+      </li>
       <li>
         The scrolling area has <code>role="log"</code>, named by
         <code>ariaLabel</code>, and takes focus so the keyboard can scroll it.

@@ -485,6 +485,11 @@ export {
   type ElChatModel,
 } from './lib/chat/chat-model-picker';
 export {
+  ElChatMarker,
+  elChatMarkerDatetime,
+  type ElChatMarkerVariant,
+} from './lib/chat/chat-marker';
+export {
   ElFileUpload,
   type ElFileUploadSize,
   type ElFileUploadError,

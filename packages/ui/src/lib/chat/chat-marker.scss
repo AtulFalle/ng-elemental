@@ -1,0 +1,50 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--el-space-3);
+  min-width: 0;
+  margin-block: var(--el-space-2);
+  color: var(--el-color-on-surface-variant);
+  font-family: var(--el-font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+:host(.el-chat-marker--sticky) {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding-block: var(--el-space-1);
+  background: var(--el-color-surface);
+}
+
+.el-chat-marker {
+  &__rule {
+    flex: 1;
+    min-width: var(--el-space-4);
+    height: var(--el-border-width);
+    background: var(--el-color-outline-variant);
+  }
+
+  &__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: var(--el-space-1) var(--el-space-3);
+    border-radius: var(--el-radius-full);
+    background: var(--el-color-surface-container);
+  }
+
+  &__icon {
+    flex: none;
+  }
+}

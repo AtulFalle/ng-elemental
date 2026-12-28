@@ -441,9 +441,10 @@ export const COMPONENT_REGISTRY = [
       'chat-message.{ts,html,scss}',
       'chat-input.{ts,html,scss}',
       'chat-model-picker.{ts,scss}',
+      'chat-marker.{ts,html,scss}',
       'chat.token.ts',
     ],
-    requiredBasenames: ['chat-list', 'chat-message', 'chat-input', 'chat-model-picker', 'chat.token'],
+    requiredBasenames: ['chat-list', 'chat-message', 'chat-input', 'chat-model-picker', 'chat-marker', 'chat.token'],
   },
   {
     name: 'table',

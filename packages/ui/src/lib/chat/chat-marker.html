@@ -1,0 +1,19 @@
+@if (variant() === 'date') {
+<span class="el-chat-marker__rule" aria-hidden="true"></span>
+@if (datetime(); as value) {
+<time class="el-chat-marker__label" [attr.datetime]="value">{{ text() }}</time>
+} @else {
+<span class="el-chat-marker__label">{{ text() }}</span>
+}
+<span class="el-chat-marker__rule" aria-hidden="true"></span>
+} @else {
+<span class="el-chat-marker__pill">
+  @if (icon()) {
+  <el-icon class="el-chat-marker__icon" [icon]="icon()" size="sm" />
+  }
+  <span class="el-chat-marker__label">{{ text() }}</span>
+  @if (variant() === 'activity' && loading()) {
+  <el-loader size="sm" decorative />
+  }
+</span>
+}
