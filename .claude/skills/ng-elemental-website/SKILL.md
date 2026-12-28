@@ -13,6 +13,7 @@ The site sells a design system to Angular developers. Every page has to prove, w
 - Our own components and `--el-*` tokens only. No third-party UI, icon, chart or animation packages, and no code or drawings copied from other sites.
 - Calm neutral surfaces, real working examples first, short pages. Match the standard of the best component-library sites; never copy their look, text or code.
 - No decorative motion in the site chrome. Motion lives inside previews and home page sections, pauses off screen and stops under reduced motion.
+- Every claim on the site is true of the code on master. Counts, sizes, timings, keys, roles, defaults, command names, flags and command output are checked against the source, or produced by it, before they go in. Prefer values computed from the code (such as `COMPONENT_PAGES.length`) to numbers typed into copy. Command output shown on a page is pasted from a real run of the built CLI. When a PR changes behaviour, it updates every page that describes it. Never describe planned features as if they exist. Sample data inside demos (invoice totals, file sizes, test counts) is fiction and must look like it.
 
 ## The home page shows the whole system
 
@@ -43,6 +44,11 @@ ng-elemental is a design system: components, motion, charts, page blocks, themin
 5. Take AFTER screenshots at the same sizes and modes, plus every tab and interactive state. Look at each image yourself before publishing it.
 
 ## Review checklist (run before every website PR)
+
+**Facts**
+- Every number, timing, key, role, default, command, flag and output on the pages you touched matches the code (grep the source, run the CLI)
+- Pages that describe behaviour this PR changes are updated too, not only the page the PR is about
+- Nothing planned is described as available
 
 **Layout and visual**
 - No horizontal scroll at 320 and 375 px; nothing cut off, overlapping or left as an empty gap

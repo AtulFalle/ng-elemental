@@ -23,7 +23,7 @@ Updated src/styles.scss with theme tokens and the font
 
 Next steps:
   1. Edit the BRAND block in src/app/ui/theme/tokens.scss
-  2. Optional dark mode: provideElTheme({ mode: 'light' }) in app.config.ts
+  2. Optional dark mode: provideElTheme({ mode: 'dark' }) in app.config.ts
   3. Add components: npx @ng-elemental/cli add button`;
 
   protected readonly initPathCode = `npx @ng-elemental/cli init --yes --path libs/ui/src/lib`;
@@ -63,8 +63,10 @@ export const appConfig: ApplicationConfig = {
 
   protected readonly addCode = `npx @ng-elemental/cli add button`;
 
-  // What the CLI prints the first time a component needs icon.
+  // What the CLI prints for add button right after init.
   protected readonly addOutput = `Added icon to src/app/ui/icon (needed by button)
+Added motion to src/app/ui/motion (needed by button)
+Added loader to src/app/ui/loader (needed by button)
 Added button to src/app/ui/button
 
 Import it in a component (the path is relative to src/app):
