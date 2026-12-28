@@ -475,7 +475,15 @@ export {
   ElChatInput,
   ElChatInputActions,
   ElChatInputAttachments,
+  ElChatInputModel,
+  type ElChatCommand,
+  type ElChatCommandListPosition,
+  type ElChatSuggestionMode,
 } from './lib/chat/chat-input';
+export {
+  ElChatModelPicker,
+  type ElChatModel,
+} from './lib/chat/chat-model-picker';
 export {
   ElFileUpload,
   type ElFileUploadSize,

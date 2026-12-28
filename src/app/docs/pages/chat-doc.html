@@ -46,8 +46,10 @@
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
           <p>
-            Needs <code>button</code>, <code>icon</code>,
-            <code>motion</code> and <code>skeleton</code>. The CLI adds them.
+            Needs <code>badge</code>, <code>button</code>,
+            <code>command</code>, <code>icon</code>, <code>motion</code>,
+            <code>select</code>, <code>skeleton</code> and
+            <code>tooltip</code>. The CLI adds them.
             The examples also use <code>avatar</code>.
           </p>
         </ng-template>
@@ -261,6 +263,53 @@
   </section>
 
   <section>
+    <h2 id="prompt-an-agent">Prompt an agent</h2>
+    <p class="docs-page__section-lead">
+      For an assistant, the box takes four more parts.
+      <code>suggestions</code> shows prompts as chips above it: with
+      <code>suggestionMode="fill"</code> a chip puts its text in the field, and
+      with <code>send</code> it sends at once. <code>commands</code> opens a
+      list when the text starts with <code>/</code>, filtered by what follows
+      the slash, and picking one leaves <code>/name </code> in the field for
+      its arguments. <code>el-chat-model-picker</code> goes in the
+      <code>elChatInputModel</code> slot, and <code>contextUsed</code> with
+      <code>contextLimit</code> shows how much of the model's context the
+      conversation uses.
+    </p>
+    <app-docs-example [code]="promptCode">
+      <div class="docs-stack docs-page__full chat-doc__prompt">
+        <el-chat-input
+          attachable
+          placeholder="Ask about this ticket, or type / for commands"
+          [suggestions]="promptSuggestions"
+          [commands]="promptCommands"
+          [contextUsed]="contextUsed()"
+          [contextLimit]="128000"
+          locale="en-GB"
+          (commandSelected)="lastPrompt.set('Command: /' + $event.name)"
+          (send)="sendPrompt($event)"
+        >
+          <el-chat-model-picker
+            elChatInputModel
+            [models]="promptModels"
+            [(value)]="promptModel"
+          />
+        </el-chat-input>
+        <p class="chat-doc__note" aria-live="polite">
+          {{ lastPrompt() }}
+        </p>
+      </div>
+    </app-docs-example>
+    <p>
+      The list opens under the box. When the box sits at the bottom of the
+      screen, set <code>commandListPosition="above"</code>. The meter's ring
+      turns the warning colour from 75% and the error colour from 90%. The
+      tokens themselves come from your app: the component only shows the
+      numbers it is given.
+    </p>
+  </section>
+
+  <section>
     <h2 id="keep-the-readers-place">Keep the reader's place</h2>
     <p class="docs-page__section-lead">
       Scroll up in the list below, then press Agent replies. The list does not
@@ -403,6 +452,8 @@
     <app-props-table [props]="messageProps" />
     <h3>el-chat-input inputs</h3>
     <app-props-table [props]="inputProps" />
+    <h3>el-chat-model-picker inputs</h3>
+    <app-props-table [props]="pickerProps" />
     <h3>el-chat-input methods</h3>
     <p>
       <code>focus()</code> focuses the field. <code>submit()</code> sends as
@@ -427,6 +478,14 @@
         drop or a paste.
       </li>
       <li><code>touch</code> (<code>void</code>): the field lost focus.</li>
+      <li>
+        <code>suggestion</code> (<code>string</code>): a chip was pressed. With
+        <code>suggestionMode="send"</code>, <code>send</code> fires too.
+      </li>
+      <li>
+        <code>commandSelected</code> (<code>ElChatCommand</code>): a slash command was
+        picked.
+      </li>
     </ul>
     <h3>Content</h3>
     <ul>
@@ -443,7 +502,9 @@
         <code>el-chat-input</code>: one element marked
         <code>elChatInputAttachments</code>, shown above the text, and controls
         marked <code>elChatInputActions</code>, shown in the bar between the
-        attach and send buttons.
+        attach and send buttons. An element marked
+        <code>elChatInputModel</code>, usually
+        <code>el-chat-model-picker</code>, sits right after the attach button.
       </li>
     </ul>
   </section>
@@ -483,6 +544,21 @@
         named by <code>sendLabel</code>, <code>stopLabel</code> and
         <code>attachLabel</code>. Send is disabled while there is nothing to
         send. After sending or stopping, focus goes back to the field.
+      </li>
+      <li>
+        With <code>commands</code>, the field is a <code>combobox</code> with
+        <code>aria-autocomplete="list"</code>. The list is a
+        <code>listbox</code> named by <code>commandsLabel</code>, and the
+        highlighted command is the field's
+        <code>aria-activedescendant</code>, so focus stays in the field. While
+        an input method is composing, Enter and Tab belong to it.
+      </li>
+      <li>
+        Suggestion chips are buttons in a group named by
+        <code>suggestionsLabel</code>. The context meter is a
+        <code>meter</code> named by <code>contextDetail</code> ("82,000 of
+        128,000 tokens used"). It takes focus so the tooltip opens from the
+        keyboard too.
       </li>
       <li>
         With <code>prefers-reduced-motion: reduce</code>, new messages appear
@@ -534,7 +610,22 @@
         </tr>
         <tr>
           <td><kbd>Esc</kbd> in the input</td>
-          <td>Stops the reply while <code>busy</code>.</td>
+          <td>
+            Closes the command list. Otherwise stops the reply while
+            <code>busy</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>↑</kbd> / <kbd>↓</kbd> with the command list open</td>
+          <td>Move through the commands, wrapping at the ends.</td>
+        </tr>
+        <tr>
+          <td>
+            <kbd>Enter</kbd> or <kbd>Tab</kbd> with the command list open
+          </td>
+          <td>
+            Picks the highlighted command. With no match, Enter sends the text.
+          </td>
         </tr>
         <tr>
           <td><kbd>Enter</kbd> on the jump button</td>

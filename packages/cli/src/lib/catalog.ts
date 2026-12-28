@@ -1033,10 +1033,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Chat',
     description:
-      'Message list and message bubbles for support chats and assistants: sender, time, delivery status, streaming text, failed messages with Retry. Stays at the newest message until the reader scrolls up, and announces new messages once. el-chat-input is the box under the chat: grows with the text, Enter sends and Shift+Enter adds a line (never while an input method is composing), attach button, dropped and pasted files, and a Stop button while a reply is coming.',
-    keywords: ['chat', 'messages', 'conversation', 'bubble', 'support', 'assistant', 'streaming', 'message list', 'chat input', 'prompt', 'composer', 'message box', 'send', 'stop generating'],
-    selectors: ['el-chat-list', 'el-chat-message', '[elChatMessageAvatar]', '[elChatMessageActions]', 'el-chat-input', '[elChatInputAttachments]', '[elChatInputActions]'],
-    classNames: ['ElChatList', 'ElChatMessage', 'ElChatMessageAvatar', 'ElChatMessageActions', 'ElChatInput', 'ElChatInputAttachments', 'ElChatInputActions'],
+      'Message list and message bubbles for support chats and assistants: sender, time, delivery status, streaming text, failed messages with Retry. Stays at the newest message until the reader scrolls up, and announces new messages once. el-chat-input is the box under the chat: grows with the text, Enter sends and Shift+Enter adds a line (never while an input method is composing), attach button, dropped and pasted files, a Stop button while a reply is coming, suggestion chips that fill or send a prompt, slash commands that open a filtered list when the text starts with /, a slot for el-chat-model-picker (an el-select of models with a description and badge), and a context meter that shows the share of tokens used.',
+    keywords: ['chat', 'messages', 'conversation', 'bubble', 'support', 'assistant', 'streaming', 'message list', 'chat input', 'prompt', 'composer', 'message box', 'send', 'stop generating', 'slash commands', 'suggestions', 'model picker', 'context window', 'tokens', 'agent'],
+    selectors: ['el-chat-list', 'el-chat-message', '[elChatMessageAvatar]', '[elChatMessageActions]', 'el-chat-input', '[elChatInputAttachments]', '[elChatInputActions]', '[elChatInputModel]', 'el-chat-model-picker'],
+    classNames: ['ElChatList', 'ElChatMessage', 'ElChatMessageAvatar', 'ElChatMessageActions', 'ElChatInput', 'ElChatInputAttachments', 'ElChatInputActions', 'ElChatInputModel', 'ElChatModelPicker'],
     usage: `<el-chat-list ariaLabel="Ticket #4821" style="height: 24rem">
   @for (message of messages(); track message.id) {
     <el-chat-message
@@ -1052,7 +1052,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
   }
 </el-chat-list>
 <el-chat-input [busy]="replying()" (send)="write($event)" (stop)="cancelReply()" />`,
-    registryDependencies: ['button', 'icon', 'motion', 'skeleton'],
+    registryDependencies: ['badge', 'button', 'command', 'icon', 'motion', 'select', 'skeleton', 'tooltip'],
     npmDependencies: [],
     docsPath: '/components/chat',
     category: 'components',

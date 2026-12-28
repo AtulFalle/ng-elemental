@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { componentUiPath, withCliConsumer } from './helpers';
 
 describe('add chat e2e', () => {
-  it('installs @ng-elemental/cli from npm and adds ElChatList, ElChatMessage and ElChatInput', async () => {
+  it('installs @ng-elemental/cli from npm and adds ElChatList, ElChatMessage, ElChatInput and ElChatModelPicker', async () => {
     await withCliConsumer(async ({ tmp, runCli }) => {
       runCli('add', 'chat');
 
@@ -50,6 +50,25 @@ describe('add chat e2e', () => {
         ).toBe(true);
       }
 
+      expect(inputTs).toContain('export class ElChatInputModel');
+      expect(inputTs).toContain("from '../command/command'");
+      const inputHtml = await readFile(
+        componentUiPath(tmp, 'chat', 'chat-input.html'),
+        'utf8',
+      );
+      expect(inputHtml).toContain('role="listbox"');
+      expect(inputHtml).toContain('role="meter"');
+
+      const pickerTs = await readFile(
+        componentUiPath(tmp, 'chat', 'chat-model-picker.ts'),
+        'utf8',
+      );
+      expect(pickerTs).toContain("selector: 'el-chat-model-picker'");
+      expect(pickerTs).toContain("from '../select/select'");
+      expect(
+        existsSync(componentUiPath(tmp, 'chat', 'chat-model-picker.scss')),
+      ).toBe(true);
+
       const token = await readFile(
         componentUiPath(tmp, 'chat', 'chat.token.ts'),
         'utf8',
@@ -62,6 +81,10 @@ describe('add chat e2e', () => {
         ['icon', 'icon.ts'],
         ['skeleton', 'skeleton.ts'],
         ['motion', 'motion.ts'],
+        ['select', 'select.ts'],
+        ['badge', 'badge.ts'],
+        ['tooltip', 'tooltip.ts'],
+        ['command', 'command.ts'],
       ]) {
         expect(existsSync(componentUiPath(tmp, name, file))).toBe(true);
       }
@@ -74,6 +97,9 @@ describe('add chat e2e', () => {
       ).toBe(false);
       expect(
         existsSync(componentUiPath(tmp, 'chat', 'chat-input.stories.ts')),
+      ).toBe(false);
+      expect(
+        existsSync(componentUiPath(tmp, 'chat', 'prompt-input.stories.ts')),
       ).toBe(false);
     });
   });

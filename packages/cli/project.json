@@ -640,6 +640,11 @@
             "output": "registry/chat"
           },
           {
+            "glob": "chat-model-picker.{ts,scss}",
+            "input": "packages/ui/src/lib/chat",
+            "output": "registry/chat"
+          },
+          {
             "glob": "chat.token.ts",
             "input": "packages/ui/src/lib/chat",
             "output": "registry/chat"

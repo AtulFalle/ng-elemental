@@ -26,3 +26,16 @@
 .chat-doc__file {
   max-width: 16rem;
 }
+
+// Room under the box for the slash command list.
+.chat-doc__prompt {
+  max-inline-size: 40rem;
+  padding-block-end: 12rem;
+}
+
+.chat-doc__note {
+  min-block-size: 1.25rem;
+  margin: 0;
+  color: var(--el-color-on-surface-variant);
+  font-size: 0.875rem;
+}
