@@ -1,0 +1,240 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.el-questionnaire {
+  // Its own colour, so text inside an el-dialog keeps it too.
+  &__body {
+    color: var(--el-color-on-surface);
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-4);
+    min-width: 0;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--el-space-2);
+    min-height: 2rem;
+  }
+
+  &__progress-text {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  &__progress {
+    margin-block-start: calc(var(--el-space-2) * -1);
+  }
+
+  &__step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-3);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__legend {
+    padding: 0;
+    margin-block-end: var(--el-space-3);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: var(--el-border-width-thick);
+      border-radius: var(--el-radius-xs);
+    }
+  }
+
+  &__description {
+    margin: calc(var(--el-space-2) * -1) 0 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-2);
+  }
+
+  &__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-3);
+    min-height: 3rem;
+    box-sizing: border-box;
+    padding: var(--el-space-2) var(--el-space-4);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    background: var(--el-color-surface);
+    cursor: pointer;
+    transition:
+      border-color calc(var(--el-duration-fast) * var(--el-motion-scale, 1))
+        var(--el-ease-standard),
+      background-color calc(var(--el-duration-fast) * var(--el-motion-scale, 1))
+        var(--el-ease-standard);
+
+    &:hover {
+      background: var(--el-color-hover);
+    }
+
+    &:has(.el-questionnaire__option-input:focus-visible) {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: var(--el-border-width);
+    }
+
+    &--checked {
+      border-color: var(--el-color-on-surface);
+      background: var(--el-color-surface-container-low);
+    }
+
+    &--error:not(.el-questionnaire__option--checked) {
+      border-color: var(--el-color-error);
+    }
+
+    :host(.el-questionnaire--disabled) & {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  // The real radio or checkbox: invisible, but focusable and checked by the browser.
+  &__option-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  &__key {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    color: var(--el-color-on-surface-variant);
+    font-family: var(--el-font-mono);
+    font-size: 0.75rem;
+  }
+
+  &__label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__check {
+    flex: none;
+  }
+
+  &__text {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 4.5rem;
+    padding: var(--el-space-2) var(--el-space-3);
+    border: var(--el-border-width) solid var(--el-color-outline);
+    border-radius: var(--el-radius-md);
+    background: var(--el-color-surface);
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: var(--el-border-width);
+    }
+
+    &--error {
+      border-color: var(--el-color-error);
+    }
+  }
+
+  &__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--el-space-2);
+    margin: 0;
+    color: var(--el-color-error);
+    font-size: 0.875rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-2) var(--el-space-3);
+  }
+
+  &__spacer {
+    flex: 1;
+  }
+
+  &__next {
+    margin-inline-start: auto;
+  }
+
+  &__hint {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+  }
+
+  &__done {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--el-space-3);
+  }
+
+  &__done-icon {
+    color: var(--el-color-success);
+  }
+
+  &__done-text {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+:host(.el-questionnaire--card) .el-questionnaire__body {
+  padding: var(--el-space-6);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-lg);
+  background: var(--el-color-surface);
+}
+
+@media (pointer: coarse) {
+  // Number keys are for keyboards.
+  .el-questionnaire__hint {
+    display: none;
+  }
+}

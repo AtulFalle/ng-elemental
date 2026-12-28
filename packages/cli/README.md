@@ -156,6 +156,7 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `checkbox` | `el-checkbox` | `ElCheckbox` |
 | `slide-toggle` | `el-slide-toggle` | `ElSlideToggle` |
 | `rating` | `el-rating` | `ElRating` |
+| `questionnaire` | `el-questionnaire`, `[elQuestionnaireDone]` | `ElQuestionnaire` |
 | `radio` | `el-radio-group`, `el-radio` | `ElRadioGroup`, `ElRadio` |
 | `select` | `el-select`, `el-select-item`, `el-select-group` | `ElSelect`, `ElSelectItem`, `ElSelectGroup` |
 | `autocomplete` | `el-autocomplete`, `el-autocomplete-item` | `ElAutocomplete`, `ElAutocompleteItem` |
@@ -174,6 +175,8 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `key-value` | `el-key-value`, `el-key-value-item` | `ElKeyValue`, `ElKeyValueItem` |
 | `code-block` | `el-code-block` | `ElCodeBlock` |
 | `markdown` | `el-markdown` | `ElMarkdown` |
+| `citation` | `el-citation`, `ng-template[elSourceIcon]` | `ElCitation`, `ElSourceIcon` |
+| `sources` | `el-sources` | `ElSources` |
 | `card` | `el-card` | `ElCard` |
 | `stat` | `el-stat` | `ElStat` |
 | `chart` | `el-chart`, `el-chart-legend`, `el-chart-tooltip`, `el-chart-table`, `el-sparkline`, `el-donut-chart`, `el-gauge` | `ElChart`, `ElChartLegend`, `ElChartTooltip`, `ElChartTable`, `ElSparkline`, `ElDonutChart`, `ElGauge` |
@@ -194,7 +197,7 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `attachment` | `el-attachment` (+ parts) | `ElAttachment`, … |
 | `image` | `el-image` | `ElImage` |
 | `file-upload` | `el-file-upload` | `ElFileUpload` |
-| `chat` | `el-chat-list`, `el-chat-message`, `[elChatMessageAvatar]`, `[elChatMessageActions]`, `el-chat-input`, `[elChatInputAttachments]`, `[elChatInputActions]` | `ElChatList`, `ElChatMessage`, `ElChatMessageAvatar`, `ElChatMessageActions`, `ElChatInput`, `ElChatInputAttachments`, `ElChatInputActions` |
+| `chat` | `el-chat-list`, `el-chat-message`, `[elChatMessageAvatar]`, `[elChatMessageActions]`, `el-chat-input`, `[elChatInputAttachments]`, `[elChatInputActions]`, `[elChatInputModel]`, `el-chat-model-picker`, `el-chat-marker` | `ElChatList`, `ElChatMessage`, `ElChatMessageAvatar`, `ElChatMessageActions`, `ElChatInput`, `ElChatInputAttachments`, `ElChatInputActions`, `ElChatInputModel`, `ElChatModelPicker`, `ElChatMarker` |
 | `trace` | `el-trace`, `el-trace-step`, `ng-template[elTraceStepDetail]` | `ElTrace`, `ElTraceStep`, `ElTraceStepDetail` |
 | `reasoning` | `el-reasoning` | `ElReasoning` |
 | `tool-call` | `el-tool-call`, `[elToolCallInput]`, `[elToolCallOutput]` | `ElToolCall`, `ElToolCallInput`, `ElToolCallOutput` |
@@ -264,6 +267,7 @@ Whole page parts, added with `add block/<name>` and copied to `<componentsDir>/b
 | `block/settings` | `el-settings-block` | `ElSettingsBlock` |
 | `block/billing` | `el-billing-block` | `ElBillingBlock` |
 | `block/team-members` | `el-team-members-block` | `ElTeamMembersBlock` |
+| `block/agent-chat` | `el-agent-chat-block` | `ElAgentChatBlock` |
 
 ## Requirements
 

@@ -113,6 +113,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['slide-toggle'],
   },
   {
+    name: 'questionnaire',
+    assetGlobs: ['questionnaire.{ts,html,scss}'],
+    requiredBasenames: ['questionnaire'],
+  },
+  {
     name: 'rating',
     assetGlobs: ['rating.{ts,html,scss}'],
     requiredBasenames: ['rating'],
@@ -1011,6 +1016,11 @@ export const COMPONENT_REGISTRY = [
     name: 'block/team-members',
     assetGlobs: ['team-members.{ts,html,scss}'],
     requiredBasenames: ['team-members'],
+  },
+  {
+    name: 'block/agent-chat',
+    assetGlobs: ['agent-chat.{ts,html,scss}'],
+    requiredBasenames: ['agent-chat'],
   },
   {
     name: 'theme',

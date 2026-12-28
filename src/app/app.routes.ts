@@ -49,6 +49,10 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./docs/pages/motion-doc').then((m) => m.MotionDocPage),
       },
       {
+        path: 'agent-ui',
+        loadComponent: () => import('./docs/pages/agent-ui-doc').then((m) => m.AgentUiDocPage),
+      },
+      {
         path: 'loading',
         loadComponent: () =>
           import('./docs/pages/loading-doc').then((m) => m.LoadingDocPage),
@@ -140,6 +144,11 @@ export const appRoutes: Route[] = [
         path: 'components/slide-toggle',
         loadComponent: () =>
           import('./docs/pages/slide-toggle-doc').then((m) => m.SlideToggleDocPage),
+      },
+      {
+        path: 'components/questionnaire',
+        loadComponent: () =>
+          import('./docs/pages/questionnaire-doc').then((m) => m.QuestionnaireDocPage),
       },
       {
         path: 'components/rating',
@@ -412,6 +421,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/blocks/team-members-doc').then(
             (m) => m.TeamMembersBlockDocPage,
           ),
+      },
+      {
+        path: 'blocks/agent-chat',
+        loadComponent: () =>
+          import('./docs/pages/blocks/agent-chat-doc').then((m) => m.AgentChatBlockDocPage),
       },
       {
         path: 'components/stat',

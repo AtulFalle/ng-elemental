@@ -136,6 +136,18 @@ export {
   type ElRatingSize,
 } from './lib/rating/rating';
 export {
+  ElQuestionnaire,
+  elQuestionAnswered,
+  elQuestionnaireProgress,
+  type ElQuestion,
+  type ElQuestionAnswer,
+  type ElQuestionnaireAnswerEvent,
+  type ElQuestionnaireError,
+  type ElQuestionnaireLayout,
+  type ElQuestionnaireValue,
+  type ElQuestionOption,
+} from './lib/questionnaire/questionnaire';
+export {
   ElRadio,
   ElRadioGroup,
   type ElRadioLabelPosition,
@@ -858,3 +870,14 @@ export {
   type ElTeamResult,
   type ElTeamRole,
 } from './lib/block/team-members/team-members';
+export {
+  ElAgentChatBlock,
+  type ElAgentChatAgentTurn,
+  type ElAgentChatConversation,
+  type ElAgentChatDecision,
+  type ElAgentChatMarkerTurn,
+  type ElAgentChatStep,
+  type ElAgentChatTool,
+  type ElAgentChatTurn,
+  type ElAgentChatUserTurn,
+} from './lib/block/agent-chat/agent-chat';
