@@ -1,0 +1,78 @@
+<div class="playground">
+  <div class="playground__controls">
+    <div class="playground__control">
+      <span class="playground__name" id="pg-colour">Colour</span>
+      <el-segmented-button size="sm" [(value)]="theme.colour" ariaLabel="Colour">
+        @for (name of theme.colours; track name) {
+        <el-segmented-button-item [value]="name">{{ name }}</el-segmented-button-item>
+        }
+      </el-segmented-button>
+    </div>
+    <div class="playground__control">
+      <span class="playground__name">Radius</span>
+      <el-segmented-button size="sm" [(value)]="theme.radius" ariaLabel="Radius">
+        @for (name of theme.radii; track name) {
+        <el-segmented-button-item [value]="name">{{ name }}</el-segmented-button-item>
+        }
+      </el-segmented-button>
+    </div>
+    <div class="playground__control">
+      <span class="playground__name">Density</span>
+      <el-segmented-button size="sm" [(value)]="theme.density" ariaLabel="Density">
+        @for (name of theme.densities; track name) {
+        <el-segmented-button-item [value]="name">{{ name }}</el-segmented-button-item>
+        }
+      </el-segmented-button>
+    </div>
+    <div class="playground__control">
+      <span class="playground__name">Font</span>
+      <el-segmented-button size="sm" [value]="theme.font()" (valueChange)="setFont($event)" ariaLabel="Font">
+        @for (name of theme.fonts; track name) {
+        <el-segmented-button-item [value]="name">{{ name }}</el-segmented-button-item>
+        }
+      </el-segmented-button>
+      @if (theme.font() === 'Custom') {
+      <el-input
+        size="sm"
+        inputId="pg-font"
+        ariaLabel="Font family, any font on this device"
+        [(value)]="theme.customFont"
+      />
+      }
+    </div>
+    <div class="playground__control">
+      <span class="playground__name">Mode</span>
+      <el-segmented-button size="sm" [value]="dark() ? 'Dark' : 'Light'" (valueChange)="setMode($event)" ariaLabel="Mode">
+        <el-segmented-button-item value="Light">Light</el-segmented-button-item>
+        <el-segmented-button-item value="Dark">Dark</el-segmented-button-item>
+      </el-segmented-button>
+    </div>
+    <el-button variant="ghost" size="sm" (click)="theme.reset()">Reset</el-button>
+  </div>
+
+  <div class="playground__preview">
+    <div class="playground__row">
+      <el-button>Upgrade plan</el-button>
+      <el-button variant="secondary">Compare plans</el-button>
+      <el-button variant="outline">Cancel</el-button>
+    </div>
+    <div class="playground__row">
+      <div class="playground__field">
+        <el-label htmlFor="pg-email">Billing email</el-label>
+        <el-input inputId="pg-email" type="email" value="accounts@example.com" />
+      </div>
+      <el-slide-toggle [checked]="true">Send receipts</el-slide-toggle>
+      <el-badge content="Annual" color="primary" />
+    </div>
+    <el-chart
+      label="Seats sold per quarter, sample data"
+      [data]="quarters"
+      [series]="seats"
+      xKey="quarter"
+      [legend]="false"
+      [height]="160"
+    />
+  </div>
+
+  <app-code-block class="playground__css" [code]="theme.css()" language="scss" />
+</div>

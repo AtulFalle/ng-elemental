@@ -1,0 +1,153 @@
+.screens {
+  display: block;
+  margin-top: 2rem;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--el-space-4);
+    align-items: start;
+    margin-top: var(--el-space-4);
+
+    &--wide {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+  }
+
+  &__column,
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-4);
+    min-width: 0;
+  }
+
+  &__stack {
+    gap: var(--el-space-2);
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-3);
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--el-space-5);
+    border: var(--el-border-width) solid var(--docs-border);
+    border-radius: var(--el-radius-md);
+    background: var(--docs-surface);
+
+    &--stage {
+      min-height: 16rem;
+      margin-top: var(--el-space-4);
+    }
+
+    // The board keeps its column widths and scrolls sideways on narrow screens.
+    // Relative so the board's screen-reader text stays inside the scroll box.
+    &--scroll {
+      position: relative;
+      overflow-x: auto;
+    }
+
+    &--centre {
+      align-items: center;
+    }
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--el-space-3);
+
+    &--start {
+      justify-content: flex-start;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-1);
+  }
+
+  &__error {
+    min-height: 1.25rem;
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--el-color-error);
+
+    &:empty {
+      min-height: 0;
+    }
+  }
+
+  &__note {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--docs-muted);
+  }
+
+  &__table {
+    overflow-x: auto;
+  }
+
+  &__ticket {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-1);
+  }
+
+  &__profile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--el-space-3);
+    align-items: start;
+    max-width: 16rem;
+  }
+
+  &__person {
+    color: var(--docs-fg);
+    text-underline-offset: 0.2rem;
+  }
+
+  &__calendar {
+    align-self: center;
+    width: min(20rem, 100%);
+  }
+
+  &__chat {
+    max-height: 22rem;
+  }
+
+  &__uses {
+    margin: var(--el-space-4) 0 0;
+    font-size: 0.875rem;
+    color: var(--docs-muted);
+
+    a {
+      color: var(--docs-fg);
+      text-underline-offset: 0.2rem;
+    }
+  }
+
+  // Holds the screen's height until it loads.
+  &__space {
+    height: 36rem;
+  }
+}
+
+@media (width < 56rem) {
+  .screens__grid,
+  .screens__grid--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
