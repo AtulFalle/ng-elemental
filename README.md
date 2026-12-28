@@ -290,10 +290,10 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 
 ## Component catalog
 
-100+ accessible Angular components and 11 page blocks, distributed as source. Full API docs and live examples are on the [documentation website](https://ng-elemental.co.in/docs).
+100+ accessible Angular components and 12 page blocks, distributed as source. Full API docs and live examples are on the [documentation website](https://ng-elemental.co.in/docs).
 
 **Form controls**
-`icon` · `button` · `label` · `form-error` · `field` · `input` · `input-group` · `number-input` · `otp-input` · `password-input` · `textarea` · `tag-input` · `checkbox` · `slide-toggle` · `rating` · `radio` · `select` · `autocomplete` · `calendar` · `datepicker` · `segmented-button` · `button-group` · `toggle` · `filter-bar`
+`icon` · `button` · `label` · `form-error` · `field` · `input` · `input-group` · `number-input` · `otp-input` · `password-input` · `textarea` · `tag-input` · `checkbox` · `slide-toggle` · `rating` · `radio` · `select` · `autocomplete` · `calendar` · `datepicker` · `segmented-button` · `button-group` · `toggle` · `questionnaire` · `filter-bar`
 
 **Data display**
 `chip` · `badge` · `kbd` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `code-block` · `stat` · `chart` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment` · `chat`
@@ -308,7 +308,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `alert` · `toast` · `snackbar` · `empty-state`
 
 **AI and agent UI**
-`markdown` · `trace` · `reasoning` · `tool-call` (use them with `chat`)
+`markdown` · `trace` · `reasoning` · `tool-call` · `citation` · `sources` (use them with `chat`)
 
 **Utility**
 `theme` · `font-inter` · `infinite-scroll` · `file-upload` · `pagination`
@@ -317,7 +317,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `motion` (shared base: reduced-motion signal, viewport and animation-frame helpers, text splitting; animated components build on it) · `split-text` · `marquee` · `count-up` · `animated-list` · `rotating-text` · `dock` · `text-type` · `card-stack` · `decrypt-text` · `background` · `shiny-text` · `reveal` · `magnet` · `spotlight` · `tilt` · `click-spark` · `border-beam` · `loader`
 
 **Blocks** (add with `add block/<name>`)
-`block/not-found` · `block/sign-in` · `block/sign-up` · `block/reset-password` · `block/two-factor` · `block/sidebar-shell` · `block/top-nav-shell` · `block/dashboard` · `block/settings` · `block/billing` · `block/team-members`
+`block/not-found` · `block/sign-in` · `block/sign-up` · `block/reset-password` · `block/two-factor` · `block/sidebar-shell` · `block/top-nav-shell` · `block/dashboard` · `block/settings` · `block/billing` · `block/team-members` · `block/agent-chat`
 
 **Recipes** (docs only, composed from the components above; nothing to install)
 [User Profile](https://ng-elemental.co.in/docs/components/user-profile): install with `npx @ng-elemental/cli add user-profile` for a compact identity row, or build a profile card and team list from `card`, `avatar`, and `key-value`

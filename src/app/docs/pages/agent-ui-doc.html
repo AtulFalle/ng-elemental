@@ -1,0 +1,88 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Agent UI</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      The pieces for a chat with a model or an agent, and how they fit. None of them calls a
+      model: your app streams the text in and the components show it.
+    </p>
+  </header>
+
+  <section>
+    <h2 id="which-piece">Pick the piece</h2>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">To</th>
+          <th scope="col">Use</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (piece of pieces; track piece.when) {
+        <tr>
+          <td>{{ piece.when }}</td>
+          <td>
+            <a [routerLink]="piece.path">{{ piece.use }}</a> (<code>{{ piece.name }}</code>)
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    <app-code-block [code]="addCode" language="shell" />
+  </section>
+
+  <section>
+    <h2 id="stream-a-reply">Stream a reply</h2>
+    <p class="docs-page__section-lead">
+      Append each chunk to the same text and keep <code>streaming</code> set until the last
+      one. While it is set, <code>el-markdown</code> keeps finished blocks in place and hides
+      half-written syntax, <code>el-reasoning</code> stays open with a shimmering title, and
+      the message is not read out yet.
+    </p>
+    <app-code-block [code]="streamCode" language="html" />
+    <ul>
+      <li>Set reasoning's <code>streaming</code> to false when the first answer chunk arrives. It folds once, to "Thought for 6 s".</li>
+      <li>Give <code>sources</code> to <code>el-markdown</code> and the model can cite with <code>[^1]</code>. Show <code>el-sources</code> once the reply has finished.</li>
+      <li>While a reply streams, set <code>busy</code> on the chat input: Send becomes Stop, and Escape stops too.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="ask-before-acting">Ask before the agent acts</h2>
+    <p class="docs-page__section-lead">
+      A tool that moves money, sends mail or deletes data should wait for a person. Show it in
+      <code>awaiting-approval</code>: the card has Approve and Deny, named after the tool, and
+      an optional reason. Run the tool only from <code>approve</code>.
+    </p>
+    <app-code-block [code]="approvalCode" language="html" />
+    <p>
+      For a question with several answers, such as which charge to refund, ask with
+      <a routerLink="/docs/components/questionnaire">Questionnaire</a> before you propose the
+      call.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>The chat list is a <code>log</code>. Messages from others are read out once, when they are complete, not word by word.</li>
+      <li>Reasoning, trace and tool call each read out a change of state once, such as a step finishing or a tool waiting for approval.</li>
+      <li>Status and activity markers that arrive are read out once, and again only when their label changes.</li>
+      <li>Citations are links named after their source, so a number is never the only thing read out.</li>
+      <li>Under reduced motion, titles do not shimmer, loaders show a still frame and nothing slides in.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="start-from-a-page">Start from a whole page</h2>
+    <p class="docs-page__section-lead">
+      The <a routerLink="/docs/blocks/agent-chat">agent chat page</a> puts these together:
+      conversations, the thread and the prompt box with a model picker. Add it with
+      <code>npx &#64;ng-elemental/cli add block/agent-chat</code>.
+    </p>
+  </section>
+</article>

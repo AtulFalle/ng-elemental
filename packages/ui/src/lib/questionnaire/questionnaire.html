@@ -1,0 +1,113 @@
+<ng-template #body>
+  <div class="el-questionnaire__body">
+    @if (done()) {
+    <div class="el-questionnaire__done">
+      <el-icon class="el-questionnaire__done-icon" [icon]="checkIcon" />
+      <p class="el-questionnaire__done-text" #legend tabindex="-1">{{ doneText() }}</p>
+      <ng-content select="[elQuestionnaireDone]" />
+      <div class="el-questionnaire__actions">
+        <el-button variant="ghost" (click)="back()" [disabled]="disabled()">{{ backLabel() }}</el-button>
+        <el-button variant="secondary" (click)="review()" [disabled]="disabled()">{{ reviewLabel() }}</el-button>
+      </div>
+    </div>
+    } @else if (current(); as question) {
+    <div class="el-questionnaire__head">
+      <span class="el-questionnaire__progress-text">{{ progressText() }}</span>
+      @if (!question.required) {
+      <el-button variant="ghost" size="sm" (click)="skip()" [disabled]="disabled()">{{ skipLabel() }}</el-button>
+      }
+    </div>
+    <el-progress
+      class="el-questionnaire__progress"
+      size="sm"
+      [value]="progress()"
+      [attr.aria-label]="progressText()"
+    />
+    <fieldset
+      class="el-questionnaire__step"
+      [disabled]="disabled()"
+      [attr.aria-describedby]="
+        [question.description ? descriptionId : '', errorText() ? errorId : ''].join(' ').trim() || null
+      "
+      [attr.aria-invalid]="errorText() ? 'true' : null"
+    >
+      <legend class="el-questionnaire__legend" [id]="legendId" #legend tabindex="-1">
+        {{ question.question }}
+      </legend>
+      @if (question.description) {
+      <p class="el-questionnaire__description" [id]="descriptionId">{{ question.description }}</p>
+      }
+
+      @if (question.type === 'text') {
+      <textarea
+        class="el-questionnaire__text"
+        [class.el-questionnaire__text--error]="!!errorText()"
+        [rows]="question.multiline ? 4 : 2"
+        [value]="text()"
+        [attr.placeholder]="question.placeholder || null"
+        [attr.aria-labelledby]="legendId"
+        [attr.aria-describedby]="errorText() ? errorId : null"
+        [attr.aria-required]="question.required ? 'true' : null"
+        [attr.aria-invalid]="errorText() ? 'true' : null"
+        (input)="onText($event)"
+      ></textarea>
+      } @else {
+      <div class="el-questionnaire__options">
+        @for (option of question.options ?? []; track option.value; let i = $index) {
+        <label
+          class="el-questionnaire__option"
+          [class.el-questionnaire__option--checked]="isChecked(option)"
+          [class.el-questionnaire__option--error]="!!errorText()"
+        >
+          <input
+            class="el-questionnaire__option-input"
+            [type]="question.type === 'multiple' ? 'checkbox' : 'radio'"
+            [name]="id + '-' + question.id"
+            [value]="option.value"
+            [checked]="isChecked(option)"
+            [attr.aria-describedby]="errorText() ? errorId : null"
+            (change)="pick(option)"
+          />
+          @if (i < 9) {
+          <span class="el-questionnaire__key" aria-hidden="true">{{ i + 1 }}</span>
+          }
+          <span class="el-questionnaire__label">{{ option.label }}</span>
+          @if (isChecked(option)) {
+          <el-icon class="el-questionnaire__check" [icon]="checkIcon" size="sm" />
+          }
+        </label>
+        }
+      </div>
+      }
+
+      @if (errorText()) {
+      <p class="el-questionnaire__error" [id]="errorId">
+        <el-icon [icon]="alertIcon" size="sm" />
+        <span>{{ errorText() }}</span>
+      </p>
+      }
+    </fieldset>
+
+    <div class="el-questionnaire__actions">
+      @if (index() > 0) {
+      <el-button variant="ghost" (click)="back()" [disabled]="disabled()">{{ backLabel() }}</el-button>
+      }
+      <span class="el-questionnaire__spacer"></span>
+      @if (hint()) {
+      <span class="el-questionnaire__hint" aria-hidden="true">{{ hint() }}</span>
+      }
+      <el-button class="el-questionnaire__next" (click)="next()" [disabled]="disabled()">{{ isLast() ? finishLabel() : nextLabel() }}</el-button>
+    </div>
+    }
+  </div>
+</ng-template>
+
+@if (layout() === 'dialog') {
+<el-dialog [(open)]="open" [title]="dialogTitle()" size="sm">
+  <div elDialogContent>
+    <ng-container [ngTemplateOutlet]="body" />
+  </div>
+</el-dialog>
+} @else {
+<ng-container [ngTemplateOutlet]="body" />
+}

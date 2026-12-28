@@ -80,6 +80,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'One-time Code', path: '/docs/components/otp-input', group: 'Forms' },
   { label: 'Password Input', path: '/docs/components/password-input', group: 'Forms' },
   { label: 'Radio', path: '/docs/components/radio', group: 'Forms' },
+  { label: 'Questionnaire', path: '/docs/components/questionnaire', group: 'Forms' },
   { label: 'Rating', path: '/docs/components/rating', group: 'Forms' },
   { label: 'Segmented Button', path: '/docs/components/segmented-button', group: 'Forms' },
   { label: 'Select', path: '/docs/components/select', group: 'Forms' },
@@ -268,6 +269,11 @@ export const BLOCK_PAGES: readonly BlockPage[] = [
     path: '/docs/blocks/team-members',
     description: 'Invite by email, change roles and remove people.',
   },
+  {
+    label: 'Agent chat page',
+    path: '/docs/blocks/agent-chat',
+    description: 'Conversations, a thread with reasoning, steps, approval and citations, and the prompt box.',
+  },
 ];
 
 function byLabel(a: DocNavItem, b: DocNavItem): number {
@@ -328,6 +334,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Icons', path: '/docs/icons' },
       { label: 'Forms', path: '/docs/forms' },
       { label: 'Loading states', path: '/docs/loading' },
+      { label: 'Agent UI', path: '/docs/agent-ui' },
     ],
   },
   ...componentSections().flatMap((section) =>

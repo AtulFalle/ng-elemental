@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -66,6 +67,7 @@ const CHECKLIST = `Release 2.4 checklist:
   selector: 'app-markdown-doc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     ElButton,
     ElMarkdown,
     ElTabs,

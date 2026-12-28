@@ -1,0 +1,98 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Agent chat page</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A chat with an agent that thinks, runs steps and asks before it acts: conversations, the
+      thread, and the prompt box. It shows the turns you give it, so your app runs the agent.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <el-agent-chat-block
+      style="height: 44rem"
+      agentName="Billing assistant"
+      agentInitials="BA"
+      [turns]="demo.turns()"
+      [busy]="demo.busy()"
+      [conversations]="conversations"
+      [(conversation)]="conversation"
+      [models]="models"
+      [(model)]="model"
+      [suggestions]="suggestions"
+      [commands]="commands"
+      [contextUsed]="18200"
+      [contextLimit]="128000"
+      (send)="demo.start($event)"
+      (stop)="demo.stop()"
+      (approve)="demo.approve()"
+      (deny)="demo.deny()"
+    />
+  </app-docs-block-preview>
+  <p class="docs-page__section-lead">
+    Press a suggestion and Send. The reply is scripted with timers and calls nothing: it
+    thinks, runs three steps, and waits for you to approve or deny the refund.
+  </p>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Keep the turns in a signal and replace a turn with a new object each time a chunk
+      arrives. The block emits what the person does; your agent decides what happens.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="turns">What a turn holds</h2>
+    <p class="docs-page__section-lead">
+      An agent turn shows only the parts it has, in this order: reasoning, steps, the tool
+      call, the reply, and its sources once the reply has finished.
+    </p>
+    <app-code-block [code]="turnCode" language="ts" />
+    <p class="docs-page__not-supported">
+      Not supported yet: more than one tool call per turn, editing a sent message, and
+      renaming or deleting conversations.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>The history is a navigation landmark named Conversations; the open one has <code>aria-current="page"</code>.</li>
+      <li>The thread is the chat list's <code>log</code>. New agent messages, markers and tool states are read out once, through the components' own live regions.</li>
+      <li>Approve and Deny are named after the tool, such as "Approve refund_charge".</li>
+      <li>The slash command list opens above the prompt, as a combobox list.</li>
+    </ul>
+    <p>
+      <a routerLink="/docs/agent-ui">Building agent UI</a> explains which piece to use when.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens and the <code>--el-font-*</code>
+      fonts. From 48rem of the block, the history is a 15rem column beside the thread; below
+      it, a row above.
+    </p>
+  </section>
+</article>
