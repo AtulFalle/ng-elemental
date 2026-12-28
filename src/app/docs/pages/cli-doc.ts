@@ -118,7 +118,8 @@ Pass it to el-icon:
 
   protected readonly listOutput = `infinite-scroll  Infinite Scroll  directive  Attribute directive that emits loadMore when the user scrolls near the end.
 tooltip          Tooltip          directive  Hover and focus tooltip with an arrow toward the trigger.
-hover-card       Hover Card       directive  Preview card that opens after the pointer rests on a link or keyboard focus reaches it, and stays open while the pointer is over the card.`;
+hover-card       Hover Card       directive  Preview card that opens after the pointer rests on a link or keyboard focus reaches it, and stays open while the pointer is over the card.
+border-beam      Border Beam      directive  Light that travels around a container's rounded border, for a recommended plan, an upload in progress or a focused prompt box. Variants: a short beam with a tail, a turning conic gradient ring, or a pulsing ring. CSS only (a registered --el-beam-angle turns a conic-gradient masked to the border), pauses off-screen, aria-hidden, and a still gradient border under reduced motion.`;
 
   protected readonly configCode = `{
   "componentsDir": "src/app/ui"

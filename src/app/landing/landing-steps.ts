@@ -34,7 +34,7 @@ export class LandingSteps {
     },
     {
       title: 'Edit them like your own',
-      text: 'They are ordinary Angular files. Nothing overwrites your changes.',
+      text: 'They are ordinary Angular files. Running update shows a diff before it touches a file you changed.',
       code: 'src/app/ui/card/card.scss',
     },
   ];
