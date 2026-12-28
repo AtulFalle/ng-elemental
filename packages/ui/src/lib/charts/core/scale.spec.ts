@@ -4,6 +4,10 @@ import {
   bandScale,
   barPath,
   barPathH,
+  indexRange,
+  panIndexes,
+  rangeIndexes,
+  zoomIndexes,
   logDomain,
   logScale,
   logTicks,
@@ -446,5 +450,57 @@ describe('log scale', () => {
   it('ticks at powers of ten, with 2 and 5 when there are few decades', () => {
     expect(logTicks(1, 100000, 4)).toEqual([1, 10, 100, 1000, 10000, 100000]);
     expect(logTicks(1, 100, 5)).toEqual([1, 2, 5, 10, 20, 50, 100]);
+  });
+});
+
+describe('rangeIndexes', () => {
+  const day = 86_400_000;
+  const times = Array.from({ length: 10 }, (_, i) => Date.UTC(2026, 2, 1) + i * day);
+
+  it('gives every row without a range', () => {
+    expect(rangeIndexes(null, 10, null)).toEqual([0, 9]);
+  });
+
+  it('reads row indexes on a category axis, in either order, clamped', () => {
+    expect(rangeIndexes({ from: 2, to: 5 }, 10, null)).toEqual([2, 5]);
+    expect(rangeIndexes({ from: 7, to: 3 }, 10, null)).toEqual([3, 7]);
+    expect(rangeIndexes({ from: -4, to: 40 }, 10, null)).toEqual([0, 9]);
+  });
+
+  it('keeps at least two rows', () => {
+    expect(rangeIndexes({ from: 4, to: 4 }, 10, null)).toEqual([4, 5]);
+    expect(rangeIndexes({ from: 9, to: 9 }, 10, null)).toEqual([8, 9]);
+  });
+
+  it('finds the rows inside a date range on a time axis', () => {
+    expect(rangeIndexes({ from: new Date(times[3]), to: times[6] + day / 2 }, 10, times)).toEqual([3, 6]);
+    expect(rangeIndexes({ from: times[2] + 1, to: times[2] + 2 }, 10, times)).toEqual([2, 3]);
+  });
+});
+
+describe('indexRange', () => {
+  it('is null for every row, indexes on categories and dates on time', () => {
+    expect(indexRange(0, 9, 10, null)).toBeNull();
+    expect(indexRange(2, 5, 10, null)).toEqual({ from: 2, to: 5 });
+    expect(indexRange(1, 2, 3, [10, 20, 30])).toEqual({ from: new Date(20), to: new Date(30) });
+  });
+});
+
+describe('zoomIndexes and panIndexes', () => {
+  it('zooms in around the anchor and out to every row', () => {
+    expect(zoomIndexes([0, 99], 100, 0.5, 0.5)).toEqual([25, 74]);
+    expect(zoomIndexes([0, 99], 100, 0.5, 0)).toEqual([0, 49]);
+    expect(zoomIndexes([25, 74], 100, 4, 0.5)).toEqual([0, 99]);
+  });
+
+  it('moves by a row at least and stops at two rows', () => {
+    expect(zoomIndexes([0, 2], 10, 0.9)).toEqual([1, 2]);
+    expect(zoomIndexes([3, 4], 10, 0.5)).toEqual([3, 4]);
+  });
+
+  it('pans inside the data', () => {
+    expect(panIndexes([2, 5], 10, 3)).toEqual([5, 8]);
+    expect(panIndexes([2, 5], 10, 30)).toEqual([6, 9]);
+    expect(panIndexes([2, 5], 10, -30)).toEqual([0, 3]);
   });
 });

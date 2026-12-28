@@ -197,3 +197,15 @@
 .docs-page__full {
   width: 100%;
 }
+
+// Controls above a chart: the controls keep their width, charts take the row.
+.docs-page__stack {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+
+  > el-chart,
+  > el-chart-brush {
+    justify-self: stretch;
+  }
+}

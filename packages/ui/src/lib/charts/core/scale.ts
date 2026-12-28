@@ -725,3 +725,123 @@ export function placeLabels(
   }
   return placed.sort((a, b) => a.x - b.x);
 }
+
+/**
+ * A range of the x axis: dates or timestamps on a time axis, row indexes on a
+ * category axis. Both ends are included.
+ */
+export interface ElChartRange {
+  readonly from: number | Date;
+  readonly to: number | Date;
+}
+
+/**
+ * The first and last row index a range covers, at least two rows apart when
+ * there are two rows. `times` holds each row's timestamp on a time axis, or
+ * is null on a category axis. No range, or a range that covers no rows, gives
+ * every row.
+ */
+export function rangeIndexes(
+  range: ElChartRange | null,
+  count: number,
+  times: readonly number[] | null,
+): [number, number] {
+  const all: [number, number] = [0, Math.max(0, count - 1)];
+  if (!range || count < 2) {
+    return all;
+  }
+  let a: number;
+  let b: number;
+  if (times) {
+    const from = toTime(range.from);
+    const to = toTime(range.to);
+    if (!Number.isFinite(from) || !Number.isFinite(to)) {
+      return all;
+    }
+    const lo = Math.min(from, to);
+    const hi = Math.max(from, to);
+    a = times.findIndex((t) => t >= lo);
+    b = -1;
+    for (let i = times.length - 1; i >= 0; i--) {
+      if (times[i] <= hi) {
+        b = i;
+        break;
+      }
+    }
+    if (a < 0 || b < 0 || a > b) {
+      // Between two rows: show the two around it.
+      if (a > 0 && b === a - 1) {
+        return [b, a];
+      }
+      return all;
+    }
+  } else {
+    a = Math.round(Number(range.from));
+    b = Math.round(Number(range.to));
+    if (!Number.isFinite(a) || !Number.isFinite(b)) {
+      return all;
+    }
+    [a, b] = [Math.min(a, b), Math.max(a, b)];
+  }
+  a = Math.min(Math.max(0, a), count - 1);
+  b = Math.min(Math.max(0, b), count - 1);
+  if (b - a < 1) {
+    b = Math.min(count - 1, a + 1);
+    a = b - 1;
+  }
+  return [a, b];
+}
+
+/**
+ * The range for rows `start` to `end`: their dates on a time axis, their
+ * indexes on a category axis, or null when they are every row.
+ */
+export function indexRange(
+  start: number,
+  end: number,
+  count: number,
+  times: readonly number[] | null,
+): ElChartRange | null {
+  if (start <= 0 && end >= count - 1) {
+    return null;
+  }
+  if (times) {
+    return { from: new Date(times[start]), to: new Date(times[end]) };
+  }
+  return { from: start, to: end };
+}
+
+/**
+ * Rows `start` to `end` zoomed by `factor` (below 1 zooms in) around a point
+ * `anchor` of the way across them, from 0 to 1, kept inside `count` rows and
+ * at least two rows wide. Each step changes the window by at least one row.
+ */
+export function zoomIndexes(
+  [start, end]: readonly [number, number],
+  count: number,
+  factor: number,
+  anchor = 0.5,
+): [number, number] {
+  const size = end - start + 1;
+  let next = Math.round(size * factor);
+  if (next === size) {
+    next += factor < 1 ? -1 : factor > 1 ? 1 : 0;
+  }
+  next = Math.min(count, Math.max(Math.min(2, count), next));
+  const at = Math.min(1, Math.max(0, anchor));
+  const pivot = start + at * (size - 1);
+  const from = Math.round(pivot - at * (next - 1));
+  const first = Math.min(Math.max(0, from), count - next);
+  return [first, first + next - 1];
+}
+
+/** Rows `start` to `end` moved by `rows`, kept inside `count` rows. */
+export function panIndexes(
+  [start, end]: readonly [number, number],
+  count: number,
+  rows: number,
+): [number, number] {
+  const size = end - start + 1;
+  const first = Math.min(Math.max(0, start + Math.round(rows)), count - size);
+  return [first, first + size - 1];
+}

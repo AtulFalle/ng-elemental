@@ -34,6 +34,17 @@ describe('add chart e2e', () => {
       expect(scss).toContain('.el-chart');
       expect(scss).toContain('--el-motion-scale');
 
+      const brush = await readFile(
+        componentUiPath(tmp, 'charts/chart', 'chart-brush.ts'),
+        'utf8',
+      );
+      expect(brush).toContain("selector: 'el-chart-brush'");
+      for (const ext of ['html', 'scss']) {
+        expect(
+          existsSync(componentUiPath(tmp, 'charts/chart', `chart-brush.${ext}`)),
+        ).toBe(true);
+      }
+
       const scale = await readFile(
         componentUiPath(tmp, 'charts/core', 'scale.ts'),
         'utf8',

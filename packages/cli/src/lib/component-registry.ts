@@ -278,8 +278,9 @@ export const COMPONENT_REGISTRY = [
   },
   {
     name: 'charts/chart',
-    assetGlobs: ['chart.{ts,html,scss}'],
-    requiredBasenames: ['chart'],
+    assetGlobs: ['chart.{ts,html,scss}', 'chart-brush.{ts,html,scss}'],
+    requiredBasenames: ['chart', 'chart-brush'],
+    mainFile: 'chart',
   },
   {
     name: 'charts/sparkline',
