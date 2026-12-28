@@ -175,7 +175,7 @@
         />
         <p class="docs-page__section-lead" aria-live="polite">
           @if (picked(); as point) { {{ point.x }}, {{ point.key }}:
-          {{ point.value === null ? 'no value' : euro(point.value) }} } @else {
+          {{ point.value === null ? 'no value' : euro(point.value) }}. } @else {
           Click a bar or press Enter on the chart. } Hidden: {{
           hidden().length ? hidden().join(', ') : 'none' }}.
         </p>
