@@ -217,6 +217,12 @@
   @if (node.type === 'code') {<code class="el-markdown__code">{{ node.text }}</code>}
   }
   @case ('break') {<br />}
+  @case ('citation') {
+  @if (node.type === 'citation') {@if (sources()[node.index - 1]; as cited) {<el-citation
+    [index]="node.index"
+    [source]="cited"
+  />} @else {{{ node.text }}}}
+  }
   @case ('strong') {
   @if (node.type === 'strong') {<strong class="el-markdown__strong"
     ><ng-container

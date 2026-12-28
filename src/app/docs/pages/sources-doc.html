@@ -1,0 +1,193 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Sources</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Numbered citations inside an answer, a hover card for each source, and
+      the list of sources under it. Use <code>el-citation</code> in your own
+      markup, or give <code>el-markdown</code> the sources and write
+      <code>[^1]</code> in the text.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-page__full">
+      <el-markdown [source]="reply" [sources]="sources" />
+      <el-sources [sources]="sources" />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            It brings <code>citation</code>, <code>collapsible</code>,
+            <code>hover-card</code>, <code>popover</code>, <code>icon</code>
+            and <code>motion</code>. For the chips alone, add
+            <code>citation</code>:
+          </p>
+          <app-docs-snippet [code]="addCitationCode" />
+          <p><code>add markdown</code> brings <code>citation</code> too.</p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the imports at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Both take <code>ElSource</code> objects: a <code>title</code>, and
+      optionally a <code>url</code>, <code>site</code>, <code>snippet</code>
+      and <code>favicon</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="cite-in-your-markup">Cite in your own markup</h2>
+    <p class="docs-page__section-lead">
+      Each chip is a link to its source, named "Source 2: How long card refunds
+      take". Point at it or Tab to it to see the card. A source without a
+      <code>url</code>, like the ticket here, is a button.
+    </p>
+    <app-docs-example [code]="inlineCode">
+      <p class="docs-page__full">
+        Duplicate charges are refunded in full within 60 days
+        <el-citation [index]="1" [source]="sources[0]" />. Card refunds take 5
+        to 10 business days <el-citation [index]="2" [source]="sources[1]" />.
+        The two charges were four seconds apart
+        <el-citation [index]="3" [source]="sources[2]" />.
+      </p>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="cite-in-markdown">Cite in a markdown reply</h2>
+    <p class="docs-page__section-lead">
+      With <code>sources</code>, <code>el-markdown</code> turns
+      <code>[^2]</code> into a citation for <code>sources[1]</code>. A number
+      with no source stays text, and while a reply streams a half-written
+      <code>[^1</code> is hidden until its <code>]</code> arrives.
+    </p>
+    <app-docs-snippet [code]="markdownCode" />
+  </section>
+
+  <section>
+    <h2 id="site-icons">Show the site's icon</h2>
+    <p class="docs-page__section-lead">
+      Give a source a <code>favicon</code> URL for the hover card, or put an
+      <code>elSourceIcon</code> template in <code>el-citation</code> or
+      <code>el-sources</code> to draw your own.
+    </p>
+    <app-docs-snippet [code]="iconCode" />
+  </section>
+
+  <section>
+    <h2 id="translate">Translate the labels</h2>
+    <p class="docs-page__section-lead">
+      <code>label</code> on the citation is a template with
+      <code>&#123;index&#125;</code> and <code>&#123;title&#125;</code>.
+      <code>label</code> and <code>listLabel</code> on the list replace the
+      English text.
+    </p>
+    <app-docs-snippet [code]="translateCode" />
+    <p class="docs-page__not-supported">
+      Not supported yet: footnote definitions (<code>[^1]: text</code>) inside
+      the markdown, which stay text, and numbering sources from the markdown
+      itself. Pass the sources in the order the reply numbers them.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>ElSource</h3>
+    <app-props-table [props]="sourceProps" />
+    <h3>el-citation inputs</h3>
+    <app-props-table [props]="citationProps" />
+    <h3>el-sources inputs</h3>
+    <app-props-table [props]="sourcesProps" />
+    <p>
+      <code>el-markdown</code> has a <code>sources</code> input for
+      <code>[^n]</code> references. <code>elSourceSite(source)</code>,
+      <code>elCitationLabel(template, index, title)</code> and
+      <code>elSourcesLabel(count)</code> are exported for your own markup.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        A citation is a link (a button without a <code>url</code>) whose name
+        says which source it is: "Source 2: How long card refunds take". The
+        number alone is never the name.
+      </li>
+      <li>
+        The hover card opens on keyboard focus as well as hover, and Escape
+        closes it with focus left on the chip. While open, the chip's
+        <code>aria-describedby</code> points at the card, so screen readers
+        read the site, title and snippet after the name.
+      </li>
+      <li>
+        The list toggle is a button with <code>aria-expanded</code> and
+        <code>aria-controls</code>, from <code>el-collapsible</code>. Closed,
+        the list is <code>inert</code>. Open, it is an ordered list named
+        "Sources", and its numbers match the citations.
+      </li>
+      <li>
+        Links open in a new tab with <code>rel="noopener noreferrer"</code>.
+        Long titles wrap, down to a 320-pixel screen.
+      </li>
+      <li>
+        Under reduced motion the list opens without a height animation and the
+        card does not slide in.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Chips and numbers: <code>--el-color-surface-container-high</code>,
+        <code>--el-color-surface-container-highest</code> on hover,
+        <code>--el-radius-xs</code>
+      </li>
+      <li>
+        Text and links: <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-primary</code>, <code>--el-font-sans</code>
+      </li>
+      <li>
+        Focus: <code>--el-border-width-thick</code> in
+        <code>--el-color-primary</code>
+      </li>
+    </ul>
+  </section>
+</article>

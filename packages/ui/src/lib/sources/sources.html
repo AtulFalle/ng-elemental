@@ -1,0 +1,36 @@
+<el-collapsible [(open)]="open">
+  <button type="button" class="el-sources__trigger" elCollapsibleTrigger>
+    <el-icon class="el-sources__chevron" [icon]="chevronIcon" size="sm" />
+    <span>{{ title() }}</span>
+  </button>
+  <el-collapsible-content>
+    <ol class="el-sources__list" [attr.aria-label]="listLabel()">
+      @for (item of items(); track item.index) {
+      <li class="el-sources__item">
+        <span class="el-sources__number" aria-hidden="true">{{ item.index }}</span>
+        @if (iconTemplate(); as icon) {
+        <span class="el-sources__icon">
+          <ng-container *ngTemplateOutlet="icon; context: { $implicit: item.source, index: item.index }" />
+        </span>
+        }
+        <span class="el-sources__text">
+          @if (item.source.url) {
+          <a
+            class="el-sources__link"
+            [href]="item.source.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            >{{ item.source.title }}</a
+          >
+          } @else {
+          <span class="el-sources__name">{{ item.source.title }}</span>
+          }
+          @if (item.site) {
+          <span class="el-sources__site">{{ item.site }}</span>
+          }
+        </span>
+      </li>
+      }
+    </ol>
+  </el-collapsible-content>
+</el-collapsible>

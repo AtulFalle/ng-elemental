@@ -272,6 +272,15 @@ export {
   type ElMarkdownParseOptions,
 } from './lib/markdown/markdown';
 export { ElReasoning, elReasoningDoneLabel } from './lib/reasoning/reasoning';
+export {
+  ElCitation,
+  ElSourceIcon,
+  elCitationLabel,
+  elSourceSite,
+  type ElSource,
+  type ElSourceIconContext,
+} from './lib/citation/citation';
+export { ElSources, elSourcesLabel } from './lib/sources/sources';
 export { ElCard, type ElCardAppearance, type ElCardSize } from './lib/card/card';
 export {
   ElStat,

@@ -1,0 +1,43 @@
+@if (source().url) {
+<a
+  class="el-citation__chip"
+  [href]="source().url"
+  target="_blank"
+  rel="noopener noreferrer"
+  [attr.aria-label]="name()"
+  [elHoverCard]="card"
+  [elHoverCardPlacement]="placement()"
+  [elHoverCardOpenDelay]="openDelay()"
+  >{{ index() }}</a
+>
+} @else {
+<button
+  type="button"
+  class="el-citation__chip"
+  [attr.aria-label]="name()"
+  [elHoverCard]="card"
+  [elHoverCardPlacement]="placement()"
+  [elHoverCardOpenDelay]="openDelay()"
+>{{ index() }}</button>
+}
+
+<ng-template #card>
+  <div class="el-citation__card">
+    @if (site() || iconTemplate()) {
+    <p class="el-citation__site">
+      @if (iconTemplate(); as icon) {
+      <ng-container *ngTemplateOutlet="icon; context: { $implicit: source(), index: index() }" />
+      } @else if (source().favicon) {
+      <img class="el-citation__favicon" [src]="source().favicon" alt="" width="16" height="16" />
+      } @else {
+      <el-icon [icon]="globe" size="sm" />
+      }
+      <span>{{ site() }}</span>
+    </p>
+    }
+    <p class="el-citation__title">{{ source().title }}</p>
+    @if (source().snippet) {
+    <p class="el-citation__snippet">{{ source().snippet }}</p>
+    }
+  </div>
+</ng-template>
