@@ -1,17 +1,28 @@
-@if (heading()) {
+@if (template(); as custom) {
+<ng-container
+  [ngTemplateOutlet]="custom"
+  [ngTemplateOutletContext]="{ $implicit: rows(), heading: heading(), index: index() }"
+/>
+} @else { @if (heading() && !hideLabel()) {
 <div class="el-chart-tooltip__heading">{{ heading() }}</div>
 }
 <dl class="el-chart-tooltip__rows">
   @for (row of rows(); track row.label) {
   <div class="el-chart-tooltip__row">
     <dt class="el-chart-tooltip__label">
+      @if (!hideIndicator()) {
       <span
         class="el-chart-tooltip__swatch"
-        [style.background]="row.color"
+        [class.el-chart-tooltip__swatch--dot]="indicator() === 'dot'"
+        [class.el-chart-tooltip__swatch--line]="indicator() === 'line'"
+        [class.el-chart-tooltip__swatch--dashed]="indicator() === 'dashed'"
+        [style.--el-chart-tooltip-color]="row.color"
       ></span>
+      }
       {{ row.label }}
     </dt>
     <dd class="el-chart-tooltip__value">{{ row.value }}</dd>
   </div>
   }
 </dl>
+}

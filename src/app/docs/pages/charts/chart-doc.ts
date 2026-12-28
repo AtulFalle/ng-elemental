@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { ElChartTooltipIndicator } from '@ng-elemental/ui/charts/core/chart-tooltip';
 import {
   ElChart,
   type ElChartDatum,
@@ -7,6 +8,7 @@ import {
   type ElChartReference,
   type ElChartSeries,
 } from '@ng-elemental/ui/charts/chart/chart';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElChartBrush } from '@ng-elemental/ui/charts/chart/chart-brush';
 import type { ElChartRange } from '@ng-elemental/ui/charts/core/scale';
 import {
@@ -45,6 +47,7 @@ const euroShortFormat = new Intl.NumberFormat('en-GB', {
     RouterLink,
     ElChart,
     ElChartBrush,
+    ElButton,
     ElSegmentedButton,
     ElSegmentedButtonItem,
     ElTabs,
@@ -97,6 +100,65 @@ export class ChartDocPage {
   ];
 
   protected readonly firstHalf = this.invoices.slice(0, 6);
+
+  /** Sample data: signups per month. */
+  protected readonly signupMonths: ElChartDatum[] = [
+    { month: 'Jan 2026', signups: 18 },
+    { month: 'Feb 2026', signups: 24 },
+    { month: 'Mar 2026', signups: 21 },
+    { month: 'Apr 2026', signups: 27 },
+    { month: 'May 2026', signups: 30 },
+    { month: 'Jun 2026', signups: 34 },
+  ];
+
+  protected readonly signupSeries: ElChartSeries[] = [{ key: 'signups', label: 'Signups' }];
+
+  protected readonly indicator = signal<ElChartTooltipIndicator>('dot');
+
+  protected readonly setIndicator = (value: string) =>
+    this.indicator.set(value as ElChartTooltipIndicator);
+
+  /** Change on the month before, for the custom tooltip. */
+  protected readonly change = (index: number): string => {
+    const now = Number(this.signupMonths[index]?.['signups']);
+    const before = Number(this.signupMonths[index - 1]?.['signups']);
+    if (!before) {
+      return 'First month';
+    }
+    const share = Math.round(((now - before) / before) * 100);
+    const previous = String(this.signupMonths[index - 1]['month']).split(' ')[0];
+    return `${share > 0 ? '+' : ''}${share}% on ${previous}`;
+  };
+
+  /** The enter animation runs once per chart; a new key draws a new chart to see it again. */
+  protected readonly replay = signal(0);
+
+  protected readonly enterCode = `<el-chart
+  label="Signups per month, 2026"
+  [data]="signups"
+  [series]="[{ key: 'signups', label: 'Signups' }]"
+  xKey="month"
+  xLabel="Month"
+  tooltipIndicator="dot"
+/>`;
+
+  protected readonly tooltipCode = `<el-chart
+  type="line"
+  dots="all"
+  label="Signups per month, 2026"
+  [data]="signups"
+  [series]="[{ key: 'signups', label: 'Signups' }]"
+  xKey="month"
+  xLabel="Month"
+  [tooltipTemplate]="card"
+/>
+<ng-template #card let-rows let-heading="heading" let-index="index">
+  <div class="signup-card">
+    <span>{{ heading }}</span>
+    <strong>{{ rows[0].value }} signups</strong>
+    <span>{{ change(index) }}</span>
+  </div>
+</ng-template>`;
 
   /** Sample data: 90 days of active users, 1 January to 31 March 2026. */
   protected readonly activeDays: ElChartDatum[] = Array.from({ length: 90 }, (_, i) => ({
@@ -570,6 +632,7 @@ ui/charts/core/chart-table.scss
 ui/charts/chart/chart.ts
 ui/charts/chart/chart.html
 ui/charts/chart/chart.scss
+ui/charts/chart/chart-motion.scss
 ui/charts/chart/chart-brush.ts
 ui/charts/chart/chart-brush.html
 ui/charts/chart/chart-brush.scss`;
@@ -892,6 +955,32 @@ ui/charts/chart/chart-brush.scss`;
       default: 'null',
       description:
         'Formats the labels of the value axis: the y axis, or the bottom axis of horizontal bars. Defaults to the app locale, compact (12K) when the axis reaches 10,000.',
+    },
+    {
+      name: 'animate',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Bars grow from their base, areas fill in and lines draw from the start the first time a fifth of the chart is on screen, over 700 ms (--el-duration-slower); dots and labels fade in after. It runs once per chart, not on later changes. Off under reduced motion, on the server and with false.',
+    },
+    {
+      name: 'tooltipIndicator',
+      type: "'square' | 'dot' | 'line' | 'dashed'",
+      default: "'square'",
+      description: 'The colour mark before each series in the tooltip.',
+    },
+    {
+      name: 'tooltipHideLabel / tooltipHideIndicator',
+      type: 'boolean',
+      default: 'false',
+      description: 'Leave the category heading, or the colour marks, out of the tooltip.',
+    },
+    {
+      name: 'tooltipTemplate',
+      type: 'TemplateRef<ElChartTooltipContext> | null',
+      default: 'null',
+      description:
+        'Custom content for the tooltip card. Context: the rows as $implicit ({ label, color, value }), heading, and index, the row\'s index in data. The card, its placement and the announcement stay the same.',
     },
     {
       name: 'range',

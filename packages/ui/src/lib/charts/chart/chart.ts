@@ -14,12 +14,20 @@ import {
   output,
   numberAttribute,
   signal,
+  type TemplateRef,
   untracked,
   viewChild,
 } from '@angular/core';
+import { elInViewport } from '../../motion/in-viewport';
+import { ElMotion } from '../../motion/reduced-motion';
 import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
-import { ElChartTooltip, type ElChartTooltipRow } from '../core/chart-tooltip';
+import {
+  ElChartTooltip,
+  type ElChartTooltipContext,
+  type ElChartTooltipIndicator,
+  type ElChartTooltipRow,
+} from '../core/chart-tooltip';
 import {
   areaPath,
   bandIndexAt,
@@ -57,6 +65,7 @@ import {
 } from '../core/scale';
 
 export type { ElChartCurve, ElChartGaps, ElChartRange } from '../core/scale';
+export type { ElChartTooltipContext, ElChartTooltipIndicator } from '../core/chart-tooltip';
 
 /**
  * One row of chart data: the category under `xKey` (or, with `xType="time"`,
@@ -224,6 +233,8 @@ interface Mark {
   /** Index of the series. */
   readonly si: number;
   readonly d: string;
+  /** Where the series' values start, in plot pixels: bars and areas grow from it. */
+  readonly base: number;
   /** For an area, the line along its top. */
   readonly line?: string;
   /** For bars with `activeIndex`, the bars of the other rows, drawn dimmed. */
@@ -293,7 +304,7 @@ const REFERENCE_LINE = 18;
   selector: 'el-chart',
   imports: [ElChartLegend, ElChartTable, ElChartTooltip],
   templateUrl: './chart.html',
-  styleUrl: './chart.scss',
+  styleUrls: ['./chart.scss', './chart-motion.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'el-chart',
@@ -301,6 +312,9 @@ const REFERENCE_LINE = 18;
     '[class.el-chart--area]': 'type() === "area"',
     '[class.el-chart--horizontal]': 'horizontal()',
     '[class.el-chart--zoom]': 'zoom() && !horizontal()',
+    '[class.el-chart--pending]': 'enter() === "pending"',
+    '[class.el-chart--entering]': 'enter() === "entering"',
+    '(animationend)': 'onAnimationEnd($event)',
     '[style.--el-chart-height.px]': 'height()',
   },
 })
@@ -427,6 +441,23 @@ export class ElChart {
    * to reset. When zoomed, the arrow keys pan past the edge.
    */
   readonly zoom = input(false, { transform: booleanAttribute });
+  /** The mark before each series in the tooltip: `square`, `dot`, `line` or `dashed`. */
+  readonly tooltipIndicator = input<ElChartTooltipIndicator>('square');
+  /** Leaves the category heading out of the tooltip. */
+  readonly tooltipHideLabel = input(false, { transform: booleanAttribute });
+  /** Leaves the colour marks out of the tooltip. */
+  readonly tooltipHideIndicator = input(false, { transform: booleanAttribute });
+  /**
+   * Custom content for the tooltip card. The context has the rows as
+   * `$implicit` (label, colour and formatted value), `heading` and `index`, the
+   * row's index in `data`. The live announcement stays the same.
+   */
+  readonly tooltipTemplate = input<TemplateRef<ElChartTooltipContext> | null>(null);
+  /**
+   * Bars grow, lines draw and areas fill in the first time the chart scrolls
+   * into view, once. Set false to draw at once. Off under reduced motion.
+   */
+  readonly animate = input(true, { transform: booleanAttribute });
   /** Shows the legend when there are two or more series. */
   readonly legend = input(true, { transform: booleanAttribute });
   /** Horizontal grid lines at each y tick. */
@@ -443,6 +474,32 @@ export class ElChart {
   private readonly xAxisRef = viewChild<ElementRef<HTMLElement>>('xAxis');
 
   protected readonly hintId = `el-chart-hint-${nextChartId++}`;
+
+  private readonly motion = inject(ElMotion);
+  /** True once a fifth of the chart has been on screen. */
+  private readonly seen = elInViewport(this.host, { once: true, threshold: 0.2 });
+  /** Set when the enter animation has run or was skipped, so it never runs again. */
+  private readonly entered = signal(false);
+
+  /**
+   * The enter animation: `pending` hides the marks until the chart is seen,
+   * `entering` runs it, `done` draws the final state. Reduced motion, the
+   * server and `animate=false` go straight to `done`.
+   */
+  protected readonly enter = computed<'pending' | 'entering' | 'done'>(() => {
+    if (this.entered() || !this.animate() || this.motion.reduced()) {
+      return 'done';
+    }
+    return this.seen() ? 'entering' : 'pending';
+  });
+
+  /** The host animation that marks the end of the enter animation. */
+  protected onAnimationEnd(event: AnimationEvent): void {
+    // Encapsulated styles prefix keyframe names, so match the end of the name.
+    if (event.target === this.host.nativeElement && event.animationName.endsWith('el-chart-entered')) {
+      this.entered.set(true);
+    }
+  }
 
   /** Measured plot width in pixels. */
   protected readonly width = signal(DEFAULT_WIDTH);
@@ -1097,7 +1154,7 @@ export class ElChart {
     return series.map((s, si) => {
       const y = this.scaleOf(si);
       const base = this.baseOf(si);
-      const mark = { key: s.key, color: s.color, type: s.type, stacked: s.stacked, si };
+      const mark = { key: s.key, color: s.color, type: s.type, stacked: s.stacked, si, base };
       if (s.type === 'bar') {
         return {
           ...mark,

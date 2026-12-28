@@ -1,0 +1,84 @@
+// Enter animation: hidden until the chart is seen, then bars and areas grow
+// from their base, lines draw from the start, dots and labels fade in last.
+// Durations follow --el-motion-scale, so reduced motion draws the end state.
+:host(.el-chart--pending) {
+  .el-chart__series,
+  .el-chart__dot,
+  .el-chart__labels {
+    opacity: 0;
+  }
+}
+
+:host(.el-chart--entering) {
+  animation: el-chart-entered
+    calc(var(--el-duration-slower, 700ms) * 1.5 * var(--el-motion-scale, 1))
+    linear;
+
+  .el-chart__bar,
+  .el-chart__area {
+    transform-box: view-box;
+    transform-origin: 0 var(--el-chart-base);
+    animation: el-chart-grow
+      calc(var(--el-duration-slower, 700ms) * var(--el-motion-scale, 1))
+      var(--el-ease-decelerate, ease-out) both;
+  }
+
+  .el-chart__line {
+    stroke-dasharray: 1;
+    animation: el-chart-draw
+      calc(var(--el-duration-slower, 700ms) * var(--el-motion-scale, 1))
+      var(--el-ease-standard, ease) both;
+  }
+
+  .el-chart__dot,
+  .el-chart__labels {
+    animation: el-chart-fade
+      calc(var(--el-duration-normal, 250ms) * var(--el-motion-scale, 1))
+      var(--el-ease-standard, ease)
+      calc(var(--el-duration-slower, 700ms) * var(--el-motion-scale, 1)) both;
+  }
+}
+
+:host(.el-chart--entering.el-chart--horizontal) .el-chart__bar {
+  transform-origin: var(--el-chart-base) 0;
+  animation-name: el-chart-grow-across;
+}
+
+@keyframes el-chart-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes el-chart-grow-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes el-chart-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes el-chart-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+// Runs on the host only to say when the enter animation is over.
+@keyframes el-chart-entered {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

@@ -278,7 +278,7 @@ export const COMPONENT_REGISTRY = [
   },
   {
     name: 'charts/chart',
-    assetGlobs: ['chart.{ts,html,scss}', 'chart-brush.{ts,html,scss}'],
+    assetGlobs: ['chart.{ts,html,scss}', 'chart-motion.scss', 'chart-brush.{ts,html,scss}'],
     requiredBasenames: ['chart', 'chart-brush'],
     mainFile: 'chart',
   },
