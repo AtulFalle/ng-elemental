@@ -28,6 +28,10 @@ describe('add markdown e2e', () => {
       );
       expect(html).toContain('rel="noopener noreferrer"');
       expect(html).toContain('<el-code-block');
+      expect(html).toContain('<el-citation');
+      expect(
+        existsSync(componentUiPath(tmp, 'citation', 'citation.ts')),
+      ).toBe(true);
 
       expect(existsSync(componentUiPath(tmp, 'markdown', 'markdown.scss'))).toBe(
         true,

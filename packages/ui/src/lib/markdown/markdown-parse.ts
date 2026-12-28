@@ -16,6 +16,8 @@ export type ElMarkdownInline =
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'code'; readonly text: string }
   | { readonly type: 'break' }
+  /** `[^2]`: a numbered reference. `el-markdown` draws it as a citation when it has `sources`. */
+  | { readonly type: 'citation'; readonly index: number; readonly text: string }
   | {
       readonly type: 'em' | 'strong' | 'del';
       readonly children: readonly ElMarkdownInline[];
@@ -810,6 +812,22 @@ export function parseInline(text: string, tail = false): ElMarkdownInline[] {
       continue;
     }
 
+    if (char === '[' && text[i + 1] === '^') {
+      const reference = /^\[\^(\d{1,3})\]/.exec(text.slice(i, i + 6));
+      if (reference && Number(reference[1]) > 0) {
+        flush();
+        pieces.push({ type: 'citation', index: Number(reference[1]), text: reference[0] });
+        i += reference[0].length;
+        continue;
+      }
+      // `[^1` at the end of a stream: hide it until the `]` arrives.
+      if (tail && /^\[\^\d{0,3}$/.test(text.slice(i))) {
+        flush();
+        i = text.length;
+        continue;
+      }
+    }
+
     if (char === '[') {
       flush();
       pieces.push({ type: 'bracket', image: false, active: true });
@@ -1070,6 +1088,7 @@ export function plainText(nodes: readonly ElMarkdownInline[]): string {
       switch (node.type) {
         case 'text':
         case 'code':
+        case 'citation':
           return node.text;
         case 'break':
           return '\n';

@@ -38,7 +38,7 @@ const frame =
       <el-chat-marker variant="date" [date]="earlier" locale="en-GB" />
       <el-chat-message sender="Maya Lindqvist" time="09:12">
         <el-avatar elChatMessageAvatar initials="ML" size="sm" />
-        Hi, I was charged twice for INV-2041.
+        Hi, I was charged twice for ABC-2041.
       </el-chat-message>
       <el-chat-marker label="Agent joined the conversation" [icon]="userIcon" />
       @if (working()) {
@@ -79,7 +79,7 @@ class ChatMarkerStoryHost {
   }
 
   finish(): void {
-    this.activity.set('Found 2 charges for INV-2041');
+    this.activity.set('Found 2 charges for ABC-2041');
     this.searching.set(false);
   }
 }
@@ -140,7 +140,7 @@ export const AnnouncedOnce: Story = {
     await waitFor(() =>
       expect(liveLines(canvasElement)).toEqual([
         'Searching orders',
-        'Found 2 charges for INV-2041',
+        'Found 2 charges for ABC-2041',
       ]),
     );
     await expect(

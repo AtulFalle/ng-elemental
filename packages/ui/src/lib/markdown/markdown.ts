@@ -10,6 +10,7 @@ import {
   input,
   linkedSignal,
 } from '@angular/core';
+import { ElCitation, type ElSource } from '../citation/citation';
 import { ElCodeBlock, type ElCodeHighlighter } from '../code-block/code-block';
 import {
   parseMarkdown,
@@ -47,7 +48,7 @@ interface Parsed {
  */
 @Component({
   selector: 'el-markdown',
-  imports: [ElCodeBlock, NgTemplateOutlet],
+  imports: [ElCitation, ElCodeBlock, NgTemplateOutlet],
   templateUrl: './markdown.html',
   styleUrl: './markdown.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +67,11 @@ export class ElMarkdown {
   readonly highlighter = input<ElCodeHighlighter | null>(null);
   /** `'_blank'` opens links in a new tab. Links always get `rel="noopener noreferrer"`. */
   readonly linkTarget = input<ElMarkdownLinkTarget>('');
+  /**
+   * Sources for `[^1]`-style references: `[^2]` becomes an `el-citation` for `sources[1]`.
+   * A reference with no source at its number stays text.
+   */
+  readonly sources = input<readonly ElSource[]>([]);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 

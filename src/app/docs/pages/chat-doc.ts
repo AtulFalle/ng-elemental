@@ -603,12 +603,12 @@ import { ElChatModelPicker } from './ui/chat/chat-model-picker';`;
   protected readonly searching = signal(true);
   protected readonly markerCode = `<el-chat-list ariaLabel="Ticket #4821">
   <el-chat-marker variant="date" [date]="day" sticky />
-  <el-chat-message sender="Maya Lindqvist" time="09:12">Hi, I was charged twice for INV-2041.</el-chat-message>
+  <el-chat-message sender="Maya Lindqvist" time="09:12">Hi, I was charged twice for ABC-2041.</el-chat-message>
   <el-chat-marker label="Agent joined the conversation" [icon]="userIcon" />
   <el-chat-message sender="Tomás Vega" time="09:14">Thanks Maya, let me check the charges.</el-chat-message>
   <el-chat-marker
     variant="activity"
-    [label]="searching() ? 'Searching orders' : 'Found 2 charges for INV-2041'"
+    [label]="searching() ? 'Searching orders' : 'Found 2 charges for ABC-2041'"
     [icon]="searchIcon"
     [loading]="searching()"
   />
