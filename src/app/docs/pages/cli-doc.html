@@ -2,8 +2,8 @@
   <header class="docs-page__header">
     <h1>CLI</h1>
     <p class="docs-lead">
-      <code>&#64;ng-elemental/cli</code> has three commands: <code>init</code>,
-      <code>add</code> and <code>list</code>. Run them with
+      <code>&#64;ng-elemental/cli</code> has five commands: <code>init</code>,
+      <code>add</code>, <code>update</code>, <code>verify</code> and <code>list</code>. Run them with
       <code>npx</code> from the project root. They only write files inside the
       project.
     </p>
@@ -165,7 +165,9 @@
     <p>
       Prints one line per entry: name, title, kind and a short description.
       Filter by kind with <code>--kind component</code>, <code>directive</code>,
-      <code>service</code> or <code>theme</code>.
+      <code>pipe</code>, <code>service</code>, <code>theme</code> or <code>block</code>.
+      <code>--category</code> filters by sidebar group, <code>--installed</code>
+      shows only what you have copied, and <code>--json</code> prints JSON.
     </p>
     <pre class="docs-guide-output" appScrollFocus="Command output">{{ listOutput }}</pre>
   </section>

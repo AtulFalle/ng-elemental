@@ -169,12 +169,12 @@ export class MotionDocPage {
     {
       name: '--el-duration-fast',
       value: '150ms',
-      use: 'Small parts: a chevron turning, a checkbox mark.',
+      use: 'Small parts and overlays: a chevron turning, a checkbox mark, menus, popovers, tooltips and select lists opening.',
     },
     {
       name: '--el-duration-normal',
       value: '250ms',
-      use: 'Menus, popovers and tooltips opening.',
+      use: 'Tab and nav indicators, accordion panels, dialogs opening.',
     },
     {
       name: '--el-duration-slow',

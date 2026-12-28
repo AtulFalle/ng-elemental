@@ -325,6 +325,11 @@
             "output": "registry/markdown"
           },
           {
+            "glob": "reasoning.{ts,html,scss}",
+            "input": "packages/ui/src/lib/reasoning",
+            "output": "registry/reasoning"
+          },
+          {
             "glob": "card.{ts,html,scss}",
             "input": "packages/ui/src/lib/card",
             "output": "registry/card"
@@ -538,6 +543,26 @@
             "glob": "timeline-item.{ts,html,scss}",
             "input": "packages/ui/src/lib/timeline",
             "output": "registry/timeline"
+          },
+          {
+            "glob": "trace.{ts,html,scss}",
+            "input": "packages/ui/src/lib/trace",
+            "output": "registry/trace"
+          },
+          {
+            "glob": "trace-step.{ts,html,scss}",
+            "input": "packages/ui/src/lib/trace",
+            "output": "registry/trace"
+          },
+          {
+            "glob": "trace.token.ts",
+            "input": "packages/ui/src/lib/trace",
+            "output": "registry/trace"
+          },
+          {
+            "glob": "tool-call.{ts,html,scss}",
+            "input": "packages/ui/src/lib/tool-call",
+            "output": "registry/tool-call"
           },
           {
             "glob": "infinite-scroll.ts",

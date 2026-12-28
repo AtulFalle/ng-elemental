@@ -583,6 +583,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'reasoning',
+    kind: 'component',
+    title: 'Reasoning',
+    description:
+      'Shows the model\'s reasoning while it streams, then folds away so the answer stays in front. Open with a shimmering "Thinking" title while streaming; when streaming turns false it folds once to "Thought for 12 s", unless the reader opened or closed it on purpose. Built on el-collapsible, so the reader can open it again. Titles are inputs for translation. Screen readers hear the title and state, not each streamed word.',
+    keywords: ['reasoning', 'thinking', 'thoughts', 'chain of thought', 'ai', 'agent', 'llm', 'collapsible', 'streaming'],
+    selectors: ['el-reasoning'],
+    classNames: ['ElReasoning'],
+    usage: `<el-reasoning [streaming]="thinking()" [duration]="seconds()">
+  <el-markdown [source]="reasoning()" [streaming]="thinking()" />
+</el-reasoning>`,
+    registryDependencies: ['collapsible', 'icon', 'shiny-text', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/reasoning',
+    category: 'components',
+  },
+  {
     name: 'card',
     kind: 'component',
     title: 'Card',
@@ -888,6 +905,43 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['icon'],
     npmDependencies: [],
     docsPath: '/components/timeline',
+    category: 'components',
+  },
+  {
+    name: 'trace',
+    kind: 'component',
+    title: 'Trace',
+    description:
+      'The steps an agent takes, as a list: status marker (pending, running, done, error), label, optional icon, description and duration. A running step shimmers with el-shiny-text. A step with an elTraceStepDetail template opens with Enter or Space to show text, code, markdown or nested steps, rendered only while open. summary folds the whole list behind a line such as "Ran 6 steps in 14 s". Status changes are read out once in one polite live region.',
+    keywords: ['trace', 'agent steps', 'steps', 'tool calls', 'chain of thought', 'activity', 'log', 'ai', 'agent', 'progress'],
+    selectors: ['el-trace', 'el-trace-step'],
+    classNames: ['ElTrace', 'ElTraceStep', 'ElTraceStepDetail'],
+    usage: `<el-trace summary="Ran 3 steps in 4 s">
+  <el-trace-step label="Read ticket #4821" [duration]="420" />
+  <el-trace-step label="Search charges" status="running" />
+  <el-trace-step label="Refund the charge" status="pending" />
+</el-trace>`,
+    registryDependencies: ['icon', 'loader', 'shiny-text', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/trace',
+    category: 'components',
+  },
+  {
+    name: 'tool-call',
+    kind: 'component',
+    title: 'Tool Call',
+    description:
+      'A card for a tool an agent calls: name, state badge (pending, awaiting-approval, running, done, error, denied), duration, and projected input and output, usually el-code-block with JSON. In awaiting-approval it shows Approve and Deny buttons named after the tool ("Approve run_sql"), with an optional reason field, and emits approve or deny with the reason. Afterwards focus moves to the card header. Open while in progress, folds once when done. State changes are read out once.',
+    keywords: ['tool call', 'function call', 'approval', 'approve', 'deny', 'human in the loop', 'agent', 'ai', 'mcp', 'tool use'],
+    selectors: ['el-tool-call'],
+    classNames: ['ElToolCall', 'ElToolCallInput', 'ElToolCallOutput'],
+    usage: `<el-tool-call name="run_sql" [state]="state()" (approve)="run()" (deny)="cancel()">
+  <el-code-block elToolCallInput language="json" [code]="args" />
+  <el-code-block elToolCallOutput language="json" [code]="result" />
+</el-tool-call>`,
+    registryDependencies: ['badge', 'button', 'icon', 'loader', 'trace', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/tool-call',
     category: 'components',
   },
   {

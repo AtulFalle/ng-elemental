@@ -1,0 +1,103 @@
+<div class="mosaic">
+  <div class="mosaic__column">
+    <form class="mosaic__card mosaic__card--form" (submit)="send($event)">
+      <p class="mosaic__title">New invoice</p>
+      <div class="mosaic__field">
+        <el-label id="mosaic-customer">Customer</el-label>
+        <el-select [(value)]="customer" ariaLabelledby="mosaic-customer" size="sm">
+          @for (name of customers; track name) {
+          <el-select-item [value]="name" [label]="name">{{ name }}</el-select-item>
+          }
+        </el-select>
+      </div>
+      <div class="mosaic__field">
+        <el-label htmlFor="mosaic-amount">Amount (EUR)</el-label>
+        <el-input inputId="mosaic-amount" type="number" size="sm" [(value)]="amount">
+          <span elInputPrefix aria-hidden="true">€</span>
+        </el-input>
+      </div>
+      <el-slide-toggle size="sm" [(checked)]="remind"
+        >Remind after 14 days</el-slide-toggle
+      >
+      <div class="mosaic__actions">
+        <el-button variant="ghost" size="sm" (click)="discard()">Discard</el-button>
+        <el-button type="submit" size="sm">Send invoice</el-button>
+      </div>
+      <p class="mosaic__muted mosaic__status" aria-live="polite">{{ sent() }}</p>
+    </form>
+    <div class="mosaic__card mosaic__card--command">
+      <el-command
+        ariaLabel="Search the app"
+        placeholder="Search invoices and people"
+        (selected)="picked.set($event)"
+      >
+        <el-command-group heading="Invoices">
+          <el-command-item value="New invoice" [keywords]="['create']"
+            >New invoice <span elCommandShortcut>N</span></el-command-item
+          >
+          <el-command-item value="Overdue invoices">Overdue invoices</el-command-item>
+        </el-command-group>
+        <el-command-group heading="People">
+          <el-command-item value="Priya Raman">Priya Raman</el-command-item>
+          <el-command-item value="Invite to the team"
+            >Invite to the team</el-command-item
+          >
+        </el-command-group>
+      </el-command>
+    </div>
+
+  </div>
+  <div class="mosaic__column">
+    <div class="mosaic__card mosaic__card--stat">
+      <el-stat
+        label="Received, last 12 weeks"
+        [value]="received()"
+        delta="+68%"
+        trend="up"
+        deltaLabel="first week to last"
+      >
+        <el-sparkline
+          elStatChart
+          type="area"
+          label="Received per week"
+          [data]="weeks"
+          [height]="40"
+        color="var(--el-color-primary)"
+          [valueFormat]="thousands"
+        />
+      </el-stat>
+    </div>
+
+    <div class="mosaic__card mosaic__card--team">
+      <p class="mosaic__title">Team</p>
+      <ul class="mosaic__people">
+        @for (person of team; track person.name) {
+        <li class="mosaic__person">
+          <el-avatar size="sm" [initials]="person.initials" [alt]="person.name" />
+          <span class="mosaic__name">{{ person.name }}</span>
+          <el-badge size="sm" [content]="person.role" [color]="person.colour" />
+        </li>
+        }
+      </ul>
+    </div>
+
+    <div
+      class="mosaic__card mosaic__card--deploy"
+      elBorderBeam
+      [beamColors]="['info', 'success']"
+    >
+      <div class="mosaic__row">
+        <el-loader size="sm" label="Deploying" />
+        <el-shiny-text class="mosaic__strong">Deploying build 482</el-shiny-text>
+      </div>
+      <ul class="mosaic__steps" aria-label="Deploy steps, sample data">
+        @for (step of steps; track step.name) {
+        <li class="mosaic__step">
+          <span class="mosaic__name">{{ step.name }}</span>
+          <el-badge size="sm" [content]="step.state" [color]="step.colour" />
+        </li>
+        }
+      </ul>
+    </div>
+  </div>
+</div>

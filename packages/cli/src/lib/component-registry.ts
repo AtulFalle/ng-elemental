@@ -233,6 +233,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['markdown', 'markdown-parse'],
   },
   {
+    name: 'reasoning',
+    assetGlobs: ['reasoning.{ts,html,scss}'],
+    requiredBasenames: ['reasoning'],
+  },
+  {
     name: 'card',
     assetGlobs: ['card.{ts,html,scss}'],
     requiredBasenames: ['card'],
@@ -376,6 +381,20 @@ export const COMPONENT_REGISTRY = [
     name: 'timeline',
     assetGlobs: ['timeline.{ts,scss}', 'timeline-item.{ts,html,scss}'],
     requiredBasenames: ['timeline', 'timeline-item'],
+  },
+  {
+    name: 'trace',
+    assetGlobs: [
+      'trace.{ts,html,scss}',
+      'trace-step.{ts,html,scss}',
+      'trace.token.ts',
+    ],
+    requiredBasenames: ['trace', 'trace-step', 'trace.token'],
+  },
+  {
+    name: 'tool-call',
+    assetGlobs: ['tool-call.{ts,html,scss}'],
+    requiredBasenames: ['tool-call'],
   },
   {
     name: 'infinite-scroll',

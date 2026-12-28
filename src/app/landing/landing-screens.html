@@ -1,0 +1,341 @@
+<ng-template #usesList let-uses>
+  <p class="screens__uses">
+    Uses @for (page of uses; track page.path; let last = $last) {
+    <a [routerLink]="page.path">{{ page.label }}</a>{{ last ? '.' : ',' }} }
+  </p>
+</ng-template>
+
+<el-tabs [(value)]="tab" ariaLabel="Example screens" class="screens">
+  <el-tab value="forms" label="Forms">
+    <ng-template elTabContent>
+      @defer (on viewport) {
+      <div class="screens__grid">
+        <form class="screens__card" novalidate (submit)="signUp($event)">
+          <p class="screens__title">Create your account</p>
+          <div class="screens__field">
+            <el-label htmlFor="screen-name">Name</el-label>
+            <el-input
+              inputId="screen-name"
+              autocomplete="name"
+              [(value)]="name"
+              [error]="submitted() && !!errors().name"
+              ariaDescribedby="screen-name-error"
+            />
+            <p class="screens__error" id="screen-name-error">
+              {{ submitted() ? errors().name : '' }}
+            </p>
+          </div>
+          <div class="screens__field">
+            <el-label htmlFor="screen-email">Work email</el-label>
+            <el-input
+              inputId="screen-email"
+              type="email"
+              autocomplete="email"
+              [(value)]="email"
+              [error]="submitted() && !!errors().email"
+              ariaDescribedby="screen-email-error"
+            />
+            <p class="screens__error" id="screen-email-error">
+              {{ submitted() ? errors().email : '' }}
+            </p>
+          </div>
+          <div class="screens__field">
+            <el-label htmlFor="screen-password">Password</el-label>
+            <el-password-input
+              inputId="screen-password"
+              autocomplete="new-password"
+              [(value)]="password"
+              [strength]="strength()"
+              [error]="submitted() && !!errors().password"
+              ariaDescribedby="screen-password-error"
+            />
+            <p class="screens__error" id="screen-password-error">
+              {{ submitted() ? errors().password : '' }}
+            </p>
+          </div>
+          <el-checkbox
+            [(checked)]="terms"
+            [error]="submitted() && !!errors().terms"
+            inputId="screen-terms"
+            >I accept the terms</el-checkbox
+          >
+          <p class="screens__error">{{ submitted() ? errors().terms : '' }}</p>
+          <el-button type="submit">Create account</el-button>
+          <p class="screens__note" aria-live="polite">{{ signedUp() }}</p>
+        </form>
+
+        <div class="screens__column">
+          <div class="screens__card">
+            <p class="screens__title" id="screen-code-label">
+              Enter the code we sent to your phone
+            </p>
+            <el-otp-input
+              [(value)]="code"
+              ariaLabelledby="screen-code-label"
+              [separatorAfter]="3"
+              [error]="codeState().startsWith('That')"
+            />
+            <p class="screens__note" aria-live="polite">
+              {{ codeState() || 'Sample code: 424242' }}
+            </p>
+          </div>
+          <div class="screens__card">
+            <p class="screens__title" id="screen-rating-label">
+              How was onboarding?
+            </p>
+            <el-rating [(value)]="rating" ariaLabelledby="screen-rating-label" />
+            <el-label id="screen-seats-label">Seats: {{ seats() }}</el-label>
+            <el-slider
+              [(value)]="seats"
+              [min]="1"
+              [max]="50"
+              ariaLabel="Seats"
+            />
+          </div>
+          <div class="screens__card">
+            <p class="screens__title">Time off</p>
+            <p class="screens__note" aria-live="polite">{{ rangeText() }}</p>
+            <el-calendar
+              class="screens__calendar"
+              mode="range"
+              locale="en-GB"
+              [rangeStart]="range().start"
+              [rangeEnd]="range().end"
+              [hover]="hovered()"
+              (daySelected)="pick($event)"
+              (dateHover)="hovered.set($event)"
+              (mouseleave)="hovered.set(null)"
+            />
+          </div>
+        </div>
+      </div>
+      <ng-container *ngTemplateOutlet="usesList; context: { $implicit: uses.forms }" />
+      } @placeholder {
+      <div class="screens__space"></div>
+      }
+    </ng-template>
+  </el-tab>
+
+  <el-tab value="data" label="Data">
+    <ng-template elTabContent>
+      @defer (on viewport) {
+      <div class="screens__grid screens__grid--wide">
+        <div class="screens__card">
+          <div class="screens__row">
+            <p class="screens__title">Invoices</p>
+            <el-segmented-button size="sm" [(value)]="filter" ariaLabel="Show invoices">
+              @for (name of ['All', 'Sent', 'Overdue', 'Paid']; track name) {
+              <el-segmented-button-item [value]="name">{{ name }}</el-segmented-button-item>
+              }
+            </el-segmented-button>
+          </div>
+          <el-table [data]="rows()" ariaLabel="Invoices" class="screens__table">
+            <el-table-column name="id" label="Invoice" />
+            <el-table-column name="customer" label="Customer" />
+            <el-table-column name="status" label="Status">
+              <ng-template elTableCell let-invoice>
+                <el-badge size="sm" [content]="invoice.status" [color]="statusColour(invoice.status)" />
+              </ng-template>
+            </el-table-column>
+            <el-table-column name="due" label="Due" />
+            <el-table-column name="amount" label="Amount" align="end">
+              <ng-template elTableCell let-invoice>
+                {{ invoice.amount | currency: 'EUR' : 'symbol' : '1.0-0' }}
+              </ng-template>
+            </el-table-column>
+          </el-table>
+        </div>
+        <div class="screens__card">
+          <el-stat label="Received in December" delta="+8%" trend="up" deltaLabel="on November" size="lg">
+            <el-count-up elStatValue [from]="38000" [to]="received()" [formatOptions]="euroOptions" locale="en-IE" />
+          </el-stat>
+          <el-progress size="sm" [value]="progress()" aria-label="Share of the monthly goal" />
+          <p class="screens__note">{{ progress() }}% of the €50,000 goal</p>
+          <el-button
+            variant="secondary"
+            [disabled]="!nextUnpaid()"
+            (click)="recordPayment()"
+            >{{ nextUnpaid() ? 'Mark ' + nextUnpaid()!.id + ' paid' : 'Everything is paid' }}</el-button
+          >
+        </div>
+      </div>
+      <ng-container *ngTemplateOutlet="usesList; context: { $implicit: uses.data }" />
+      } @placeholder {
+      <div class="screens__space"></div>
+      }
+    </ng-template>
+  </el-tab>
+
+  <el-tab value="overlays" label="Overlays">
+    <ng-template elTabContent>
+      @defer (on viewport) {
+      <div class="screens__card screens__card--stage">
+        <p class="screens__title">INV-2041 · Lumen Physio · €960</p>
+        <div class="screens__row screens__row--start">
+          <el-menu ariaLabel="Invoice INV-2041">
+            <el-button elMenuTrigger variant="secondary" iconEnd="chevron-down">Actions</el-button>
+            <el-menu-panel>
+              <el-menu-item icon="file-download" (selected)="lastAction.set('Download PDF')">Download PDF</el-menu-item>
+              <el-menu-item icon="mail" (selected)="lastAction.set('Send reminder')">Send reminder</el-menu-item>
+              <el-menu-separator />
+              <el-menu-item variant="danger" icon="ban" (selected)="lastAction.set('Void invoice')">Void invoice</el-menu-item>
+            </el-menu-panel>
+          </el-menu>
+
+          <el-popover (openChange)="copied.set(false)">
+            <el-button elPopoverTrigger variant="secondary">Share</el-button>
+            <el-popover-panel>
+              <span elPopoverTitle>Share INV-2041</span>
+              <div class="screens__stack">
+                <span>Anyone with the link can view and pay it.</span>
+                <el-input value="https://pay.example.com/inv-2041" [readOnly]="true" size="sm" ariaLabel="Invoice link" inputId="screen-share-link" />
+                <div class="screens__row screens__row--start">
+                  <el-button size="sm" (click)="copyLink()">{{ copied() ? 'Copied' : 'Copy link' }}</el-button>
+                  <el-button elPopoverClose variant="ghost" size="sm">Done</el-button>
+                </div>
+              </div>
+            </el-popover-panel>
+          </el-popover>
+
+          <el-button variant="secondary" (click)="contactOpen.set(true)">Edit contact</el-button>
+          <el-button variant="icon" iconStart="copy" ariaLabel="Duplicate" elTooltip="Duplicate" (click)="lastAction.set('Duplicate')" />
+        </div>
+        <p class="screens__note">
+          Billing contact:
+          <a href="#ana" class="screens__person" [elHoverCard]="profile" (click)="$event.preventDefault()">{{ contactName() }}</a>.
+          Last action: {{ lastAction() }}
+        </p>
+        <ng-template #profile>
+          <div class="screens__profile">
+            <el-avatar initials="AD" />
+            <div>
+              <strong>{{ contactName() }}</strong>
+              <p class="screens__note">Practice manager, Lumen Physio</p>
+            </div>
+          </div>
+        </ng-template>
+        <el-dialog [(open)]="contactOpen" title="Billing contact" size="sm">
+          <div elDialogContent>
+            <div class="screens__field">
+              <el-label htmlFor="screen-contact-name">Name</el-label>
+              <el-input inputId="screen-contact-name" autocomplete="name" [(value)]="contactName" />
+            </div>
+          </div>
+          <div elDialogFooter>
+            <el-button elDialogClose variant="ghost">Cancel</el-button>
+            <el-button (click)="contactOpen.set(false)">Save contact</el-button>
+          </div>
+        </el-dialog>
+      </div>
+      <ng-container *ngTemplateOutlet="usesList; context: { $implicit: uses.overlays }" />
+      } @placeholder {
+      <div class="screens__space"></div>
+      }
+    </ng-template>
+  </el-tab>
+
+  <el-tab value="charts" label="Charts">
+    <ng-template elTabContent>
+      @defer (on viewport) {
+      <div class="screens__grid screens__grid--wide">
+        <div class="screens__card">
+          <div class="screens__row">
+            <p class="screens__title">Invoiced and paid, sample data</p>
+            <el-segmented-button size="sm" [value]="chartType()" (valueChange)="setChartType($event)" ariaLabel="Chart type">
+              <el-segmented-button-item value="bar">Bar</el-segmented-button-item>
+              <el-segmented-button-item value="line">Line</el-segmented-button-item>
+              <el-segmented-button-item value="area">Area</el-segmented-button-item>
+            </el-segmented-button>
+          </div>
+          <el-chart
+            label="Invoiced and paid per month, July to December"
+            [type]="chartType()"
+            [data]="months"
+            [series]="monthSeries"
+            xKey="month"
+            [valueFormat]="euroFormat"
+            [height]="220"
+          />
+        </div>
+        <div class="screens__column">
+          <div class="screens__card screens__card--centre">
+            <el-donut-chart label="Customers by plan" [data]="plans" totalLabel="Customers" [size]="140" />
+          </div>
+          <div class="screens__card screens__card--centre">
+            <el-gauge label="Monthly goal reached" [value]="86" [valueFormat]="percent" [size]="150" />
+          </div>
+        </div>
+      </div>
+      <ng-container *ngTemplateOutlet="usesList; context: { $implicit: uses.charts }" />
+      } @placeholder {
+      <div class="screens__space"></div>
+      }
+    </ng-template>
+  </el-tab>
+
+  <el-tab value="agent" label="Agent UI">
+    <ng-template elTabContent>
+      @defer (on viewport) {
+      <div class="screens__grid">
+        <div class="screens__card">
+          <el-chat-list ariaLabel="Support conversation, sample data" class="screens__chat">
+            <el-chat-message outgoing time="09:12">
+              Why was Lumen Physio charged twice for INV-2041?
+            </el-chat-message>
+            <el-chat-message sender="Billing assistant" time="09:13">
+              <el-markdown [source]="reply" />
+            </el-chat-message>
+          </el-chat-list>
+        </div>
+        <div class="screens__card">
+          <el-trace ariaLabel="Agent steps" summary="4 steps">
+            <el-trace-step label="Read the question" description="Lumen Physio charged twice for INV-2041" [duration]="380" />
+            <el-trace-step label="Find charges for INV-2041" description="2 charges of €960 on 14 Dec" [duration]="1240" />
+            <el-trace-step label="Refund the second charge" description="re_3Qk81" [duration]="910" />
+            <el-trace-step label="Email the receipt" status="running" />
+          </el-trace>
+        </div>
+      </div>
+      <ng-container *ngTemplateOutlet="usesList; context: { $implicit: uses.agent }" />
+      } @placeholder {
+      <div class="screens__space"></div>
+      }
+    </ng-template>
+  </el-tab>
+
+  <el-tab value="planning" label="Planning">
+    <ng-template elTabContent>
+      @defer (on viewport) {
+      <div class="screens__grid screens__grid--wide">
+        <div class="screens__card screens__card--scroll">
+          <el-kanban
+            [(columns)]="board"
+            ariaLabel="Payments sprint"
+            [headingLevel]="4"
+            (cardMove)="lastMove.set('Moved ' + $event.card.id + '.')"
+          >
+            <ng-template elKanbanCard let-card>
+              <div class="screens__ticket">
+                <span>{{ card.title }}</span>
+                <span class="screens__note">{{ card.id }} · {{ card.who }}</span>
+              </div>
+            </ng-template>
+          </el-kanban>
+          <p class="screens__note" aria-live="polite">{{ lastMove() || 'Drag a card by its handle, or press Space on it and use the arrow keys.' }}</p>
+        </div>
+        <div class="screens__card">
+          <p class="screens__title">INV-2041</p>
+          <el-timeline ariaLabel="INV-2041 history">
+            <el-timeline-item title="Sent" time="1 Dec, 10:02" datetime="2026-12-01T10:02">Emailed to Ana Duarte.</el-timeline-item>
+            <el-timeline-item title="Charged twice" time="14 Dec, 08:41" datetime="2026-12-14T08:41">2 × €960 by card.</el-timeline-item>
+            <el-timeline-item title="Refunded" time="15 Dec, 09:14" datetime="2026-12-15T09:14">€960 back to the card.</el-timeline-item>
+          </el-timeline>
+        </div>
+      </div>
+      <ng-container *ngTemplateOutlet="usesList; context: { $implicit: uses.planning }" />
+      } @placeholder {
+      <div class="screens__space"></div>
+      }
+    </ng-template>
+  </el-tab>
+</el-tabs>

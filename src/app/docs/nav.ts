@@ -106,10 +106,13 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Key-Value', path: '/docs/components/key-value', group: 'Data display' },
   { label: 'List', path: '/docs/components/list', group: 'Data display' },
   { label: 'Markdown', path: '/docs/components/markdown', group: 'Data display' },
+  { label: 'Reasoning', path: '/docs/components/reasoning', group: 'Data display' },
   { label: 'Sortable List', path: '/docs/components/sortable-list', group: 'Data display' },
   { label: 'Stat', path: '/docs/components/stat', group: 'Data display' },
   { label: 'Table', path: '/docs/components/table', group: 'Data display' },
   { label: 'Timeline', path: '/docs/components/timeline', group: 'Data display' },
+  { label: 'Tool Call', path: '/docs/components/tool-call', group: 'Data display' },
+  { label: 'Trace', path: '/docs/components/trace', group: 'Data display' },
   { label: 'Tree', path: '/docs/components/tree', group: 'Data display' },
   { label: 'User Profile', path: '/docs/components/user-profile', group: 'Data display' },
 

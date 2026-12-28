@@ -142,12 +142,31 @@ A 0.25rem base, using the library's `--el-space-*` tokens only:
 
 ### 6.2 Landing page
 
-1. `h1` that says what it is, one paragraph, two links, and the `add` command with the files it writes.
-2. Working examples made of El* components with realistic, connected data. No screenshots and no dead controls.
-3. A row of components that drifts by, and motion components in tiles, loaded when they come near the viewport.
-4. How it works in three steps, then facts, each with a name or a number in it.
-5. The component index, generated from `src/app/docs/nav.ts`.
-6. Footer (`app-site-footer`): licence, GitHub, npm, Docs, Contact, Privacy. One line. `/contact` and `/privacy` use it too.
+The home page shows the whole design system. No part takes more than one section, and nothing on it is a
+screenshot: every preview is the real El* component, so it follows the theme playground, the colour, radius,
+density, font and dark mode live.
+
+1. Hero: the `h1`, one paragraph that names the parts with counts from `nav.ts`, two links and the `add` command.
+   Beside it a mosaic of live screens: an invoice form, a stat with a sparkline, a command menu, a team list and a
+   deploy status with a border beam, a loader and shiny text. The `h1` is plain text, never animated in.
+2. One system, six parts: a tile each for Components, Motion, Charts, Blocks, Theming and Tooling, with a small
+   live demo, one fact whose number comes from the code, and a link to its docs.
+3. Try the components: `el-tabs` with Forms (the default), Data, Overlays, Charts, Agent UI and Planning. Each tab
+   is a working screen that names its components as links and loads with `@defer (on viewport)`.
+4. Make it look like your product: the theme playground (colour, radius, density, font, light and dark). It sets
+   `--el-*` variables on the root element, so the whole page and its overlays follow, and it shows them as CSS.
+   The variables are removed when the visitor leaves the page.
+5. Motion: six tiles. Loops pause off screen and stop under reduced motion.
+6. Blocks: four blocks rendered live inside a fixed-size frame and scaled down (`app-landing-scaled`), inert,
+   with Copy block and a link to each block page.
+7. Install with the CLI or your coding agent: init, add, update and verify with output pasted from a real run
+   of the built CLI, next to the MCP config.
+8. What you get (facts with a name or a number), Browse everything (one card per sidebar group with its page
+   count, generated from `DOC_NAV`), the end call to action, and the footer (`app-site-footer`): licence, GitHub,
+   npm, Docs, Contact, Privacy. One line. `/contact` and `/privacy` use it too.
+
+Sections below the hero load with `@defer (on viewport)` behind placeholders that reserve their height. Sample
+data reads as sample data.
 
 ### 6.3 Component page (W4, applied in W5–W7)
 
@@ -219,6 +238,7 @@ Rules:
 - Banned: seamless, powerful, robust, effortless, beautiful, modern, blazing, supercharge, elevate, unlock, delightful,
   thoughtful defaults, best-in-class, "out of the box", "and much more", exclamation marks, emoji.
 - Headings are sentence case and describe the content: "Install with the CLI", not "Install your way".
+- Every claim is true of the code on master: counts, sizes, timings, keys, roles, defaults, commands, flags and command output. Check each against the source or produce it from the code (`COMPONENT_PAGES.length`, a real CLI run). A PR that changes behaviour updates every page that describes it. Planned features are never described as available.
 
 Before and after, from the current site:
 

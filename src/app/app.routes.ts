@@ -226,6 +226,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/markdown-doc').then((m) => m.MarkdownDocPage),
       },
       {
+        path: 'components/reasoning',
+        loadComponent: () =>
+          import('./docs/pages/reasoning-doc').then((m) => m.ReasoningDocPage),
+      },
+      {
         path: 'components/key-value',
         loadComponent: () =>
           import('./docs/pages/key-value-doc').then((m) => m.KeyValueDocPage),
@@ -499,6 +504,16 @@ export const appRoutes: Route[] = [
         path: 'components/timeline',
         loadComponent: () =>
           import('./docs/pages/timeline-doc').then((m) => m.TimelineDocPage),
+      },
+      {
+        path: 'components/trace',
+        loadComponent: () =>
+          import('./docs/pages/trace-doc').then((m) => m.TraceDocPage),
+      },
+      {
+        path: 'components/tool-call',
+        loadComponent: () =>
+          import('./docs/pages/tool-call-doc').then((m) => m.ToolCallDocPage),
       },
       {
         path: 'components/infinite-scroll',
