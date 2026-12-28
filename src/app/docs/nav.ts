@@ -229,6 +229,11 @@ export const BLOCK_PAGES: readonly BlockPage[] = [
     path: '/docs/blocks/team-members',
     description: 'Invite by email, change roles and remove people.',
   },
+  {
+    label: 'Agent chat page',
+    path: '/docs/blocks/agent-chat',
+    description: 'Conversations, a thread with reasoning, steps, approval and citations, and the prompt box.',
+  },
 ];
 
 function byLabel(a: DocNavItem, b: DocNavItem): number {
@@ -278,6 +283,7 @@ export const DOC_NAV: DocNavSection[] = [
       { label: 'Icons', path: '/docs/icons' },
       { label: 'Forms', path: '/docs/forms' },
       { label: 'Loading states', path: '/docs/loading' },
+      { label: 'Agent UI', path: '/docs/agent-ui' },
     ],
   },
   ...componentSections(),

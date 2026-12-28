@@ -1,0 +1,106 @@
+<div class="el-agent-chat-block">
+  <nav class="el-agent-chat-block__history" [attr.aria-label]="historyLabel()">
+    <el-button variant="outline" [iconStart]="plusIcon" class="el-agent-chat-block__new" (click)="newChat.emit()">{{
+      newChatLabel()
+    }}</el-button>
+    @if (conversations().length) {
+    <ul class="el-agent-chat-block__conversations">
+      @for (item of conversations(); track item.id) {
+      <li>
+        <button
+          type="button"
+          class="el-agent-chat-block__conversation"
+          [class.el-agent-chat-block__conversation--current]="item.id === conversation()"
+          [attr.aria-current]="item.id === conversation() ? 'page' : null"
+          (click)="conversation.set(item.id)"
+        >
+          {{ item.title }}
+        </button>
+      </li>
+      }
+    </ul>
+    }
+  </nav>
+
+  <section class="el-agent-chat-block__main" [attr.aria-label]="threadLabel()">
+    <el-chat-list class="el-agent-chat-block__thread" [ariaLabel]="threadLabel()">
+      @for (turn of turns(); track turn.id) {
+      @if (asMarker(turn); as marker) {
+      <el-chat-marker
+        [variant]="marker.variant"
+        [label]="marker.label ?? ''"
+        [date]="marker.date ?? null"
+        [loading]="!!marker.loading"
+      />
+      } @else if (asUser(turn); as user) {
+      <el-chat-message outgoing [time]="user.time ?? ''">{{ user.text }}</el-chat-message>
+      } @else if (asAgent(turn); as agent) {
+      <el-chat-message [sender]="agentName()" [time]="agent.time ?? ''" [streaming]="!!agent.streaming">
+        <el-avatar elChatMessageAvatar size="sm" [initials]="agentInitials()" />
+        <div class="el-agent-chat-block__turn">
+          @if (agent.reasoning !== undefined) {
+          <el-reasoning [streaming]="!!agent.reasoningStreaming" [duration]="agent.reasoningSeconds ?? null">
+            <el-markdown [source]="agent.reasoning" [streaming]="!!agent.reasoningStreaming" />
+          </el-reasoning>
+          }
+          @if (agent.steps?.length) {
+          <el-trace [summary]="traceSummary(agent.steps!)" ariaLabel="Agent steps">
+            @for (step of agent.steps!; track step.label) {
+            <el-trace-step
+              [label]="step.label"
+              [description]="step.description ?? ''"
+              [status]="step.status"
+              [duration]="step.duration ?? null"
+            />
+            }
+          </el-trace>
+          }
+          @if (agent.tool; as tool) {
+          <el-tool-call
+            [name]="tool.name"
+            [state]="tool.state"
+            [duration]="tool.duration ?? null"
+            reason
+            (approve)="onApprove(agent, $event)"
+            (deny)="onDeny(agent, $event)"
+          >
+            @if (tool.input) {
+            <el-code-block elToolCallInput [language]="tool.language ?? 'json'" [code]="tool.input" />
+            }
+            @if (tool.output) {
+            <el-code-block elToolCallOutput [language]="tool.language ?? 'json'" [code]="tool.output" />
+            }
+          </el-tool-call>
+          }
+          @if (agent.reply) {
+          <el-markdown [source]="agent.reply" [streaming]="!!agent.streaming" [sources]="agent.sources ?? []" />
+          }
+          @if (agent.sources?.length && !agent.streaming) {
+          <el-sources [sources]="agent.sources!" [label]="sourcesLabel()" />
+          }
+        </div>
+      </el-chat-message>
+      }
+      }
+    </el-chat-list>
+
+    <el-chat-input
+      class="el-agent-chat-block__input"
+      attachable
+      [(value)]="draft"
+      [placeholder]="placeholder()"
+      [suggestions]="suggestions()"
+      [commands]="commands()"
+      commandListPosition="above"
+      [contextUsed]="contextUsed()"
+      [contextLimit]="contextLimit()"
+      [busy]="busy()"
+      (send)="onSend($event)"
+      (stop)="stop.emit()"
+    >
+      @if (models().length) {
+      <el-chat-model-picker elChatInputModel [models]="models()" [(value)]="model" />
+      }
+    </el-chat-input>
+  </section>
+</div>
