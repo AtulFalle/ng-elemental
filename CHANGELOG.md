@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ElCitation` (`el-citation`, `add citation`) and `ElSources` (`el-sources`, `add sources`): numbered citations in an answer and the list of sources under it. A citation is a link (a button without a URL) named "Source 2: How long card refunds take", and opens a hover card with the site, title and snippet on hover or keyboard focus. Escape closes it. The list folds under "Used 3 sources". `el-markdown` gets a `sources` input that turns `[^1]`-style references into citations, so `add markdown` now brings `citation` (AI6).
+- `el-chat-input` for agent apps: an `elChatInputModel` slot with a ready `el-chat-model-picker` (an `el-select` of models with a description and badge), `suggestions` as chips that fill the field or send at once (`suggestionMode`), slash `commands` that open a filtered list following the combobox pattern when the text starts with `/`, and a context meter (`contextUsed` / `contextLimit`) as a ring with a tooltip. `add chat` now brings `badge`, `command`, `select` and `tooltip` (AI5).
+- `ElChatMarker` (`el-chat-marker`, part of `add chat`): separators and status lines between messages. A `date` marker is a rule with the day in a `<time datetime>` (Today, Yesterday or "Thursday 3 December"), optionally sticky. A `status` marker is a centred line for events such as "Agent joined the conversation", and an `activity` marker shows work in progress with a small loader. Status and activity markers that arrive are read out once through the list's live region, and again only when their label changes. `add chat` now brings `loader` (AI7).
+- `ElQuestionnaire` (`el-questionnaire`, `add questionnaire`): asks one question at a time, for agents and onboarding. Steps are data with single choice, several choices or free text, required questions show a message linked with `aria-describedby`, and optional ones have Skip. Each step is a fieldset with a legend, and focus moves to the next legend. Number keys pick, Enter goes on and Shift + Enter goes back. Layouts are inline, card or in a dialog. It emits `answer` per step and `complete` with every answer. `value` is a `model()`, so it works with signal, reactive and template-driven forms (AI8).
+- Agent chat page block (`el-agent-chat-block`, `add block/agent-chat`): the conversations, a thread with reasoning, steps, a tool call that waits for approval, markdown replies with citations and markers, and the prompt box with suggestions, slash commands, a model picker and a context meter. It shows the turns your app gives it and emits `send`, `stop`, `approve`, `deny` and `newChat`. It lays out by its own width (AI9).
+- Docs: an Agent UI guide at `/docs/agent-ui`, covering which piece to use when, streaming, the approval flow and accessibility (AI9).
+
 ## [2.1.0] - 2026-12-28
 
 ### Added
