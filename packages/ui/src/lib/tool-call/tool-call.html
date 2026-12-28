@@ -1,0 +1,70 @@
+<button
+  #header
+  type="button"
+  class="el-tool-call__header"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="id + '-body'"
+  (click)="toggle()"
+>
+  @if (state() === 'running') {
+  <el-loader class="el-tool-call__icon" size="sm" decorative />
+  } @else {
+  <el-icon class="el-tool-call__icon" [icon]="toolIcon" size="sm" />
+  }
+  <span class="el-tool-call__name">{{ name() }}</span>
+  <el-badge
+    class="el-tool-call__badge"
+    variant="pill"
+    size="sm"
+    [color]="stateColor()"
+    [content]="stateText()"
+  />
+  @if (durationText()) {
+  <span class="el-tool-call__duration">{{ durationText() }}</span>
+  }
+  <el-icon class="el-tool-call__chevron" [icon]="chevronIcon" size="sm" />
+</button>
+
+<div class="el-tool-call__body" [id]="id + '-body'" [hidden]="!open()">
+  <div class="el-tool-call__section">
+    <span class="el-tool-call__heading">Input</span>
+    <ng-content select="[elToolCallInput]" />
+  </div>
+  <div class="el-tool-call__section el-tool-call__section--output">
+    <span class="el-tool-call__heading">{{ state() === 'error' ? 'Error' : 'Output' }}</span>
+    <ng-content select="[elToolCallOutput]" />
+  </div>
+  <ng-content />
+</div>
+
+@if (awaiting()) {
+<div class="el-tool-call__approval" role="group" [attr.aria-label]="name() + ' approval'">
+  @if (reason()) {
+  <label class="el-tool-call__reason">
+    <span class="el-tool-call__reason-label">{{ reasonLabel() }}</span>
+    <textarea
+      class="el-tool-call__reason-field"
+      rows="2"
+      [value]="reasonText()"
+      (input)="onReason($event)"
+    ></textarea>
+  </label>
+  }
+  <div class="el-tool-call__actions">
+    <el-button
+      size="sm"
+      variant="secondary"
+      [ariaLabel]="denyLabel() + ' ' + name()"
+      (click)="decide(false)"
+      >{{ denyLabel() }}</el-button
+    >
+    <el-button
+      size="sm"
+      [ariaLabel]="approveLabel() + ' ' + name()"
+      (click)="decide(true)"
+      >{{ approveLabel() }}</el-button
+    >
+  </div>
+</div>
+}
+<span class="el-tool-call__live" aria-live="polite">{{ announcement() }}</span>

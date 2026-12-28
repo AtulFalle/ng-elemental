@@ -1,0 +1,147 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Reasoning</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Shows a model's reasoning while it streams, then folds to one line such
+      as "Thought for 6 s" so the answer stays in front. Readers can open it
+      again.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-page__full">
+      <el-reasoning [duration]="6">
+        <el-markdown [source]="thoughts" />
+      </el-reasoning>
+      <el-markdown [source]="answerText" />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            It brings <code>collapsible</code>, <code>icon</code>,
+            <code>shiny-text</code> and <code>motion</code>. Add
+            <code>markdown</code> to render the reasoning as markdown.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Put the reasoning text inside. Set <code>streaming</code> while it
+      arrives.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="stream-then-fold">Stream, then fold when the answer starts</h2>
+    <p class="docs-page__section-lead">
+      While <code>streaming</code> is set, the block is open and its title
+      shimmers. Set it to false when the answer's first chunk arrives: the
+      block folds once and the title becomes "Thought for 5 s". If the reader
+      opened or closed it while it streamed, it stays as they left it.
+    </p>
+    <app-docs-example [code]="streamCode">
+      <div class="docs-stack docs-page__full">
+        <div class="docs-row">
+          <el-button size="sm" (click)="ask()">Ask about the refund</el-button>
+        </div>
+        <el-reasoning [streaming]="thinking()" [duration]="seconds()">
+          <el-markdown [source]="reasoning()" [streaming]="thinking()" />
+        </el-reasoning>
+        <el-markdown [source]="answer()" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="translate">Translate the titles</h2>
+    <p class="docs-page__section-lead">
+      <code>thinkingLabel</code> and <code>doneLabel</code> replace the
+      English titles.
+    </p>
+    <app-docs-snippet [code]="translateCode" />
+    <p class="docs-page__not-supported">
+      Not supported yet: a token count, and a timer that counts while the model
+      thinks (pass <code>duration</code> when it is done).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-reasoning inputs</h3>
+    <app-props-table [props]="props" />
+    <p>
+      <code>elReasoningDoneLabel(seconds)</code> returns the default done
+      title, for your own markup.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The title is a button with <code>aria-expanded</code> and
+        <code>aria-controls</code>, from <code>el-collapsible</code>. Closed,
+        the content is <code>inert</code>.
+      </li>
+      <li>
+        The content has <code>aria-busy="true"</code> while streaming, so the
+        words are not read out as they arrive. When streaming ends, the title
+        ("Thought for 6 s") is read out once through a polite live region.
+      </li>
+      <li>
+        Under reduced motion the title does not shimmer and the content opens
+        and closes without a height animation.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Text and line: <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-font-sans</code>
+      </li>
+      <li>
+        Motion: <code>--el-duration-fast</code>,
+        <code>--el-duration-normal</code> (from collapsible),
+        <code>--el-ease-standard</code>
+      </li>
+    </ul>
+  </section>
+</article>
