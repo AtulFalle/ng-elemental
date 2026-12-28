@@ -311,6 +311,12 @@ export const COMPONENT_REGISTRY = [
     mainFile: 'scatter-chart',
   },
   {
+    name: 'charts/radar',
+    assetGlobs: ['radar-chart.{ts,html,scss}'],
+    requiredBasenames: ['radar-chart'],
+    mainFile: 'radar-chart',
+  },
+  {
     name: 'container',
     assetGlobs: ['container.{ts,html,scss}'],
     requiredBasenames: ['container'],

@@ -362,6 +362,11 @@ export {
   type ElScatterSeries,
 } from './lib/charts/scatter/scatter-chart';
 export {
+  ElRadarChart,
+  type ElRadarFormat,
+  type ElRadarSeries,
+} from './lib/charts/radar/radar-chart';
+export {
   areaPath,
   bandIndexAt,
   bandScale,

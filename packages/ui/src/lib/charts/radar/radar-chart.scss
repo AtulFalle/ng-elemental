@@ -1,0 +1,151 @@
+:host(.el-radar-chart) {
+  display: flex;
+  box-sizing: border-box;
+  inline-size: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--el-space-3);
+  min-inline-size: 0;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+.el-radar-chart {
+  &__legend {
+    align-self: center;
+  }
+
+  &__box {
+    position: relative;
+
+    // Axis names hang outside the drawing: keep room for them on each side.
+    max-inline-size: calc(100% - 7rem);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    direction: ltr;
+    border-radius: var(--el-radius-sm);
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    forced-color-adjust: none;
+  }
+
+  &__ring,
+  &__spoke {
+    fill: none;
+    stroke: var(--el-color-outline-variant);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__spoke--active {
+    stroke: var(--el-color-on-surface-variant);
+  }
+
+  &__area {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+
+    &--filled {
+      fill: currentcolor;
+      fill-opacity: 0.18;
+    }
+  }
+
+  &__dot {
+    fill: currentcolor;
+    stroke: var(--el-color-surface);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__level {
+    position: absolute;
+    left: 51%;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transform: translateY(15%);
+    pointer-events: none;
+
+    // In a small drawing only the outer ring keeps its value.
+    @container (max-width: 15rem) {
+      &:not(.el-radar-chart__level--outer) {
+        display: none;
+      }
+    }
+  }
+
+  &__axis {
+    position: absolute;
+    inline-size: max-content;
+    max-inline-size: 7rem;
+    color: var(--el-color-on-surface);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+
+    &--start {
+      text-align: start;
+      transform: translate(0, -50%);
+    }
+
+    &--end {
+      text-align: end;
+      transform: translate(-100%, -50%);
+    }
+
+    &--active {
+      font-weight: 600;
+    }
+  }
+
+  &__tooltip {
+    position: absolute;
+    z-index: 1;
+    transform: translate(12px, -50%);
+
+    &--flip {
+      transform: translate(calc(-100% - 12px), -50%);
+    }
+  }
+
+  &__table {
+    align-self: stretch;
+  }
+
+  &__empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  &__sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

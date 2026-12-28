@@ -1,0 +1,182 @@
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, userEvent, within } from 'storybook/test';
+import { ElRadarChart, type ElRadarSeries } from './radar-chart';
+
+const axes = ['Design', 'Frontend', 'Backend', 'Testing', 'Ops'];
+
+/** Sample data: self-rated skills of two teams, 0 to 5. */
+const teams: ElRadarSeries[] = [
+  { label: 'Team A', values: [4, 5, 3, 4, 2] },
+  { label: 'Team B', values: [2, 3, 5, 3, 4] },
+];
+
+const meta: Meta<ElRadarChart> = {
+  title: 'Components/Chart/Radar Chart',
+  render: () => ({
+    props: { axes, series: teams },
+    moduleMetadata: { imports: [ElRadarChart] },
+    template: `<div style="max-width: 28rem">
+      <el-radar-chart label="Skills by team, sample data" [axes]="axes" [series]="series" [max]="5" />
+    </div>`,
+  }),
+};
+
+export default meta;
+type Story = StoryObj<ElRadarChart>;
+
+export const Default: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const figure = canvas.getByRole('figure', {
+      name: 'Skills by team, sample data',
+    });
+    await expect(
+      canvasElement.querySelectorAll('.el-radar-chart__area'),
+    ).toHaveLength(2);
+    await expect(
+      canvasElement.querySelectorAll('.el-radar-chart__spoke'),
+    ).toHaveLength(5);
+    // Rings at 1 to 5, the outer one at max.
+    const levels = Array.from(
+      canvasElement.querySelectorAll('.el-radar-chart__level'),
+    ).map((l) => l.textContent?.trim());
+    await expect(levels).toEqual(['1', '2', '3', '4', '5']);
+    const names = Array.from(
+      canvasElement.querySelectorAll('.el-radar-chart__axis'),
+    ).map((l) => l.textContent?.trim());
+    await expect(names).toEqual(axes);
+    // The first axis points straight up: its vertex for Team A (4 of 5) sits above the centre.
+    const dot = canvasElement.querySelector(
+      '.el-radar-chart__dot',
+    ) as SVGCircleElement;
+    await expect(Number(dot.getAttribute('cx'))).toBeCloseTo(50, 5);
+    await expect(Number(dot.getAttribute('cy'))).toBeCloseTo(50 - 35 * 0.8, 5);
+
+    const group = within(figure).getByRole('group', {
+      name: 'Skills by team, sample data',
+    });
+    await expect(group).toHaveAccessibleDescription(
+      '5 axes, 2 series, from 0 to 5. Arrow keys move between axes.',
+    );
+    const table = canvasElement.querySelector('table') as HTMLTableElement;
+    await expect(table.rows).toHaveLength(6);
+    await expect(table.rows[0]).toHaveTextContent('Team A');
+    await expect(table.rows[3]).toHaveTextContent('Backend');
+    await expect(table.rows[3]).toHaveTextContent('3');
+    await expect(table.rows[3]).toHaveTextContent('5');
+  },
+};
+
+export const Keyboard: Story = {
+  name: 'Keyboard: arrow keys step through the axes',
+  play: async ({ canvas, canvasElement }) => {
+    const group = canvas.getByRole('group', {
+      name: 'Skills by team, sample data',
+    });
+    await userEvent.tab();
+    await expect(group).toHaveFocus();
+    const live = canvasElement.querySelector('[aria-live="polite"]');
+    await expect(live).toHaveTextContent('Design: Team A 4, Team B 2. 1 of 5.');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(live).toHaveTextContent(
+      'Frontend: Team A 5, Team B 3. 2 of 5.',
+    );
+    const tooltip = canvasElement.querySelector(
+      'el-chart-tooltip',
+    ) as HTMLElement;
+    await expect(tooltip).toHaveTextContent('Frontend');
+    await expect(tooltip).toHaveTextContent('Team B');
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    await expect(live).toHaveTextContent('Ops: Team A 2, Team B 4. 5 of 5.');
+    const spokes = canvasElement.querySelectorAll('.el-radar-chart__spoke');
+    await expect(spokes[4]).toHaveClass('el-radar-chart__spoke--active');
+    await userEvent.keyboard('{Escape}');
+    await expect(canvasElement.querySelector('el-chart-tooltip')).toBeNull();
+  },
+};
+
+export const Hover: Story = {
+  name: 'Hover picks the nearest axis',
+  play: async ({ canvasElement }) => {
+    const box = canvasElement.querySelector(
+      '.el-radar-chart__box',
+    ) as HTMLElement;
+    const rect = box.getBoundingClientRect();
+    // A point straight below and a little left of the centre is nearest to
+    // the fourth axis (Testing, at 216°).
+    await userEvent.pointer({
+      target: box,
+      coords: {
+        clientX: rect.left + rect.width * 0.4,
+        clientY: rect.top + rect.height * 0.75,
+      },
+    });
+    await expect(
+      canvasElement.querySelector('el-chart-tooltip'),
+    ).toHaveTextContent('Testing');
+    await userEvent.unhover(box);
+    await expect(canvasElement.querySelector('el-chart-tooltip')).toBeNull();
+  },
+};
+
+export const AutoMaxFormatAndTable: Story = {
+  name: 'Automatic max, format and table',
+  render: () => ({
+    props: {
+      axes: ['Speed', 'Battery', 'Camera', 'Screen', 'Price', 'Storage'],
+      series: [{ label: 'Phone X', values: [72, 88, 64, 91, 55, 70] }],
+      pct: (v: number) => `${v}%`,
+    },
+    moduleMetadata: { imports: [ElRadarChart] },
+    template: `<div style="max-width: 28rem">
+      <el-radar-chart label="Review scores, sample data" [axes]="axes" [series]="series"
+        [valueFormat]="pct" [fill]="false" showTable />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    // One series: no legend. The largest value (91) rounds up to 100.
+    await expect(canvasElement.querySelector('el-chart-legend')).toBeNull();
+    const levels = Array.from(
+      canvasElement.querySelectorAll('.el-radar-chart__level'),
+    ).map((l) => l.textContent?.trim());
+    await expect(levels[levels.length - 1]).toBe('100%');
+    await expect(
+      canvasElement.querySelector('.el-radar-chart__area--filled'),
+    ).toBeNull();
+    const table = canvas.getByRole('table');
+    await expect(table).toBeVisible();
+    await expect(within(table).getByText('91%')).toBeVisible();
+  },
+};
+
+export const EmptyAndNarrow: Story = {
+  name: 'No data, and at 320 px',
+  render: () => ({
+    props: { axes, series: teams, none: [] },
+    moduleMetadata: { imports: [ElRadarChart] },
+    template: `<div style="display: grid; gap: 1.5rem; width: 320px">
+      <el-radar-chart label="Last quarter" [axes]="axes" [series]="none" [size]="160" />
+      <el-radar-chart label="Skills by team" [axes]="axes" [series]="series" [size]="480" />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const empty = canvas.getByRole('figure', { name: 'Last quarter' });
+    await expect(within(empty).getByText('No data')).toBeVisible();
+    await expect(
+      empty.querySelector('.el-radar-chart__box')?.getAttribute('tabindex'),
+    ).toBeNull();
+    const box = canvasElement.querySelectorAll(
+      '.el-radar-chart__box',
+    )[1] as HTMLElement;
+    await expect(box.getBoundingClientRect().width).toBeLessThanOrEqual(320);
+    // Every axis name stays inside the 320 px column.
+    const host = box.closest('el-radar-chart') as HTMLElement;
+    const hostBox = host.getBoundingClientRect();
+    for (const name of Array.from(
+      host.querySelectorAll('.el-radar-chart__axis'),
+    )) {
+      const rect = name.getBoundingClientRect();
+      await expect(rect.left).toBeGreaterThanOrEqual(hostBox.left - 1);
+      await expect(rect.right).toBeLessThanOrEqual(hostBox.right + 1);
+    }
+  },
+};

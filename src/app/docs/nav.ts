@@ -219,6 +219,13 @@ export const CHART_PAGES: readonly ChartPage[] = [
     selector: 'el-scatter-chart',
     description: 'How two measures relate, as points or bubbles on two value axes.',
   },
+  {
+    label: 'Radar Chart',
+    path: '/docs/charts/radar',
+    name: 'charts/radar',
+    selector: 'el-radar-chart',
+    description: 'Several measures of one or more things, on axes around a centre.',
+  },
 ];
 
 export interface BlockPage extends DocNavItem {

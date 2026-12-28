@@ -420,6 +420,11 @@
             "output": "registry/charts/scatter"
           },
           {
+            "glob": "radar-chart.{ts,html,scss}",
+            "input": "packages/ui/src/lib/charts/radar",
+            "output": "registry/charts/radar"
+          },
+          {
             "glob": "container.{ts,html,scss}",
             "input": "packages/ui/src/lib/container",
             "output": "registry/container"

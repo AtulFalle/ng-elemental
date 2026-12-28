@@ -1,0 +1,141 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Radar Chart</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Several measures of one or more things on axes around a centre, each
+      series a closed shape. Keep it to a few series and three to eight axes;
+      to compare exact values, use
+      <a routerLink="/docs/charts/chart">Chart</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-radar-chart
+      label="Skills by team, sample data"
+      [axes]="skillAxes"
+      [series]="teams"
+      [max]="5"
+    />
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Copies <code>charts/radar</code> and the shared
+            <code>charts/core</code>, for the ticks, the legend, the tooltip
+            and the table. No other chart is copied.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the theme and the shared chart files.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the axis names and one series per shape, with a value per axis.
+      Set <code>max</code> when the scale is fixed, such as a rating out of 5.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="outline-and-table">Outline only, with the table</h2>
+    <p class="docs-page__section-lead">
+      Without <code>max</code> the outer ring rounds the largest value up,
+      here 91% to 100%. <code>[fill]="false"</code> draws the outline only, and
+      <code>showTable</code> shows the data table screen readers always get.
+    </p>
+    <app-docs-example [code]="reviewCode">
+      <el-radar-chart
+        label="Review scores, sample data"
+        [axes]="reviewAxes"
+        [series]="review"
+        [valueFormat]="percent"
+        [fill]="false"
+        showTable
+      />
+    </app-docs-example>
+  </section>
+
+  <p class="docs-page__not-supported">
+    Not supported yet: a different scale per axis, round grid rings, and
+    mirroring right to left (axes run clockwise in every direction).
+  </p>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-radar-chart inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host is a <code>figure</code> named by <code>label</code>. The
+        drawing, the ring values and the axis names are
+        <code>aria-hidden</code>; the chart is one tab stop, a
+        <code>group</code> described by a summary such as "5 axes, 2 series,
+        from 0 to 5."
+      </li>
+      <li>
+        On focus the first axis is selected. The arrow keys move to the next
+        or previous axis, Home and End to the first and last, Escape lets go.
+        Each step is announced with every series' value, for example "Design:
+        Team A 4, Team B 2. 1 of 5."
+      </li>
+      <li>
+        Every axis is also a row in a data table, hidden on screen unless
+        <code>showTable</code> is set.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Series: <code>--el-color-chart-1</code> to
+        <code>--el-color-chart-8</code>, in order
+      </li>
+      <li>Rings and spokes: <code>--el-color-outline-variant</code></li>
+      <li>
+        Text: <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+    </ul>
+  </section>
+</article>

@@ -37,6 +37,7 @@ describe('add charts/sparkline e2e', () => {
         'charts/gauge',
         'charts/radial-bar',
         'charts/scatter',
+        'charts/radar',
       ]) {
         expect(list).toContain(name);
       }

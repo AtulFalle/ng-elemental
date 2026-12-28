@@ -68,6 +68,15 @@
                   [height]="140"
                 />
               }
+              @case ('charts/radar') {
+                <el-radar-chart
+                  label="Skills of one team, sample data"
+                  [axes]="skillAxes"
+                  [series]="skills"
+                  [max]="5"
+                  [size]="180"
+                />
+              }
             }
           </div>
           <a class="docs-charts__link" [routerLink]="chart.path">{{ chart.label }}</a>
