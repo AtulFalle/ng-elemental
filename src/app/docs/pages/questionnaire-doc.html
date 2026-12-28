@@ -1,0 +1,235 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Questionnaire</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Asks one question at a time, for an agent that needs a few answers before
+      it acts, or for onboarding. Use a form instead when people should see every
+      field at once.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-page__full">
+      <el-questionnaire
+        [steps]="steps"
+        [(value)]="answers"
+        (answer)="onAnswer($event)"
+        (complete)="onComplete($event)"
+      />
+      <p class="questionnaire-doc__status" aria-live="polite">{{ last() }}</p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            It brings <code>button</code>, <code>dialog</code>,
+            <code>icon</code> and <code>progress</code>, and what they need.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Give the questions as data. The answers come back in <code>value</code>,
+      keyed by each question's <code>id</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="answer-with-the-keyboard">Answer with the keyboard</h2>
+    <p class="docs-page__section-lead">
+      Number keys 1 to 9 pick an option, Enter goes to the next question and
+      Shift + Enter goes back. On a required question with no answer, Next shows
+      the message under it and stays. Questions that are not required have
+      Skip, which stores <code>null</code>.
+    </p>
+    <table class="docs-page__keys">
+        <thead>
+          <tr>
+            <th scope="col">Key</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><kbd>1</kbd> to <kbd>9</kbd></td>
+            <td>Picks that option, or turns it on and off on a multiple question. Not in the text field.</td>
+          </tr>
+          <tr>
+            <td><kbd>Enter</kbd></td>
+            <td>
+              Next. On a focused button, the button's own action. In a
+              <code>multiline</code> text field, a new line: use Ctrl or Cmd +
+              Enter there.
+            </td>
+          </tr>
+          <tr>
+            <td><kbd>Shift</kbd> + <kbd>Enter</kbd></td>
+            <td>Back to the previous question.</td>
+          </tr>
+          <tr>
+            <td><kbd>Space</kbd>, arrow keys</td>
+            <td>The browser's own radio and checkbox keys.</td>
+          </tr>
+        </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="layouts">Inline, card or dialog</h2>
+    <p class="docs-page__section-lead">
+      <code>card</code> puts it in a bordered box, <code>inline</code> leaves it
+      in the page, and <code>dialog</code> opens it in an
+      <code>el-dialog</code> with <code>[(open)]</code>.
+    </p>
+    <app-docs-example [code]="layoutCode">
+      <div class="docs-stack docs-page__full">
+        <el-questionnaire layout="inline" [steps]="firstStep" [(value)]="inlineAnswers" />
+        <div class="docs-row">
+          <el-button variant="secondary" (click)="dialogOpen.set(true)">Answer 3 questions</el-button>
+        </div>
+        <el-questionnaire
+          layout="dialog"
+          dialogTitle="Refund follow-up"
+          [steps]="steps"
+          [(open)]="dialogOpen"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="forms">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>value</code> is a <code>model()</code>, so the answers bind as one
+      field with signal forms, a reactive <code>FormControl</code> or
+      <code>ngModel</code>. A reset to <code>null</code> clears every answer.
+      Errors from signal forms show under the current question once it is
+      touched.
+    </p>
+    <app-docs-snippet [code]="formsCode" />
+  </section>
+
+  <section>
+    <h2 id="translate">Translate the labels</h2>
+    <p class="docs-page__section-lead">
+      Every label is an input. <code>progressLabel</code> fills in
+      <code>&#123;current&#125;</code> and <code>&#123;total&#125;</code>, and an empty
+      <code>keysHint</code> hides the keys line.
+    </p>
+    <app-docs-snippet [code]="translateCode" />
+    <p class="docs-page__not-supported">
+      Not supported yet: branching to a different next question from an answer,
+      and option lists longer than nine with number keys for all of them.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>ElQuestion</h3>
+    <app-props-table [props]="questionProps" />
+    <h3>el-questionnaire inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <ul>
+      <li>
+        <code>answer</code> (<code>&#123; id, value, skipped &#125;</code>): a question was answered or
+        skipped.
+      </li>
+      <li>
+        <code>complete</code> (<code>ElQuestionnaireValue</code>): the last
+        question was answered or skipped. Carries every answer.
+      </li>
+      <li><code>touch</code> (<code>void</code>): focus left the questionnaire.</li>
+    </ul>
+    <h3>Content</h3>
+    <ul>
+      <li>
+        An element marked <code>elQuestionnaireDone</code> shows on the done
+        screen, under <code>doneText</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Each question is a <code>fieldset</code> whose <code>legend</code> is
+        the question. When the question changes, focus moves to the new legend,
+        so a screen reader reads it.
+      </li>
+      <li>
+        Options are real radio buttons or checkboxes inside their labels. A
+        missing answer sets <code>aria-invalid</code> on the fieldset, and the
+        message is linked to it and to each option with
+        <code>aria-describedby</code>.
+      </li>
+      <li>
+        The text answer is a <code>textarea</code> named by the question, with
+        <code>aria-required</code> on required questions.
+      </li>
+      <li>
+        The progress bar is named "Question 2 of 3". The keys line is hidden
+        from screen readers and on touch screens.
+      </li>
+      <li>Under reduced motion, options change colour without a transition.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Surfaces and lines: <code>--el-color-surface</code>,
+        <code>--el-color-surface-container-low</code> for a picked option,
+        <code>--el-color-outline-variant</code>, <code>--el-radius-md</code>,
+        <code>--el-radius-lg</code> for the card
+      </li>
+      <li>
+        Text and states: <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-error</code>, <code>--el-color-success</code>,
+        <code>--el-font-sans</code>, <code>--el-font-mono</code> for the key
+        numbers
+      </li>
+      <li>
+        Motion: <code>--el-duration-fast</code> times
+        <code>--el-motion-scale</code>
+      </li>
+    </ul>
+  </section>
+</article>

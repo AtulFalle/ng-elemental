@@ -155,6 +155,11 @@
             "output": "registry/slide-toggle"
           },
           {
+            "glob": "questionnaire.{ts,html,scss}",
+            "input": "packages/ui/src/lib/questionnaire",
+            "output": "registry/questionnaire"
+          },
+          {
             "glob": "rating.{ts,html,scss}",
             "input": "packages/ui/src/lib/rating",
             "output": "registry/rating"

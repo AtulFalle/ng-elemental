@@ -324,6 +324,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'questionnaire',
+    kind: 'component',
+    title: 'Questionnaire',
+    description:
+      'Asks one question at a time, for agents and onboarding: steps as data with single choice, several choices or free text, required questions with a message linked by aria-describedby, Skip for optional ones, Back, and a progress bar. Each step is a fieldset with a legend, and focus moves to the next legend. Number keys pick options, Enter goes on and Shift+Enter goes back. Layouts inline, card or in a dialog. Emits answer per step and complete with every answer; value is a model() keyed by question id, so it works with signal, reactive and template-driven forms.',
+    keywords: ['questionnaire', 'survey', 'wizard', 'quiz', 'onboarding', 'question', 'multi-step', 'form', 'agent', 'clarifying questions'],
+    selectors: ['el-questionnaire', '[elQuestionnaireDone]'],
+    classNames: ['ElQuestionnaire'],
+    usage: '<el-questionnaire [steps]="steps" [(value)]="answers" (complete)="save($event)" />',
+    registryDependencies: ['button', 'dialog', 'icon', 'progress'],
+    npmDependencies: [],
+    docsPath: '/components/questionnaire',
+    category: 'components',
+  },
+  {
     name: 'radio',
     kind: 'component',
     title: 'Radio',
