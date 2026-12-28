@@ -35,6 +35,7 @@ describe('add charts/sparkline e2e', () => {
         'charts/sparkline',
         'charts/donut',
         'charts/gauge',
+        'charts/radial-bar',
       ]) {
         expect(list).toContain(name);
       }

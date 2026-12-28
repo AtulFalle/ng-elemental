@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { ElDonutChart, type ElDonutSlice } from './donut-chart';
 
 const payments: ElDonutSlice[] = [
@@ -170,5 +170,186 @@ export const RightToLeft: Story = {
     await expect(legend.getBoundingClientRect().right).toBeLessThanOrEqual(
       ring.getBoundingClientRect().left + 1,
     );
+  },
+};
+
+const methods: ElDonutSlice[] = [
+  { label: 'Card', value: 920 },
+  { label: 'Bank transfer', value: 480 },
+  { label: 'Wallet', value: 360 },
+  { label: 'Invoice', value: 160 },
+  { label: 'Gift card', value: 50 },
+  { label: 'Cash', value: 30 },
+];
+
+export const PieWithOutsideLabels: Story = {
+  name: 'Pie with outside labels',
+  render: () => ({
+    props: { data: methods },
+    moduleMetadata: { imports: [ElDonutChart] },
+    template: `<div style="max-width: 32rem">
+      <el-donut-chart label="Payments by method, sample data" [data]="data"
+        [hole]="0" labels="outside" [legend]="false" [size]="200" />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const figure = canvas.getByRole('figure', {
+      name: 'Payments by method, sample data',
+    });
+    const slice = canvasElement.querySelector(
+      '.el-donut-chart__slice',
+    ) as SVGCircleElement;
+    // A pie: the stroke fills the circle from the centre to the edge.
+    await expect(slice.getAttribute('r')).toBe('25');
+    await expect(slice.getAttribute('stroke-width')).toBe('50');
+    // No total in the middle of a pie.
+    await expect(canvasElement.querySelector('.el-donut-chart__total')).toBeNull();
+
+    const labels = Array.from(
+      canvasElement.querySelectorAll('.el-donut-chart__label'),
+    ) as HTMLElement[];
+    await expect(labels).toHaveLength(6);
+    await expect(labels[0]).toHaveTextContent('Card 46%');
+    await expect(
+      canvasElement.querySelectorAll('.el-donut-chart__leader'),
+    ).toHaveLength(6);
+    // Even the two smallest slices get a label, and no two labels overlap.
+    const boxes = labels.map((label) => label.getBoundingClientRect());
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i];
+        const b = boxes[j];
+        const overlap =
+          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        await expect(overlap, `${labels[i].textContent} / ${labels[j].textContent}`).toBe(false);
+      }
+    }
+    // The legend is hidden from sight but still read out.
+    const legend = within(figure).getByRole('list');
+    await expect(legend).toHaveClass('el-donut-chart__legend--hidden');
+    await expect(within(legend).getAllByRole('listitem')).toHaveLength(6);
+  },
+};
+
+export const KeyboardAndActiveSlice: Story = {
+  name: 'Keyboard: arrow keys pull out a slice',
+  render: () => ({
+    props: { data: payments },
+    moduleMetadata: { imports: [ElDonutChart] },
+    template: `<div style="max-width: 28rem">
+      <el-donut-chart label="Payments by method, March" [data]="data" />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const group = canvas.getByRole('group', {
+      name: 'Payments by method, March',
+    });
+    await expect(group).toHaveAccessibleDescription(
+      'Arrow keys move between slices.',
+    );
+    await userEvent.tab();
+    await expect(group).toHaveFocus();
+    const slices = Array.from(
+      canvasElement.querySelectorAll('.el-donut-chart__slice'),
+    ) as SVGCircleElement[];
+    const live = canvasElement.querySelector('[aria-live="polite"]');
+    await expect(live).toHaveTextContent('Card, 1,240, 62%. 1 of 4.');
+    await expect(slices[0]).toHaveClass('el-donut-chart__slice--active');
+    await expect(slices[0].style.transform).toContain('translate');
+
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(live).toHaveTextContent('Bank transfer, 460, 23%. 2 of 4.');
+    await expect(slices[0].style.transform).toBe('');
+    await expect(slices[1]).toHaveClass('el-donut-chart__slice--active');
+    const items = canvas.getAllByRole('listitem');
+    await expect(items[1]).toHaveClass('el-donut-chart__item--active');
+
+    await userEvent.keyboard('{End}');
+    await expect(live).toHaveTextContent('Invoice, 90, 4.5%. 4 of 4.');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(live).toHaveTextContent('Card, 1,240, 62%. 1 of 4.');
+    await userEvent.keyboard('{Escape}');
+    await expect(
+      canvasElement.querySelector('.el-donut-chart__slice--active'),
+    ).toBeNull();
+
+    // Hovering a legend row pulls out its slice too.
+    await userEvent.hover(items[2]);
+    await expect(slices[2]).toHaveClass('el-donut-chart__slice--active');
+    await userEvent.unhover(items[2]);
+    await expect(
+      canvasElement.querySelector('.el-donut-chart__slice--active'),
+    ).toBeNull();
+  },
+};
+
+export const GroupSmallSlices: Story = {
+  name: 'Small slices folded into Other',
+  render: () => ({
+    props: { data: methods },
+    moduleMetadata: { imports: [ElDonutChart] },
+    template: `<div style="max-width: 28rem">
+      <el-donut-chart label="Payments by method, sample data" [data]="data"
+        [groupBelow]="0.05" />
+    </div>`,
+  }),
+  play: async ({ canvas }) => {
+    const items = canvas.getAllByRole('listitem');
+    // Gift card (2.5%) and cash (1.5%) are below 5% and fold into one slice.
+    await expect(items).toHaveLength(5);
+    await expect(items[4]).toHaveTextContent('Other');
+    await expect(items[4]).toHaveTextContent('80');
+    await expect(items[4]).toHaveTextContent('4%');
+    await expect(canvas.getByText('2,000')).toBeVisible();
+  },
+};
+
+export const CentreTemplate: Story = {
+  name: 'Centre template',
+  render: () => ({
+    props: { data: payments },
+    moduleMetadata: { imports: [ElDonutChart] },
+    template: `<div style="max-width: 28rem">
+      <el-donut-chart label="Payments by method, March" [data]="data"
+        [hole]="0.65" [centreTemplate]="centre" />
+      <ng-template #centre let-total let-active="active">
+        <strong data-testid="centre">{{ active ? active.percentText : total }}</strong>
+        <small>{{ active ? active.label : 'payments' }}</small>
+      </ng-template>
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByTestId('centre')).toHaveTextContent('2,000');
+    await expect(
+      canvasElement.querySelector('.el-donut-chart__total'),
+    ).toBeNull();
+    const items = canvas.getAllByRole('listitem');
+    await userEvent.hover(items[1]);
+    await expect(canvas.getByTestId('centre')).toHaveTextContent('23%');
+    await userEvent.unhover(items[1]);
+    await expect(canvas.getByTestId('centre')).toHaveTextContent('2,000');
+  },
+};
+
+export const PieNarrow: Story = {
+  name: 'Pie with outside labels at 320 px',
+  render: () => ({
+    props: { data: methods },
+    moduleMetadata: { imports: [ElDonutChart] },
+    template: `<div style="width: 320px">
+      <el-donut-chart label="Payments by method, sample data" [data]="data"
+        [hole]="0" labels="outside" [legend]="false" [groupBelow]="0.05" />
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-donut-chart') as HTMLElement;
+    const hostBox = host.getBoundingClientRect();
+    for (const label of Array.from(
+      canvasElement.querySelectorAll('.el-donut-chart__label'),
+    )) {
+      const box = label.getBoundingClientRect();
+      await expect(box.left).toBeGreaterThanOrEqual(hostBox.left - 1);
+      await expect(box.right).toBeLessThanOrEqual(hostBox.right + 1);
+    }
   },
 };

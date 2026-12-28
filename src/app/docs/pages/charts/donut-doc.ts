@@ -35,7 +35,7 @@ const euroFormat = new Intl.NumberFormat('en-GB', {
     PropsTable,
   ],
   templateUrl: './donut-doc.html',
-  styleUrl: '../page.scss',
+  styleUrls: ['../page.scss', './donut-doc.scss'],
 })
 export class DonutDocPage {
   protected readonly installTab = signal('cli');
@@ -54,6 +54,53 @@ export class DonutDocPage {
     { label: 'Payroll tools', value: 620, color: 'var(--el-color-chart-3)' },
     { label: 'Other', value: 240, color: 'var(--el-color-outline)' },
   ];
+
+  /** Sample data with two small slices. */
+  protected readonly methods: ElDonutSlice[] = [
+    { label: 'Card', value: 920 },
+    { label: 'Bank transfer', value: 480 },
+    { label: 'Wallet', value: 360 },
+    { label: 'Invoice', value: 160 },
+    { label: 'Gift card', value: 50 },
+    { label: 'Cash', value: 30 },
+  ];
+
+  protected readonly pieCode = `<el-donut-chart
+  label="Payments by method, April"
+  labels="outside"
+  [data]="methods"
+  [hole]="0"
+  [legend]="false"
+  [size]="200"
+/>
+
+// methods: ElDonutSlice[] = [
+//   { label: 'Card', value: 920 },
+//   { label: 'Bank transfer', value: 480 },
+//   { label: 'Wallet', value: 360 },
+//   { label: 'Invoice', value: 160 },
+//   { label: 'Gift card', value: 50 },
+//   { label: 'Cash', value: 30 },
+// ];`;
+
+  protected readonly otherCode = `<el-donut-chart
+  label="Payments by method, April"
+  totalLabel="payments"
+  [data]="methods"
+  [groupBelow]="0.05"
+/>`;
+
+  protected readonly centreCode = `<el-donut-chart
+  label="Payments by method, March"
+  [data]="payments"
+  [hole]="0.65"
+  [centreTemplate]="centre"
+/>
+
+<ng-template #centre let-total let-active="active">
+  <strong>{{ active ? active.percentText : total }}</strong>
+  <span>{{ active ? active.label : 'payments' }}</span>
+</ng-template>`;
 
   protected readonly addCode = `npx @ng-elemental/cli add charts/donut`;
 
@@ -138,7 +185,55 @@ ui/charts/donut/donut-chart.scss`;
       type: 'number',
       default: '0.3',
       description:
-        'Width of the ring as a share of the radius, from 0.1 to 0.6.',
+        'Width of the ring as a share of the radius, from 0.1 to 0.6. Ignored when hole is set.',
+    },
+    {
+      name: 'hole',
+      type: 'number | null',
+      default: 'null',
+      description:
+        'Radius of the hole as a share of the radius, from 0 to 0.9. 0 draws a pie. The total shows in the middle only from 0.4 up.',
+    },
+    {
+      name: 'labels',
+      type: "'none' | 'outside'",
+      default: "'none'",
+      description:
+        "'outside' writes each slice's label and share next to it with a leader line. Labels on one side are pushed apart so that small slices keep theirs.",
+    },
+    {
+      name: 'legend',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Shows the legend list. When false it is hidden from sight but still read by screen readers.',
+    },
+    {
+      name: 'groupBelow',
+      type: 'number',
+      default: '0',
+      description:
+        'Slices below this share of the total (0 to 1) are folded into one slice, last, when there are at least two of them. 0 keeps every slice.',
+    },
+    {
+      name: 'otherLabel',
+      type: 'string',
+      default: "'Other'",
+      description: 'Label of the folded slice.',
+    },
+    {
+      name: 'centreTemplate',
+      type: 'TemplateRef<ElDonutCentreContext> | null',
+      default: 'null',
+      description:
+        'Replaces the total in the middle. Context: the formatted total as $implicit, total, and active (label, value, share, valueText, percentText of the slice under the pointer or focus, or null).',
+    },
+    {
+      name: 'activeIndex',
+      type: 'number | null',
+      default: 'null',
+      description:
+        'Two-way. The slice that is pulled out: set by hovering a slice or a legend row, or by the arrow keys.',
     },
     {
       name: 'valueFormat',

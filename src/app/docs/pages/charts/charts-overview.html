@@ -50,6 +50,14 @@
               @case ('charts/gauge') {
                 <el-gauge label="Storage used" [value]="72" [valueFormat]="percent" [size]="160" />
               }
+              @case ('charts/radial-bar') {
+                <el-radial-bar-chart
+                  label="Quarter targets, sample data"
+                  [data]="targets"
+                  [legend]="false"
+                  [size]="96"
+                />
+              }
             }
           </div>
           <a class="docs-charts__link" [routerLink]="chart.path">{{ chart.label }}</a>

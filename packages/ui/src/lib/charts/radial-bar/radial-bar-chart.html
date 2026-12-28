@@ -1,0 +1,90 @@
+<div
+  class="el-radial-bar-chart__ring"
+  [class.el-radial-bar-chart__ring--has-active]="activeIndex() !== null"
+  [style.inline-size.px]="size()"
+  [attr.tabindex]="bars().length ? 0 : null"
+  [attr.role]="bars().length ? 'group' : null"
+  [attr.aria-label]="bars().length ? label() : null"
+  [attr.aria-describedby]="bars().length ? hintId : null"
+  (focus)="onFocus()"
+  (blur)="onBlur()"
+  (keydown)="onKeydown($event)"
+  (pointerleave)="onLeave()"
+>
+  <svg
+    class="el-radial-bar-chart__svg"
+    viewBox="0 0 100 100"
+    aria-hidden="true"
+    focusable="false"
+  >
+    @for (bar of bars(); track $index; let i = $index) {
+    <g
+      class="el-radial-bar-chart__bar"
+      [class.el-radial-bar-chart__bar--active]="i === activeIndex()"
+      (pointerenter)="onEnter(i)"
+    >
+      <circle
+        class="el-radial-bar-chart__track"
+        cx="50"
+        cy="50"
+        [attr.r]="bar.r"
+        [attr.stroke-width]="strokeWidth()"
+      />
+      @if (bar.dash) {
+      <circle
+        class="el-radial-bar-chart__fill"
+        cx="50"
+        cy="50"
+        pathLength="100"
+        [attr.r]="bar.r"
+        [attr.stroke-width]="strokeWidth()"
+        [attr.stroke-dasharray]="bar.dash"
+        [attr.stroke-dashoffset]="bar.offset"
+        [style.stroke]="bar.color"
+      />
+      }
+    </g>
+    }
+  </svg>
+  @if (bars().length && (centreText() || centreLabel())) {
+  <div class="el-radial-bar-chart__centre">
+    @if (centreText()) {
+    <span class="el-radial-bar-chart__value">{{ centreText() }}</span>
+    } @if (centreLabel()) {
+    <span class="el-radial-bar-chart__centre-label">{{ centreLabel() }}</span>
+    }
+  </div>
+  }
+</div>
+@if (bars().length) {
+<ul
+  class="el-radial-bar-chart__legend"
+  [class.el-radial-bar-chart__legend--hidden]="!legend()"
+  [attr.aria-label]="label()"
+>
+  @for (bar of bars(); track $index; let i = $index) {
+  <li
+    class="el-radial-bar-chart__item"
+    [class.el-radial-bar-chart__item--active]="i === activeIndex()"
+    (pointerenter)="onEnter(i)"
+    (pointerleave)="onLeave()"
+  >
+    <span
+      class="el-radial-bar-chart__marker"
+      [style.background]="bar.color"
+      aria-hidden="true"
+    ></span>
+    <span class="el-radial-bar-chart__name">{{ bar.label }}</span>
+    <span class="el-radial-bar-chart__amount">{{ bar.valueText }}</span>
+  </li>
+  }
+</ul>
+<span class="el-radial-bar-chart__sr-only" [id]="hintId"
+  >Arrow keys move between bars.</span
+>
+<span class="el-radial-bar-chart__sr-only" aria-live="polite">{{
+  announcement()
+}}</span>
+} @else {
+<p class="el-radial-bar-chart__empty">No data</p>
+}
