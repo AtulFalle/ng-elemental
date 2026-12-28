@@ -158,6 +158,13 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
       description:
         'Shows the table on screen. Hidden, it is still read by screen readers.',
     },
+    {
+      name: 'references',
+      type: 'string[][]',
+      default: '[]',
+      description:
+        'Reference lines, bands and events as cells (label, type, value), listed in a second table captioned "<caption>: references".',
+    },
   ];
 
   protected readonly scaleFunctions: PropDefinition[] = [

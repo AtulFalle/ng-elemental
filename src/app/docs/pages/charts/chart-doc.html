@@ -395,6 +395,46 @@
   </section>
 
   <section>
+    <h2 id="references">A target, an expected range and a release</h2>
+    <p class="docs-page__section-lead">
+      <code>references</code> marks values on the chart: a
+      <code>line</code> at a target, a <code>band</code> between two values,
+      and a <code>marker</code> at a category or date for an event. Bands sit
+      behind the series; lines and markers in front. Each takes a colour role
+      (<code>neutral</code>, <code>success</code>, <code>warning</code>,
+      <code>error</code>, <code>info</code>), and lines are dashed unless
+      <code>style</code> is <code>solid</code>. A target above the data
+      widens the axis so it stays in view. The labels are listed in the data
+      table and read with the chart's description. The figures are sample
+      data.
+    </p>
+    <app-docs-example [code]="referencesCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="line"
+          curve="monotone"
+          label="Monthly recurring revenue, 2026"
+          [data]="recurring"
+          [series]="recurringSeries"
+          xKey="month"
+          xLabel="Month"
+          [valueFormat]="euro"
+          [references]="revenueReferences"
+          showTable
+        />
+      </div>
+    </app-docs-example>
+    <p>
+      With <code>axis: 'x'</code> a line or band uses the categories, or dates
+      on a time axis, and a band covers whole categories. With
+      <code>axis: 'y2'</code> it uses the right axis. On horizontal bars the
+      directions swap: value lines run down the plot. A reference outside a
+      set <code>yMin</code> or <code>yMax</code>, or a date outside the data,
+      is not drawn but stays in the table and the description.
+    </p>
+  </section>
+
+  <section>
     <h2 id="time-axis">Response time per minute, on a time axis</h2>
     <p class="docs-page__section-lead">
       With <code>xType="time"</code>, <code>xKey</code> holds a
@@ -576,6 +616,14 @@
         every series colour.
       </li>
       <li>
+        References are drawn in the hidden SVG; their labels are
+        <code>aria-hidden</code>. They are read after the key hint through
+        <code>aria-describedby</code>, "References: Target €60k, line at
+        €60,000; Expected range, band from €30,000 to €45,000; v2.0 released,
+        event at Apr.", and listed in a second table with their type and
+        value. Colour is never the only cue: every reference has a label.
+      </li>
+      <li>
         The tooltip fades in over 150 ms, and bars dimmed by
         <code>activeIndex</code> fade over the same time. With
         <code>prefers-reduced-motion: reduce</code> both change at once.
@@ -637,6 +685,12 @@
       <li>
         Tooltip: <code>--el-color-surface</code>, <code>--el-shadow-1</code>,
         <code>--el-radius-sm</code>; hover band <code>--el-color-hover</code>
+      </li>
+      <li>
+        References: <code>--el-color-on-surface-variant</code> (neutral; its
+        event tag uses <code>--el-color-on-surface</code>),
+        <code>--el-color-success</code>, <code>--el-color-warning</code>,
+        <code>--el-color-error</code>, <code>--el-color-info</code>
       </li>
       <li>
         Dot outline: <code>--el-color-surface</code>; point labels:

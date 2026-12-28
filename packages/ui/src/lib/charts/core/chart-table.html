@@ -29,3 +29,26 @@
     }
   </tbody>
 </table>
+@if (references().length > 0) {
+<table class="el-chart-table__table el-chart-table__table--references">
+  <caption class="el-chart-table__caption">
+    {{ caption() }}: references
+  </caption>
+  <thead>
+    <tr>
+      <th class="el-chart-table__cell" scope="col">Reference</th>
+      <th class="el-chart-table__cell" scope="col">Type</th>
+      <th class="el-chart-table__cell" scope="col">Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of references(); track $index) {
+    <tr>
+      <th class="el-chart-table__cell" scope="row">{{ row[0] }}</th>
+      <td class="el-chart-table__cell">{{ row[1] }}</td>
+      <td class="el-chart-table__cell">{{ row[2] }}</td>
+    </tr>
+    }
+  </tbody>
+</table>
+}

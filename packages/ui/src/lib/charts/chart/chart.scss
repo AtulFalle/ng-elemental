@@ -347,6 +347,73 @@
     }
   }
 
+  // Reference lines, bands and event markers take a colour role of the theme.
+  &__reference {
+    &--neutral {
+      --el-chart-reference: var(--el-color-on-surface-variant);
+      --el-chart-reference-tag: var(--el-color-on-surface);
+    }
+
+    &--success {
+      --el-chart-reference: var(--el-color-success);
+    }
+
+    &--error {
+      --el-chart-reference: var(--el-color-error);
+    }
+
+    &--warning {
+      --el-chart-reference: var(--el-color-warning);
+    }
+
+    &--info {
+      --el-chart-reference: var(--el-color-info);
+    }
+  }
+
+  &__reference-band {
+    fill: var(--el-chart-reference);
+    fill-opacity: 0.12;
+  }
+
+  &__reference-line {
+    stroke: var(--el-chart-reference);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+
+    &--dashed {
+      stroke-dasharray: 6 4;
+    }
+
+    &--marker {
+      stroke-width: var(--el-border-width);
+      shape-rendering: crispedges;
+    }
+  }
+
+  &__reference-label {
+    position: absolute;
+    padding-inline: 0.25rem;
+    border-radius: var(--el-radius-xs);
+    background: color-mix(in srgb, var(--el-color-surface) 88%, transparent);
+    color: var(--el-chart-reference);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 18px;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    // An event's label sits on a tag in the role colour.
+    &--tag {
+      padding-inline: 0.5rem;
+      border-radius: var(--el-radius-full);
+      background: var(--el-chart-reference-tag, var(--el-chart-reference));
+      color: var(--el-color-surface);
+    }
+  }
+
   &__empty {
     display: grid;
     place-items: center;
