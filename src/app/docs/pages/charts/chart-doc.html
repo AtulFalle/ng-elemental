@@ -173,6 +173,92 @@
   </section>
 
   <section>
+    <h2 id="curves-and-labels">Active users, smooth and labelled</h2>
+    <p class="docs-page__section-lead">
+      <code>curve="monotone"</code> draws a smooth line that never goes above or
+      below a point, so it shows no peak the data does not have.
+      <code>dots="all"</code> marks every point and <code>pointLabels</code>
+      writes the values; a label that would overlap another is left out, the
+      last and first first to stay. <code>curve="step"</code> holds each value
+      until halfway to the next, for prices or plan limits that change at a point.
+    </p>
+    <app-docs-example [code]="curveCode">
+      <div class="docs-page__full" style="display: grid; gap: var(--el-space-6)">
+        <el-chart
+          type="line"
+          curve="monotone"
+          dots="all"
+          pointLabels
+          label="Active users per month, thousands"
+          [data]="activeUsers"
+          [series]="users"
+          xKey="month"
+          xLabel="Month"
+          [height]="200"
+        />
+        <el-chart
+          type="line"
+          curve="step"
+          label="Seats included in the plan per month"
+          [data]="seats"
+          [series]="seatSeries"
+          xKey="month"
+          xLabel="Month"
+          [height]="160"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="gradient">A fill that fades</h2>
+    <p class="docs-page__section-lead">
+      <code>fill="gradient"</code> fades each area towards the bottom.
+      <code>fill="none"</code> keeps the line and leaves the area out.
+    </p>
+    <app-docs-example [code]="gradientCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="area"
+          curve="monotone"
+          fill="gradient"
+          dots="last"
+          label="Active users per month, thousands"
+          [data]="activeUsers"
+          [series]="users"
+          xKey="month"
+          xLabel="Month"
+          [height]="200"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="expand">Each month's share, to 100%</h2>
+    <p class="docs-page__section-lead">
+      <code>stacked="expand"</code> stacks every row's shares, so each stack
+      reaches 100% and the y axis reads in percent. The tooltip gives the value
+      and its share, "Desktop 620 (62%)"; the table keeps the values. It works
+      for areas and bars.
+    </p>
+    <app-docs-example [code]="expandCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="area"
+          stacked="expand"
+          label="Visits by device, share per month"
+          [data]="devices"
+          [series]="deviceSeries"
+          xKey="month"
+          xLabel="Month"
+          [height]="200"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="time-axis">Response time per minute, on a time axis</h2>
     <p class="docs-page__section-lead">
       With <code>xType="time"</code>, <code>xKey</code> holds a
@@ -224,7 +310,8 @@
     <p class="docs-page__section-lead">
       <code>null</code> leaves a gap in the line instead of drawing a slope that
       did not happen. The table says "No value". <code>showTable</code> shows
-      the table to everyone.
+      the table to everyone. Where joining the points either side reads better,
+      set <code>gaps="connect"</code>.
     </p>
     <app-docs-example [code]="missingCode">
       <div class="docs-page__full">
@@ -301,6 +388,12 @@
         follow the screen.
       </li>
       <li>
+        Dots and point labels are <code>aria-hidden</code>: the announcements
+        and the table carry the same values. With
+        <code>stacked="expand"</code> the announcement gives each value and its
+        share, "Desktop 620 (62%)".
+      </li>
+      <li>
         The tooltip fades in over 150 ms. With
         <code>prefers-reduced-motion: reduce</code> it appears at once.
       </li>
@@ -344,6 +437,10 @@
       <li>
         Tooltip: <code>--el-color-surface</code>, <code>--el-shadow-1</code>,
         <code>--el-radius-sm</code>; hover band <code>--el-color-hover</code>
+      </li>
+      <li>
+        Dot outline: <code>--el-color-surface</code>; point labels:
+        <code>--el-color-on-surface</code>
       </li>
       <li>
         Focus ring: <code>--el-color-primary</code>,

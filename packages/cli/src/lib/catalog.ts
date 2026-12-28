@@ -694,8 +694,8 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Chart',
     description:
-      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side or stacked; a time axis with round dates; stays smooth with 1,000 points. Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8.',
-    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'area chart', 'stacked bar', 'time series', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
+      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side, stacked, or stacked to 100% (stacked="expand", percent axis); a time axis with round dates; stays smooth with 1,000 points. Lines and areas take curve (linear, monotone without overshoot, step, step-before, step-after), dots (hover, all, last, none), pointLabels that leave out labels that would overlap, fill (solid, gradient, none) and gaps (gap or connect). Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8.',
+    keywords: ['chart', 'charts', 'graph', 'bar chart', 'line chart', 'area chart', 'stacked bar', '100% stacked', 'smooth line', 'step chart', 'time series', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
     selectors: ['el-chart'],
     classNames: ['ElChart'],
     usage: `<el-chart

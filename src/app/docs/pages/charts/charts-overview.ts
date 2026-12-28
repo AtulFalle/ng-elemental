@@ -189,25 +189,32 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
         'The slot under a pointer position, clamped to the first and last.',
     },
     {
-      name: 'linePath(points) / barPath(x, width, base, value, radius?)',
+      name: 'linePath(points, curve?, gaps?) / barPath(x, width, base, value, radius?)',
       type: 'string',
-      default: 'radius 4',
+      default: "curve 'linear', gaps 'gap', radius 4",
       description:
-        'SVG path data. A null point breaks the line; a bar is rounded at the end away from the base.',
+        "SVG path data. curve is 'linear', 'monotone' (smooth, never past a point) or a step; a null point breaks the line unless gaps is 'connect'. A bar is rounded at the end away from the base.",
     },
     {
-      name: 'areaPath(top, bottom)',
+      name: 'areaPath(top, bottom, curve?, gaps?)',
       type: 'string',
-      default: '',
+      default: "curve 'linear', gaps 'gap'",
       description:
-        'SVG path of the area between two lines of points. A null in either breaks the area.',
+        'SVG path of the area between two lines of points, both edges drawn with curve. A null in either breaks the area unless gaps is connect.',
     },
     {
-      name: 'stackValues(rows, keys) / stackExtent(stacks)',
+      name: 'stackValues(rows, keys, expand?) / stackExtent(stacks)',
       type: '[number, number] | null',
-      default: '',
+      default: 'expand false',
       description:
-        'Start and end of each value in its stack, positives up and negatives down from 0, and the range all stacks cover.',
+        "Start and end of each value in its stack, positives up and negatives down from 0, and the range all stacks cover. With expand, values are each row's shares, so stacks reach 1.",
+    },
+    {
+      name: 'placeLabels(candidates, width, options?)',
+      type: 'ElChartPlacedLabel[]',
+      default: 'charWidth 7.5, lineHeight 16',
+      description:
+        'The value labels that fit without overlapping, highest priority first, each above its point or below it near the top.',
     },
     {
       name: 'timeTicks(start, end, count?)',
