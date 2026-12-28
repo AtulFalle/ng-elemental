@@ -1,0 +1,63 @@
+<span class="el-trace-step__marker" aria-hidden="true">
+  @switch (status()) {
+  @case ('running') {
+  <el-loader class="el-trace-step__loader" size="sm" decorative />
+  }
+  @case ('done') {
+  <el-icon class="el-trace-step__status-icon" [icon]="checkIcon" size="sm" />
+  }
+  @case ('error') {
+  <el-icon class="el-trace-step__status-icon" [icon]="errorIcon" size="sm" />
+  }
+  @default {
+  <span class="el-trace-step__dot"></span>
+  }
+  }
+</span>
+<div class="el-trace-step__main">
+  <div class="el-trace-step__head">
+    @if (icon()) {
+    <el-icon class="el-trace-step__icon" [icon]="icon()" size="sm" />
+    }
+    @if (detail()) {
+    <button
+      type="button"
+      class="el-trace-step__toggle"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="open() ? detailId : null"
+      (click)="toggle()"
+    >
+      <ng-container [ngTemplateOutlet]="labelTpl" />
+      <el-icon class="el-trace-step__chevron" [icon]="chevronIcon" size="sm" />
+    </button>
+    } @else {
+    <span class="el-trace-step__text"
+      ><ng-container [ngTemplateOutlet]="labelTpl"
+    /></span>
+    }
+    @if (status() === 'running' || status() === 'error') {
+    <span class="el-trace-step__state" aria-hidden="true">{{ statusText() }}</span>
+    }
+    <span class="el-trace-step__actions"><ng-content /></span>
+    @if (durationText()) {
+    <span class="el-trace-step__duration">{{ durationText() }}</span>
+    }
+  </div>
+  @if (description()) {
+  <p class="el-trace-step__description">{{ description() }}</p>
+  }
+  @if (open()) { @if (detail(); as detail) {
+  <div class="el-trace-step__detail" [id]="detailId">
+    <ng-container [ngTemplateOutlet]="detail.template" />
+  </div>
+  } }
+</div>
+
+<ng-template #labelTpl>
+  @if (status() === 'running') {
+  <el-shiny-text class="el-trace-step__label">{{ label() }}</el-shiny-text>
+  } @else {
+  <span class="el-trace-step__label">{{ label() }}</span>
+  }
+  <span class="el-trace-step__sr-only">, {{ statusText() }}</span>
+</ng-template>

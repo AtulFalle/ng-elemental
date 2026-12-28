@@ -1,0 +1,174 @@
+// The marker column holds the status and a line down to the next step.
+:host {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  column-gap: var(--el-space-3);
+  min-width: 0;
+  padding-block-end: var(--el-space-3);
+
+  &::before {
+    position: absolute;
+    inset-block: 1.5rem 0.25rem;
+    inset-inline-start: calc(0.625rem - var(--el-border-width) / 2);
+    border-inline-start: var(--el-border-width) solid
+      var(--el-color-outline-variant);
+    content: '';
+  }
+
+  &:last-child {
+    padding-block-end: 0;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.el-trace-step {
+  &__marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin-block-start: 0.125rem;
+    border-radius: 50%;
+    color: var(--el-color-on-surface-variant);
+
+    :host(.el-trace-step--done) & {
+      color: var(--el-color-success);
+    }
+
+    :host(.el-trace-step--error) & {
+      background: var(--el-color-error-container);
+      color: var(--el-color-error);
+    }
+  }
+
+  &__dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: var(--el-border-width-thick) solid var(--el-color-outline);
+    border-radius: 50%;
+  }
+
+  &__main {
+    min-width: 0;
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--el-space-1) var(--el-space-2);
+    align-items: center;
+    min-height: 1.5rem;
+  }
+
+  &__icon {
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__toggle {
+    display: inline-flex;
+    gap: var(--el-space-1);
+    align-items: center;
+    min-width: 0;
+    margin: calc(var(--el-space-1) * -1) calc(var(--el-space-2) * -1);
+    padding: var(--el-space-1) var(--el-space-2);
+    border: 0;
+    border-radius: var(--el-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: var(--el-border-width);
+    }
+  }
+
+  &__text {
+    min-width: 0;
+  }
+
+  &__label {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+
+    :host(.el-trace-step--pending) & {
+      color: var(--el-color-on-surface-variant);
+      font-weight: 400;
+    }
+  }
+
+  &__chevron {
+    flex: none;
+    color: var(--el-color-on-surface-variant);
+    transform: rotate(-90deg);
+    transition: transform calc(var(--el-duration-fast) * var(--el-motion-scale, 1))
+      var(--el-ease-standard);
+
+    &:dir(rtl) {
+      transform: rotate(90deg);
+    }
+
+    :host(.el-trace-step--open) & {
+      transform: none;
+    }
+  }
+
+  &__actions {
+    display: inline-flex;
+    gap: var(--el-space-2);
+    align-items: center;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__state {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.75rem;
+
+    :host(.el-trace-step--error) & {
+      color: var(--el-color-error);
+      font-weight: 500;
+    }
+  }
+
+  &__duration {
+    margin-inline-start: auto;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__description {
+    margin: var(--el-space-1) 0 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  &__detail {
+    margin-block-start: var(--el-space-2);
+    min-width: 0;
+  }
+
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
