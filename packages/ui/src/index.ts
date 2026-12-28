@@ -136,6 +136,18 @@ export {
   type ElRatingSize,
 } from './lib/rating/rating';
 export {
+  ElQuestionnaire,
+  elQuestionAnswered,
+  elQuestionnaireProgress,
+  type ElQuestion,
+  type ElQuestionAnswer,
+  type ElQuestionnaireAnswerEvent,
+  type ElQuestionnaireError,
+  type ElQuestionnaireLayout,
+  type ElQuestionnaireValue,
+  type ElQuestionOption,
+} from './lib/questionnaire/questionnaire';
+export {
   ElRadio,
   ElRadioGroup,
   type ElRadioLabelPosition,

@@ -142,6 +142,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/slide-toggle-doc').then((m) => m.SlideToggleDocPage),
       },
       {
+        path: 'components/questionnaire',
+        loadComponent: () =>
+          import('./docs/pages/questionnaire-doc').then((m) => m.QuestionnaireDocPage),
+      },
+      {
         path: 'components/rating',
         loadComponent: () =>
           import('./docs/pages/rating-doc').then((m) => m.RatingDocPage),
