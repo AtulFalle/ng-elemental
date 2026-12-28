@@ -1017,7 +1017,9 @@ export class ElChart {
     }
     const width = this.width();
     if (this.horizontal()) {
-      // Beside the row's end of the plot, below the row in the top half and above it in the bottom half.
+      // At the end of the plot, below the row in the top half and above it in
+      // the bottom half. It may reach over the category names on a narrow
+      // screen rather than wrap inside a word.
       const below = band.centre <= this.height() / 2;
       return {
         start: null,

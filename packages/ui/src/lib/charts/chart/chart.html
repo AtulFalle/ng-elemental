@@ -212,9 +212,11 @@
       [heading]="categories()[active() ?? 0]"
       [rows]="tooltipRows()"
       [style.max-width]="
-        place.room === null
-          ? null
-          : 'min(16rem, calc(' + place.room + 'px - 1rem))'
+        horizontal()
+          ? 'none'
+          : place.room === null
+            ? null
+            : 'min(16rem, calc(' + place.room + 'px - 1rem))'
       "
       [style.inset-inline-start]="
         place.start === null ? null : 'calc(' + place.start + '% + 0.5rem)'

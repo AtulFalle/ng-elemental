@@ -1185,7 +1185,7 @@ export const ActiveIndex: Story = {
 export const HorizontalRightToLeft: Story = {
   name: 'Horizontal bars, right to left, narrow',
   render: () => ({
-    props: { data: regions, series: revenue, euroShort },
+    props: { data: regions, series: [{ key: 'revenue', label: 'الإيرادات السنوية' }], euroShort },
     moduleMetadata: { imports: [ElChart] },
     template: `<div dir="rtl" style="width: 320px">
       <el-chart label="الإيرادات حسب المنطقة" [data]="data" [series]="series"
@@ -1193,9 +1193,14 @@ export const HorizontalRightToLeft: Story = {
         valueLabels="outside" [valueFormat]="euroShort" />
     </div>`,
   }),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, userEvent }) => {
     const chart = canvasElement.querySelector('el-chart') as HTMLElement;
     await expect(chart.scrollWidth).toBeLessThanOrEqual(chart.clientWidth + 1);
+    // On a narrow plot the tooltip keeps each word on one line.
+    await userEvent.tab();
+    const row = canvasElement.querySelector('.el-chart-tooltip__row') as HTMLElement;
+    await expect(row.getBoundingClientRect().height).toBeLessThan(28);
+    await userEvent.tab();
     const name = canvasElement
       .querySelector('.el-chart__y-label--category')
       ?.getBoundingClientRect();
