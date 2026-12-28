@@ -1,0 +1,16 @@
+<el-collapsible [open]="open()" (openChange)="onOpenChange($event)">
+  <button type="button" class="el-reasoning__trigger" elCollapsibleTrigger>
+    @if (streaming()) {
+    <el-shiny-text class="el-reasoning__title" thinking>{{ title() }}</el-shiny-text>
+    } @else {
+    <span class="el-reasoning__title">{{ title() }}</span>
+    }
+    <el-icon class="el-reasoning__chevron" [icon]="chevronIcon" size="sm" />
+  </button>
+  <el-collapsible-content>
+    <div class="el-reasoning__content" [attr.aria-busy]="streaming() || null">
+      <ng-content />
+    </div>
+  </el-collapsible-content>
+</el-collapsible>
+<span class="el-reasoning__live" aria-live="polite">{{ announcement() }}</span>
