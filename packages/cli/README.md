@@ -141,6 +141,8 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `theme` | — | `ElThemeService` (+ `tokens.scss`) |
 | `font-inter` | — | — (`inter.scss`, one Inter woff2, `OFL.txt`) |
 | `button` | `el-button` | `ElButton` |
+| `button-group` | `el-button-group` | `ElButtonGroup` |
+| `toggle` | `el-toggle`, `el-toggle-group` | `ElToggle`, `ElToggleGroup` |
 | `label` | `el-label` | `ElLabel` |
 | `form-error` | `el-form-error` | `ElFormError` |
 | `field` | `el-field`, `el-fieldset` | `ElField`, `ElFieldset` |
@@ -163,11 +165,15 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `filter-bar` | `el-filter-bar` | `ElFilterBar` |
 | `badge` | `el-badge` | `ElBadge` |
 | `progress` | `el-progress`, `el-progress-circle` | `ElProgress`, `ElProgressCircle` |
+| `loader` | `el-loader` | `ElLoader` |
 | `slider` | `el-slider` | `ElSlider` |
 | `carousel` | `el-carousel`, `el-carousel-slide` | `ElCarousel`, `ElCarouselSlide` |
 | `avatar` | `el-avatar` | `ElAvatar` |
+| `initials` | `elInitials` (pipe) | `ElInitialsPipe` |
+| `user-profile` | `el-user-profile` | `ElUserProfile` |
 | `key-value` | `el-key-value`, `el-key-value-item` | `ElKeyValue`, `ElKeyValueItem` |
 | `code-block` | `el-code-block` | `ElCodeBlock` |
+| `markdown` | `el-markdown` | `ElMarkdown` |
 | `card` | `el-card` | `ElCard` |
 | `stat` | `el-stat` | `ElStat` |
 | `chart` | `el-chart`, `el-chart-legend`, `el-chart-tooltip`, `el-chart-table`, `el-sparkline`, `el-donut-chart`, `el-gauge` | `ElChart`, `ElChartLegend`, `ElChartTooltip`, `ElChartTable`, `ElSparkline`, `ElDonutChart`, `ElGauge` |
@@ -189,6 +195,9 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `image` | `el-image` | `ElImage` |
 | `file-upload` | `el-file-upload` | `ElFileUpload` |
 | `chat` | `el-chat-list`, `el-chat-message`, `[elChatMessageAvatar]`, `[elChatMessageActions]`, `el-chat-input`, `[elChatInputAttachments]`, `[elChatInputActions]` | `ElChatList`, `ElChatMessage`, `ElChatMessageAvatar`, `ElChatMessageActions`, `ElChatInput`, `ElChatInputAttachments`, `ElChatInputActions` |
+| `trace` | `el-trace`, `el-trace-step`, `ng-template[elTraceStepDetail]` | `ElTrace`, `ElTraceStep`, `ElTraceStepDetail` |
+| `reasoning` | `el-reasoning` | `ElReasoning` |
+| `tool-call` | `el-tool-call`, `[elToolCallInput]`, `[elToolCallOutput]` | `ElToolCall`, `ElToolCallInput`, `ElToolCallOutput` |
 | `icon` | `el-icon` | `ElIcon` |
 | `overlay` | — (base class and functions; added with dialog, sheet and drawer) | `ElEdgePanel`, `elLockScroll`, `elUnlockScroll` |
 | `motion` | — (services and functions) | `ElMotion`, `provideElMotion`, `elInViewport`, `elRafLoop`, `splitText`, `elSelectionIndicator` |
@@ -227,6 +236,7 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `command` | `el-command`, `el-command-group`, `el-command-item` | `ElCommand`, `ElCommandGroup`, `ElCommandItem` |
 | `popover` | `el-popover`, `el-popover-panel` | `ElPopover`, `ElPopoverPanel`, `ElPopoverTrigger` |
 | `hover-card` | `[elHoverCard]` | `ElHoverCard` |
+| `tour` | `el-tour`, `el-tour-step`, `[elTourTarget]` | `ElTour`, `ElTourStep`, `ElTourTarget` |
 | `dialog` | `el-dialog` | `ElDialog`, `ElDialogClose`, `ElDialogService` |
 | `confirm` | `el-confirm-dialog` | `ElConfirmService`, `ElConfirmDialog` |
 | `sheet` | `el-sheet` | `ElSheet`, `ElSheetClose`, `ElSheetService` |
@@ -236,6 +246,24 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `snackbar` | `el-snackbar` | `ElSnackbar`, `ElSnackbarService` |
 | `empty-state` | `el-empty-state` | `ElEmptyState` |
 | `segmented-button` | `el-segmented-button`, `el-segmented-button-item` | `ElSegmentedButton`, `ElSegmentedButtonItem` |
+
+### Blocks
+
+Whole page parts, added with `add block/<name>` and copied to `<componentsDir>/block/<name>/`.
+
+| Name | Selector | Class |
+| --- | --- | --- |
+| `block/not-found` | `el-not-found-block` | `ElNotFoundBlock` |
+| `block/sign-in` | `el-sign-in-block` | `ElSignInBlock` |
+| `block/sign-up` | `el-sign-up-block` | `ElSignUpBlock` |
+| `block/reset-password` | `el-reset-password-block` | `ElResetPasswordBlock` |
+| `block/two-factor` | `el-two-factor-block` | `ElTwoFactorBlock` |
+| `block/sidebar-shell` | `el-sidebar-shell-block` | `ElSidebarShellBlock` |
+| `block/top-nav-shell` | `el-top-nav-shell-block` | `ElTopNavShellBlock` |
+| `block/dashboard` | `el-dashboard-block` | `ElDashboardBlock` |
+| `block/settings` | `el-settings-block` | `ElSettingsBlock` |
+| `block/billing` | `el-billing-block` | `ElBillingBlock` |
+| `block/team-members` | `el-team-members-block` | `ElTeamMembersBlock` |
 
 ## Requirements
 
