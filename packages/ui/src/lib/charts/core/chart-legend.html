@@ -1,6 +1,30 @@
 <ul class="el-chart-legend__list" [attr.aria-label]="ariaLabel()">
-  @for (item of items(); track item.label) {
-  <li class="el-chart-legend__item">
+  @for (item of items(); track item.label; let i = $index) {
+  <li
+    class="el-chart-legend__item"
+    [class.el-chart-legend__item--hidden]="item.hidden"
+    (pointerenter)="itemHover.emit(i)"
+    (pointerleave)="itemHover.emit(null)"
+  >
+    @if (toggleable()) {
+    <button
+      type="button"
+      class="el-chart-legend__toggle"
+      [attr.aria-pressed]="!item.hidden"
+      (click)="itemToggle.emit(i)"
+      (focus)="itemHover.emit(i)"
+      (blur)="itemHover.emit(null)"
+    >
+      <span
+        class="el-chart-legend__marker"
+        [class.el-chart-legend__marker--line]="(item.marker ?? marker()) === 'line'"
+        [style.background]="item.hidden ? null : item.color"
+        [style.border-color]="item.color"
+        aria-hidden="true"
+      ></span>
+      {{ item.label }}
+    </button>
+    } @else {
     <span
       class="el-chart-legend__marker"
       [class.el-chart-legend__marker--line]="(item.marker ?? marker()) === 'line'"
@@ -8,6 +32,7 @@
       aria-hidden="true"
     ></span>
     {{ item.label }}
+    }
   </li>
   }
 </ul>

@@ -165,6 +165,15 @@
     fill: var(--el-color-hover);
   }
 
+  &__series {
+    transition: opacity calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
+
+    &--dim {
+      opacity: 0.35;
+    }
+  }
+
   &__bar {
     transition: opacity calc(var(--el-duration-fast) * var(--el-motion-scale))
       var(--el-ease-standard);

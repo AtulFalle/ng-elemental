@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import {
   ElChart,
   type ElChartDatum,
+  type ElChartPointEvent,
   type ElChartSeries,
 } from '@ng-elemental/ui/charts/chart/chart';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -50,6 +51,23 @@ const euroShortFormat = new Intl.NumberFormat('en-GB', {
 })
 export class ChartDocPage {
   protected readonly installTab = signal('cli');
+
+  protected readonly hidden = signal<readonly string[]>([]);
+  protected readonly picked = signal<ElChartPointEvent | null>(null);
+
+  protected readonly interactionCode = `<el-chart
+  label="Paid and overdue invoices, January to June"
+  [data]="invoices"
+  [series]="[
+    { key: 'paid', label: 'Paid' },
+    { key: 'overdue', label: 'Overdue' },
+  ]"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+  [(hiddenSeries)]="hidden"
+  (pointClick)="picked.set($event)"
+/>`;
 
   protected readonly euro = (value: number) => euroFormat.format(value);
 
@@ -564,6 +582,20 @@ ui/charts/chart/chart.scss`;
       type: 'number | undefined',
       default: 'undefined',
       description: 'Bars only. Emphasises the bars of the row at this index and dims the others.',
+    },
+    {
+      name: 'hiddenSeries',
+      type: 'readonly string[] (model)',
+      default: '[]',
+      description:
+        'Keys of the series that are switched off. The legend buttons change it. Hidden series are left out of the plot, tooltip, table and announcements, and the y axes rescale.',
+    },
+    {
+      name: 'legendToggle',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Makes legend items buttons with aria-pressed that switch their series on and off. Set false for a plain list.',
     },
     {
       name: 'y2Min / y2Max',
