@@ -7,7 +7,7 @@ describe('add chart e2e', () => {
     await withCliConsumer(async ({ tmp, runCli }) => {
       const output = runCli('add', 'chart');
       expect(output).toContain(
-        'chart is now charts/chart. Installing charts/core and charts/chart.',
+        'chart is now charts/chart. Installing charts/core, motion and charts/chart.',
       );
       expect(output).toContain('charts/sparkline');
 
