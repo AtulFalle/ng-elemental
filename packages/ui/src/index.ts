@@ -411,6 +411,14 @@ export {
   formatTraceDuration,
 } from './lib/trace/trace-step';
 export {
+  ElToolCall,
+  ElToolCallInput,
+  ElToolCallOutput,
+  EL_TOOL_CALL_STATE_LABELS,
+  type ElToolCallState,
+  type ElToolCallStateLabels,
+} from './lib/tool-call/tool-call';
+export {
   ElSortableList,
   ElSortableItem,
   ElSortableGroup,

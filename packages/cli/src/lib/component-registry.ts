@@ -387,6 +387,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['trace', 'trace-step', 'trace.token'],
   },
   {
+    name: 'tool-call',
+    assetGlobs: ['tool-call.{ts,html,scss}'],
+    requiredBasenames: ['tool-call'],
+  },
+  {
     name: 'infinite-scroll',
     assetGlobs: ['infinite-scroll.ts'],
     requiredBasenames: ['infinite-scroll'],
