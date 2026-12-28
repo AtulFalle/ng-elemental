@@ -3,9 +3,10 @@
     <app-site-brand />
     <nav class="landing-nav__links" aria-label="Site">
       <a routerLink="/docs" class="landing-nav__link">Docs</a>
-      <a routerLink="/docs/components/button" class="landing-nav__link"
+      <a routerLink="/docs" fragment="components" class="landing-nav__link"
         >Components</a
       >
+      <a routerLink="/docs/blocks" class="landing-nav__link">Blocks</a>
       <a
         href="https://github.com/AtulFalle/ng-elemental"
         target="_blank"
@@ -24,144 +25,152 @@
 
   <main class="landing-main">
     <section class="landing-hero" aria-labelledby="hero-heading">
-      <div class="landing-hero__backdrop">
-        <el-background preset="grid" fade="bottom" interactive />
-      </div>
       <div class="landing-hero__copy">
         <h1 id="hero-heading" class="landing-hero__heading">
-          <el-split-text
-            text="Angular components that live in your code"
-            trigger="mount"
-            preset="blur-up"
-            [stagger]="70"
-          />
+          Angular components that live in your code
         </h1>
         <p class="landing-hero__sub">
-          {{ total }} components and animations for Angular. One command copies
-          the TypeScript, HTML and SCSS into your project, and from then on the
-          files are yours to change.
+          A design system for Angular: {{ componentCount }} components,
+          {{ motionCount }} motion components, charts and {{ blockCount }} page
+          blocks on one set of tokens. One command copies the TypeScript, HTML
+          and SCSS into your project, and from then on the files are yours.
         </p>
         <p class="landing-hero__actions">
           <a
-            elMagnet
             routerLink="/docs/installation"
             class="landing-button landing-button--primary"
             >Get started</a
           >
-          <a routerLink="/docs/components/button" class="landing-button"
+          <a routerLink="/docs" fragment="components" class="landing-button"
             >Browse components</a
           >
         </p>
+        <app-docs-snippet class="landing-hero__command" [code]="addCode" />
       </div>
-      <app-landing-terminal
-        class="landing-hero__terminal"
-        elReveal="scale"
-        [revealDelay]="250"
-      />
+      <app-landing-mosaic class="landing-hero__mosaic" />
     </section>
 
-    @defer (on viewport; prefetch on idle) {
-    <app-landing-wall class="landing-wall" elReveal="fade" />
-    } @placeholder {
-    <div class="landing-wall-space"></div>
-    }
-
-    <section class="landing-section" aria-labelledby="examples-heading">
-      <div class="landing-section__head">
-        <div>
-          <h2
-            id="examples-heading"
-            class="landing-section__title"
-            elReveal
-          >
-            Try them here
-          </h2>
-          <p class="landing-section__lead" elReveal [revealDelay]="80">
-            Send an invoice, record a payment, or pick some days off. Then
-            change the colour, which only sets CSS variables.
-          </p>
-        </div>
-        <el-segmented-button
-          class="landing-section__colours"
-          [(value)]="colour"
-          ariaLabel="Colour of the examples"
-        >
-          @for (name of colours; track name) {
-          <el-segmented-button-item [value]="name"
-            >{{ name }}</el-segmented-button-item
-          >
-          }
-        </el-segmented-button>
-      </div>
+    <section class="landing-section" aria-labelledby="parts-heading">
+      <h2 id="parts-heading" class="landing-section__title">
+        One system, six parts
+      </h2>
+      <p class="landing-section__lead">
+        Components, motion, charts and blocks read the same
+        <code>--el-*</code> tokens, and the CLI and MCP server copy any of them
+        into your app.
+      </p>
       @defer (on viewport; prefetch on idle) {
-      <app-landing-examples
-        [style.--el-color-primary]="palette()[0]"
-        [style.--el-color-on-primary]="palette()[1]"
-        [style.--el-color-primary-hover]="palette()[2]"
-      />
+      <app-landing-parts />
       } @placeholder {
-      <div class="landing-examples-space"></div>
+      <div class="landing-space landing-space--parts"></div>
+      }
+    </section>
+
+    <section class="landing-section" aria-labelledby="screens-heading">
+      <h2 id="screens-heading" class="landing-section__title">
+        Try the components
+      </h2>
+      <p class="landing-section__lead">
+        Six working screens with sample data. Each one names the components it
+        is made of.
+      </p>
+      @defer (on viewport; prefetch on idle) {
+      <app-landing-screens />
+      } @placeholder {
+      <div class="landing-space landing-space--screens"></div>
+      }
+    </section>
+
+    <section class="landing-section" aria-labelledby="theme-heading">
+      <h2 id="theme-heading" class="landing-section__title">
+        Make it look like your product
+      </h2>
+      <p class="landing-section__lead">
+        Each choice sets <code>--el-*</code> variables on the page, so
+        everything here changes with it, overlays and charts included. Copy the
+        CSS into your global stylesheet.
+      </p>
+      @defer (on viewport; prefetch on idle) {
+      <app-landing-playground />
+      } @placeholder {
+      <div class="landing-space landing-space--theme"></div>
       }
     </section>
 
     <section class="landing-section" aria-labelledby="motion-heading">
-      <h2 id="motion-heading" class="landing-section__title" elReveal>
-        Motion included
+      <h2 id="motion-heading" class="landing-section__title">
+        Motion that respects your users
       </h2>
-      <p class="landing-section__lead" elReveal [revealDelay]="80">
-        The animations are components too, written for this library without an
-        animation package. This page uses seventeen of them.
+      <p class="landing-section__lead">
+        Written for this library without an animation package. Loops pause off
+        screen, and under reduced motion each effect shows its end state.
       </p>
       @defer (on viewport; prefetch on idle) {
       <app-landing-motion />
       } @placeholder {
-      <div class="landing-motion-space"></div>
+      <div class="landing-space landing-space--motion"></div>
       }
       <p class="landing-section__more">
         <a routerLink="/docs/motion">How motion works</a>
       </p>
     </section>
 
-    <section class="landing-section" aria-labelledby="how-heading">
-      <h2 id="how-heading" class="landing-section__title" elReveal>
-        How it works
+    <section class="landing-section" aria-labelledby="blocks-heading">
+      <h2 id="blocks-heading" class="landing-section__title">
+        Start from a finished page
       </h2>
-      <app-landing-steps />
+      <p class="landing-section__lead">
+        Blocks are whole pages built from the components. These four are live,
+        shown at a smaller scale.
+      </p>
+      @defer (on viewport; prefetch on idle) {
+      <app-landing-blocks />
+      } @placeholder {
+      <div class="landing-space landing-space--blocks"></div>
+      }
+      <p class="landing-section__more">
+        <a routerLink="/docs/blocks">All {{ blockCount }} blocks</a>
+      </p>
+    </section>
+
+    <section class="landing-section" aria-labelledby="tooling-heading">
+      <h2 id="tooling-heading" class="landing-section__title">
+        Install with the CLI or your coding agent
+      </h2>
+      @defer (on viewport; prefetch on idle) {
+      <app-landing-tooling />
+      } @placeholder {
+      <div class="landing-space landing-space--tooling"></div>
+      }
     </section>
 
     <section class="landing-section" aria-labelledby="facts-heading">
-      <h2 id="facts-heading" class="landing-section__title" elReveal>
-        What you get
-      </h2>
+      <h2 id="facts-heading" class="landing-section__title">What you get</h2>
       <app-landing-facts />
     </section>
 
     <section class="landing-section" aria-labelledby="index-heading">
-      <h2 id="index-heading" class="landing-section__title" elReveal>
-        All {{ total }} components
+      <h2 id="index-heading" class="landing-section__title">
+        Browse everything
       </h2>
       <app-landing-index />
     </section>
 
     <section class="landing-end" aria-labelledby="end-heading">
-      <el-background preset="aurora" color="info" />
-      <h2 id="end-heading" class="landing-end__title" elReveal="blur">
+      <h2 id="end-heading" class="landing-end__title">
         Start with one component
       </h2>
-      <p class="landing-end__text" elReveal [revealDelay]="120">
+      <p class="landing-end__text">
         Add a button to an app you already have. If you like the file, add the
         next one.
       </p>
-      <p class="landing-end__actions" elReveal [revealDelay]="220">
+      <p class="landing-end__actions">
         <a
-          elMagnet
           routerLink="/docs/installation"
           class="landing-button landing-button--primary"
           >Get started</a
         >
-        <a routerLink="/docs/motion" class="landing-button"
-          >See the motion guide</a
-        >
+        <a routerLink="/docs/cli" class="landing-button">Read the CLI guide</a>
       </p>
     </section>
   </main>

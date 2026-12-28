@@ -1,24 +1,70 @@
-<div class="tiles" elRevealGroup [stagger]="60">
-  <article class="tiles__tile" elReveal>
-    <div class="tiles__stage tiles__stage--stack">
-      <el-card-stack ariaLabel="Tips" class="tiles__stack">
-        @for (tip of tips; track tip.title) {
-        <el-card *elStackCard>
-          <div elCardContent>
-            <p class="tiles__strong">{{ tip.title }}</p>
-            <p class="tiles__muted">{{ tip.text }}</p>
-          </div>
-        </el-card>
-        }
-      </el-card-stack>
+<div class="tiles">
+  <article class="tiles__tile">
+    <div class="tiles__stage">
+      <p class="tiles__big">
+        <el-split-text #split text="Your invoices, paid on time" preset="fade-up" [stagger]="60" />
+      </p>
+      <el-button variant="outline" size="sm" (click)="split.play()">Replay</el-button>
     </div>
     <h3 class="tiles__name">
-      <a routerLink="/docs/components/card-stack">Card Stack</a>
+      <a routerLink="/docs/components/split-text">Split Text</a>
     </h3>
-    <p class="tiles__muted">Swipe, use the arrows, or press the buttons.</p>
+    <p class="tiles__muted">Screen readers get the sentence once, not word by word.</p>
   </article>
 
-  <article class="tiles__tile" elReveal>
+  <article class="tiles__tile">
+    <div class="tiles__stage">
+      <div class="tiles__beam" elBorderBeam [beamColors]="['info', 'success']">
+        <p class="tiles__strong">Syncing with your bank</p>
+        <p class="tiles__muted">218 of 340 transactions</p>
+      </div>
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/border-beam">Border Beam</a>
+    </h3>
+    <p class="tiles__muted">Shows that work is going on, without a spinner.</p>
+  </article>
+
+  <article class="tiles__tile">
+    <div class="tiles__stage tiles__stage--row">
+      @for (variant of ['ring', 'dots', 'bars', 'orbit', 'infinity', 'cradle']; track variant) {
+      <el-loader [variant]="$any(variant)" [label]="'Loading, ' + variant + ' look'" />
+      }
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/loader">Loader</a>
+    </h3>
+    <p class="tiles__muted">Six of its looks. Each has a label for screen readers.</p>
+  </article>
+
+  <article class="tiles__tile">
+    <div class="tiles__stage">
+      <p class="tiles__figure">
+        <el-count-up [to]="total()" [formatOptions]="euro" locale="en-IE" />
+      </p>
+      <el-button variant="outline" size="sm" (click)="total.set(total() + 960)">Add a payment of €960</el-button>
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/count-up">Count Up</a>
+    </h3>
+    <p class="tiles__muted">Counts from the old value to the new one when it changes.</p>
+  </article>
+
+  <article class="tiles__tile">
+    <div class="tiles__stage tiles__stage--wide">
+      <el-marquee ariaLabel="Customers, sample names" [gap]="12">
+        @for (name of customers; track name) {
+        <span *elMarqueeItem class="tiles__pill">{{ name }}</span>
+        }
+      </el-marquee>
+    </div>
+    <h3 class="tiles__name">
+      <a routerLink="/docs/components/marquee">Marquee</a>
+    </h3>
+    <p class="tiles__muted">Pauses on hover and focus, and has a pause button.</p>
+  </article>
+
+  <article class="tiles__tile">
     <div class="tiles__stage tiles__stage--low">
       <el-dock ariaLabel="Apps">
         @for (app of apps; track app.label) {
@@ -33,108 +79,5 @@
     </div>
     <h3 class="tiles__name"><a routerLink="/docs/components/dock">Dock</a></h3>
     <p class="tiles__muted">Icons grow as the pointer comes near.</p>
-  </article>
-
-  <article class="tiles__tile" elReveal>
-    <div class="tiles__stage">
-      <div class="tiles__beam" elBorderBeam [beamColors]="['info', 'success']">
-        <p class="tiles__strong">Deploying to production</p>
-        <p class="tiles__muted">Build 482, about 40 seconds left</p>
-      </div>
-    </div>
-    <h3 class="tiles__name">
-      <a routerLink="/docs/components/border-beam">Border Beam</a>
-    </h3>
-    <p class="tiles__muted">Shows that work is going on, without a spinner.</p>
-  </article>
-
-  <article class="tiles__tile" elReveal>
-    <div class="tiles__stage tiles__stage--wide">
-      <el-marquee ariaLabel="Customers" [gap]="12">
-        @for (name of customers; track name) {
-        <span *elMarqueeItem class="tiles__pill">{{ name }}</span>
-        }
-      </el-marquee>
-    </div>
-    <h3 class="tiles__name">
-      <a routerLink="/docs/components/marquee">Marquee</a>
-    </h3>
-    <p class="tiles__muted">
-      Pauses on hover and focus, and has a pause button.
-    </p>
-  </article>
-
-  <article class="tiles__tile" elReveal>
-    <div class="tiles__stage">
-      <p class="tiles__key">
-        <el-decrypt-text
-          #key
-          text="el_live_7Q2f9XkM4s"
-          charset="alphanumeric"
-        />
-      </p>
-      <el-button variant="outline" size="sm" (click)="key.play()"
-        >Show the key again</el-button
-      >
-    </div>
-    <h3 class="tiles__name">
-      <a routerLink="/docs/components/decrypt-text">Decrypt Text</a>
-    </h3>
-    <p class="tiles__muted">Screen readers get the real text, once.</p>
-  </article>
-
-  <article class="tiles__tile" elReveal>
-    <div class="tiles__stage tiles__stage--wide">
-      <el-background
-        preset="particles"
-        [density]="2"
-        [interactive]="true"
-        fade="radial"
-      />
-    </div>
-    <h3 class="tiles__name">
-      <a routerLink="/docs/components/background">Background</a>
-    </h3>
-    <p class="tiles__muted">
-      Move the pointer through it. It rests off screen.
-    </p>
-  </article>
-
-  <article class="tiles__tile" elReveal>
-    <div class="tiles__stage">
-      <p class="tiles__big">
-        Send it to
-        <el-rotating-text [words]="['your bank', 'your team', 'accounting']" />
-      </p>
-    </div>
-    <h3 class="tiles__name">
-      <a routerLink="/docs/components/rotating-text">Rotating Text</a>
-    </h3>
-    <p class="tiles__muted">The width follows each word.</p>
-  </article>
-
-  <article class="tiles__tile" elReveal>
-    <div class="tiles__stage">
-      <div class="tiles__beam" elTilt tiltGlare [tiltMax]="14">
-        <p class="tiles__strong">Annual plan</p>
-        <p class="tiles__muted">€290 a year, two months free</p>
-      </div>
-    </div>
-    <h3 class="tiles__name"><a routerLink="/docs/components/tilt">Tilt</a></h3>
-    <p class="tiles__muted">Move the pointer over the card.</p>
-  </article>
-
-  <article class="tiles__tile" elReveal>
-    <div class="tiles__stage">
-      <el-shiny-text class="tiles__big"
-        >Thinking about your question</el-shiny-text
-      >
-      <el-button elClickSpark sparkColor="info">Click me</el-button>
-    </div>
-    <h3 class="tiles__name">
-      <a routerLink="/docs/components/shiny-text">Shiny Text</a> and
-      <a routerLink="/docs/components/click-spark">Click Spark</a>
-    </h3>
-    <p class="tiles__muted">For work in progress, and a small thank you.</p>
   </article>
 </div>

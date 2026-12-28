@@ -1,0 +1,93 @@
+<ul class="parts">
+  <li class="parts__tile">
+    <div class="parts__demo">
+      <el-button size="sm">Save</el-button>
+      <el-slide-toggle size="sm" [checked]="true">Email me</el-slide-toggle>
+      <el-badge size="sm" content="Paid" color="success" />
+    </div>
+    <h3 class="parts__name">Components</h3>
+    <p class="parts__fact">
+      {{ componentCount }} components in {{ groupCount }} groups, from inputs
+      and tables to dialogs and toasts.
+    </p>
+    <a class="parts__link" routerLink="/docs" fragment="components"
+      >All components</a
+    >
+  </li>
+
+  <li class="parts__tile">
+    <div class="parts__demo">
+      <el-loader variant="bars" label="Loading" />
+      <el-shiny-text>Checking the totals</el-shiny-text>
+    </div>
+    <h3 class="parts__name">Motion</h3>
+    <p class="parts__fact">
+      {{ motionCount }} motion components. Loops pause off screen and stop under
+      reduced motion.
+    </p>
+    <a class="parts__link" routerLink="/docs/motion">Motion guide</a>
+  </li>
+
+  <li class="parts__tile">
+    <div class="parts__demo parts__demo--chart">
+      <el-sparkline
+        type="bar"
+        label="Invoices paid per month, sample data"
+        [data]="paid"
+        [height]="48"
+        color="var(--el-color-primary)"
+      />
+    </div>
+    <h3 class="parts__name">Charts</h3>
+    <p class="parts__fact">
+      {{ chartTypes }} chart types in <code>el-chart</code>, plus sparkline,
+      donut and gauge. Each has a data table for screen readers.
+    </p>
+    <a class="parts__link" routerLink="/docs/components/chart">Chart docs</a>
+  </li>
+
+  <li class="parts__tile">
+    <app-landing-scaled class="parts__demo parts__demo--frame" [width]="44" [height]="14">
+      <el-not-found-block path="/invoices/2043" />
+    </app-landing-scaled>
+    <h3 class="parts__name">Blocks</h3>
+    <p class="parts__fact">
+      {{ blockCount }} page blocks, such as sign-in, a dashboard and billing,
+      built from the same components.
+    </p>
+    <a class="parts__link" routerLink="/docs/blocks">Blocks</a>
+  </li>
+
+  <li class="parts__tile">
+    <div class="parts__demo" role="group" aria-label="Colour of this page">
+      @for (name of theme.colours; track name) {
+      <button
+        type="button"
+        class="parts__swatch"
+        [style.background]="swatch(name)"
+        [attr.aria-pressed]="theme.colour() === name"
+        [attr.aria-label]="name"
+        (click)="theme.colour.set(name)"
+      ></button>
+      }
+    </div>
+    <h3 class="parts__name">Theming</h3>
+    <p class="parts__fact">
+      {{ tokenCount }} colour tokens in the theme generator, each with a light
+      and a dark value. Try a colour above.
+    </p>
+    <a class="parts__link" routerLink="/docs/theming">Theming guide</a>
+  </li>
+
+  <li class="parts__tile">
+    <div class="parts__demo">
+      <code class="parts__command">npx &#64;ng-elemental/cli add button</code>
+    </div>
+    <h3 class="parts__name">Tooling</h3>
+    <p class="parts__fact">
+      A CLI with {{ commandCount }} commands ({{ commands }}) and an MCP server
+      for coding agents.
+    </p>
+    <a class="parts__link" routerLink="/docs/cli">CLI docs</a>
+  </li>
+</ul>

@@ -64,7 +64,7 @@ export class LandingFacts {
     {
       term: 'Works with coding agents',
       detail:
-        'The MCP server lets an editor agent search the components, read their source and add them.',
+        'The MCP server lets an editor agent search the components, read their source and get the command that adds them.',
     },
   ];
 }
