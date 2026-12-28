@@ -105,6 +105,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Kanban', path: '/docs/components/kanban', group: 'Data display' },
   { label: 'Key-Value', path: '/docs/components/key-value', group: 'Data display' },
   { label: 'List', path: '/docs/components/list', group: 'Data display' },
+  { label: 'Markdown', path: '/docs/components/markdown', group: 'Data display' },
   { label: 'Sortable List', path: '/docs/components/sortable-list', group: 'Data display' },
   { label: 'Stat', path: '/docs/components/stat', group: 'Data display' },
   { label: 'Table', path: '/docs/components/table', group: 'Data display' },

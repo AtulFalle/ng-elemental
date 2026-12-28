@@ -568,6 +568,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'markdown',
+    kind: 'component',
+    title: 'Markdown',
+    description:
+      'Renders markdown as safe HTML, for model replies and text people write. Its own parser, no package: headings, paragraphs, emphasis, strikethrough, inline code, links, nested and task lists, quotes, fenced code (el-code-block) and tables. Raw HTML shows as text; links keep only http, https, mailto and relative URLs and get rel="noopener noreferrer". streaming keeps finished blocks in place as text arrives and hides an open ** or a half-written table. Renders on the server.',
+    keywords: ['markdown', 'md', 'commonmark', 'gfm', 'rich text', 'chat reply', 'llm', 'agent', 'streaming', 'render'],
+    selectors: ['el-markdown'],
+    classNames: ['ElMarkdown'],
+    usage: '<el-markdown [source]="reply().text" [streaming]="reply().streaming" />',
+    registryDependencies: ['code-block'],
+    npmDependencies: [],
+    docsPath: '/components/markdown',
+    category: 'components',
+  },
+  {
     name: 'card',
     kind: 'component',
     title: 'Card',

@@ -203,6 +203,6 @@ function printThemeNextSteps(
   log('');
   log('Next steps:');
   log(`  1. Edit the BRAND block in ${componentsDir}/theme/tokens.scss`);
-  log("  2. Optional dark mode: provideElTheme({ mode: 'light' }) in app.config.ts");
+  log("  2. Optional dark mode: provideElTheme({ mode: 'dark' }) in app.config.ts");
   log('  3. Add components: npx @ng-elemental/cli add button');
 }
