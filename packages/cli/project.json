@@ -1460,6 +1460,11 @@
             "output": "registry/block/team-members"
           },
           {
+            "glob": "agent-chat.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/agent-chat",
+            "output": "registry/block/agent-chat"
+          },
+          {
             "glob": "theme.ts",
             "input": "packages/ui/src/lib/theme",
             "output": "registry/theme"

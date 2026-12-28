@@ -870,3 +870,14 @@ export {
   type ElTeamResult,
   type ElTeamRole,
 } from './lib/block/team-members/team-members';
+export {
+  ElAgentChatBlock,
+  type ElAgentChatAgentTurn,
+  type ElAgentChatConversation,
+  type ElAgentChatDecision,
+  type ElAgentChatMarkerTurn,
+  type ElAgentChatStep,
+  type ElAgentChatTool,
+  type ElAgentChatTurn,
+  type ElAgentChatUserTurn,
+} from './lib/block/agent-chat/agent-chat';
