@@ -56,9 +56,6 @@
 </div>
 @if (count() > 1) {
 <div class="el-chart-brush__labels" aria-hidden="true">
-  <span class="el-chart-brush__label">{{ name(view()[0]) }}</span>
-  <span class="el-chart-brush__label el-chart-brush__label--end"
-    >{{ name(view()[1]) }}</span
-  >
+  {{ name(view()[0]) }} – {{ name(view()[1]) }}
 </div>
 }

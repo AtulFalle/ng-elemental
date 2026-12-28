@@ -77,23 +77,15 @@
     }
   }
 
+  // The dates of the window, under the track.
   &__labels {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--el-space-2);
     padding-inline: 0.5rem;
+    overflow: hidden;
     font-size: 0.75rem;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
-  }
-
-  &__label {
-    overflow: hidden;
+    text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
-
-    &--end {
-      text-align: end;
-    }
   }
 }

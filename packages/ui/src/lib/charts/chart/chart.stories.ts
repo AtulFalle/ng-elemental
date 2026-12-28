@@ -2024,8 +2024,9 @@ export const RangeAndBrush: Story = {
     // The thumbs stop a day apart.
     await userEvent.keyboard('{Home}');
     await expect(endThumb).toHaveAttribute('aria-valuenow', '1');
-    const labels = Array.from(canvasElement.querySelectorAll('.el-chart-brush__label')).map((l) => l.textContent?.trim());
-    await expect(labels).toEqual(['Jan 1, 2026', 'Jan 2, 2026']);
+    await expect(canvasElement.querySelector('.el-chart-brush__labels')?.textContent?.trim()).toBe(
+      'Jan 1, 2026 – Jan 2, 2026',
+    );
   },
 };
 
