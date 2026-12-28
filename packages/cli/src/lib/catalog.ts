@@ -927,6 +927,24 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'tool-call',
+    kind: 'component',
+    title: 'Tool Call',
+    description:
+      'A card for a tool an agent calls: name, state badge (pending, awaiting-approval, running, done, error, denied), duration, and projected input and output, usually el-code-block with JSON. In awaiting-approval it shows Approve and Deny buttons named after the tool ("Approve run_sql"), with an optional reason field, and emits approve or deny with the reason. Afterwards focus moves to the card header. Open while in progress, folds once when done. State changes are read out once.',
+    keywords: ['tool call', 'function call', 'approval', 'approve', 'deny', 'human in the loop', 'agent', 'ai', 'mcp', 'tool use'],
+    selectors: ['el-tool-call'],
+    classNames: ['ElToolCall', 'ElToolCallInput', 'ElToolCallOutput'],
+    usage: `<el-tool-call name="run_sql" [state]="state()" (approve)="run()" (deny)="cancel()">
+  <el-code-block elToolCallInput language="json" [code]="args" />
+  <el-code-block elToolCallOutput language="json" [code]="result" />
+</el-tool-call>`,
+    registryDependencies: ['badge', 'button', 'icon', 'loader', 'trace', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/tool-call',
+    category: 'components',
+  },
+  {
     name: 'infinite-scroll',
     kind: 'directive',
     title: 'Infinite Scroll',

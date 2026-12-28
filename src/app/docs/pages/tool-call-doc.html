@@ -1,0 +1,199 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Tool Call</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A card for one tool an agent calls: what it called, with what input, and
+      what came back. For risky tools it asks the reader to approve or deny the
+      call first. Use Trace for the list of steps around it.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__full">
+      <el-tool-call name="run_sql" state="done" [duration]="1400" [open]="true">
+        <el-code-block
+          elToolCallInput
+          language="json"
+          [code]="queryArgs"
+          [highlighter]="highlighter"
+        />
+        <el-code-block
+          elToolCallOutput
+          language="json"
+          [code]="queryResult"
+          [highlighter]="highlighter"
+        />
+      </el-tool-call>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            It brings <code>badge</code>, <code>button</code>,
+            <code>icon</code>, <code>loader</code>, <code>trace</code> (for the
+            duration format) and <code>motion</code>. Add
+            <code>code-block</code> to show JSON.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Mark the input with <code>elToolCallInput</code> and the result with
+      <code>elToolCallOutput</code>. A section with nothing in it is hidden.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="ask-for-approval">Ask before a risky call</h2>
+    <p class="docs-page__section-lead">
+      In <code>awaiting-approval</code> the card shows Approve and Deny, named
+      "Approve refund_charge" and "Deny refund_charge" for screen readers. With
+      <code>reason</code> the reader can add a note, which both outputs emit.
+      After either button the buttons go and focus moves to the card header.
+      You set the next <code>state</code>.
+    </p>
+    <app-docs-example [code]="approvalCode">
+      <div class="docs-stack docs-page__full">
+        <div class="docs-row">
+          <el-button size="sm" variant="ghost" (click)="resetRefund()"
+            >Reset</el-button
+          >
+          @if (lastReason()) {
+          <span class="docs-page__result">Reason: {{ lastReason() }}</span>
+          }
+        </div>
+        <el-tool-call
+          name="refund_charge"
+          [state]="refundState()"
+          [duration]="refundDuration()"
+          reason
+          (approve)="approveRefund($event)"
+          (deny)="denyRefund($event)"
+        >
+          <el-code-block
+            elToolCallInput
+            language="json"
+            [code]="refundArgs"
+            [highlighter]="highlighter"
+          />
+          @if (refundResult()) {
+          <el-code-block
+            elToolCallOutput
+            language="json"
+            [code]="refundResult()"
+            [highlighter]="highlighter"
+          />
+          }
+        </el-tool-call>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="show-an-error">Show an error</h2>
+    <p class="docs-page__section-lead">
+      In <code>error</code> the badge says Failed and the output section is
+      titled Error. Put the message in <code>elToolCallOutput</code>.
+    </p>
+    <app-docs-example [code]="errorCode">
+      <div class="docs-page__full">
+        <el-tool-call name="run_sql" state="error" [duration]="10000">
+          <el-code-block
+            elToolCallInput
+            language="json"
+            [code]="queryArgs"
+            [highlighter]="highlighter"
+          />
+          <p elToolCallOutput>
+            Timed out after 10 s: the billing database did not answer.
+          </p>
+        </el-tool-call>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: editing the input before approving, and remembering
+      "always allow" for a tool.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-tool-call inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The header is a button with <code>aria-expanded</code>; Enter or Space
+        opens and closes the card.
+      </li>
+      <li>
+        Approve and Deny are <code>el-button</code>s in a group named
+        "refund_charge approval", reachable with Tab. After either one, focus
+        moves to the header, not the page start.
+      </li>
+      <li>
+        A state change is read out once through a polite live region, such as
+        "refund_charge: Running". The first state is not read out.
+      </li>
+      <li>
+        The state is a word in the badge, not only a colour. The card border
+        turns to the warning colour while it waits for approval.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Card: <code>--el-color-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-radius-md</code>,
+        <code>--el-color-warning</code> while waiting
+      </li>
+      <li>
+        Text: <code>--el-font-sans</code>, <code>--el-font-mono</code> for the
+        name, <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-error</code>
+      </li>
+    </ul>
+  </section>
+</article>

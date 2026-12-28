@@ -511,6 +511,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/trace-doc').then((m) => m.TraceDocPage),
       },
       {
+        path: 'components/tool-call',
+        loadComponent: () =>
+          import('./docs/pages/tool-call-doc').then((m) => m.ToolCallDocPage),
+      },
+      {
         path: 'components/infinite-scroll',
         loadComponent: () =>
           import('./docs/pages/infinite-scroll-doc').then(

@@ -560,6 +560,11 @@
             "output": "registry/trace"
           },
           {
+            "glob": "tool-call.{ts,html,scss}",
+            "input": "packages/ui/src/lib/tool-call",
+            "output": "registry/tool-call"
+          },
+          {
             "glob": "infinite-scroll.ts",
             "input": "packages/ui/src/lib/infinite-scroll",
             "output": "registry/infinite-scroll"
