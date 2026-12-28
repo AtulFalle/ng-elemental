@@ -308,9 +308,11 @@ export {
   type ElChartDateFormat,
   type ElChartDots,
   type ElChartFill,
+  type ElChartOrientation,
   type ElChartSeries,
   type ElChartStacked,
   type ElChartType,
+  type ElChartValueLabels,
   type ElChartXType,
 } from './lib/charts/chart/chart';
 export {
