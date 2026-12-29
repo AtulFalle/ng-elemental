@@ -618,7 +618,9 @@ function markdownBlocks(
         break;
       case 'list':
         for (const item of block.items) {
-          const type: ElRichTextBlockType = block.ordered ? 'ordered' : 'bullet';
+          const type: ElRichTextBlockType = block.ordered
+            ? 'ordered'
+            : 'bullet';
           const inner = markdownBlocks(item.children, type);
           out.push(...(inner.length ? inner : [{ type, runs: [] }]));
         }
@@ -705,13 +707,27 @@ const BLOCKS = new Set([
   'FIGCAPTION',
 ]);
 
+/**
+ * The part of a DOM node that `domToDoc` reads. Browser nodes fit it, and so does the tree
+ * `parseHtml` builds, which never goes through the browser's HTML parser.
+ */
+export interface ElRichTextSourceNode {
+  readonly nodeType: number;
+  readonly textContent: string | null;
+  readonly childNodes: {
+    forEach(callback: (child: ElRichTextSourceNode) => void): void;
+  };
+  readonly tagName?: string;
+  getAttribute?(name: string): string | null;
+}
+
 function elementMarks(
-  element: Element,
+  element: ElRichTextSourceNode,
   marks: ElRichTextMarks,
 ): ElRichTextMarks {
-  const tag = element.tagName;
+  const tag = (element.tagName ?? '').toUpperCase();
   let next = marks;
-  const style = element.getAttribute('style') ?? '';
+  const style = element.getAttribute?.('style') ?? '';
   if (
     tag === 'B' ||
     tag === 'STRONG' ||
@@ -723,7 +739,7 @@ function elementMarks(
     next = { ...next, italic: true };
   }
   if (tag === 'A') {
-    const href = safeMarkdownUrl(element.getAttribute('href') ?? '');
+    const href = safeMarkdownUrl(element.getAttribute?.('href') ?? '');
     next = { ...next, link: href };
   }
   return next;
@@ -734,7 +750,7 @@ function elementMarks(
  * model knows. Whitespace runs collapse the way a browser shows them.
  */
 export function domToDoc(
-  root: Node,
+  root: ElRichTextSourceNode,
   options: { readonly editor?: boolean } = {},
 ): ElRichTextDoc {
   const blocks: ElRichTextBlock[] = [];
@@ -753,7 +769,7 @@ export function domToDoc(
   };
 
   const walk = (
-    node: Node,
+    node: ElRichTextSourceNode,
     marks: ElRichTextMarks,
     listType: ElRichTextBlockType | null,
   ): void => {
@@ -774,8 +790,8 @@ export function domToDoc(
     if (node.nodeType !== 1) {
       return;
     }
-    const element = node as Element;
-    const tag = element.tagName.toUpperCase();
+    const element = node;
+    const tag = (element.tagName ?? '').toUpperCase();
     if (DROPPED.has(tag)) {
       return;
     }
@@ -827,13 +843,161 @@ export function domToDoc(
   return normalizeDoc(trimmed);
 }
 
-/** Reads limited HTML: the allowlist above, nothing else. Needs `DOMParser` (browser only). */
-export function htmlToDoc(html: string): ElRichTextDoc {
-  if (!html || typeof DOMParser === 'undefined') {
-    return html ? textToDoc(html.replace(/<[^>]*>/g, ' ')) : emptyDoc();
+/** Elements whose content is raw text up to their closing tag. */
+const RAW_TEXT = new Set([
+  'SCRIPT',
+  'STYLE',
+  'TEXTAREA',
+  'TITLE',
+  'NOSCRIPT',
+  'IFRAME',
+  'NOEMBED',
+  'NOFRAMES',
+  'XMP',
+]);
+
+/** Elements without a closing tag. */
+const VOID = new Set([
+  'AREA',
+  'BASE',
+  'BR',
+  'COL',
+  'EMBED',
+  'HR',
+  'IMG',
+  'INPUT',
+  'LINK',
+  'META',
+  'SOURCE',
+  'TRACK',
+  'WBR',
+]);
+
+const ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: '\u00a0',
+};
+
+function decodeEntities(text: string): string {
+  return text.replace(
+    /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
+    (match, name: string) => {
+      if (name[0] === '#') {
+        const code =
+          name[1] === 'x' || name[1] === 'X'
+            ? parseInt(name.slice(2), 16)
+            : parseInt(name.slice(1), 10);
+        return code > 0 && code <= 0x10ffff
+          ? String.fromCodePoint(code)
+          : match;
+      }
+      return ENTITIES[name.toLowerCase()] ?? match;
+    },
+  );
+}
+
+interface ParsedElement extends ElRichTextSourceNode {
+  readonly children: ElRichTextSourceNode[];
+}
+
+function textNode(text: string): ElRichTextSourceNode {
+  return { nodeType: 3, textContent: text, childNodes: [] };
+}
+
+function elementNode(
+  tag: string,
+  attrs: Record<string, string>,
+): ParsedElement {
+  const children: ElRichTextSourceNode[] = [];
+  return {
+    nodeType: 1,
+    tagName: tag,
+    textContent: null,
+    children,
+    childNodes: children,
+    getAttribute: (name) => attrs[name.toLowerCase()] ?? null,
+  };
+}
+
+/**
+ * A small HTML reader for pasted and passed-in HTML. It builds plain objects, never browser
+ * nodes, so nothing in the input can run or load: `<script>` and `<style>` content is
+ * skipped, and only the `href` and `style` attributes are read later. Works on the server.
+ */
+export function parseHtml(html: string): ElRichTextSourceNode {
+  const root = elementNode('BODY', {});
+  const stack: ParsedElement[] = [root];
+  const top = () => stack[stack.length - 1];
+  const tagPattern =
+    /<!--[\s\S]*?(?:-->|$)|<![^>]*>|<\?[^>]*>|<\/?([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s/>"'=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*))?)*)\s*\/?>/g;
+  const attrPattern =
+    /([^\s/>"'=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*)))?/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+  while ((match = tagPattern.exec(html))) {
+    if (match.index > last) {
+      top().children.push(
+        textNode(decodeEntities(html.slice(last, match.index))),
+      );
+    }
+    last = tagPattern.lastIndex;
+    const name = match[1]?.toUpperCase();
+    if (!name) {
+      continue; // A comment, doctype or processing instruction.
+    }
+    if (match[0][1] === '/') {
+      const index = stack.map((element) => element.tagName).lastIndexOf(name);
+      if (index > 0) {
+        stack.length = index;
+      }
+      continue;
+    }
+    if (RAW_TEXT.has(name)) {
+      // Skip everything up to the closing tag.
+      const close = html.toLowerCase().indexOf(`</${name.toLowerCase()}`, last);
+      const end = close === -1 ? html.length : html.indexOf('>', close);
+      last = end === -1 ? html.length : end + 1;
+      tagPattern.lastIndex = last;
+      continue;
+    }
+    const attrs: Record<string, string> = {};
+    let attr: RegExpExecArray | null;
+    attrPattern.lastIndex = 0;
+    while ((attr = attrPattern.exec(match[2] ?? ''))) {
+      attrs[attr[1].toLowerCase()] = decodeEntities(
+        attr[2] ?? attr[3] ?? attr[4] ?? '',
+      );
+    }
+    // A new paragraph or list item closes an open one, as browsers do.
+    if (name === 'P' || name === 'LI') {
+      const open = stack.map((element) => element.tagName).lastIndexOf(name);
+      const list = Math.max(
+        stack.map((element) => element.tagName).lastIndexOf('UL'),
+        stack.map((element) => element.tagName).lastIndexOf('OL'),
+      );
+      if (open > 0 && (name === 'P' || open > list)) {
+        stack.length = open;
+      }
+    }
+    const element = elementNode(name, attrs);
+    top().children.push(element);
+    if (!VOID.has(name) && !match[0].endsWith('/>')) {
+      stack.push(element);
+    }
   }
-  const parsed = new DOMParser().parseFromString(html, 'text/html');
-  return domToDoc(parsed.body);
+  if (last < html.length) {
+    top().children.push(textNode(decodeEntities(html.slice(last))));
+  }
+  return root;
+}
+
+/** Reads limited HTML: the allowlist above, nothing else. */
+export function htmlToDoc(html: string): ElRichTextDoc {
+  return html ? domToDoc(parseHtml(html)) : emptyDoc();
 }
 
 /** Plain text: one paragraph per line. */

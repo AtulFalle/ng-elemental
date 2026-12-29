@@ -543,5 +543,24 @@ export const ModelHelpers: Story = {
     await expect(docToHtml(htmlToDoc('<a href="javascript:x">x</a>'))).toBe(
       '<p>x</p>',
     );
+    // The HTML reader: unclosed tags, entities, raw-text elements and attributes.
+    await expect(docToHtml(htmlToDoc('<p>one<p>two &amp; <b>three</b>'))).toBe(
+      '<p>one</p><p>two &amp; <strong>three</strong></p>',
+    );
+    await expect(docToHtml(htmlToDoc('<ul><li>a<li>b</ul>'))).toBe(
+      '<ul><li>a</li><li>b</li></ul>',
+    );
+    await expect(
+      docToHtml(
+        htmlToDoc(
+          '<p>x<script>document.write("<p>y</p>")</script><img src=x onerror="alert(1)"></p>',
+        ),
+      ),
+    ).toBe('<p>x</p>');
+    await expect(
+      docToHtml(
+        htmlToDoc('<span style="font-weight: 700">Bold</span> &#8211; done'),
+      ),
+    ).toBe('<p><strong>Bold</strong> \u2013 done</p>');
   },
 };

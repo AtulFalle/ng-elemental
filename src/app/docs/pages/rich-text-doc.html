@@ -175,7 +175,8 @@
     <p>
       <code>htmlToDoc</code> and <code>markdownToDoc</code> read a value into the document model, and
       <code>docToHtml</code> and <code>docToMarkdown</code> write one, the same functions the editor
-      uses. <code>htmlToDoc</code> needs a browser, since it uses <code>DOMParser</code>.
+      uses. HTML is read by the editor's own small reader into plain objects, never into page
+      elements, so nothing in it can run or load, and the helpers work on the server too.
     </p>
   </section>
 
