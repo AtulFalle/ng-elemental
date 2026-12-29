@@ -1,0 +1,319 @@
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  LOCALE_ID,
+  numberAttribute,
+  signal,
+} from '@angular/core';
+import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
+import { ElChartTable } from '../core/chart-table';
+import { ElChartTooltip, type ElChartTooltipRow } from '../core/chart-tooltip';
+import { chartColor, niceTicks } from '../core/scale';
+
+/** One shape on the radar: a value per axis, in the order of `axes`. */
+export interface ElRadarSeries {
+  readonly label: string;
+  readonly values: readonly number[];
+  /** Any CSS colour. Defaults to `chartColor(index)`. */
+  readonly color?: string;
+}
+
+/** Formats a value for the rings, the tooltip and the table. */
+export type ElRadarFormat = (value: number) => string;
+
+/** Centre of the drawing, in SVG units of a 100 × 100 box. */
+const C = 50;
+/** Radius of the outer ring. The rest of the box holds the axis names. */
+const R = 35;
+/** Radius at which the axis names sit. */
+const LABEL_R = 43;
+
+let nextRadarId = 0;
+
+interface Vertex {
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * Several measures of one or more things on axes around a centre: skills,
+ * product ratings, test scores. Each series is a closed shape. The arrow keys
+ * step through the axes, and the data is also a table.
+ */
+@Component({
+  selector: 'el-radar-chart',
+  imports: [ElChartLegend, ElChartTable, ElChartTooltip],
+  templateUrl: './radar-chart.html',
+  styleUrl: './radar-chart.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'el-radar-chart',
+    role: 'figure',
+    '[attr.aria-label]': 'label()',
+  },
+})
+export class ElRadarChart {
+  /** The names of the axes, clockwise from the top. Three or more draw a shape. */
+  readonly axes = input.required<readonly string[]>();
+  /** The shapes. One series draws no legend. */
+  readonly series = input.required<readonly ElRadarSeries[]>();
+  /** What the chart shows, e.g. "Skills by team". The accessible name. */
+  readonly label = input.required<string>();
+  /** The value of the outer ring. `null` rounds the largest value up. */
+  readonly max = input<number | null, unknown>(null, {
+    transform: (v: unknown) =>
+      v === null || v === undefined || v === '' ? null : numberAttribute(v),
+  });
+  /** Width of the chart in pixels. It shrinks to fit a narrow container. */
+  readonly size = input(320, { transform: numberAttribute });
+  /** Fills each shape with its colour at low opacity. */
+  readonly fill = input(true, { transform: booleanAttribute });
+  readonly valueFormat = input<ElRadarFormat | null>(null);
+  /** Shows the data table under the chart to everyone. It is always there for screen readers. */
+  readonly showTable = input(false, { transform: booleanAttribute });
+
+  private readonly locale = inject(LOCALE_ID);
+
+  protected readonly hintId = `el-radar-chart-hint-${nextRadarId++}`;
+  /** Index of the axis under the pointer or keyboard. */
+  protected readonly active = signal<number | null>(null);
+  protected readonly announcement = signal('');
+  private focused = false;
+
+  protected readonly format = computed<ElRadarFormat>(() => {
+    const custom = this.valueFormat();
+    if (custom) {
+      return custom;
+    }
+    const number = new Intl.NumberFormat(this.locale);
+    return (value: number) => number.format(value);
+  });
+
+  private readonly clean = computed(() =>
+    this.series().map((series, si) => ({
+      label: series.label,
+      color: series.color || chartColor(si),
+      values: this.axes().map((_, ai) => {
+        const value = series.values[ai];
+        return Number.isFinite(value) ? Math.max(0, value) : 0;
+      }),
+    })),
+  );
+
+  /** The ring values, from the centre out; the last one is the outer ring. */
+  protected readonly levels = computed(() => {
+    const max = this.max();
+    if (max !== null && Number.isFinite(max) && max > 0) {
+      // Round steps when they end on max, otherwise four even rings.
+      const ticks = niceTicks(0, max, 5);
+      return ticks[ticks.length - 1] === max
+        ? ticks.filter((t) => t > 0)
+        : [1, 2, 3, 4].map((i) => (max * i) / 4);
+    }
+    const top = Math.max(0, ...this.clean().flatMap((s) => s.values));
+    return niceTicks(0, top || 1, 4).filter((t) => t > 0);
+  });
+
+  private readonly outer = computed(() => {
+    const levels = this.levels();
+    return levels[levels.length - 1] || 1;
+  });
+
+  private angle(index: number): number {
+    return (index / Math.max(1, this.axes().length)) * 2 * Math.PI;
+  }
+
+  private at(index: number, radius: number): Vertex {
+    const a = this.angle(index);
+    return { x: C + radius * Math.sin(a), y: C - radius * Math.cos(a) };
+  }
+
+  protected readonly spokes = computed(() =>
+    this.axes().map((_, i) => this.at(i, R)),
+  );
+
+  protected readonly rings = computed(() => {
+    const outer = this.outer();
+    return this.levels().map((level) => {
+      const r = (level / outer) * R;
+      return {
+        level,
+        text: this.format()(level),
+        points: this.axes()
+          .map((_, i) => {
+            const v = this.at(i, r);
+            return `${v.x},${v.y}`;
+          })
+          .join(' '),
+        // The ring value sits just right of the top spoke.
+        labelY: C - r,
+      };
+    });
+  });
+
+  protected readonly axisLabels = computed(() =>
+    this.axes().map((name, i) => {
+      const v = this.at(i, LABEL_R);
+      const sin = Math.sin(this.angle(i));
+      return {
+        name,
+        left: v.x,
+        top: v.y,
+        align: Math.abs(sin) < 0.2 ? 'centre' : sin > 0 ? 'start' : 'end',
+      };
+    }),
+  );
+
+  protected readonly shapes = computed(() => {
+    const outer = this.outer();
+    return this.clean().map((series) => {
+      const vertices = series.values.map((value, i) =>
+        this.at(i, (Math.min(value, outer) / outer) * R),
+      );
+      return {
+        label: series.label,
+        color: series.color,
+        vertices,
+        points: vertices.map((v) => `${v.x},${v.y}`).join(' '),
+      };
+    });
+  });
+
+  protected readonly legendItems = computed<ElChartLegendItem[]>(() =>
+    this.clean().map((s) => ({ label: s.label, color: s.color })),
+  );
+
+  protected readonly tooltipRows = computed<ElChartTooltipRow[]>(() => {
+    const index = this.active();
+    if (index === null) {
+      return [];
+    }
+    return this.clean().map((s) => ({
+      label: s.label,
+      value: this.format()(s.values[index]),
+      color: s.color,
+    }));
+  });
+
+  /** Where the tooltip sits: at the outer end of the active axis, in % of the box. */
+  protected readonly tooltipAt = computed(() => {
+    const index = this.active();
+    if (index === null) {
+      return null;
+    }
+    const v = this.at(index, R);
+    return { left: v.x, top: v.y, flip: v.x > C + 1 };
+  });
+
+  protected readonly tableColumns = computed(() => [
+    'Axis',
+    ...this.clean().map((s) => s.label),
+  ]);
+
+  protected readonly tableRows = computed(() =>
+    this.axes().map((name, i) => [
+      name,
+      ...this.clean().map((s) => this.format()(s.values[i])),
+    ]),
+  );
+
+  protected readonly summary = computed(() => {
+    const axes = this.axes().length;
+    const series = this.clean().length;
+    if (!axes || !series) {
+      return 'No data.';
+    }
+    return (
+      `${axes} axes${series > 1 ? `, ${series} series` : ''}, ` +
+      `from 0 to ${this.format()(this.outer())}. Arrow keys move between axes.`
+    );
+  });
+
+  protected readonly empty = computed(
+    () => !this.axes().length || !this.clean().length,
+  );
+
+  protected onPointerMove(event: PointerEvent): void {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = ((event.clientX - box.left) / box.width) * 100 - C;
+    const y = ((event.clientY - box.top) / box.height) * 100 - C;
+    const count = this.axes().length;
+    if (!count || Math.hypot(x, y) > LABEL_R + 4) {
+      this.active.set(null);
+      return;
+    }
+    // Angle clockwise from the top, then the nearest axis.
+    const angle = (Math.atan2(x, -y) + 2 * Math.PI) % (2 * Math.PI);
+    this.active.set(Math.round((angle / (2 * Math.PI)) * count) % count);
+  }
+
+  protected onPointerLeave(): void {
+    if (!this.focused) {
+      this.active.set(null);
+    }
+  }
+
+  protected onFocus(): void {
+    this.focused = true;
+    if (this.active() === null && !this.empty()) {
+      this.move(0);
+    }
+  }
+
+  protected onBlur(): void {
+    this.focused = false;
+    this.active.set(null);
+    this.announcement.set('');
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const count = this.axes().length;
+    if (!count || this.empty()) {
+      return;
+    }
+    const current = this.active() ?? 0;
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+        next = (current + 1) % count;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        next = (current - 1 + count) % count;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = count - 1;
+        break;
+      case 'Escape':
+        if (this.active() === null) {
+          return;
+        }
+        event.preventDefault();
+        this.active.set(null);
+        this.announcement.set('');
+        return;
+      default:
+        return;
+    }
+    event.preventDefault();
+    this.move(next);
+  }
+
+  private move(index: number): void {
+    this.active.set(index);
+    const values = this.clean()
+      .map((s) => `${s.label} ${this.format()(s.values[index])}`)
+      .join(', ');
+    this.announcement.set(
+      `${this.axes()[index]}: ${values}. ${index + 1} of ${this.axes().length}.`,
+    );
+  }
+}

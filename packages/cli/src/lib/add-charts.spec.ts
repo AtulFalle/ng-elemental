@@ -53,6 +53,7 @@ describe('charts module', () => {
       'charts/gauge',
       'charts/radial-bar',
       'charts/scatter',
+      'charts/radar',
     ]);
     for (const name of names.filter((name) => name !== 'charts/core')) {
       expect(getCatalogEntry(name).registryDependencies, name).toContain(
@@ -93,7 +94,7 @@ describe('charts module', () => {
       'chart is now charts/chart. Installing charts/core, motion and charts/chart.',
     );
     expect(aliasNote('chart')).toBe(
-      'chart is now charts/chart. Installing charts/core, motion and charts/chart. The others are charts/sparkline, charts/donut, charts/gauge, charts/radial-bar and charts/scatter.',
+      'chart is now charts/chart. Installing charts/core, motion and charts/chart. The others are charts/sparkline, charts/donut, charts/gauge, charts/radial-bar, charts/scatter and charts/radar.',
     );
     expect(existsSync(join(tmp, 'src/app/ui/chart'))).toBe(false);
   });

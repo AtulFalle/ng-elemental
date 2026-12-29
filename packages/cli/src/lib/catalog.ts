@@ -814,6 +814,25 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'charts',
   },
   {
+    name: 'charts/radar',
+    kind: 'component',
+    title: 'Radar Chart',
+    description:
+      'Several measures of one or more things on axes around a centre, each series a closed shape. Tooltip per axis, arrow keys step through the axes, and the data is also a table.',
+    keywords: ['radar chart', 'spider chart', 'web chart', 'polar chart', 'skills', 'chart'],
+    selectors: ['el-radar-chart'],
+    classNames: ['ElRadarChart'],
+    usage: `<el-radar-chart
+  label="Skills by team"
+  [axes]="['Design', 'Frontend', 'Backend', 'Testing', 'Ops']"
+  [series]="[{ label: 'Team A', values: [4, 5, 3, 4, 2] }]"
+/>`,
+    registryDependencies: ['charts/core'],
+    npmDependencies: [],
+    docsPath: '/charts/radar',
+    category: 'charts',
+  },
+  {
     name: 'container',
     kind: 'component',
     title: 'Container',

@@ -1,0 +1,99 @@
+@if (series().length > 1) {
+<el-chart-legend
+  class="el-radar-chart__legend"
+  [items]="legendItems()"
+  [ariaLabel]="label() + ', series'"
+/>
+}
+<div
+  class="el-radar-chart__box"
+  [style.inline-size.px]="size()"
+  [attr.tabindex]="empty() ? null : 0"
+  role="group"
+  [attr.aria-label]="label()"
+  [attr.aria-describedby]="hintId"
+  (pointermove)="onPointerMove($event)"
+  (pointerleave)="onPointerLeave()"
+  (focus)="onFocus()"
+  (blur)="onBlur()"
+  (keydown)="onKeydown($event)"
+>
+  <svg
+    class="el-radar-chart__svg"
+    viewBox="0 0 100 100"
+    aria-hidden="true"
+    focusable="false"
+  >
+    @for (ring of rings(); track ring.level) {
+    <polygon class="el-radar-chart__ring" [attr.points]="ring.points" />
+    } @for (spoke of spokes(); track $index; let i = $index) {
+    <line
+      class="el-radar-chart__spoke"
+      [class.el-radar-chart__spoke--active]="i === active()"
+      x1="50"
+      y1="50"
+      [attr.x2]="spoke.x"
+      [attr.y2]="spoke.y"
+    />
+    } @for (shape of shapes(); track $index) {
+    <g class="el-radar-chart__shape" [style.color]="shape.color">
+      <polygon
+        class="el-radar-chart__area"
+        [class.el-radar-chart__area--filled]="fill()"
+        [attr.points]="shape.points"
+      />
+      @for (v of shape.vertices; track $index; let i = $index) {
+      <circle
+        class="el-radar-chart__dot"
+        [class.el-radar-chart__dot--active]="i === active()"
+        [attr.cx]="v.x"
+        [attr.cy]="v.y"
+        [attr.r]="i === active() ? 1.6 : 1"
+      />
+      }
+    </g>
+    }
+  </svg>
+  @for (ring of rings(); track ring.level) {
+  <span
+    class="el-radar-chart__level"
+    [class.el-radar-chart__level--outer]="$last"
+    [style.top.%]="ring.labelY"
+    aria-hidden="true"
+    >{{ ring.text }}</span
+  >
+  } @for (axis of axisLabels(); track $index; let i = $index) {
+  <span
+    class="el-radar-chart__axis"
+    [class.el-radar-chart__axis--start]="axis.align === 'start'"
+    [class.el-radar-chart__axis--end]="axis.align === 'end'"
+    [class.el-radar-chart__axis--active]="i === active()"
+    [style.left.%]="axis.left"
+    [style.top.%]="axis.top"
+    aria-hidden="true"
+    >{{ axis.name }}</span
+  >
+  } @if (tooltipAt(); as at) {
+  <el-chart-tooltip
+    class="el-radar-chart__tooltip"
+    [class.el-radar-chart__tooltip--flip]="at.flip"
+    [style.left.%]="at.left"
+    [style.top.%]="at.top"
+    [heading]="axes()[active() ?? 0]"
+    [rows]="tooltipRows()"
+  />
+  } @if (empty()) {
+  <p class="el-radar-chart__empty">No data</p>
+  }
+</div>
+<span class="el-radar-chart__sr-only" [id]="hintId">{{ summary() }}</span>
+<span class="el-radar-chart__sr-only" aria-live="polite"
+  >{{ announcement() }}</span
+>
+<el-chart-table
+  class="el-radar-chart__table"
+  [caption]="label()"
+  [columns]="tableColumns()"
+  [rows]="tableRows()"
+  [visible]="showTable()"
+/>

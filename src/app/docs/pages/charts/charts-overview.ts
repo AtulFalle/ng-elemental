@@ -18,6 +18,10 @@ import {
   ElScatterChart,
   type ElScatterSeries,
 } from '@ng-elemental/ui/charts/scatter/scatter-chart';
+import {
+  ElRadarChart,
+  type ElRadarSeries,
+} from '@ng-elemental/ui/charts/radar/radar-chart';
 import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
 import { CHART_PAGES, type PropDefinition } from '../../nav';
 import { CodeBlock } from '../../ui/code-block';
@@ -34,6 +38,7 @@ import { PropsTable } from '../../ui/props-table';
     ElChart,
     ElDonutChart,
     ElGauge,
+    ElRadarChart,
     ElRadialBarChart,
     ElScatterChart,
     ElSparkline,
@@ -85,6 +90,12 @@ export class ChartsOverviewPage {
         { x: 600, y: 172 }, { x: 660, y: 168 }, { x: 720, y: 196 }, { x: 780, y: 214 },
       ],
     },
+  ];
+
+  protected readonly skillAxes = ['Design', 'Frontend', 'Backend', 'Testing', 'Ops'];
+
+  protected readonly skills: ElRadarSeries[] = [
+    { label: 'Team A', values: [4, 5, 3, 4, 2] },
   ];
 
   protected readonly percent = (value: number) => `${value}%`;
