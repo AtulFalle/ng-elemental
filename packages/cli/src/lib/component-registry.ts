@@ -327,6 +327,11 @@ export const COMPONENT_REGISTRY = [
     mainFile: 'radar-chart',
   },
   {
+    name: 'charts/heatmap',
+    assetGlobs: ['heatmap.{ts,html,scss}'],
+    requiredBasenames: ['heatmap'],
+  },
+  {
     name: 'container',
     assetGlobs: ['container.{ts,html,scss}'],
     requiredBasenames: ['container'],

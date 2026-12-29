@@ -472,6 +472,11 @@ export const appRoutes: Route[] = [
         loadComponent: () =>
           import('./docs/pages/charts/radar-doc').then((m) => m.RadarDocPage),
       },
+      {
+        path: 'charts/heatmap',
+        loadComponent: () =>
+          import('./docs/pages/charts/heatmap-doc').then((m) => m.HeatmapDocPage),
+      },
       // The charts had one page under components until they became a module.
       { path: 'components/chart', redirectTo: 'charts/chart', pathMatch: 'full' },
       {

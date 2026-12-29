@@ -23,6 +23,7 @@ import {
   type ElRadarSeries,
 } from '@ng-elemental/ui/charts/radar/radar-chart';
 import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
+import { ElHeatmap } from '@ng-elemental/ui/charts/heatmap/heatmap';
 import { ElChartToolbar } from '@ng-elemental/ui/charts/core/chart-toolbar';
 import { CHART_PAGES, type PropDefinition } from '../../nav';
 import { CodeBlock } from '../../ui/code-block';
@@ -44,6 +45,7 @@ import { PropsTable } from '../../ui/props-table';
     ElScatterChart,
     ElSparkline,
     ElChartToolbar,
+    ElHeatmap,
     CodeBlock,
     DocsPager,
     DocsSnippet,
@@ -98,6 +100,19 @@ export class ChartsOverviewPage {
 
   protected readonly skills: ElRadarSeries[] = [
     { label: 'Team A', values: [4, 5, 3, 4, 2] },
+  ];
+
+  protected readonly heatRows = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+  protected readonly heatColumns = ['06:00', '09:00', '12:00', '15:00', '18:00'];
+
+  /** Sample data: sign-ups by weekday and time of day. */
+  protected readonly heatValues = [
+    [6, 28, 34, 30, 18],
+    [7, 31, 38, 33, 20],
+    [5, 27, 36, 35, 22],
+    [6, 30, 40, 31, 19],
+    [4, 22, 29, 24, 15],
   ];
 
   protected readonly percent = (value: number) => `${value}%`;

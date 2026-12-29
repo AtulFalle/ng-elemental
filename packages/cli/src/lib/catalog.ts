@@ -833,6 +833,26 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'charts',
   },
   {
+    name: 'charts/heatmap',
+    kind: 'component',
+    title: 'Heatmap',
+    description:
+      'Values on a grid of rows and columns as colour steps from light to dark (levels, color), such as sign-ups by weekday and hour, with optional values in the cells. Given days ({ date, value }), it draws a contribution calendar: one column per week, Monday or Sunday first. Tooltip, arrow keys between cells with announcements, a Less to More key, and the data as a table.',
+    keywords: ['heatmap', 'heat map', 'contribution calendar', 'calendar heatmap', 'matrix', 'grid', 'activity', 'chart'],
+    selectors: ['el-heatmap'],
+    classNames: ['ElHeatmap'],
+    usage: `<el-heatmap
+  label="Sign-ups by weekday and time"
+  [rows]="['Mon', 'Tue']"
+  [columns]="['00:00', '12:00']"
+  [values]="[[2, 34], [1, 38]]"
+/>`,
+    registryDependencies: ['charts/core'],
+    npmDependencies: [],
+    docsPath: '/charts/heatmap',
+    category: 'charts',
+  },
+  {
     name: 'container',
     kind: 'component',
     title: 'Container',

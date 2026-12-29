@@ -1,0 +1,175 @@
+:host(.el-heatmap) {
+  --el-heatmap-cell-height: 2rem;
+  --el-heatmap-gap: 2px;
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  inline-size: 100%;
+  flex-direction: column;
+  gap: var(--el-space-3);
+  min-inline-size: 0;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+// A calendar: small square cells, scrolled sideways when a year does not fit.
+:host(.el-heatmap--calendar) {
+  --el-heatmap-gap: 3px;
+}
+
+.el-heatmap {
+  &__scroller {
+    position: relative;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border-radius: var(--el-radius-sm);
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: auto repeat(
+        var(--el-heatmap-columns),
+        minmax(1.5rem, 1fr)
+      );
+    gap: var(--el-heatmap-gap);
+    align-items: center;
+    padding-block-end: var(--el-space-1);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  &__column {
+    overflow: hidden;
+    color: var(--el-color-on-surface-variant);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__row {
+    padding-inline-end: var(--el-space-2);
+    color: var(--el-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  &__cell {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-block-size: var(--el-heatmap-cell-height);
+    border-radius: var(--el-radius-xs);
+    color: var(--el-color-on-surface);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    forced-color-adjust: none;
+
+    &--dark {
+      color: var(--el-color-surface);
+    }
+
+    &--active {
+      outline: var(--el-border-width-thick) solid var(--el-color-on-surface);
+      outline-offset: 1px;
+    }
+
+    &--outside {
+      visibility: hidden;
+    }
+  }
+
+  &__tooltip {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 8px));
+
+    &--start {
+      transform: translate(-1rem, calc(-100% - 8px));
+    }
+
+    &--end {
+      transform: translate(calc(-100% + 1rem), calc(-100% - 8px));
+    }
+  }
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: var(--el-heatmap-gap);
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.75rem;
+
+    > span:first-child {
+      margin-inline-end: var(--el-space-1);
+    }
+
+    > span:last-child {
+      margin-inline-start: var(--el-space-1);
+    }
+  }
+
+  &__swatch {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: 2px;
+    forced-color-adjust: none;
+  }
+
+  &__table {
+    align-self: stretch;
+  }
+
+  &__empty {
+    display: grid;
+    place-items: center;
+    min-block-size: 6rem;
+    margin: 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  &__sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+:host(.el-heatmap--calendar) .el-heatmap {
+  &__grid {
+    grid-template-columns: auto repeat(
+        var(--el-heatmap-columns),
+        minmax(0.625rem, 1fr)
+      );
+    font-size: 0.6875rem;
+  }
+
+  &__column {
+    overflow: visible;
+    text-align: start;
+  }
+
+  &__cell {
+    min-block-size: 0;
+    aspect-ratio: 1;
+    border-radius: 2px;
+  }
+
+  &__cell--active {
+    outline-offset: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .el-heatmap__cell--active {
+    outline-color: Highlight;
+  }
+}
