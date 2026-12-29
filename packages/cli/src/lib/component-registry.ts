@@ -295,8 +295,9 @@ export const COMPONENT_REGISTRY = [
       'chart-selection.scss',
       'chart-handles.scss',
       'chart-brush.{ts,html,scss}',
+      'chart-drill.{ts,html,scss}',
     ],
-    requiredBasenames: ['chart', 'chart-brush'],
+    requiredBasenames: ['chart', 'chart-brush', 'chart-drill'],
     mainFile: 'chart',
   },
   {

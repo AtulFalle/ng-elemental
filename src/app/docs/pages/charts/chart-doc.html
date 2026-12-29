@@ -45,8 +45,10 @@
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
           <p>
-            Copies <code>charts/chart</code> and the shared
-            <code>charts/core</code> it needs. Reads the chart colours from
+            Copies <code>charts/chart</code> and what it needs: the shared
+            <code>charts/core</code>, <code>motion</code>, and
+            <code>breadcrumb</code> with <code>icon</code> for
+            <code>el-chart-drill</code>. Reads the chart colours from
             <code>theme</code>. If your
             <code>tokens.scss</code> is older than this component, run
             <code>npx &#64;ng-elemental/cli add theme</code> again or copy the
@@ -58,7 +60,7 @@
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Add the theme, for the chart colours.</p>
+              <p>Add the theme, for the chart colours, and the motion foundation and breadcrumb.</p>
               <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
@@ -213,6 +215,31 @@
           </el-button>
           } @else { Nothing selected. }
         </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="drill-down">Open a region, then go back</h2>
+    <p class="docs-page__section-lead">
+      With <code>drillable</code>, a click or <kbd>Enter</kbd> on a bar emits
+      <code>drillDown</code>, and the app swaps in that region's cities.
+      <code>el-chart-drill</code> keeps the path as a breadcrumb, moves focus to
+      the new level and, on the way back, to the region it came from. Under
+      reduced motion the level swaps at once. The figures are sample data.
+    </p>
+    <app-docs-example [code]="drillCode">
+      <div class="docs-page__full">
+        <el-chart-drill rootLabel="All regions" [(path)]="drillPath">
+          <el-chart
+            [label]="drillLabel()"
+            [data]="drillData()"
+            [series]="revenue"
+            xKey="region"
+            [valueFormat]="euroShort"
+            [drillable]="drillPath().length === 0"
+          />
+        </el-chart-drill>
       </div>
     </app-docs-example>
   </section>
@@ -832,6 +859,8 @@
     <app-props-table [props]="methods" />
     <h3>el-chart-brush inputs</h3>
     <app-props-table [props]="brushProps" />
+    <h3>el-chart-drill inputs</h3>
+    <app-props-table [props]="drillProps" />
     <h3>Outputs</h3>
     <ul>
       <li>
@@ -839,6 +868,16 @@
         point or bar was clicked or tapped, or chosen with <kbd>Enter</kbd> or
         <kbd>Space</kbd>. <code>x</code> is the row's value under
         <code>xKey</code>; <code>value</code> is null when the row has none.
+      </li>
+      <li>
+        <code>drillDown</code> (<code>&#123; key, index, x, value &#125;</code>):
+        a category of a <code>drillable</code> chart was clicked or opened with
+        <kbd>Enter</kbd>. It has the same fields as <code>pointClick</code>,
+        which is emitted too.
+      </li>
+      <li>
+        <code>pathChange</code> on <code>el-chart-drill</code>: the new path,
+        for <code>[(path)]</code>.
       </li>
       <li>
         <code>legendClick</code> (<code>&#123; key, hidden &#125;</code>): a legend
@@ -883,6 +922,14 @@
         The plot is one tab stop, a <code>group</code> named by
         <code>label</code>, with a hint about the keys in
         <code>aria-describedby</code>.
+      </li>
+      <li>
+        In <code>el-chart-drill</code>, the breadcrumb is a
+        <code>nav</code> named by <code>label</code>; earlier levels are
+        buttons and the current one has <code>aria-current="location"</code>.
+        After a drill, focus moves to the new chart and "Nordics opened, 3
+        rows." is announced; a crumb returns focus to the category it came
+        from: "Back to All regions. Nordics focused."
       </li>
       <li>
         Focus opens the tooltip on the first category. Moving announces the
@@ -1029,7 +1076,11 @@
         </tr>
         <tr>
           <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
-          <td>Emits <code>pointClick</code> for the point, or the first series with a value in that row.</td>
+          <td>
+            Emits <code>pointClick</code> for the point, or the first series
+            with a value in that row. With <code>drillable</code>,
+            <kbd>Enter</kbd> also emits <code>drillDown</code>.
+          </td>
         </tr>
         <tr>
           <td><kbd>Home</kbd> / <kbd>End</kbd></td>

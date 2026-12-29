@@ -420,6 +420,11 @@
             "output": "registry/charts/chart"
           },
           {
+            "glob": "chart-drill.{ts,html,scss}",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
             "glob": "sparkline.{ts,html,scss}",
             "input": "packages/ui/src/lib/charts/sparkline",
             "output": "registry/charts/sparkline"

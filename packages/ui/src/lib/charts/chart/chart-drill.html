@@ -1,0 +1,15 @@
+<el-breadcrumb class="el-chart-drill__trail" [ariaLabel]="label()">
+  @for (crumb of crumbs(); track $index; let last = $last) {
+  <el-breadcrumb-item
+    button
+    [current]="last"
+    currentType="location"
+    (click)="onCrumbClick($event, $index)"
+    >{{ crumb }}</el-breadcrumb-item
+  >
+  }
+</el-breadcrumb>
+<div class="el-chart-drill__stage" (animationend)="onAnimationEnd($event)">
+  <ng-content />
+</div>
+<div class="el-chart-drill__sr-only" aria-live="polite">{{ announcement() }}</div>
