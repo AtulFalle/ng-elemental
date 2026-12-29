@@ -632,6 +632,23 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['menubar'],
   },
   {
+    name: 'navigation-menu',
+    assetGlobs: [
+      'navigation-menu.{ts,html,scss}',
+      'navigation-menu-item.{ts,html,scss}',
+      'navigation-menu-group.{ts,html,scss}',
+      'navigation-menu-link.ts',
+      'navigation-menu.token.ts',
+    ],
+    requiredBasenames: [
+      'navigation-menu',
+      'navigation-menu-item',
+      'navigation-menu-group',
+      'navigation-menu-link',
+      'navigation-menu.token',
+    ],
+  },
+  {
     name: 'command',
     assetGlobs: [
       'command.{ts,html,scss}',

@@ -1497,6 +1497,29 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'navigation-menu',
+    kind: 'component',
+    title: 'Navigation Menu',
+    description:
+      'Top-bar navigation for marketing sites and large apps: items are links, or buttons that open a flyout panel of titled groups of links with a line of description each. Disclosure navigation pattern, not a menu role: Tab moves through buttons and links, Enter or Space opens, Escape closes and returns focus. One panel open at a time; hover opens after openDelay (150 ms) and passing over another button on the way to the panel does not switch. The panel background animates between panel sizes (none under reduced motion). When the items no longer fit on one row, or below collapseAt pixels of its own width, they stack and panels open in place.',
+    keywords: ['navigation menu', 'mega menu', 'flyout', 'top bar', 'header navigation', 'nav', 'site navigation', 'disclosure', 'dropdown navigation'],
+    selectors: ['el-navigation-menu', 'el-navigation-menu-item', 'el-navigation-menu-group', '[elNavigationMenuLink]', '[elNavigationMenuDescription]'],
+    classNames: ['ElNavigationMenu', 'ElNavigationMenuItem', 'ElNavigationMenuGroup', 'ElNavigationMenuLink', 'ElNavigationMenuDescription'],
+    usage: `<el-navigation-menu ariaLabel="Main">
+  <el-navigation-menu-item label="Products">
+    <el-navigation-menu-group heading="Track">
+      <a elNavigationMenuLink href="/shipments">Shipments
+        <span elNavigationMenuDescription>Live position and ETA for every order</span></a>
+    </el-navigation-menu-group>
+  </el-navigation-menu-item>
+  <el-navigation-menu-item><a elNavigationMenuLink href="/pricing">Pricing</a></el-navigation-menu-item>
+</el-navigation-menu>`,
+    registryDependencies: ['icon', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/navigation-menu',
+    category: 'components',
+  },
+  {
     name: 'command',
     kind: 'component',
     title: 'Command',

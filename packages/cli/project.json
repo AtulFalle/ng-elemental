@@ -905,6 +905,31 @@
             "output": "registry/menubar"
           },
           {
+            "glob": "navigation-menu.{ts,html,scss}",
+            "input": "packages/ui/src/lib/navigation-menu",
+            "output": "registry/navigation-menu"
+          },
+          {
+            "glob": "navigation-menu-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/navigation-menu",
+            "output": "registry/navigation-menu"
+          },
+          {
+            "glob": "navigation-menu-group.{ts,html,scss}",
+            "input": "packages/ui/src/lib/navigation-menu",
+            "output": "registry/navigation-menu"
+          },
+          {
+            "glob": "navigation-menu-link.ts",
+            "input": "packages/ui/src/lib/navigation-menu",
+            "output": "registry/navigation-menu"
+          },
+          {
+            "glob": "navigation-menu.token.ts",
+            "input": "packages/ui/src/lib/navigation-menu",
+            "output": "registry/navigation-menu"
+          },
+          {
             "glob": "command.{ts,html,scss}",
             "input": "packages/ui/src/lib/command",
             "output": "registry/command"
