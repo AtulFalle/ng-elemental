@@ -27,7 +27,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.125rem;
+    gap: 0;
     padding: var(--el-space-1);
     border-block-end: var(--el-border-width) solid
       var(--el-color-outline-variant);
@@ -37,7 +37,7 @@
     align-self: stretch;
     width: var(--el-border-width);
     margin-block: 0.25rem;
-    margin-inline: 0.25rem;
+    margin-inline: 0.125rem;
     background: var(--el-color-outline-variant);
   }
 
@@ -191,24 +191,30 @@
     line-height: 1.5;
     overflow-wrap: anywhere;
     outline: none;
+  }
+}
 
-    :where(p) {
-      margin-block: 0 0.5rem;
-    }
+/* The editor's blocks are built from the document model outside the template, so they carry
+   no encapsulation attribute: reach them from the editor. */
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+.el-rich-text__editor ::ng-deep {
+  p {
+    margin-block: 0 0.5rem;
+  }
 
-    :where(ul, ol) {
-      margin-block: 0 0.5rem;
-      padding-inline-start: 1.5rem;
-    }
+  ul,
+  ol {
+    margin-block: 0 0.5rem;
+    padding-inline-start: 1.5rem;
+  }
 
-    :where(a) {
-      color: var(--el-color-primary);
-      text-decoration: underline;
-    }
+  a {
+    color: var(--el-color-primary);
+    text-decoration: underline;
+  }
 
-    :where(strong) {
-      font-weight: 700;
-    }
+  strong {
+    font-weight: 700;
   }
 }
 
