@@ -69,3 +69,8 @@
     justify-self: stretch;
   }
 }
+
+// Holds the gallery's height until it loads, so nothing below it jumps.
+.docs-charts-gallery-placeholder {
+  min-block-size: 26rem;
+}

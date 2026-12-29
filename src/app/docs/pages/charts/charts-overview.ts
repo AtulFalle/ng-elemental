@@ -26,6 +26,7 @@ import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
 import { ElHeatmap } from '@ng-elemental/ui/charts/heatmap/heatmap';
 import { ElChartToolbar } from '@ng-elemental/ui/charts/core/chart-toolbar';
 import { CHART_PAGES, type PropDefinition } from '../../nav';
+import { CHART_FAMILIES, ChartGallery } from './chart-gallery';
 import { CodeBlock } from '../../ui/code-block';
 import { DocsPager } from '../../ui/docs-pager';
 import { DocsSnippet } from '../../ui/docs-snippet';
@@ -46,6 +47,7 @@ import { PropsTable } from '../../ui/props-table';
     ElSparkline,
     ElChartToolbar,
     ElHeatmap,
+    ChartGallery,
     CodeBlock,
     DocsPager,
     DocsSnippet,
@@ -56,6 +58,9 @@ import { PropsTable } from '../../ui/props-table';
 })
 export class ChartsOverviewPage {
   protected readonly charts = CHART_PAGES;
+
+  protected readonly families = CHART_FAMILIES;
+  protected readonly variantCount = CHART_FAMILIES.reduce((n, f) => n + f.variants.length, 0);
 
   /** Sample data: invoices paid per month. */
   protected readonly invoices: ElChartDatum[] = [

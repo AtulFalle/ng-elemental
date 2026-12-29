@@ -1,0 +1,138 @@
+// Families on the side, tiles in a grid. Under 40rem the families wrap above the tiles.
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.docs-chart-gallery {
+  display: grid;
+  grid-template-columns: minmax(8rem, 10rem) minmax(0, 1fr);
+  gap: var(--el-space-4);
+
+  @container (max-width: 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__families {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-1);
+    align-self: start;
+  }
+
+  &__family {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--el-space-2);
+    padding: var(--el-space-2) var(--el-space-3);
+    border: 0;
+    border-radius: var(--el-radius-sm);
+    background: none;
+    color: var(--el-color-on-surface-variant);
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-surface-container);
+      color: var(--el-color-on-surface);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+
+    &--active {
+      background: var(--el-color-surface-container-high);
+      color: var(--el-color-on-surface);
+      font-weight: 600;
+    }
+  }
+
+  &__count {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--el-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__tile {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    // Tiles off screen are not rendered; the size keeps the scrollbar steady.
+    content-visibility: auto;
+    contain-intrinsic-size: auto 15rem;
+  }
+
+  &__preview {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 11rem;
+    padding: var(--el-space-3);
+  }
+
+  &__chart {
+    inline-size: 100%;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    padding: var(--el-space-1) var(--el-space-2) var(--el-space-1)
+      var(--el-space-3);
+    border-block-start: var(--el-border-width) solid
+      var(--el-color-outline-variant);
+  }
+
+  &__title {
+    flex: 1;
+    min-inline-size: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__api {
+    color: var(--el-color-primary);
+    font-size: 0.8125rem;
+    text-underline-offset: 2px;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+      border-radius: var(--el-radius-sm);
+    }
+  }
+
+  &__status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@container (max-width: 40rem) {
+  .docs-chart-gallery__families {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
