@@ -166,6 +166,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/select-doc').then((m) => m.SelectDocPage),
       },
       {
+        path: 'components/tree-select',
+        loadComponent: () =>
+          import('./docs/pages/tree-select-doc').then(
+            (m) => m.TreeSelectDocPage,
+          ),
+      },
+      {
         path: 'components/autocomplete',
         loadComponent: () =>
           import('./docs/pages/autocomplete-doc').then(

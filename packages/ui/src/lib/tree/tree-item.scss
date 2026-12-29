@@ -58,6 +58,11 @@
     background: var(--el-color-secondary-container);
   }
 
+  &--selected > &__row {
+    font-weight: 600;
+    color: var(--el-color-primary);
+  }
+
   &:not(.el-tree-item--disabled) > &__row:hover {
     background: var(--el-color-hover);
   }

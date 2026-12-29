@@ -425,6 +425,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'tree-select',
+    assetGlobs: ['tree-select.{ts,html,scss}', 'tree-select-utils.ts'],
+    requiredBasenames: ['tree-select', 'tree-select-utils'],
+  },
+  {
     name: 'sortable-list',
     assetGlobs: [
       'sortable-list.{ts,html,scss}',

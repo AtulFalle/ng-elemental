@@ -570,6 +570,16 @@
             "output": "registry/tree"
           },
           {
+            "glob": "tree-select.{ts,html,scss}",
+            "input": "packages/ui/src/lib/tree-select",
+            "output": "registry/tree-select"
+          },
+          {
+            "glob": "tree-select-utils.ts",
+            "input": "packages/ui/src/lib/tree-select",
+            "output": "registry/tree-select"
+          },
+          {
             "glob": "sortable-list.{ts,html,scss}",
             "input": "packages/ui/src/lib/sortable-list",
             "output": "registry/sortable-list"

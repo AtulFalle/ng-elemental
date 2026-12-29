@@ -1044,6 +1044,26 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'tree-select',
+    kind: 'component',
+    title: 'Tree Select',
+    description: 'Select whose options are a tree: search that opens the path to each match, single or multiple choice with cascading checkboxes and chips, and children loaded on demand.',
+    keywords: ['tree select', 'tree', 'select', 'hierarchy', 'cascading', 'nested options', 'multi-select', 'form'],
+    selectors: ['el-tree-select'],
+    classNames: ['ElTreeSelect'],
+    usage: `<el-tree-select
+  [nodes]="regions"
+  [(value)]="picked"
+  multiple
+  ariaLabel="Regions"
+  placeholder="Choose regions"
+/>`,
+    registryDependencies: ['tree', 'chip', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/tree-select',
+    category: 'components',
+  },
+  {
     name: 'sortable-list',
     kind: 'component',
     title: 'Sortable List',

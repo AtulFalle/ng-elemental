@@ -89,6 +89,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Tag Input', path: '/docs/components/tag-input', group: 'Forms' },
   { label: 'Textarea', path: '/docs/components/textarea', group: 'Forms' },
   { label: 'Toggle', path: '/docs/components/toggle', group: 'Forms' },
+  { label: 'Tree Select', path: '/docs/components/tree-select', group: 'Forms' },
 
   { label: 'Attachment', path: '/docs/components/attachment', group: 'Data display' },
   { label: 'Chat', path: '/docs/components/chat', group: 'Data display' },
