@@ -10,6 +10,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   LOCALE_ID,
   model,
   numberAttribute,
@@ -190,6 +191,24 @@ export interface ElChartReferenceLine {
   readonly color?: ElChartReferenceColor;
   /** Defaults to `dashed`. */
   readonly style?: 'solid' | 'dashed';
+  /**
+   * Lines on `y` or `y2` only: a handle on the line drags it, and the arrow
+   * keys move it as a slider. The chart emits `referenceValueChange`.
+   */
+  readonly draggable?: boolean;
+  /** Lowest value the line can be dragged to. Defaults to the bottom of its axis. */
+  readonly min?: number;
+  /** Highest value the line can be dragged to. Defaults to the top of its axis. */
+  readonly max?: number;
+  /** What an arrow key adds; Shift or Page Up and Page Down move ten steps. Defaults to 1. */
+  readonly step?: number;
+}
+
+/** A draggable reference line moved: its index in `references`, the line with the new value, and the value. */
+export interface ElChartReferenceValueEvent {
+  readonly index: number;
+  readonly reference: ElChartReferenceLine;
+  readonly value: number;
 }
 
 /** A shaded range between two values, such as an acceptable range. Drawn behind the series. */
@@ -232,6 +251,18 @@ interface PlacedReference {
   readonly at: number;
   /** For a band, where it ends; else equal to `at`. */
   readonly end: number;
+}
+
+interface ReferenceHandle {
+  readonly id: number;
+  readonly label: string;
+  readonly direction: 'across' | 'down';
+  /** Position along the value axis, in percent of the plot: top for `across`, inline start for `down`. */
+  readonly percent: number;
+  readonly value: number;
+  readonly min: number;
+  readonly max: number;
+  readonly text: string;
 }
 
 interface ReferenceLabel {
@@ -413,6 +444,7 @@ const REFERENCE_LINE = 18;
     './chart-motion.scss',
     './chart-legend-layout.scss',
     './chart-selection.scss',
+    './chart-handles.scss',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -581,6 +613,8 @@ export class ElChart {
    * in the table and the description.
    */
   readonly references = input<readonly ElChartReference[]>([]);
+  /** A draggable reference line was dragged or moved with the keys. Update `references` with `reference` to keep it. */
+  readonly referenceValueChange = output<ElChartReferenceValueEvent>();
   /**
    * The part of the x axis on screen: dates or timestamps on a time axis, row
    * indexes on a category axis, both ends included. Null shows every row. Set
@@ -1137,7 +1171,7 @@ export class ElChart {
 
   /** Numbers of the references on a value axis, so the axis widens to show them. */
   private referenceValues(axis: 'y' | 'y2'): number[] {
-    return this.references().flatMap((ref) => {
+    return this.refs().flatMap((ref) => {
       if (ref.kind === 'marker' || (ref.axis ?? 'y') !== axis) {
         return [];
       }
@@ -1857,6 +1891,166 @@ export class ElChart {
     return band.centre;
   }
 
+  /** Values of draggable lines moved since `references` last changed, by index. */
+  private readonly draggedValues = linkedSignal<readonly ElChartReference[], ReadonlyMap<number, number>>({
+    source: this.references,
+    computation: () => new Map(),
+  });
+
+  /** `references` with the values of lines being dragged. */
+  private readonly refs = computed<readonly ElChartReference[]>(() => {
+    const dragged = this.draggedValues();
+    return dragged.size
+      ? this.references().map((ref, i) =>
+          ref.kind === 'line' && dragged.has(i) ? { ...ref, value: dragged.get(i) as number } : ref,
+        )
+      : this.references();
+  });
+
+  /** Handles of the draggable lines that are on the plot: sliders over the drawing. */
+  protected readonly referenceHandles = computed<ReferenceHandle[]>(() => {
+    const placed = new Map(this.placedReferences().map((p) => [p.id, p]));
+    const width = this.width();
+    const height = this.height();
+    return this.refs().flatMap((ref, id) => {
+      const at = placed.get(id);
+      if (ref.kind !== 'line' || !ref.draggable || ref.axis === 'x' || !at || this.log()) {
+        return [];
+      }
+      const axis = ref.axis === 'y2' ? 'y2' : 'y';
+      const domain = this.referenceScale(axis)?.domain;
+      if (!domain || typeof ref.value !== 'number') {
+        return [];
+      }
+      const min = ref.min ?? domain[0];
+      const max = ref.max ?? domain[1];
+      return [
+        {
+          id,
+          label: ref.label,
+          direction: at.direction,
+          percent: (at.at / (at.direction === 'across' ? height : width)) * 100,
+          value: ref.value,
+          min: Math.min(min, max),
+          max: Math.max(min, max),
+          text: this.referenceValueText(ref.value, axis),
+        },
+      ];
+    });
+  });
+
+  /** Sets a draggable line to `value`, kept between its min and max and on its step, and emits it. */
+  private moveReference(id: number, value: number): void {
+    const ref = this.refs()[id];
+    const handle = this.referenceHandles().find((h) => h.id === id);
+    if (!ref || ref.kind !== 'line' || !handle) {
+      return;
+    }
+    const step = ref.step && ref.step > 0 ? ref.step : 1;
+    const decimals = (String(step).split('.')[1] ?? '').length;
+    const snapped = Number((Math.round((value - handle.min) / step) * step + handle.min).toFixed(decimals));
+    const next = Math.min(handle.max, Math.max(handle.min, snapped));
+    if (next === ref.value) {
+      return;
+    }
+    this.draggedValues.update((map) => new Map(map).set(id, next));
+    this.referenceValueChange.emit({ index: id, reference: { ...ref, value: next }, value: next });
+  }
+
+  protected onHandleKeydown(event: KeyboardEvent, id: number): void {
+    const handle = this.referenceHandles().find((h) => h.id === id);
+    const ref = this.refs()[id];
+    if (!handle || !ref || ref.kind !== 'line') {
+      return;
+    }
+    const step = ref.step && ref.step > 0 ? ref.step : 1;
+    const big = step * 10;
+    const rtl = this.rtl();
+    let next: number | null = null;
+    switch (event.key) {
+      case 'ArrowUp':
+        next = handle.value + (event.shiftKey ? big : step);
+        break;
+      case 'ArrowDown':
+        next = handle.value - (event.shiftKey ? big : step);
+        break;
+      case 'ArrowRight':
+      case 'ArrowLeft': {
+        const up = (event.key === 'ArrowRight') !== rtl;
+        next = handle.value + (up ? 1 : -1) * (event.shiftKey ? big : step);
+        break;
+      }
+      case 'PageUp':
+        next = handle.value + big;
+        break;
+      case 'PageDown':
+        next = handle.value - big;
+        break;
+      case 'Home':
+        next = handle.min;
+        break;
+      case 'End':
+        next = handle.max;
+        break;
+      default:
+        // Keys the slider does not use still go nowhere else: the plot's own keys stay with the plot.
+        event.stopPropagation();
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.moveReference(id, next);
+  }
+
+  private handleDrag: { id: number; pointer: number } | null = null;
+
+  protected onHandlePointerDown(event: PointerEvent, id: number): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const target = event.currentTarget as HTMLElement;
+    target.focus();
+    try {
+      target.setPointerCapture?.(event.pointerId);
+    } catch {
+      // A pointer the browser does not track (a synthetic event) cannot be captured.
+    }
+    this.handleDrag = { id, pointer: event.pointerId };
+  }
+
+  protected onHandlePointerMove(event: PointerEvent): void {
+    event.stopPropagation();
+    const drag = this.handleDrag;
+    const plot = this.plotRef()?.nativeElement;
+    const handle = drag && this.referenceHandles().find((h) => h.id === drag.id);
+    const ref = drag && this.refs()[drag.id];
+    if (!drag || drag.pointer !== event.pointerId || !plot || !handle || !ref || ref.kind !== 'line') {
+      return;
+    }
+    const scale = this.referenceScale(ref.axis === 'y2' ? 'y2' : 'y');
+    if (!scale) {
+      return;
+    }
+    const rect = plot.getBoundingClientRect();
+    const across = handle.direction === 'across';
+    const pixel = across
+      ? ((event.clientY - rect.top) / rect.height) * this.height()
+      : ((this.rtl() ? rect.right - event.clientX : event.clientX - rect.left) / rect.width) * this.width();
+    const [lo, hi] = scale.domain;
+    const a = scale.scale(lo);
+    const b = scale.scale(hi);
+    if (a === b) {
+      return;
+    }
+    this.moveReference(drag.id, lo + ((pixel - a) / (b - a)) * (hi - lo));
+  }
+
+  protected onHandlePointerUp(event: PointerEvent): void {
+    event.stopPropagation();
+    if (this.handleDrag?.pointer === event.pointerId) {
+      this.handleDrag = null;
+    }
+  }
+
   /** The value axis a reference uses, or null when that axis is not drawn. */
   private referenceScale(axis: 'y' | 'y2') {
     if (axis === 'y2') {
@@ -1875,7 +2069,7 @@ export class ElChart {
     const horizontal = this.horizontal();
     const log = this.log();
     const placed: PlacedReference[] = [];
-    this.references().forEach((ref, id) => {
+    this.refs().forEach((ref, id) => {
       const color = ref.color ?? 'neutral';
       const onCategories = ref.kind === 'marker' || ref.axis === 'x';
       // Category references run down a vertical chart; value references across it.
@@ -1930,7 +2124,7 @@ export class ElChart {
    * line or area top. Reference labels avoid them so they never hide data.
    */
   private readonly dataBoxes = computed<[number, number, number, number][]>(() => {
-    if (!this.references().length || this.empty()) {
+    if (!this.refs().length || this.empty()) {
       return [];
     }
     const horizontal = this.horizontal();
@@ -1995,7 +2189,7 @@ export class ElChart {
   protected readonly referenceLabels = computed<ReferenceLabel[]>(() => {
     const width = this.width();
     const height = this.height();
-    const refs = this.references();
+    const refs = this.refs();
     const measured = this.referenceWidths();
     const labels: ReferenceLabel[] = [];
     const boxes: [number, number, number, number][] = [];
@@ -2008,9 +2202,11 @@ export class ElChart {
     // Event tags are placed first, then lines, then bands, which have the most room.
     const rank = { marker: 0, line: 1, band: 2 } as const;
     const order = [...this.placedReferences()].sort((a, b) => rank[a.kind] - rank[b.kind]);
+    // A draggable line carries its label on its handle.
+    const handled = new Set(this.referenceHandles().map((h) => h.id));
     for (const ref of order) {
       const text = refs[ref.id]?.label ?? '';
-      if (!text) {
+      if (!text || handled.has(ref.id)) {
         continue;
       }
       const tag = ref.kind === 'marker';
@@ -2103,7 +2299,7 @@ export class ElChart {
 
   /** Each reference as table cells: its label, what it is and where. */
   protected readonly referenceRows = computed(() =>
-    this.references().map((ref) => {
+    this.refs().map((ref) => {
       if (ref.kind === 'marker') {
         return [ref.label, 'Event', this.referenceValueText(ref.at, 'x')];
       }

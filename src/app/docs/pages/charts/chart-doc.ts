@@ -88,6 +88,40 @@ export class ChartDocPage {
 
   protected readonly channelHidden = signal<readonly string[]>([]);
 
+  protected readonly target = signal(5000);
+
+  protected readonly targetReferences = computed<ElChartReference[]>(() => [
+    {
+      kind: 'line',
+      label: 'Monthly target',
+      value: this.target(),
+      style: 'solid',
+      draggable: true,
+      min: 0,
+      max: 8000,
+      step: 100,
+    },
+  ]);
+
+  /** Months of the first half at or above the target. */
+  protected readonly monthsOnTarget = computed(
+    () => this.firstHalf.filter((row) => (row['paid'] as number) >= this.target()).length,
+  );
+
+  protected readonly targetCode = `<el-chart
+  label="Invoices paid, January to June"
+  [data]="invoices"
+  [series]="[{ key: 'paid', label: 'Paid' }]"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+  [references]="[{
+    kind: 'line', label: 'Monthly target', value: target(), style: 'solid',
+    draggable: true, min: 0, max: 8000, step: 100,
+  }]"
+  (referenceValueChange)="target.set($event.value)"
+/>`;
+
   protected readonly selectedInvoices = signal<readonly string[]>([]);
 
   /** The selected points as "Mar paid €5,100", for the line under the example. */
@@ -814,6 +848,7 @@ ui/charts/chart/chart.scss
 ui/charts/chart/chart-motion.scss
 ui/charts/chart/chart-legend-layout.scss
 ui/charts/chart/chart-selection.scss
+ui/charts/chart/chart-handles.scss
 ui/charts/chart/chart-brush.ts
 ui/charts/chart/chart-brush.html
 ui/charts/chart/chart-brush.scss`;
@@ -1231,7 +1266,7 @@ ui/charts/chart/chart-brush.scss`;
       type: 'ElChartReference[]',
       default: '[]',
       description:
-        "Lines ({ kind: 'line', label, value, axis?, color?, style? }), bands ({ kind: 'band', label, from, to, axis?, color? }) and event markers ({ kind: 'marker', label, at, color? }). axis is y (default), y2 or x; color is neutral (default), success, warning, error or info; style is dashed (default) or solid. Bands are drawn behind the series, lines and markers in front. Values on y and y2 widen the axis unless yMin or yMax is set.",
+        "Lines ({ kind: 'line', label, value, axis?, color?, style? }), bands ({ kind: 'band', label, from, to, axis?, color? }) and event markers ({ kind: 'marker', label, at, color? }). axis is y (default), y2 or x; color is neutral (default), success, warning, error or info; style is dashed (default) or solid. Bands are drawn behind the series, lines and markers in front. Values on y and y2 widen the axis unless yMin or yMax is set. A line on y or y2 with draggable: true gets a handle, a slider with min and max (default: the ends of its axis) and step (default 1); not on a log axis.",
     },
     {
       name: 'legend',

@@ -2624,3 +2624,99 @@ export const SelectNone: Story = {
     await expect(canvasElement.querySelector('.el-chart__bar--selected')).toBeNull();
   },
 };
+
+const onReference = fn();
+
+export const DraggableTarget: Story = {
+  name: 'References: a draggable target line',
+  render: () => ({
+    props: {
+      data: invoices.slice(0, 6),
+      series: paid,
+      euro,
+      onReference,
+      onPoint,
+      references: [
+        { kind: 'line', label: 'Monthly target', value: 5000, draggable: true, min: 0, max: 8000, step: 100, style: 'solid' },
+      ] as ElChartReference[],
+    },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div style="max-width: 40rem">
+      <el-chart label="Invoices paid, January to June" [data]="data" [series]="series" xKey="month"
+        xLabel="Month" [valueFormat]="euro" [animate]="false" [references]="references" showTable
+        (referenceValueChange)="onReference($event)" (pointClick)="onPoint($event)" />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const slider = canvas.getByRole('slider', { name: 'Monthly target' });
+    await step('The line has a slider with its value, min and max', async () => {
+      await expect(slider).toHaveAttribute('aria-valuenow', '5000');
+      await expect(slider).toHaveAttribute('aria-valuemin', '0');
+      await expect(slider).toHaveAttribute('aria-valuemax', '8000');
+      await expect(slider).toHaveAttribute('aria-valuetext', '€5,000');
+      await expect(slider).toHaveTextContent('Monthly target €5,000');
+      // The label sits on the handle instead of beside the line.
+      await expect(canvasElement.querySelector('.el-chart__reference-label')).toBeNull();
+      await expect(slider.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+    });
+    await step('Arrow keys move it by a step, Shift by ten', async () => {
+      slider.focus();
+      await userEvent.keyboard('{ArrowUp}');
+      await expect(slider).toHaveAttribute('aria-valuenow', '5100');
+      await expect(onReference).toHaveBeenLastCalledWith(
+        expect.objectContaining({ index: 0, value: 5100, reference: expect.objectContaining({ value: 5100 }) }),
+      );
+      await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+      await expect(slider).toHaveAttribute('aria-valuenow', '4100');
+      await expect(canvas.getByRole('cell', { name: '€4,100' })).toBeTruthy();
+      // The plot's own keys did not run: no point was announced.
+      await expect(liveText(canvasElement)).toBe('');
+    });
+    await step('Home and End go to min and max', async () => {
+      await userEvent.keyboard('{End}');
+      await expect(slider).toHaveAttribute('aria-valuenow', '8000');
+      await userEvent.keyboard('{Home}');
+      await expect(slider).toHaveAttribute('aria-valuenow', '0');
+    });
+    await step('Dragging the handle moves the line, and does not click a bar', async () => {
+      onPoint.mockClear();
+      const plot = plotOf(canvasElement);
+      const rect = plot.getBoundingClientRect();
+      const box = slider.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      slider.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, clientX: x, clientY: box.top + box.height / 2 }));
+      slider.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 7, clientX: x, clientY: rect.top + rect.height / 2 }));
+      slider.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7, clientX: x, clientY: rect.top + rect.height / 2 }));
+      slider.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      // Half way up an axis from 0 to 8,000.
+      await waitFor(() => expect(Number(slider.getAttribute('aria-valuenow'))).toBeCloseTo(4000, -3));
+      await expect(onPoint).not.toHaveBeenCalled();
+    });
+  },
+};
+
+export const DraggableHorizontal: Story = {
+  name: 'References: a draggable line on horizontal bars',
+  render: () => ({
+    props: {
+      data: regions,
+      series: revenue,
+      euroShort,
+      references: [{ kind: 'line', label: 'Break-even', value: 30000, draggable: true, step: 1000 }] as ElChartReference[],
+    },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div style="max-width: 40rem">
+      <el-chart label="Revenue per region" [data]="data" [series]="series" xKey="region" orientation="horizontal"
+        [valueFormat]="euroShort" [animate]="false" [references]="references" />
+    </div>`,
+  }),
+  play: async ({ canvas, userEvent }) => {
+    const slider = canvas.getByRole('slider', { name: 'Break-even' });
+    await expect(slider).toHaveAttribute('aria-orientation', 'horizontal');
+    slider.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(slider).toHaveAttribute('aria-valuenow', '31000');
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    await expect(slider).toHaveAttribute('aria-valuenow', '29000');
+  },
+};
