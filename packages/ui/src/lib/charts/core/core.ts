@@ -4,3 +4,5 @@ export * from './scale';
 export * from './chart-legend';
 export * from './chart-tooltip';
 export * from './chart-table';
+export * from './chart-export';
+export * from './chart-toolbar';

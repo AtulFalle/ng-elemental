@@ -1,0 +1,149 @@
+<div class="el-chart-toolbar__group">
+  <div class="el-chart-toolbar__download">
+    <button
+      #trigger
+      type="button"
+      class="el-chart-toolbar__button"
+      aria-label="Download"
+      title="Download"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-controls]="menuOpen() ? menuId : null"
+      (click)="toggleMenu()"
+      (keydown)="onTriggerKeydown($event)"
+    >
+      <svg
+        class="el-chart-toolbar__icon"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M3 13.25h10" />
+      </svg>
+    </button>
+    @if (menuOpen()) {
+    <div
+      #menu
+      class="el-chart-toolbar__menu"
+      [class.el-chart-toolbar__menu--start]="menuFlipped()"
+      role="menu"
+      aria-label="Download"
+      [id]="menuId"
+    >
+      <button
+        #item
+        type="button"
+        role="menuitem"
+        class="el-chart-toolbar__item"
+        tabindex="-1"
+        (keydown)="onMenuKeydown($event)"
+        (click)="downloadPng()"
+      >
+        <svg
+          class="el-chart-toolbar__icon"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M3 13.25h10" />
+        </svg>
+        Download PNG ({{ scale() }}×)
+      </button>
+      <button
+        #item
+        type="button"
+        role="menuitem"
+        class="el-chart-toolbar__item"
+        tabindex="-1"
+        (keydown)="onMenuKeydown($event)"
+        (click)="downloadSvg()"
+      >
+        <svg
+          class="el-chart-toolbar__icon"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M3 13.25h10" />
+        </svg>
+        Download SVG
+      </button>
+      <button
+        #item
+        type="button"
+        role="menuitem"
+        class="el-chart-toolbar__item"
+        tabindex="-1"
+        (keydown)="onMenuKeydown($event)"
+        (click)="copy(true)"
+      >
+        <svg
+          class="el-chart-toolbar__icon"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M5.5 5.5h7v7.5h-7zM10.5 5.5V3h-7v7.5h2" />
+        </svg>
+        Copy data as CSV
+      </button>
+    </div>
+    }
+  </div>
+  <button
+    type="button"
+    class="el-chart-toolbar__button"
+    aria-label="Copy data as CSV"
+    title="Copy data as CSV"
+    (click)="copy()"
+  >
+    <svg
+      class="el-chart-toolbar__icon"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M5.5 5.5h7v7.5h-7zM10.5 5.5V3h-7v7.5h2" />
+    </svg>
+  </button>
+  @if (hasTable()) {
+  <button
+    type="button"
+    class="el-chart-toolbar__button"
+    aria-label="Show data table"
+    title="Show data table"
+    [attr.aria-pressed]="tableVisible()"
+    (click)="toggleTable()"
+  >
+    <svg
+      class="el-chart-toolbar__icon"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M2.5 3.5h11v9h-11zM2.5 6.5h11M6.5 6.5v6" />
+    </svg>
+  </button>
+  } @if (hasZoom()) {
+  <button
+    type="button"
+    class="el-chart-toolbar__button"
+    aria-label="Reset zoom"
+    title="Reset zoom"
+    [disabled]="!zoomed()"
+    (click)="resetZoom()"
+  >
+    <svg
+      class="el-chart-toolbar__icon"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M7 2.75a4.25 4.25 0 1 0 0 8.5 4.25 4.25 0 0 0 0-8.5zM10 10l3.25 3.25M5 7h4"
+      />
+    </svg>
+  </button>
+  }
+</div>
+<span class="el-chart-toolbar__status" role="status">{{ status() }}</span>

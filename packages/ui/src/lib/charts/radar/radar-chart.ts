@@ -3,12 +3,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   LOCALE_ID,
   numberAttribute,
   signal,
 } from '@angular/core';
+import {
+  copyChartCsv,
+  exportChartPng,
+  exportChartSvg,
+  type ElChartExportOptions,
+} from '../core/chart-export';
 import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
 import { ElChartTooltip, type ElChartTooltipRow } from '../core/chart-tooltip';
@@ -57,6 +64,7 @@ interface Vertex {
   },
 })
 export class ElRadarChart {
+  private readonly exportHost = inject<ElementRef<HTMLElement>>(ElementRef);
   /** The names of the axes, clockwise from the top. Three or more draw a shape. */
   readonly axes = input.required<readonly string[]>();
   /** The shapes. One series draws no legend. */
@@ -315,5 +323,32 @@ export class ElRadarChart {
     this.announcement.set(
       `${this.axes()[index]}: ${values}. ${index + 1} of ${this.axes().length}.`,
     );
+  }
+
+  private readonly tableOpen = signal<boolean | null>(null);
+  /** True while the data table is shown on screen: `showTable`, or the last `toggleTable()`. */
+  readonly tableVisible = computed(() => this.tableOpen() ?? this.showTable());
+
+  /** Shows the data table on screen, hides it, or switches it when called with no argument. */
+  toggleTable(visible?: boolean): void {
+    this.tableOpen.set(visible ?? !this.tableVisible());
+  }
+
+  /**
+   * Saves the chart as `<label>.svg` with the current theme's colours and fonts written
+   * in and text kept as text. Returns the markup; pass `{ download: false }` to only get it.
+   */
+  exportSvg(options?: ElChartExportOptions): string {
+    return exportChartSvg(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Saves the chart as `<label>.png` at 2× (`scale` to change). Resolves to the image. */
+  exportPng(options?: ElChartExportOptions): Promise<Blob | null> {
+    return exportChartPng(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Copies the data to the clipboard as CSV. Resolves to false when the browser refuses. */
+  copyData(): Promise<boolean> {
+    return copyChartCsv(this.tableColumns(), this.tableRows());
   }
 }

@@ -49,3 +49,23 @@
 .docs-page .docs-charts-note {
   margin-top: var(--el-space-4);
 }
+
+// The export example: a heading with the toolbar beside it, over a donut chart.
+.docs-charts-export {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  margin-block-end: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-md);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    justify-self: stretch;
+  }
+}

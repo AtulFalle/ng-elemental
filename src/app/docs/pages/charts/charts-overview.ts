@@ -23,6 +23,7 @@ import {
   type ElRadarSeries,
 } from '@ng-elemental/ui/charts/radar/radar-chart';
 import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
+import { ElChartToolbar } from '@ng-elemental/ui/charts/core/chart-toolbar';
 import { CHART_PAGES, type PropDefinition } from '../../nav';
 import { CodeBlock } from '../../ui/code-block';
 import { DocsPager } from '../../ui/docs-pager';
@@ -42,6 +43,7 @@ import { PropsTable } from '../../ui/props-table';
     ElRadialBarChart,
     ElScatterChart,
     ElSparkline,
+    ElChartToolbar,
     CodeBlock,
     DocsPager,
     DocsSnippet,
@@ -112,11 +114,83 @@ export class ChartsOverviewPage {
       chart-legend.ts
       chart-tooltip.ts
       chart-table.ts
+      chart-export.ts
+      chart-toolbar.ts
     sparkline/
       sparkline.ts
       sparkline.html
       sparkline.scss
   theme/`;
+
+  protected readonly toolbarCode = `<div class="chart-header">
+  <strong>Payments by method</strong>
+  <el-chart-toolbar [chart]="payments" />
+</div>
+<el-donut-chart #payments label="Payments by method" [data]="methods" />`;
+
+  protected readonly toolbarProps: PropDefinition[] = [
+    {
+      name: 'chart',
+      type: 'ElChartExportable',
+      default: 'required',
+      description:
+        'The chart the buttons act on, usually a template reference such as #payments. Any El chart works.',
+    },
+    {
+      name: 'scale',
+      type: 'number',
+      default: '2',
+      description: 'Pixels per CSS pixel in the PNG. The menu item says it, e.g. "Download PNG (2×)".',
+    },
+    {
+      name: 'filename',
+      type: 'string',
+      default: "''",
+      description:
+        "File name without the extension. Empty uses the chart's label in lower case with dashes, e.g. payments-by-method-sample-data.png.",
+    },
+    {
+      name: 'ariaLabel',
+      type: 'string',
+      default: "''",
+      description: 'Name of the toolbar. Empty reads "Chart: " and the chart\'s label.',
+    },
+  ];
+
+  protected readonly exportFunctions: PropDefinition[] = [
+    {
+      name: 'exportChartSvg(host, label, options?)',
+      type: 'string',
+      default: '',
+      description:
+        'Reads the chart drawn in host: SVG shapes with their computed paint as attributes, HTML text as <text> where it sits, colours as rgb(). Saves the file unless options.download is false.',
+    },
+    {
+      name: 'exportChartPng(host, label, options?)',
+      type: 'Promise<Blob | null>',
+      default: '',
+      description:
+        'The same drawing as a PNG at options.scale (2). Text is drawn with the fonts loaded in the page.',
+    },
+    {
+      name: 'chartCsv(columns, rows)',
+      type: 'string',
+      default: '',
+      description: 'Rows of cells as CSV, quoting cells with commas, quotes or line breaks.',
+    },
+    {
+      name: 'copyChartCsv(columns, rows)',
+      type: 'Promise<boolean>',
+      default: '',
+      description: 'Puts that CSV on the clipboard. False when the browser refuses.',
+    },
+    {
+      name: 'chartFileName(label)',
+      type: 'string',
+      default: '',
+      description: "'Invoices paid per month' to 'invoices-paid-per-month'; 'chart' when nothing is left.",
+    },
+  ];
 
   protected readonly scaleCode = `import { bandScale, linearScale, linePath, niceTicks } from './ui/charts/core/scale';
 

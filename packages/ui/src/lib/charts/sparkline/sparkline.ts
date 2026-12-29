@@ -2,11 +2,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   LOCALE_ID,
   numberAttribute,
 } from '@angular/core';
+import {
+  copyChartCsv,
+  exportChartPng,
+  exportChartSvg,
+  type ElChartExportOptions,
+} from '../core/chart-export';
 import { areaPath, barPath, chartColor, linearScale, linePath } from '../core/scale';
 
 export type ElSparklineType = 'line' | 'area' | 'bar';
@@ -38,6 +45,7 @@ const BAR_GAP = 0.25;
   },
 })
 export class ElSparkline {
+  private readonly exportHost = inject<ElementRef<HTMLElement>>(ElementRef);
   /** The values in order. A null leaves a gap. */
   readonly data = input.required<readonly (number | null)[]>();
   /** What the values are, e.g. "Daily sign-ups, last 14 days". Starts the accessible name. */
@@ -147,4 +155,30 @@ export class ElSparkline {
     parts.push(`${this.values().length} values`);
     return `${this.label()}: ${parts.join(', ')}`;
   });
+
+  /**
+   * Saves the chart as `<label>.svg` with the current theme's colours and fonts written
+   * in and text kept as text. Returns the markup; pass `{ download: false }` to only get it.
+   */
+  exportSvg(options?: ElChartExportOptions): string {
+    return exportChartSvg(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Saves the chart as `<label>.png` at 2× (`scale` to change). Resolves to the image. */
+  exportPng(options?: ElChartExportOptions): Promise<Blob | null> {
+    return exportChartPng(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** One row per value, numbered from 1, formatted like the accessible name. */
+  private csvRows(): string[][] {
+    const format =
+      this.valueFormat() ??
+      ((v: number) => new Intl.NumberFormat(this.locale).format(v));
+    return this.values().map((v, i) => [`${i + 1}`, v === null ? '' : format(v)]);
+  }
+
+  /** Copies the data to the clipboard as CSV. Resolves to false when the browser refuses. */
+  copyData(): Promise<boolean> {
+    return copyChartCsv(['Point', this.label()], this.csvRows());
+  }
 }

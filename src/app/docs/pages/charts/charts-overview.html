@@ -108,12 +108,44 @@
   </section>
 
   <section>
+    <h2 id="export">Save any chart, copy its data</h2>
+    <p class="docs-page__section-lead">
+      Every chart has <code>exportPng()</code>, <code>exportSvg()</code> and
+      <code>copyData()</code>, and <code>el-chart-toolbar</code> puts them in
+      a row of buttons. Charts with a data table on screen
+      (<code>el-chart</code>, <code>el-scatter-chart</code>,
+      <code>el-radar-chart</code>) also get a table button, and
+      <code>el-chart</code> with <code>zoom</code> a reset zoom button.
+    </p>
+    <div class="docs-charts-export">
+      <div class="docs-charts-export__header">
+        <strong>Payments by method</strong>
+        <el-chart-toolbar [chart]="payments" />
+      </div>
+      <el-donut-chart
+        #payments
+        label="Payments by method, sample data"
+        totalLabel="payments"
+        [data]="paymentMethods"
+        [size]="160"
+      />
+    </div>
+    <app-code-block [code]="toolbarCode" language="html" />
+    <h3>el-chart-toolbar inputs</h3>
+    <app-props-table [props]="toolbarProps" />
+    <h3>Functions in chart-export.ts</h3>
+    <app-props-table [props]="exportFunctions" />
+  </section>
+
+  <section>
     <h2 id="core">Build your own on charts/core</h2>
     <p class="docs-page__section-lead">
       <code>scale.ts</code> has the functions every chart uses. They are plain
       functions with no DOM, so they run on the server and in unit tests.
       <code>el-chart-legend</code>, <code>el-chart-tooltip</code> and
-      <code>el-chart-table</code> work on their own too.
+      <code>el-chart-table</code> work on their own too, and
+      <code>el-chart-toolbar</code> works with any component that has the
+      methods of <code>ElChartExportable</code>.
     </p>
     <app-code-block [code]="scaleCode" language="typescript" />
     <h3>el-chart-legend inputs</h3>
