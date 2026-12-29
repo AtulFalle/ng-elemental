@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-29
+
 ### Added
 
 - `ElCitation` (`el-citation`, `add citation`) and `ElSources` (`el-sources`, `add sources`): numbered citations in an answer and the list of sources under it. A citation is a link (a button without a URL) named "Source 2: How long card refunds take", and opens a hover card with the site, title and snippet on hover or keyboard focus. Escape closes it. The list folds under "Used 3 sources". `el-markdown` gets a `sources` input that turns `[^1]`-style references into citations, so `add markdown` now brings `citation` (AI6).
@@ -435,7 +437,8 @@ This release has breaking changes, so it is a major version. Components you alre
 
 - `ElLabel` form-oriented label component (`ng-elemental add label`)
 
-[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.2.0
 [2.1.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.1.0
 [2.0.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.0.0
 [1.4.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v1.4.0
