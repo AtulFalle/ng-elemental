@@ -75,7 +75,9 @@ export class ElChartDrill {
       if (!chart) {
         return;
       }
-      const subscription = chart.drillDown.subscribe((event) => this.open(event));
+      const subscription = chart.drillDown.subscribe((event) =>
+        this.open(event),
+      );
       onCleanup(() => subscription.unsubscribe());
     });
   }
@@ -93,7 +95,9 @@ export class ElChartDrill {
     this.afterChange(() => {
       const chart = this.chart();
       chart?.focusRow(left.index, false);
-      this.announcement.set(`Back to ${this.crumbs()[depth]}. ${left.label} focused.`);
+      this.announcement.set(
+        `Back to ${this.crumbs()[depth]}. ${left.label} focused.`,
+      );
     });
   }
 
@@ -113,7 +117,9 @@ export class ElChartDrill {
       const chart = this.chart();
       chart?.focusRow(0, false);
       const count = chart?.data().length ?? 0;
-      this.announcement.set(`${label} opened, ${count} ${count === 1 ? 'row' : 'rows'}.`);
+      this.announcement.set(
+        `${label} opened, ${count} ${count === 1 ? 'row' : 'rows'}.`,
+      );
     });
   }
 
@@ -143,7 +149,9 @@ export class ElChartDrill {
 
   private labelOf(x: ElChartDrillEvent['x']): string {
     if (x instanceof Date) {
-      return new Intl.DateTimeFormat(this.locale, { dateStyle: 'medium' }).format(x);
+      return new Intl.DateTimeFormat(this.locale, {
+        dateStyle: 'medium',
+      }).format(x);
     }
     return x === null || x === undefined ? '' : String(x);
   }
