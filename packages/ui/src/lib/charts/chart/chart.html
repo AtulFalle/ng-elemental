@@ -193,6 +193,7 @@
       <g
         class="el-chart__series"
         [class.el-chart__series--dim]="emphasised() !== null && emphasised() !== mark.key"
+        [style.--el-chart-base.px]="mark.base"
         [attr.data-series]="mark.key"
         (pointerenter)="onSeriesHover(mark.key)"
         (pointerleave)="onSeriesHover(null)"
@@ -216,12 +217,14 @@
       }
       <path
         class="el-chart__line"
+        pathLength="1"
         [attr.d]="mark.line"
         [attr.stroke]="mark.color"
       />
       } @else {
       <path
         class="el-chart__line"
+        pathLength="1"
         [attr.d]="mark.d"
         [attr.stroke]="mark.color"
       />
@@ -317,6 +320,11 @@
       class="el-chart__tooltip"
       [heading]="categories()[active() ?? 0]"
       [rows]="tooltipRows()"
+      [indicator]="tooltipIndicator()"
+      [hideLabel]="tooltipHideLabel()"
+      [hideIndicator]="tooltipHideIndicator()"
+      [template]="tooltipTemplate()"
+      [index]="(active() ?? 0) + view()[0]"
       [style.max-width]="
         horizontal()
           ? 'none'

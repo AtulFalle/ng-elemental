@@ -130,6 +130,25 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
       description:
         'One line per series with its formatted value. The card is aria-hidden: announce the same text yourself.',
     },
+    {
+      name: 'indicator',
+      type: "'square' | 'dot' | 'line' | 'dashed'",
+      default: "'square'",
+      description: 'The colour mark before each series name.',
+    },
+    {
+      name: 'hideLabel / hideIndicator',
+      type: 'boolean',
+      default: 'false',
+      description: 'Leave out the heading, or the colour marks.',
+    },
+    {
+      name: 'template / index',
+      type: 'TemplateRef<ElChartTooltipContext> | null / number',
+      default: 'null / 0',
+      description:
+        'Custom content for the card, with the rows as $implicit, heading and index in its context.',
+    },
   ];
 
   protected readonly tableProps: PropDefinition[] = [

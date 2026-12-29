@@ -209,3 +209,25 @@
     justify-self: stretch;
   }
 }
+
+.docs-page__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+// A custom chart tooltip in the chart docs: heading, a large value, the change.
+.docs-page__tooltip-card {
+  display: grid;
+  gap: 0.125rem;
+
+  > strong {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  > span:last-child {
+    color: var(--el-color-on-surface-variant);
+  }
+}

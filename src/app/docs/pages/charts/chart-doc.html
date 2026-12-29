@@ -503,6 +503,74 @@
   </section>
 
   <section>
+    <h2 id="enter-and-tooltip">Bars that grow in, and the tooltip's styles</h2>
+    <p class="docs-page__section-lead">
+      The first time a chart scrolls into view, bars grow from their base,
+      areas fill in and lines draw from the start, once; later changes draw at
+      once. Set <code>animate</code> to false to skip it. With reduced motion
+      the chart is drawn finished. <code>tooltipIndicator</code> sets the
+      mark before each series. The figures are sample data.
+    </p>
+    <app-docs-example [code]="enterCode">
+      <div class="docs-page__full docs-page__stack">
+        <div class="docs-page__row">
+          <el-segmented-button
+            size="sm"
+            ariaLabel="Tooltip indicator"
+            [value]="indicator()"
+            (valueChange)="setIndicator($event)"
+          >
+            <el-segmented-button-item value="square">square</el-segmented-button-item>
+            <el-segmented-button-item value="dot">dot</el-segmented-button-item>
+            <el-segmented-button-item value="line">line</el-segmented-button-item>
+            <el-segmented-button-item value="dashed">dashed</el-segmented-button-item>
+          </el-segmented-button>
+          <el-button variant="secondary" size="sm" (click)="replay.set(replay() + 1)">
+            Draw again
+          </el-button>
+        </div>
+        @for (key of [replay()]; track key) {
+        <el-chart
+          label="Signups per month, 2026"
+          [data]="signupMonths"
+          [series]="signupSeries"
+          xKey="month"
+          xLabel="Month"
+          [tooltipIndicator]="indicator()"
+        />
+        }
+      </div>
+    </app-docs-example>
+    <p>
+      <code>tooltipTemplate</code> replaces what the card shows. Its context
+      has the rows (label, colour and formatted value), the heading and the
+      row's index in <code>data</code>; screen readers still hear the plain
+      announcement.
+    </p>
+    <app-docs-example [code]="tooltipCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="line"
+          dots="all"
+          label="Signups per month, 2026"
+          [data]="signupMonths"
+          [series]="signupSeries"
+          xKey="month"
+          xLabel="Month"
+          [tooltipTemplate]="card"
+        />
+        <ng-template #card let-rows let-heading="heading" let-index="index">
+          <div class="docs-page__tooltip-card">
+            <span>{{ heading }}</span>
+            <strong>{{ rows[0].value }} signups</strong>
+            <span>{{ change(index) }}</span>
+          </div>
+        </ng-template>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="time-axis">Response time per minute, on a time axis</h2>
     <p class="docs-page__section-lead">
       With <code>xType="time"</code>, <code>xKey</code> holds a
@@ -710,6 +778,15 @@
         €60,000; Expected range, band from €30,000 to €45,000; v2.0 released,
         event at Apr.", and listed in a second table with their type and
         value. Colour is never the only cue: every reference has a label.
+      </li>
+      <li>
+        The enter animation runs once, when a fifth of the chart is first on
+        screen, and takes 700 ms with dots and labels fading in over 250 ms
+        after it. Until then the marks are hidden; the table and the
+        announcements are there from the start. With
+        <code>prefers-reduced-motion: reduce</code> (or
+        <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code>) and on
+        the server the chart is drawn finished.
       </li>
       <li>
         The tooltip fades in over 150 ms, and bars dimmed by

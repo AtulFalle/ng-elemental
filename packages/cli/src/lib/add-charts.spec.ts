@@ -86,12 +86,12 @@ describe('charts module', () => {
   it('adds charts/chart for the old name chart and says so', () => {
     const result = addComponents({ cwd: tmp, names: ['chart'] });
     expect(result.added.map((item) => item.name)).toEqual(['charts/chart']);
-    expect(result.dependencies).toEqual(['charts/core']);
+    expect(result.dependencies).toEqual(['charts/core', 'motion']);
     expect(output()).toContain(
-      'chart is now charts/chart. Installing charts/core and charts/chart.',
+      'chart is now charts/chart. Installing charts/core, motion and charts/chart.',
     );
     expect(aliasNote('chart')).toBe(
-      'chart is now charts/chart. Installing charts/core and charts/chart. The others are charts/sparkline, charts/donut and charts/gauge.',
+      'chart is now charts/chart. Installing charts/core, motion and charts/chart. The others are charts/sparkline, charts/donut and charts/gauge.',
     );
     expect(existsSync(join(tmp, 'src/app/ui/chart'))).toBe(false);
   });

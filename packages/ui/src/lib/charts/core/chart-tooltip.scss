@@ -45,10 +45,33 @@
 
   &__swatch {
     flex: none;
+    align-self: center;
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 2px;
+    background: var(--el-chart-tooltip-color);
     forced-color-adjust: none;
+
+    &--dot {
+      border-radius: var(--el-radius-full);
+    }
+
+    // A bar as tall as the text, solid or dashed.
+    &--line,
+    &--dashed {
+      align-self: stretch;
+      width: 3px;
+      height: auto;
+      border-radius: 2px;
+    }
+
+    &--dashed {
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--el-chart-tooltip-color) 0 3px,
+        transparent 3px 5px
+      );
+    }
   }
 
   &__value {

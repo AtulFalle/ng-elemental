@@ -7,7 +7,7 @@ describe('add chart e2e', () => {
     await withCliConsumer(async ({ tmp, runCli }) => {
       const output = runCli('add', 'chart');
       expect(output).toContain(
-        'chart is now charts/chart. Installing charts/core and charts/chart.',
+        'chart is now charts/chart. Installing charts/core, motion and charts/chart.',
       );
       expect(output).toContain('charts/sparkline');
 
@@ -33,6 +33,11 @@ describe('add chart e2e', () => {
       );
       expect(scss).toContain('.el-chart');
       expect(scss).toContain('--el-motion-scale');
+      const motion = await readFile(
+        componentUiPath(tmp, 'charts/chart', 'chart-motion.scss'),
+        'utf8',
+      );
+      expect(motion).toContain('el-chart--entering');
 
       const brush = await readFile(
         componentUiPath(tmp, 'charts/chart', 'chart-brush.ts'),

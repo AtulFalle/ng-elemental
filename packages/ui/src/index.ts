@@ -331,6 +331,8 @@ export {
 } from './lib/charts/core/chart-legend';
 export {
   ElChartTooltip,
+  type ElChartTooltipContext,
+  type ElChartTooltipIndicator,
   type ElChartTooltipRow,
 } from './lib/charts/core/chart-tooltip';
 export { ElChartTable } from './lib/charts/core/chart-table';
