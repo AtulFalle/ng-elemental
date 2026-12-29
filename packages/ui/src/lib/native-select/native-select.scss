@@ -1,0 +1,111 @@
+:host {
+  --el-native-select-min-height: 2.5rem;
+  --el-native-select-padding-block: 0.5rem;
+  --el-native-select-padding-inline: 0.75rem;
+  --el-native-select-font-size: 0.875rem;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  vertical-align: top;
+}
+
+:host(.el-native-select--sm) {
+  --el-native-select-min-height: 2rem;
+  --el-native-select-padding-block: 0.25rem;
+  --el-native-select-padding-inline: 0.625rem;
+  --el-native-select-font-size: 0.75rem;
+}
+
+:host(.el-native-select--lg) {
+  --el-native-select-min-height: 3rem;
+  --el-native-select-padding-block: 0.75rem;
+  --el-native-select-padding-inline: 1rem;
+  --el-native-select-font-size: 1rem;
+}
+
+.el-native-select {
+  &__control {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--el-native-select-min-height);
+    margin: 0;
+    padding-block: var(--el-native-select-padding-block);
+    padding-inline: var(--el-native-select-padding-inline)
+      calc(var(--el-native-select-padding-inline) + 1.5em);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    font-family: var(--el-font-sans);
+    font-size: var(--el-native-select-font-size);
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--el-color-on-surface);
+    text-overflow: ellipsis;
+    appearance: none;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--el-color-outline);
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      border-color: var(--el-color-outline);
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+
+    // The open list is drawn by the browser; these colours reach it where the browser allows.
+    option,
+    optgroup {
+      background: var(--el-color-surface);
+      color: var(--el-color-on-surface);
+    }
+  }
+
+  &__chevron {
+    position: absolute;
+    inset-inline-end: var(--el-native-select-padding-inline);
+    color: var(--el-color-on-surface-variant);
+    pointer-events: none;
+  }
+}
+
+:host(.el-native-select--placeholder) .el-native-select__control {
+  color: var(--el-color-on-surface-variant);
+}
+
+/* stylelint-disable no-descending-specificity -- error and disabled hosts are mutually exclusive */
+:host(.el-native-select--error) .el-native-select__control {
+  border-color: var(--el-color-error);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--el-color-error);
+  }
+
+  &:focus-visible {
+    outline-color: var(--el-color-error);
+  }
+}
+
+:host(.el-native-select--disabled) .el-native-select__control {
+  color: var(--el-color-disabled);
+  cursor: not-allowed;
+  opacity: 0.6;
+
+  &:hover {
+    border-color: var(--el-color-outline-variant);
+  }
+}
+
+:host(.el-native-select--disabled) .el-native-select__chevron {
+  opacity: 0.6;
+}
+/* stylelint-enable no-descending-specificity */

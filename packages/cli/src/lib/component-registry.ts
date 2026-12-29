@@ -149,6 +149,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'native-select',
+    assetGlobs: ['native-select.{ts,html,scss}'],
+    requiredBasenames: ['native-select'],
+  },
+  {
     name: 'autocomplete',
     assetGlobs: [
       'autocomplete.{ts,html,scss}',

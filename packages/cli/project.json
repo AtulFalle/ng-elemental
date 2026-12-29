@@ -205,6 +205,11 @@
             "output": "registry/select"
           },
           {
+            "glob": "native-select.{ts,html,scss}",
+            "input": "packages/ui/src/lib/native-select",
+            "output": "registry/native-select"
+          },
+          {
             "glob": "autocomplete.{ts,html,scss}",
             "input": "packages/ui/src/lib/autocomplete",
             "output": "registry/autocomplete"

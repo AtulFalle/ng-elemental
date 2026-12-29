@@ -1,0 +1,35 @@
+<select
+  #select
+  class="el-native-select__control"
+  [id]="controlId()"
+  [attr.name]="name() || null"
+  [attr.autocomplete]="autocomplete() || null"
+  [disabled]="disabled()"
+  [required]="required()"
+  [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null"
+  [attr.aria-labelledby]="ariaLabelledby() || null"
+  [attr.aria-describedby]="describedBy()"
+  [attr.aria-errormessage]="errorMessageId()"
+  [attr.aria-invalid]="showError() ? true : null"
+  (change)="onChange($event)"
+  (blur)="onBlur()"
+>
+  @if (placeholder()) {
+    <option value="" [disabled]="required()">{{ placeholder() }}</option>
+  }
+  @for (block of blocks(); track $index) {
+    @if (block.group !== null) {
+      <optgroup [label]="block.group">
+        @for (option of block.options; track option.value) {
+          <option [value]="option.value" [disabled]="!!option.disabled">{{ option.label }}</option>
+        }
+      </optgroup>
+    } @else {
+      @for (option of block.options; track option.value) {
+        <option [value]="option.value" [disabled]="!!option.disabled">{{ option.label }}</option>
+      }
+    }
+  }
+  <ng-content />
+</select>
+<el-icon class="el-native-select__chevron" [icon]="chevronIcon" [size]="iconSize()" aria-hidden="true" />

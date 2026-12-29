@@ -1,0 +1,169 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Native Select</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A real <code>&lt;select&gt;</code> that looks like the other inputs. The browser draws the open
+      list and owns the keyboard and screen reader behaviour, and phones show their own picker. Use
+      it for plain lists in forms; for check marks, chips or custom option content, use
+      <a routerLink="/docs/components/select">Select</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__narrow">
+      <el-field label="Shipping">
+        <el-native-select [options]="shipping" [(value)]="method" />
+      </el-field>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>Needs <code>icon</code> for the chevron and <code>field</code> for labels and errors. The CLI adds them.</p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the components it builds on.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="write-the-options-in-html">Write the options in HTML</h2>
+    <p class="docs-page__section-lead">
+      Instead of <code>options</code>, put <code>&lt;option&gt;</code> and
+      <code>&lt;optgroup&gt;</code> elements inside. They go straight into the
+      <code>&lt;select&gt;</code>.
+    </p>
+    <app-docs-example [code]="projectedCode">
+      <div class="docs-page__narrow">
+        <el-native-select [(value)]="country" placeholder="Choose a country" ariaLabel="Country">
+          <option value="in">India</option>
+          <option value="pt">Portugal</option>
+          <optgroup label="Nordics">
+            <option value="no">Norway</option>
+            <option value="se">Sweden</option>
+          </optgroup>
+        </el-native-select>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="sizes-and-states">Sizes and states</h2>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-native-select size="sm" [options]="shipping" placeholder="Choose shipping" ariaLabel="Small" />
+        <el-native-select size="md" [options]="shipping" placeholder="Choose shipping" ariaLabel="Medium" />
+        <el-native-select size="lg" [options]="shipping" placeholder="Choose shipping" ariaLabel="Large" />
+        <el-native-select disabled [options]="shipping" placeholder="Choose shipping" ariaLabel="Disabled" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-native-select</code> is a signal forms <code>FormValueControl</code>:
+      <code>[formField]</code>, <code>formControlName</code>, <code>[formControl]</code> and
+      <code>ngModel</code> bind to its <code>value</code>. Inside
+      <a routerLink="/docs/components/field">el-field</a>, the label, description and error are tied
+      to the <code>&lt;select&gt;</code>. Press Place order with nothing chosen: focus moves to the
+      select.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-field-demo docs-page__narrow" novalidate (submit)="placeOrder($event)">
+        <el-field label="Shipping" required [error]="shippingError()">
+          <el-native-select [formField]="order.shipping" [options]="shipping" placeholder="Choose shipping" />
+        </el-field>
+        <div>
+          <el-button type="submit" size="sm">Place order</el-button>
+        </div>
+        @if (placed()) {
+          <p class="docs-page__section-lead" role="status">{{ placed() }}</p>
+        }
+      </form>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> (<code>string</code>) fires on the select's <code>change</code> event.
+      <code>touch</code> fires when focus leaves the select.
+    </p>
+    <h3>Methods</h3>
+    <p><code>focus()</code> focuses the <code>&lt;select&gt;</code>. Signal forms call it from <code>focusBoundControl()</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        It is a native <code>&lt;select&gt;</code>: role, keyboard (arrow keys, type-ahead,
+        <kbd>Alt</kbd> + <kbd>↓</kbd> or <kbd>Space</kbd> to open, depending on the platform) and
+        announcements come from the browser.
+      </li>
+      <li>
+        Name it with <code>el-field</code>'s label, <code>ariaLabelledby</code> or
+        <code>ariaLabel</code>. Errors set <code>aria-invalid</code>, and inside <code>el-field</code>
+        <code>aria-describedby</code> and <code>aria-errormessage</code> point at the message.
+      </li>
+      <li>The chevron is decorative and does not take clicks; the whole box opens the list.</li>
+      <li>Nothing animates.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Size: <code>--el-native-select-min-height</code>,
+        <code>--el-native-select-padding-block</code>,
+        <code>--el-native-select-padding-inline</code>, <code>--el-native-select-font-size</code>
+        (set per <code>size</code>)
+      </li>
+      <li>
+        Box: <code>--el-color-surface</code>, <code>--el-color-on-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-color-outline</code>,
+        <code>--el-color-primary</code> (focus ring), <code>--el-radius-xs</code>
+      </li>
+      <li>Error and disabled: <code>--el-color-error</code>, <code>--el-color-disabled</code></li>
+    </ul>
+    <p>
+      The open list is drawn by the browser; option colours follow the theme only where the browser
+      allows it. The full token list is on <a routerLink="/docs/theming">Theming</a>.
+    </p>
+  </section>
+</article>

@@ -166,6 +166,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/select-doc').then((m) => m.SelectDocPage),
       },
       {
+        path: 'components/native-select',
+        loadComponent: () =>
+          import('./docs/pages/native-select-doc').then(
+            (m) => m.NativeSelectDocPage,
+          ),
+      },
+      {
         path: 'components/autocomplete',
         loadComponent: () =>
           import('./docs/pages/autocomplete-doc').then(
