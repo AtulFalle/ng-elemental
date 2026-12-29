@@ -305,6 +305,12 @@ export const COMPONENT_REGISTRY = [
     mainFile: 'radial-bar-chart',
   },
   {
+    name: 'charts/scatter',
+    assetGlobs: ['scatter-chart.{ts,html,scss}'],
+    requiredBasenames: ['scatter-chart'],
+    mainFile: 'scatter-chart',
+  },
+  {
     name: 'container',
     assetGlobs: ['container.{ts,html,scss}'],
     requiredBasenames: ['container'],

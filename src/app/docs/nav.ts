@@ -212,6 +212,13 @@ export const CHART_PAGES: readonly ChartPage[] = [
     selector: 'el-radial-bar-chart',
     description: 'A few values against one maximum, as concentric bars.',
   },
+  {
+    label: 'Scatter Chart',
+    path: '/docs/charts/scatter',
+    name: 'charts/scatter',
+    selector: 'el-scatter-chart',
+    description: 'How two measures relate, as points or bubbles on two value axes.',
+  },
 ];
 
 export interface BlockPage extends DocNavItem {

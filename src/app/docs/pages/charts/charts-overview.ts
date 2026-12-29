@@ -14,6 +14,10 @@ import {
   ElRadialBarChart,
   type ElRadialBar,
 } from '@ng-elemental/ui/charts/radial-bar/radial-bar-chart';
+import {
+  ElScatterChart,
+  type ElScatterSeries,
+} from '@ng-elemental/ui/charts/scatter/scatter-chart';
 import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
 import { CHART_PAGES, type PropDefinition } from '../../nav';
 import { CodeBlock } from '../../ui/code-block';
@@ -31,6 +35,7 @@ import { PropsTable } from '../../ui/props-table';
     ElDonutChart,
     ElGauge,
     ElRadialBarChart,
+    ElScatterChart,
     ElSparkline,
     CodeBlock,
     DocsPager,
@@ -69,6 +74,17 @@ export class ChartsOverviewPage {
     { label: 'Revenue', value: 82 },
     { label: 'New accounts', value: 64 },
     { label: 'Renewals', value: 41 },
+  ];
+
+  protected readonly latency: ElScatterSeries[] = [
+    {
+      label: 'Requests',
+      points: [
+        { x: 120, y: 82 }, { x: 180, y: 90 }, { x: 240, y: 96 }, { x: 310, y: 110 },
+        { x: 360, y: 104 }, { x: 420, y: 128 }, { x: 480, y: 141 }, { x: 540, y: 150 },
+        { x: 600, y: 172 }, { x: 660, y: 168 }, { x: 720, y: 196 }, { x: 780, y: 214 },
+      ],
+    },
   ];
 
   protected readonly percent = (value: number) => `${value}%`;

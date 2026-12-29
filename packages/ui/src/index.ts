@@ -356,6 +356,12 @@ export {
   type ElRadialBarFormat,
 } from './lib/charts/radial-bar/radial-bar-chart';
 export {
+  ElScatterChart,
+  type ElScatterFormat,
+  type ElScatterPoint,
+  type ElScatterSeries,
+} from './lib/charts/scatter/scatter-chart';
+export {
   areaPath,
   bandIndexAt,
   bandScale,

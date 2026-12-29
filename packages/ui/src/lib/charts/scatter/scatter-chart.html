@@ -1,0 +1,114 @@
+@if (series().length > 1) {
+<el-chart-legend
+  class="el-scatter-chart__legend"
+  [items]="legendItems()"
+  [ariaLabel]="label() + ', series'"
+/>
+} @if (yLabel()) {
+<span class="el-scatter-chart__y-title" aria-hidden="true">{{ yLabel() }}</span>
+}
+<div
+  #plot
+  class="el-scatter-chart__plot"
+  [style.block-size.px]="height()"
+  [attr.tabindex]="count() ? 0 : null"
+  role="group"
+  [attr.aria-label]="label()"
+  [attr.aria-describedby]="hintId"
+  (pointermove)="onPointerMove($event)"
+  (pointerleave)="onPointerLeave()"
+  (focus)="onFocus()"
+  (blur)="onBlur()"
+  (keydown)="onKeydown($event)"
+>
+  <svg
+    class="el-scatter-chart__svg"
+    aria-hidden="true"
+    focusable="false"
+    [attr.width]="width()"
+    [attr.height]="height()"
+    [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+  >
+    @for (tick of yTicks(); track tick.value) {
+    <line
+      class="el-scatter-chart__grid"
+      [attr.x1]="left"
+      [attr.x2]="left + plotWidth()"
+      [attr.y1]="tick.at"
+      [attr.y2]="tick.at"
+    />
+    <text
+      class="el-scatter-chart__tick el-scatter-chart__tick--y"
+      [attr.x]="left - 8"
+      [attr.y]="tick.at"
+    >
+      {{ tick.text }}
+    </text>
+    } @for (tick of xTicks(); track tick.value) {
+    <line
+      class="el-scatter-chart__grid el-scatter-chart__grid--x"
+      [attr.x1]="tick.at"
+      [attr.x2]="tick.at"
+      [attr.y1]="top"
+      [attr.y2]="top + plotHeight()"
+    />
+    <text
+      class="el-scatter-chart__tick el-scatter-chart__tick--x"
+      [attr.x]="tick.at"
+      [attr.y]="top + plotHeight() + 18"
+    >
+      {{ tick.text }}
+    </text>
+    }
+    <g
+      class="el-scatter-chart__points"
+      [class.el-scatter-chart__points--bubbles]="hasSize()"
+    >
+      @for (p of drawn(); track p.key) {
+      <circle
+        class="el-scatter-chart__point"
+        [attr.cx]="p.cx"
+        [attr.cy]="p.cy"
+        [attr.r]="p.r"
+        [style.fill]="p.color"
+      />
+      }
+    </g>
+    @if (activePoint(); as p) {
+    <circle
+      class="el-scatter-chart__ring"
+      [attr.cx]="p.cx"
+      [attr.cy]="p.cy"
+      [attr.r]="p.r + 3"
+      [style.stroke]="p.color"
+    />
+    }
+  </svg>
+  @if (activePoint(); as p) {
+  <el-chart-tooltip
+    class="el-scatter-chart__tooltip"
+    [class.el-scatter-chart__tooltip--flip]="tooltipFlip()"
+    [style.left.px]="p.cx"
+    [style.top.px]="p.cy"
+    [heading]="tooltipHeading()"
+    [rows]="tooltipRows()"
+    [hideIndicator]="true"
+  />
+  } @if (!count()) {
+  <p class="el-scatter-chart__empty">No data</p>
+  }
+</div>
+@if (xLabel()) {
+<span class="el-scatter-chart__x-title" aria-hidden="true">{{ xLabel() }}</span>
+}
+<span class="el-scatter-chart__sr-only" [id]="hintId">{{ summary() }}</span>
+<span class="el-scatter-chart__sr-only" aria-live="polite">{{
+  announcement()
+}}</span>
+<el-chart-table
+  class="el-scatter-chart__table"
+  [caption]="label()"
+  [columns]="tableColumns()"
+  [rows]="tableRows()"
+  [visible]="showTable()"
+/>

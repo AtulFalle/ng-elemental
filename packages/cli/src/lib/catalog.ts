@@ -794,6 +794,26 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'charts',
   },
   {
+    name: 'charts/scatter',
+    kind: 'component',
+    title: 'Scatter Chart',
+    description:
+      'Points on two value axes, in one or more series; a size per point draws bubbles. Tooltip on the nearest point, arrow keys step through the points, and the data is also a table. Stays smooth with 1,000 points.',
+    keywords: ['scatter chart', 'scatter plot', 'bubble chart', 'correlation', 'x y chart', 'chart'],
+    selectors: ['el-scatter-chart'],
+    classNames: ['ElScatterChart'],
+    usage: `<el-scatter-chart
+  label="Price against rating"
+  xLabel="Price"
+  yLabel="Rating"
+  [series]="[{ label: 'Products', points: [{ x: 12, y: 4.1 }, { x: 30, y: 4.6 }] }]"
+/>`,
+    registryDependencies: ['charts/core'],
+    npmDependencies: [],
+    docsPath: '/charts/scatter',
+    category: 'charts',
+  },
+  {
     name: 'container',
     kind: 'component',
     title: 'Container',
