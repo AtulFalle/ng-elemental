@@ -1,10 +1,15 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
+  Injector,
   input,
   numberAttribute,
   signal,
+  viewChild,
 } from '@angular/core';
 import {
   splitCodeLines,
@@ -142,6 +147,9 @@ export class ElDiff {
   readonly highlighter = input<ElCodeHighlighter | null>(null);
   /** Names the table. Defaults to "Changes to <filename>" or "Changes". */
   readonly ariaLabel = input('');
+
+  private readonly injector = inject(Injector);
+  private readonly scrollRef = viewChild<ElementRef<HTMLElement>>('scroll');
 
   /** Folds the reader opened, by the index of their first hidden entry. */
   protected readonly expanded = signal<ReadonlySet<number>>(new Set());
@@ -340,6 +348,11 @@ export class ElDiff {
       return;
     }
     this.expanded.update((set) => new Set(set).add(fold.start));
+    // The button goes away with the fold: keep focus in the diff, on its scroll area.
+    afterNextRender(
+      () => this.scrollRef()?.nativeElement.focus({ preventScroll: true }),
+      { injector: this.injector },
+    );
   }
 
   protected foldLabel(fold: ElDiffFoldRow): string {

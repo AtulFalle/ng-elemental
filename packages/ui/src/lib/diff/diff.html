@@ -14,7 +14,7 @@
 } @else if (unchanged() && !patch()) {
   <p class="el-diff__message">No changes.</p>
 } @else {
-  <div class="el-diff__scroll" tabindex="0" role="group" [attr.aria-label]="label()">
+  <div #scroll class="el-diff__scroll" tabindex="0" role="group" [attr.aria-label]="label()">
     <table class="el-diff__table">
       <caption class="el-diff__sr-only">{{ label() }}: {{ summary() }}</caption>
       @if (view() === 'split') {

@@ -159,6 +159,9 @@ export const Folds: Story = {
     await step('A fold opens on click', async () => {
       await userEvent.click(canvas.getByRole('button', { name: /Show 26/ }));
       await expect(canvasElement.querySelectorAll('tbody tr')).toHaveLength(35);
+      await expect(
+        canvas.getByRole('group', { name: 'Changes' }),
+      ).toHaveFocus();
     });
   },
 };
