@@ -2212,3 +2212,99 @@ export const TooltipIndicators: Story = {
     await expect(custom.querySelector('.el-chart-tooltip__rows')).toBeNull();
   },
 };
+
+const ordersBefore: ElChartDatum[] = [
+  { quarter: 'Q1', orders: 20 },
+  { quarter: 'Q2', orders: 30 },
+  { quarter: 'Q3', orders: 25 },
+];
+const ordersAfter: ElChartDatum[] = [
+  { quarter: 'Q1', orders: 80 },
+  { quarter: 'Q2', orders: 45 },
+  { quarter: 'Q3', orders: 60 },
+];
+const orderSeries: ElChartSeries[] = [{ key: 'orders', label: 'Orders' }];
+
+/** Height of the first series' bars path: with yMax fixed, the tallest bar. */
+const barHeight = (root: Element, id: string) =>
+  (root.querySelector(`#${id} .el-chart__bar`) as SVGGraphicsElement).getBBox().height;
+
+const frames = (n: number) =>
+  new Promise<void>((done) => {
+    const next = (left: number) => (left ? requestAnimationFrame(() => next(left - 1)) : done());
+    next(n);
+  });
+
+const updateRender = () => ({
+  props: { before: ordersBefore, after: ordersAfter, series: orderSeries, flip: false },
+  moduleMetadata: { imports: [ElChart] },
+  template: `<div style="max-width: 32rem; display: grid; gap: 1rem">
+    <button type="button" (click)="flip = !flip">Change data</button>
+    <el-chart id="moving" label="Orders per quarter" [data]="flip ? after : before" [series]="series"
+      xKey="quarter" [yMax]="100" [legend]="false" />
+    <el-chart id="still" label="Orders per quarter, drawn at once" [animate]="false"
+      [data]="flip ? after : before" [series]="series" xKey="quarter" [yMax]="100" [legend]="false" />
+  </div>`,
+});
+
+const enteredChart = async (root: HTMLElement) => {
+  const host = root.querySelector('#moving') as HTMLElement;
+  await waitFor(() => expect(host).not.toHaveClass('el-chart--pending'));
+  await waitFor(() => expect(host).not.toHaveClass('el-chart--entering'), { timeout: 3000 });
+  return host;
+};
+
+export const UpdateMoves: Story = {
+  name: 'Update: bars move from the old values to the new',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'never' })] })],
+  render: updateRender,
+  play: async ({ canvasElement, userEvent }) => {
+    await enteredChart(canvasElement);
+    const before = barHeight(canvasElement, 'still');
+    await expect(barHeight(canvasElement, 'moving')).toBeCloseTo(before, 0);
+    await userEvent.click(canvasElement.querySelector('button') as HTMLElement);
+    const after = barHeight(canvasElement, 'still');
+    await expect(after).toBeGreaterThan(before * 2);
+    // The table has the new values at once.
+    const cells = Array.from(canvasElement.querySelectorAll('#moving td')).map((td) => td.textContent?.trim());
+    await expect(cells).toContain('80');
+    await frames(6);
+    const mid = barHeight(canvasElement, 'moving');
+    await expect(mid).toBeGreaterThan(before + 1);
+    await expect(mid).toBeLessThan(after - 1);
+    await waitFor(() => expect(barHeight(canvasElement, 'moving')).toBeCloseTo(after, 0), { timeout: 3000 });
+  },
+};
+
+export const UpdateMidway: Story = {
+  name: 'Update: a change mid-way starts from where the bars are',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'never' })] })],
+  render: updateRender,
+  play: async ({ canvasElement, userEvent }) => {
+    await enteredChart(canvasElement);
+    const button = canvasElement.querySelector('button') as HTMLElement;
+    const low = barHeight(canvasElement, 'still');
+    await userEvent.click(button);
+    const high = barHeight(canvasElement, 'still');
+    await frames(8);
+    const mid = barHeight(canvasElement, 'moving');
+    await expect(mid).toBeGreaterThan(low + 1);
+    await userEvent.click(button);
+    await frames(1);
+    // Back towards the old values, from where the bar was: no jump to either end.
+    const next = barHeight(canvasElement, 'moving');
+    await expect(Math.abs(next - mid)).toBeLessThan((high - low) * 0.25);
+    await waitFor(() => expect(barHeight(canvasElement, 'moving')).toBeCloseTo(low, 0), { timeout: 3000 });
+  },
+};
+
+export const UpdateReducedMotion: Story = {
+  name: 'Update: reduced motion draws the new values at once',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'always' })] })],
+  render: updateRender,
+  play: async ({ canvasElement, userEvent }) => {
+    await userEvent.click(canvasElement.querySelector('button') as HTMLElement);
+    await frames(1);
+    await expect(barHeight(canvasElement, 'moving')).toBeCloseTo(barHeight(canvasElement, 'still'), 0);
+  },
+};

@@ -4,6 +4,7 @@ import {
   ElRadialBarChart,
   type ElRadialBar,
 } from '@ng-elemental/ui/charts/radial-bar/radial-bar-chart';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../../nav';
 import { CodeBlock } from '../../ui/code-block';
@@ -19,6 +20,7 @@ import { PropsTable } from '../../ui/props-table';
   imports: [
     RouterLink,
     ElRadialBarChart,
+    ElButton,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -41,6 +43,21 @@ export class RadialBarDocPage {
     { label: 'Renewals', value: 41 },
   ];
 
+  /** Sample data: the same targets a week later, so the bars move. */
+  protected readonly targetsLater: ElRadialBar[] = [
+    { label: 'Revenue', value: 91 },
+    { label: 'New accounts', value: 70 },
+    { label: 'Renewals', value: 58 },
+  ];
+
+  protected readonly later = signal(false);
+
+  /** The sweep runs once per chart; a new key draws a new chart to see it again. */
+  protected readonly replay = signal(0);
+
+  protected readonly sweepCode = `<el-radial-bar-chart label="Quarter targets" centreLabel="of goal" [data]="week === 2 ? week2 : week1" />
+<!-- New values move the bars; [animate]="false" draws everything at once -->`;
+
   /** Sample data: seats on a plan of 40. */
   protected readonly seats: ElRadialBar[] = [
     { label: 'Seats used', value: 38 },
@@ -52,7 +69,7 @@ export class RadialBarDocPage {
 
   protected readonly addCode = `npx @ng-elemental/cli add charts/radial-bar`;
 
-  protected readonly manualDepsCode = `npx @ng-elemental/cli add theme charts/core`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add theme charts/core motion`;
 
   protected readonly manualFilesCode = `ui/charts/radial-bar/radial-bar-chart.ts
 ui/charts/radial-bar/radial-bar-chart.html
@@ -156,6 +173,13 @@ ui/charts/radial-bar/radial-bar-chart.scss`;
       default: 'null',
       description:
         'Two-way. The highlighted bar: set by hovering a bar or a legend row, or by the arrow keys. The other bars fade.',
+    },
+    {
+      name: 'animate',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'The first time a fifth of the chart is on screen, every bar sweeps in clockwise from the top over --el-duration-slower (700 ms), once. After that, new values move the bars to their new length over 700 ms. Off under reduced motion.',
     },
   ];
 }

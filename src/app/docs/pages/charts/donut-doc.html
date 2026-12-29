@@ -162,19 +162,26 @@
     <p class="docs-page__section-lead">
       The first time the chart scrolls into view, each slice draws from where
       the one before it ends, so the ring fills clockwise from the top in
-      700 ms. It runs once; later changes draw at once. With reduced motion
+      700 ms. It runs once. After that, new values move each slice to its new
+      start and size over 700 ms, from where it is if the data changes again
+      mid-way; a slice with a new label appears at once. With reduced motion
       the ring is drawn finished. The figures are sample data.
     </p>
     <app-docs-example [code]="sweepCode">
       <div class="docs-page__stack">
-        <el-button variant="secondary" size="sm" (click)="replay.set(replay() + 1)">
-          Draw again
-        </el-button>
+        <div class="docs-page__row">
+          <el-button variant="secondary" size="sm" (click)="april.set(!april())">
+            {{ april() ? 'Show March' : 'Show April' }}
+          </el-button>
+          <el-button variant="secondary" size="sm" (click)="replay.set(replay() + 1)">
+            Draw again
+          </el-button>
+        </div>
         @for (key of [replay()]; track key) {
         <el-donut-chart
-          label="Payments by method, March"
+          [label]="april() ? 'Payments by method, April' : 'Payments by method, March'"
           totalLabel="payments"
-          [data]="paymentMethods"
+          [data]="april() ? paymentsApril : paymentMethods"
         />
         }
       </div>
@@ -182,8 +189,7 @@
   </section>
 
   <p class="docs-page__not-supported">
-    Not supported yet: clicking a slice, and moving slices from old to new
-    values when the data changes.
+    Not supported yet: clicking a slice.
   </p>
 
   <section>
@@ -220,7 +226,7 @@
         Until then the slices are hidden, but the legend, the total and the
         description are there from the start. With reduced motion, on the
         server or with <code>[animate]="false"</code> the ring is drawn
-        finished.
+        finished, and new values draw at once.
       </li>
       <li>Right to left, the slices run anticlockwise from the top.</li>
     </ul>

@@ -415,3 +415,61 @@ export const EnterOff: Story = {
     await expect(host).not.toHaveClass('el-donut-chart--entering');
   },
 };
+
+const paymentsApril: ElDonutSlice[] = [
+  { label: 'Card', value: 500 },
+  { label: 'Bank transfer', value: 1100 },
+  { label: 'PayPal', value: 300 },
+  { label: 'Invoice', value: 100 },
+];
+
+/** The drawn length of a slice right now, from its computed dash (mid-transition too). */
+const drawnLength = (slice: Element) => parseFloat(getComputedStyle(slice).strokeDasharray);
+
+const updateRender = () => ({
+  props: { march: payments, april: paymentsApril, flip: false },
+  moduleMetadata: { imports: [ElDonutChart] },
+  template: `<div style="max-width: 28rem">
+    <button type="button" (click)="flip = !flip">Change month</button>
+    <el-donut-chart label="Payments by method" [data]="flip ? april : march" />
+  </div>`,
+});
+
+export const UpdateMoves: Story = {
+  name: 'Update: slices move to their new size, from where they are',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'never' })] })],
+  render: updateRender,
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-donut-chart') as HTMLElement;
+    await waitFor(() => expect(host).toHaveClass('el-donut-chart--moves'), { timeout: 3000 });
+    const card = canvasElement.querySelector('.el-donut-chart__slice') as SVGCircleElement;
+    await expect(getComputedStyle(card).transitionProperty).toContain('stroke-dasharray');
+    const before = drawnLength(card);
+    const button = canvasElement.querySelector('button') as HTMLElement;
+    await userEvent.click(button);
+    // Card goes from 62% to 25% of the ring; the attribute is final at once.
+    const after = parseFloat(card.getAttribute('stroke-dasharray') ?? '');
+    await expect(after).toBeLessThan(before - 20);
+    await new Promise((done) => setTimeout(done, 150));
+    const mid = drawnLength(card);
+    await expect(mid).toBeLessThan(before - 0.5);
+    await expect(mid).toBeGreaterThan(after + 0.5);
+    // Back to March mid-way: it turns round from where it is.
+    await userEvent.click(button);
+    await expect(Math.abs(drawnLength(card) - mid)).toBeLessThan((before - after) * 0.3);
+    await waitFor(() => expect(drawnLength(card)).toBeCloseTo(before, 0), { timeout: 3000 });
+  },
+};
+
+export const UpdateReducedMotion: Story = {
+  name: 'Update: reduced motion draws new values at once',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'always' })] })],
+  render: updateRender,
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-donut-chart') as HTMLElement;
+    await expect(host).not.toHaveClass('el-donut-chart--moves');
+    await userEvent.click(canvasElement.querySelector('button') as HTMLElement);
+    const card = canvasElement.querySelector('.el-donut-chart__slice') as SVGCircleElement;
+    await expect(drawnLength(card)).toBeCloseTo(parseFloat(card.getAttribute('stroke-dasharray') ?? ''), 0);
+  },
+};

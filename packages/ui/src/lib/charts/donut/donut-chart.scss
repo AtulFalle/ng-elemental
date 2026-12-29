@@ -192,6 +192,14 @@
   margin-inline: clamp(4.5rem, 22%, 7.5rem);
 }
 
+// Update: after the sweep, slices move to their new start and length.
+:host(.el-donut-chart--moves) .el-donut-chart__slice {
+  transition:
+    transform calc(var(--el-duration-fast, 150ms) * var(--el-motion-scale, 1)) var(--el-ease-standard, ease),
+    stroke-dasharray calc(var(--el-duration-slower, 700ms) * var(--el-motion-scale, 1)) var(--el-ease-standard, ease),
+    stroke-dashoffset calc(var(--el-duration-slower, 700ms) * var(--el-motion-scale, 1)) var(--el-ease-standard, ease);
+}
+
 // Enter: hidden until the chart is seen, then each slice draws from its start in
 // turn, so the ring fills clockwise from the top like one sweep. Durations follow
 // --el-motion-scale; reduced motion skips it in the component.

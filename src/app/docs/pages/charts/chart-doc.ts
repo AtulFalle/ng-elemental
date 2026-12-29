@@ -132,6 +132,50 @@ export class ChartDocPage {
     return `${share > 0 ? '+' : ''}${share}% on ${previous}`;
   };
 
+  /** Sample data: orders per quarter for each product, for the update example. */
+  protected readonly ordersByProduct: Record<string, ElChartDatum[]> = {
+    lamps: [
+      { quarter: 'Q1', orders: 2400 },
+      { quarter: 'Q2', orders: 1200 },
+      { quarter: 'Q3', orders: 900 },
+      { quarter: 'Q4', orders: 2700 },
+    ],
+    chairs: [
+      { quarter: 'Q1', orders: 900 },
+      { quarter: 'Q2', orders: 2600 },
+      { quarter: 'Q3', orders: 2100 },
+      { quarter: 'Q4', orders: 1300 },
+    ],
+    shelves: [
+      { quarter: 'Q1', orders: 1500 },
+      { quarter: 'Q2', orders: 1800 },
+      { quarter: 'Q3', orders: 2800 },
+      { quarter: 'Q4', orders: 600 },
+    ],
+  };
+
+  protected readonly orderSeries: ElChartSeries[] = [{ key: 'orders', label: 'Orders' }];
+
+  protected readonly product = signal('lamps');
+
+  protected readonly productOrders = computed(() => this.ordersByProduct[this.product()]);
+
+  protected readonly setProduct = (value: string) => this.product.set(value);
+
+  protected readonly updateCode = `<el-segmented-button ariaLabel="Product" [(value)]="product">
+  <el-segmented-button-item value="lamps">Desk lamps</el-segmented-button-item>
+  <el-segmented-button-item value="chairs">Chairs</el-segmented-button-item>
+  <el-segmented-button-item value="shelves">Shelves</el-segmented-button-item>
+</el-segmented-button>
+<!-- Same quarters, new values: the bars move to them -->
+<el-chart
+  label="Orders per quarter, by product"
+  [data]="ordersByProduct[product()]"
+  [series]="[{ key: 'orders', label: 'Orders' }]"
+  xKey="quarter"
+  valueLabels="outside"
+/>`;
+
   /** The enter animation runs once per chart; a new key draws a new chart to see it again. */
   protected readonly replay = signal(0);
 
@@ -1036,7 +1080,7 @@ ui/charts/chart/chart-brush.scss`;
       type: 'boolean',
       default: 'true',
       description:
-        'Bars grow from their base, areas fill in and lines draw from the start the first time a fifth of the chart is on screen, over 700 ms (--el-duration-slower); dots and labels fade in after. It runs once per chart, not on later changes. Off under reduced motion, on the server and with false.',
+        'Bars grow from their base, areas fill in and lines draw from the start the first time a fifth of the chart is on screen, over 700 ms (--el-duration-slower); dots and labels fade in after. It runs once per chart. After it, new data with the same rows moves the marks and the y axis from the old values to the new ones over 700 ms, starting from where they are if data changes mid-way; other changes draw at once. Off under reduced motion, on the server and with false.',
     },
     {
       name: 'tooltipIndicator',

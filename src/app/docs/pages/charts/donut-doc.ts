@@ -51,6 +51,16 @@ export class DonutDocPage {
     { label: 'Invoice', value: 90 },
   ];
 
+  /** Sample data for the same methods a month later, so the slices move. */
+  protected readonly paymentsApril: ElDonutSlice[] = [
+    { label: 'Card', value: 980 },
+    { label: 'Bank transfer', value: 720 },
+    { label: 'PayPal', value: 340 },
+    { label: 'Invoice', value: 160 },
+  ];
+
+  protected readonly april = signal(false);
+
   protected readonly costs: ElDonutSlice[] = [
     { label: 'Hosting', value: 1850, color: 'var(--el-color-chart-1)' },
     { label: 'Payroll tools', value: 620, color: 'var(--el-color-chart-3)' },
@@ -109,8 +119,8 @@ export class DonutDocPage {
   /** The sweep runs once per chart; a new key draws a new chart to see it again. */
   protected readonly replay = signal(0);
 
-  protected readonly sweepCode = `<el-donut-chart label="Payments by method, March" totalLabel="payments" [data]="payments" />
-<!-- [animate]="false" draws it at once -->`;
+  protected readonly sweepCode = `<el-donut-chart label="Payments by method" totalLabel="payments" [data]="month === 'april' ? april : march" />
+<!-- New values move the slices; [animate]="false" draws everything at once -->`;
 
   protected readonly manualDepsCode = `npx @ng-elemental/cli add theme charts/core motion`;
 
@@ -180,7 +190,7 @@ ui/charts/donut/donut-chart.scss`;
       type: 'boolean',
       default: 'true',
       description:
-        'The first time a fifth of the chart is on screen, the slices sweep in clockwise from the top over --el-duration-slower (700 ms), once. Later data changes draw at once. Off under reduced motion.',
+        'The first time a fifth of the chart is on screen, the slices sweep in clockwise from the top over --el-duration-slower (700 ms), once. After that, new values move each slice to its new start and size over 700 ms. Off under reduced motion.',
     },
     {
       name: 'totalLabel',
