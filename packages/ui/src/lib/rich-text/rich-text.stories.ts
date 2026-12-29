@@ -557,6 +557,13 @@ export const ModelHelpers: Story = {
         ),
       ),
     ).toBe('<p>x</p>');
+    await expect(docToHtml(htmlToDoc('<p title="a > b">kept</p>'))).toBe(
+      '<p>kept</p>',
+    );
+    // Thousands of attribute-like repeats finish at once.
+    const start = performance.now();
+    htmlToDoc('<A !=' + '  !='.repeat(20000));
+    await expect(performance.now() - start).toBeLessThan(1000);
     await expect(
       docToHtml(
         htmlToDoc('<span style="font-weight: 700">Bold</span> &#8211; done'),

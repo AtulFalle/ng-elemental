@@ -932,8 +932,10 @@ export function parseHtml(html: string): ElRichTextSourceNode {
   const root = elementNode('BODY', {});
   const stack: ParsedElement[] = [root];
   const top = () => stack[stack.length - 1];
+  // Attributes are read as quoted strings or single other characters: no nested repeats, so
+  // matching stays linear on any input.
   const tagPattern =
-    /<!--[\s\S]*?(?:-->|$)|<![^>]*>|<\?[^>]*>|<\/?([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s/>"'=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*))?)*)\s*\/?>/g;
+    /<!--[\s\S]*?(?:-->|$)|<![^>]*>|<\?[^>]*>|<\/?([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
   const attrPattern =
     /([^\s/>"'=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*)))?/g;
   let last = 0;
