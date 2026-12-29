@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   LOCALE_ID,
@@ -12,6 +13,12 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
+import {
+  copyChartCsv,
+  exportChartPng,
+  exportChartSvg,
+  type ElChartExportOptions,
+} from '../core/chart-export';
 import { chartColor } from '../core/scale';
 
 /** One share of a donut chart. */
@@ -112,6 +119,7 @@ function boxPercent(v: number): number {
   },
 })
 export class ElDonutChart {
+  private readonly exportHost = inject<ElementRef<HTMLElement>>(ElementRef);
   /** The slices in order, clockwise from the top. Zero and negative values are left out. */
   readonly data = input.required<readonly ElDonutSlice[]>();
   /** What the chart shows, e.g. "Payments by method, March". The accessible name. */
@@ -397,5 +405,23 @@ export class ElDonutChart {
     this.announcement.set(
       `${slice.label}, ${slice.valueText}, ${slice.percentText}. ${index + 1} of ${this.slices().length}.`,
     );
+  }
+
+  /**
+   * Saves the chart as `<label>.svg` with the current theme's colours and fonts written
+   * in and text kept as text. Returns the markup; pass `{ download: false }` to only get it.
+   */
+  exportSvg(options?: ElChartExportOptions): string {
+    return exportChartSvg(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Saves the chart as `<label>.png` at 2× (`scale` to change). Resolves to the image. */
+  exportPng(options?: ElChartExportOptions): Promise<Blob | null> {
+    return exportChartPng(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Copies the data to the clipboard as CSV. Resolves to false when the browser refuses. */
+  copyData(): Promise<boolean> {
+    return copyChartCsv(['Slice', 'Value', 'Share'], this.slices().map((s) => [s.label, s.valueText, s.percentText]));
   }
 }

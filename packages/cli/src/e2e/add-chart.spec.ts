@@ -57,7 +57,7 @@ describe('add chart e2e', () => {
       expect(scale).toContain('export function niceTicks');
       expect(scale).toContain('export function chartColor');
 
-      for (const part of ['chart-legend', 'chart-tooltip', 'chart-table']) {
+      for (const part of ['chart-legend', 'chart-tooltip', 'chart-table', 'chart-toolbar']) {
         for (const ext of ['ts', 'html', 'scss']) {
           expect(
             existsSync(componentUiPath(tmp, 'charts/core', `${part}.${ext}`)),
@@ -67,6 +67,12 @@ describe('add chart e2e', () => {
       expect(existsSync(componentUiPath(tmp, 'charts/core', 'core.ts'))).toBe(
         true,
       );
+      const exporter = await readFile(
+        componentUiPath(tmp, 'charts/core', 'chart-export.ts'),
+        'utf8',
+      );
+      expect(exporter).toContain('export function exportChartSvg');
+      expect(exporter).toContain('export async function copyChartCsv');
 
       // Only what el-chart needs: the other charts are their own entries.
       for (const other of ['sparkline', 'donut', 'gauge']) {

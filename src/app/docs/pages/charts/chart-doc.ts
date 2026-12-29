@@ -10,6 +10,7 @@ import {
 } from '@ng-elemental/ui/charts/chart/chart';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElChartBrush } from '@ng-elemental/ui/charts/chart/chart-brush';
+import { ElChartToolbar } from '@ng-elemental/ui/charts/core/chart-toolbar';
 import type { ElChartRange } from '@ng-elemental/ui/charts/core/scale';
 import {
   ElSegmentedButton,
@@ -47,6 +48,7 @@ const euroShortFormat = new Intl.NumberFormat('en-GB', {
     RouterLink,
     ElChart,
     ElChartBrush,
+    ElChartToolbar,
     ElButton,
     ElSegmentedButton,
     ElSegmentedButtonItem,
@@ -141,6 +143,75 @@ export class ChartDocPage {
   xLabel="Month"
   tooltipIndicator="dot"
 />`;
+
+  protected readonly exportCode = `<div class="chart-header">
+  <strong>Signups per month, 2026</strong>
+  <el-chart-toolbar [chart]="chart" />
+</div>
+<el-chart
+  #chart
+  type="line"
+  label="Signups per month, 2026"
+  [data]="signups"
+  [series]="[{ key: 'signups', label: 'Signups' }]"
+  xKey="month"
+  xLabel="Month"
+  zoom
+/>
+
+<!-- Or call the chart's methods from buttons of your own -->
+<button type="button" (click)="chart.exportPng()">Save as PNG</button>
+<button type="button" (click)="chart.exportSvg({ filename: 'signups-2026' })">Save as SVG</button>
+<button type="button" (click)="chart.copyData()">Copy CSV</button>`;
+
+  protected readonly methods: PropDefinition[] = [
+    {
+      name: 'exportPng(options?)',
+      type: 'Promise<Blob | null>',
+      default: '',
+      description:
+        "Saves the chart as a PNG named after its label. options: filename, scale (default 2), background (a CSS colour, or null for transparent; defaults to the background behind the chart) and download (false to only get the Blob). Resolves to null on the server.",
+    },
+    {
+      name: 'exportSvg(options?)',
+      type: 'string',
+      default: '',
+      description:
+        'Saves the chart as an SVG with its text as text and the theme colours written in as rgb(). Same options as exportPng, without scale. Returns the markup.',
+    },
+    {
+      name: 'copyData()',
+      type: 'Promise<boolean>',
+      default: '',
+      description:
+        'Copies the data table as CSV: the visible series, and only the rows on screen while zoomed. Resolves to false when the browser refuses the clipboard.',
+    },
+    {
+      name: 'toggleTable(visible?)',
+      type: 'void',
+      default: '',
+      description:
+        'Shows or hides the data table on screen, or switches it with no argument. Once called, it wins over showTable.',
+    },
+    {
+      name: 'tableVisible()',
+      type: 'boolean',
+      default: '',
+      description: 'True while the data table is shown on screen.',
+    },
+    {
+      name: 'zoomed()',
+      type: 'boolean',
+      default: '',
+      description: 'True while part of the data is on screen, after a zoom or with a range set.',
+    },
+    {
+      name: 'resetZoom()',
+      type: 'void',
+      default: '',
+      description: 'Shows every row again and sets range to null.',
+    },
+  ];
 
   protected readonly tooltipCode = `<el-chart
   type="line"
@@ -629,6 +700,10 @@ ui/charts/core/chart-tooltip.scss
 ui/charts/core/chart-table.ts
 ui/charts/core/chart-table.html
 ui/charts/core/chart-table.scss
+ui/charts/core/chart-export.ts
+ui/charts/core/chart-toolbar.ts
+ui/charts/core/chart-toolbar.html
+ui/charts/core/chart-toolbar.scss
 ui/charts/chart/chart.ts
 ui/charts/chart/chart.html
 ui/charts/chart/chart.scss

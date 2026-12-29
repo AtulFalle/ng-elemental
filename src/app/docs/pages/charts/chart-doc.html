@@ -571,6 +571,43 @@
   </section>
 
   <section>
+    <h2 id="export">Save the chart, copy its data</h2>
+    <p class="docs-page__section-lead">
+      <code>el-chart-toolbar</code> acts on the chart you pass it: a download
+      menu with a PNG at 2× and an SVG, copy data as CSV, the table view and,
+      for a chart with <code>zoom</code>, reset zoom. The files use the colours
+      and fonts of the current theme, so a chart saved in dark mode stays dark.
+      The figures are sample data.
+    </p>
+    <app-docs-example [code]="exportCode">
+      <div class="docs-page__full docs-page__stack">
+        <div class="docs-page__row docs-page__row--between">
+          <strong>Signups per month, 2026</strong>
+          <el-chart-toolbar [chart]="exportChart" />
+        </div>
+        <el-chart
+          #exportChart
+          type="line"
+          label="Signups per month, 2026"
+          [data]="signupMonths"
+          [series]="signupSeries"
+          xKey="month"
+          xLabel="Month"
+          zoom
+        />
+      </div>
+    </app-docs-example>
+    <p>
+      The same actions are methods on the chart, for buttons of your own:
+      <code>exportPng()</code>, <code>exportSvg()</code> and
+      <code>copyData()</code>. In the SVG, labels and the legend are
+      <code>&lt;text&gt;</code>, so they stay editable in a vector editor. The
+      CSV has the rows of the data table: the series switched off in the legend
+      are left out, and while zoomed only the rows on screen are copied.
+    </p>
+  </section>
+
+  <section>
     <h2 id="time-axis">Response time per minute, on a time axis</h2>
     <p class="docs-page__section-lead">
       With <code>xType="time"</code>, <code>xKey</code> holds a
@@ -667,6 +704,8 @@
     <h2 id="api">API</h2>
     <h3>el-chart inputs</h3>
     <app-props-table [props]="props" />
+    <h3>Methods</h3>
+    <app-props-table [props]="methods" />
     <h3>el-chart-brush inputs</h3>
     <app-props-table [props]="brushProps" />
     <h3>Outputs</h3>

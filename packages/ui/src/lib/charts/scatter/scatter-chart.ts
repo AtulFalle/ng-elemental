@@ -5,7 +5,7 @@ import {
   Component,
   computed,
   DestroyRef,
-  type ElementRef,
+  ElementRef,
   inject,
   input,
   LOCALE_ID,
@@ -13,6 +13,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import {
+  copyChartCsv,
+  exportChartPng,
+  exportChartSvg,
+  type ElChartExportOptions,
+} from '../core/chart-export';
 import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
 import { ElChartTooltip, type ElChartTooltipRow } from '../core/chart-tooltip';
@@ -87,6 +93,7 @@ interface Tick {
   },
 })
 export class ElScatterChart {
+  private readonly exportHost = inject<ElementRef<HTMLElement>>(ElementRef);
   /** The groups of points. One series draws no legend. */
   readonly series = input.required<readonly ElScatterSeries[]>();
   /** What the chart shows, e.g. "Price against rating". The accessible name. */
@@ -522,5 +529,32 @@ export class ElScatterChart {
     this.announcement.set(
       `${name}: ${this.xLabel()} ${this.fx()(p.point.x)}, ${this.yLabel()} ${this.fy()(p.point.y)}${size}. ${index + 1} of ${this.order().length}.`,
     );
+  }
+
+  private readonly tableOpen = signal<boolean | null>(null);
+  /** True while the data table is shown on screen: `showTable`, or the last `toggleTable()`. */
+  readonly tableVisible = computed(() => this.tableOpen() ?? this.showTable());
+
+  /** Shows the data table on screen, hides it, or switches it when called with no argument. */
+  toggleTable(visible?: boolean): void {
+    this.tableOpen.set(visible ?? !this.tableVisible());
+  }
+
+  /**
+   * Saves the chart as `<label>.svg` with the current theme's colours and fonts written
+   * in and text kept as text. Returns the markup; pass `{ download: false }` to only get it.
+   */
+  exportSvg(options?: ElChartExportOptions): string {
+    return exportChartSvg(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Saves the chart as `<label>.png` at 2× (`scale` to change). Resolves to the image. */
+  exportPng(options?: ElChartExportOptions): Promise<Blob | null> {
+    return exportChartPng(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Copies the data to the clipboard as CSV. Resolves to false when the browser refuses. */
+  copyData(): Promise<boolean> {
+    return copyChartCsv(this.tableColumns(), this.tableRows());
   }
 }

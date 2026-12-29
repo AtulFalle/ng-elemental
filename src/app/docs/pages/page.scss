@@ -215,6 +215,12 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
+
+  // A heading at the start and controls at the end, e.g. a chart and its toolbar.
+  &--between {
+    justify-content: space-between;
+    justify-self: stretch;
+  }
 }
 
 // A custom chart tooltip in the chart docs: heading, a large value, the change.

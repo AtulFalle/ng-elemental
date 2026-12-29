@@ -1,0 +1,132 @@
+:host(.el-chart-toolbar) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--el-space-2);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.el-chart-toolbar {
+  &__group {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-1);
+    padding: var(--el-space-1);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    background: var(--el-color-surface);
+  }
+
+  &__download {
+    position: relative;
+    display: inline-flex;
+  }
+
+  &__button {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--el-radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      background: var(--el-color-selected);
+      color: var(--el-color-primary);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 0;
+    }
+
+    &:disabled {
+      color: var(--el-color-on-surface-variant);
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    &:hover:not(:disabled),
+    &[aria-expanded='true'] {
+      background: var(--el-color-hover);
+    }
+  }
+
+  &__icon {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__menu {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: calc(100% + var(--el-space-2));
+    inset-inline-end: calc(var(--el-space-1) * -1);
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 12rem;
+    padding: var(--el-space-1);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    background: var(--el-color-surface);
+    box-shadow: var(--el-shadow-md);
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    padding: var(--el-space-2) var(--el-space-3);
+    border: 0;
+    border-radius: var(--el-radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--el-color-hover);
+      outline: none;
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 var(--el-border-width-thick)
+        var(--el-color-primary);
+    }
+  }
+
+  &__status {
+    color: var(--el-color-on-surface-variant);
+    white-space: nowrap;
+
+    // Kept in the page while empty, so the next message is announced.
+    &:empty {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .el-chart-toolbar__button[aria-pressed='true'] {
+    outline: 1px solid CanvasText;
+  }
+}

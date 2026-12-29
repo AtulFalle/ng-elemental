@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   LOCALE_ID,
@@ -10,6 +11,12 @@ import {
   numberAttribute,
   signal,
 } from '@angular/core';
+import {
+  copyChartCsv,
+  exportChartPng,
+  exportChartSvg,
+  type ElChartExportOptions,
+} from '../core/chart-export';
 import { chartColor } from '../core/scale';
 
 /** One bar of a radial bar chart. */
@@ -65,6 +72,7 @@ interface DrawnBar {
   },
 })
 export class ElRadialBarChart {
+  private readonly exportHost = inject<ElementRef<HTMLElement>>(ElementRef);
   /** The bars, from the outside in. Up to eight read well. Negative values count as 0. */
   readonly data = input.required<readonly ElRadialBar[]>();
   /** What the chart shows, e.g. "Quarter targets". The accessible name. */
@@ -204,5 +212,23 @@ export class ElRadialBarChart {
     this.announcement.set(
       `${bar.label}, ${number.format(bar.value)} of ${number.format(this.safeMax())}, ${bar.percentText}. ${index + 1} of ${this.bars().length}.`,
     );
+  }
+
+  /**
+   * Saves the chart as `<label>.svg` with the current theme's colours and fonts written
+   * in and text kept as text. Returns the markup; pass `{ download: false }` to only get it.
+   */
+  exportSvg(options?: ElChartExportOptions): string {
+    return exportChartSvg(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Saves the chart as `<label>.png` at 2× (`scale` to change). Resolves to the image. */
+  exportPng(options?: ElChartExportOptions): Promise<Blob | null> {
+    return exportChartPng(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Copies the data to the clipboard as CSV. Resolves to false when the browser refuses. */
+  copyData(): Promise<boolean> {
+    return copyChartCsv(['Bar', 'Value'], this.bars().map((b) => [b.label, b.valueText]));
   }
 }

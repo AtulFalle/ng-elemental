@@ -337,6 +337,15 @@ export {
 } from './lib/charts/core/chart-tooltip';
 export { ElChartTable } from './lib/charts/core/chart-table';
 export {
+  chartCsv,
+  chartFileName,
+  copyChartCsv,
+  exportChartPng,
+  exportChartSvg,
+  type ElChartExportOptions,
+} from './lib/charts/core/chart-export';
+export { ElChartToolbar, type ElChartExportable } from './lib/charts/core/chart-toolbar';
+export {
   ElSparkline,
   type ElSparklineFormat,
   type ElSparklineType,

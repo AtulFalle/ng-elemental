@@ -3,11 +3,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   LOCALE_ID,
   numberAttribute,
 } from '@angular/core';
+import {
+  copyChartCsv,
+  exportChartPng,
+  exportChartSvg,
+  type ElChartExportOptions,
+} from '../core/chart-export';
 import { chartColor } from '../core/scale';
 
 /** Formats the value, the minimum and the maximum. */
@@ -39,6 +46,7 @@ const OUTER = 50;
   },
 })
 export class ElGauge {
+  private readonly exportHost = inject<ElementRef<HTMLElement>>(ElementRef);
   /** The value. Null shows "No data". Values outside the range fill the arc to its end. */
   readonly value = input.required<number | null>();
   /** What the value is, e.g. "Storage used". The accessible name, also shown under the value. */
@@ -117,4 +125,22 @@ export class ElGauge {
     const v = this.finite();
     return v === null ? 'No data' : `${this.format()(v)} of ${this.maxText()}`;
   });
+
+  /**
+   * Saves the chart as `<label>.svg` with the current theme's colours and fonts written
+   * in and text kept as text. Returns the markup; pass `{ download: false }` to only get it.
+   */
+  exportSvg(options?: ElChartExportOptions): string {
+    return exportChartSvg(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Saves the chart as `<label>.png` at 2× (`scale` to change). Resolves to the image. */
+  exportPng(options?: ElChartExportOptions): Promise<Blob | null> {
+    return exportChartPng(this.exportHost.nativeElement, this.label(), options);
+  }
+
+  /** Copies the data to the clipboard as CSV. Resolves to false when the browser refuses. */
+  copyData(): Promise<boolean> {
+    return copyChartCsv([this.label(), 'Minimum', 'Maximum'], [[this.display(), this.minText(), this.maxText()]]);
+  }
 }

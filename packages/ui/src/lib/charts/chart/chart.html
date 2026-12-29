@@ -8,7 +8,7 @@
   (itemHover)="onLegendHover($event)"
 />
 } @if (zoom() && !horizontal() && data().length > 2) {
-<div class="el-chart__zoom" role="group" [attr.aria-label]="'Zoom ' + label()">
+<div class="el-chart__zoom" role="group" data-el-chart-export="skip" [attr.aria-label]="'Zoom ' + label()">
   <button
     type="button"
     class="el-chart__zoom-button"
@@ -404,6 +404,6 @@
   [caption]="label()"
   [columns]="tableColumns()"
   [rows]="tableRows()"
-  [visible]="showTable()"
+  [visible]="tableVisible()"
   [references]="referenceRows()"
 />
