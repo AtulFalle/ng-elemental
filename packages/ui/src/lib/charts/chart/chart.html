@@ -294,6 +294,36 @@
       }
     </div>
     }
+    @if (referenceHandles().length > 0) {
+    <div class="el-chart__handles" data-el-chart-export="skip">
+      @for (h of referenceHandles(); track h.id) {
+      <div
+        class="el-chart__handle"
+        [class.el-chart__handle--down]="h.direction === 'down'"
+        role="slider"
+        tabindex="0"
+        [attr.aria-label]="h.label"
+        [attr.aria-orientation]="h.direction === 'across' ? 'vertical' : 'horizontal'"
+        [attr.aria-valuemin]="h.min"
+        [attr.aria-valuemax]="h.max"
+        [attr.aria-valuenow]="h.value"
+        [attr.aria-valuetext]="h.text"
+        [style.top.%]="h.direction === 'across' ? h.percent : null"
+        [style.inset-inline-start.%]="h.direction === 'down' ? h.percent : null"
+        (pointerdown)="onHandlePointerDown($event, h.id)"
+        (pointermove)="onHandlePointerMove($event)"
+        (pointerup)="onHandlePointerUp($event)"
+        (pointercancel)="onHandlePointerUp($event)"
+        (click)="$event.stopPropagation()"
+        (keydown)="onHandleKeydown($event, h.id)"
+      >
+        <span class="el-chart__handle-grip" aria-hidden="true"></span>
+        <span class="el-chart__handle-label">{{ h.label }}</span>
+        {{ h.text }}
+      </div>
+      }
+    </div>
+    }
     @if (pointLabelBoxes().length > 0) {
     <div class="el-chart__labels" aria-hidden="true">
       @for (box of pointLabelBoxes(); track $index) {

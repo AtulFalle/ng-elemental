@@ -1,0 +1,73 @@
+// Handles of draggable reference lines: a chip on the line with its value.
+// The chip is at least 24 px tall, so it is easy to hit with a finger.
+.el-chart__handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.el-chart__handle {
+  position: absolute;
+  inset-inline-start: var(--el-space-1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--el-space-1);
+  box-sizing: border-box;
+  min-block-size: 24px;
+  padding: 0 var(--el-space-2) 0 var(--el-space-1);
+  border: var(--el-border-width) solid var(--el-color-outline);
+  border-radius: var(--el-radius-full);
+  background: var(--el-color-surface);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: var(--el-shadow-xs);
+  transform: translateY(-50%);
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+
+  &:hover {
+    border-color: var(--el-color-on-surface-variant);
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// On a line down the plot (horizontal bars), the chip sits at the top and moves sideways.
+.el-chart__handle--down {
+  inset-block-start: var(--el-space-1);
+  transform: translateX(-50%);
+  cursor: ew-resize;
+
+  &:dir(rtl) {
+    transform: translateX(50%);
+  }
+}
+
+.el-chart__handle-label {
+  color: var(--el-color-on-surface-variant);
+  font-weight: 400;
+}
+
+.el-chart__handle-grip {
+  inline-size: 0.5rem;
+  block-size: 0.625rem;
+  background-image: radial-gradient(currentcolor 1px, transparent 1.2px);
+  background-size: 4px 4px;
+  opacity: 0.6;
+}
+
+@media (forced-colors: active) {
+  .el-chart__handle {
+    border-color: CanvasText;
+  }
+}

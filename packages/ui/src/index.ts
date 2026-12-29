@@ -315,6 +315,7 @@ export {
   type ElChartReferenceBand,
   type ElChartReferenceColor,
   type ElChartReferenceLine,
+  type ElChartReferenceValueEvent,
   type ElChartReferenceMarker,
   type ElChartSeries,
   type ElChartLegendPosition,
