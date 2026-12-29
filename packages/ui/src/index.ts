@@ -207,6 +207,18 @@ export {
   type ElDateRange,
 } from './lib/datepicker/date-range-picker';
 export {
+  ElItem,
+  ElItemGroup,
+  ElItemMedia,
+  ElItemTitle,
+  ElItemDescription,
+  ElItemActions,
+  EL_ITEM_GROUP,
+  type ElItemVariant,
+  type ElItemSize,
+  type ElItemMediaKind,
+} from './lib/item/item';
+export {
   ElSegmentedButton,
   ElSegmentedButtonItem,
   type ElSegmentedButtonSize,
