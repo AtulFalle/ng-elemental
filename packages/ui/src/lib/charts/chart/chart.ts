@@ -157,6 +157,17 @@ export interface ElChartLegendEvent {
   readonly hidden: boolean;
 }
 
+/** `single` selects one point at a time, `multiple` adds with Ctrl or ⌘ and selects a range with Shift. */
+export type ElChartSelectable = 'none' | 'single' | 'multiple';
+
+/** The selection after a change: the keys (`series:index`) and each point. */
+export interface ElChartSelectionEvent {
+  /** Keys in `selected`: the series key and the row's index in `data`, e.g. `"paid:3"`. */
+  readonly keys: readonly string[];
+  /** The selected points, in the order of `keys`, with their row's x and value. */
+  readonly points: readonly ElChartPointEvent[];
+}
+
 /** Where the legend goes: above the plot, beside it at the end, below it, or nowhere. */
 export type ElChartLegendPosition = 'top' | 'right' | 'bottom' | 'none';
 
@@ -254,8 +265,10 @@ interface Mark {
   readonly base: number;
   /** For an area, the line along its top. */
   readonly line?: string;
-  /** For bars with `activeIndex`, the bars of the other rows, drawn dimmed. */
+  /** For bars with `activeIndex` or a selection, the other bars, drawn dimmed. */
   readonly dim?: string;
+  /** True when `d` holds only selected bars, which get an outline. */
+  readonly selected?: boolean;
 }
 
 /** A value label before it is placed: values in data units. */
@@ -395,7 +408,12 @@ const REFERENCE_LINE = 18;
   selector: 'el-chart',
   imports: [ElChartLegend, ElChartTable, ElChartTooltip, NgTemplateOutlet],
   templateUrl: './chart.html',
-  styleUrls: ['./chart.scss', './chart-motion.scss', './chart-legend-layout.scss'],
+  styleUrls: [
+    './chart.scss',
+    './chart-motion.scss',
+    './chart-legend-layout.scss',
+    './chart-selection.scss',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'el-chart',
@@ -403,6 +421,7 @@ const REFERENCE_LINE = 18;
     '[class.el-chart--area]': 'type() === "area"',
     '[class.el-chart--horizontal]': 'horizontal()',
     '[class.el-chart--zoom]': 'zoom() && !horizontal()',
+    '[class.el-chart--selecting]': 'selectedSet() !== null',
     '[class.el-chart--pending]': 'enter() === "pending"',
     '[class.el-chart--entering]': 'enter() === "entering"',
     '(animationend)': 'onAnimationEnd($event)',
@@ -542,6 +561,18 @@ export class ElChart {
   readonly pointClick = output<ElChartPointEvent>();
   /** A legend item was pressed. */
   readonly legendClick = output<ElChartLegendEvent>();
+  /**
+   * Lets people select points. `single`: a click or Space selects the point,
+   * and again clears it. `multiple`: Ctrl or ⌘ with a click, or Space, adds or
+   * removes a point, and Shift selects the range from the last one in the same
+   * series. Selected marks get an outline and the rest dim. Enter still emits
+   * `pointClick`.
+   */
+  readonly selectable = input<ElChartSelectable>('none');
+  /** Keys of the selected points: the series key and the row's index in `data`, `"paid:3"`. Works with `[(selected)]`. */
+  readonly selected = model<readonly string[]>([]);
+  /** The selection changed by a click or a key: the keys and the points, for a toolbar or a table to act on. */
+  readonly selectionChange = output<ElChartSelectionEvent>();
   /**
    * Lines, bands and event markers drawn with the data: a target, an
    * acceptable range, a release date. Bands sit behind the series, lines and
@@ -1458,17 +1489,25 @@ export class ElChart {
     const gaps = this.gaps();
     const radius = Math.max(0, this.barRadius());
     const focus = this.activeIndex();
-    // One path per series; with `activeIndex`, the other rows go in a second, dimmed path.
-    const split = (bars: { i: number; d: string }[]) => ({
-      d: bars
-        .filter((bar) => focus === undefined || bar.i === focus)
-        .map((bar) => bar.d)
-        .join(''),
-      dim: bars
-        .filter((bar) => focus !== undefined && bar.i !== focus)
-        .map((bar) => bar.d)
-        .join(''),
-    });
+    const chosen = this.selectedSet();
+    const offset = this.view()[0];
+    // One path per series. With `activeIndex` the other rows, and with a
+    // selection the bars not selected, go in a second, dimmed path.
+    const split = (key: string, bars: { i: number; d: string }[]) => {
+      const keep = (i: number) =>
+        chosen ? chosen.has(`${key}:${i + offset}`) : focus === undefined || i === focus;
+      return {
+        d: bars
+          .filter((bar) => keep(bar.i))
+          .map((bar) => bar.d)
+          .join(''),
+        dim: bars
+          .filter((bar) => !keep(bar.i))
+          .map((bar) => bar.d)
+          .join(''),
+        selected: !!chosen,
+      };
+    };
     const shape = this.horizontal()
       ? (start: number, size: number, from: number, to: number, r: number) =>
           barPathH(start, size, from, to, r)
@@ -1501,6 +1540,7 @@ export class ElChart {
         return {
           ...mark,
           ...split(
+            s.key,
             rows.flatMap((row, i) => {
               const { start, size } = this.barSlot(bands[i], si);
               let from = base;
@@ -2646,8 +2686,21 @@ export class ElChart {
       case 'End':
         next = count - 1;
         break;
-      case 'Enter':
       case ' ':
+        if (this.selectable() !== 'none') {
+          event.preventDefault();
+          this.active.set(current);
+          this.selectPoint(
+            current,
+            this.activeSeries() ?? this.firstSeriesAt(current),
+            event.shiftKey ? 'range' : this.selectable() === 'multiple' ? 'toggle' : 'replace',
+          );
+          return;
+        }
+        event.preventDefault();
+        this.emitPoint(current, this.activeSeries() ?? this.firstSeriesAt(current));
+        return;
+      case 'Enter':
         event.preventDefault();
         this.emitPoint(current, this.activeSeries() ?? this.firstSeriesAt(current));
         return;
@@ -2708,6 +2761,94 @@ export class ElChart {
     });
   }
 
+  /** The selected keys as a set while anything is selected and selection is on, else null. */
+  protected readonly selectedSet = computed(() => {
+    const keys = this.selected();
+    return this.selectable() !== 'none' && keys.length ? new Set(keys) : null;
+  });
+
+  /** Selected points of drawn lines and areas, as dots with a ring. */
+  protected readonly selectedDots = computed<Dot[]>(() => {
+    const chosen = this.selectedSet();
+    if (!chosen) {
+      return [];
+    }
+    const bands = this.bands();
+    const offset = this.view()[0];
+    const count = this.rows().length;
+    return this.resolvedSeries().flatMap((s, si) => {
+      if (s.type === 'bar') {
+        return [];
+      }
+      const y = this.scaleOf(si);
+      const dots: Dot[] = [];
+      for (let i = 0; i < count; i++) {
+        const v = chosen.has(`${s.key}:${i + offset}`) ? this.topValue(i, si) : null;
+        if (v !== null && bands[i]) {
+          dots.push({ key: s.key, id: `${s.key}-selected-${i}`, color: s.color, x: bands[i].centre, y: y(v) });
+        }
+      }
+      return dots;
+    });
+  });
+
+  /** Index in `data` and series key of the last point selected on its own, for Shift ranges. */
+  private selectionAnchor: { key: string; index: number } | null = null;
+
+  /**
+   * Selects point `i` (on screen) of series `si`: on its own, added or taken
+   * away, or as a range from the anchor in the same series.
+   */
+  private selectPoint(i: number, si: number, how: 'replace' | 'toggle' | 'range'): void {
+    const mode = this.selectable();
+    const s = this.resolvedSeries()[si];
+    if (mode === 'none' || !s || !this.targetRows()[i]) {
+      return;
+    }
+    const index = i + this.view()[0];
+    const key = `${s.key}:${index}`;
+    const before = this.selected();
+    const multiple = mode === 'multiple';
+    let next: string[];
+    if (multiple && how === 'range' && this.selectionAnchor?.key === s.key) {
+      const from = Math.min(this.selectionAnchor.index, index);
+      const to = Math.max(this.selectionAnchor.index, index);
+      next = [];
+      for (let at = from; at <= to; at++) {
+        const row = this.data()[at];
+        if (row && this.value(row, s.key) !== null) {
+          next.push(`${s.key}:${at}`);
+        }
+      }
+    } else if (multiple && how === 'toggle') {
+      next = before.includes(key) ? before.filter((k) => k !== key) : [...before, key];
+      this.selectionAnchor = { key: s.key, index };
+    } else {
+      next = before.length === 1 && before[0] === key ? [] : [key];
+      this.selectionAnchor = { key: s.key, index };
+    }
+    this.selected.set(next);
+    this.selectionChange.emit({ keys: next, points: next.map((k) => this.pointOf(k)) });
+    const state = next.includes(key) ? 'selected' : 'not selected';
+    this.announcement.set(
+      `${this.categories()[i]}, ${this.seriesName(si)}: ${state}. ${next.length} selected`,
+    );
+  }
+
+  /** The point behind a selection key, `series:index`. */
+  private pointOf(key: string): ElChartPointEvent {
+    const cut = key.lastIndexOf(':');
+    const series = key.slice(0, cut);
+    const index = Number(key.slice(cut + 1));
+    const row = this.data()[index];
+    return {
+      key: series,
+      index,
+      x: row?.[this.xKey()] as ElChartPointEvent['x'],
+      value: row ? this.value(row, series) : null,
+    };
+  }
+
   /** A click or tap: the point of the series under the pointer, or the closest one in that row. */
   protected onClick(event: MouseEvent): void {
     if (this.dragged) {
@@ -2738,7 +2879,15 @@ export class ElChart {
         }
       });
     }
-    this.emitPoint(i, si < 0 ? this.firstSeriesAt(i) : si);
+    const chosen = si < 0 ? this.firstSeriesAt(i) : si;
+    if (this.selectable() !== 'none') {
+      this.selectPoint(
+        i,
+        chosen,
+        event.shiftKey ? 'range' : event.ctrlKey || event.metaKey ? 'toggle' : 'replace',
+      );
+    }
+    this.emitPoint(i, chosen);
   }
 
   protected onSeriesHover(key: string | null): void {

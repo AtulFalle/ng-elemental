@@ -188,13 +188,19 @@
       <g
         class="el-chart__series"
         [class.el-chart__series--dim]="emphasised() !== null && emphasised() !== mark.key"
+        [class.el-chart__series--unselected]="selectedSet() !== null && mark.type !== 'bar'"
         [style.--el-chart-base.px]="mark.base"
         [attr.data-series]="mark.key"
         (pointerenter)="onSeriesHover(mark.key)"
         (pointerleave)="onSeriesHover(null)"
       >
       @if (mark.type === 'bar') {
-      <path class="el-chart__bar" [attr.d]="mark.d" [attr.fill]="mark.color" />
+      <path
+        class="el-chart__bar"
+        [class.el-chart__bar--selected]="mark.selected"
+        [attr.d]="mark.d"
+        [attr.fill]="mark.color"
+      />
       @if (mark.dim) {
       <path
         class="el-chart__bar el-chart__bar--dim"
@@ -260,6 +266,14 @@
       <circle
         class="el-chart__dot"
         [attr.r]="dotSize()"
+        [attr.cx]="dot.x"
+        [attr.cy]="dot.y"
+        [attr.fill]="dot.color"
+      />
+      } @for (dot of selectedDots(); track dot.id) {
+      <circle
+        class="el-chart__dot el-chart__dot--selected"
+        [attr.r]="dotSize() + 1.5"
         [attr.cx]="dot.x"
         [attr.cy]="dot.y"
         [attr.fill]="dot.color"
@@ -385,12 +399,14 @@
 @if (horizontal()) {
 <span class="el-chart__sr-only" [id]="hintId"
   >Up and down arrow keys move between bars, left and right between series.
-  Home and End go to the first and last. Enter chooses the bar.</span
+  Home and End go to the first and last. Enter chooses the bar.@if
+  (selectable() !== 'none') { Space selects it.}</span
 >
 } @else {
 <span class="el-chart__sr-only" [id]="hintId"
   >Left and right arrow keys move between points, up and down between series.
-  Home and End go to the first and last. Enter chooses the point.@if (zoom()) {
+  Home and End go to the first and last. Enter chooses the point.@if
+  (selectable() !== 'none') { Space selects it.}@if (zoom()) {
   Plus and minus zoom in and out; when zoomed in, the arrow keys move the
   view past the edge.}</span
 >

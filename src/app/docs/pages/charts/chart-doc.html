@@ -184,6 +184,40 @@
   </section>
 
   <section>
+    <h2 id="selection">Select bars and act on them</h2>
+    <p class="docs-page__section-lead">
+      With <code>selectable="multiple"</code>, a click selects a bar,
+      <kbd>Ctrl</kbd> or <kbd>⌘</kbd>+click adds one, and <kbd>Shift</kbd>+click
+      selects the run from the last bar in the same series. On the focused
+      chart, <kbd>Space</kbd> does the same. Selected bars get an outline and
+      the rest dim. <code>[(selected)]</code> holds the keys, and
+      <code>selectionChange</code> sends the keys and the points.
+    </p>
+    <app-docs-example [code]="selectionCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Paid and overdue invoices, January to June"
+          [data]="firstHalf"
+          [series]="paidAndOverdue"
+          xKey="month"
+          xLabel="Month"
+          [valueFormat]="euro"
+          selectable="multiple"
+          [(selected)]="selectedInvoices"
+        />
+        <p class="docs-page__section-lead">
+          @if (selectedInvoices().length) { {{ selectedInvoices().length }}
+          selected: {{ selectionSummary().join(', ') }}.
+          <el-button variant="secondary" size="sm" (click)="selectedInvoices.set([])">
+            Clear selection
+          </el-button>
+          } @else { Nothing selected. }
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="legend">A legend with live values, beside the plot</h2>
     <p class="docs-page__section-lead">
       <code>legendPosition="right"</code> lists the series beside the plot,
@@ -783,6 +817,16 @@
         button was pressed, and whether its series is now hidden.
       </li>
       <li>
+        <code>selectionChange</code> (<code>&#123; keys, points &#125;</code>):
+        the selection changed by a click or a key. <code>points</code> has a
+        <code>&#123; key, index, x, value &#125;</code> per selected point, in
+        the order of <code>keys</code>.
+      </li>
+      <li>
+        <code>selectedChange</code>: the new list of selected keys, for
+        <code>[(selected)]</code>.
+      </li>
+      <li>
         <code>hiddenSeriesChange</code>: the new list of hidden keys, for
         <code>[(hiddenSeries)]</code>.
       </li>
@@ -855,6 +899,13 @@
         button with <code>aria-expanded</code>; its popover holds the other
         toggles, takes focus when it opens, and gives it back on
         <kbd>Escape</kbd>.
+      </li>
+      <li>
+        With <code>selectable</code>, <kbd>Space</kbd> selects the focused
+        point and the hint in <code>aria-describedby</code> says so. Each change
+        is announced with the new count: "Mar, Paid: selected. 2 selected".
+        Selected marks get an outline in the text colour, not only a stronger
+        colour, and in forced colours the outline uses the highlight colour.
       </li>
       <li>
         With <code>legendValues</code> the values are part of each button's

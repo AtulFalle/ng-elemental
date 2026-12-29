@@ -43,6 +43,11 @@ describe('add chart e2e', () => {
         'utf8',
       );
       expect(legendLayout).toContain('el-chart__frame--side');
+      const selection = await readFile(
+        componentUiPath(tmp, 'charts/chart', 'chart-selection.scss'),
+        'utf8',
+      );
+      expect(selection).toContain('el-chart__bar--selected');
 
       const brush = await readFile(
         componentUiPath(tmp, 'charts/chart', 'chart-brush.ts'),
