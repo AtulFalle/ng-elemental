@@ -20,6 +20,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { ElChartSync } from '../core/chart-sync';
 import {
   copyChartCsv,
   exportChartPng,
@@ -461,6 +462,17 @@ const LABEL_GAP = 4;
 /** Height of a reference label or tag. */
 const REFERENCE_LINE = 18;
 
+/** Whether two ranges are the same, dates by their time. */
+function sameRange(
+  a: ElChartRange | null | undefined,
+  b: ElChartRange | null | undefined,
+): boolean {
+  if (!a || !b) {
+    return (a ?? null) === (b ?? null);
+  }
+  return toTime(a.from) === toTime(b.from) && toTime(a.to) === toTime(b.to);
+}
+
 /**
  * Bar, line or area chart over categories or time, drawn in SVG. Series can
  * be grouped or stacked. Axes, grid, legend and tooltip come with it. Arrow
@@ -635,6 +647,12 @@ export class ElChart {
   readonly drillable = input(false, { transform: booleanAttribute });
   /** A category was opened by a click or Enter on a drillable chart. */
   readonly drillDown = output<ElChartDrillEvent>();
+  /**
+   * Links this chart to the others with the same id: moving the crosshair
+   * (pointer or arrow keys) or zooming one moves the others. Only the chart
+   * with keyboard focus announces its values. Charts match rows by their `xKey` value.
+   */
+  readonly syncId = input('');
   /**
    * Notes pinned to points or dates, drawn as numbered pins. A pin is a
    * button that opens the note; the notes are also listed in the data table
@@ -3023,6 +3041,94 @@ export class ElChart {
       this.drillDown.emit(point);
     }
   }
+
+  private readonly sync = inject(ElChartSync);
+
+  /** The row last set from the sync group, so it is not sent back to the group. */
+  private syncedIndex: number | null | undefined;
+
+  /** The x value of row `i` on screen as sync text: the category, or a date's time in milliseconds. */
+  private syncKey(i: number): string | null {
+    const row = this.rows()[i];
+    if (!row) {
+      return null;
+    }
+    const value = row[this.xKey()];
+    return this.isTime() ? String(toTime(value)) : String(value ?? '');
+  }
+
+  /** Index on screen of the row with sync text `key`, or -1. */
+  private syncIndex(key: string): number {
+    for (let i = 0; i < this.rows().length; i++) {
+      if (this.syncKey(i) === key) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  /** Sends this chart's crosshair to its sync group when it moves here. */
+  private readonly syncOut = effect(() => {
+    const id = this.syncId();
+    const i = this.active();
+    if (!id) {
+      return;
+    }
+    untracked(() => {
+      if (i === this.syncedIndex) {
+        return;
+      }
+      this.syncedIndex = undefined;
+      this.sync.highlight(id, i === null ? null : this.syncKey(i));
+    });
+  });
+
+  /** Moves this chart's crosshair to the group's row, without announcing it. */
+  private readonly syncIn = effect(() => {
+    const id = this.syncId();
+    if (!id) {
+      return;
+    }
+    const { key } = this.sync.group(id)();
+    untracked(() => {
+      const found = key === null ? -1 : this.syncIndex(key);
+      const next = found < 0 ? null : found;
+      if (this.active() !== next) {
+        this.syncedIndex = next;
+        this.active.set(next);
+      }
+    });
+  });
+
+  /** Sends this chart's zoomed range to its group. */
+  private readonly syncRangeOut = effect(() => {
+    const id = this.syncId();
+    const range = this.range();
+    if (!id) {
+      return;
+    }
+    untracked(() => {
+      const state = this.sync.group(id);
+      if (sameRange(state().range, range)) {
+        return;
+      }
+      state.update((current) => ({ ...current, range }));
+    });
+  });
+
+  /** Takes the group's zoomed range. */
+  private readonly syncRangeIn = effect(() => {
+    const id = this.syncId();
+    if (!id) {
+      return;
+    }
+    const { range } = this.sync.group(id)();
+    untracked(() => {
+      if (range !== undefined && !sameRange(range, this.range())) {
+        this.range.set(range);
+      }
+    });
+  });
 
   /** Index on screen of the row whose x value is `at`, or -1. */
   private rowIndexAt(at: unknown): number {

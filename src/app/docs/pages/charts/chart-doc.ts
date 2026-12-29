@@ -255,6 +255,26 @@ notes = signal<ElChartAnnotation[]>([
   { at: 'May', series: 'paid', title: 'Price change', text: 'Plans went up 10%.' },
 ]);`;
 
+  protected readonly overdueOnly: ElChartSeries[] = [{ key: 'overdue', label: 'Overdue' }];
+
+  protected readonly syncCode = `<el-chart
+  label="Invoices paid, January to June"
+  [data]="invoices"
+  [series]="[{ key: 'paid', label: 'Paid' }]"
+  xKey="month"
+  [valueFormat]="euro"
+  syncId="invoices"
+/>
+<el-chart
+  type="line"
+  label="Invoices overdue, January to June"
+  [data]="invoices"
+  [series]="[{ key: 'overdue', label: 'Overdue' }]"
+  xKey="month"
+  [valueFormat]="euro"
+  syncId="invoices"
+/>`;
+
   protected readonly legendCode = `<el-chart
   type="line"
   label="Orders per channel, January to June"
@@ -954,6 +974,7 @@ ui/charts/core/chart-table.ts
 ui/charts/core/chart-table.html
 ui/charts/core/chart-table.scss
 ui/charts/core/chart-export.ts
+ui/charts/core/chart-sync.ts
 ui/charts/core/chart-toolbar.ts
 ui/charts/core/chart-toolbar.html
 ui/charts/core/chart-toolbar.scss
@@ -1173,6 +1194,13 @@ ui/charts/chart/chart-drill.scss`;
       default: '[]',
       description:
         'Keys of the selected points: the series key and the row\'s index in data, joined by a colon, e.g. "paid:2". Works with [(selected)]; set it to select from code.',
+    },
+    {
+      name: 'syncId',
+      type: 'string',
+      default: "''",
+      description:
+        'Links the chart to the others with the same id: moving the crosshair with the pointer or the arrow keys, or zooming, moves them too, matched by their xKey value. Only the chart with keyboard focus announces its values. ElChartSync (in charts/core) holds the groups; inject it to point a group at a row from code with highlight(id, key).',
     },
     {
       name: 'annotations',

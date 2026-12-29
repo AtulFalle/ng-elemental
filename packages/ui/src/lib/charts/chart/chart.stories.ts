@@ -3017,3 +3017,73 @@ export const AxisLabelButtons: Story = {
     });
   },
 };
+
+// Synced charts: two charts with one syncId, and one without.
+const syncRender = () => () => ({
+  props: { data: invoices.slice(0, 6), paid, overdue: [{ key: 'overdue', label: 'Overdue' }], euro },
+  moduleMetadata: { imports: [ElChart] },
+  template: `<div style="max-width: 40rem; display: grid; gap: 1rem">
+    <el-chart data-testid="paid" label="Invoices paid" [data]="data" [series]="paid" xKey="month"
+      [valueFormat]="euro" [animate]="false" syncId="invoices" [height]="160" />
+    <el-chart data-testid="overdue" type="line" label="Invoices overdue" [data]="data" [series]="overdue" xKey="month"
+      [valueFormat]="euro" [animate]="false" syncId="invoices" [height]="160" />
+    <el-chart data-testid="other" label="Invoices paid, not synced" [data]="data" [series]="paid" xKey="month"
+      [valueFormat]="euro" [animate]="false" [height]="160" />
+  </div>`,
+});
+
+function chartPart(canvasElement: HTMLElement, id: string, selector: string): HTMLElement | null {
+  return canvasElement.querySelector(`[data-testid="${id}"] ${selector}`);
+}
+
+export const SyncedCrosshair: Story = {
+  name: 'Synced charts: one crosshair, one announcement',
+  render: syncRender(),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const plot = (id: string) => chartPart(canvasElement, id, '.el-chart__plot') as HTMLElement;
+    const tooltip = (id: string) => chartPart(canvasElement, id, 'el-chart-tooltip');
+    const live = (id: string) => chartPart(canvasElement, id, '[aria-live="polite"]')?.textContent?.trim() ?? '';
+    await step('The pointer on one chart shows the same month on the other', async () => {
+      pointAt(plot('paid'), 2, 6);
+      await waitFor(() => expect(tooltip('overdue')).not.toBeNull());
+      await expect(tooltip('overdue')).toHaveTextContent('Mar');
+      await expect(tooltip('paid')).toHaveTextContent('Mar');
+      await expect(tooltip('other')).toBeNull();
+    });
+    await step('Leaving the chart clears both', async () => {
+      plot('paid').dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      await waitFor(() => expect(tooltip('overdue')).toBeNull());
+    });
+    await step('Arrow keys move the shared crosshair; only the focused chart announces', async () => {
+      await tabToPlot(canvasElement, userEvent);
+      await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+      await waitFor(() => expect(tooltip('overdue')).toHaveTextContent('Apr'));
+      await expect(live('paid')).toMatch(/^Apr: Paid .*4 of 6$/);
+      await expect(live('overdue')).toBe('');
+      await expect(tooltip('other')).toBeNull();
+    });
+  },
+};
+
+export const SyncedZoom: Story = {
+  name: 'Synced charts: the zoomed range is shared',
+  render: () => ({
+    props: { data: daily, series: [{ key: 'users', label: 'Active users' }] },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div style="max-width: 40rem; display: grid; gap: 1rem">
+      <el-chart data-testid="a" type="line" label="Active users" [data]="data" [series]="series" xKey="day" xType="time"
+        [animate]="false" zoom syncId="days" [height]="160" />
+      <el-chart data-testid="b" type="area" label="Active users, area" [data]="data" [series]="series" xKey="day" xType="time"
+        [animate]="false" syncId="days" [height]="160" />
+    </div>`,
+  }),
+  play: async ({ canvasElement, userEvent }) => {
+    const dots = (id: string) => chartPart(canvasElement, id, '.el-chart__table tbody')?.querySelectorAll('tr').length ?? 0;
+    const before = dots('b');
+    const plot = chartPart(canvasElement, 'a', '.el-chart__plot') as HTMLElement;
+    plot.focus();
+    await userEvent.keyboard('+');
+    await waitFor(() => expect(dots('b')).toBeLessThan(before));
+    await expect(dots('b')).toBe(dots('a'));
+  },
+};

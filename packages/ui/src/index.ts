@@ -357,6 +357,7 @@ export {
   type ElChartExportOptions,
 } from './lib/charts/core/chart-export';
 export { ElChartToolbar, type ElChartExportable } from './lib/charts/core/chart-toolbar';
+export { ElChartSync, type ElChartSyncState } from './lib/charts/core/chart-sync';
 export {
   ElSparkline,
   type ElSparklineFormat,
