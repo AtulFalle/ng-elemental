@@ -1,5 +1,64 @@
 <ul class="el-chart-legend__list" [attr.aria-label]="ariaLabel()">
-  @for (item of items(); track item.label; let i = $index) {
+  @for (entry of shown(); track entry.item.label) {
+  <ng-container
+    [ngTemplateOutlet]="itemTpl"
+    [ngTemplateOutletContext]="{ $implicit: entry.item, index: entry.index }"
+  />
+  } @if (rest().length) {
+  <li class="el-chart-legend__item el-chart-legend__item--more">
+    <button
+      #more
+      type="button"
+      class="el-chart-legend__toggle el-chart-legend__more"
+      aria-haspopup="true"
+      [attr.aria-expanded]="moreOpen()"
+      [attr.aria-controls]="panelId"
+      (click)="toggleMore()"
+    >
+      <bdi>+ {{ rest().length }} more</bdi>
+      @if (restHidden()) {
+      <bdi class="el-chart-legend__more-off">({{ restHidden() }} off)</bdi>
+      }
+    </button>
+    @if (moreOpen()) {
+    <div
+      #panel
+      class="el-chart-legend__panel"
+      [class.el-chart-legend__panel--end]="moreFlipped()"
+      role="group"
+      [id]="panelId"
+      [attr.aria-label]="ariaLabel() + ', more'"
+      data-el-chart-export="skip"
+      (keydown)="onPanelKeydown($event)"
+      (focusout)="onPanelFocusOut($event)"
+    >
+      <ul class="el-chart-legend__panel-list">
+        @for (entry of rest(); track entry.item.label) {
+        <ng-container
+          [ngTemplateOutlet]="itemTpl"
+          [ngTemplateOutletContext]="{ $implicit: entry.item, index: entry.index }"
+        />
+        }
+      </ul>
+    </div>
+    }
+  </li>
+  } @if (anyHidden()) {
+  <li class="el-chart-legend__item el-chart-legend__item--action">
+    <button type="button" class="el-chart-legend__show-all" (click)="onShowAll()">
+      Show all
+    </button>
+  </li>
+  }
+</ul>
+@if (total(); as row) {
+<p class="el-chart-legend__total">
+  <span class="el-chart-legend__total-label">{{ row.label }}</span>
+  <span class="el-chart-legend__value">{{ row.value }}</span>
+</p>
+}
+
+<ng-template #itemTpl let-item let-i="index">
   <li
     class="el-chart-legend__item"
     [class.el-chart-legend__item--hidden]="item.hidden"
@@ -11,28 +70,33 @@
       type="button"
       class="el-chart-legend__toggle"
       [attr.aria-pressed]="!item.hidden"
-      (click)="itemToggle.emit(i)"
+      (click)="onClick($event, i)"
+      (dblclick)="onDoubleClick(i)"
+      (keydown)="onKeydown($event, i)"
       (focus)="itemHover.emit(i)"
       (blur)="itemHover.emit(null)"
     >
-      <span
-        class="el-chart-legend__marker"
-        [class.el-chart-legend__marker--line]="(item.marker ?? marker()) === 'line'"
-        [style.background]="item.hidden ? null : item.color"
-        [style.border-color]="item.color"
-        aria-hidden="true"
-      ></span>
-      {{ item.label }}
+      <ng-container [ngTemplateOutlet]="contentTpl" [ngTemplateOutletContext]="{ $implicit: item, index: i }" />
     </button>
     } @else {
-    <span
-      class="el-chart-legend__marker"
-      [class.el-chart-legend__marker--line]="(item.marker ?? marker()) === 'line'"
-      [style.background]="item.color"
-      aria-hidden="true"
-    ></span>
-    {{ item.label }}
+    <ng-container [ngTemplateOutlet]="contentTpl" [ngTemplateOutletContext]="{ $implicit: item, index: i }" />
     }
   </li>
-  }
-</ul>
+</ng-template>
+
+<ng-template #contentTpl let-item let-i="index">
+  @if (template(); as custom) {
+  <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="{ $implicit: item, index: i }" />
+  } @else {
+  <span
+    class="el-chart-legend__marker"
+    [class.el-chart-legend__marker--line]="(item.marker ?? marker()) === 'line'"
+    [style.background]="item.hidden && toggleable() ? null : item.color"
+    [style.border-color]="item.color"
+    aria-hidden="true"
+  ></span>
+  <span class="el-chart-legend__label">{{ item.label }}</span>
+  @if (item.value !== undefined && !item.hidden) {
+  <span class="el-chart-legend__value">{{ item.value }}</span>
+  } }
+</ng-template>

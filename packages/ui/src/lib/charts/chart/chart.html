@@ -1,12 +1,5 @@
-@if (legend() && series().length > 1 && !empty()) {
-<el-chart-legend
-  class="el-chart__legend"
-  [items]="legendItems()"
-  [marker]="type() === 'line' ? 'line' : 'square'"
-  [toggleable]="legendToggle()"
-  (itemToggle)="onLegendToggle($event)"
-  (itemHover)="onLegendHover($event)"
-/>
+@if (showLegend() && legendPosition() === 'top') {
+<ng-container [ngTemplateOutlet]="legendTpl" />
 } @if (zoom() && !horizontal() && data().length > 2) {
 <div class="el-chart__zoom" role="group" data-el-chart-export="skip" [attr.aria-label]="'Zoom ' + label()">
   <button
@@ -39,6 +32,8 @@
 } @if (empty()) {
 <div class="el-chart__empty">{{ emptyText() }}</div>
 } @else {
+<div class="el-chart__frame" [class.el-chart__frame--side]="showLegend() && legendPosition() === 'right'">
+<div class="el-chart__frame-inner">
 <div class="el-chart__body">
   @if (yTitle()) {
   <span class="el-chart__axis-title el-chart__axis-title--y">{{ yTitle() }}</span>
@@ -379,6 +374,14 @@
   <span class="el-chart__axis-title el-chart__axis-title--x">{{ xTitle() }}</span>
   }
 </div>
+@if (showLegend() && legendPosition() === 'right') {
+<ng-container [ngTemplateOutlet]="legendTpl" />
+}
+</div>
+</div>
+@if (showLegend() && legendPosition() === 'bottom') {
+<ng-container [ngTemplateOutlet]="legendTpl" />
+}
 @if (horizontal()) {
 <span class="el-chart__sr-only" [id]="hintId"
   >Up and down arrow keys move between bars, left and right between series.
@@ -407,3 +410,23 @@
   [visible]="tableVisible()"
   [references]="referenceRows()"
 />
+
+<ng-template #legendTpl>
+  <el-chart-legend
+    class="el-chart__legend"
+    [class.el-chart__legend--right]="legendPosition() === 'right'"
+    [class.el-chart__legend--bottom]="legendPosition() === 'bottom'"
+    [items]="legendItems()"
+    [marker]="type() === 'line' ? 'line' : 'square'"
+    [toggleable]="legendToggle()"
+    [isolatable]="legendToggle()"
+    [orientation]="legendPosition() === 'right' ? 'column' : 'row'"
+    [total]="legendTotalRow()"
+    [max]="legendMax()"
+    [template]="legendTemplate()"
+    (itemToggle)="onLegendToggle($event)"
+    (itemIsolate)="onLegendIsolate($event)"
+    (showAll)="showAllSeries()"
+    (itemHover)="onLegendHover($event)"
+  />
+</ng-template>

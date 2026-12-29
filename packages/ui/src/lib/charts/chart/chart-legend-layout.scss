@@ -1,0 +1,45 @@
+// The legend beside the plot, at the inline end. Under 480 px of chart width it
+// goes under the plot instead.
+.el-chart__frame {
+  display: contents;
+
+  &--side {
+    display: block;
+    container-type: inline-size;
+    min-width: 0;
+  }
+}
+
+.el-chart__frame--side .el-chart__frame-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--el-space-5);
+}
+
+.el-chart__frame:not(.el-chart__frame--side) .el-chart__frame-inner {
+  display: contents;
+}
+
+.el-chart__frame--side .el-chart__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.el-chart__legend--right {
+  flex: 0 0 auto;
+  min-inline-size: 8rem;
+  max-inline-size: 14rem;
+  padding-block-start: 0.5rem;
+}
+
+@container (max-width: 480px) {
+  .el-chart__frame--side .el-chart__frame-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--el-space-3);
+  }
+
+  .el-chart__legend--right {
+    max-inline-size: none;
+  }
+}

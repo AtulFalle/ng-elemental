@@ -18,6 +18,7 @@
   }
 
   &__item {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--el-space-2);
@@ -56,6 +57,94 @@
     text-decoration: line-through;
   }
 
+  &__label {
+    min-width: 0;
+  }
+
+  // Values use tabular figures so they do not jump while the crosshair moves.
+  &__value {
+    margin-inline-start: auto;
+    padding-inline-start: var(--el-space-1);
+    color: var(--el-color-on-surface);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  &__item--hidden &__value {
+    display: none;
+  }
+
+  &__more-off {
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__item--more,
+  &__item--action {
+    text-decoration: none;
+  }
+
+  &__show-all {
+    margin: calc(var(--el-space-1) * -1) calc(var(--el-space-2) * -1);
+    padding: var(--el-space-1) var(--el-space-2);
+    border: 0;
+    border-radius: var(--el-radius-xs);
+    background: none;
+    color: var(--el-color-primary);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-hover);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 0;
+    }
+  }
+
+  // "+ N more" opens the remaining items under the button, from its start edge.
+  &__panel {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: calc(100% + var(--el-space-2));
+    inset-inline-start: calc(var(--el-space-2) * -1);
+    min-inline-size: 12rem;
+    max-inline-size: min(20rem, calc(100vw - 2 * var(--el-space-4)));
+    max-block-size: 16rem;
+    overflow-y: auto;
+    padding: var(--el-space-3);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    background: var(--el-color-surface);
+    box-shadow: var(--el-shadow-md);
+
+    &--end {
+      inset-inline: auto calc(var(--el-space-2) * -1);
+    }
+  }
+
+  &__panel-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__total {
+    display: flex;
+    gap: var(--el-space-2);
+    margin: var(--el-space-2) 0 0;
+    padding-block-start: var(--el-space-2);
+    border-block-start: var(--el-border-width) solid var(--el-color-outline-variant);
+    color: var(--el-color-on-surface-variant);
+  }
+
   &__marker {
     flex: none;
     box-sizing: border-box;
@@ -72,4 +161,22 @@
       border-radius: 1px;
     }
   }
+}
+
+// Beside a chart: one item per line, values lined up at the end. Toggles in a
+// column or in the "+ N more" popover take the full width.
+:host(.el-chart-legend--column) .el-chart-legend__list {
+  flex-flow: column nowrap;
+  gap: var(--el-space-2);
+}
+
+.el-chart-legend__panel .el-chart-legend__toggle,
+:host(.el-chart-legend--column) .el-chart-legend__toggle {
+  inline-size: calc(100% + var(--el-space-4));
+}
+
+// Beside a chart the popover lines up with the end of the legend, so it stays
+// inside the chart's box.
+:host(.el-chart-legend--column) .el-chart-legend__panel {
+  inset-inline: auto calc(var(--el-space-2) * -1);
 }

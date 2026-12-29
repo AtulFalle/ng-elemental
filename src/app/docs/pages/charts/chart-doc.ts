@@ -86,6 +86,41 @@ export class ChartDocPage {
 
   protected readonly euro = (value: number) => euroFormat.format(value);
 
+  protected readonly channelHidden = signal<readonly string[]>([]);
+
+  protected readonly legendCode = `<el-chart
+  type="line"
+  label="Orders per channel, January to June"
+  [data]="orders"
+  [series]="channels"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+  legendPosition="right"
+  legendValues
+  legendTotal="Total"
+  [legendMax]="4"
+  [(hiddenSeries)]="hidden"
+/>`;
+
+  protected readonly orders: ElChartDatum[] = [
+    { month: 'Jan', web: 4200, app: 2600, partners: 900, retail: 1500, phone: 420, events: 180 },
+    { month: 'Feb', web: 3900, app: 2800, partners: 1100, retail: 1400, phone: 380, events: 240 },
+    { month: 'Mar', web: 4700, app: 3100, partners: 1000, retail: 1650, phone: 360, events: 610 },
+    { month: 'Apr', web: 5100, app: 3300, partners: 1250, retail: 1500, phone: 340, events: 220 },
+    { month: 'May', web: 5600, app: 3600, partners: 1300, retail: 1720, phone: 310, events: 260 },
+    { month: 'Jun', web: 6000, app: 3900, partners: 1420, retail: 1810, phone: 300, events: 700 },
+  ];
+
+  protected readonly channels: ElChartSeries[] = [
+    { key: 'web', label: 'Web' },
+    { key: 'app', label: 'App' },
+    { key: 'partners', label: 'Partners' },
+    { key: 'retail', label: 'Retail' },
+    { key: 'phone', label: 'Phone' },
+    { key: 'events', label: 'Events' },
+  ];
+
   protected readonly invoices: ElChartDatum[] = [
     { month: 'Jan', paid: 4200, overdue: 640 },
     { month: 'Feb', paid: 3800, overdue: 910 },
@@ -752,6 +787,7 @@ ui/charts/chart/chart.ts
 ui/charts/chart/chart.html
 ui/charts/chart/chart.scss
 ui/charts/chart/chart-motion.scss
+ui/charts/chart/chart-legend-layout.scss
 ui/charts/chart/chart-brush.ts
 ui/charts/chart/chart-brush.html
 ui/charts/chart/chart-brush.scss`;
@@ -943,7 +979,42 @@ ui/charts/chart/chart-brush.scss`;
       type: 'boolean',
       default: 'true',
       description:
-        'Makes legend items buttons with aria-pressed that switch their series on and off. Set false for a plain list.',
+        'Makes legend items buttons with aria-pressed that switch their series on and off. Alt+click, a double-click or Alt+Enter shows that series alone (again on the only series shown brings the rest back), and a Show all button appears while any series is off. Set false for a plain list.',
+    },
+    {
+      name: 'legendPosition',
+      type: "'top' | 'right' | 'bottom' | 'none'",
+      default: "'top'",
+      description:
+        'Where the legend goes. right puts it beside the plot at the inline end (the left, right to left), one item per line; under 480 px of chart width it moves under the plot. none leaves it out.',
+    },
+    {
+      name: 'legendValues',
+      type: 'boolean',
+      default: 'false',
+      description:
+        "Shows each series' value after its name: the value under the crosshair while the pointer or keyboard is on a point, else the last value on screen. Formatted like the tooltip. The legend is not a live region; the focused point's announcement carries the values.",
+    },
+    {
+      name: 'legendTotal',
+      type: 'string',
+      default: "''",
+      description:
+        'With legendValues, the name of a last row with the sum of the shown series on the left axis, e.g. "Total". Empty leaves it out.',
+    },
+    {
+      name: 'legendMax',
+      type: 'number | undefined',
+      default: 'undefined',
+      description:
+        'Most series listed in the legend. The rest go behind a "+ N more" button that opens a popover with their toggles; its name counts the ones switched off, "+ 2 more (1 off)". Escape or a click outside closes it.',
+    },
+    {
+      name: 'legendTemplate',
+      type: 'TemplateRef<{ $implicit: ElChartLegendItem; index: number }> | null',
+      default: 'null',
+      description:
+        'Custom content for each legend item in place of the marker, name and value: an icon, a sparkline, another format. The item has label, color, hidden and value. The toggle button stays around it, so its text becomes the button name.',
     },
     {
       name: 'y2Min / y2Max',
@@ -1126,7 +1197,8 @@ ui/charts/chart/chart-brush.scss`;
       name: 'legend',
       type: 'boolean',
       default: 'true',
-      description: 'Shows the legend. It only appears with two or more series.',
+      description:
+        'Shows the legend. It only appears with two or more series. false is the same as legendPosition="none".',
     },
     {
       name: 'grid',

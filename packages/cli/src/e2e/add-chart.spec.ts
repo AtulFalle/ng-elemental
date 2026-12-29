@@ -38,6 +38,11 @@ describe('add chart e2e', () => {
         'utf8',
       );
       expect(motion).toContain('el-chart--entering');
+      const legendLayout = await readFile(
+        componentUiPath(tmp, 'charts/chart', 'chart-legend-layout.scss'),
+        'utf8',
+      );
+      expect(legendLayout).toContain('el-chart__frame--side');
 
       const brush = await readFile(
         componentUiPath(tmp, 'charts/chart', 'chart-brush.ts'),
