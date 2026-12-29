@@ -317,6 +317,7 @@ export {
   type ElChartReferenceLine,
   type ElChartReferenceMarker,
   type ElChartSeries,
+  type ElChartLegendPosition,
   type ElChartStacked,
   type ElChartType,
   type ElChartValueLabels,
@@ -327,7 +328,10 @@ export { ElChartBrush } from './lib/charts/chart/chart-brush';
 export {
   ElChartLegend,
   type ElChartLegendItem,
+  type ElChartLegendItemContext,
   type ElChartLegendMarker,
+  type ElChartLegendOrientation,
+  type ElChartLegendTotal,
 } from './lib/charts/core/chart-legend';
 export {
   ElChartTooltip,

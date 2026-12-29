@@ -184,6 +184,40 @@
   </section>
 
   <section>
+    <h2 id="legend">A legend with live values, beside the plot</h2>
+    <p class="docs-page__section-lead">
+      <code>legendPosition="right"</code> lists the series beside the plot,
+      and under the plot on a narrow screen. <code>legendValues</code> shows
+      each value under the crosshair, or the last month at rest, and
+      <code>legendTotal</code> adds them up. Alt+click or double-click a
+      series to see it alone; Show all brings the rest back. Past
+      <code>legendMax</code>, the other series go behind "+ 2 more". The
+      figures are sample data.
+    </p>
+    <app-docs-example [code]="legendCode">
+      <div class="docs-page__full">
+        <el-chart
+          type="line"
+          label="Orders per channel, January to June"
+          [data]="orders"
+          [series]="channels"
+          xKey="month"
+          xLabel="Month"
+          [valueFormat]="euro"
+          legendPosition="right"
+          legendValues
+          legendTotal="Total"
+          [legendMax]="4"
+          [(hiddenSeries)]="channelHidden"
+        />
+        <p class="docs-page__section-lead" aria-live="polite">
+          Hidden: {{ channelHidden().length ? channelHidden().join(', ') : 'none' }}.
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="two-axes">Revenue bars with a margin line on its own axis</h2>
     <p class="docs-page__section-lead">
       A series can set its own <code>type</code>, so bars and a line share one
@@ -728,10 +762,6 @@
     </app-docs-example>
   </section>
 
-  <p class="docs-page__not-supported">
-    Not supported yet: horizontal bars, zoom, and clicking a point.
-  </p>
-
   <section>
     <h2 id="api">API</h2>
     <h3>el-chart inputs</h3>
@@ -817,6 +847,20 @@
         and so does pointing at a series in the plot. Switched-off series are
         left out of the plot, the tooltip, the table and the announcements, and
         the y axes rescale.
+      </li>
+      <li>
+        <kbd>Alt</kbd>+<kbd>Enter</kbd> on a legend button shows that series
+        alone, like Alt+click or a double-click. Show all is a button after the
+        items; once pressed, focus moves to the first item. "+ N more" is a
+        button with <code>aria-expanded</code>; its popover holds the other
+        toggles, takes focus when it opens, and gives it back on
+        <kbd>Escape</kbd>.
+      </li>
+      <li>
+        With <code>legendValues</code> the values are part of each button's
+        name, but the legend is not a live region, so moving the crosshair
+        does not announce anything. The focused point announces the values
+        once.
       </li>
       <li>
         On touch screens a tap shows the tooltip for that category and it

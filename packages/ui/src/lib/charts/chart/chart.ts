@@ -28,7 +28,13 @@ import {
 import { elInViewport } from '../../motion/in-viewport';
 import { elRafLoop } from '../../motion/raf-loop';
 import { ElMotion } from '../../motion/reduced-motion';
-import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ElChartLegend,
+  type ElChartLegendItem,
+  type ElChartLegendItemContext,
+  type ElChartLegendTotal,
+} from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
 import {
   ElChartTooltip,
@@ -150,6 +156,9 @@ export interface ElChartLegendEvent {
   readonly key: string;
   readonly hidden: boolean;
 }
+
+/** Where the legend goes: above the plot, beside it at the end, below it, or nowhere. */
+export type ElChartLegendPosition = 'top' | 'right' | 'bottom' | 'none';
 
 /** Colour role of a reference: the text and outline colours of the theme. */
 export type ElChartReferenceColor = 'neutral' | 'success' | 'error' | 'warning' | 'info';
@@ -384,9 +393,9 @@ const REFERENCE_LINE = 18;
  */
 @Component({
   selector: 'el-chart',
-  imports: [ElChartLegend, ElChartTable, ElChartTooltip],
+  imports: [ElChartLegend, ElChartTable, ElChartTooltip, NgTemplateOutlet],
   templateUrl: './chart.html',
-  styleUrls: ['./chart.scss', './chart-motion.scss'],
+  styleUrls: ['./chart.scss', './chart-motion.scss', './chart-legend-layout.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'el-chart',
@@ -496,8 +505,39 @@ export class ElChart {
   readonly y2Title = input('');
   /** Keys of the series that are switched off. The legend's buttons change it, and the y axes rescale to what is left. */
   readonly hiddenSeries = model<readonly string[]>([]);
-  /** Makes legend items buttons that switch their series on and off. */
+  /**
+   * Makes legend items buttons that switch their series on and off. Alt+click,
+   * a double-click or Alt+Enter shows that series alone, and a Show all button
+   * brings the rest back.
+   */
   readonly legendToggle = input(true, { transform: booleanAttribute });
+  /**
+   * `top`, `right` or `bottom` of the plot, or `none`. A legend on the right
+   * sits at the inline end (the left, right to left) and moves under the plot
+   * when the chart is narrower than 480 px.
+   */
+  readonly legendPosition = input<ElChartLegendPosition>('top');
+  /**
+   * Shows each series' value after its name: the value under the crosshair
+   * while the pointer or the keyboard is on a point, else the last value on
+   * screen. The legend does not announce it; the focused point does.
+   */
+  readonly legendValues = input(false, { transform: booleanAttribute });
+  /**
+   * With `legendValues`, the name of a last row with the sum of the shown
+   * series on the left axis, e.g. "Total". Empty leaves it out.
+   */
+  readonly legendTotal = input('');
+  /** Most series listed in the legend; the rest go behind "+ N more", a popover with their buttons. */
+  readonly legendMax = input<number | undefined, unknown>(undefined, {
+    transform: optionalNumber,
+  });
+  /**
+   * Custom content for each legend item, in place of the marker, name and
+   * value. The context has the item (`label`, `color`, `hidden`, `value`) as
+   * `$implicit` and its `index` in `series`. The toggle button stays around it.
+   */
+  readonly legendTemplate = input<TemplateRef<ElChartLegendItemContext> | null>(null);
   /** A point was clicked or tapped, or chosen with Enter or Space. */
   readonly pointClick = output<ElChartPointEvent>();
   /** A legend item was pressed. */
@@ -540,7 +580,7 @@ export class ElChart {
    * into view, once. Set false to draw at once. Off under reduced motion.
    */
   readonly animate = input(true, { transform: booleanAttribute });
-  /** Shows the legend when there are two or more series. */
+  /** Shows the legend when there are two or more series. Same as `legendPosition="none"` when false. */
   readonly legend = input(true, { transform: booleanAttribute });
   /** Horizontal grid lines at each y tick. */
   readonly grid = input(true, { transform: booleanAttribute });
@@ -716,7 +756,10 @@ export class ElChart {
     // A series chosen with the keyboard wins over one under a resting pointer.
     const keyboard = this.activeSeries();
     const chosen = keyboard === null ? null : (this.resolvedSeries()[keyboard]?.key ?? null);
-    return chosen ?? this.hoveredSeries();
+    const hovered = this.hoveredSeries();
+    // A legend item switched off while under the pointer emphasises nothing.
+    const drawn = hovered !== null && this.resolvedSeries().some((s) => s.key === hovered);
+    return chosen ?? (drawn ? hovered : null);
   });
 
   /** True when some series use the right y axis. */
@@ -745,14 +788,70 @@ export class ElChart {
     return `${s.label} (${side} axis)`;
   }
 
+  /** True when the legend is drawn: it is on, there are two or more series and there is data. */
+  protected readonly showLegend = computed(
+    () =>
+      this.legend() &&
+      this.legendPosition() !== 'none' &&
+      this.series().length > 1 &&
+      !this.empty(),
+  );
+
+  /** Row of the values in the legend: the one under the crosshair, else the last on screen. */
+  private readonly legendRow = computed(() => {
+    const rows = this.targetRows().length;
+    if (!rows) {
+      return null;
+    }
+    const active = this.active();
+    return active !== null && active < rows ? active : rows - 1;
+  });
+
+  /** Each drawn series' formatted value in the legend's row, by key. */
+  private readonly legendValueMap = computed(() => {
+    const map = new Map<string, string>();
+    const i = this.legendRow();
+    if (!this.legendValues() || i === null) {
+      return map;
+    }
+    const values = this.rowValues(i, true);
+    this.resolvedSeries().forEach((s, si) => map.set(s.key, values[si]));
+    return map;
+  });
+
   protected readonly legendItems = computed<ElChartLegendItem[]>(() => {
     const hidden = this.hiddenSeries();
-    return this.allSeries().map((s) => ({
-      label: this.nameOf(s),
-      color: s.color,
-      marker: s.type === 'line' ? 'line' : 'square',
-      hidden: hidden.includes(s.key),
-    }));
+    const values = this.legendValueMap();
+    const live = this.legendValues();
+    return this.allSeries().map((s) => {
+      const item: ElChartLegendItem = {
+        label: this.nameOf(s),
+        color: s.color,
+        marker: s.type === 'line' ? 'line' : 'square',
+        hidden: hidden.includes(s.key),
+      };
+      return live && values.has(s.key) ? { ...item, value: values.get(s.key) } : item;
+    });
+  });
+
+  /** The total row under the legend: the shown left-axis series added up in the legend's row. */
+  protected readonly legendTotalRow = computed<ElChartLegendTotal | null>(() => {
+    const label = this.legendTotal();
+    const i = this.legendRow();
+    if (!label || !this.legendValues() || i === null) {
+      return null;
+    }
+    const row = this.targetRows()[i];
+    let sum = 0;
+    let any = false;
+    for (const s of this.resolvedSeries()) {
+      const v = s.axis === 'left' ? this.value(row, s.key) : null;
+      if (v !== null) {
+        sum += v;
+        any = true;
+      }
+    }
+    return { label, value: any ? this.formatValue()(sum) : 'No value' };
   });
 
   protected onLegendToggle(index: number): void {
@@ -765,6 +864,27 @@ export class ElChart {
     this.hiddenSeries.set(now ? [...hidden, s.key] : hidden.filter((k) => k !== s.key));
     this.activeSeries.set(null);
     this.legendClick.emit({ key: s.key, hidden: now });
+  }
+
+  /** Shows only the series at `index`, or every series when it is already the only one shown. */
+  protected onLegendIsolate(index: number): void {
+    const s = this.allSeries()[index];
+    if (!s) {
+      return;
+    }
+    const others = this.allSeries()
+      .map((each) => each.key)
+      .filter((key) => key !== s.key);
+    const hidden = this.hiddenSeries();
+    const alone = others.every((key) => hidden.includes(key)) && !hidden.includes(s.key);
+    this.hiddenSeries.set(alone ? [] : others);
+    this.activeSeries.set(null);
+  }
+
+  /** Switches every series back on. */
+  protected showAllSeries(): void {
+    this.hiddenSeries.set([]);
+    this.activeSeries.set(null);
   }
 
   protected onLegendHover(index: number | null): void {

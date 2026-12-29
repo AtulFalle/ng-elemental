@@ -222,10 +222,10 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
   protected readonly legendProps: PropDefinition[] = [
     {
       name: 'items',
-      type: "{ label: string; color: string; marker?: 'square' | 'line'; hidden?: boolean }[]",
+      type: "{ label: string; color: string; marker?: 'square' | 'line'; hidden?: boolean; value?: string }[]",
       default: 'required',
       description:
-        'Series names and colours, in order. An item\'s marker overrides the legend\'s, for charts that mix bars and lines. hidden draws the item as switched off.',
+        'Series names and colours, in order. An item\'s marker overrides the legend\'s, for charts that mix bars and lines. hidden draws the item as switched off. value is shown after the name, such as the value under the crosshair.',
     },
     {
       name: 'toggleable',
@@ -233,6 +233,38 @@ const d = linePath(values.map((v, i) => ({ x: bands[i].centre, y: y(v) })));`;
       default: 'false',
       description:
         'Makes each item a button with aria-pressed. Emits itemToggle with the item\'s index when pressed, and itemHover with the index on hover or focus (null when it leaves).',
+    },
+    {
+      name: 'isolatable',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'With toggleable: Alt+click, a double-click or Alt+Enter emits itemIsolate with the index, and a Show all button (emits showAll) appears while any item is hidden.',
+    },
+    {
+      name: 'orientation',
+      type: "'row' | 'column'",
+      default: "'row'",
+      description: 'row wraps the items in a line, for a legend above or below a chart; column stacks them, for one beside it.',
+    },
+    {
+      name: 'total',
+      type: '{ label: string; value: string } | null',
+      default: 'null',
+      description: 'A last row under the items, such as the sum of the values.',
+    },
+    {
+      name: 'max',
+      type: 'number | undefined',
+      default: 'undefined',
+      description:
+        'Most items listed. The rest go behind a "+ N more" button with aria-expanded that opens them in a popover; Escape or a click outside closes it.',
+    },
+    {
+      name: 'template',
+      type: 'TemplateRef<{ $implicit: ElChartLegendItem; index: number }> | null',
+      default: 'null',
+      description: 'Custom content for each item, in place of the marker, name and value. The button around it stays.',
     },
     {
       name: 'marker',
