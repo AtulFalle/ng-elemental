@@ -1,0 +1,63 @@
+<div
+  class="el-heatmap__scroller"
+  [attr.tabindex]="empty() ? null : 0"
+  role="group"
+  [attr.aria-label]="label()"
+  [attr.aria-describedby]="hintId"
+  (pointerover)="onPointerOver($event)"
+  (pointerleave)="onPointerLeave()"
+  (focus)="onFocus()"
+  (blur)="onBlur()"
+  (keydown)="onKeydown($event)"
+>
+  @if (empty()) {
+  <p class="el-heatmap__empty">No data</p>
+  } @else {
+  <div class="el-heatmap__grid" aria-hidden="true">
+    <span class="el-heatmap__corner"></span>
+    @for (name of grid().columnLabels; track $index) {
+    <span class="el-heatmap__column">{{ name }}</span>
+    } @for (row of grid().cells; track $index; let r = $index) {
+    <span class="el-heatmap__row">{{ grid().rowLabels[r] }}</span>
+    @for (cell of row; track $index) {
+    <span
+      class="el-heatmap__cell"
+      [class.el-heatmap__cell--outside]="!cell.inside"
+      [class.el-heatmap__cell--dark]="cellLabels() && darkCell(cell)"
+      [class.el-heatmap__cell--active]="activeCell() === cell"
+      [attr.data-cell]="cell.r + '-' + cell.c"
+      [style.background-color]="cellColor(cell)"
+      >{{ cellLabels() && !calendar() ? cellText(cell) : '' }}</span
+    >
+    } }
+  </div>
+  }
+</div>
+@if (tooltipAt(); as at) { @if (activeCell(); as cell) {
+<el-chart-tooltip
+  class="el-heatmap__tooltip"
+  [class.el-heatmap__tooltip--start]="at.align === 'start'"
+  [class.el-heatmap__tooltip--end]="at.align === 'end'"
+  [style.left.px]="at.left"
+  [style.top.px]="at.top"
+  [heading]="cell.heading"
+  [rows]="tooltipRows()"
+/>
+} } @if (legend() && !empty()) {
+<div class="el-heatmap__legend" aria-hidden="true">
+  <span>Less</span>
+  @for (step of steps(); track $index) {
+  <span class="el-heatmap__swatch" [style.background-color]="step"></span>
+  }
+  <span>More</span>
+</div>
+}
+<span class="el-heatmap__sr-only" [id]="hintId">{{ summary() }}</span>
+<span class="el-heatmap__sr-only" aria-live="polite">{{ announcement() }}</span>
+<el-chart-table
+  class="el-heatmap__table"
+  [caption]="label()"
+  [columns]="tableColumns()"
+  [rows]="tableRows()"
+  [visible]="tableVisible()"
+/>

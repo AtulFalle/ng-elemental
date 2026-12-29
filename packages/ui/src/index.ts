@@ -376,6 +376,12 @@ export {
   type ElRadarSeries,
 } from './lib/charts/radar/radar-chart';
 export {
+  ElHeatmap,
+  type ElHeatmapDay,
+  type ElHeatmapFormat,
+  type ElHeatmapWeekStart,
+} from './lib/charts/heatmap/heatmap';
+export {
   areaPath,
   bandIndexAt,
   bandScale,

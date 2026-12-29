@@ -226,6 +226,13 @@ export const CHART_PAGES: readonly ChartPage[] = [
     selector: 'el-radar-chart',
     description: 'Several measures of one or more things, on axes around a centre.',
   },
+  {
+    label: 'Heatmap',
+    path: '/docs/charts/heatmap',
+    name: 'charts/heatmap',
+    selector: 'el-heatmap',
+    description: 'Values on a grid as colour steps, or a contribution calendar by day.',
+  },
 ];
 
 export interface BlockPage extends DocNavItem {

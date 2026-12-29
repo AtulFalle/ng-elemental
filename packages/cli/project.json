@@ -435,6 +435,11 @@
             "output": "registry/charts/radar"
           },
           {
+            "glob": "heatmap.{ts,html,scss}",
+            "input": "packages/ui/src/lib/charts/heatmap",
+            "output": "registry/charts/heatmap"
+          },
+          {
             "glob": "container.{ts,html,scss}",
             "input": "packages/ui/src/lib/container",
             "output": "registry/container"

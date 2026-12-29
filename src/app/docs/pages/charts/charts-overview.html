@@ -68,6 +68,16 @@
                   [height]="140"
                 />
               }
+              @case ('charts/heatmap') {
+                <el-heatmap
+                  class="docs-charts__chart"
+                  label="Sign-ups by weekday and time, sample data"
+                  [rows]="heatRows"
+                  [columns]="heatColumns"
+                  [values]="heatValues"
+                  [legend]="false"
+                />
+              }
               @case ('charts/radar') {
                 <el-radar-chart
                   label="Skills of one team, sample data"

@@ -1,0 +1,181 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Heatmap</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Values on a grid of rows and columns as colour steps, light to dark, to
+      show where they bunch up. Given <code>days</code>, it draws a
+      contribution calendar. To compare exact values, use
+      <a routerLink="/docs/charts/chart">Chart</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__full">
+      <el-heatmap
+        label="Sign-ups by weekday and time, sample data"
+        rowHeader="Weekday"
+        valueLabel="Sign-ups"
+        [rows]="weekdays"
+        [columns]="hours"
+        [values]="signups"
+      />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Copies <code>charts/heatmap</code> and the shared
+            <code>charts/core</code>, for the colours, the tooltip and the
+            table. No other chart is copied.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the theme and the shared chart files.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the row and column names and one array of values per row. A
+      <code>null</code> reads "No data" and takes the lightest step, like the
+      lowest value.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="calendar">Commits per day, as a calendar</h2>
+    <p class="docs-page__section-lead">
+      <code>days</code> takes one <code>&#123; date, value &#125;</code> per day,
+      with the date as <code>YYYY-MM-DD</code>. Each column is a week starting
+      on Monday (<code>[weekStart]="0"</code> for Sunday), and each month is
+      named over the week it starts in. A year is wider than a phone, so the
+      calendar scrolls sideways. The figures are sample data.
+    </p>
+    <app-docs-example [code]="calendarCode">
+      <div class="docs-page__full">
+        <el-heatmap
+          label="Commits per day, sample data"
+          valueLabel="Commits"
+          [days]="commits"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="cell-labels">Values in the cells, in another colour</h2>
+    <p class="docs-page__section-lead">
+      <code>cellLabels</code> writes each value in its cell, in light text on
+      the darker steps. <code>color</code> sets the darkest step;
+      <code>levels</code> sets how many steps there are, here 4.
+    </p>
+    <app-docs-example [code]="labelsCode">
+      <div class="docs-page__full">
+        <el-heatmap
+          label="Support tickets by team and week, sample data"
+          rowHeader="Team"
+          valueLabel="Tickets"
+          [rows]="teams"
+          [columns]="weeks"
+          [values]="tickets"
+          [levels]="4"
+          color="var(--el-color-chart-3)"
+          cellLabels
+          showTable
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <p class="docs-page__not-supported">
+    Not supported yet: a diverging scale around a middle value, and clicking a
+    cell.
+  </p>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-heatmap inputs</h3>
+    <app-props-table [props]="props" />
+    <p>
+      Like every chart, it has <code>exportPng()</code>,
+      <code>exportSvg()</code>, <code>copyData()</code> and
+      <code>toggleTable()</code>; see
+      <a routerLink="/docs/charts" fragment="export">Charts</a>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host is a <code>figure</code> named by <code>label</code>. The
+        grid is <code>aria-hidden</code>; the chart is one tab stop, a
+        <code>group</code> described by a summary such as "7 rows, 8 columns,
+        from 0 to 40." or, for a calendar, "181 days, 2026-01-01 to
+        2026-06-30, from 0 to 8."
+      </li>
+      <li>
+        On focus the first cell is selected. The arrow keys move between
+        cells (left and right follow the reading direction), Home and End go
+        to the first and last column of the row, Escape lets go. Each step is
+        announced, for example "Thu, 09:00: 30." In a calendar the days
+        before the first and after the last are skipped.
+      </li>
+      <li>
+        The colour is never the only cue: every value is in the tooltip, the
+        announcement and the data table, hidden on screen unless
+        <code>showTable</code> is set.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Darkest step: <code>--el-color-chart-1</code>, or
+        <code>color</code>; the others mix it into
+        <code>--el-color-surface</code>
+      </li>
+      <li>Empty step: <code>--el-color-surface-container-high</code></li>
+      <li>
+        Text: <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+    </ul>
+  </section>
+</article>
