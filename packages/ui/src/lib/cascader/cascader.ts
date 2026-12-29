@@ -711,6 +711,13 @@ export class ElCascader {
   }
 
   private focusColumn(columnIndex: number): void {
+    const id = this.tabStop(columnIndex);
+    const element = id ? this.optionElement(columnIndex, id) : null;
+    if (element) {
+      element.focus();
+      return;
+    }
+    // The column renders first, as after opening a parent.
     afterNextRender(() => this.focusColumnNow(columnIndex), {
       injector: this.injector,
     });

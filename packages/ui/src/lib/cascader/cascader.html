@@ -154,9 +154,9 @@
               (click)="onOptionClick(entry.index, option)"
               (keydown)="onOptionKeydown($event, entry.index, option)"
             >
-              @if (multiple()) {
+              @if (multiple() && !isParent(option)) {
                 <span class="el-cascader__check" aria-hidden="true">
-                  @if (!isParent(option) && isSelected(option.id)) {
+                  @if (isSelected(option.id)) {
                     <el-icon [icon]="checkIcon" size="sm" />
                   }
                 </span>

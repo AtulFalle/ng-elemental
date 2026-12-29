@@ -147,10 +147,34 @@ export const Default: Story = {
     await step('Reopening shows the columns of the picked path', async () => {
       await userEvent.click(trigger);
       await expect(canvas.getAllByRole('listbox')).toHaveLength(3);
-      await expect(
-        canvas.getByRole('option', { name: 'Göteborg' }),
-      ).toHaveAttribute('aria-selected', 'true');
     });
+    await step(
+      'ArrowDown in the search field moves into the deepest column',
+      async () => {
+        await waitFor(() =>
+          expect(
+            canvas.getByRole('searchbox', { name: 'Search areas' }),
+          ).toHaveFocus(),
+        );
+        await userEvent.keyboard('{ArrowDown}');
+        await expect(
+          canvas.getByRole('option', { name: 'Göteborg' }),
+        ).toHaveFocus();
+      },
+    );
+    await step(
+      'Tab moves between columns and keeps the list open',
+      async () => {
+        await userEvent.tab({ shift: true });
+        await expect(
+          canvas.getByRole('option', { name: /^Västra Götaland/ }),
+        ).toHaveFocus();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        await expect(
+          canvas.getByRole('option', { name: 'Göteborg' }),
+        ).toHaveAttribute('aria-selected', 'true');
+      },
+    );
   },
 };
 
