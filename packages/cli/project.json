@@ -320,6 +320,16 @@
             "output": "registry/code-block"
           },
           {
+            "glob": "diff.{ts,html,scss}",
+            "input": "packages/ui/src/lib/diff",
+            "output": "registry/diff"
+          },
+          {
+            "glob": "diff-utils.ts",
+            "input": "packages/ui/src/lib/diff",
+            "output": "registry/diff"
+          },
+          {
             "glob": "citation.{ts,html,scss}",
             "input": "packages/ui/src/lib/citation",
             "output": "registry/citation"

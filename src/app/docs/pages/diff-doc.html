@@ -1,0 +1,167 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Diff</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Shows what changed between two texts, line by line, with the changed words marked inside each
+      line. It also reads the output of <code>git diff</code>. The line diff is written from
+      scratch; colours come from the same highlighter as
+      <a routerLink="/docs/components/code-block">Code Block</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-diff-demo">
+      <el-segmented-button size="sm" [value]="view()" (valueChange)="setView($event)" ariaLabel="View">
+        <el-segmented-button-item value="unified">Unified</el-segmented-button-item>
+        <el-segmented-button-item value="split">Split</el-segmented-button-item>
+      </el-segmented-button>
+      <el-diff
+        [before]="before"
+        [after]="after"
+        [view]="view()"
+        [highlighter]="highlighter"
+        language="ts"
+        filename="settings.ts"
+      />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>Needs <code>code-block</code> for the highlighter types and line splitting. The CLI adds it.</p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the component it builds on.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <app-docs-snippet [code]="usageCode" />
+    <p>
+      Lines are compared exactly, spaces included. When a removed line faces an added one, the words
+      that differ are marked; when the two lines share less than about a third of their text, they
+      count as unrelated and only the whole lines show as changed.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="unified-diff">Show a unified diff</h2>
+    <p class="docs-page__section-lead">
+      Pass the output of <code>git diff</code> or <code>diff -u</code> for one file as
+      <code>patch</code>. The header takes the file name from the <code>+++</code> line, line
+      numbers come from the <code>&#64;&#64;</code> hunk headers, and a row marks where the patch
+      skips lines. Only the first file of a multi-file patch is shown.
+    </p>
+    <app-docs-example [code]="patchCode">
+      <div class="docs-stack docs-diff-demo">
+        <el-diff [patch]="patch" [highlighter]="highlighter" language="ts" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="folded-lines">Folded lines</h2>
+    <p class="docs-page__section-lead">
+      Runs of unchanged lines longer than the <code>context</code> on each side fold into a button
+      that says how many lines it hides. Folded lines are not rendered, so a 10,000-line file with a
+      few changes stays fast; click a fold to show its lines. Below, 200 lines with one change and
+      <code>[context]="2"</code>.
+    </p>
+    <app-docs-example [code]="foldCode">
+      <div class="docs-stack docs-diff-demo">
+        <el-diff [before]="logBefore" [after]="logAfter" [context]="2" filename="build.log" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="large-inputs">Large inputs</h2>
+    <p class="docs-page__section-lead">
+      The common start and end of the two texts are matched first, and only the part in between goes
+      through the diff. When that part needs more than 2,000 line edits, it is shown as removed and
+      added in full instead, which keeps very different inputs from stalling the page. Changed lines
+      are always rendered, so a diff where most of 10,000 lines changed is still a long table.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Helpers</h3>
+    <p>
+      <code>diffSequences(a, b)</code> returns the shortest edit script between two arrays,
+      <code>diffLines(before, after)</code> the lines the component shows,
+      <code>wordRanges(old, new)</code> the changed character ranges of two lines, and
+      <code>parseUnifiedDiff(patch)</code> a patch read into the same lines.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The diff is a <code>&lt;table&gt;</code> with a caption that names it and counts the
+        changes ("Changes to settings.ts: 3 lines added, 2 removed"), and column headers for screen
+        readers.
+      </li>
+      <li>
+        Added and removed lines are told apart without colour: each has a visible <kbd>+</kbd> or
+        <kbd>−</kbd> and a hidden "Added" or "Removed" label in its row.
+      </li>
+      <li>
+        The table scrolls inside a focusable group, so long lines can be scrolled with the keyboard.
+        Folds are buttons. Line numbers and signs are not selected when you copy code.
+      </li>
+      <li>Code reads left to right in right-to-left pages too.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Line colours: <code>--el-diff-added-bg</code>, <code>--el-diff-added-strong</code>,
+        <code>--el-diff-removed-bg</code>, <code>--el-diff-removed-strong</code>, mixed from
+        <code>--el-color-success</code> and <code>--el-color-error</code>
+      </li>
+      <li>Height: <code>--el-diff-max-height</code> (none by default)</li>
+      <li>
+        Code colours: the <code>--el-code-block-&lt;kind&gt;</code> properties of Code Block, so
+        both match
+      </li>
+    </ul>
+    <p>The full list is on <a routerLink="/docs/theming">Theming</a>.</p>
+  </section>
+</article>

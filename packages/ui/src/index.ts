@@ -271,6 +271,20 @@ export {
   type ElCodeToken,
 } from './lib/code-block/code-block';
 export {
+  ElDiff,
+  diffLines,
+  diffSequences,
+  parseUnifiedDiff,
+  wordRanges,
+  type ElDiffEdit,
+  type ElDiffEntry,
+  type ElDiffGap,
+  type ElDiffLine,
+  type ElDiffRange,
+  type ElDiffView,
+  type ElParsedPatch,
+} from './lib/diff/diff';
+export {
   ElMarkdown,
   parseInline,
   parseMarkdown,
