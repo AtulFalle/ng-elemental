@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Docs: a chart gallery on /docs/charts with 26 set-ups in 8 families, each with copyable markup and a link to its API (CH11, #615).
 - `el-chart` legend: `legendPosition` (top, right, bottom, none), live values under the crosshair with `legendValues` and a `legendTotal` row, Alt+click, double-click or Alt+Enter to show one series with a Show all button, `legendMax` with a "+ N more" popover, and `legendTemplate` for custom items (CH12, #617).
 - `el-chart`: `selectable` (single or multiple), `[(selected)]` and `selectionChange` to select points by click, Ctrl/⌘+click, Shift range or Space, with outlined selected marks and the rest dimmed (CH13, #618).
+- `el-chart`: reference lines with `draggable: true` get a slider handle (drag or arrow keys, `min`, `max`, `step`) and emit `referenceValueChange` (CH14, #619).
 
 ### Changed
 
