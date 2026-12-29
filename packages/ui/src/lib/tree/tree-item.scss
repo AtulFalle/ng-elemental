@@ -59,7 +59,6 @@
   }
 
   &--selected > &__row {
-    font-weight: 600;
     color: var(--el-color-primary);
   }
 
@@ -139,6 +138,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  // The picked node of a tree that holds a value, such as el-tree-select.
+  &--selected > &__row > &__label {
+    font-weight: 600;
   }
 
   &__meta {

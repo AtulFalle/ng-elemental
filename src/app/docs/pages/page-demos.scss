@@ -20,6 +20,14 @@
   align-self: flex-start;
 }
 
+.docs-tree-select-demo {
+  width: 100%;
+
+  // Room for the open list, which is 20rem at most, so it does not get cut off.
+  min-height: 25rem;
+  align-self: flex-start;
+}
+
 .docs-table-demo {
   width: 100%;
   min-width: 0;
