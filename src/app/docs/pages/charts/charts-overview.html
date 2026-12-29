@@ -98,6 +98,20 @@
   </section>
 
   <section>
+    <h2 id="gallery">Gallery</h2>
+    <p class="docs-page__section-lead">
+      {{ variantCount }} set-ups in {{ families.length }} families. Pick a
+      family, copy a tile's markup, and follow API to every input it uses.
+      The data is sample data.
+    </p>
+    @defer (on viewport) {
+    <app-chart-gallery />
+    } @placeholder {
+    <div class="docs-charts-gallery-placeholder"></div>
+    }
+  </section>
+
+  <section>
     <h2 id="add-a-chart">Add a chart</h2>
     <p class="docs-page__section-lead">
       Prefix the name with <code>charts/</code>. The CLI copies the chart to

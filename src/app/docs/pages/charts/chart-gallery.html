@@ -1,0 +1,117 @@
+<div class="docs-chart-gallery">
+  <div class="docs-chart-gallery__families" role="group" aria-label="Chart family">
+    @for (f of families; track f.id) {
+    <button
+      type="button"
+      class="docs-chart-gallery__family"
+      [class.docs-chart-gallery__family--active]="f.id === familyId()"
+      [attr.aria-pressed]="f.id === familyId()"
+      (click)="familyId.set(f.id)"
+    >
+      {{ f.label }}
+      <span class="docs-chart-gallery__count">{{ f.variants.length }}</span>
+    </button>
+    }
+  </div>
+  <ul class="docs-chart-gallery__tiles" [attr.aria-label]="family().label + ' charts'">
+    @for (v of family().variants; track v.id) {
+    <li class="docs-chart-gallery__tile">
+      <div class="docs-chart-gallery__preview">
+        @switch (v.id) {
+          @case ('area-basic') {
+          <el-chart class="docs-chart-gallery__chart" type="area" label="Visitors per month, sample data" [data]="visitors" [series]="visitorSeries" xKey="month" [height]="140" />
+          }
+          @case ('area-gradient') {
+          <el-chart class="docs-chart-gallery__chart" type="area" curve="monotone" fill="gradient" label="Visitors per month, sample data" [data]="visitors" [series]="visitorSeries" xKey="month" [height]="140" />
+          }
+          @case ('area-step') {
+          <el-chart class="docs-chart-gallery__chart" type="area" curve="step" label="Paid seats per month, sample data" [data]="seats" [series]="seatSeries" xKey="month" [height]="140" />
+          }
+          @case ('area-stacked') {
+          <el-chart class="docs-chart-gallery__chart" type="area" stacked label="Sign-ups per plan, sample data" [data]="signups" [series]="plans" xKey="month" [height]="140" [legend]="false" />
+          }
+          @case ('bar-grouped') {
+          <el-chart class="docs-chart-gallery__chart" label="Sign-ups per plan, sample data" [data]="signups" [series]="plans" xKey="month" [height]="140" [legend]="false" />
+          }
+          @case ('bar-stacked') {
+          <el-chart class="docs-chart-gallery__chart" stacked label="Sign-ups per plan, sample data" [data]="signups" [series]="plans" xKey="month" [height]="140" [legend]="false" />
+          }
+          @case ('bar-horizontal') {
+          <el-chart class="docs-chart-gallery__chart" orientation="horizontal" valueLabels="outside" label="Orders per region, sample data" [data]="regions" [series]="orderSeries" xKey="region" [height]="140" />
+          }
+          @case ('bar-negative') {
+          <el-chart class="docs-chart-gallery__chart" [barRadius]="4" label="Net cash flow per month, sample data" [data]="cashFlow" [series]="netSeries" xKey="month" [height]="140" />
+          }
+          @case ('line-two') {
+          <el-chart class="docs-chart-gallery__chart" type="line" label="Sign-ups per plan, sample data" [data]="signups" [series]="plans" xKey="month" [height]="140" [legend]="false" />
+          }
+          @case ('line-dots') {
+          <el-chart class="docs-chart-gallery__chart" type="line" curve="monotone" dots="all" label="Visitors per month, sample data" [data]="visitors" [series]="visitorSeries" xKey="month" [height]="140" />
+          }
+          @case ('line-labels') {
+          <el-chart class="docs-chart-gallery__chart" type="line" pointLabels dots="all" label="Paid seats per month, sample data" [data]="seats" [series]="seatSeries" xKey="month" [height]="140" />
+          }
+          @case ('line-target') {
+          <el-chart class="docs-chart-gallery__chart" type="line" label="Visitors per month, sample data" [data]="visitors" [series]="visitorSeries" xKey="month" [references]="target" [height]="140" />
+          }
+          @case ('pie-donut') {
+          <el-donut-chart label="Payments by method, sample data" totalLabel="payments" [data]="payments" [size]="110" [legend]="false" />
+          }
+          @case ('pie-outside') {
+          <el-donut-chart [hole]="0" labels="outside" [legend]="false" label="Payments by method, sample data" [data]="payments" [size]="84" />
+          }
+          @case ('pie-thin') {
+          <el-donut-chart [thickness]="0.14" label="Payments by method, sample data" totalLabel="payments" [data]="payments" [size]="110" [legend]="false" />
+          }
+          @case ('pie-other') {
+          <el-donut-chart [groupBelow]="0.05" label="Visitors by browser, sample data" totalLabel="visitors" [data]="browsers" [size]="110" [legend]="false" />
+          }
+          @case ('radial-targets') {
+          <el-radial-bar-chart label="Quarter targets, sample data" centreLabel="of goal" [data]="targets" [size]="120" [legend]="false" />
+          }
+          @case ('radial-one') {
+          <el-radial-bar-chart label="Seats used, sample data" centre="38" centreLabel="of 40" [max]="40" [legend]="false" [data]="seatsUsed" [size]="120" />
+          }
+          @case ('radar-two') {
+          <el-radar-chart label="Skills per team, sample data" [axes]="skillAxes" [series]="teams" [max]="5" [size]="170" />
+          }
+          @case ('radar-outline') {
+          <el-radar-chart [fill]="false" label="Skills per team, sample data" [axes]="skillAxes" [series]="teams" [max]="5" [size]="170" />
+          }
+          @case ('scatter-points') {
+          <el-scatter-chart class="docs-chart-gallery__chart" label="Response time against load, sample data" xLabel="Requests/s" yLabel="Response time (ms)" [series]="latency" [height]="150" />
+          }
+          @case ('scatter-bubbles') {
+          <el-scatter-chart class="docs-chart-gallery__chart" label="Price, rating and sales per product, sample data" xLabel="Price (€)" yLabel="Rating" sizeLabel="Units sold" [series]="products" [height]="150" />
+          }
+          @case ('tooltip-dot') {
+          <el-chart class="docs-chart-gallery__chart" tooltipIndicator="dot" label="Sign-ups per plan, sample data" [data]="signups" [series]="plans" xKey="month" [height]="140" [legend]="false" />
+          }
+          @case ('tooltip-line') {
+          <el-chart class="docs-chart-gallery__chart" type="line" tooltipIndicator="line" label="Sign-ups per plan, sample data" [data]="signups" [series]="plans" xKey="month" [height]="140" [legend]="false" />
+          }
+          @case ('tooltip-dashed') {
+          <el-chart class="docs-chart-gallery__chart" type="area" tooltipIndicator="dashed" tooltipHideLabel label="Sign-ups per plan, sample data" [data]="signups" [series]="plans" xKey="month" [height]="140" [legend]="false" />
+          }
+          @case ('tooltip-plain') {
+          <el-chart class="docs-chart-gallery__chart" tooltipHideIndicator label="Sign-ups per plan, sample data" [data]="signups" [series]="plans" xKey="month" [height]="140" [legend]="false" />
+          }
+        }
+      </div>
+      <div class="docs-chart-gallery__footer">
+        <span class="docs-chart-gallery__title">{{ v.title }}</span>
+        <a class="docs-chart-gallery__api" [routerLink]="v.api" fragment="api">API</a>
+        <el-button
+          variant="icon"
+          size="sm"
+          [ariaLabel]="(copied() === v.id ? 'Copied: ' : 'Copy code: ') + family().label + ', ' + v.title"
+          (click)="copy(v)"
+        >
+          <el-icon [name]="copied() === v.id ? 'check' : 'copy'" size="sm" />
+        </el-button>
+      </div>
+    </li>
+    }
+  </ul>
+  <span class="docs-chart-gallery__status" aria-live="polite">{{ status() }}</span>
+</div>
