@@ -82,6 +82,10 @@
     border-radius: var(--el-radius-md);
     background: var(--el-color-surface);
     box-shadow: var(--el-shadow-md);
+
+    &--start {
+      inset-inline: calc(var(--el-space-1) * -1) auto;
+    }
   }
 
   &__item {

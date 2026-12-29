@@ -65,6 +65,8 @@ export class ElChartToolbar {
 
   protected readonly menuId = `el-chart-toolbar-${nextId++}`;
   protected readonly menuOpen = signal(false);
+  /** True when the menu opens from the button's start edge instead of its end. */
+  protected readonly menuFlipped = signal(false);
   /** Short confirmation shown and announced after an action, e.g. "Data copied". */
   protected readonly status = signal('');
 
@@ -83,6 +85,7 @@ export class ElChartToolbar {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly trigger =
     viewChild<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
   private readonly items = viewChildren<ElementRef<HTMLButtonElement>>('item');
   private statusTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -181,9 +184,18 @@ export class ElChartToolbar {
   }
 
   private openMenu(index: number): void {
+    this.menuFlipped.set(false);
     this.menuOpen.set(true);
-    // Focus moves once the menu is rendered.
+    // Focus moves once the menu is rendered. A menu that would leave the screen on
+    // its own side opens the other way, e.g. when the toolbar wraps to the start.
     setTimeout(() => {
+      const menu = this.menu()?.nativeElement;
+      if (menu) {
+        const box = menu.getBoundingClientRect();
+        if (box.left < 0 || box.right > document.documentElement.clientWidth) {
+          this.menuFlipped.set(true);
+        }
+      }
       const items = this.items();
       items[index < 0 ? items.length - 1 : index]?.nativeElement.focus();
     });

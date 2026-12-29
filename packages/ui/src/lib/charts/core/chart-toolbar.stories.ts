@@ -457,3 +457,24 @@ export const TurnedRing: Story = {
     ).toMatch(/matrix\(0 -1 1 0 /);
   },
 };
+
+export const NarrowMenuStaysOnScreen: Story = {
+  name: 'At 320 px: the menu opens the other way to stay on screen',
+  render: () => ({
+    props: { data: signups, series },
+    moduleMetadata: { imports: [ElChart, ElChartToolbar] },
+    template: `<div style="width: 320px; display: grid; gap: 8px; --el-space-1: 4px; --el-space-2: 8px">
+      <el-chart-toolbar [chart]="chart" style="justify-self: start" />
+      <el-chart #chart type="line" label="Signups per month, sample data" [data]="data"
+        [series]="series" xKey="month" xLabel="Month" [animate]="false" />
+    </div>`,
+  }),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Download' }));
+    const menu = await canvas.findByRole('menu');
+    await waitFor(() => expect(menu).toHaveClass('el-chart-toolbar__menu--start'));
+    const box = menu.getBoundingClientRect();
+    await expect(box.left).toBeGreaterThanOrEqual(0);
+    await expect(box.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  },
+};

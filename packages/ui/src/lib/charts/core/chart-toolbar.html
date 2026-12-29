@@ -23,7 +23,9 @@
     </button>
     @if (menuOpen()) {
     <div
+      #menu
       class="el-chart-toolbar__menu"
+      [class.el-chart-toolbar__menu--start]="menuFlipped()"
       role="menu"
       aria-label="Download"
       [id]="menuId"
