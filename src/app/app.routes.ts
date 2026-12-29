@@ -114,6 +114,13 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/color-picker',
+        loadComponent: () =>
+          import('./docs/pages/color-picker-doc').then(
+            (m) => m.ColorPickerDocPage,
+          ),
+      },
+      {
         path: 'components/otp-input',
         loadComponent: () =>
           import('./docs/pages/otp-input-doc').then((m) => m.OtpInputDocPage),

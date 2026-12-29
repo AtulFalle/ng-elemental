@@ -881,6 +881,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'color-picker',
+    assetGlobs: ['color.ts', 'color-area.{ts,html,scss}', 'color-picker.{ts,html,scss}'],
+    requiredBasenames: ['color', 'color-area', 'color-picker'],
+  },
+  {
     name: 'spotlight',
     assetGlobs: ['spotlight.ts', 'spotlight-layer.{ts,scss}'],
     requiredBasenames: ['spotlight', 'spotlight-layer'],

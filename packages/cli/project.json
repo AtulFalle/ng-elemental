@@ -1290,6 +1290,21 @@
             "output": "registry/datepicker"
           },
           {
+            "glob": "color.ts",
+            "input": "packages/ui/src/lib/color-picker",
+            "output": "registry/color-picker"
+          },
+          {
+            "glob": "color-area.{ts,html,scss}",
+            "input": "packages/ui/src/lib/color-picker",
+            "output": "registry/color-picker"
+          },
+          {
+            "glob": "color-picker.{ts,html,scss}",
+            "input": "packages/ui/src/lib/color-picker",
+            "output": "registry/color-picker"
+          },
+          {
             "glob": "spotlight.ts",
             "input": "packages/ui/src/lib/spotlight",
             "output": "registry/spotlight"
