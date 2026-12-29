@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, within } from 'storybook/test';
 import { ElScrollArea } from './scroll-area';
 
 const meta: Meta<ElScrollArea> = {
@@ -42,7 +43,15 @@ const meta: Meta<ElScrollArea> = {
 export default meta;
 type Story = StoryObj<ElScrollArea>;
 
-export const Vertical: Story = {};
+export const Vertical: Story = {
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole('region', { name: 'Example' });
+    await expect(region.scrollHeight).toBeGreaterThan(region.clientHeight);
+    await expect(region).toHaveStyle({ overflowY: 'auto' });
+    region.focus();
+    await expect(region).toHaveFocus();
+  },
+};
 
 export const Horizontal: Story = {
   args: { orientation: 'horizontal' },
