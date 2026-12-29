@@ -1,0 +1,23 @@
+// Selected points: an outline in the text colour, so the selection does not
+// rest on colour alone, and everything else dimmed.
+.el-chart__bar--selected {
+  stroke: var(--el-color-on-surface);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+
+.el-chart__series--unselected {
+  opacity: 0.35;
+}
+
+.el-chart__dot--selected {
+  stroke: var(--el-color-on-surface);
+  stroke-width: 2.5;
+}
+
+@media (forced-colors: active) {
+  .el-chart__bar--selected,
+  .el-chart__dot--selected {
+    stroke: Highlight;
+  }
+}

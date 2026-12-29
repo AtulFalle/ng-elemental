@@ -88,6 +88,31 @@ export class ChartDocPage {
 
   protected readonly channelHidden = signal<readonly string[]>([]);
 
+  protected readonly selectedInvoices = signal<readonly string[]>([]);
+
+  /** The selected points as "Mar paid €5,100", for the line under the example. */
+  protected readonly selectionSummary = computed(() =>
+    this.selectedInvoices().map((key) => {
+      const [series, index] = key.split(':');
+      const row = this.firstHalf[Number(index)];
+      const value = row?.[series];
+      return `${row?.['month']} ${series} ${typeof value === 'number' ? this.euro(value) : ''}`.trim();
+    }),
+  );
+
+  protected readonly selectionCode = `<el-chart
+  label="Paid and overdue invoices, January to June"
+  [data]="invoices"
+  [series]="paidAndOverdue"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+  selectable="multiple"
+  [(selected)]="selected"
+/>
+
+<!-- selected() is a list of keys, "paid:2" for March's paid bar -->`;
+
   protected readonly legendCode = `<el-chart
   type="line"
   label="Orders per channel, January to June"
@@ -788,6 +813,7 @@ ui/charts/chart/chart.html
 ui/charts/chart/chart.scss
 ui/charts/chart/chart-motion.scss
 ui/charts/chart/chart-legend-layout.scss
+ui/charts/chart/chart-selection.scss
 ui/charts/chart/chart-brush.ts
 ui/charts/chart/chart-brush.html
 ui/charts/chart/chart-brush.scss`;
@@ -980,6 +1006,20 @@ ui/charts/chart/chart-brush.scss`;
       default: 'true',
       description:
         'Makes legend items buttons with aria-pressed that switch their series on and off. Alt+click, a double-click or Alt+Enter shows that series alone (again on the only series shown brings the rest back), and a Show all button appears while any series is off. Set false for a plain list.',
+    },
+    {
+      name: 'selectable',
+      type: "'none' | 'single' | 'multiple'",
+      default: "'none'",
+      description:
+        'Lets people select points. single: a click or Space selects one point, and again clears it. multiple: Ctrl or ⌘ with a click, or Space, adds or removes a point, and Shift with a click or Space selects the range from the last point in the same series. A plain click selects only that point. Selected bars get an outline and the other bars dim; on lines and areas the selected points get a ringed dot and the lines dim. Enter still emits pointClick.',
+    },
+    {
+      name: 'selected',
+      type: 'readonly string[] (model)',
+      default: '[]',
+      description:
+        'Keys of the selected points: the series key and the row\'s index in data, joined by a colon, e.g. "paid:2". Works with [(selected)]; set it to select from code.',
     },
     {
       name: 'legendPosition',

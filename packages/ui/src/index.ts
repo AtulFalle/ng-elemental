@@ -318,6 +318,8 @@ export {
   type ElChartReferenceMarker,
   type ElChartSeries,
   type ElChartLegendPosition,
+  type ElChartSelectable,
+  type ElChartSelectionEvent,
   type ElChartStacked,
   type ElChartType,
   type ElChartValueLabels,

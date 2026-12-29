@@ -2512,3 +2512,115 @@ export const LegendCustomTemplate: Story = {
     await expect(canvas.getByRole('button', { name: '1. Web' })).toHaveAttribute('aria-pressed', 'false');
   },
 };
+
+const onSelection = fn();
+
+const selectionRender = (mode: 'single' | 'multiple', type: 'bar' | 'line' = 'bar') => () => ({
+  props: { data: invoices.slice(0, 6), series: paidAndOverdue, euro, selected: [] as string[], onSelection, mode, type },
+  moduleMetadata: { imports: [ElChart] },
+  template: `<div style="max-width: 40rem">
+    <el-chart label="Paid and overdue invoices, January to June" [data]="data" [series]="series"
+      xKey="month" xLabel="Month" [type]="type" [valueFormat]="euro" [animate]="false"
+      [selectable]="mode" [(selected)]="selected" (selectionChange)="onSelection($event)" />
+    <p data-testid="selected">{{ selected.join(',') || 'none' }}</p>
+  </div>`,
+});
+
+/** Moves the pointer to row `index` of `count` and clicks there. */
+function clickBar(plot: HTMLElement, index: number, count: number): void {
+  pointAt(plot, index, count);
+  plot.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+}
+
+export const SelectSingle: Story = {
+  name: 'Selection: single',
+  render: selectionRender('single'),
+  play: async ({ canvas, canvasElement, step }) => {
+    const plot = plotOf(canvasElement);
+    const selected = () => canvas.getByTestId('selected').textContent?.trim();
+    await step('A click selects the point, outlines it and dims the rest', async () => {
+      clickBar(plot, 2, 6);
+      await waitFor(() => expect(selected()).not.toBe('none'));
+      await expect(selected()).toMatch(/^(paid|overdue):2$/);
+      await expect(canvasElement.querySelector('.el-chart__bar--selected')).not.toBeNull();
+      await expect(canvasElement.querySelectorAll('.el-chart__bar--dim')).toHaveLength(2);
+      await expect(onSelection).toHaveBeenLastCalledWith(
+        expect.objectContaining({ keys: [selected()], points: [expect.objectContaining({ index: 2, x: 'Mar' })] }),
+      );
+      await expect(liveText(canvasElement)).toMatch(/^Mar, (Paid|Overdue): selected\. 1 selected$/);
+    });
+    await step('Another click moves the selection; the same one again clears it', async () => {
+      clickBar(plot, 4, 6);
+      await waitFor(() => expect(selected()).toMatch(/:4$/));
+      clickBar(plot, 4, 6);
+      await waitFor(() => expect(selected()).toBe('none'));
+      await expect(canvasElement.querySelector('.el-chart__bar--selected')).toBeNull();
+      await expect(liveText(canvasElement)).toMatch(/not selected\. 0 selected$/);
+    });
+  },
+};
+
+export const SelectMultipleKeyboard: Story = {
+  name: 'Selection: multiple with Space, Shift and Ctrl',
+  render: selectionRender('multiple'),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const selected = () => canvas.getByTestId('selected').textContent?.trim();
+    await tabToPlot(canvasElement, userEvent);
+    await step('Space selects the focused point and announces the count', async () => {
+      await userEvent.keyboard('{ArrowDown}');
+      await userEvent.keyboard(' ');
+      await expect(selected()).toBe('paid:0');
+      await expect(liveText(canvasElement)).toBe('Jan, Paid: selected. 1 selected');
+    });
+    await step('Space on another point adds it', async () => {
+      await userEvent.keyboard('{ArrowRight}{ArrowRight} ');
+      await expect(selected()).toBe('paid:0,paid:2');
+      await expect(liveText(canvasElement)).toBe('Mar, Paid: selected. 2 selected');
+    });
+    await step('Shift+Space selects the range from the last point', async () => {
+      await userEvent.keyboard('{ArrowRight}{ArrowRight}{Shift>} {/Shift}');
+      await expect(selected()).toBe('paid:2,paid:3,paid:4');
+      await expect(liveText(canvasElement)).toBe('May, Paid: selected. 3 selected');
+    });
+    await step('Ctrl+click adds a point of the other series', async () => {
+      const plot = plotOf(canvasElement);
+      // Overdue bars are low: aim near the bottom of the plot so the closest series is Overdue.
+      const rect = plot.getBoundingClientRect();
+      const x = rect.left + (0.5 / 6) * rect.width;
+      plot.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x, clientY: rect.bottom - 4 }));
+      plot.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true, clientX: x, clientY: rect.bottom - 4 }));
+      await waitFor(() => expect(selected()).toBe('paid:2,paid:3,paid:4,overdue:0'));
+    });
+    await step('Enter still emits pointClick without changing the selection', async () => {
+      plotOf(canvasElement).focus();
+      await userEvent.keyboard('{Enter}');
+      await expect(selected()).toBe('paid:2,paid:3,paid:4,overdue:0');
+    });
+  },
+};
+
+export const SelectLine: Story = {
+  name: 'Selection: points on a line get a ring',
+  render: selectionRender('multiple', 'line'),
+  play: async ({ canvasElement, userEvent }) => {
+    await tabToPlot(canvasElement, userEvent);
+    await userEvent.keyboard('{ArrowDown}{ArrowRight} ');
+    await expect(canvasElement.querySelectorAll('.el-chart__dot--selected')).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll('.el-chart__series--unselected')).toHaveLength(2);
+    await expect(plotOf(canvasElement).getAttribute('aria-describedby') ?? '').toContain('el-chart-hint');
+    const hint = canvasElement.querySelector('[id^="el-chart-hint"]');
+    await expect(hint).toHaveTextContent('Space selects it.');
+  },
+};
+
+export const SelectNone: Story = {
+  name: 'Selection: off by default, Space emits pointClick',
+  render: LegendToggles.render,
+  play: async ({ canvasElement, userEvent }) => {
+    onPoint.mockClear();
+    await tabToPlot(canvasElement, userEvent);
+    await userEvent.keyboard(' ');
+    await expect(onPoint).toHaveBeenCalledTimes(1);
+    await expect(canvasElement.querySelector('.el-chart__bar--selected')).toBeNull();
+  },
+};
