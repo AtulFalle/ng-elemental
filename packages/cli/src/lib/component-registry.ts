@@ -440,6 +440,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'transfer',
+    assetGlobs: ['transfer.{ts,html,scss}'],
+    requiredBasenames: ['transfer'],
+  },
+  {
     name: 'kanban',
     assetGlobs: [
       'kanban.{ts,html,scss}',

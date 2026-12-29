@@ -1,0 +1,127 @@
+<section class="el-transfer__panel" [attr.aria-labelledby]="sourceTitleId">
+  <header class="el-transfer__header">
+    <h3 class="el-transfer__title" [id]="sourceTitleId">{{ sourceTitle() }}</h3>
+    <span class="el-transfer__count">{{ countText(sourceItems().length) }}</span>
+  </header>
+  @if (searchable()) {
+    <div class="el-transfer__search">
+      <el-icon class="el-transfer__search-icon" [icon]="searchIcon" size="sm" />
+      <input
+        class="el-transfer__search-input"
+        type="search"
+        autocomplete="off"
+        [attr.aria-label]="'Search ' + sourceTitle()"
+        [placeholder]="searchPlaceholder()"
+        [disabled]="disabled()"
+        [value]="sourceQuery()"
+        (input)="onSearch('source', $event)"
+      />
+    </div>
+  }
+  <ul class="el-transfer__list" [attr.aria-labelledby]="sourceTitleId">
+    @for (item of sourceVisible(); track item.id) {
+      <li class="el-transfer__row">
+        <el-checkbox
+          [checked]="isChecked(item.id)"
+          [disabled]="disabled() || !!item.disabled"
+          (checkedChange)="setChecked(item, $event)"
+        >
+          <span class="el-transfer__label">{{ item.label }}</span>
+          @if (item.description) {
+            <span class="el-transfer__description">{{ item.description }}</span>
+          }
+        </el-checkbox>
+      </li>
+    } @empty {
+      <li class="el-transfer__empty">{{ emptyText() }}</li>
+    }
+  </ul>
+</section>
+
+<div class="el-transfer__actions">
+  <el-button
+    variant="outline"
+    size="sm"
+    [disabled]="disabled() || sourceChecked().length === 0"
+    (click)="moveToTarget()"
+  >
+    <el-icon class="el-transfer__arrow el-transfer__arrow--to-target" [icon]="toTargetIcon" size="sm" />
+    {{ toTargetLabel() }}
+  </el-button>
+  <el-button
+    variant="outline"
+    size="sm"
+    [disabled]="disabled() || targetChecked().length === 0"
+    (click)="moveToSource()"
+  >
+    <el-icon class="el-transfer__arrow el-transfer__arrow--to-source" [icon]="toSourceIcon" size="sm" />
+    {{ toSourceLabel() }}
+  </el-button>
+</div>
+
+<section class="el-transfer__panel" [attr.aria-labelledby]="targetTitleId">
+  <header class="el-transfer__header">
+    <h3 class="el-transfer__title" [id]="targetTitleId">{{ targetTitle() }}</h3>
+    <span class="el-transfer__count">{{ countText(targetItems().length) }}</span>
+  </header>
+  @if (searchable()) {
+    <div class="el-transfer__search">
+      <el-icon class="el-transfer__search-icon" [icon]="searchIcon" size="sm" />
+      <input
+        class="el-transfer__search-input"
+        type="search"
+        autocomplete="off"
+        [attr.aria-label]="'Search ' + targetTitle()"
+        [placeholder]="searchPlaceholder()"
+        [disabled]="disabled()"
+        [value]="targetQuery()"
+        (input)="onSearch('target', $event)"
+      />
+    </div>
+  }
+  @if (sortable() && targetItems().length > 0) {
+    <el-sortable-list
+      class="el-transfer__sortable"
+      [items]="targetItems()"
+      (itemsChange)="onReorder($event)"
+      [ariaLabelledby]="targetTitleId"
+    >
+      <ng-template elSortableItem let-row>
+        @let item = asItem(row);
+        <div class="el-transfer__row el-transfer__row--sortable">
+          <el-checkbox
+            [checked]="isChecked(item.id)"
+            [disabled]="!!item.disabled"
+            (checkedChange)="setChecked(item, $event)"
+          >
+            <span class="el-transfer__label">{{ item.label }}</span>
+            @if (item.description) {
+              <span class="el-transfer__description">{{ item.description }}</span>
+            }
+          </el-checkbox>
+        </div>
+      </ng-template>
+    </el-sortable-list>
+  } @else {
+    <ul class="el-transfer__list" [attr.aria-labelledby]="targetTitleId">
+      @for (item of targetVisible(); track item.id) {
+        <li class="el-transfer__row">
+          <el-checkbox
+            [checked]="isChecked(item.id)"
+            [disabled]="disabled() || !!item.disabled"
+            (checkedChange)="setChecked(item, $event)"
+          >
+            <span class="el-transfer__label">{{ item.label }}</span>
+            @if (item.description) {
+              <span class="el-transfer__description">{{ item.description }}</span>
+            }
+          </el-checkbox>
+        </li>
+      } @empty {
+        <li class="el-transfer__empty">{{ emptyText() }}</li>
+      }
+    </ul>
+  }
+</section>
+
+<p class="el-transfer__sr-only" aria-live="polite" aria-atomic="true">{{ announcement() }}</p>

@@ -166,6 +166,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/select-doc').then((m) => m.SelectDocPage),
       },
       {
+        path: 'components/transfer',
+        loadComponent: () =>
+          import('./docs/pages/transfer-doc').then((m) => m.TransferDocPage),
+      },
+      {
         path: 'components/autocomplete',
         loadComponent: () =>
           import('./docs/pages/autocomplete-doc').then(
