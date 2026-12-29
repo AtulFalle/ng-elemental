@@ -457,6 +457,11 @@ export const appRoutes: Route[] = [
         loadComponent: () =>
           import('./docs/pages/charts/gauge-doc').then((m) => m.GaugeDocPage),
       },
+      {
+        path: 'charts/radial-bar',
+        loadComponent: () =>
+          import('./docs/pages/charts/radial-bar-doc').then((m) => m.RadialBarDocPage),
+      },
       // The charts had one page under components until they became a module.
       { path: 'components/chart', redirectTo: 'charts/chart', pathMatch: 'full' },
       {

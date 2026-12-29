@@ -299,6 +299,12 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['gauge'],
   },
   {
+    name: 'charts/radial-bar',
+    assetGlobs: ['radial-bar-chart.{ts,html,scss}'],
+    requiredBasenames: ['radial-bar-chart'],
+    mainFile: 'radial-bar-chart',
+  },
+  {
     name: 'container',
     assetGlobs: ['container.{ts,html,scss}'],
     requiredBasenames: ['container'],

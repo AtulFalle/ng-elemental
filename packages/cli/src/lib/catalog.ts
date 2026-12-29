@@ -745,7 +745,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Donut Chart',
     description:
-      'Shares of a total as slices of a ring, with the total in the middle and every label, value and percentage written out in its legend, so the numbers can be read without the ring.',
+      'Shares of a total as slices of a ring or a pie (hole 0), with the total in the middle, optional outside labels with leader lines, small slices folded into Other, and every label, value and percentage written out in its legend. Arrow keys pull out one slice at a time.',
     keywords: ['donut chart', 'pie chart', 'share', 'proportion', 'ring', 'chart'],
     selectors: ['el-donut-chart'],
     classNames: ['ElDonutChart'],
@@ -772,6 +772,25 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['charts/core'],
     npmDependencies: [],
     docsPath: '/charts/gauge',
+    category: 'charts',
+  },
+  {
+    name: 'charts/radial-bar',
+    kind: 'component',
+    title: 'Radial Bar Chart',
+    description:
+      'A few values against one maximum as concentric bars, with the first value in the middle and every value written out in the legend. Arrow keys step through the bars.',
+    keywords: ['radial bar chart', 'radial chart', 'progress ring', 'goal', 'quota', 'chart'],
+    selectors: ['el-radial-bar-chart'],
+    classNames: ['ElRadialBarChart'],
+    usage: `<el-radial-bar-chart
+  label="Quarter targets"
+  centreLabel="of goal"
+  [data]="[{ label: 'Revenue', value: 82 }, { label: 'New accounts', value: 64 }]"
+/>`,
+    registryDependencies: ['charts/core'],
+    npmDependencies: [],
+    docsPath: '/charts/radial-bar',
     category: 'charts',
   },
   {

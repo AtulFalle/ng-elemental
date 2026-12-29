@@ -10,6 +10,10 @@ import {
   type ElDonutSlice,
 } from '@ng-elemental/ui/charts/donut/donut-chart';
 import { ElGauge } from '@ng-elemental/ui/charts/gauge/gauge';
+import {
+  ElRadialBarChart,
+  type ElRadialBar,
+} from '@ng-elemental/ui/charts/radial-bar/radial-bar-chart';
 import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
 import { CHART_PAGES, type PropDefinition } from '../../nav';
 import { CodeBlock } from '../../ui/code-block';
@@ -26,6 +30,7 @@ import { PropsTable } from '../../ui/props-table';
     ElChart,
     ElDonutChart,
     ElGauge,
+    ElRadialBarChart,
     ElSparkline,
     CodeBlock,
     DocsPager,
@@ -58,6 +63,12 @@ export class ChartsOverviewPage {
     { label: 'Card', value: 1240 },
     { label: 'Bank transfer', value: 460 },
     { label: 'PayPal', value: 210 },
+  ];
+
+  protected readonly targets: ElRadialBar[] = [
+    { label: 'Revenue', value: 82 },
+    { label: 'New accounts', value: 64 },
+    { label: 'Renewals', value: 41 },
   ];
 
   protected readonly percent = (value: number) => `${value}%`;

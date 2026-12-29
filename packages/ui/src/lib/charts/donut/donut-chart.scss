@@ -16,6 +16,12 @@
     max-inline-size: 100%;
     aspect-ratio: 1;
     container-type: inline-size;
+    border-radius: 50%;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
   }
 
   &__svg {
@@ -33,6 +39,52 @@
   &__track,
   &__slice {
     fill: none;
+  }
+
+  &__slice {
+    transition: transform
+      calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
+  }
+
+  &__leaders {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+
+    &:dir(rtl) {
+      transform: scaleX(-1);
+    }
+  }
+
+  &__leader {
+    fill: none;
+    stroke: var(--el-color-outline);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__label {
+    position: absolute;
+    inline-size: max-content;
+    max-inline-size: 9rem;
+    padding-inline: var(--el-space-1);
+    color: var(--el-color-on-surface);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: end;
+    overflow-wrap: anywhere;
+    transform: translateY(-50%);
+    pointer-events: none;
+
+    &--end {
+      text-align: start;
+    }
+
+    &--active {
+      font-weight: 600;
+    }
   }
 
   &__track {
@@ -82,11 +134,28 @@
     list-style: none;
   }
 
+  &__legend--hidden,
+  &__sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   &__item {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     align-items: center;
+    margin-inline: calc(var(--el-space-1) * -1);
+    padding: 0 var(--el-space-1);
+    border-radius: var(--el-radius-sm);
+
+    &--active {
+      background: var(--el-color-surface-container);
+    }
   }
 
   &__marker {
@@ -116,4 +185,9 @@
     color: var(--el-color-on-surface-variant);
     font-size: 0.875rem;
   }
+}
+
+:host(.el-donut-chart--outside) .el-donut-chart__ring {
+  margin-block: var(--el-space-4);
+  margin-inline: clamp(4.5rem, 22%, 7.5rem);
 }

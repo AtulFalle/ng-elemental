@@ -343,10 +343,18 @@ export {
 } from './lib/charts/sparkline/sparkline';
 export {
   ElDonutChart,
+  type ElDonutActiveSlice,
+  type ElDonutCentreContext,
   type ElDonutFormat,
+  type ElDonutLabels,
   type ElDonutSlice,
 } from './lib/charts/donut/donut-chart';
 export { ElGauge, type ElGaugeFormat } from './lib/charts/gauge/gauge';
+export {
+  ElRadialBarChart,
+  type ElRadialBar,
+  type ElRadialBarFormat,
+} from './lib/charts/radial-bar/radial-bar-chart';
 export {
   areaPath,
   bandIndexAt,

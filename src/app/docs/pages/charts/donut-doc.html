@@ -7,7 +7,7 @@
       </div>
     </div>
     <p class="docs-lead">
-      Each value as a slice of a ring, with the total in the middle. The legend
+      Each value as a slice of a ring or a pie, with the total in the middle. The legend
       writes out every label, value and percentage, so the numbers can be read
       without the ring. To compare more than a few values, use
       <a routerLink="/docs/charts/chart">Chart</a>.
@@ -91,6 +91,72 @@
     </app-docs-example>
   </section>
 
+  <section>
+    <h2 id="pie">A pie with labels outside</h2>
+    <p class="docs-page__section-lead">
+      <code>[hole]="0"</code> draws a pie. <code>labels="outside"</code> writes
+      each label and share next to its slice; the small slices keep their
+      labels. With the labels on the chart, <code>[legend]="false"</code>
+      hides the list from sight; screen readers still read it. Hover a slice
+      to pull it out.
+    </p>
+    <app-docs-example [code]="pieCode">
+      <el-donut-chart
+        style="inline-size: 100%; max-inline-size: 34rem"
+        label="Payments by method, April"
+        labels="outside"
+        [data]="methods"
+        [hole]="0"
+        [legend]="false"
+        [size]="200"
+      />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="other">Fold small slices into Other</h2>
+    <p class="docs-page__section-lead">
+      <code>groupBelow</code> folds every slice under that share of the total
+      into one, when there are at least two. Here gift card (2.5%) and cash
+      (1.5%) become Other (4%). Rename it with <code>otherLabel</code>.
+    </p>
+    <app-docs-example [code]="otherCode">
+      <el-donut-chart
+        style="inline-size: 100%; max-inline-size: 26rem"
+        label="Payments by method, April"
+        totalLabel="payments"
+        [data]="methods"
+        [groupBelow]="0.05"
+      />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="centre">Your own centre</h2>
+    <p class="docs-page__section-lead">
+      <code>centreTemplate</code> replaces the total. Its context has the
+      formatted total and the active slice, so the middle can show the slice
+      under the pointer or keyboard focus.
+    </p>
+    <app-docs-example [code]="centreCode">
+      <el-donut-chart
+        style="inline-size: 100%; max-inline-size: 26rem"
+        label="Payments by method, March"
+        [data]="paymentMethods"
+        [hole]="0.65"
+        [centreTemplate]="centre"
+      />
+      <ng-template #centre let-total let-active="active">
+        <strong class="docs-donut-centre__value">{{
+          active ? active.percentText : total
+        }}</strong>
+        <span class="docs-donut-centre__label">{{
+          active ? active.label : 'payments'
+        }}</span>
+      </ng-template>
+    </app-docs-example>
+  </section>
+
   <p class="docs-page__not-supported">Not supported yet: clicking a slice.</p>
 
   <section>
@@ -107,7 +173,21 @@
         is <code>aria-hidden</code>; the total and the legend list are text,
         with the value and percentage of each slice.
       </li>
-      <li>Slices are not tab stops.</li>
+      <li>
+        The ring is one tab stop, a <code>group</code> named by
+        <code>label</code>. On focus the first slice is pulled out; the arrow
+        keys move to the next or previous slice, Home and End to the first and
+        last, Escape lets go. Each move is announced as label, value, share
+        and position, for example "Card, 1,240, 62%. 1 of 4."
+      </li>
+      <li>
+        Outside labels and the leader lines are hidden from screen readers:
+        the legend list says the same, also when <code>legend</code> is false.
+      </li>
+      <li>
+        The active slice moves out over <code>--el-duration-fast</code>; with
+        reduced motion it moves at once.
+      </li>
       <li>Right to left, the slices run anticlockwise from the top.</li>
     </ul>
   </section>

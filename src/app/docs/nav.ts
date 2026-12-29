@@ -196,7 +196,7 @@ export const CHART_PAGES: readonly ChartPage[] = [
     path: '/docs/charts/donut',
     name: 'charts/donut',
     selector: 'el-donut-chart',
-    description: 'Shares of a total, with every value written out in the legend.',
+    description: 'Shares of a total as a ring or a pie, with every value written out.',
   },
   {
     label: 'Gauge',
@@ -204,6 +204,13 @@ export const CHART_PAGES: readonly ChartPage[] = [
     name: 'charts/gauge',
     selector: 'el-gauge',
     description: 'One value against a range, as a half ring.',
+  },
+  {
+    label: 'Radial Bar Chart',
+    path: '/docs/charts/radial-bar',
+    name: 'charts/radial-bar',
+    selector: 'el-radial-bar-chart',
+    description: 'A few values against one maximum, as concentric bars.',
   },
 ];
 

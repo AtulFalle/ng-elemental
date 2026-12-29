@@ -1,0 +1,137 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Radial Bar Chart</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A few values against one maximum, as concentric bars that run clockwise
+      from the top. The first value is written in the middle and the legend
+      writes out every one. For a single value, use
+      <a routerLink="/docs/charts/gauge">Gauge</a>; to compare more than a few,
+      use <a routerLink="/docs/charts/chart">Chart</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-radial-bar-chart
+      label="Quarter targets, sample data"
+      centreLabel="of goal"
+      [data]="targets"
+      [size]="200"
+    />
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Copies <code>charts/radial-bar</code> and the shared
+            <code>charts/core</code>, for <code>scale.ts</code>. No other chart
+            is copied.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the theme and the shared chart files.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the bars with a label and a value each. Every bar is measured
+      against <code>max</code>, 100 unless you set it.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="max-and-format">Your own maximum and format</h2>
+    <p class="docs-page__section-lead">
+      <code>valueFormat</code> gets the value and <code>max</code>. A value
+      past <code>max</code> fills its ring and keeps its real number.
+      <code>centre</code> sets the text in the middle.
+    </p>
+    <app-docs-example [code]="seatsCode">
+      <el-radial-bar-chart
+        label="Seats on the Team plan, sample data"
+        centre="38"
+        centreLabel="seats"
+        [data]="seats"
+        [max]="40"
+        [valueFormat]="ofMax"
+      />
+    </app-docs-example>
+  </section>
+
+  <p class="docs-page__not-supported">
+    Not supported yet: a different maximum per bar, clicking a bar.
+  </p>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-radial-bar-chart inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The host is a <code>figure</code> named by <code>label</code>. The
+        rings are <code>aria-hidden</code>; the centre and the legend list are
+        text.
+      </li>
+      <li>
+        The rings are one tab stop, a <code>group</code> with the same name.
+        On focus the first bar is highlighted; the arrow keys move between the
+        bars, Home and End to the first and last, Escape lets go. Each move is
+        announced as label, value of max, share and position, for example
+        "Revenue, 82 of 100, 82%. 1 of 3."
+      </li>
+      <li>Right to left, the bars run anticlockwise from the top.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Bars: <code>--el-color-chart-1</code> to
+        <code>--el-color-chart-8</code>, in order
+      </li>
+      <li>Track behind each bar: <code>--el-color-surface-container-high</code></li>
+      <li>
+        Text: <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+    </ul>
+  </section>
+</article>
