@@ -13,6 +13,8 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
+import { elInViewport } from '../../motion/in-viewport';
+import { ElMotion } from '../../motion/reduced-motion';
 import {
   copyChartCsv,
   exportChartPng,
@@ -116,12 +118,25 @@ function boxPercent(v: number): number {
     role: 'figure',
     '[attr.aria-label]': 'label()',
     '[class.el-donut-chart--outside]': "labels() === 'outside'",
+    '[class.el-donut-chart--pending]': 'enter() === "pending"',
+    '[class.el-donut-chart--entering]': 'enter() === "entering"',
+    '(animationend)': 'onAnimationEnd($event)',
   },
 })
 export class ElDonutChart {
   private readonly exportHost = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly motion = inject(ElMotion);
+  /** True once a fifth of the chart has been on screen. */
+  private readonly seen = elInViewport(this.exportHost, { once: true, threshold: 0.2 });
+  /** Set when the sweep has run or was skipped, so it never runs again. */
+  private readonly entered = signal(false);
   /** The slices in order, clockwise from the top. Zero and negative values are left out. */
   readonly data = input.required<readonly ElDonutSlice[]>();
+  /**
+   * The first time a fifth of the chart is on screen, the slices sweep in clockwise
+   * from the top, once. Off under reduced motion and on the server.
+   */
+  readonly animate = input(true, { transform: booleanAttribute });
   /** What the chart shows, e.g. "Payments by method, March". The accessible name. */
   readonly label = input.required<string>();
   /** Word under the total, e.g. "payments". Empty hides it. */
@@ -226,6 +241,28 @@ export class ElDonutChart {
       },
     ];
   });
+
+  /**
+   * The sweep: `pending` hides the slices until the chart is seen, `entering` runs
+   * it, `done` draws them at once. Later data changes draw at once.
+   */
+  protected readonly enter = computed<'pending' | 'entering' | 'done'>(() => {
+    if (this.entered() || !this.animate() || this.motion.reduced()) {
+      return 'done';
+    }
+    return this.seen() ? 'entering' : 'pending';
+  });
+
+  /** The host animation that marks the end of the sweep. */
+  protected onAnimationEnd(event: AnimationEvent): void {
+    // Encapsulated styles prefix keyframe names, so match the end of the name.
+    if (
+      event.target === this.exportHost.nativeElement &&
+      event.animationName.endsWith('el-donut-chart-entered')
+    ) {
+      this.entered.set(true);
+    }
+  }
 
   protected readonly total = computed(() =>
     this.positive().reduce((sum, slice) => sum + slice.value, 0),

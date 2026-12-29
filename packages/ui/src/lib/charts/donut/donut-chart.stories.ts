@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { provideElMotion } from '../../motion/motion';
 import { ElDonutChart, type ElDonutSlice } from './donut-chart';
 
 const payments: ElDonutSlice[] = [
@@ -351,5 +352,66 @@ export const PieNarrow: Story = {
       await expect(box.left).toBeGreaterThanOrEqual(hostBox.left - 1);
       await expect(box.right).toBeLessThanOrEqual(hostBox.right + 1);
     }
+  },
+};
+
+export const EnterSweep: Story = {
+  name: 'Enter: slices sweep in clockwise, once',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'never' })] })],
+  render: () => ({
+    props: { data: payments },
+    moduleMetadata: { imports: [ElDonutChart] },
+    template: `<div style="max-width: 28rem">
+      <el-donut-chart label="Payments by method, March" [data]="data" />
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-donut-chart') as HTMLElement;
+    await waitFor(() => expect(host).toHaveClass('el-donut-chart--entering'));
+    const slices = Array.from(
+      canvasElement.querySelectorAll('.el-donut-chart__slice'),
+    ) as SVGCircleElement[];
+    await expect(getComputedStyle(slices[0]).animationName).toMatch(/el-donut-chart-sweep$/);
+    // Each slice starts where the one before it ends: Card is 62% of the turn.
+    await expect(slices[1].style.getPropertyValue('--el-donut-chart-start')).toBe('0.62');
+    await expect(parseFloat(getComputedStyle(slices[1]).animationDelay)).toBeCloseTo(0.434, 2);
+    await waitFor(() => expect(host).not.toHaveClass('el-donut-chart--entering'), {
+      timeout: 3000,
+    });
+    await expect(getComputedStyle(slices[0]).animationName).toBe('none');
+    // The final dashes are untouched.
+    await expect(slices[1].getAttribute('stroke-dashoffset')).toBe('-62');
+  },
+};
+
+export const EnterReducedMotion: Story = {
+  name: 'Enter: reduced motion draws the ring at once',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'always' })] })],
+  render: EnterSweep.render,
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-donut-chart') as HTMLElement;
+    const slice = canvasElement.querySelector('.el-donut-chart__slice') as Element;
+    await expect(host).not.toHaveClass('el-donut-chart--pending');
+    await expect(host).not.toHaveClass('el-donut-chart--entering');
+    await expect(getComputedStyle(slice).opacity).toBe('1');
+    await expect(getComputedStyle(slice).animationName).toBe('none');
+  },
+};
+
+export const EnterOff: Story = {
+  name: 'Enter: animate off',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'never' })] })],
+  render: () => ({
+    props: { data: payments },
+    moduleMetadata: { imports: [ElDonutChart] },
+    template: `<div style="max-width: 28rem">
+      <el-donut-chart label="Payments by method, March" [data]="data" [animate]="false" />
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-donut-chart') as HTMLElement;
+    await new Promise((done) => setTimeout(done, 200));
+    await expect(host).not.toHaveClass('el-donut-chart--pending');
+    await expect(host).not.toHaveClass('el-donut-chart--entering');
   },
 };

@@ -34,9 +34,9 @@
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
           <p>
-            Copies <code>charts/donut</code> and the shared
-            <code>charts/core</code>, for <code>scale.ts</code>. No other chart
-            is copied.
+            Copies <code>charts/donut</code>, the shared
+            <code>charts/core</code> for <code>scale.ts</code>, and
+            <code>motion</code> for the sweep. No other chart is copied.
           </p>
         </ng-template>
       </el-tab>
@@ -157,7 +157,34 @@
     </app-docs-example>
   </section>
 
-  <p class="docs-page__not-supported">Not supported yet: clicking a slice.</p>
+  <section>
+    <h2 id="sweep">Slices that sweep in</h2>
+    <p class="docs-page__section-lead">
+      The first time the chart scrolls into view, each slice draws from where
+      the one before it ends, so the ring fills clockwise from the top in
+      700 ms. It runs once; later changes draw at once. With reduced motion
+      the ring is drawn finished. The figures are sample data.
+    </p>
+    <app-docs-example [code]="sweepCode">
+      <div class="docs-page__stack">
+        <el-button variant="secondary" size="sm" (click)="replay.set(replay() + 1)">
+          Draw again
+        </el-button>
+        @for (key of [replay()]; track key) {
+        <el-donut-chart
+          label="Payments by method, March"
+          totalLabel="payments"
+          [data]="paymentMethods"
+        />
+        }
+      </div>
+    </app-docs-example>
+  </section>
+
+  <p class="docs-page__not-supported">
+    Not supported yet: clicking a slice, and moving slices from old to new
+    values when the data changes.
+  </p>
 
   <section>
     <h2 id="api">API</h2>
@@ -187,6 +214,13 @@
       <li>
         The active slice moves out over <code>--el-duration-fast</code>; with
         reduced motion it moves at once.
+      </li>
+      <li>
+        The sweep runs once, the first time a fifth of the chart is on screen.
+        Until then the slices are hidden, but the legend, the total and the
+        description are there from the start. With reduced motion, on the
+        server or with <code>[animate]="false"</code> the ring is drawn
+        finished.
       </li>
       <li>Right to left, the slices run anticlockwise from the top.</li>
     </ul>
