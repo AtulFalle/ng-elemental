@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `el-chart` `range` (model) and `zoom`: zoom buttons, + and - keys, Ctrl or ⌘ with the wheel, pinch, drag to pan and double-click to reset; `el-chart-brush`, an overview with a two-thumb window that shares `range` with the chart. `charts/core` gains `ElChartRange`, `rangeIndexes`, `indexRange`, `zoomIndexes` and `panIndexes` (CH6, #606).
+- `el-chart` enter animation: bars grow, lines draw and areas fill in once when the chart first scrolls into view (`animate`, off under reduced motion). `tooltipIndicator` (`square`, `dot`, `line`, `dashed`), `tooltipHideLabel`, `tooltipHideIndicator` and `tooltipTemplate`; `el-chart-tooltip` gains `indicator`, `hideLabel`, `hideIndicator` and `template` (CH7, #607).
+- `el-donut-chart`: `hole` for a pie, `labels="outside"` with leader lines, an active slice that pulls out on hover or with the arrow keys (`activeIndex`), `groupBelow` / `otherLabel` to fold small slices into Other, `legend` and `centreTemplate` (CH8, #608).
+- `el-radial-bar-chart` (`charts/radial-bar`): a few values against one maximum as concentric bars, with a centre value, legend and keyboard steps (CH8, #608).
+- `el-scatter-chart` (`charts/scatter`): points on two value axes in one or more series, bubbles from a size per point, a tooltip on the nearest point, arrow-key steps with announcements, and a data table (CH9, #609).
+- `el-radar-chart` (`charts/radar`): several measures on axes around a centre, one closed shape per series, with a tooltip per axis, arrow-key steps with announcements, and a data table (CH9, #610).
+- Chart export: `exportPng()` (2× by default), `exportSvg()` (text as text, theme colours and fonts written in) and `copyData()` (CSV) on every chart, and `el-chart-toolbar` with a download menu, copy data, the table view and zoom reset (`charts/core`). `el-chart`, `el-scatter-chart` and `el-radar-chart` gain `toggleTable()` and `tableVisible()`; `el-chart`'s `zoomed` and `resetZoom()` are public (CH10, #611).
+- `el-heatmap` (`charts/heatmap`): values on a grid of rows and columns as colour steps, or a contribution calendar from `days`, with a Less to More key, values in the cells, a tooltip, arrow-key steps with announcements and a data table (CH9, #612).
+- `el-donut-chart` slices sweep in clockwise the first time the chart is seen (`animate`, off under reduced motion) (CH7, #613).
+- `el-radial-bar-chart`: `animate` input. The bars sweep in clockwise the first time the chart is seen (CH7, #614).
+- Docs: a chart gallery on /docs/charts with 26 set-ups in 8 families, each with copyable markup and a link to its API (CH11, #615).
+- `el-chart` legend: `legendPosition` (top, right, bottom, none), live values under the crosshair with `legendValues` and a `legendTotal` row, Alt+click, double-click or Alt+Enter to show one series with a Show all button, `legendMax` with a "+ N more" popover, and `legendTemplate` for custom items (CH12, #617).
+- `el-chart`: `selectable` (single or multiple), `[(selected)]` and `selectionChange` to select points by click, Ctrl/⌘+click, Shift range or Space, with outlined selected marks and the rest dimmed (CH13, #618).
+
+### Changed
+
+- `charts/chart` depends on `motion` (installed with it) and copies `chart-motion.scss` (CH7, #607).
+- `charts/donut` depends on `motion` (installed with it) (CH7, #613).
+- `el-chart`, `el-donut-chart` and `el-radial-bar-chart`: after the enter animation, new data moves the marks (and the y axis of `el-chart`) from the old values to the new ones over `--el-duration-slower`. A change mid-way starts from where the marks are. Off under reduced motion and with `[animate]="false"`. `charts/radial-bar` now installs `motion` (CH7, #614).
+
+### Fixed
+
+- `el-chart`: switching a series off while the pointer rests on its legend item no longer dims every other series (CH12, #617).
+
 ## [2.2.0] - 2026-12-29
 
 ### Added
