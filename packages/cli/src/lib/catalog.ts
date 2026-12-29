@@ -598,6 +598,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'rich-text',
+    kind: 'component',
+    title: 'Rich Text',
+    description:
+      'A small rich text editor written from scratch on contenteditable with its own document model: paragraphs, bold, italic, bulleted and numbered lists and links, a toolbar with arrow-key navigation and shortcuts, undo and redo, and paste that keeps only that formatting. value is sanitised HTML or markdown.',
+    keywords: ['rich text', 'editor', 'wysiwyg', 'contenteditable', 'markdown', 'html', 'formatting', 'toolbar', 'form'],
+    selectors: ['el-rich-text'],
+    classNames: ['ElRichText'],
+    usage: '<el-rich-text [(value)]="notes" ariaLabel="Release notes" placeholder="Write the release notes" />',
+    registryDependencies: ['markdown', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/rich-text',
+    category: 'components',
+  },
+  {
     name: 'citation',
     kind: 'component',
     title: 'Citation',

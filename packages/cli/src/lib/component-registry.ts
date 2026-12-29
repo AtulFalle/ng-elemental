@@ -250,6 +250,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['markdown', 'markdown-parse'],
   },
   {
+    name: 'rich-text',
+    assetGlobs: ['rich-text.{ts,html,scss}', 'rich-text-model.ts'],
+    requiredBasenames: ['rich-text', 'rich-text-model'],
+  },
+  {
     name: 'reasoning',
     assetGlobs: ['reasoning.{ts,html,scss}'],
     requiredBasenames: ['reasoning'],
