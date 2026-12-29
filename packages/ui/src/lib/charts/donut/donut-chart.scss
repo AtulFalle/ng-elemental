@@ -191,3 +191,36 @@
   margin-block: var(--el-space-4);
   margin-inline: clamp(4.5rem, 22%, 7.5rem);
 }
+
+// Enter: hidden until the chart is seen, then each slice draws from its start in
+// turn, so the ring fills clockwise from the top like one sweep. Durations follow
+// --el-motion-scale; reduced motion skips it in the component.
+:host(.el-donut-chart--pending) .el-donut-chart__slice {
+  opacity: 0;
+}
+
+:host(.el-donut-chart--entering) {
+  animation: el-donut-chart-entered
+    calc(var(--el-duration-slower, 700ms) * var(--el-motion-scale, 1)) linear;
+
+  .el-donut-chart__slice {
+    animation: el-donut-chart-sweep
+      calc(var(--el-duration-slower, 700ms) * var(--el-donut-chart-share, 1) * var(--el-motion-scale, 1))
+      linear
+      calc(var(--el-duration-slower, 700ms) * var(--el-donut-chart-start, 0) * var(--el-motion-scale, 1))
+      both;
+  }
+}
+
+@keyframes el-donut-chart-sweep {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+// Only its end matters: it tells the component the sweep is over.
+@keyframes el-donut-chart-entered {
+  to {
+    opacity: 1;
+  }
+}

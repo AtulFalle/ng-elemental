@@ -36,6 +36,8 @@
       [attr.stroke-dashoffset]="slice.offset"
       [style.stroke]="slice.color"
       [style.transform]="pull(slice, i)"
+      [style.--el-donut-chart-start]="-slice.offset / 100"
+      [style.--el-donut-chart-share]="slice.share"
       (pointerenter)="onSliceEnter(i)"
     />
     }

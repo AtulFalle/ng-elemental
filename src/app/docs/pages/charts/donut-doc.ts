@@ -4,6 +4,7 @@ import {
   ElDonutChart,
   type ElDonutSlice,
 } from '@ng-elemental/ui/charts/donut/donut-chart';
+import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../../nav';
 import { CodeBlock } from '../../ui/code-block';
@@ -25,6 +26,7 @@ const euroFormat = new Intl.NumberFormat('en-GB', {
   imports: [
     RouterLink,
     ElDonutChart,
+    ElButton,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -104,7 +106,13 @@ export class DonutDocPage {
 
   protected readonly addCode = `npx @ng-elemental/cli add charts/donut`;
 
-  protected readonly manualDepsCode = `npx @ng-elemental/cli add theme charts/core`;
+  /** The sweep runs once per chart; a new key draws a new chart to see it again. */
+  protected readonly replay = signal(0);
+
+  protected readonly sweepCode = `<el-donut-chart label="Payments by method, March" totalLabel="payments" [data]="payments" />
+<!-- [animate]="false" draws it at once -->`;
+
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add theme charts/core motion`;
 
   protected readonly manualFilesCode = `ui/charts/donut/donut-chart.ts
 ui/charts/donut/donut-chart.html
@@ -166,6 +174,13 @@ ui/charts/donut/donut-chart.scss`;
       default: 'required',
       description:
         'What the chart shows. The accessible name of the figure and its legend.',
+    },
+    {
+      name: 'animate',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'The first time a fifth of the chart is on screen, the slices sweep in clockwise from the top over --el-duration-slower (700 ms), once. Later data changes draw at once. Off under reduced motion.',
     },
     {
       name: 'totalLabel',
