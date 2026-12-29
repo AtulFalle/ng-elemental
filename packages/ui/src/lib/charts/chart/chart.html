@@ -45,7 +45,7 @@
     tabindex="0"
     role="group"
     [attr.aria-label]="label()"
-    [attr.aria-describedby]="hintId"
+    [attr.aria-describedby]="referenceDescription() ? hintId + ' ' + hintId + '-references' : hintId"
     (pointerdown)="onPointer($event)"
     (pointermove)="onPointer($event)"
     (pointerleave)="onPointerLeave($event)"
@@ -93,7 +93,26 @@
         [attr.y1]="tick.y"
         [attr.y2]="tick.y"
       />
-      } } } @if (activeBand(); as band) { @if (horizontal()) {
+      } } } @for (ref of referenceBands(); track ref.id) { @if (ref.direction
+      === 'across') {
+      <rect
+        class="el-chart__reference-band"
+        [class]="'el-chart__reference--' + ref.color"
+        x="0"
+        [attr.y]="ref.at"
+        [attr.width]="width()"
+        [attr.height]="ref.end - ref.at"
+      />
+      } @else {
+      <rect
+        class="el-chart__reference-band"
+        [class]="'el-chart__reference--' + ref.color"
+        y="0"
+        [attr.x]="ref.at"
+        [attr.width]="ref.end - ref.at"
+        [attr.height]="height()"
+      />
+      } } @if (activeBand(); as band) { @if (horizontal()) {
       <rect
         class="el-chart__highlight"
         x="0"
@@ -175,7 +194,30 @@
       />
       }
       </g>
-      } @for (dot of staticDots(); track dot.id) {
+      } @for (ref of referenceLines(); track ref.id) { @if (ref.direction ===
+      'across') {
+      <line
+        class="el-chart__reference-line"
+        [class]="'el-chart__reference--' + ref.color"
+        [class.el-chart__reference-line--dashed]="ref.dashed"
+        [class.el-chart__reference-line--marker]="ref.kind === 'marker'"
+        x1="0"
+        [attr.x2]="width()"
+        [attr.y1]="ref.at"
+        [attr.y2]="ref.at"
+      />
+      } @else {
+      <line
+        class="el-chart__reference-line"
+        [class]="'el-chart__reference--' + ref.color"
+        [class.el-chart__reference-line--dashed]="ref.dashed"
+        [class.el-chart__reference-line--marker]="ref.kind === 'marker'"
+        y1="0"
+        [attr.y2]="height()"
+        [attr.x1]="ref.at"
+        [attr.x2]="ref.at"
+      />
+      } } @for (dot of staticDots(); track dot.id) {
       <circle
         class="el-chart__dot"
         [attr.r]="dotSize()"
@@ -193,6 +235,20 @@
       />
       }
     </svg>
+    @if (referenceLabels().length > 0) {
+    <div class="el-chart__labels" aria-hidden="true">
+      @for (box of referenceLabels(); track box.id) {
+      <span
+        class="el-chart__reference-label"
+        [class]="'el-chart__reference--' + box.color"
+        [class.el-chart__reference-label--tag]="box.tag"
+        [style.inset-inline-start.%]="box.left"
+        [style.top.px]="box.top"
+        >{{ box.text }}</span
+      >
+      }
+    </div>
+    }
     @if (pointLabelBoxes().length > 0) {
     <div class="el-chart__labels" aria-hidden="true">
       @for (box of pointLabelBoxes(); track $index) {
@@ -293,6 +349,11 @@
   Home and End go to the first and last. Enter chooses the point.</span
 >
 }
+@if (referenceDescription()) {
+<span class="el-chart__sr-only" [id]="hintId + '-references'">{{
+  referenceDescription()
+}}</span>
+}
 <div class="el-chart__sr-only" aria-live="polite">{{ announcement() }}</div>
 }
 <el-chart-table
@@ -301,4 +362,5 @@
   [columns]="tableColumns()"
   [rows]="tableRows()"
   [visible]="showTable()"
+  [references]="referenceRows()"
 />

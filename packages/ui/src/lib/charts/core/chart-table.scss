@@ -24,6 +24,10 @@
   &__table {
     width: 100%;
     border-collapse: collapse;
+
+    &--references {
+      margin-block-start: var(--el-space-4);
+    }
   }
 
   &__caption {

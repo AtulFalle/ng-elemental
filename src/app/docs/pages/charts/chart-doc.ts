@@ -4,6 +4,7 @@ import {
   ElChart,
   type ElChartDatum,
   type ElChartPointEvent,
+  type ElChartReference,
   type ElChartSeries,
 } from '@ng-elemental/ui/charts/chart/chart';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
@@ -87,6 +88,80 @@ export class ChartDocPage {
   ];
 
   protected readonly firstHalf = this.invoices.slice(0, 6);
+
+  protected readonly recurring: ElChartDatum[] = [
+    { month: 'Jan', mrr: 32000 },
+    { month: 'Feb', mrr: 41000 },
+    { month: 'Mar', mrr: 38000 },
+    { month: 'Apr', mrr: 47000 },
+    { month: 'May', mrr: 52000 },
+    { month: 'Jun', mrr: 44000 },
+    { month: 'Jul', mrr: 58000 },
+    { month: 'Aug', mrr: 63000 },
+  ];
+
+  protected readonly recurringSeries: ElChartSeries[] = [
+    { key: 'mrr', label: 'Recurring revenue' },
+  ];
+
+  protected readonly revenueReferences: ElChartReference[] = [
+    { kind: 'line', label: 'Target €60k', value: 60000, color: 'warning' },
+    { kind: 'band', label: 'Expected range', from: 30000, to: 45000, color: 'success' },
+    { kind: 'marker', label: 'v2.0 released', at: 'Apr' },
+  ];
+
+  /** Sample data: errors per day in March 2026, with a four-day incident. */
+  protected readonly errorDays: ElChartDatum[] = Array.from({ length: 31 }, (_, i) => ({
+    day: new Date(2026, 2, i + 1),
+    errors: 40 + Math.round(18 * Math.sin(i / 3)) + (i >= 12 && i <= 15 ? 60 : 0),
+  }));
+
+  protected readonly errorSeries: ElChartSeries[] = [{ key: 'errors', label: 'Errors' }];
+
+  protected readonly incidentReferences: ElChartReference[] = [
+    {
+      kind: 'band',
+      axis: 'x',
+      label: 'Incident',
+      from: new Date(2026, 2, 13),
+      to: new Date(2026, 2, 16),
+      color: 'error',
+    },
+    { kind: 'marker', label: 'Release 4.2', at: new Date(2026, 2, 13) },
+    { kind: 'line', label: 'Alert at 100', value: 100, color: 'error', style: 'solid' },
+  ];
+
+  protected readonly incidentCode = `<el-chart
+  type="area"
+  label="Errors per day, March 2026"
+  [data]="errorDays"
+  [series]="[{ key: 'errors', label: 'Errors' }]"
+  xKey="day"
+  xLabel="Day"
+  xType="time"
+  [references]="[
+    { kind: 'band', axis: 'x', label: 'Incident', from: new Date(2026, 2, 13), to: new Date(2026, 2, 16), color: 'error' },
+    { kind: 'marker', label: 'Release 4.2', at: new Date(2026, 2, 13) },
+    { kind: 'line', label: 'Alert at 100', value: 100, color: 'error', style: 'solid' },
+  ]"
+/>`;
+
+  protected readonly referencesCode = `<el-chart
+  type="line"
+  curve="monotone"
+  label="Monthly recurring revenue, 2026"
+  [data]="recurring"
+  [series]="[{ key: 'mrr', label: 'Recurring revenue' }]"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+  [references]="[
+    { kind: 'line', label: 'Target €60k', value: 60000, color: 'warning' },
+    { kind: 'band', label: 'Expected range', from: 30000, to: 45000, color: 'success' },
+    { kind: 'marker', label: 'v2.0 released', at: 'Apr' },
+  ]"
+  showTable
+/>`;
 
   protected readonly signups: ElChartDatum[] = [
     { month: 'Jan', free: 320, team: 120, business: 40 },
@@ -726,6 +801,13 @@ ui/charts/chart/chart.scss`;
       default: 'null',
       description:
         'Formats the labels of the value axis: the y axis, or the bottom axis of horizontal bars. Defaults to the app locale, compact (12K) when the axis reaches 10,000.',
+    },
+    {
+      name: 'references',
+      type: 'ElChartReference[]',
+      default: '[]',
+      description:
+        "Lines ({ kind: 'line', label, value, axis?, color?, style? }), bands ({ kind: 'band', label, from, to, axis?, color? }) and event markers ({ kind: 'marker', label, at, color? }). axis is y (default), y2 or x; color is neutral (default), success, warning, error or info; style is dashed (default) or solid. Bands are drawn behind the series, lines and markers in front. Values on y and y2 widen the axis unless yMin or yMax is set.",
     },
     {
       name: 'legend',

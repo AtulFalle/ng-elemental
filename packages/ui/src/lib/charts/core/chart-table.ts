@@ -22,4 +22,9 @@ export class ElChartTable {
   /** One array of cell text per row. The first cell is the row header. */
   readonly rows = input.required<readonly (readonly string[])[]>();
   readonly visible = input(false);
+  /**
+   * Reference lines, bands and events the chart draws, one array of cells per
+   * reference: its label, what it is and where. Listed in a second table.
+   */
+  readonly references = input<readonly (readonly string[])[]>([]);
 }

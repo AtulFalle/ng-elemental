@@ -14,6 +14,7 @@ import {
   output,
   numberAttribute,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
@@ -128,6 +129,78 @@ export interface ElChartLegendEvent {
   readonly hidden: boolean;
 }
 
+/** Colour role of a reference: the text and outline colours of the theme. */
+export type ElChartReferenceColor = 'neutral' | 'success' | 'error' | 'warning' | 'info';
+
+/** Which axis a reference is measured on: `y` (the left axis), `y2` (the right axis) or `x` (the categories or dates). */
+export type ElChartReferenceAxis = 'x' | 'y' | 'y2';
+
+/** A line across the plot at one value: a target, a limit or a date. */
+export interface ElChartReferenceLine {
+  readonly kind: 'line';
+  /** Written next to the line, listed in the table and read with the chart's description. */
+  readonly label: string;
+  /** Defaults to `y`: a horizontal line at a value. With `x`, a vertical line at a category or date. */
+  readonly axis?: ElChartReferenceAxis;
+  /** A number on `y` or `y2`; a category, or a date on a time axis, on `x`. */
+  readonly value: number | string | Date;
+  /** Defaults to `neutral`. */
+  readonly color?: ElChartReferenceColor;
+  /** Defaults to `dashed`. */
+  readonly style?: 'solid' | 'dashed';
+}
+
+/** A shaded range between two values, such as an acceptable range. Drawn behind the series. */
+export interface ElChartReferenceBand {
+  readonly kind: 'band';
+  readonly label: string;
+  /** Defaults to `y`. With `x`, the band runs from one category or date to another. */
+  readonly axis?: ElChartReferenceAxis;
+  readonly from: number | string | Date;
+  readonly to: number | string | Date;
+  /** Defaults to `neutral`. */
+  readonly color?: ElChartReferenceColor;
+}
+
+/** An event at one category or date, such as a release, drawn as a line with its label on a tag. */
+export interface ElChartReferenceMarker {
+  readonly kind: 'marker';
+  readonly label: string;
+  /** The category, or the date on a time axis, the event happened at. */
+  readonly at: string | number | Date;
+  /** Defaults to `neutral`. */
+  readonly color?: ElChartReferenceColor;
+}
+
+/** A reference line, band or event marker. */
+export type ElChartReference =
+  | ElChartReferenceLine
+  | ElChartReferenceBand
+  | ElChartReferenceMarker;
+
+/** A reference placed on the plot, in plot pixels. */
+interface PlacedReference {
+  readonly id: number;
+  readonly kind: ElChartReference['kind'];
+  readonly color: ElChartReferenceColor;
+  readonly dashed: boolean;
+  /** `across`: a horizontal line or band; `down`: a vertical one. */
+  readonly direction: 'across' | 'down';
+  /** For a line or marker, its position; for a band, where it starts. */
+  readonly at: number;
+  /** For a band, where it ends; else equal to `at`. */
+  readonly end: number;
+}
+
+interface ReferenceLabel {
+  readonly id: number;
+  readonly text: string;
+  readonly color: ElChartReferenceColor;
+  readonly tag: boolean;
+  readonly left: number;
+  readonly top: number;
+}
+
 interface ResolvedSeries {
   readonly key: string;
   readonly label: string;
@@ -202,6 +275,8 @@ const LABEL_CHAR = 7;
 const LABEL_LINE = 16;
 /** Space between a bar's end and its outside label. */
 const LABEL_GAP = 4;
+/** Height of a reference label or tag. */
+const REFERENCE_LINE = 18;
 
 /**
  * Bar, line or area chart over categories or time, drawn in SVG. Series can
@@ -325,6 +400,14 @@ export class ElChart {
   readonly pointClick = output<ElChartPointEvent>();
   /** A legend item was pressed. */
   readonly legendClick = output<ElChartLegendEvent>();
+  /**
+   * Lines, bands and event markers drawn with the data: a target, an
+   * acceptable range, a release date. Bands sit behind the series, lines and
+   * markers in front. Values on `y` and `y2` widen the axis so they stay in
+   * view; ones outside a set `yMin` or `yMax` are left off the plot but stay
+   * in the table and the description.
+   */
+  readonly references = input<readonly ElChartReference[]>([]);
   /** Shows the legend when there are two or more series. */
   readonly legend = input(true, { transform: booleanAttribute });
   /** Horizontal grid lines at each y tick. */
@@ -603,7 +686,26 @@ export class ElChart {
         }
       });
     });
+    for (const v of this.referenceValues(axis === 'left' ? 'y' : 'y2')) {
+      if (!positiveOnly || v > 0) {
+        min = Math.min(min, v);
+        max = Math.max(max, v);
+      }
+    }
     return min === Infinity ? null : [min, max];
+  }
+
+  /** Numbers of the references on a value axis, so the axis widens to show them. */
+  private referenceValues(axis: 'y' | 'y2'): number[] {
+    return this.references().flatMap((ref) => {
+      if (ref.kind === 'marker' || (ref.axis ?? 'y') !== axis) {
+        return [];
+      }
+      const values = ref.kind === 'line' ? [ref.value] : [ref.from, ref.to];
+      return values.filter(
+        (v): v is number => typeof v === 'number' && Number.isFinite(v),
+      );
+    });
   }
 
   private readonly domain = computed<[number, number]>(() => {
@@ -744,15 +846,31 @@ export class ElChart {
       return bandScale(this.data().length, [0, width], 0.2, 0.1);
     }
     const times = this.times();
-    const domain = this.timeDomain();
-    if (!domain) {
+    const layout = this.timeLayout();
+    if (!layout) {
       return times.map(() => ({ start: 0, width: 0, centre: 0 }));
     }
+    const { x, slot, pad } = layout;
+    let previous = pad;
+    return times.map((t) => {
+      const centre = Number.isFinite(t) ? x(t) : previous;
+      previous = centre;
+      return { start: centre - slot / 2, width: slot, centre };
+    });
+  });
+
+  /** On a time axis: where a timestamp sits in plot pixels, and how wide a row's band is. */
+  private readonly timeLayout = computed(() => {
+    const domain = this.timeDomain();
+    if (!this.isTime() || !domain) {
+      return null;
+    }
+    const width = this.width();
     const [t0, t1] = domain;
     const span = t1 - t0;
     let gap = span || 1;
     let last = NaN;
-    for (const t of times) {
+    for (const t of this.times()) {
       if (Number.isFinite(t)) {
         if (Number.isFinite(last) && t > last) {
           gap = Math.min(gap, t - last);
@@ -761,18 +879,12 @@ export class ElChart {
       }
     }
     const share = span ? gap / span : 1;
-    const pad =
-      this.hasBars() ? Math.min(MAX_BAR, (width * share) / 2) : 0;
+    const pad = this.hasBars() ? Math.min(MAX_BAR, (width * share) / 2) : 0;
     const x = span
       ? linearScale([t0, t1], [pad, width - pad])
       : () => width / 2;
     const slot = Math.max(1, (width - pad * 2) * share * 0.8);
-    let previous = pad;
-    return times.map((t) => {
-      const centre = Number.isFinite(t) ? x(t) : previous;
-      previous = centre;
-      return { start: centre - slot / 2, width: slot, centre };
-    });
+    return { x, slot, pad, t0, t1 };
   });
 
   /** Centre of each row in plot pixels, for finding the point under the pointer. */
@@ -1216,6 +1328,323 @@ export class ElChart {
     return placed;
   });
 
+  /** Distance between neighbouring rows on the category axis, in pixels. */
+  private categoryStep(): number {
+    const bands = this.bands();
+    const length = this.horizontal() ? this.height() : this.width();
+    return bands.length > 1 ? bands[1].centre - bands[0].centre : length;
+  }
+
+  /**
+   * Where a value of the category axis sits along it, in pixels, or null when
+   * it is not on the axis. `start` and `end` give the edges of a category's
+   * slot, so a band covers whole categories.
+   */
+  private categoryPosition(
+    value: unknown,
+    edge: 'centre' | 'start' | 'end' = 'centre',
+  ): number | null {
+    const layout = this.timeLayout();
+    if (layout) {
+      const t = toTime(value);
+      return Number.isFinite(t) && t >= layout.t0 && t <= layout.t1 ? layout.x(t) : null;
+    }
+    if (this.isTime()) {
+      return null;
+    }
+    const key = this.xKey();
+    const text = String(value ?? '');
+    const i = this.data().findIndex((row) => String(row[key] ?? '') === text);
+    const band = this.bands()[i];
+    if (!band) {
+      return null;
+    }
+    const length = this.horizontal() ? this.height() : this.width();
+    const half = this.categoryStep() / 2;
+    if (edge === 'start') {
+      return Math.max(0, band.centre - half);
+    }
+    if (edge === 'end') {
+      return Math.min(length, band.centre + half);
+    }
+    return band.centre;
+  }
+
+  /** The value axis a reference uses, or null when that axis is not drawn. */
+  private referenceScale(axis: 'y' | 'y2') {
+    if (axis === 'y2') {
+      return this.dual() && !this.horizontal()
+        ? { scale: this.y2(), domain: this.domain2() }
+        : null;
+    }
+    return { scale: this.y(), domain: this.domain() };
+  }
+
+  /** References in plot pixels. Ones whose values are not on the plot are left out. */
+  protected readonly placedReferences = computed<PlacedReference[]>(() => {
+    if (this.empty()) {
+      return [];
+    }
+    const horizontal = this.horizontal();
+    const log = this.log();
+    const placed: PlacedReference[] = [];
+    this.references().forEach((ref, id) => {
+      const color = ref.color ?? 'neutral';
+      const onCategories = ref.kind === 'marker' || ref.axis === 'x';
+      // Category references run down a vertical chart; value references across it.
+      const direction = onCategories !== horizontal ? 'down' : 'across';
+      const base = { id, kind: ref.kind, color, direction } as const;
+      if (onCategories) {
+        if (ref.kind === 'band') {
+          const a = this.categoryPosition(ref.from, 'start');
+          const b = this.categoryPosition(ref.to, 'end');
+          if (a !== null && b !== null) {
+            placed.push({ ...base, dashed: false, at: Math.min(a, b), end: Math.max(a, b) });
+          }
+          return;
+        }
+        const at = this.categoryPosition(ref.kind === 'marker' ? ref.at : ref.value);
+        if (at !== null) {
+          const dashed = ref.kind === 'line' && ref.style !== 'solid';
+          placed.push({ ...base, dashed, at, end: at });
+        }
+        return;
+      }
+      const axis = ref.axis === 'y2' ? 'y2' : 'y';
+      const value = this.referenceScale(axis);
+      if (!value) {
+        return;
+      }
+      const [lo, hi] = value.domain;
+      const usable = (v: unknown): v is number =>
+        typeof v === 'number' && Number.isFinite(v) && !(log && axis === 'y' && v <= 0);
+      if (ref.kind === 'line') {
+        if (usable(ref.value) && ref.value >= lo && ref.value <= hi) {
+          const at = value.scale(ref.value);
+          placed.push({ ...base, dashed: ref.style !== 'solid', at, end: at });
+        }
+        return;
+      }
+      if (ref.kind === 'band' && usable(ref.from) && usable(ref.to)) {
+        const from = Math.max(lo, Math.min(ref.from, ref.to));
+        const to = Math.min(hi, Math.max(ref.from, ref.to));
+        if (from < to) {
+          const a = value.scale(from);
+          const b = value.scale(to);
+          placed.push({ ...base, dashed: false, at: Math.min(a, b), end: Math.max(a, b) });
+        }
+      }
+    });
+    return placed;
+  });
+
+  /**
+   * Boxes the drawn data covers, in plot pixels: bars, and points along each
+   * line or area top. Reference labels avoid them so they never hide data.
+   */
+  private readonly dataBoxes = computed<[number, number, number, number][]>(() => {
+    if (!this.references().length || this.empty()) {
+      return [];
+    }
+    const horizontal = this.horizontal();
+    const bands = this.bands();
+    const count = this.data().length;
+    const boxes: [number, number, number, number][] = [];
+    const dot = (x: number, y: number) => boxes.push([x - 3, y - 3, x + 3, y + 3]);
+    this.resolvedSeries().forEach((s, si) => {
+      const y = this.scaleOf(si);
+      const base = this.baseOf(si);
+      let previous: { x: number; y: number } | null = null;
+      for (let i = 0; i < count; i++) {
+        const v = this.topValue(i, si);
+        if (v === null) {
+          previous = null;
+          continue;
+        }
+        if (s.type === 'bar') {
+          const { start, size } = this.barSlot(bands[i], si);
+          const span = s.stacked ? this.stacks()?.[i]?.[si] : null;
+          const a = span ? y(span[0]) : base;
+          const b = y(v);
+          const lo = Math.min(a, b);
+          const hi = Math.max(a, b);
+          boxes.push(horizontal ? [lo, start, hi, start + size] : [start, lo, start + size, hi]);
+          continue;
+        }
+        const point = { x: bands[i].centre, y: y(v) };
+        if (previous) {
+          // Points along the segment, so a label never sits across the line.
+          const steps = Math.max(1, Math.ceil(Math.abs(point.x - previous.x) / 8));
+          for (let k = 1; k < steps; k++) {
+            const t = k / steps;
+            dot(previous.x + (point.x - previous.x) * t, previous.y + (point.y - previous.y) * t);
+          }
+        }
+        dot(point.x, point.y);
+        previous = point;
+      }
+    });
+    return boxes;
+  });
+
+  /** Measured width of each reference label in pixels, by reference index. */
+  private readonly referenceWidths = signal<Readonly<Record<number, number>>>({});
+
+  /** Bands, drawn behind the series. */
+  protected readonly referenceBands = computed(() =>
+    this.placedReferences().filter((ref) => ref.kind === 'band'),
+  );
+
+  /** Lines and markers, drawn in front of the series. */
+  protected readonly referenceLines = computed(() =>
+    this.placedReferences().filter((ref) => ref.kind !== 'band'),
+  );
+
+  /**
+   * Labels of the references, kept inside the plot: at the end of a line
+   * across, at the top beside a line down, on a tag for an event. A label
+   * that would cover another moves to the other side of its line, or down.
+   */
+  protected readonly referenceLabels = computed<ReferenceLabel[]>(() => {
+    const width = this.width();
+    const height = this.height();
+    const refs = this.references();
+    const measured = this.referenceWidths();
+    const labels: ReferenceLabel[] = [];
+    const boxes: [number, number, number, number][] = [];
+    const overlaps = (box: [number, number, number, number], others: [number, number, number, number][]) =>
+      others.some((o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1]);
+    const data = this.dataBoxes();
+    const clashes = (box: [number, number, number, number]) => overlaps(box, boxes);
+    const coversData = (box: [number, number, number, number]) => overlaps(box, data);
+    const clampTop = (top: number) => Math.min(Math.max(0, top), height - REFERENCE_LINE);
+    // Event tags are placed first, then lines, then bands, which have the most room.
+    const rank = { marker: 0, line: 1, band: 2 } as const;
+    const order = [...this.placedReferences()].sort((a, b) => rank[a.kind] - rank[b.kind]);
+    for (const ref of order) {
+      const text = refs[ref.id]?.label ?? '';
+      if (!text) {
+        continue;
+      }
+      const tag = ref.kind === 'marker';
+      // The rendered width once measured; an estimate generous for any font before that.
+      const textWidth = measured[ref.id] ?? text.length * LABEL_CHAR + (tag ? 16 : 8);
+      const fit = (left: number) => Math.min(Math.max(0, left), Math.max(0, width - textWidth));
+      const tries: { left: number; top: number }[] = [];
+      if (ref.direction === 'across') {
+        // At the end of the line first, then at its start.
+        for (const left of [fit(width - textWidth - LABEL_GAP), fit(LABEL_GAP)]) {
+          if (ref.kind === 'band' && ref.end - ref.at >= REFERENCE_LINE) {
+            tries.push({ left, top: (ref.at + ref.end - REFERENCE_LINE) / 2 });
+          }
+          if (tag) {
+            tries.push({ left, top: clampTop(ref.at - REFERENCE_LINE / 2) });
+          }
+          tries.push(
+            { left, top: ref.at - REFERENCE_LINE - 2 },
+            { left, top: ref.end + 2 },
+          );
+        }
+      } else {
+        const tops: number[] = [];
+        for (let top = 0; top + REFERENCE_LINE <= height; top += REFERENCE_LINE + 4) {
+          tops.push(top);
+        }
+        let lefts: number[];
+        if (tag) {
+          lefts = [fit(ref.at - textWidth / 2)];
+        } else if (ref.kind === 'band' && ref.end - ref.at >= textWidth) {
+          lefts = [fit((ref.at + ref.end - textWidth) / 2)];
+        } else {
+          const after = ref.end + LABEL_GAP;
+          const before = ref.at - LABEL_GAP - textWidth;
+          lefts = after + textWidth <= width ? [after, fit(before)] : [fit(before), fit(after)];
+        }
+        for (const top of tops) {
+          for (const left of lefts) {
+            tries.push({ left, top });
+          }
+        }
+      }
+      const inside = tries.filter((t) => t.top >= 0 && t.top + REFERENCE_LINE <= height);
+      const boxOf = (t: { left: number; top: number }): [number, number, number, number] => [
+        t.left,
+        t.top,
+        t.left + textWidth,
+        t.top + REFERENCE_LINE,
+      ];
+      // Clear of other labels and of the data; else clear of labels; else the first place.
+      const chosen =
+        inside.find((t) => !clashes(boxOf(t)) && !coversData(boxOf(t))) ??
+        inside.find((t) => !clashes(boxOf(t))) ??
+        inside[0] ??
+        { left: tries[0].left, top: clampTop(tries[0].top) };
+      boxes.push([chosen.left, chosen.top, chosen.left + textWidth, chosen.top + REFERENCE_LINE]);
+      labels.push({
+        id: ref.id,
+        text,
+        color: ref.color,
+        tag,
+        left: (chosen.left / width) * 100,
+        top: chosen.top,
+      });
+    }
+    // In reference order, so the labels read in the same order as the table.
+    return labels.sort((a, b) => a.id - b.id);
+  });
+
+  /** A reference value in words: a formatted number, a category or a date. */
+  private referenceValueText(value: unknown, axis: ElChartReferenceAxis): string {
+    if (axis === 'x') {
+      if (this.isTime()) {
+        const t = toTime(value);
+        return Number.isFinite(t) ? this.dateFormat()(new Date(t)) : String(value ?? '');
+      }
+      return String(value ?? '');
+    }
+    if (typeof value !== 'number') {
+      return String(value ?? '');
+    }
+    if (axis === 'y2') {
+      const format = this.y2Format();
+      return format ? format(value) : this.numberFormat().format(value);
+    }
+    return this.expandedAxis('left')
+      ? this.percentFormat().format(value)
+      : this.formatValue()(value);
+  }
+
+  /** Each reference as table cells: its label, what it is and where. */
+  protected readonly referenceRows = computed(() =>
+    this.references().map((ref) => {
+      if (ref.kind === 'marker') {
+        return [ref.label, 'Event', this.referenceValueText(ref.at, 'x')];
+      }
+      const axis = ref.axis ?? 'y';
+      const side = axis === 'y2' && this.dual() ? ' (right axis)' : '';
+      if (ref.kind === 'band') {
+        const from = this.referenceValueText(ref.from, axis);
+        const to = this.referenceValueText(ref.to, axis);
+        return [ref.label, 'Band', `${from} to ${to}${side}`];
+      }
+      return [ref.label, 'Line', `${this.referenceValueText(ref.value, axis)}${side}`];
+    }),
+  );
+
+  /** The references in one sentence each, read with the chart's description. */
+  protected readonly referenceDescription = computed(() => {
+    const rows = this.referenceRows();
+    if (!rows.length) {
+      return '';
+    }
+    const items = rows.map(([label, kind, where]) =>
+      kind === 'Band'
+        ? `${label}, band from ${where}`
+        : `${label}, ${kind === 'Event' ? 'event' : 'line'} at ${where}`,
+    );
+    return `References: ${items.join('; ')}.`;
+  });
+
   protected readonly activeBand = computed(() => {
     const i = this.active();
     return i === null ? null : (this.bands()[i] ?? null);
@@ -1437,6 +1866,11 @@ export class ElChart {
       this.labelTexts();
       this.measureLabels();
     });
+    // Place reference labels again with their real widths, which depend on the font.
+    afterRenderEffect(() => {
+      const labels = this.referenceLabels();
+      this.measureReferenceLabels(labels);
+    });
   }
 
   private measure(): void {
@@ -1464,6 +1898,27 @@ export class ElChart {
     const step = tickLabelStep(axis.children.length, axis.clientWidth, widest);
     if (step !== this.xLabelStep()) {
       this.xLabelStep.set(step);
+    }
+  }
+
+  private measureReferenceLabels(labels: readonly ReferenceLabel[]): void {
+    const plot = this.plotRef()?.nativeElement;
+    if (!plot || !labels.length) {
+      return;
+    }
+    const elements = plot.querySelectorAll<HTMLElement>('.el-chart__reference-label');
+    const known = untracked(this.referenceWidths);
+    const next: Record<number, number> = { ...known };
+    let changed = false;
+    labels.forEach((label, i) => {
+      const width = elements[i]?.offsetWidth ?? 0;
+      if (width > 0 && Math.abs((known[label.id] ?? 0) - width) > 1) {
+        next[label.id] = width;
+        changed = true;
+      }
+    });
+    if (changed) {
+      this.referenceWidths.set(next);
     }
   }
 
