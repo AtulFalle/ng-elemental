@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   ElChart,
@@ -7,6 +7,12 @@ import {
   type ElChartReference,
   type ElChartSeries,
 } from '@ng-elemental/ui/charts/chart/chart';
+import { ElChartBrush } from '@ng-elemental/ui/charts/chart/chart-brush';
+import type { ElChartRange } from '@ng-elemental/ui/charts/core/scale';
+import {
+  ElSegmentedButton,
+  ElSegmentedButtonItem,
+} from '@ng-elemental/ui/segmented-button/segmented-button';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../../nav';
 import { CodeBlock } from '../../ui/code-block';
@@ -38,6 +44,9 @@ const euroShortFormat = new Intl.NumberFormat('en-GB', {
   imports: [
     RouterLink,
     ElChart,
+    ElChartBrush,
+    ElSegmentedButton,
+    ElSegmentedButtonItem,
     ElTabs,
     ElTab,
     ElTabContent,
@@ -88,6 +97,73 @@ export class ChartDocPage {
   ];
 
   protected readonly firstHalf = this.invoices.slice(0, 6);
+
+  /** Sample data: 90 days of active users, 1 January to 31 March 2026. */
+  protected readonly activeDays: ElChartDatum[] = Array.from({ length: 90 }, (_, i) => ({
+    day: new Date(2026, 0, 1 + i),
+    users: Math.round(48 + 14 * Math.sin(i / 6) + 8 * Math.sin(i / 2.3) + i / 6),
+  }));
+
+  protected readonly usersSeries: ElChartSeries[] = [{ key: 'users', label: 'Active users' }];
+
+  protected readonly usersRange = signal<ElChartRange | null>(null);
+
+  private lastDays(days: number): ElChartRange {
+    return { from: new Date(2026, 2, 31 - days + 1), to: new Date(2026, 2, 31) };
+  }
+
+  /** The period button that matches the range, or none after a zoom or a drag of the brush. */
+  protected readonly period = computed(() => {
+    const range = this.usersRange();
+    if (!range) {
+      return '90';
+    }
+    for (const days of [7, 30]) {
+      const last = this.lastDays(days);
+      if (+range.from === +last.from && +range.to === +last.to) {
+        return String(days);
+      }
+    }
+    return '';
+  });
+
+  protected choosePeriod(value: string): void {
+    this.usersRange.set(value === '90' ? null : this.lastDays(Number(value)));
+  }
+
+  protected readonly zoomCode = `<el-segmented-button
+  size="sm"
+  ariaLabel="Period"
+  [value]="period()"
+  (valueChange)="choosePeriod($event)"
+>
+  <el-segmented-button-item value="7">7 days</el-segmented-button-item>
+  <el-segmented-button-item value="30">30 days</el-segmented-button-item>
+  <el-segmented-button-item value="90">90 days</el-segmented-button-item>
+</el-segmented-button>
+
+<el-chart
+  type="area"
+  label="Active users per day"
+  [data]="days"
+  [series]="[{ key: 'users', label: 'Active users' }]"
+  xKey="day"
+  xLabel="Day"
+  xType="time"
+  zoom
+  [(range)]="range"
+/>
+<el-chart-brush
+  label="days shown"
+  [data]="days"
+  xKey="day"
+  valueKey="users"
+  xType="time"
+  [(range)]="range"
+/>
+
+// range = signal<ElChartRange | null>(null);
+// choosePeriod(days) sets { from: <first day>, to: <31 March> }, or null for all 90.`;
 
   protected readonly recurring: ElChartDatum[] = [
     { month: 'Jan', mrr: 32000 },
@@ -145,6 +221,18 @@ export class ChartDocPage {
     { kind: 'line', label: 'Alert at 100', value: 100, color: 'error', style: 'solid' },
   ]"
 />`;
+
+  protected readonly brushProps: PropDefinition[] = [
+    { name: 'label', type: 'string', default: 'required', description: 'What the range is of. Names the group; the thumbs are "Start of …" and "End of …".' },
+    { name: 'data', type: 'ElChartDatum[]', default: 'required', description: 'The same rows as the chart.' },
+    { name: 'xKey', type: 'string', default: 'required', description: 'Field that holds the category or date.' },
+    { name: 'valueKey', type: 'string', default: 'required', description: 'Field drawn in the overview, usually the main series.' },
+    { name: 'xType', type: "'category' | 'time'", default: "'category'", description: 'time when xKey holds dates, as on the chart.' },
+    { name: 'xFormat', type: '(value: Date) => string | null', default: 'null', description: 'Formats the dates under the thumbs and in aria-valuetext. Defaults to the app locale.' },
+    { name: 'range', type: 'ElChartRange | null (model)', default: 'null', description: 'The window, shared with the chart through [(range)] on both.' },
+    { name: 'height', type: 'number', default: '48', description: 'Height of the overview in pixels.' },
+    { name: 'color', type: 'string', default: "''", description: 'Colour of the overview line. Defaults to --el-color-chart-1.' },
+  ];
 
   protected readonly referencesCode = `<el-chart
   type="line"
@@ -481,7 +569,10 @@ ui/charts/core/chart-table.html
 ui/charts/core/chart-table.scss
 ui/charts/chart/chart.ts
 ui/charts/chart/chart.html
-ui/charts/chart/chart.scss`;
+ui/charts/chart/chart.scss
+ui/charts/chart/chart-brush.ts
+ui/charts/chart/chart-brush.html
+ui/charts/chart/chart-brush.scss`;
 
   protected readonly importSnippet = `import { ElChart, type ElChartDatum } from './ui/charts/chart/chart';`;
 
@@ -801,6 +892,20 @@ ui/charts/chart/chart.scss`;
       default: 'null',
       description:
         'Formats the labels of the value axis: the y axis, or the bottom axis of horizontal bars. Defaults to the app locale, compact (12K) when the axis reaches 10,000.',
+    },
+    {
+      name: 'range',
+      type: 'ElChartRange | null (model)',
+      default: 'null',
+      description:
+        'The part of the x axis on screen, { from, to }, both ends included: dates or timestamps on a time axis, row indexes on a category axis. null shows every row. Zooming, panning and el-chart-brush change it; bind it with [(range)]. The y axes rescale to the rows on screen, and the table lists those rows.',
+    },
+    {
+      name: 'zoom',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Zoom out, Zoom in and Reset zoom buttons above the plot; + and - on the focused plot; Ctrl or ⌘ with the wheel, or a trackpad pinch; a two-finger pinch on touch screens; a drag to pan; a double-click to reset. When zoomed in, the arrow keys move the view past the edge. Vertical charts only.',
     },
     {
       name: 'references',

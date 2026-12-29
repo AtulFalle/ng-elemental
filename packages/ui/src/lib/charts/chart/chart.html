@@ -7,6 +7,35 @@
   (itemToggle)="onLegendToggle($event)"
   (itemHover)="onLegendHover($event)"
 />
+} @if (zoom() && !horizontal() && data().length > 2) {
+<div class="el-chart__zoom" role="group" [attr.aria-label]="'Zoom ' + label()">
+  <button
+    type="button"
+    class="el-chart__zoom-button"
+    aria-label="Zoom out"
+    [disabled]="!zoomed()"
+    (click)="zoomBy(2)"
+  >
+    <span aria-hidden="true">−</span>
+  </button>
+  <button
+    type="button"
+    class="el-chart__zoom-button"
+    aria-label="Zoom in"
+    [disabled]="!canZoomIn()"
+    (click)="zoomBy(0.5)"
+  >
+    <span aria-hidden="true">+</span>
+  </button>
+  <button
+    type="button"
+    class="el-chart__zoom-button el-chart__zoom-button--text"
+    [disabled]="!zoomed()"
+    (click)="resetZoom()"
+  >
+    Reset zoom
+  </button>
+</div>
 } @if (empty()) {
 <div class="el-chart__empty">{{ emptyText() }}</div>
 } @else {
@@ -46,9 +75,13 @@
     role="group"
     [attr.aria-label]="label()"
     [attr.aria-describedby]="referenceDescription() ? hintId + ' ' + hintId + '-references' : hintId"
-    (pointerdown)="onPointer($event)"
-    (pointermove)="onPointer($event)"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
     (pointerleave)="onPointerLeave($event)"
+    (wheel)="onWheel($event)"
+    (dblclick)="onDoubleClick()"
     (click)="onClick($event)"
     (focus)="onFocus()"
     (blur)="onBlur()"
@@ -346,7 +379,9 @@
 } @else {
 <span class="el-chart__sr-only" [id]="hintId"
   >Left and right arrow keys move between points, up and down between series.
-  Home and End go to the first and last. Enter chooses the point.</span
+  Home and End go to the first and last. Enter chooses the point.@if (zoom()) {
+  Plus and minus zoom in and out; when zoomed in, the arrow keys move the
+  view past the edge.}</span
 >
 }
 @if (referenceDescription()) {

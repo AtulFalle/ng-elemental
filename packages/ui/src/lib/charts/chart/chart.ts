@@ -27,6 +27,7 @@ import {
   barPath,
   barPathH,
   chartColor,
+  indexRange,
   linearScale,
   linePath,
   logDomain,
@@ -36,6 +37,8 @@ import {
   niceDomain,
   placeLabels,
   niceTicks,
+  panIndexes,
+  rangeIndexes,
   stackExtent,
   stackValues,
   tickCountFor,
@@ -43,7 +46,9 @@ import {
   timeTicks,
   toTime,
   valueExtent,
+  zoomIndexes,
   type ElChartBand,
+  type ElChartRange,
   type ElChartCurve,
   type ElChartStackSpan,
   type ElChartGaps,
@@ -51,7 +56,7 @@ import {
   type ElChartTimeUnit,
 } from '../core/scale';
 
-export type { ElChartCurve, ElChartGaps } from '../core/scale';
+export type { ElChartCurve, ElChartGaps, ElChartRange } from '../core/scale';
 
 /**
  * One row of chart data: the category under `xKey` (or, with `xType="time"`,
@@ -295,6 +300,7 @@ const REFERENCE_LINE = 18;
     '[class.el-chart--line]': 'type() === "line"',
     '[class.el-chart--area]': 'type() === "area"',
     '[class.el-chart--horizontal]': 'horizontal()',
+    '[class.el-chart--zoom]': 'zoom() && !horizontal()',
     '[style.--el-chart-height.px]': 'height()',
   },
 })
@@ -408,6 +414,19 @@ export class ElChart {
    * in the table and the description.
    */
   readonly references = input<readonly ElChartReference[]>([]);
+  /**
+   * The part of the x axis on screen: dates or timestamps on a time axis, row
+   * indexes on a category axis, both ends included. Null shows every row. Set
+   * it from a select ("Last 7 days"), bind it with `[(range)]`, or share it
+   * with an `el-chart-brush`. Zooming and panning change it.
+   */
+  readonly range = model<ElChartRange | null>(null);
+  /**
+   * Lets people zoom and pan the x axis: buttons above the plot, the + and -
+   * keys, Ctrl or ⌘ with the wheel, a pinch, a drag to pan, and a double-click
+   * to reset. When zoomed, the arrow keys pan past the edge.
+   */
+  readonly zoom = input(false, { transform: booleanAttribute });
   /** Shows the legend when there are two or more series. */
   readonly legend = input(true, { transform: booleanAttribute });
   /** Horizontal grid lines at each y tick. */
@@ -531,6 +550,32 @@ export class ElChart {
 
   protected readonly isTime = computed(() => this.xType() === 'time');
 
+  /** Timestamps of every row with `xType="time"`, else null. */
+  private readonly allTimes = computed(() =>
+    this.isTime() ? this.data().map((row) => toTime(row[this.xKey()])) : null,
+  );
+
+  /** First and last row on screen, from `range`. */
+  protected readonly view = computed(() =>
+    rangeIndexes(this.range(), this.data().length, this.allTimes()),
+  );
+
+  /** True when `range` leaves some rows off screen. */
+  protected readonly zoomed = computed(() => {
+    const [a, b] = this.view();
+    return a > 0 || b < this.data().length - 1;
+  });
+
+  /** The rows on screen. */
+  private readonly rows = computed(() => {
+    const data = this.data();
+    if (!this.zoomed()) {
+      return data;
+    }
+    const [a, b] = this.view();
+    return data.slice(a, b + 1);
+  });
+
   /** Bars running along the x axis, with the categories down the side. Every series must be a bar on the left axis. */
   protected readonly horizontal = computed(
     () =>
@@ -557,7 +602,7 @@ export class ElChart {
 
   /** Timestamps of the rows with `xType="time"`, else empty. */
   private readonly times = computed(() =>
-    this.isTime() ? this.data().map((row) => toTime(row[this.xKey()])) : [],
+    this.isTime() ? this.rows().map((row) => toTime(row[this.xKey()])) : [],
   );
 
   private readonly timeDomain = computed<[number, number] | null>(() => {
@@ -591,10 +636,10 @@ export class ElChart {
         Number.isFinite(t) ? format(new Date(t)) : '',
       );
     }
-    return this.data().map((row) => String(row[this.xKey()] ?? ''));
+    return this.rows().map((row) => String(row[this.xKey()] ?? ''));
   });
 
-  protected readonly empty = computed(() => this.data().length === 0);
+  protected readonly empty = computed(() => this.rows().length === 0);
 
   private readonly numberFormat = computed(
     () => new Intl.NumberFormat(this.locale),
@@ -634,7 +679,7 @@ export class ElChart {
     if (!series.some((s) => s.stacked)) {
       return null;
     }
-    const rows = this.data();
+    const rows = this.rows();
     const matrix: (ElChartStackSpan | null)[][] = rows.map(() =>
       series.map(() => null),
     );
@@ -675,7 +720,7 @@ export class ElChart {
       if (s.axis !== axis) {
         return;
       }
-      this.data().forEach((row, i) => {
+      this.rows().forEach((row, i) => {
         const span = s.stacked ? stacks?.[i][si] : null;
         const values = span ? span : [this.value(row, s.key)];
         for (const v of values) {
@@ -840,10 +885,10 @@ export class ElChart {
   protected readonly bands = computed<ElChartBand[]>(() => {
     const width = this.width();
     if (this.horizontal()) {
-      return bandScale(this.data().length, [0, this.height()], 0.2, 0.1);
+      return bandScale(this.rows().length, [0, this.height()], 0.2, 0.1);
     }
     if (!this.isTime()) {
-      return bandScale(this.data().length, [0, width], 0.2, 0.1);
+      return bandScale(this.rows().length, [0, width], 0.2, 0.1);
     }
     const times = this.times();
     const layout = this.timeLayout();
@@ -1007,7 +1052,7 @@ export class ElChart {
 
   protected readonly marks = computed<Mark[]>(() => {
     const series = this.resolvedSeries();
-    const rows = this.data();
+    const rows = this.rows();
     const bands = this.bands();
     const stacks = this.stacks();
     const curve = this.curve();
@@ -1162,7 +1207,7 @@ export class ElChart {
     const stacks = this.stacks();
     const custom = this.valueLabelFormat();
     const items: ValueLabelItem[] = [];
-    this.data().forEach((row, i) => {
+    this.rows().forEach((row, i) => {
       // Stacks of bars get their total past the end, per axis.
       const totals = new Map<ElChartAxis, { si: number; total: number; up: number; down: number }>();
       series.forEach((s, si) => {
@@ -1354,7 +1399,7 @@ export class ElChart {
     }
     const key = this.xKey();
     const text = String(value ?? '');
-    const i = this.data().findIndex((row) => String(row[key] ?? '') === text);
+    const i = this.rows().findIndex((row) => String(row[key] ?? '') === text);
     const band = this.bands()[i];
     if (!band) {
       return null;
@@ -1448,7 +1493,7 @@ export class ElChart {
     }
     const horizontal = this.horizontal();
     const bands = this.bands();
-    const count = this.data().length;
+    const count = this.rows().length;
     const boxes: [number, number, number, number][] = [];
     const dot = (x: number, y: number) => boxes.push([x - 3, y - 3, x + 3, y + 3]);
     this.resolvedSeries().forEach((s, si) => {
@@ -1659,7 +1704,7 @@ export class ElChart {
     if (s.stacked) {
       return this.stacks()?.[i]?.[si]?.[1] ?? null;
     }
-    const row = this.data()[i];
+    const row = this.rows()[i];
     const v = row ? this.value(row, s.key) : null;
     // A log axis has no place for zero or less.
     return v !== null && this.log() && s.axis === 'left' && v <= 0 ? null : v;
@@ -1686,7 +1731,7 @@ export class ElChart {
       return [];
     }
     const bands = this.bands();
-    const count = this.data().length;
+    const count = this.rows().length;
     return this.resolvedSeries().flatMap((s, si) => {
       const dots: Dot[] = [];
       if (s.type === 'bar') {
@@ -1714,7 +1759,7 @@ export class ElChart {
     }
     const bands = this.bands();
     const width = this.width();
-    const count = this.data().length;
+    const count = this.rows().length;
     const candidates: ElChartLabelCandidate[] = [];
     this.resolvedSeries().forEach((s, si) => {
       if (s.type === 'bar') {
@@ -1748,7 +1793,7 @@ export class ElChart {
 
   /** A point's label: the value, or its share with `stacked="expand"`. */
   private pointText(i: number, si: number): string {
-    const row = this.data()[i];
+    const row = this.rows()[i];
     const v = this.value(row, this.resolvedSeries()[si].key);
     if (v === null) {
       return '';
@@ -1769,7 +1814,7 @@ export class ElChart {
 
   protected readonly tooltipRows = computed<ElChartTooltipRow[]>(() => {
     const i = this.active();
-    if (i === null || !this.data()[i]) {
+    if (i === null || !this.rows()[i]) {
       return [];
     }
     return this.rowValues(i, true).map((value, si) => ({
@@ -1821,12 +1866,12 @@ export class ElChart {
   ]);
 
   protected readonly tableRows = computed(() =>
-    this.data().map((_, i) => [this.categories()[i], ...this.rowValues(i)]),
+    this.rows().map((_, i) => [this.categories()[i], ...this.rowValues(i)]),
   );
 
   /** Each series' value at row `i`, formatted. With `withShare` and 100 % stacks, the share follows in brackets. */
   private rowValues(i: number, withShare = false): string[] {
-    const row = this.data()[i];
+    const row = this.rows()[i];
     return this.resolvedSeries().map((s, si) => {
       const v = this.value(row, s.key);
       if (v === null) {
@@ -1926,11 +1971,179 @@ export class ElChart {
     return getComputedStyle(element).direction === 'rtl';
   }
 
+  /** Shows rows `start` to `end`, writing them back to `range`. */
+  private setView([start, end]: readonly [number, number]): void {
+    const [a, b] = this.view();
+    if (start === a && end === b) {
+      return;
+    }
+    const count = this.data().length;
+    this.range.set(indexRange(start, end, count, this.allTimes()));
+    const active = this.active();
+    if (active !== null) {
+      // Keep the same row active when it is still on screen.
+      const row = a + active;
+      this.active.set(Math.min(end - start, Math.max(0, row - start)));
+    }
+    this.announceView();
+  }
+
+  /** Zooms by `factor` (below 1 zooms in) around a point `anchor` of the way across the plot. */
+  protected zoomBy(factor: number, anchor?: number): void {
+    const count = this.data().length;
+    if (count < 3) {
+      return;
+    }
+    const [a, b] = this.view();
+    const active = this.active();
+    const at =
+      anchor ?? (active === null || b === a ? 0.5 : active / (b - a));
+    this.setView(zoomIndexes([a, b], count, factor, at));
+  }
+
+  /** Shows every row again. */
+  protected resetZoom(): void {
+    if (this.zoomed()) {
+      this.range.set(null);
+      this.announceView();
+    }
+  }
+
+  /** True when the view can get narrower. */
+  protected readonly canZoomIn = computed(() => {
+    const [a, b] = this.view();
+    return b - a > 1;
+  });
+
+  private announceView(): void {
+    const [a, b] = this.view();
+    const count = this.data().length;
+    const names = this.categories();
+    this.announcement.set(
+      this.zoomed()
+        ? `Showing ${names[0]} to ${names[names.length - 1]}, ${b - a + 1} of ${count}`
+        : `Showing all ${count}`,
+    );
+  }
+
+  /** Pointers down on the plot, for dragging to pan and pinching to zoom. */
+  private readonly pointers = new Map<number, { x: number; y: number }>();
+  private drag: {
+    x: number;
+    view: [number, number];
+    moved: boolean;
+    distance: number;
+    anchor: number;
+  } | null = null;
+  /** Set after a drag, so the click that ends it does not pick a point. */
+  private dragged = false;
+
+  /** Position of the pointer across the plot, from 0 at the start to 1 at the end. */
+  private fraction(event: { clientX: number }, plot: HTMLElement): number {
+    const rect = plot.getBoundingClientRect();
+    const across = (event.clientX - rect.left) / (rect.width || 1);
+    const at = this.isRtl(plot) ? 1 - across : across;
+    return Math.min(1, Math.max(0, at));
+  }
+
+  protected onPointerDown(event: PointerEvent): void {
+    this.dragged = false;
+    if (this.zoom() && !this.horizontal() && (event.pointerType !== 'mouse' || event.button === 0)) {
+      const plot = event.currentTarget as HTMLElement;
+      this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      this.capture(plot, event.pointerId);
+      this.startDrag(plot);
+    }
+    this.onPointer(event);
+  }
+
+  /** Keeps a drag's moves coming after the pointer leaves the plot. */
+  private capture(plot: HTMLElement, pointerId: number): void {
+    try {
+      plot.setPointerCapture?.(pointerId);
+    } catch {
+      // The pointer is already gone; moves over the plot still arrive.
+    }
+  }
+
+  private startDrag(plot: HTMLElement): void {
+    const points = [...this.pointers.values()];
+    const x = points.reduce((sum, p) => sum + p.x, 0) / (points.length || 1);
+    this.drag = {
+      x,
+      view: this.view(),
+      moved: false,
+      distance: points.length > 1 ? Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) : 0,
+      anchor: this.fraction({ clientX: x }, plot),
+    };
+  }
+
+  protected onPointerMove(event: PointerEvent): void {
+    const drag = this.drag;
+    if (drag && this.pointers.has(event.pointerId)) {
+      const plot = event.currentTarget as HTMLElement;
+      this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const points = [...this.pointers.values()];
+      const count = this.data().length;
+      if (points.length > 1 && drag.distance > 0) {
+        // Pinch: the window shrinks as the fingers move apart.
+        const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+        drag.moved = true;
+        this.setView(zoomIndexes(drag.view, count, drag.distance / Math.max(1, distance), drag.anchor));
+        return;
+      }
+      const dx = event.clientX - drag.x;
+      if (drag.moved || Math.abs(dx) > 4) {
+        drag.moved = true;
+        const [a, b] = drag.view;
+        const step = plot.getBoundingClientRect().width / Math.max(1, b - a + 1);
+        const rows = (this.isRtl(plot) ? dx : -dx) / step;
+        this.setView(panIndexes(drag.view, count, rows));
+        return;
+      }
+    }
+    this.onPointer(event);
+  }
+
+  protected onPointerUp(event: PointerEvent): void {
+    if (!this.pointers.delete(event.pointerId)) {
+      return;
+    }
+    if (this.drag?.moved) {
+      this.dragged = true;
+    }
+    if (this.pointers.size) {
+      // One finger of a pinch lifted: the other carries on as a drag.
+      this.startDrag(event.currentTarget as HTMLElement);
+      if (this.drag) {
+        this.drag.moved = true;
+      }
+    } else {
+      this.drag = null;
+    }
+  }
+
+  protected onWheel(event: WheelEvent): void {
+    // A plain wheel scrolls the page; with Ctrl or ⌘, or a trackpad pinch, it zooms.
+    if (!this.zoom() || this.horizontal() || !(event.ctrlKey || event.metaKey) || !event.deltaY) {
+      return;
+    }
+    event.preventDefault();
+    const plot = event.currentTarget as HTMLElement;
+    this.zoomBy(event.deltaY < 0 ? 0.8 : 1.25, this.fraction(event, plot));
+  }
+
+  protected onDoubleClick(): void {
+    if (this.zoom()) {
+      this.resetZoom();
+    }
+  }
+
   protected onPointer(event: PointerEvent): void {
     const plot = event.currentTarget as HTMLElement;
     const rect = plot.getBoundingClientRect();
     if (this.horizontal()) {
-      const index = bandIndexAt(event.clientY - rect.top, this.data().length, [0, rect.height]);
+      const index = bandIndexAt(event.clientY - rect.top, this.rows().length, [0, rect.height]);
       this.active.set(index < 0 ? null : index);
       return;
     }
@@ -1940,7 +2153,7 @@ export class ElChart {
     }
     const index = this.isTime()
       ? nearestIndex(this.centres(), (position / rect.width) * this.width())
-      : bandIndexAt(position, this.data().length, [0, rect.width]);
+      : bandIndexAt(position, this.rows().length, [0, rect.width]);
     this.active.set(index < 0 ? null : index);
   }
 
@@ -1975,7 +2188,7 @@ export class ElChart {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    const count = this.data().length;
+    const count = this.rows().length;
     if (!count) {
       return;
     }
@@ -2005,6 +2218,16 @@ export class ElChart {
         }
         break;
       }
+      case '+':
+      case '=':
+      case '-':
+      case '_':
+        if (!this.zoom() || horizontal) {
+          return;
+        }
+        event.preventDefault();
+        this.zoomBy(event.key === '+' || event.key === '=' ? 0.5 : 2);
+        return;
       case 'Home':
         next = 0;
         break;
@@ -2039,6 +2262,12 @@ export class ElChart {
         at === null ? (seriesStep > 0 ? 0 : total - 1) : at + seriesStep;
       this.activeSeries.set(Math.min(total - 1, Math.max(0, target)));
     }
+    if (this.zoom() && !horizontal && (next < 0 || next > count - 1)) {
+      // Past the edge of a zoomed view: pan one row and stay at the edge.
+      const before = this.view();
+      this.setView(panIndexes(before, this.data().length, next < 0 ? -1 : 1));
+      next = next < 0 ? 0 : count - 1;
+    }
     next = Math.min(count - 1, Math.max(0, next));
     this.active.set(next);
     this.announce(next);
@@ -2046,7 +2275,7 @@ export class ElChart {
 
   /** First drawn series with a value in row `i`, or 0. */
   private firstSeriesAt(i: number): number {
-    const row = this.data()[i];
+    const row = this.rows()[i];
     const found = this.resolvedSeries().findIndex(
       (s) => row && this.value(row, s.key) !== null,
     );
@@ -2054,14 +2283,14 @@ export class ElChart {
   }
 
   private emitPoint(i: number, si: number): void {
-    const row = this.data()[i];
+    const row = this.rows()[i];
     const s = this.resolvedSeries()[si];
     if (!row || !s) {
       return;
     }
     this.pointClick.emit({
       key: s.key,
-      index: i,
+      index: i + this.view()[0],
       x: row[this.xKey()] as ElChartPointEvent['x'],
       value: this.value(row, s.key),
     });
@@ -2069,6 +2298,10 @@ export class ElChart {
 
   /** A click or tap: the point of the series under the pointer, or the closest one in that row. */
   protected onClick(event: MouseEvent): void {
+    if (this.dragged) {
+      this.dragged = false;
+      return;
+    }
     const i = this.active();
     if (i === null) {
       return;
@@ -2107,7 +2340,7 @@ export class ElChart {
       .filter((_, si) => at === null || si === at)
       .join(', ');
     this.announcement.set(
-      `${this.categories()[i]}: ${values}. ${i + 1} of ${this.data().length}`,
+      `${this.categories()[i]}: ${values}. ${i + this.view()[0] + 1} of ${this.data().length}`,
     );
   }
 }

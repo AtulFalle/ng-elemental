@@ -449,6 +449,60 @@
   </section>
 
   <section>
+    <h2 id="zoom">Zoom into 90 days, and pick a range with a brush</h2>
+    <p class="docs-page__section-lead">
+      <code>range</code> is a model of the part of the x axis on screen: dates
+      on a time axis, row indexes on a category axis. Set it from a period
+      select, and share it with an <code>el-chart-brush</code> under the
+      chart, whose window drags and whose two thumbs resize it.
+      <code>zoom</code> adds the buttons, <kbd>+</kbd> and <kbd>-</kbd> on the
+      focused chart, <kbd>Ctrl</kbd> or <kbd>⌘</kbd> with the wheel, a pinch,
+      a drag to pan and a double-click to reset. The y axis rescales to the
+      days on screen. The figures are sample data.
+    </p>
+    <app-docs-example [code]="zoomCode">
+      <div class="docs-page__full docs-page__stack">
+        <el-segmented-button
+          size="sm"
+          ariaLabel="Period"
+          [value]="period()"
+          (valueChange)="choosePeriod($event)"
+        >
+          <el-segmented-button-item value="7">7 days</el-segmented-button-item>
+          <el-segmented-button-item value="30">30 days</el-segmented-button-item>
+          <el-segmented-button-item value="90">90 days</el-segmented-button-item>
+        </el-segmented-button>
+        <el-chart
+          type="area"
+          label="Active users per day"
+          [data]="activeDays"
+          [series]="usersSeries"
+          xKey="day"
+          xLabel="Day"
+          xType="time"
+          zoom
+          [(range)]="usersRange"
+        />
+        <el-chart-brush
+          label="days shown"
+          [data]="activeDays"
+          xKey="day"
+          valueKey="users"
+          xType="time"
+          [(range)]="usersRange"
+        />
+      </div>
+    </app-docs-example>
+    <p>
+      A plain wheel scrolls the page, so a chart never traps it; hold
+      <kbd>Ctrl</kbd> or <kbd>⌘</kbd> to zoom with it. A trackpad pinch sends
+      the same. Zooming has no animation: each step draws the new days at
+      once, with or without reduced motion. The view never gets narrower
+      than two rows.
+    </p>
+  </section>
+
+  <section>
     <h2 id="time-axis">Response time per minute, on a time axis</h2>
     <p class="docs-page__section-lead">
       With <code>xType="time"</code>, <code>xKey</code> holds a
@@ -545,6 +599,8 @@
     <h2 id="api">API</h2>
     <h3>el-chart inputs</h3>
     <app-props-table [props]="props" />
+    <h3>el-chart-brush inputs</h3>
+    <app-props-table [props]="brushProps" />
     <h3>Outputs</h3>
     <ul>
       <li>
@@ -560,6 +616,10 @@
       <li>
         <code>hiddenSeriesChange</code>: the new list of hidden keys, for
         <code>[(hiddenSeries)]</code>.
+      </li>
+      <li>
+        <code>rangeChange</code>: the new range after a zoom, a pan or a move
+        of the brush, for <code>[(range)]</code>; null when every row shows.
       </li>
     </ul>
     <p>
@@ -630,6 +690,20 @@
         every series colour.
       </li>
       <li>
+        With <code>zoom</code>, the Zoom out, Zoom in and Reset zoom buttons
+        come before the plot in the tab order, in a group named "Zoom" and the
+        label. Each zoom announces what is on screen: "Showing Jan 24, 2026 to
+        Mar 9, 2026, 45 of 90". Moving between points says the position in
+        all the rows, "12 of 90". The hint adds the zoom keys.
+      </li>
+      <li>
+        The brush is a group named by its <code>label</code> with two
+        <code>slider</code> thumbs, "Start of days shown" and "End of days
+        shown", each with <code>aria-valuetext</code> giving the date. The
+        two dates are also written under the brush. The overview drawing is
+        <code>aria-hidden</code>.
+      </li>
+      <li>
         References are drawn in the hidden SVG; their labels are
         <code>aria-hidden</code>. They are read after the key hint through
         <code>aria-describedby</code>, "References: Target €60k, line at
@@ -672,6 +746,21 @@
         <tr>
           <td><kbd>Home</kbd> / <kbd>End</kbd></td>
           <td>First or last category.</td>
+        </tr>
+        <tr>
+          <td><kbd>+</kbd> / <kbd>-</kbd></td>
+          <td>
+            With <code>zoom</code>: halves or doubles the days on screen,
+            around the focused point. When zoomed in, <kbd>←</kbd> and
+            <kbd>→</kbd> past the first or last point move the view a row.
+          </td>
+        </tr>
+        <tr>
+          <td>Brush thumb: <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>
+            Moves that end of the range a row, a tenth of the rows, or as far
+            as it goes. The thumbs stay a row apart.
+          </td>
         </tr>
         <tr>
           <td><kbd>Esc</kbd></td>

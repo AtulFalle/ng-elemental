@@ -1,0 +1,61 @@
+<div
+  #track
+  class="el-chart-brush__track"
+  (pointerdown)="onPointerDown($event, 'track')"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp()"
+  (pointercancel)="onPointerUp()"
+>
+  <svg
+    class="el-chart-brush__svg"
+    aria-hidden="true"
+    focusable="false"
+    preserveAspectRatio="none"
+    [attr.viewBox]="'0 0 ' + width + ' ' + height()"
+    [style.color]="color() || defaultColor"
+  >
+    <path class="el-chart-brush__area" [attr.d]="paths().area" />
+    <path class="el-chart-brush__line" [attr.d]="paths().line" />
+  </svg>
+  @if (count() > 1) {
+  <div
+    class="el-chart-brush__window"
+    [style.inset-inline-start.%]="startPercent()"
+    [style.inset-inline-end.%]="100 - endPercent()"
+    (pointerdown)="onPointerDown($event, 'window')"
+  ></div>
+  <span
+    class="el-chart-brush__thumb"
+    role="slider"
+    tabindex="0"
+    [attr.aria-label]="'Start of ' + label()"
+    aria-orientation="horizontal"
+    aria-valuemin="0"
+    [attr.aria-valuemax]="count() - 1"
+    [attr.aria-valuenow]="view()[0]"
+    [attr.aria-valuetext]="name(view()[0])"
+    [style.inset-inline-start.%]="startPercent()"
+    (pointerdown)="onPointerDown($event, 'start')"
+    (keydown)="onThumbKey($event, 'start')"
+  ></span>
+  <span
+    class="el-chart-brush__thumb"
+    role="slider"
+    tabindex="0"
+    [attr.aria-label]="'End of ' + label()"
+    aria-orientation="horizontal"
+    aria-valuemin="0"
+    [attr.aria-valuemax]="count() - 1"
+    [attr.aria-valuenow]="view()[1]"
+    [attr.aria-valuetext]="name(view()[1])"
+    [style.inset-inline-start.%]="endPercent()"
+    (pointerdown)="onPointerDown($event, 'end')"
+    (keydown)="onThumbKey($event, 'end')"
+  ></span>
+  }
+</div>
+@if (count() > 1) {
+<div class="el-chart-brush__labels" aria-hidden="true">
+  {{ name(view()[0]) }} – {{ name(view()[1]) }}
+</div>
+}

@@ -414,6 +414,48 @@
     }
   }
 
+  // Zoom buttons above the plot, at the end of the row.
+  &__zoom {
+    display: flex;
+    gap: var(--el-space-1);
+    justify-content: flex-end;
+  }
+
+  &__zoom-button {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 2rem;
+    block-size: 2rem;
+    padding-inline: var(--el-space-2);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-sm);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &--text {
+      font-size: 0.8125rem;
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      color: var(--el-color-on-surface-variant);
+      cursor: default;
+      opacity: 0.6;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--el-color-hover);
+    }
+  }
+
   &__empty {
     display: grid;
     place-items: center;
@@ -432,6 +474,11 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+:host(.el-chart--zoom) .el-chart__plot {
+  cursor: grab;
+  user-select: none;
 }
 
 @keyframes el-chart-tooltip-in {
