@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import type { ElChartTooltipIndicator } from '@ng-elemental/ui/charts/core/chart-tooltip';
 import {
   ElChart,
+  type ElChartAnnotation,
   type ElChartDatum,
   type ElChartPointEvent,
   type ElChartReference,
@@ -213,6 +214,46 @@ export class ChartDocPage {
         'The opened categories, top first: { label, index }, where index is the row in the level above. A drillDown from the chart inside adds one; a crumb goes back. Works with [(path)]; set it to open a level from code.',
     },
   ];
+
+  /** Sample notes for the annotations example; Delete takes one out. */
+  protected readonly invoiceNotes = signal<readonly ElChartAnnotation[]>([
+    {
+      at: 'Mar',
+      series: 'paid',
+      title: 'Reminder emails',
+      text: 'Automatic payment reminders started on 3 March.',
+    },
+    { at: 'May', series: 'paid', title: 'Price change', text: 'Plans went up 10%.' },
+  ]);
+
+  /** What the last Edit or month label press asked for, for the line under the example. */
+  protected readonly notesStatus = signal('');
+
+  protected deleteNote(index: number): void {
+    const note = this.invoiceNotes()[index];
+    this.invoiceNotes.update((notes) => notes.filter((_, i) => i !== index));
+    this.notesStatus.set(note ? `Deleted "${note.title}".` : '');
+  }
+
+  protected readonly notesCode = `<el-chart
+  label="Paid and overdue invoices, January to June"
+  [data]="invoices"
+  [series]="paidAndOverdue"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+  [annotations]="notes()"
+  annotationsEditable
+  (annotationEdit)="openEditor($event.annotation)"
+  (annotationDelete)="deleteNote($event.index)"
+  axisLabelButtons
+  (axisLabelClick)="filterBy($event.x)"
+/>
+
+notes = signal<ElChartAnnotation[]>([
+  { at: 'Mar', series: 'paid', title: 'Reminder emails', text: 'Automatic payment reminders started on 3 March.' },
+  { at: 'May', series: 'paid', title: 'Price change', text: 'Plans went up 10%.' },
+]);`;
 
   protected readonly legendCode = `<el-chart
   type="line"
@@ -1132,6 +1173,27 @@ ui/charts/chart/chart-drill.scss`;
       default: '[]',
       description:
         'Keys of the selected points: the series key and the row\'s index in data, joined by a colon, e.g. "paid:2". Works with [(selected)]; set it to select from code.',
+    },
+    {
+      name: 'annotations',
+      type: 'ElChartAnnotation[]',
+      default: '[]',
+      description:
+        'Notes pinned to points: { at, series?, title, text? }. at is the category, or the date on a time axis; the pin sits on that row\'s value of series (or the first shown series with a value), else at the top of the plot. Each note is a numbered 24 px pin, a button named "Note 1: title, at" that opens the note; Escape closes it. The notes are also a table in the table view and a sentence in the description. Vertical charts only.',
+    },
+    {
+      name: 'annotationsEditable',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Shows Edit and Delete on an open note. The chart only emits annotationEdit and annotationDelete; change annotations to apply them.',
+    },
+    {
+      name: 'axisLabelButtons',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Makes the category labels of the x axis buttons that emit axisLabelClick, for filtering or sorting by a category. They are a group named by xLabel (or "Categories"), one tab stop after the plot, with ←, →, Home and End between them; each has a hit area at least 24 px tall. Labels left out for room are skipped. Vertical charts over categories only.',
     },
     {
       name: 'drillable',
