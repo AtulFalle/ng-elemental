@@ -166,6 +166,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/select-doc').then((m) => m.SelectDocPage),
       },
       {
+        path: 'components/cascader',
+        loadComponent: () =>
+          import('./docs/pages/cascader-doc').then((m) => m.CascaderDocPage),
+      },
+      {
         path: 'components/tree-select',
         loadComponent: () =>
           import('./docs/pages/tree-select-doc').then(

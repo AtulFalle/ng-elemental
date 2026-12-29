@@ -430,6 +430,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['tree-select', 'tree-select-utils'],
   },
   {
+    name: 'cascader',
+    assetGlobs: ['cascader.{ts,html,scss}', 'cascader-utils.ts'],
+    requiredBasenames: ['cascader', 'cascader-utils'],
+  },
+  {
     name: 'sortable-list',
     assetGlobs: [
       'sortable-list.{ts,html,scss}',
