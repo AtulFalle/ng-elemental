@@ -1,0 +1,36 @@
+<ng-content />
+<div
+  class="el-mentions__panel"
+  [class.el-mentions__panel--open]="open()"
+  [style.top.px]="position().top"
+  [style.left.px]="position().left"
+>
+  <ul class="el-mentions__list" role="listbox" [id]="listId" [attr.aria-label]="listLabel()">
+    @if (open()) {
+      @for (option of results(); track option.id; let i = $index) {
+        <!-- The field keeps focus and drives the list (aria-activedescendant), so options take no focus or keys. -->
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+        <li
+          class="el-mentions__option"
+          role="option"
+          [id]="optionId(i)"
+          [class.el-mentions__option--active]="i === active()"
+          [class.el-mentions__option--disabled]="option.disabled"
+          [attr.aria-selected]="i === active()"
+          [attr.aria-disabled]="option.disabled ? true : null"
+          (mousedown)="keepFocus($event)"
+          (mousemove)="active.set(i)"
+          (click)="pick(option)"
+        >
+          <span class="el-mentions__label">{{ option.label }}</span>
+          @if (option.description) {
+            <span class="el-mentions__description">{{ option.description }}</span>
+          }
+        </li>
+      } @empty {
+        <li class="el-mentions__empty" role="presentation">{{ emptyText() }}</li>
+      }
+    }
+  </ul>
+</div>
+<span class="el-mentions__sr-only" role="status">{{ status() }}</span>
