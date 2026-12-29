@@ -150,3 +150,44 @@
     font-size: 0.875rem;
   }
 }
+
+// Enter: hidden until the chart is seen, then every bar draws clockwise from
+// the top at once. After that, bars move to their new length. Durations follow
+// --el-motion-scale; reduced motion skips both in the component.
+:host(.el-radial-bar-chart--pending) .el-radial-bar-chart__fill {
+  opacity: 0;
+}
+
+:host(.el-radial-bar-chart--entering) {
+  animation: el-radial-bar-chart-entered
+    calc(var(--el-duration-slower, 700ms) * var(--el-motion-scale, 1)) linear;
+
+  .el-radial-bar-chart__fill {
+    animation: el-radial-bar-chart-sweep
+      calc(var(--el-duration-slower, 700ms) * var(--el-motion-scale, 1))
+      var(--el-ease-decelerate, ease-out) both;
+  }
+}
+
+:host(.el-radial-bar-chart--moves) .el-radial-bar-chart__fill {
+  transition:
+    stroke-dasharray calc(var(--el-duration-slower, 700ms) * var(--el-motion-scale, 1)) var(--el-ease-standard, ease),
+    stroke-dashoffset calc(var(--el-duration-slower, 700ms) * var(--el-motion-scale, 1)) var(--el-ease-standard, ease);
+}
+
+@keyframes el-radial-bar-chart-sweep {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+// Runs on the host only to say when the sweep is over.
+@keyframes el-radial-bar-chart-entered {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

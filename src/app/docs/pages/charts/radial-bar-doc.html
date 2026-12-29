@@ -35,9 +35,9 @@
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
           <p>
-            Copies <code>charts/radial-bar</code> and the shared
-            <code>charts/core</code>, for <code>scale.ts</code>. No other chart
-            is copied.
+            Copies <code>charts/radial-bar</code>, the shared
+            <code>charts/core</code> for <code>scale.ts</code>, and
+            <code>motion</code> for the sweep. No other chart is copied.
           </p>
         </ng-template>
       </el-tab>
@@ -91,6 +91,36 @@
     </app-docs-example>
   </section>
 
+  <section>
+    <h2 id="sweep">Bars that sweep in</h2>
+    <p class="docs-page__section-lead">
+      The first time the chart scrolls into view, every bar draws clockwise
+      from the top in 700 ms, once. After that, a new value moves its bar to
+      the new length over 700 ms, from where it is if the value changes again
+      mid-way. A bar that goes from 0 to a value appears at once. With
+      reduced motion the bars are drawn finished. The figures are sample data.
+    </p>
+    <app-docs-example [code]="sweepCode">
+      <div class="docs-page__stack">
+        <div class="docs-page__row">
+          <el-button variant="secondary" size="sm" (click)="later.set(!later())">
+            {{ later() ? 'Show week 1' : 'Show week 2' }}
+          </el-button>
+          <el-button variant="secondary" size="sm" (click)="replay.set(replay() + 1)">
+            Draw again
+          </el-button>
+        </div>
+        @for (key of [replay()]; track key) {
+        <el-radial-bar-chart
+          [label]="later() ? 'Quarter targets, week 2' : 'Quarter targets, week 1'"
+          centreLabel="of goal"
+          [data]="later() ? targetsLater : targets"
+        />
+        }
+      </div>
+    </app-docs-example>
+  </section>
+
   <p class="docs-page__not-supported">
     Not supported yet: a different maximum per bar, clicking a bar.
   </p>
@@ -115,6 +145,13 @@
         bars, Home and End to the first and last, Escape lets go. Each move is
         announced as label, value of max, share and position, for example
         "Revenue, 82 of 100, 82%. 1 of 3."
+      </li>
+      <li>
+        The sweep runs once, the first time a fifth of the chart is on
+        screen. Until then the bars are hidden, but the centre and the legend
+        are there from the start. With reduced motion, on the server or with
+        <code>[animate]="false"</code> the bars are drawn finished, and new
+        values draw at once.
       </li>
       <li>Right to left, the bars run anticlockwise from the top.</li>
     </ul>

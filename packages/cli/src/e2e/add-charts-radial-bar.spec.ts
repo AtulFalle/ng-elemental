@@ -4,10 +4,11 @@ import { join } from 'node:path';
 import { componentUiPath, withCliConsumer } from './helpers';
 
 describe('add charts/radial-bar e2e', () => {
-  it('copies the radial bar chart and charts/core, and no other chart', async () => {
+  it('copies the radial bar chart, charts/core and motion, and no other chart', async () => {
     await withCliConsumer(async ({ tmp, runCli }) => {
       const output = runCli('add', 'charts/radial-bar');
       expect(output).toContain('Added charts/core to src/app/ui/charts/core');
+      expect(output).toContain('Added motion to src/app/ui/motion');
       expect(output).toContain(
         "from './ui/charts/radial-bar/radial-bar-chart'",
       );

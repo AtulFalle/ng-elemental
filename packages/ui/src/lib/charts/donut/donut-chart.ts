@@ -120,6 +120,7 @@ function boxPercent(v: number): number {
     '[class.el-donut-chart--outside]': "labels() === 'outside'",
     '[class.el-donut-chart--pending]': 'enter() === "pending"',
     '[class.el-donut-chart--entering]': 'enter() === "entering"',
+    '[class.el-donut-chart--moves]': 'moves()',
     '(animationend)': 'onAnimationEnd($event)',
   },
 })
@@ -134,7 +135,8 @@ export class ElDonutChart {
   readonly data = input.required<readonly ElDonutSlice[]>();
   /**
    * The first time a fifth of the chart is on screen, the slices sweep in clockwise
-   * from the top, once. Off under reduced motion and on the server.
+   * from the top, once; after that, new values move the slices to their new
+   * size. Off under reduced motion and on the server.
    */
   readonly animate = input(true, { transform: booleanAttribute });
   /** What the chart shows, e.g. "Payments by method, March". The accessible name. */
@@ -244,7 +246,7 @@ export class ElDonutChart {
 
   /**
    * The sweep: `pending` hides the slices until the chart is seen, `entering` runs
-   * it, `done` draws them at once. Later data changes draw at once.
+   * it, `done` draws them at once. Later data changes move them (see `moves`).
    */
   protected readonly enter = computed<'pending' | 'entering' | 'done'>(() => {
     if (this.entered() || !this.animate() || this.motion.reduced()) {
@@ -252,6 +254,15 @@ export class ElDonutChart {
     }
     return this.seen() ? 'entering' : 'pending';
   });
+
+  /**
+   * After the sweep, new data moves each slice from its old place and length
+   * to the new ones (a CSS transition, so a change mid-way starts from where
+   * the slice is). Slices that come or go do so at once.
+   */
+  protected readonly moves = computed(
+    () => this.entered() && this.animate() && !this.motion.reduced(),
+  );
 
   /** The host animation that marks the end of the sweep. */
   protected onAnimationEnd(event: AnimationEvent): void {

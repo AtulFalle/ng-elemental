@@ -18,6 +18,8 @@ import {
   type ElChartExportOptions,
 } from '../core/chart-export';
 import { chartColor } from '../core/scale';
+import { elInViewport } from '../../motion/in-viewport';
+import { ElMotion } from '../../motion/reduced-motion';
 
 /** One bar of a radial bar chart. */
 export interface ElRadialBar {
@@ -69,10 +71,19 @@ interface DrawnBar {
     class: 'el-radial-bar-chart',
     role: 'figure',
     '[attr.aria-label]': 'label()',
+    '[class.el-radial-bar-chart--pending]': 'enter() === "pending"',
+    '[class.el-radial-bar-chart--entering]': 'enter() === "entering"',
+    '[class.el-radial-bar-chart--moves]': 'moves()',
+    '(animationend)': 'onAnimationEnd($event)',
   },
 })
 export class ElRadialBarChart {
   private readonly exportHost = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly motion = inject(ElMotion);
+  /** True once a fifth of the chart has been on screen. */
+  private readonly seen = elInViewport(this.exportHost, { once: true, threshold: 0.2 });
+  /** Set when the sweep has run or was skipped, so it never runs again. */
+  private readonly entered = signal(false);
   /** The bars, from the outside in. Up to eight read well. Negative values count as 0. */
   readonly data = input.required<readonly ElRadialBar[]>();
   /** What the chart shows, e.g. "Quarter targets". The accessible name. */
@@ -91,6 +102,42 @@ export class ElRadialBarChart {
   readonly valueFormat = input<ElRadialBarFormat | null>(null);
   /** Index of the highlighted bar: the one under the pointer or keyboard focus. */
   readonly activeIndex = model<number | null>(null);
+  /**
+   * The first time a fifth of the chart is on screen, every bar sweeps in
+   * clockwise from the top, once; after that, new values move the bars to
+   * their new length. Off under reduced motion and on the server.
+   */
+  readonly animate = input(true, { transform: booleanAttribute });
+
+  /**
+   * The sweep: `pending` hides the bars until the chart is seen, `entering`
+   * runs it, `done` draws them at once.
+   */
+  protected readonly enter = computed<'pending' | 'entering' | 'done'>(() => {
+    if (this.entered() || !this.animate() || this.motion.reduced()) {
+      return 'done';
+    }
+    return this.seen() ? 'entering' : 'pending';
+  });
+
+  /**
+   * After the sweep, a bar moves from its old length to the new one (a CSS
+   * transition, so a change mid-way starts from where the bar is).
+   */
+  protected readonly moves = computed(
+    () => this.entered() && this.animate() && !this.motion.reduced(),
+  );
+
+  /** The host animation that marks the end of the sweep. */
+  protected onAnimationEnd(event: AnimationEvent): void {
+    // Encapsulated styles prefix keyframe names, so match the end of the name.
+    if (
+      event.target === this.exportHost.nativeElement &&
+      event.animationName.endsWith('el-radial-bar-chart-entered')
+    ) {
+      this.entered.set(true);
+    }
+  }
 
   private readonly locale = inject(LOCALE_ID);
 

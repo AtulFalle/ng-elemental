@@ -6,6 +6,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
@@ -25,6 +26,7 @@ import {
   type ElChartExportOptions,
 } from '../core/chart-export';
 import { elInViewport } from '../../motion/in-viewport';
+import { elRafLoop } from '../../motion/raf-loop';
 import { ElMotion } from '../../motion/reduced-motion';
 import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
@@ -277,6 +279,80 @@ function optionalNumber(value: unknown): number | undefined {
     : numberAttribute(value);
 }
 
+/** An update in progress: the data it starts from and goes to, and the y ranges drawn when it started. */
+interface ChartTween {
+  readonly from: readonly ElChartDatum[];
+  readonly to: readonly ElChartDatum[];
+  readonly domain: [number, number];
+  readonly domain2: [number, number];
+}
+
+/**
+ * True when an update from `a` to `b` can move the marks: the same rows with
+ * the same x values, in the same order. Anything else draws at once.
+ */
+function sameRows(a: readonly ElChartDatum[], b: readonly ElChartDatum[], xKey: string): boolean {
+  return (
+    a !== b &&
+    a.length === b.length &&
+    a.length > 0 &&
+    a.every((row, i) => String(row[xKey] ?? '') === String(b[i][xKey] ?? ''))
+  );
+}
+
+/**
+ * Rows between `from` and `to` at progress `t` (0 to 1). A value that is a
+ * number on both sides moves; one that appears or goes away does so at once.
+ */
+function tweenRows(
+  from: readonly ElChartDatum[],
+  to: readonly ElChartDatum[],
+  t: number,
+  xKey: string,
+): ElChartDatum[] {
+  return to.map((row, i) => {
+    const before = from[i];
+    const out: Record<string, unknown> = { ...row };
+    for (const key of Object.keys(row)) {
+      const a = before?.[key];
+      const b = row[key];
+      if (key !== xKey && typeof a === 'number' && typeof b === 'number' && Number.isFinite(a) && Number.isFinite(b)) {
+        out[key] = a + (b - a) * t;
+      }
+    }
+    return out as ElChartDatum;
+  });
+}
+
+/** A y range between two others at progress `t`; on a log axis, in powers of ten. */
+function tweenDomain(
+  from: [number, number],
+  to: [number, number],
+  t: number,
+  log: boolean,
+): [number, number] {
+  if (log && from[0] > 0 && from[1] > 0 && to[0] > 0 && to[1] > 0) {
+    const mix = (a: number, b: number) => 10 ** (Math.log10(a) + (Math.log10(b) - Math.log10(a)) * t);
+    return [mix(from[0], to[0]), mix(from[1], to[1])];
+  }
+  return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+}
+
+/** Ease out (cubic): fast at first, settling at the end. */
+function easeOut(t: number): number {
+  return 1 - (1 - t) ** 3;
+}
+
+/** A duration token such as "700ms" or "0.7s" in milliseconds, or null. */
+function parseDuration(value: string): number | null {
+  const text = value.trim();
+  const n = parseFloat(text);
+  if (!Number.isFinite(n)) {
+    return null;
+  }
+  return text.endsWith('ms') ? n : text.endsWith('s') ? n * 1000 : n;
+}
+
 /** Width used on the server and before the plot is measured. */
 const DEFAULT_WIDTH = 600;
 /** Widest bar, so a chart with few categories does not get slabs. */
@@ -507,6 +583,91 @@ export class ElChart {
     }
   }
 
+  /** The update in progress, if any. */
+  private readonly tween = signal<ChartTween | null>(null);
+  /** How far the update has gone, eased, from 0 to 1. */
+  private readonly progress = signal(0);
+  private tweenElapsed = 0;
+  private tweenDuration = 0;
+  /** The data drawn before the latest change. */
+  private lastData: readonly ElChartDatum[] | null = null;
+  /** True while any part of the chart is on screen. */
+  private readonly onScreen = elInViewport(this.host);
+  private readonly tweenLoop = elRafLoop((dt) => this.stepTween(dt), {
+    host: this.host,
+    autoStart: false,
+  });
+
+  /**
+   * After the enter animation, new data moves the marks from where they are
+   * to their new values over `--el-duration-slower`. A change during an update
+   * starts from the shapes on screen. Rows that differ in number or x values,
+   * reduced motion, `animate=false` and a chart off screen draw at once.
+   */
+  private onData(data: readonly ElChartDatum[]): void {
+    const before = this.lastData;
+    this.lastData = data;
+    const running = this.tween();
+    const duration =
+      before && this.entered() && this.animate() && !this.motion.reduced() && this.onScreen()
+        ? this.updateDuration()
+        : 0;
+    if (
+      !before ||
+      !duration ||
+      this.host.nativeElement.ownerDocument.visibilityState === 'hidden' ||
+      !sameRows(before, data, this.xKey())
+    ) {
+      this.endTween();
+      return;
+    }
+    const t = this.progress();
+    // Where the marks and axes are now: mid-update, or the old data at rest.
+    const from = running ? tweenRows(running.from, running.to, t, this.xKey()) : before;
+    const rows = this.inView(before);
+    const stacks = this.stacksOf(rows);
+    const domain = running
+      ? tweenDomain(running.domain, this.domainOf(rows, stacks), t, this.log())
+      : this.domainOf(rows, stacks);
+    const domain2 = running
+      ? tweenDomain(running.domain2, this.domain2Of(rows, stacks), t, false)
+      : this.domain2Of(rows, stacks);
+    this.tweenElapsed = 0;
+    this.tweenDuration = duration;
+    this.progress.set(0);
+    this.tween.set({ from, to: data, domain, domain2 });
+    this.tweenLoop.start();
+  }
+
+  /** `--el-duration-slower` times `--el-motion-scale`, in milliseconds. */
+  private updateDuration(): number {
+    const style = getComputedStyle(this.host.nativeElement);
+    const base = parseDuration(style.getPropertyValue('--el-duration-slower')) ?? 700;
+    const scale = parseFloat(style.getPropertyValue('--el-motion-scale'));
+    return Math.max(0, base * (Number.isFinite(scale) ? scale : 1));
+  }
+
+  private stepTween(dt: number): void {
+    if (!this.tween()) {
+      this.tweenLoop.stop();
+      return;
+    }
+    this.tweenElapsed += dt;
+    const t = Math.min(1, this.tweenElapsed / this.tweenDuration);
+    if (t >= 1) {
+      this.endTween();
+      return;
+    }
+    this.progress.set(easeOut(t));
+  }
+
+  /** Draws the new data as it is, ending any update. */
+  private endTween(): void {
+    this.tweenLoop.stop();
+    this.tween.set(null);
+    this.progress.set(0);
+  }
+
   /** Measured plot width in pixels. */
   protected readonly width = signal(DEFAULT_WIDTH);
   /** Show every n-th x label, so they do not overlap on narrow screens. */
@@ -629,14 +790,24 @@ export class ElChart {
     return a > 0 || b < this.data().length - 1;
   });
 
-  /** The rows on screen. */
-  private readonly rows = computed(() => {
-    const data = this.data();
+  /** The rows of `data` that are on screen. */
+  private inView(data: readonly ElChartDatum[]): readonly ElChartDatum[] {
     if (!this.zoomed()) {
       return data;
     }
     const [a, b] = this.view();
     return data.slice(a, b + 1);
+  }
+
+  /** The rows on screen with their new values: the table, tooltip and labels read these. */
+  private readonly targetRows = computed(() => this.inView(this.data()));
+
+  /** The rows on screen as drawn: during an update, between the old and the new values. */
+  private readonly rows = computed(() => {
+    const tween = this.tween();
+    return tween
+      ? this.inView(tweenRows(tween.from, tween.to, this.progress(), this.xKey()))
+      : this.targetRows();
   });
 
   /** Bars running along the x axis, with the categories down the side. Every series must be a bar on the left axis. */
@@ -737,12 +908,18 @@ export class ElChart {
    * Start and end of each value in its stack, or null for series that do not
    * stack. Bars and areas stack separately, and so does each axis.
    */
-  private readonly stacks = computed<(ElChartStackSpan | null)[][] | null>(() => {
+  private readonly stacks = computed(() => this.stacksOf(this.rows()));
+
+  /** Stack spans of the rows with their new values. */
+  private readonly targetStacks = computed(() =>
+    this.tween() ? this.stacksOf(this.targetRows()) : this.stacks(),
+  );
+
+  private stacksOf(rows: readonly ElChartDatum[]): (ElChartStackSpan | null)[][] | null {
     const series = this.resolvedSeries();
     if (!series.some((s) => s.stacked)) {
       return null;
     }
-    const rows = this.rows();
     const matrix: (ElChartStackSpan | null)[][] = rows.map(() =>
       series.map(() => null),
     );
@@ -764,7 +941,7 @@ export class ElChart {
       );
     }
     return matrix;
-  });
+  }
 
   private readonly percentFormat = computed(
     () =>
@@ -775,15 +952,19 @@ export class ElChart {
   );
 
   /** Lowest and highest value drawn against `axis`: stack ends, or the values. */
-  private extentOf(axis: ElChartAxis, positiveOnly = false): [number, number] | null {
-    const stacks = this.stacks();
+  private extentOf(
+    axis: ElChartAxis,
+    rows: readonly ElChartDatum[],
+    stacks: (ElChartStackSpan | null)[][] | null,
+    positiveOnly = false,
+  ): [number, number] | null {
     let min = Infinity;
     let max = -Infinity;
     this.resolvedSeries().forEach((s, si) => {
       if (s.axis !== axis) {
         return;
       }
-      this.rows().forEach((row, i) => {
+      rows.forEach((row, i) => {
         const span = s.stacked ? stacks?.[i][si] : null;
         const values = span ? span : [this.value(row, s.key)];
         for (const v of values) {
@@ -816,11 +997,15 @@ export class ElChart {
     });
   }
 
-  private readonly domain = computed<[number, number]>(() => {
+  /** Range of the left y axis for these rows. */
+  private domainOf(
+    rows: readonly ElChartDatum[],
+    stacks: (ElChartStackSpan | null)[][] | null,
+  ): [number, number] {
     const yMin = this.yMin();
     const yMax = this.yMax();
     if (this.log()) {
-      const extent = this.extentOf('left', true);
+      const extent = this.extentOf('left', rows, stacks, true);
       const low = yMin !== undefined && yMin > 0 ? yMin : (extent?.[0] ?? 1);
       const high = yMax !== undefined && yMax > low ? yMax : (extent?.[1] ?? low * 10);
       const [logLo, logHi] = logDomain(low, high);
@@ -829,20 +1014,48 @@ export class ElChart {
         yMax !== undefined && yMax > low ? yMax : logHi,
       ];
     }
-    const [lo, hi] = this.extentOf('left') ?? [0, 0];
+    const [lo, hi] = this.extentOf('left', rows, stacks) ?? [0, 0];
     const min = yMin ?? Math.min(0, lo);
     const max = yMax ?? Math.max(0, hi);
     const [niceLo, niceHi] = niceDomain(min, max, this.tickCount());
     return [yMin ?? niceLo, yMax ?? niceHi];
-  });
+  }
 
-  /** Range of the right y axis. */
-  private readonly domain2 = computed<[number, number]>(() => {
-    const [lo, hi] = this.extentOf('right') ?? [0, 0];
+  /** Range of the right y axis for these rows. */
+  private domain2Of(
+    rows: readonly ElChartDatum[],
+    stacks: (ElChartStackSpan | null)[][] | null,
+  ): [number, number] {
+    const [lo, hi] = this.extentOf('right', rows, stacks) ?? [0, 0];
     const min = this.y2Min() ?? Math.min(0, lo);
     const max = this.y2Max() ?? Math.max(0, hi);
     const [niceLo, niceHi] = niceDomain(min, max, this.tickCount());
     return [this.y2Min() ?? niceLo, this.y2Max() ?? niceHi];
+  }
+
+  /** Ranges of both y axes once an update ends: ticks and their format come from these. */
+  private readonly targetDomain = computed(() =>
+    this.domainOf(this.targetRows(), this.targetStacks()),
+  );
+  private readonly targetDomain2 = computed(() =>
+    this.domain2Of(this.targetRows(), this.targetStacks()),
+  );
+
+  /**
+   * Ranges of the y axes as drawn. During an update they move from the old
+   * range to the new one with the values, so nothing jumps.
+   */
+  private readonly domain = computed(() => {
+    const tween = this.tween();
+    return tween
+      ? tweenDomain(tween.domain, this.targetDomain(), this.progress(), this.log())
+      : this.targetDomain();
+  });
+  private readonly domain2 = computed(() => {
+    const tween = this.tween();
+    return tween
+      ? tweenDomain(tween.domain2, this.targetDomain2(), this.progress(), false)
+      : this.targetDomain2();
   });
 
   /**
@@ -869,13 +1082,15 @@ export class ElChart {
   }
 
   protected readonly leftTicks = computed(() => {
+    // During an update the new ticks slide into place with the scale.
     const [lo, hi] = this.domain();
+    const [tlo, thi] = this.targetDomain();
     const format = this.tickFormatter();
     const y = this.y();
     const length = this.valueLength();
     const values = this.log()
-      ? logTicks(lo, hi, this.tickCount())
-      : niceTicks(lo, hi, this.tickCount());
+      ? logTicks(tlo, thi, this.tickCount())
+      : niceTicks(tlo, thi, this.tickCount());
     return values
       .filter((value) => value >= lo && value <= hi)
       .map((value) => ({
@@ -892,10 +1107,11 @@ export class ElChart {
       return [];
     }
     const [lo, hi] = this.domain2();
+    const [tlo, thi] = this.targetDomain2();
     const format = this.tickFormatter2();
     const y = this.y2();
     const height = this.height();
-    return niceTicks(lo, hi, this.tickCount())
+    return niceTicks(tlo, thi, this.tickCount())
       .filter((value) => value >= lo && value <= hi)
       .map((value) => ({
         value,
@@ -927,7 +1143,7 @@ export class ElChart {
       const percent = this.percentFormat();
       return (v) => percent.format(v);
     }
-    const [lo, hi] = this.domain();
+    const [lo, hi] = this.targetDomain();
     return this.axisFormat(lo, hi);
   });
 
@@ -940,7 +1156,7 @@ export class ElChart {
       const percent = this.percentFormat();
       return (v) => percent.format(v);
     }
-    const [lo, hi] = this.domain2();
+    const [lo, hi] = this.targetDomain2();
     return this.axisFormat(lo, hi);
   });
 
@@ -1270,6 +1486,7 @@ export class ElChart {
     const stacks = this.stacks();
     const custom = this.valueLabelFormat();
     const items: ValueLabelItem[] = [];
+    const targets = this.targetRows();
     this.rows().forEach((row, i) => {
       // Stacks of bars get their total past the end, per axis.
       const totals = new Map<ElChartAxis, { si: number; total: number; up: number; down: number }>();
@@ -1277,8 +1494,10 @@ export class ElChart {
         if (s.type !== 'bar') {
           return;
         }
-        const v = this.value(row, s.key);
-        if (v === null) {
+        const drawn = this.value(row, s.key);
+        // The text is the new value at once; the label moves with its bar.
+        const v = targets[i] ? this.value(targets[i], s.key) : drawn;
+        if (v === null || drawn === null) {
           return;
         }
         const span = s.stacked ? stacks?.[i][si] : null;
@@ -1305,7 +1524,7 @@ export class ElChart {
           si,
           text,
           from: span ? span[0] : null,
-          to: span ? span[1] : v,
+          to: span ? span[1] : drawn,
           inside,
         });
       });
@@ -1856,7 +2075,7 @@ export class ElChart {
 
   /** A point's label: the value, or its share with `stacked="expand"`. */
   private pointText(i: number, si: number): string {
-    const row = this.rows()[i];
+    const row = this.targetRows()[i];
     const v = this.value(row, this.resolvedSeries()[si].key);
     if (v === null) {
       return '';
@@ -1866,7 +2085,7 @@ export class ElChart {
 
   /** Share of row `i` that series `si` has, as a percentage, from its stack span. */
   private shareText(i: number, si: number): string {
-    const span = this.stacks()?.[i]?.[si];
+    const span = this.targetStacks()?.[i]?.[si];
     return span ? this.percentFormat().format(Math.abs(span[1] - span[0])) : '';
   }
 
@@ -1877,7 +2096,7 @@ export class ElChart {
 
   protected readonly tooltipRows = computed<ElChartTooltipRow[]>(() => {
     const i = this.active();
-    if (i === null || !this.rows()[i]) {
+    if (i === null || !this.targetRows()[i]) {
       return [];
     }
     return this.rowValues(i, true).map((value, si) => ({
@@ -1929,12 +2148,12 @@ export class ElChart {
   ]);
 
   protected readonly tableRows = computed(() =>
-    this.rows().map((_, i) => [this.categories()[i], ...this.rowValues(i)]),
+    this.targetRows().map((_, i) => [this.categories()[i], ...this.rowValues(i)]),
   );
 
   /** Each series' value at row `i`, formatted. With `withShare` and 100 % stacks, the share follows in brackets. */
   private rowValues(i: number, withShare = false): string[] {
-    const row = this.rows()[i];
+    const row = this.targetRows()[i];
     return this.resolvedSeries().map((s, si) => {
       const v = this.value(row, s.key);
       if (v === null) {
@@ -1948,6 +2167,16 @@ export class ElChart {
   }
 
   constructor() {
+    effect(() => {
+      const data = this.data();
+      untracked(() => this.onData(data));
+    });
+    // Reduced motion, animate=false or leaving the screen mid-update: show the end state.
+    effect(() => {
+      if (this.motion.reduced() || !this.animate() || !this.onScreen()) {
+        untracked(() => this.endTween());
+      }
+    });
     afterNextRender(() => {
       this.rtl.set(this.isRtl(this.host.nativeElement));
       // A tap outside the chart hides the tooltip a tap opened.
@@ -2346,7 +2575,7 @@ export class ElChart {
   }
 
   private emitPoint(i: number, si: number): void {
-    const row = this.rows()[i];
+    const row = this.targetRows()[i];
     const s = this.resolvedSeries()[si];
     if (!row || !s) {
       return;

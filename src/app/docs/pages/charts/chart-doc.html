@@ -506,8 +506,8 @@
     <h2 id="enter-and-tooltip">Bars that grow in, and the tooltip's styles</h2>
     <p class="docs-page__section-lead">
       The first time a chart scrolls into view, bars grow from their base,
-      areas fill in and lines draw from the start, once; later changes draw at
-      once. Set <code>animate</code> to false to skip it. With reduced motion
+      areas fill in and lines draw from the start, once. Set
+      <code>animate</code> to false to skip it. With reduced motion
       the chart is drawn finished. <code>tooltipIndicator</code> sets the
       mark before each series. The figures are sample data.
     </p>
@@ -539,6 +539,38 @@
           [tooltipIndicator]="indicator()"
         />
         }
+      </div>
+    </app-docs-example>
+    <p>
+      After that, new <code>data</code> with the same rows (the same x values
+      in the same order) moves the bars, lines, dots and the y axis from the
+      old values to the new ones over 700 ms. If the data changes again
+      mid-way, the marks start from where they are. Other changes, such as
+      new rows, zooming or hiding a series, draw at once. The table, tooltip
+      and labels show the new values straight away.
+    </p>
+    <app-docs-example [code]="updateCode">
+      <div class="docs-page__full docs-page__stack">
+        <div class="docs-page__row">
+          <el-segmented-button
+            size="sm"
+            ariaLabel="Product"
+            [value]="product()"
+            (valueChange)="setProduct($event)"
+          >
+            <el-segmented-button-item value="lamps">Desk lamps</el-segmented-button-item>
+            <el-segmented-button-item value="chairs">Chairs</el-segmented-button-item>
+            <el-segmented-button-item value="shelves">Shelves</el-segmented-button-item>
+          </el-segmented-button>
+        </div>
+        <el-chart
+          label="Orders per quarter, by product"
+          [data]="productOrders()"
+          [series]="orderSeries"
+          xKey="quarter"
+          xLabel="Quarter"
+          valueLabels="outside"
+        />
       </div>
     </app-docs-example>
     <p>
@@ -822,7 +854,10 @@
         The enter animation runs once, when a fifth of the chart is first on
         screen, and takes 700 ms with dots and labels fading in over 250 ms
         after it. Until then the marks are hidden; the table and the
-        announcements are there from the start. With
+        announcements are there from the start. Later updates move the marks
+        over 700 ms, easing out; the table and announcements have the new
+        values at once. A chart off screen or in a hidden tab updates at once.
+        With
         <code>prefers-reduced-motion: reduce</code> (or
         <code>provideElMotion(&#123; reducedMotion: 'always' &#125;)</code>) and on
         the server the chart is drawn finished.

@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { provideElMotion } from '../../motion/motion';
 import { ElRadialBarChart, type ElRadialBar } from './radial-bar-chart';
 
 const targets: ElRadialBar[] = [
@@ -184,5 +185,96 @@ export const Narrow: Story = {
     await expect(getComputedStyle(svg).transform).not.toBe(
       'matrix(0, -1, 1, 0, 0, 0)',
     );
+  },
+};
+
+const targetsLater: ElRadialBar[] = [
+  { label: 'Revenue', value: 30 },
+  { label: 'New accounts', value: 70 },
+  { label: 'Renewals', value: 58 },
+];
+
+/** The drawn length of a bar right now, from its computed dash (mid-animation too). */
+const drawnLength = (bar: Element) => parseFloat(getComputedStyle(bar).strokeDasharray);
+
+const motionRender = () => ({
+  props: { before: targets, after: targetsLater, flip: false },
+  moduleMetadata: { imports: [ElRadialBarChart] },
+  template: `<div style="max-width: 24rem">
+    <button type="button" (click)="flip = !flip">Change week</button>
+    <el-radial-bar-chart label="Quarter targets, sample data" [data]="flip ? after : before" />
+  </div>`,
+});
+
+export const EnterSweep: Story = {
+  name: 'Enter: bars sweep in clockwise, once',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'never' })] })],
+  render: motionRender,
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-radial-bar-chart') as HTMLElement;
+    await waitFor(() => expect(host).toHaveClass('el-radial-bar-chart--entering'));
+    const fill = canvasElement.querySelector('.el-radial-bar-chart__fill') as Element;
+    await expect(getComputedStyle(fill).animationName).toMatch(/el-radial-bar-chart-sweep$/);
+    await waitFor(() => expect(host).not.toHaveClass('el-radial-bar-chart--entering'), {
+      timeout: 3000,
+    });
+    await expect(getComputedStyle(fill).animationName).toBe('none');
+    await expect(host).toHaveClass('el-radial-bar-chart--moves');
+  },
+};
+
+export const UpdateMoves: Story = {
+  name: 'Update: bars move to their new length, from where they are',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'never' })] })],
+  render: motionRender,
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-radial-bar-chart') as HTMLElement;
+    await waitFor(() => expect(host).toHaveClass('el-radial-bar-chart--moves'), { timeout: 3000 });
+    const revenue = canvasElement.querySelector('.el-radial-bar-chart__fill') as SVGCircleElement;
+    const before = drawnLength(revenue);
+    const button = canvasElement.querySelector('button') as HTMLElement;
+    await userEvent.click(button);
+    const after = parseFloat(revenue.getAttribute('stroke-dasharray') ?? '');
+    await expect(after).toBeLessThan(before - 20);
+    await new Promise((done) => setTimeout(done, 150));
+    const mid = drawnLength(revenue);
+    await expect(mid).toBeLessThan(before - 0.5);
+    await expect(mid).toBeGreaterThan(after + 0.5);
+    await userEvent.click(button);
+    await expect(Math.abs(drawnLength(revenue) - mid)).toBeLessThan((before - after) * 0.3);
+    await waitFor(() => expect(drawnLength(revenue)).toBeCloseTo(before, 0), { timeout: 3000 });
+  },
+};
+
+export const MotionReduced: Story = {
+  name: 'Enter and update: reduced motion draws the bars at once',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'always' })] })],
+  render: motionRender,
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-radial-bar-chart') as HTMLElement;
+    const fill = canvasElement.querySelector('.el-radial-bar-chart__fill') as SVGCircleElement;
+    await expect(host).not.toHaveClass('el-radial-bar-chart--pending');
+    await expect(host).not.toHaveClass('el-radial-bar-chart--entering');
+    await expect(getComputedStyle(fill).animationName).toBe('none');
+    await userEvent.click(canvasElement.querySelector('button') as HTMLElement);
+    await expect(drawnLength(fill)).toBeCloseTo(parseFloat(fill.getAttribute('stroke-dasharray') ?? ''), 0);
+  },
+};
+
+export const AnimateOff: Story = {
+  name: 'Enter: animate off',
+  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'never' })] })],
+  render: () => ({
+    props: { data: targets },
+    moduleMetadata: { imports: [ElRadialBarChart] },
+    template: `<div style="max-width: 24rem">
+      <el-radial-bar-chart label="Quarter targets, sample data" [data]="data" [animate]="false" />
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('el-radial-bar-chart') as HTMLElement;
+    await new Promise((done) => setTimeout(done, 200));
+    await expect(host).not.toHaveClass('el-radial-bar-chart--pending');
+    await expect(host).not.toHaveClass('el-radial-bar-chart--entering');
   },
 };
