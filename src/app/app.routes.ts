@@ -114,6 +114,13 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/time-picker',
+        loadComponent: () =>
+          import('./docs/pages/time-picker-doc').then(
+            (m) => m.TimePickerDocPage,
+          ),
+      },
+      {
         path: 'components/otp-input',
         loadComponent: () =>
           import('./docs/pages/otp-input-doc').then((m) => m.OtpInputDocPage),

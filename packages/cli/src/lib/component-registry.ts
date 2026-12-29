@@ -881,6 +881,16 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'time-picker',
+    assetGlobs: [
+      'time.ts',
+      'time-list.{ts,html,scss}',
+      'time-picker.{ts,html,scss}',
+      'date-time-picker.{ts,html,scss}',
+    ],
+    requiredBasenames: ['time', 'time-list', 'time-picker', 'date-time-picker'],
+  },
+  {
     name: 'spotlight',
     assetGlobs: ['spotlight.ts', 'spotlight-layer.{ts,scss}'],
     requiredBasenames: ['spotlight', 'spotlight-layer'],
