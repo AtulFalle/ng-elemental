@@ -63,13 +63,11 @@ import {
   niceTicks,
   panIndexes,
   rangeIndexes,
-  stackExtent,
   stackValues,
   tickCountFor,
   tickLabelStep,
   timeTicks,
   toTime,
-  valueExtent,
   zoomIndexes,
   type ElChartBand,
   type ElChartRange,
@@ -3284,63 +3282,6 @@ export class ElChart {
       index: i + this.view()[0],
       x: row[this.xKey()] as ElChartAxisLabelEvent['x'],
     });
-  }
-
-  protected onAxisKeydown(event: KeyboardEvent): void {
-    const labels = this.xLabels();
-    const shown = labels.map((tick, i) => (tick.hidden ? -1 : i)).filter((i) => i >= 0);
-    if (!shown.length) {
-      return;
-    }
-    const at = Math.max(0, shown.indexOf(this.axisTabStop()));
-    const forward = this.isRtl(event.currentTarget as HTMLElement) ? -1 : 1;
-    let next: number;
-    switch (event.key) {
-      case 'ArrowRight':
-        next = at + forward;
-        break;
-      case 'ArrowLeft':
-        next = at - forward;
-        break;
-      case 'Home':
-        next = 0;
-        break;
-      case 'End':
-        next = shown.length - 1;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    const target = shown[Math.min(shown.length - 1, Math.max(0, next))];
-    this.axisFocus.set(target);
-    (event.currentTarget as HTMLElement)
-      .querySelector<HTMLElement>(`[data-el-chart-axis="${target}"]`)
-      ?.focus();
-  }
-
-  /**
-   * Moves keyboard focus to the plot, on row `index` of `data` (the first
-   * row by default), and announces that row unless `announce` is false.
-   * `el-chart-drill` calls it after a drill and on the way back.
-   */
-  focusRow(index = 0, announce = true): void {
-    const plot = this.plotRef()?.nativeElement;
-    if (!plot) {
-      return;
-    }
-    plot.focus();
-    const count = this.rows().length;
-    if (!count) {
-      return;
-    }
-    const i = Math.min(count - 1, Math.max(0, index - this.view()[0]));
-    this.active.set(i);
-    if (announce) {
-      this.announce(i);
-    } else {
-      this.announcement.set('');
-    }
   }
 
   protected onAxisKeydown(event: KeyboardEvent): void {
