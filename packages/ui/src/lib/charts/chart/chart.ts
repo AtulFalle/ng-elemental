@@ -152,6 +152,12 @@ export interface ElChartPointEvent {
   readonly value: number | null;
 }
 
+/**
+ * The category a drillable chart was asked to open: the same fields as a
+ * point click. The app answers with the rows of that category.
+ */
+export type ElChartDrillEvent = ElChartPointEvent;
+
 /** A legend item that was pressed, and whether its series is now hidden. */
 export interface ElChartLegendEvent {
   readonly key: string;
@@ -454,6 +460,7 @@ const REFERENCE_LINE = 18;
     '[class.el-chart--horizontal]': 'horizontal()',
     '[class.el-chart--zoom]': 'zoom() && !horizontal()',
     '[class.el-chart--selecting]': 'selectedSet() !== null',
+    '[class.el-chart--drillable]': 'drillable()',
     '[class.el-chart--pending]': 'enter() === "pending"',
     '[class.el-chart--entering]': 'enter() === "entering"',
     '(animationend)': 'onAnimationEnd($event)',
@@ -593,6 +600,15 @@ export class ElChart {
   readonly pointClick = output<ElChartPointEvent>();
   /** A legend item was pressed. */
   readonly legendClick = output<ElChartLegendEvent>();
+  /**
+   * Lets people open a category: a click or Enter emits `drillDown` with the
+   * row, and the app swaps in that category's rows. With `selectable` on,
+   * Ctrl, ⌘ or Shift with a click still selects. Put the chart in
+   * `el-chart-drill` for the breadcrumb back up and the focus moves.
+   */
+  readonly drillable = input(false, { transform: booleanAttribute });
+  /** A category was opened by a click or Enter on a drillable chart. */
+  readonly drillDown = output<ElChartDrillEvent>();
   /**
    * Lets people select points. `single`: a click or Space selects the point,
    * and again clears it. `multiple`: Ctrl or ⌘ with a click, or Space, adds or
@@ -2898,7 +2914,7 @@ export class ElChart {
         return;
       case 'Enter':
         event.preventDefault();
-        this.emitPoint(current, this.activeSeries() ?? this.firstSeriesAt(current));
+        this.emitPoint(current, this.activeSeries() ?? this.firstSeriesAt(current), true);
         return;
       case 'Escape':
         if (this.active() === null && this.activeSeries() === null) {
@@ -2943,18 +2959,47 @@ export class ElChart {
     return Math.max(0, found);
   }
 
-  private emitPoint(i: number, si: number): void {
+  /** Emits `pointClick` for point `i` of series `si`, and `drillDown` too when `drill` is set on a drillable chart. */
+  private emitPoint(i: number, si: number, drill = false): void {
     const row = this.targetRows()[i];
     const s = this.resolvedSeries()[si];
     if (!row || !s) {
       return;
     }
-    this.pointClick.emit({
+    const point: ElChartPointEvent = {
       key: s.key,
       index: i + this.view()[0],
       x: row[this.xKey()] as ElChartPointEvent['x'],
       value: this.value(row, s.key),
-    });
+    };
+    this.pointClick.emit(point);
+    if (drill && this.drillable()) {
+      this.drillDown.emit(point);
+    }
+  }
+
+  /**
+   * Moves keyboard focus to the plot, on row `index` of `data` (the first
+   * row by default), and announces that row unless `announce` is false.
+   * `el-chart-drill` calls it after a drill and on the way back.
+   */
+  focusRow(index = 0, announce = true): void {
+    const plot = this.plotRef()?.nativeElement;
+    if (!plot) {
+      return;
+    }
+    plot.focus();
+    const count = this.rows().length;
+    if (!count) {
+      return;
+    }
+    const i = Math.min(count - 1, Math.max(0, index - this.view()[0]));
+    this.active.set(i);
+    if (announce) {
+      this.announce(i);
+    } else {
+      this.announcement.set('');
+    }
   }
 
   /** The selected keys as a set while anything is selected and selection is on, else null. */
@@ -3076,14 +3121,17 @@ export class ElChart {
       });
     }
     const chosen = si < 0 ? this.firstSeriesAt(i) : si;
-    if (this.selectable() !== 'none') {
+    const modified = event.shiftKey || event.ctrlKey || event.metaKey;
+    // On a drillable chart a plain click opens the category; a click with a modifier still selects.
+    const drill = this.drillable() && !modified;
+    if (this.selectable() !== 'none' && !drill) {
       this.selectPoint(
         i,
         chosen,
         event.shiftKey ? 'range' : event.ctrlKey || event.metaKey ? 'toggle' : 'replace',
       );
     }
-    this.emitPoint(i, chosen);
+    this.emitPoint(i, chosen, drill);
   }
 
   protected onSeriesHover(key: string | null): void {

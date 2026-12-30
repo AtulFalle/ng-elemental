@@ -1,10 +1,17 @@
+<ng-template #content><ng-content /></ng-template>
+@if (isButton()) {
+<button type="button" class="el-breadcrumb-item__link el-breadcrumb-item__link--button">
+  <ng-container [ngTemplateOutlet]="content" />
+</button>
+} @else {
 <a
   class="el-breadcrumb-item__link"
   [attr.href]="isLink() ? href() : null"
-  [attr.aria-current]="current() ? 'page' : null"
+  [attr.aria-current]="current() ? currentType() : null"
 >
-  <ng-content />
+  <ng-container [ngTemplateOutlet]="content" />
 </a>
+}
 <span class="el-breadcrumb-item__sep" aria-hidden="true">
   <el-icon [icon]="chevronRightIcon" size="sm" />
 </span>

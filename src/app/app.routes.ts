@@ -388,6 +388,20 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'blocks/analytics-overview',
+        loadComponent: () =>
+          import('./docs/pages/blocks/analytics-overview-doc').then(
+            (m) => m.AnalyticsOverviewBlockDocPage,
+          ),
+      },
+      {
+        path: 'blocks/report-chart-card',
+        loadComponent: () =>
+          import('./docs/pages/blocks/report-chart-card-doc').then(
+            (m) => m.ReportChartCardBlockDocPage,
+          ),
+      },
+      {
         path: 'blocks/sidebar-shell',
         loadComponent: () =>
           import('./docs/pages/blocks/sidebar-shell-doc').then(

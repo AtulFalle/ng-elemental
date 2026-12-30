@@ -429,13 +429,15 @@
 @if (horizontal()) {
 <span class="el-chart__sr-only" [id]="hintId"
   >Up and down arrow keys move between bars, left and right between series.
-  Home and End go to the first and last. Enter chooses the bar.@if
+  Home and End go to the first and last.@if (drillable()) { Enter opens the
+  bar's breakdown.} @else { Enter chooses the bar.}@if
   (selectable() !== 'none') { Space selects it.}</span
 >
 } @else {
 <span class="el-chart__sr-only" [id]="hintId"
   >Left and right arrow keys move between points, up and down between series.
-  Home and End go to the first and last. Enter chooses the point.@if
+  Home and End go to the first and last.@if (drillable()) { Enter opens the
+  point's breakdown.} @else { Enter chooses the point.}@if
   (selectable() !== 'none') { Space selects it.}@if (zoom()) {
   Plus and minus zoom in and out; when zoomed in, the arrow keys move the
   view past the edge.}</span

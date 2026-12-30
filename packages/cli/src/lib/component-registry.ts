@@ -295,8 +295,9 @@ export const COMPONENT_REGISTRY = [
       'chart-selection.scss',
       'chart-handles.scss',
       'chart-brush.{ts,html,scss}',
+      'chart-drill.{ts,html,scss}',
     ],
-    requiredBasenames: ['chart', 'chart-brush'],
+    requiredBasenames: ['chart', 'chart-brush', 'chart-drill'],
     mainFile: 'chart',
   },
   {
@@ -1037,6 +1038,16 @@ export const COMPONENT_REGISTRY = [
     name: 'block/dashboard',
     assetGlobs: ['dashboard.{ts,html,scss}'],
     requiredBasenames: ['dashboard'],
+  },
+  {
+    name: 'block/analytics-overview',
+    assetGlobs: ['analytics-overview.{ts,html,scss}'],
+    requiredBasenames: ['analytics-overview'],
+  },
+  {
+    name: 'block/report-chart-card',
+    assetGlobs: ['report-chart-card.{ts,html,scss}'],
+    requiredBasenames: ['report-chart-card'],
   },
   {
     name: 'block/sidebar-shell',

@@ -1,0 +1,66 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Report chart card</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A chart in a card, with a title, a period select, download as PNG or SVG, copy as CSV,
+      and the total for the chosen period. The preview shows sample data.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <div class="docs-report-card-preview">
+      <el-report-chart-card-block />
+    </div>
+  </app-docs-block-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Give each period its own rows. The select swaps them, the chart moves its marks
+      from the old values to the new, and the total adds every series over the period.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+    <p class="docs-page__not-supported">
+      Not supported yet: loading rows when the period changes. Bind
+      <code>[(period)]</code> and fill that period's <code>data</code> from your own
+      request, or edit your copy to show a placeholder while it loads.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>The title is an h2 that names the card, so several cards on a page each have a heading.</li>
+      <li>The select is named Period. The toolbar is named after the chart and the chosen period.</li>
+      <li>Download and Copy data as CSV say what they did in a short message that screen readers hear.</li>
+      <li>The chart's data is also a table for screen readers, and its tooltip follows the arrow keys.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space, radius and border tokens, the chart colours
+      <code>--el-color-chart-1</code> and <code>-2</code>, and the <code>--el-font-*</code> fonts.
+      The period select and the toolbar wrap under the title when the card is too narrow
+      for both.
+    </p>
+  </section>
+</article>

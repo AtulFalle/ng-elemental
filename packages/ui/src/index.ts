@@ -319,6 +319,7 @@ export {
   type ElChartReferenceMarker,
   type ElChartSeries,
   type ElChartLegendPosition,
+  type ElChartDrillEvent,
   type ElChartSelectable,
   type ElChartSelectionEvent,
   type ElChartStacked,
@@ -328,6 +329,7 @@ export {
   type ElChartYScale,
 } from './lib/charts/chart/chart';
 export { ElChartBrush } from './lib/charts/chart/chart-brush';
+export { ElChartDrill, type ElChartDrillLevel } from './lib/charts/chart/chart-drill';
 export {
   ElChartLegend,
   type ElChartLegendItem,
@@ -911,6 +913,15 @@ export {
   type ElDashboardInvoiceStatus,
   type ElDashboardStat,
 } from './lib/block/dashboard/dashboard';
+export {
+  ElAnalyticsOverviewBlock,
+  type ElAnalyticsOverviewRange,
+  type ElAnalyticsOverviewStat,
+} from './lib/block/analytics-overview/analytics-overview';
+export {
+  ElReportChartCardBlock,
+  type ElReportChartPeriod,
+} from './lib/block/report-chart-card/report-chart-card';
 export {
   ElSidebarShellBlock,
   type ElShellLink,

@@ -284,6 +284,16 @@ export const BLOCK_PAGES: readonly BlockPage[] = [
     description: 'Four figures with trends, revenue by month and the latest invoices.',
   },
   {
+    label: 'Analytics overview',
+    path: '/docs/blocks/analytics-overview',
+    description: 'Four figures, visitors per day with a 7, 30 or 90 day range, and visitors by source.',
+  },
+  {
+    label: 'Report chart card',
+    path: '/docs/blocks/report-chart-card',
+    description: 'A chart in a card with a period select, download, copy as CSV and the total.',
+  },
+  {
     label: 'Account settings page',
     path: '/docs/blocks/settings',
     description: 'Profile, time zone and email switches, saved together.',

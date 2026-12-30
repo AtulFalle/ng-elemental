@@ -709,10 +709,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Chart',
     description:
-      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side, stacked, or stacked to 100% (stacked="expand", percent axis); a time axis with round dates; stays smooth with 1,000 points. Bars run up or sideways (orientation="horizontal", wrapping long category names), go below an emphasised zero line, take barRadius for rounded outer ends, valueLabels inside or outside (stack totals outside) and activeIndex to dim all but one row. Each series can set its own type (bars with a line), and a series with axis set to right gets a second y axis with y2Min, y2Max and y2Format; axis titles (xTitle, yTitle, y2Title), yTicks and yScale="log". Pressing a legend item (aria-pressed) switches its series off (hiddenSeries, a model, with legendClick) and the axes rescale; hovering a series or legend item dims the others; pointClick on click, tap or Enter; Up and Down pick a series with the keyboard. references draws target lines, bands between two values (behind the series) and event markers at a category or date, in colour roles, dashed or solid, listed in the data table and the description. range (a model: dates on a time axis, row indexes on categories) sets the part of the x axis on screen, for a 7, 30 or 90 day select; zoom adds zoom out, zoom in and reset controls above the plot, the + and - keys, Ctrl or Cmd with the wheel, pinch, drag to pan and double-click to reset; el-chart-brush is an overview under the chart whose window, with two slider thumbs, shares range. Bars grow, lines draw and areas fill in once, the first time the chart scrolls into view, and after that new data moves the marks and axes from the old values to the new ones, starting from where they are if data changes mid-way (animate, off under reduced motion); tooltipIndicator (square, dot, line, dashed), tooltipHideLabel, tooltipHideIndicator and tooltipTemplate for custom tooltip content. Lines and areas take curve (linear, monotone without overshoot, step, step-before, step-after), dots (hover, all, last, none), pointLabels that leave out labels that would overlap, fill (solid, gradient, none) and gaps (gap or connect). Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8.',
-    keywords: ['chart', 'charts', 'graph', 'bar chart', 'horizontal bar chart', 'line chart', 'area chart', 'stacked bar', '100% stacked', 'combo chart', 'dual axis', 'log scale', 'reference line', 'target line', 'event marker', 'zoom', 'pan', 'brush', 'time range', 'chart animation', 'custom tooltip', 'smooth line', 'step chart', 'time series', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
-    selectors: ['el-chart', 'el-chart-brush'],
-    classNames: ['ElChart', 'ElChartBrush'],
+      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side, stacked, or stacked to 100% (stacked="expand", percent axis); a time axis with round dates; stays smooth with 1,000 points. Bars run up or sideways (orientation="horizontal", wrapping long category names), go below an emphasised zero line, take barRadius for rounded outer ends, valueLabels inside or outside (stack totals outside) and activeIndex to dim all but one row. Each series can set its own type (bars with a line), and a series with axis set to right gets a second y axis with y2Min, y2Max and y2Format; axis titles (xTitle, yTitle, y2Title), yTicks and yScale="log". Pressing a legend item (aria-pressed) switches its series off (hiddenSeries, a model, with legendClick) and the axes rescale; hovering a series or legend item dims the others; pointClick on click, tap or Enter; Up and Down pick a series with the keyboard. references draws target lines, bands between two values (behind the series) and event markers at a category or date, in colour roles, dashed or solid, listed in the data table and the description. range (a model: dates on a time axis, row indexes on categories) sets the part of the x axis on screen, for a 7, 30 or 90 day select; zoom adds zoom out, zoom in and reset controls above the plot, the + and - keys, Ctrl or Cmd with the wheel, pinch, drag to pan and double-click to reset; el-chart-brush is an overview under the chart whose window, with two slider thumbs, shares range. drillable makes a click or Enter on a category emit drillDown; el-chart-drill keeps the path of opened categories as an el-breadcrumb that goes back up, moves focus to the new level and back to the category it came from, and zooms in or out between levels (at once under reduced motion). Bars grow, lines draw and areas fill in once, the first time the chart scrolls into view, and after that new data moves the marks and axes from the old values to the new ones, starting from where they are if data changes mid-way (animate, off under reduced motion); tooltipIndicator (square, dot, line, dashed), tooltipHideLabel, tooltipHideIndicator and tooltipTemplate for custom tooltip content. Lines and areas take curve (linear, monotone without overshoot, step, step-before, step-after), dots (hover, all, last, none), pointLabels that leave out labels that would overlap, fill (solid, gradient, none) and gaps (gap or connect). Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8.',
+    keywords: ['chart', 'charts', 'graph', 'bar chart', 'horizontal bar chart', 'line chart', 'area chart', 'stacked bar', '100% stacked', 'combo chart', 'dual axis', 'log scale', 'reference line', 'target line', 'event marker', 'zoom', 'pan', 'brush', 'time range', 'drill down', 'drill-down', 'breadcrumb', 'chart animation', 'custom tooltip', 'smooth line', 'step chart', 'time series', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
+    selectors: ['el-chart', 'el-chart-brush', 'el-chart-drill'],
+    classNames: ['ElChart', 'ElChartBrush', 'ElChartDrill'],
     usage: `<el-chart
   label="Invoices paid per month"
   [data]="months"
@@ -720,7 +720,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
   xKey="month"
   xLabel="Month"
 />`,
-    registryDependencies: ['charts/core', 'motion'],
+    registryDependencies: ['charts/core', 'motion', 'breadcrumb'],
     npmDependencies: [],
     docsPath: '/charts/chart',
     category: 'charts',
@@ -2526,6 +2526,36 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     registryDependencies: ['charts/chart', 'charts/sparkline', 'stat', 'table'],
     npmDependencies: [],
     docsPath: '/blocks/dashboard',
+    category: 'blocks',
+  },
+  {
+    name: 'block/analytics-overview',
+    kind: 'block',
+    title: 'Analytics overview',
+    description:
+      'A traffic overview: four el-stat figures with an el-sparkline and change against the previous period (invertTrend for figures where down is good, such as bounce rate), visitors per day as a two-series area el-chart on a time axis with an el-segmented-button for 7, 30 or 90 days (range, two-way bindable), and visitors by source as labelled horizontal bars. Cards stack on a narrow block. loading shows placeholders in the figures. Pass stats, traffic, ranges and sources; the defaults are sample data.',
+    keywords: ['analytics', 'overview', 'dashboard', 'traffic', 'visitors', 'kpi', 'metrics', 'time range', 'chart', 'block', 'page'],
+    selectors: ['el-analytics-overview-block'],
+    classNames: ['ElAnalyticsOverviewBlock'],
+    usage: '<el-analytics-overview-block [stats]="stats()" [traffic]="traffic()" [sources]="sources()" [(range)]="range" />',
+    registryDependencies: ['charts/chart', 'charts/sparkline', 'segmented-button', 'stat'],
+    npmDependencies: [],
+    docsPath: '/blocks/analytics-overview',
+    category: 'blocks',
+  },
+  {
+    name: 'block/report-chart-card',
+    kind: 'block',
+    title: 'Report chart card',
+    description:
+      'A chart card for a report or dashboard: a title and description, an el-select of periods that each carry their own rows (period, two-way bindable), el-chart-toolbar to download the chart as PNG or SVG and copy its data, an el-chart (bar by default, any type), and the total of every series for the chosen period. Header controls wrap under the title on a narrow card. Pass periods, series, xKey and valueFormat; the defaults are sample data.',
+    keywords: ['report', 'chart card', 'card', 'period', 'export', 'download', 'png', 'svg', 'chart', 'dashboard', 'block'],
+    selectors: ['el-report-chart-card-block'],
+    classNames: ['ElReportChartCardBlock'],
+    usage: '<el-report-chart-card-block heading="Orders per week" [periods]="periods()" [series]="series" xKey="week" />',
+    registryDependencies: ['charts/chart', 'charts/core', 'select'],
+    npmDependencies: [],
+    docsPath: '/blocks/report-chart-card',
     category: 'blocks',
   },
   {
