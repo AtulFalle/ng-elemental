@@ -80,7 +80,51 @@
   </div>
   }
 </div>
-@if (slices().length) {
+@if (legendToggle() && legend() && legendRows().length) {
+<ul
+  class="el-donut-chart__legend"
+  [class.el-donut-chart__legend--hidden]="!legend()"
+  [attr.aria-label]="label()"
+>
+  @for (row of legendRows(); track row.label) {
+  <li
+    class="el-donut-chart__item"
+    [class.el-donut-chart__item--active]="row.drawn >= 0 && row.drawn === activeIndex()"
+    [class.el-donut-chart__item--hidden]="row.hidden"
+    (pointerenter)="onRowEnter(row)"
+    (pointerleave)="onLeave()"
+  >
+    <button
+      type="button"
+      class="el-donut-chart__toggle"
+      [attr.aria-pressed]="!row.hidden"
+      (click)="onLegendClick($event, row)"
+      (dblclick)="isolate(row.label)"
+      (keydown)="onLegendKeydown($event, row)"
+      (focus)="onRowEnter(row)"
+      (blur)="onLeave()"
+    >
+      <span
+        class="el-donut-chart__marker"
+        [class.el-donut-chart__marker--off]="row.hidden"
+        [style.background]="row.hidden ? null : row.color"
+        [style.border-color]="row.color"
+        aria-hidden="true"
+      ></span>
+      <span class="el-donut-chart__name">{{ row.label }}</span>
+      <span class="el-donut-chart__value">{{ row.valueText }}</span>
+      <span class="el-donut-chart__percent">{{ row.hidden ? 'Off' : row.percentText }}</span>
+    </button>
+  </li>
+  } @if (anyHidden()) {
+  <li class="el-donut-chart__item el-donut-chart__item--action">
+    <button type="button" class="el-donut-chart__show-all" (click)="showAllSlices($event)">
+      Show all
+    </button>
+  </li>
+  }
+</ul>
+} @else if (slices().length) {
 <ul
   class="el-donut-chart__legend"
   [class.el-donut-chart__legend--hidden]="!legend()"
@@ -104,6 +148,7 @@
   </li>
   }
 </ul>
+} @if (slices().length) {
 <span class="el-donut-chart__sr-only" [id]="hintId"
   >Arrow keys move between slices.</span
 >
@@ -111,5 +156,7 @@
   announcement()
 }}</span>
 } @else {
-<p class="el-donut-chart__empty">No data</p>
+<p class="el-donut-chart__empty">
+  {{ positive().length ? 'Every slice is switched off' : 'No data' }}
+</p>
 }

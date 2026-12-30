@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect } from 'storybook/test';
 import { ElGrid } from './grid';
 
 const item =
@@ -38,7 +39,13 @@ const meta: Meta<ElGrid> = {
 export default meta;
 type Story = StoryObj<ElGrid>;
 
-export const ThreeColumns: Story = {};
+export const ThreeColumns: Story = {
+  play: async ({ canvasElement }) => {
+    const grid = canvasElement.querySelector('el-grid');
+    await expect(grid).toHaveStyle({ display: 'grid' });
+    await expect(grid && getComputedStyle(grid).gridTemplateColumns.split(' ')).toHaveLength(3);
+  },
+};
 
 export const AutoFit: Story = {
   args: { minItemWidth: '12rem' },

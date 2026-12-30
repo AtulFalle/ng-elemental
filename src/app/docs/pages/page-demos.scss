@@ -20,6 +20,18 @@
   align-self: flex-start;
 }
 
+.docs-transfer-demo {
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.docs-rich-text-demo {
+  width: 100%;
+  max-width: 40rem;
+  align-self: flex-start;
+}
+
 .docs-table-demo {
   width: 100%;
   min-width: 0;
@@ -250,5 +262,19 @@
 
   &__spacer {
     height: 8rem;
+  }
+}
+.docs-image-compare-demo {
+  width: 100%;
+  max-width: 40rem;
+  min-width: 0;
+
+  &--narrow {
+    max-width: 24rem;
+  }
+
+  &__status {
+    margin: var(--el-space-2) 0 0;
+    font-size: 0.8125rem;
   }
 }

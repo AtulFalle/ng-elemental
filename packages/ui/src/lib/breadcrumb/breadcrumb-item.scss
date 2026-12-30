@@ -17,23 +17,33 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 
-    &[href]:hover {
+    &--button {
+      min-height: 1.5rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    &[href]:hover,
+    &--button:hover {
       color: var(--el-color-primary-hover);
       text-decoration: underline;
     }
 
-    &[href]:focus-visible {
+    &[href]:focus-visible,
+    &--button:focus-visible {
       outline: var(--el-border-width-thick) solid var(--el-color-primary);
       outline-offset: 2px;
       border-radius: var(--el-radius-xs);
     }
 
-    &[aria-current='page'] {
+    &[aria-current] {
       font-weight: 600;
       color: var(--el-color-primary);
     }
 
-    &:not([href]) {
+    &:not([href]):not(.el-breadcrumb-item__link--button) {
       cursor: default;
     }
   }

@@ -1,0 +1,83 @@
+// Sizes follow the width the block is given, not the window.
+:host(.el-report-chart-card-block-host) {
+  display: block;
+  container-type: inline-size;
+}
+
+.el-report-chart-card-block {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-4);
+  padding: var(--el-space-4);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-md);
+  background-color: var(--el-color-surface);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+
+  @container (min-width: 32rem) {
+    padding: var(--el-space-6);
+  }
+
+  // Title on the left, period and export on the right; they wrap under the
+  // title when the card is narrow.
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--el-space-3);
+  }
+
+  &__titles {
+    min-width: 0;
+    flex: 1 1 14rem;
+  }
+
+  &__heading {
+    margin: 0;
+    font-family: var(--el-font-heading, var(--el-font-sans));
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__description {
+    margin: var(--el-space-1) 0 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-2);
+    max-width: 100%;
+  }
+
+  &__period {
+    flex: 0 1 8.5rem;
+    min-width: 7rem;
+  }
+
+  &__chart {
+    display: block;
+  }
+
+  &__total {
+    margin: 0;
+    padding-top: var(--el-space-3);
+    border-top: var(--el-border-width) solid var(--el-color-outline-variant);
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  &__total-value {
+    color: var(--el-color-on-surface);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}

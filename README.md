@@ -296,7 +296,10 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `icon` · `button` · `label` · `form-error` · `field` · `input` · `input-group` · `number-input` · `otp-input` · `password-input` · `textarea` · `tag-input` · `checkbox` · `slide-toggle` · `rating` · `radio` · `select` · `autocomplete` · `calendar` · `datepicker` · `segmented-button` · `button-group` · `toggle` · `questionnaire` · `filter-bar`
 
 **Data display**
-`chip` · `badge` · `kbd` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `code-block` · `stat` · `chart` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment` · `chat`
+`chip` · `badge` · `kbd` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `code-block` · `stat` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment` · `chat`
+
+**Charts** (add with `add charts/<name>`; `charts/core` comes with each)
+`charts/core` · `charts/chart` · `charts/sparkline` · `charts/donut` · `charts/gauge` · `charts/radial-bar` · `charts/scatter` · `charts/radar` · `charts/heatmap`
 
 **Layout**
 `container` · `stack` · `grid` · `masonry` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`
