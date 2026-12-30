@@ -81,7 +81,7 @@
     border: var(--el-border-width) solid var(--el-color-outline-variant);
     border-radius: var(--el-radius-md);
     background: var(--el-color-surface);
-    box-shadow: var(--el-shadow-md);
+    box-shadow: var(--el-shadow-2);
 
     &--start {
       inset-inline: calc(var(--el-space-1) * -1) auto;

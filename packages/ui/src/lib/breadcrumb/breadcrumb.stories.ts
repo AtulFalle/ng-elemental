@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect } from 'storybook/test';
+import { expect, fn, userEvent } from 'storybook/test';
 import { ElBreadcrumb } from './breadcrumb';
 import { ElBreadcrumbItem } from './breadcrumb-item';
 
@@ -126,6 +126,49 @@ export const ListSemantics: Story = {
       await expect(current).toHaveAttribute('aria-current', 'page');
       await expect(current).not.toHaveAttribute('href');
       await expect(canvas.getAllByRole('link')).toHaveLength(2);
+    });
+  },
+};
+
+const backToLevel = fn();
+
+/** Items as buttons, for a trail that moves within the page: a chart's drill path. */
+export const ButtonItems: Story = {
+  render: () => ({
+    moduleMetadata: {
+      imports: [ElBreadcrumb, ElBreadcrumbItem],
+    },
+    props: { back: backToLevel },
+    template: `
+      <el-breadcrumb ariaLabel="Chart level">
+        <el-breadcrumb-item button (click)="back('all')">All regions</el-breadcrumb-item>
+        <el-breadcrumb-item button (click)="back('north')">North</el-breadcrumb-item>
+        <el-breadcrumb-item current currentType="location">Leeds</el-breadcrumb-item>
+      </el-breadcrumb>
+    `,
+  }),
+  play: async ({ canvas, step }) => {
+    backToLevel.mockClear();
+    await step('Earlier levels are buttons, not links', async () => {
+      await expect(canvas.queryAllByRole('link')).toHaveLength(0);
+      await expect(canvas.getAllByRole('button')).toHaveLength(2);
+    });
+
+    await step('The current level is text with aria-current="location"', async () => {
+      const current = canvas.getByText('Leeds');
+      await expect(current).toHaveAttribute('aria-current', 'location');
+      await expect(current.tagName).toBe('A');
+      await expect(current).not.toHaveAttribute('href');
+    });
+
+    await step('A button reacts to a click and to Enter', async () => {
+      const north = canvas.getByRole('button', { name: 'North' });
+      await userEvent.click(north);
+      north.focus();
+      await userEvent.keyboard('{Enter}');
+      await expect(backToLevel).toHaveBeenCalledTimes(2);
+      await expect(backToLevel).toHaveBeenLastCalledWith('north');
+      await expect(north).toHaveFocus();
     });
   },
 };

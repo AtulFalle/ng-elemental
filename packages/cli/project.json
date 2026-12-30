@@ -390,6 +390,11 @@
             "output": "registry/charts/core"
           },
           {
+            "glob": "chart-sync.ts",
+            "input": "packages/ui/src/lib/charts/core",
+            "output": "registry/charts/core"
+          },
+          {
             "glob": "chart.{ts,html,scss}",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
@@ -416,6 +421,11 @@
           },
           {
             "glob": "chart-brush.{ts,html,scss}",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-drill.{ts,html,scss}",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
           },
@@ -483,6 +493,11 @@
             "glob": "image.{ts,html,scss}",
             "input": "packages/ui/src/lib/image",
             "output": "registry/image"
+          },
+          {
+            "glob": "image-compare.{ts,html,scss}",
+            "input": "packages/ui/src/lib/image-compare",
+            "output": "registry/image-compare"
           },
           {
             "glob": "scroll-area.{ts,html,scss}",
@@ -1513,6 +1528,16 @@
             "glob": "dashboard.{ts,html,scss}",
             "input": "packages/ui/src/lib/block/dashboard",
             "output": "registry/block/dashboard"
+          },
+          {
+            "glob": "analytics-overview.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/analytics-overview",
+            "output": "registry/block/analytics-overview"
+          },
+          {
+            "glob": "report-chart-card.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/report-chart-card",
+            "output": "registry/block/report-chart-card"
           },
           {
             "glob": "sidebar-shell.{ts,html,scss}",
