@@ -1,0 +1,221 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>QR Code</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A QR code drawn in SVG from a string, for links, tickets and sign-in
+      handoffs to a phone. The encoder ships with the component and has no
+      dependencies.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-qr-code [value]="ticketUrl" />
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      The text is written as UTF-8 bytes, and the smallest version that holds it
+      is used. A code takes up to {{ maxBytesM }} bytes at the default level M,
+      and {{ maxBytesL }} at level L.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="live">Encode as you type</h2>
+    <p class="docs-page__section-lead">
+      The code is redrawn on every change. Longer text needs more modules, so
+      each module gets smaller at the same size.
+    </p>
+    <app-docs-example [code]="liveCode">
+      <div class="docs-qr-code-demo docs-qr-code-demo--live">
+        <el-field label="Text to encode" class="docs-qr-code-demo__field">
+          <el-input [value]="text()" (valueChange)="text.set($event)" />
+        </el-field>
+        <el-qr-code [value]="text()" [size]="176" />
+        <p class="docs-qr-code-demo__status" aria-live="polite">
+          {{ textInfo() }}
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="error-levels">Error correction</h2>
+    <p class="docs-page__section-lead">
+      Higher levels survive more damage, glare or a covered corner, and need a
+      larger version for the same text. This ticket link has {{ ticketUrl.length
+      }} bytes.
+    </p>
+    <app-docs-example [code]="levelsCode">
+      <div class="docs-qr-code-demo">
+        @for (row of levels; track row.level) {
+        <figure class="docs-qr-code-demo__item">
+          <el-qr-code
+            [value]="ticketUrl"
+            [errorLevel]="row.level"
+            [size]="128"
+          />
+          <figcaption>
+            {{ row.level }}: version {{ row.version }}, {{ row.size }} modules
+          </figcaption>
+        </figure>
+        }
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="image">A logo in the middle</h2>
+    <p class="docs-page__section-lead">
+      With <code>image</code> set, the level defaults to H and the modules under
+      the image are left out, so error correction restores them. Keep
+      <code>imageSize</code> at 0.22 or less below level H.
+    </p>
+    <app-docs-example [code]="imageCode">
+      <el-qr-code
+        value="https://example.com/download"
+        [image]="logo"
+        [size]="200"
+      />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="dark-mode">Dark mode</h2>
+    <p class="docs-page__section-lead">
+      By default the code stays dark on a light tile in dark mode, because not
+      every reader decodes light modules on dark. Set
+      <code>tone="theme"</code> to follow the page when you know your readers
+      handle it. Switch the site to dark mode to compare.
+    </p>
+    <app-docs-example [code]="toneCode">
+      <div class="docs-qr-code-demo">
+        <figure class="docs-qr-code-demo__item">
+          <el-qr-code [value]="ticketUrl" [size]="128" />
+          <figcaption>tone="light"</figcaption>
+        </figure>
+        <figure class="docs-qr-code-demo__item">
+          <el-qr-code [value]="ticketUrl" tone="theme" [size]="128" />
+          <figcaption>tone="theme"</figcaption>
+        </figure>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="colors">Colours</h2>
+    <p class="docs-page__section-lead">
+      <code>color</code> picks the role for the dark modules. Readers need
+      strong contrast between modules and tile, so keep to dark roles on the
+      light tile.
+    </p>
+    <app-docs-example [code]="colorsCode">
+      <div class="docs-qr-code-demo">
+        @for (color of colors; track color) {
+        <figure class="docs-qr-code-demo__item">
+          <el-qr-code [value]="ticketUrl" [color]="color" [size]="104" />
+          <figcaption>{{ color }}</figcaption>
+        </figure>
+        }
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: numeric, alphanumeric and kanji modes (digits take more
+      room than they need), Micro QR, ECI and structured append, and downloading
+      the code as a PNG.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-qr-code inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Functions</h3>
+    <p>
+      <code>encodeQr(text, options)</code> returns the version, mask, size and
+      the module grid, for drawing the code some other way, such as on a canvas.
+      It throws a <code>RangeError</code> when the text does not fit.
+    </p>
+    <app-code-block [code]="encodeCode" language="typescript" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The SVG has <code>role="img"</code> and is named "QR code: " followed by
+        the encoded text, or by <code>label</code>. Give a label that says what
+        scanning does when the text is a long URL.
+      </li>
+      <li>
+        The code is not focusable and has no keyboard actions. Put the link or
+        text it encodes next to it, so people who cannot scan can still use it.
+      </li>
+      <li>
+        The empty and too-long boxes are images too, named "QR code: no value"
+        and "No QR code: the text is too long".
+      </li>
+      <li>
+        The code never mirrors on right-to-left pages, and it shrinks to fit at
+        320 px.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Modules: <code>--el-color-on-surface</code>, or
+        <code>--el-color-primary</code>, <code>--el-color-info</code>,
+        <code>--el-color-success</code>, <code>--el-color-error</code> with
+        <code>color</code>
+      </li>
+      <li>Tile: <code>--el-color-surface</code></li>
+      <li>
+        Empty and too-long boxes: <code>--el-color-surface-container-low</code>,
+        <code>--el-color-outline-variant</code>,
+        <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-error</code>, <code>--el-font-sans</code>
+      </li>
+    </ul>
+    <app-code-block [code]="tokensCode" language="scss" />
+  </section>
+</article>

@@ -485,6 +485,16 @@
             "output": "registry/image"
           },
           {
+            "glob": "qr-code.{ts,html,scss}",
+            "input": "packages/ui/src/lib/qr-code",
+            "output": "registry/qr-code"
+          },
+          {
+            "glob": "qr-encode.ts",
+            "input": "packages/ui/src/lib/qr-code",
+            "output": "registry/qr-code"
+          },
+          {
             "glob": "scroll-area.{ts,html,scss}",
             "input": "packages/ui/src/lib/scroll-area",
             "output": "registry/scroll-area"

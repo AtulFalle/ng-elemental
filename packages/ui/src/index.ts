@@ -446,6 +446,26 @@ export {
   type ElImageStatus,
 } from './lib/image/image';
 export {
+  ElQrCode,
+  EL_QR_IMAGE_SIZE_RANGE,
+  alignmentCentres,
+  byteCapacity,
+  encodeQr,
+  formatBits,
+  maskPenalty,
+  qrImageBox,
+  qrModulesPath,
+  qrVersionFor,
+  reedSolomon,
+  versionBits,
+  type ElQrCodeColor,
+  type ElQrCodeTone,
+  type ElQrEncodeOptions,
+  type ElQrErrorLevel,
+  type ElQrImageBox,
+  type ElQrMatrix,
+} from './lib/qr-code/qr-code';
+export {
   ElScrollArea,
   type ElScrollAreaOrientation,
 } from './lib/scroll-area/scroll-area';

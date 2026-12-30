@@ -369,6 +369,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['image'],
   },
   {
+    name: 'qr-code',
+    assetGlobs: ['qr-code.{ts,html,scss}', 'qr-encode.ts'],
+    requiredBasenames: ['qr-code', 'qr-encode'],
+  },
+  {
     name: 'scroll-area',
     assetGlobs: ['scroll-area.{ts,html,scss}'],
     requiredBasenames: ['scroll-area'],
