@@ -48,6 +48,11 @@ describe('add chart e2e', () => {
         'utf8',
       );
       expect(selection).toContain('el-chart__bar--selected');
+      const handles = await readFile(
+        componentUiPath(tmp, 'charts/chart', 'chart-handles.scss'),
+        'utf8',
+      );
+      expect(handles).toContain('el-chart__handle');
 
       const brush = await readFile(
         componentUiPath(tmp, 'charts/chart', 'chart-brush.ts'),

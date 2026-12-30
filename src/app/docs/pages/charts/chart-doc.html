@@ -514,6 +514,34 @@
       set <code>yMin</code> or <code>yMax</code>, or a date outside the data,
       is not drawn but stays in the table and the description.
     </p>
+    <h3 id="draggable-target">A target you can drag</h3>
+    <p class="docs-page__section-lead">
+      A line with <code>draggable: true</code> gets a handle with its value.
+      Drag it, or focus it and use the arrow keys: one <code>step</code> at a
+      time, ten with <kbd>Shift</kbd> or <kbd>Page Up</kbd> and
+      <kbd>Page Down</kbd>, and <kbd>Home</kbd> and <kbd>End</kbd> for
+      <code>min</code> and <code>max</code>. Each move emits
+      <code>referenceValueChange</code>; store the value to keep it.
+    </p>
+    <app-docs-example [code]="targetCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Invoices paid, January to June"
+          [data]="firstHalf"
+          [series]="paid"
+          xKey="month"
+          xLabel="Month"
+          [valueFormat]="euro"
+          [references]="targetReferences()"
+          (referenceValueChange)="target.set($event.value)"
+        />
+        <p class="docs-page__section-lead">
+          Target {{ euro(target()) }}: {{ monthsOnTarget() }} of 6 months at or above it.
+        </p>
+      </div>
+    </app-docs-example>
+    <p>
+    </p>
   </section>
 
   <section>
@@ -817,6 +845,12 @@
         button was pressed, and whether its series is now hidden.
       </li>
       <li>
+        <code>referenceValueChange</code>
+        (<code>&#123; index, reference, value &#125;</code>): a draggable line
+        was dragged or moved with the keys. <code>reference</code> is the line
+        with the new value, ready to put back in <code>references</code>.
+      </li>
+      <li>
         <code>selectionChange</code> (<code>&#123; keys, points &#125;</code>):
         the selection changed by a click or a key. <code>points</code> has a
         <code>&#123; key, index, x, value &#125;</code> per selected point, in
@@ -899,6 +933,14 @@
         button with <code>aria-expanded</code>; its popover holds the other
         toggles, takes focus when it opens, and gives it back on
         <kbd>Escape</kbd>.
+      </li>
+      <li>
+        A draggable line's handle is a <code>slider</code> named by the line's
+        label, with <code>aria-valuemin</code>, <code>aria-valuemax</code>,
+        <code>aria-valuenow</code> and the formatted value as
+        <code>aria-valuetext</code>. It is its own tab stop after the plot, and
+        its keys do not move the plot's crosshair. The handle is at least 24 px
+        tall.
       </li>
       <li>
         With <code>selectable</code>, <kbd>Space</kbd> selects the focused

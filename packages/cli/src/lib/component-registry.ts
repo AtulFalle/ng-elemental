@@ -293,6 +293,7 @@ export const COMPONENT_REGISTRY = [
       'chart-motion.scss',
       'chart-legend-layout.scss',
       'chart-selection.scss',
+      'chart-handles.scss',
       'chart-brush.{ts,html,scss}',
     ],
     requiredBasenames: ['chart', 'chart-brush'],
