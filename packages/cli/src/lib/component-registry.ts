@@ -370,6 +370,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['image'],
   },
   {
+    name: 'image-compare',
+    assetGlobs: ['image-compare.{ts,html,scss}'],
+    requiredBasenames: ['image-compare'],
+  },
+  {
     name: 'scroll-area',
     assetGlobs: ['scroll-area.{ts,html,scss}'],
     requiredBasenames: ['scroll-area'],

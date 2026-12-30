@@ -448,6 +448,11 @@ export {
   type ElImageStatus,
 } from './lib/image/image';
 export {
+  ElImageCompare,
+  clampComparePosition,
+  type ElImageCompareOrientation,
+} from './lib/image-compare/image-compare';
+export {
   ElScrollArea,
   type ElScrollAreaOrientation,
 } from './lib/scroll-area/scroll-area';

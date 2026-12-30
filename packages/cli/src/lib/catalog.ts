@@ -953,6 +953,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'image-compare',
+    kind: 'component',
+    title: 'Image Compare',
+    description:
+      'Two images on top of each other with a draggable divider, for before and after edits, redesigns or restorations. Horizontal (before on the inline-start side) or vertical (before on top). The divider is a labelled slider: drag it or press anywhere on the picture, or use the arrow keys, Page Up and Page Down, Home and End. Position is a two-way model in percent; right to left pages put before on the right.',
+    keywords: ['image compare', 'before after', 'comparison slider', 'compare', 'divider', 'photo edit', 'juxtapose'],
+    selectors: ['el-image-compare'],
+    classNames: ['ElImageCompare'],
+    usage: '<el-image-compare before="/photos/raw.jpg" after="/photos/graded.jpg" beforeAlt="Unedited photo of the harbour" afterAlt="Colour graded photo of the harbour" ratio="16 / 9" />',
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/image-compare',
+    category: 'components',
+  },
+  {
     name: 'scroll-area',
     kind: 'component',
     title: 'Scroll Area',
