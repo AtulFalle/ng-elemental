@@ -105,8 +105,9 @@
     <h2 id="image">A logo in the middle</h2>
     <p class="docs-page__section-lead">
       With <code>image</code> set, the level defaults to H and the modules under
-      the image are left out, so error correction restores them. Keep
-      <code>imageSize</code> at 0.22 or less below level H.
+      the image are left out, so error correction restores them. At levels Q
+      and H any <code>imageSize</code> up to 0.3 reads; at M keep it at 0.22
+      or less, and at L leave the image out.
     </p>
     <app-docs-example [code]="imageCode">
       <el-qr-code
