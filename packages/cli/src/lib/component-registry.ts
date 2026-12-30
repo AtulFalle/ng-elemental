@@ -1035,6 +1035,16 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['dashboard'],
   },
   {
+    name: 'block/analytics-overview',
+    assetGlobs: ['analytics-overview.{ts,html,scss}'],
+    requiredBasenames: ['analytics-overview'],
+  },
+  {
+    name: 'block/report-chart-card',
+    assetGlobs: ['report-chart-card.{ts,html,scss}'],
+    requiredBasenames: ['report-chart-card'],
+  },
+  {
     name: 'block/sidebar-shell',
     assetGlobs: ['sidebar-shell.{ts,html,scss}'],
     requiredBasenames: ['sidebar-shell'],

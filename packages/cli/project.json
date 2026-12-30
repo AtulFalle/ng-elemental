@@ -1500,6 +1500,16 @@
             "output": "registry/block/dashboard"
           },
           {
+            "glob": "analytics-overview.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/analytics-overview",
+            "output": "registry/block/analytics-overview"
+          },
+          {
+            "glob": "report-chart-card.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/report-chart-card",
+            "output": "registry/block/report-chart-card"
+          },
+          {
             "glob": "sidebar-shell.{ts,html,scss}",
             "input": "packages/ui/src/lib/block/sidebar-shell",
             "output": "registry/block/sidebar-shell"
