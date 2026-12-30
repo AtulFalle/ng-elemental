@@ -840,6 +840,11 @@
             "output": "registry/breadcrumb"
           },
           {
+            "glob": "anchor.{ts,html,scss}",
+            "input": "packages/ui/src/lib/anchor",
+            "output": "registry/anchor"
+          },
+          {
             "glob": "tooltip.ts",
             "input": "packages/ui/src/lib/tooltip",
             "output": "registry/tooltip"

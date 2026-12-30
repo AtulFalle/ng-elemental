@@ -1323,6 +1323,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'anchor',
+    kind: 'component',
+    title: 'Anchor',
+    description:
+      'A table of contents that follows the scroll, for long pages and settings screens. Takes items, or reads headings (h2, h3 by default) from a container and gives them ids from their text. The link of the section in view has aria-current="location"; tracking uses IntersectionObserver in the browser only. A click scrolls smoothly (at once under reduced motion) to below an offset for sticky headers, focuses the section and updates the hash. Works with the page or a scrolling element.',
+    keywords: ['anchor', 'table of contents', 'toc', 'scroll spy', 'scrollspy', 'on this page', 'sections', 'navigation'],
+    selectors: ['el-anchor'],
+    classNames: ['ElAnchor'],
+    usage: `<el-anchor [container]="article" [offset]="64" />
+<el-anchor [items]="[{ id: 'billing', label: 'Billing' }, { id: 'team', label: 'Team' }]" />`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/anchor',
+    category: 'components',
+  },
+  {
     name: 'breadcrumb',
     kind: 'component',
     title: 'Breadcrumb',

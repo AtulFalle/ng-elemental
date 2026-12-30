@@ -614,6 +614,13 @@ export {
 } from './lib/skeleton/skeleton';
 export { ElBreadcrumb, ElBreadcrumbItem } from './lib/breadcrumb/breadcrumb';
 export {
+  ElAnchor,
+  anchorCurrent,
+  anchorItemsFromHeadings,
+  anchorSlug,
+  type ElAnchorItem,
+} from './lib/anchor/anchor';
+export {
   ElNav,
   ElNavItem,
   ElNavHeading,
