@@ -283,6 +283,21 @@ export {
   type ElMarkdownListItem,
   type ElMarkdownParseOptions,
 } from './lib/markdown/markdown';
+export {
+  ElJsonViewer,
+  EL_JSON_VIEWER_COPIED_MS,
+  flattenJson,
+  formatJsonPath,
+  jsonCopyText,
+  jsonKind,
+  jsonSize,
+  type ElJsonCopyEvent,
+  type ElJsonCopyKind,
+  type ElJsonFlattenOptions,
+  type ElJsonKind,
+  type ElJsonPathSegment,
+  type ElJsonRow,
+} from './lib/json-viewer/json-viewer';
 export { ElReasoning, elReasoningDoneLabel } from './lib/reasoning/reasoning';
 export {
   ElCitation,

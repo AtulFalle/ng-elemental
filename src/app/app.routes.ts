@@ -230,6 +230,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/code-block-doc').then((m) => m.CodeBlockDocPage),
       },
       {
+        path: 'components/json-viewer',
+        loadComponent: () =>
+          import('./docs/pages/json-viewer-doc').then((m) => m.JsonViewerDocPage),
+      },
+      {
         path: 'components/markdown',
         loadComponent: () =>
           import('./docs/pages/markdown-doc').then((m) => m.MarkdownDocPage),

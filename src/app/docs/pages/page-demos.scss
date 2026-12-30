@@ -192,3 +192,13 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.docs-json-viewer-demo {
+  width: 100%;
+  min-width: 0;
+
+  &__status {
+    margin: var(--el-space-2) 0 0;
+    font-size: 0.8125rem;
+  }
+}
