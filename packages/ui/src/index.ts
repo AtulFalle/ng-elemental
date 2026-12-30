@@ -907,6 +907,15 @@ export {
   type ElDashboardStat,
 } from './lib/block/dashboard/dashboard';
 export {
+  ElAnalyticsOverviewBlock,
+  type ElAnalyticsOverviewRange,
+  type ElAnalyticsOverviewStat,
+} from './lib/block/analytics-overview/analytics-overview';
+export {
+  ElReportChartCardBlock,
+  type ElReportChartPeriod,
+} from './lib/block/report-chart-card/report-chart-card';
+export {
   ElSidebarShellBlock,
   type ElShellLink,
   type ElShellNavGroup,
