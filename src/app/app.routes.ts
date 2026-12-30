@@ -114,6 +114,13 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/navigation-menu',
+        loadComponent: () =>
+          import('./docs/pages/navigation-menu-doc').then(
+            (m) => m.NavigationMenuDocPage,
+            ),
+      },
+      {
         path: 'components/time-picker',
         loadComponent: () =>
           import('./docs/pages/time-picker-doc').then(
