@@ -372,6 +372,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['image'],
   },
   {
+    name: 'image-compare',
+    assetGlobs: ['image-compare.{ts,html,scss}'],
+    requiredBasenames: ['image-compare'],
+  },
+  {
     name: 'scroll-area',
     assetGlobs: ['scroll-area.{ts,html,scss}'],
     requiredBasenames: ['scroll-area'],
@@ -1035,6 +1040,16 @@ export const COMPONENT_REGISTRY = [
     name: 'block/dashboard',
     assetGlobs: ['dashboard.{ts,html,scss}'],
     requiredBasenames: ['dashboard'],
+  },
+  {
+    name: 'block/analytics-overview',
+    assetGlobs: ['analytics-overview.{ts,html,scss}'],
+    requiredBasenames: ['analytics-overview'],
+  },
+  {
+    name: 'block/report-chart-card',
+    assetGlobs: ['report-chart-card.{ts,html,scss}'],
+    requiredBasenames: ['report-chart-card'],
   },
   {
     name: 'block/sidebar-shell',

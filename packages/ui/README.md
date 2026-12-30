@@ -17,13 +17,12 @@ See the [contributing guide](../../CONTRIBUTING.md) if you are working on compon
 Design tokens live in `packages/ui/src/lib/theme/`. Import tokens and typography once:
 
 ```scss
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
+@use './path/to/font-inter/inter';
 @use './path/to/theme/tokens';
 @use './path/to/theme/typography';
 ```
 
-Inter is the default sans (`--el-font-sans`). Scale vars and `.el-text-*` utilities live in the theme package — do not reintroduce a second font stack.
+Inter is the default sans (`--el-font-sans`). `font-inter` is a self-hosted copy, so nothing loads from another server; the CLI copies it with `init` or `npx @ng-elemental/cli add font-inter`. Scale vars and `.el-text-*` utilities live in the theme package — do not reintroduce a second font stack.
 
 Customize colors by editing the BRAND block in `tokens.scss`. Typography defaults to Inter plus `typography.scss` utilities (`.el-text-h1` …). Dark mode is a mode toggle only:
 
