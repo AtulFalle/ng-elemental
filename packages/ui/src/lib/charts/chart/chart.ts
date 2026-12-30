@@ -20,6 +20,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { ElChartSync } from '../core/chart-sync';
 import {
   copyChartCsv,
   exportChartPng,
@@ -62,13 +63,11 @@ import {
   niceTicks,
   panIndexes,
   rangeIndexes,
-  stackExtent,
   stackValues,
   tickCountFor,
   tickLabelStep,
   timeTicks,
   toTime,
-  valueExtent,
   zoomIndexes,
   type ElChartBand,
   type ElChartRange,
@@ -152,6 +151,12 @@ export interface ElChartPointEvent {
   readonly value: number | null;
 }
 
+/**
+ * The category a drillable chart was asked to open: the same fields as a
+ * point click. The app answers with the rows of that category.
+ */
+export type ElChartDrillEvent = ElChartPointEvent;
+
 /** A legend item that was pressed, and whether its series is now hidden. */
 export interface ElChartLegendEvent {
   readonly key: string;
@@ -231,6 +236,32 @@ export interface ElChartReferenceMarker {
   readonly at: string | number | Date;
   /** Defaults to `neutral`. */
   readonly color?: ElChartReferenceColor;
+}
+
+/** A note pinned to a point or date: a price change in March, an outage on a day. */
+export interface ElChartAnnotation {
+  /** The category, or the date on a time axis, the note belongs to. */
+  readonly at: string | number | Date;
+  /** Key of the series whose point the note is pinned to. Defaults to the first shown series with a value there; with none, the note sits at the top of the plot. */
+  readonly series?: string;
+  /** Short title, shown on the note and read with the pin. */
+  readonly title: string;
+  /** Optional longer text, shown when the note is open. */
+  readonly text?: string;
+}
+
+/** A note's index in `annotations` and the note, for edit and delete. */
+export interface ElChartAnnotationEvent {
+  readonly index: number;
+  readonly annotation: ElChartAnnotation;
+}
+
+/** A category label on the x axis that was pressed. */
+export interface ElChartAxisLabelEvent {
+  /** Index of the row in `data`. */
+  readonly index: number;
+  /** The row's value under `xKey`. */
+  readonly x: string | number | Date | null | undefined;
 }
 
 /** A reference line, band or event marker. */
@@ -429,6 +460,17 @@ const LABEL_GAP = 4;
 /** Height of a reference label or tag. */
 const REFERENCE_LINE = 18;
 
+/** Whether two ranges are the same, dates by their time. */
+function sameRange(
+  a: ElChartRange | null | undefined,
+  b: ElChartRange | null | undefined,
+): boolean {
+  if (!a || !b) {
+    return (a ?? null) === (b ?? null);
+  }
+  return toTime(a.from) === toTime(b.from) && toTime(a.to) === toTime(b.to);
+}
+
 /**
  * Bar, line or area chart over categories or time, drawn in SVG. Series can
  * be grouped or stacked. Axes, grid, legend and tooltip come with it. Arrow
@@ -454,6 +496,7 @@ const REFERENCE_LINE = 18;
     '[class.el-chart--horizontal]': 'horizontal()',
     '[class.el-chart--zoom]': 'zoom() && !horizontal()',
     '[class.el-chart--selecting]': 'selectedSet() !== null',
+    '[class.el-chart--drillable]': 'drillable()',
     '[class.el-chart--pending]': 'enter() === "pending"',
     '[class.el-chart--entering]': 'enter() === "entering"',
     '(animationend)': 'onAnimationEnd($event)',
@@ -593,6 +636,41 @@ export class ElChart {
   readonly pointClick = output<ElChartPointEvent>();
   /** A legend item was pressed. */
   readonly legendClick = output<ElChartLegendEvent>();
+  /**
+   * Lets people open a category: a click or Enter emits `drillDown` with the
+   * row, and the app swaps in that category's rows. With `selectable` on,
+   * Ctrl, ⌘ or Shift with a click still selects. Put the chart in
+   * `el-chart-drill` for the breadcrumb back up and the focus moves.
+   */
+  readonly drillable = input(false, { transform: booleanAttribute });
+  /** A category was opened by a click or Enter on a drillable chart. */
+  readonly drillDown = output<ElChartDrillEvent>();
+  /**
+   * Links this chart to the others with the same id: moving the crosshair
+   * (pointer or arrow keys) or zooming one moves the others. Only the chart
+   * with keyboard focus announces its values. Charts match rows by their `xKey` value.
+   */
+  readonly syncId = input('');
+  /**
+   * Notes pinned to points or dates, drawn as numbered pins. A pin is a
+   * button that opens the note; the notes are also listed in the data table
+   * and the chart's description. Vertical charts only.
+   */
+  readonly annotations = input<readonly ElChartAnnotation[]>([]);
+  /** Shows Edit and Delete on an open note, for apps that store notes. The chart only emits; the app changes `annotations`. */
+  readonly annotationsEditable = input(false, { transform: booleanAttribute });
+  /** Edit was pressed on an open note. */
+  readonly annotationEdit = output<ElChartAnnotationEvent>();
+  /** Delete was pressed on an open note. */
+  readonly annotationDelete = output<ElChartAnnotationEvent>();
+  /**
+   * Makes the category labels on the x axis buttons, for filtering or
+   * sorting by a category. They are one tab stop after the plot; the arrow
+   * keys move between them. Vertical charts over categories only.
+   */
+  readonly axisLabelButtons = input(false, { transform: booleanAttribute });
+  /** A category label was pressed (with `axisLabelButtons`). */
+  readonly axisLabelClick = output<ElChartAxisLabelEvent>();
   /**
    * Lets people select points. `single`: a click or Space selects the point,
    * and again clears it. `multiple`: Ctrl or ⌘ with a click, or Space, adds or
@@ -2898,7 +2976,7 @@ export class ElChart {
         return;
       case 'Enter':
         event.preventDefault();
-        this.emitPoint(current, this.activeSeries() ?? this.firstSeriesAt(current));
+        this.emitPoint(current, this.activeSeries() ?? this.firstSeriesAt(current), true);
         return;
       case 'Escape':
         if (this.active() === null && this.activeSeries() === null) {
@@ -2943,18 +3021,324 @@ export class ElChart {
     return Math.max(0, found);
   }
 
-  private emitPoint(i: number, si: number): void {
+  /** Emits `pointClick` for point `i` of series `si`, and `drillDown` too when `drill` is set on a drillable chart. */
+  private emitPoint(i: number, si: number, drill = false): void {
     const row = this.targetRows()[i];
     const s = this.resolvedSeries()[si];
     if (!row || !s) {
       return;
     }
-    this.pointClick.emit({
+    const point: ElChartPointEvent = {
       key: s.key,
       index: i + this.view()[0],
       x: row[this.xKey()] as ElChartPointEvent['x'],
       value: this.value(row, s.key),
+    };
+    this.pointClick.emit(point);
+    if (drill && this.drillable()) {
+      this.drillDown.emit(point);
+    }
+  }
+
+  private readonly sync = inject(ElChartSync);
+
+  /** The row last set from the sync group, so it is not sent back to the group. */
+  private syncedIndex: number | null | undefined;
+
+  /** The x value of row `i` on screen as sync text: the category, or a date's time in milliseconds. */
+  private syncKey(i: number): string | null {
+    const row = this.rows()[i];
+    if (!row) {
+      return null;
+    }
+    const value = row[this.xKey()];
+    return this.isTime() ? String(toTime(value)) : String(value ?? '');
+  }
+
+  /** Index on screen of the row with sync text `key`, or -1. */
+  private syncIndex(key: string): number {
+    for (let i = 0; i < this.rows().length; i++) {
+      if (this.syncKey(i) === key) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  /** Sends this chart's crosshair to its sync group when it moves here. */
+  private readonly syncOut = effect(() => {
+    const id = this.syncId();
+    const i = this.active();
+    if (!id) {
+      return;
+    }
+    untracked(() => {
+      if (i === this.syncedIndex) {
+        return;
+      }
+      this.syncedIndex = undefined;
+      this.sync.highlight(id, i === null ? null : this.syncKey(i));
     });
+  });
+
+  /** Moves this chart's crosshair to the group's row, without announcing it. */
+  private readonly syncIn = effect(() => {
+    const id = this.syncId();
+    if (!id) {
+      return;
+    }
+    const { key } = this.sync.group(id)();
+    untracked(() => {
+      const found = key === null ? -1 : this.syncIndex(key);
+      const next = found < 0 ? null : found;
+      if (this.active() !== next) {
+        this.syncedIndex = next;
+        this.active.set(next);
+      }
+    });
+  });
+
+  /** Sends this chart's zoomed range to its group. */
+  private readonly syncRangeOut = effect(() => {
+    const id = this.syncId();
+    const range = this.range();
+    if (!id) {
+      return;
+    }
+    untracked(() => {
+      const state = this.sync.group(id);
+      if (sameRange(state().range, range)) {
+        return;
+      }
+      state.update((current) => ({ ...current, range }));
+    });
+  });
+
+  /** Takes the group's zoomed range. */
+  private readonly syncRangeIn = effect(() => {
+    const id = this.syncId();
+    if (!id) {
+      return;
+    }
+    const { range } = this.sync.group(id)();
+    untracked(() => {
+      if (range !== undefined && !sameRange(range, this.range())) {
+        this.range.set(range);
+      }
+    });
+  });
+
+  /** Index on screen of the row whose x value is `at`, or -1. */
+  private rowIndexAt(at: unknown): number {
+    const key = this.xKey();
+    if (this.isTime()) {
+      const t = toTime(at);
+      return this.rows().findIndex((row) => toTime(row[key]) === t);
+    }
+    const text = String(at ?? '');
+    return this.rows().findIndex((row) => String(row[key] ?? '') === text);
+  }
+
+  /** The note that is open, by index in `annotations`. */
+  protected readonly openNote = signal<number | null>(null);
+
+  /** Numbered pins of the notes on screen, at their point or at the top of the plot. */
+  protected readonly annotationPins = computed(() => {
+    const notes = this.annotations();
+    if (!notes.length || this.horizontal()) {
+      return [];
+    }
+    const width = this.width();
+    const height = this.height();
+    const series = this.resolvedSeries();
+    return notes.flatMap((note, id) => {
+      let x = this.categoryPosition(note.at);
+      if (x === null) {
+        return [];
+      }
+      const i = this.rowIndexAt(note.at);
+      let y = 0;
+      if (i >= 0) {
+        let si = note.series ? series.findIndex((s) => s.key === note.series) : -1;
+        if (si < 0) {
+          si = series.findIndex((_, k) => this.topValue(i, k) !== null);
+        }
+        const v = si >= 0 ? this.topValue(i, si) : null;
+        if (v !== null) {
+          y = this.scaleOf(si)(v);
+          const band = this.bands()[i];
+          if (series[si]?.type === 'bar' && band) {
+            // On grouped bars the pin sits on its own bar, not between them.
+            const slot = this.barSlot(band, si);
+            x = slot.start + slot.size / 2;
+          }
+        }
+      }
+      const top = Math.min(Math.max(0, y), height);
+      const at = this.referenceValueText(note.at, 'x');
+      return [
+        {
+          id,
+          number: id + 1,
+          title: note.title,
+          text: note.text ?? '',
+          at,
+          label: `Note ${id + 1}: ${note.title}, ${at}`,
+          percent: (x / width) * 100,
+          top,
+          // Near the top the note opens below its pin; past the middle it opens towards the start.
+          below: top < height / 2,
+          flip: x > width / 2,
+        },
+      ];
+    });
+  });
+
+  /** Each note as table cells: its number and title, where, and its text. */
+  protected readonly annotationRows = computed(() =>
+    this.annotations().map((note, id) => [
+      `${id + 1}. ${note.title}`,
+      this.referenceValueText(note.at, 'x'),
+      note.text ?? '',
+    ]),
+  );
+
+  /** The notes in one sentence each, read with the chart's description. */
+  protected readonly annotationDescription = computed(() => {
+    const rows = this.annotationRows();
+    if (!rows.length) {
+      return '';
+    }
+    const items = rows.map(([title, at, text]) => `${title} at ${at}${text ? `: ${text}` : ''}`);
+    return `Notes: ${items.join('; ')}.`;
+  });
+
+  /** Ids the plot is described by: the key hint, then the references and notes when there are any. */
+  protected readonly describedBy = computed(() =>
+    [
+      this.hintId,
+      this.referenceDescription() ? `${this.hintId}-references` : '',
+      this.annotationDescription() ? `${this.hintId}-notes` : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
+
+  protected onPinClick(event: MouseEvent, id: number): void {
+    event.stopPropagation();
+    this.openNote.update((open) => (open === id ? null : id));
+  }
+
+  protected onNoteKeydown(event: KeyboardEvent, id: number): void {
+    // The plot's keys stay with the plot; Escape closes the note and returns to its pin.
+    event.stopPropagation();
+    if (event.key === 'Escape' && this.openNote() === id) {
+      event.preventDefault();
+      this.openNote.set(null);
+      this.host.nativeElement
+        .querySelector<HTMLElement>(`[data-el-chart-pin="${id}"]`)
+        ?.focus();
+    }
+  }
+
+  protected onNoteAction(event: MouseEvent, id: number, action: 'edit' | 'delete'): void {
+    event.stopPropagation();
+    const annotation = this.annotations()[id];
+    if (!annotation) {
+      return;
+    }
+    (action === 'edit' ? this.annotationEdit : this.annotationDelete).emit({ index: id, annotation });
+    if (action === 'delete') {
+      this.openNote.set(null);
+      this.plotRef()?.nativeElement.focus();
+    }
+  }
+
+  /** Whether the x axis labels are buttons: on, vertical, over categories. */
+  protected readonly axisButtons = computed(
+    () => this.axisLabelButtons() && !this.horizontal() && !this.isTime(),
+  );
+
+  /** Label of the axis button group: the x label, or "Categories". */
+  protected readonly axisGroupLabel = computed(() => this.xLabel() || 'Categories');
+
+  /** The axis button that takes Tab, by index on screen. */
+  protected readonly axisFocus = signal(0);
+
+  /** `axisFocus`, or the first label when that one is gone or hidden. */
+  protected readonly axisTabStop = computed(() => {
+    const i = this.axisFocus();
+    const tick = this.xLabels()[i];
+    return tick && !tick.hidden ? i : 0;
+  });
+
+  protected onAxisLabelClick(i: number): void {
+    const row = this.rows()[i];
+    if (!row) {
+      return;
+    }
+    this.axisFocus.set(i);
+    this.axisLabelClick.emit({
+      index: i + this.view()[0],
+      x: row[this.xKey()] as ElChartAxisLabelEvent['x'],
+    });
+  }
+
+  protected onAxisKeydown(event: KeyboardEvent): void {
+    const labels = this.xLabels();
+    const shown = labels.map((tick, i) => (tick.hidden ? -1 : i)).filter((i) => i >= 0);
+    if (!shown.length) {
+      return;
+    }
+    const at = Math.max(0, shown.indexOf(this.axisTabStop()));
+    const forward = this.isRtl(event.currentTarget as HTMLElement) ? -1 : 1;
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = at + forward;
+        break;
+      case 'ArrowLeft':
+        next = at - forward;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = shown.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const target = shown[Math.min(shown.length - 1, Math.max(0, next))];
+    this.axisFocus.set(target);
+    (event.currentTarget as HTMLElement)
+      .querySelector<HTMLElement>(`[data-el-chart-axis="${target}"]`)
+      ?.focus();
+  }
+
+  /**
+   * Moves keyboard focus to the plot, on row `index` of `data` (the first
+   * row by default), and announces that row unless `announce` is false.
+   * `el-chart-drill` calls it after a drill and on the way back.
+   */
+  focusRow(index = 0, announce = true): void {
+    const plot = this.plotRef()?.nativeElement;
+    if (!plot) {
+      return;
+    }
+    plot.focus();
+    const count = this.rows().length;
+    if (!count) {
+      return;
+    }
+    const i = Math.min(count - 1, Math.max(0, index - this.view()[0]));
+    this.active.set(i);
+    if (announce) {
+      this.announce(i);
+    } else {
+      this.announcement.set('');
+    }
   }
 
   /** The selected keys as a set while anything is selected and selection is on, else null. */
@@ -3076,14 +3460,17 @@ export class ElChart {
       });
     }
     const chosen = si < 0 ? this.firstSeriesAt(i) : si;
-    if (this.selectable() !== 'none') {
+    const modified = event.shiftKey || event.ctrlKey || event.metaKey;
+    // On a drillable chart a plain click opens the category; a click with a modifier still selects.
+    const drill = this.drillable() && !modified;
+    if (this.selectable() !== 'none' && !drill) {
       this.selectPoint(
         i,
         chosen,
         event.shiftKey ? 'range' : event.ctrlKey || event.metaKey ? 'toggle' : 'replace',
       );
     }
-    this.emitPoint(i, chosen);
+    this.emitPoint(i, chosen, drill);
   }
 
   protected onSeriesHover(key: string | null): void {

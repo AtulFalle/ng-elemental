@@ -275,6 +275,7 @@ export const COMPONENT_REGISTRY = [
       'chart-table.{ts,html,scss}',
       'chart-export.ts',
       'chart-toolbar.{ts,html,scss}',
+      'chart-sync.ts',
     ],
     requiredBasenames: [
       'core',
@@ -284,6 +285,7 @@ export const COMPONENT_REGISTRY = [
       'chart-table',
       'chart-export',
       'chart-toolbar',
+      'chart-sync',
     ],
   },
   {
@@ -295,8 +297,9 @@ export const COMPONENT_REGISTRY = [
       'chart-selection.scss',
       'chart-handles.scss',
       'chart-brush.{ts,html,scss}',
+      'chart-drill.{ts,html,scss}',
     ],
-    requiredBasenames: ['chart', 'chart-brush'],
+    requiredBasenames: ['chart', 'chart-brush', 'chart-drill'],
     mainFile: 'chart',
   },
   {
@@ -367,6 +370,11 @@ export const COMPONENT_REGISTRY = [
     name: 'image',
     assetGlobs: ['image.{ts,html,scss}'],
     requiredBasenames: ['image'],
+  },
+  {
+    name: 'image-compare',
+    assetGlobs: ['image-compare.{ts,html,scss}'],
+    requiredBasenames: ['image-compare'],
   },
   {
     name: 'scroll-area',
@@ -898,6 +906,16 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'time-picker',
+    assetGlobs: [
+      'time.ts',
+      'time-list.{ts,html,scss}',
+      'time-picker.{ts,html,scss}',
+      'date-time-picker.{ts,html,scss}',
+    ],
+    requiredBasenames: ['time', 'time-list', 'time-picker', 'date-time-picker'],
+  },
+  {
     name: 'spotlight',
     assetGlobs: ['spotlight.ts', 'spotlight-layer.{ts,scss}'],
     requiredBasenames: ['spotlight', 'spotlight-layer'],
@@ -1049,6 +1067,16 @@ export const COMPONENT_REGISTRY = [
     name: 'block/dashboard',
     assetGlobs: ['dashboard.{ts,html,scss}'],
     requiredBasenames: ['dashboard'],
+  },
+  {
+    name: 'block/analytics-overview',
+    assetGlobs: ['analytics-overview.{ts,html,scss}'],
+    requiredBasenames: ['analytics-overview'],
+  },
+  {
+    name: 'block/report-chart-card',
+    assetGlobs: ['report-chart-card.{ts,html,scss}'],
+    requiredBasenames: ['report-chart-card'],
   },
   {
     name: 'block/sidebar-shell',

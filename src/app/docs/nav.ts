@@ -88,6 +88,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Slider', path: '/docs/components/slider', group: 'Forms' },
   { label: 'Tag Input', path: '/docs/components/tag-input', group: 'Forms' },
   { label: 'Textarea', path: '/docs/components/textarea', group: 'Forms' },
+  { label: 'Time Picker', path: '/docs/components/time-picker', group: 'Forms' },
   { label: 'Toggle', path: '/docs/components/toggle', group: 'Forms' },
 
   { label: 'Attachment', path: '/docs/components/attachment', group: 'Data display' },
@@ -101,6 +102,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Column Selector', path: '/docs/components/column-selector', group: 'Data display' },
   { label: 'Filter Bar', path: '/docs/components/filter-bar', group: 'Data display' },
   { label: 'Image', path: '/docs/components/image', group: 'Data display' },
+  { label: 'Image Compare', path: '/docs/components/image-compare', group: 'Data display' },
   { label: 'Kbd', path: '/docs/components/kbd', group: 'Data display' },
   { label: 'Kanban', path: '/docs/components/kanban', group: 'Data display' },
   { label: 'Key-Value', path: '/docs/components/key-value', group: 'Data display' },
@@ -282,6 +284,16 @@ export const BLOCK_PAGES: readonly BlockPage[] = [
     label: 'Dashboard page',
     path: '/docs/blocks/dashboard',
     description: 'Four figures with trends, revenue by month and the latest invoices.',
+  },
+  {
+    label: 'Analytics overview',
+    path: '/docs/blocks/analytics-overview',
+    description: 'Four figures, visitors per day with a 7, 30 or 90 day range, and visitors by source.',
+  },
+  {
+    label: 'Report chart card',
+    path: '/docs/blocks/report-chart-card',
+    description: 'A chart in a card with a period select, download, copy as CSV and the total.',
   },
   {
     label: 'Account settings page',

@@ -46,6 +46,31 @@ export interface ElChartLegendItemContext {
   readonly index: number;
 }
 
+/** A legend item that was pressed: the key of its series (or slice), and whether it is now hidden. */
+export interface ElChartLegendChange {
+  readonly key: string;
+  readonly hidden: boolean;
+}
+
+/** `hidden` with `key` switched: added when it was shown, removed when it was hidden. */
+export function toggleHiddenKey(hidden: readonly string[], key: string): string[] {
+  return hidden.includes(key) ? hidden.filter((k) => k !== key) : [...hidden, key];
+}
+
+/**
+ * The hidden keys that show `key` alone. When it is already the only one
+ * shown, every key comes back (an empty list).
+ */
+export function isolateHiddenKey(
+  keys: readonly string[],
+  hidden: readonly string[],
+  key: string,
+): string[] {
+  const others = keys.filter((k) => k !== key);
+  const alone = others.every((k) => hidden.includes(k)) && !hidden.includes(key);
+  return alone ? [] : others;
+}
+
 let nextLegendId = 0;
 
 /**
