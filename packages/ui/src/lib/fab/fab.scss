@@ -1,12 +1,10 @@
 :host {
   position: fixed;
   inset-block-end: calc(var(--el-space-4) + env(safe-area-inset-bottom, 0px));
-  inset-inline-end: calc(
-    var(--el-space-4) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
-  );
+  inset-inline-end: calc(var(--el-space-4) + max(env(safe-area-inset-left), env(safe-area-inset-right)));
   z-index: 40;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   align-items: flex-end;
   gap: var(--el-space-3);
   font-family: var(--el-font-sans);
@@ -20,7 +18,7 @@
 
 :host(.el-fab--top) {
   inset-block: calc(var(--el-space-4) + env(safe-area-inset-top, 0px)) auto;
-  flex-direction: column;
+  flex-direction: column-reverse;
 }
 
 :host(.el-fab--top.el-fab--contained) {
@@ -28,10 +26,7 @@
 }
 
 :host(.el-fab--start) {
-  inset-inline: calc(
-      var(--el-space-4) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
-    )
-    auto;
+  inset-inline: calc(var(--el-space-4) + max(env(safe-area-inset-left), env(safe-area-inset-right))) auto;
   align-items: flex-start;
 }
 
@@ -50,9 +45,12 @@
     translate: 0 0.5rem;
     visibility: hidden;
     transition:
-      opacity calc(var(--el-duration-fast) * var(--el-motion-scale)) var(--el-ease-standard),
-      translate calc(var(--el-duration-fast) * var(--el-motion-scale)) var(--el-ease-standard),
-      visibility 0s linear calc(var(--el-duration-fast) * var(--el-motion-scale));
+      opacity calc(var(--el-duration-fast) * var(--el-motion-scale))
+        var(--el-ease-standard),
+      translate calc(var(--el-duration-fast) * var(--el-motion-scale))
+        var(--el-ease-standard),
+      visibility 0s linear
+        calc(var(--el-duration-fast) * var(--el-motion-scale));
 
     :host(.el-fab--top) & {
       flex-direction: column;
@@ -64,6 +62,10 @@
       translate: 0 0;
       visibility: visible;
       transition-delay: 0s;
+    }
+
+    :host(.el-fab--still) & {
+      transition: none;
     }
 
     // Fan: the actions sit on the main button and move out on a quarter circle.
@@ -86,9 +88,6 @@
       inset-inline: 0 auto;
     }
 
-    :host(.el-fab--still) & {
-      transition: none;
-    }
   }
 
   &__button {
@@ -112,9 +111,6 @@
     line-height: 1.2;
     cursor: pointer;
 
-    &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--el-color-primary) 88%, var(--el-color-on-primary));
-    }
 
     &:focus-visible {
       outline: var(--el-border-width-thick) solid var(--el-color-primary);
@@ -125,10 +121,19 @@
       opacity: 0.5;
       cursor: default;
     }
+
+    &:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--el-color-primary) 88%,
+        var(--el-color-on-primary)
+      );
+    }
   }
 
   &__icon {
-    transition: rotate calc(var(--el-duration-fast) * var(--el-motion-scale)) var(--el-ease-standard);
+    transition: rotate calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
 
     :host(.el-fab--open) & {
       rotate: 45deg;

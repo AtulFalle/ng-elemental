@@ -7,9 +7,9 @@
       </div>
     </div>
     <p class="docs-lead">
-      A floating button for the main action of a screen, with an optional
-      menu of related actions, and a back-to-top button for long pages. Use a
-      regular Button when the action fits in the page header.
+      A floating button for the main action of a screen, with an optional menu
+      of related actions, and a back-to-top button for long pages. Use a regular
+      Button when the action fits in the page header.
     </p>
   </header>
 
@@ -17,9 +17,21 @@
     <div class="docs-fab-demo">
       <p class="docs-fab-demo__text">Projects · 12 · {{ last() }}</p>
       <el-fab label="Create" [fixed]="false">
-        <el-fab-action [icon]="fileIcon" label="New document" (selected)="last.set('Created a document.')" />
-        <el-fab-action [icon]="folderIcon" label="New folder" (selected)="last.set('Created a folder.')" />
-        <el-fab-action [icon]="penIcon" label="New note" (selected)="last.set('Created a note.')" />
+        <el-fab-action
+          [icon]="fileIcon"
+          label="New document"
+          (selected)="last.set('Created a document.')"
+        />
+        <el-fab-action
+          [icon]="folderIcon"
+          label="New folder"
+          (selected)="last.set('Created a folder.')"
+        />
+        <el-fab-action
+          [icon]="penIcon"
+          label="New note"
+          (selected)="last.set('Created a note.')"
+        />
       </el-fab>
     </div>
   </app-docs-example>
@@ -40,7 +52,10 @@
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy these files into your project, with <code>icon</code> and <code>motion</code>.</p>
+              <p>
+                Copy these files into your project, with <code>icon</code> and
+                <code>motion</code>.
+              </p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
@@ -82,14 +97,21 @@
   <section>
     <h2 id="fan">A fan of icons</h2>
     <p class="docs-page__section-lead">
-      <code>layout="fan"</code> places the actions on a quarter circle round
-      the button. Their names are only on the buttons, so use icons people
+      <code>layout="fan"</code> places the actions on a quarter circle round the
+      button. Their names are only on the buttons, so use icons people
       recognise. Under reduced motion they appear without moving.
     </p>
     <app-docs-example [code]="fanCode">
       <div class="docs-fab-demo">
-        <p class="docs-fab-demo__text docs-fab-demo__text--end">Notes · synced</p>
-        <el-fab label="Create" layout="fan" position="bottom-start" [fixed]="false">
+        <p class="docs-fab-demo__text docs-fab-demo__text--end">
+          Notes · synced
+        </p>
+        <el-fab
+          label="Create"
+          layout="fan"
+          position="bottom-start"
+          [fixed]="false"
+        >
           <el-fab-action [icon]="fileIcon" label="New document" />
           <el-fab-action [icon]="folderIcon" label="New folder" />
           <el-fab-action [icon]="penIcon" label="New note" />
@@ -101,21 +123,30 @@
   <section>
     <h2 id="back-to-top">Back to top</h2>
     <p class="docs-page__section-lead">
-      <code>el-back-to-top</code> appears after <code>threshold</code> pixels
-      of scrolling. It scrolls up, then moves focus to
-      <code>focusTarget</code> so keyboard users start from the top as well.
-      Scroll the box past 200px.
+      <code>el-back-to-top</code> appears after <code>threshold</code> pixels of
+      scrolling. It scrolls up, then moves focus to <code>focusTarget</code> so
+      keyboard users start from the top as well. Scroll the box past 200px.
     </p>
     <app-docs-example [code]="backToTopCode">
       <div class="docs-fab-demo">
-        <div #area class="docs-fab-demo__scroll" tabindex="0" aria-label="Changelog">
+        <div
+          #area
+          class="docs-fab-demo__scroll"
+          tabindex="0"
+          aria-label="Changelog"
+        >
           <h3 #title class="docs-fab-demo__title">Changelog</h3>
           <p>4.2: reports can be shared with a link that expires.</p>
           <p>4.1: invoices in euro and pound sterling.</p>
           <p>4.0: projects get their own members and roles.</p>
           <p class="docs-fab-demo__spacer">3.9: faster search across notes.</p>
         </div>
-        <el-back-to-top [scrollRoot]="area" [focusTarget]="title" [threshold]="200" [fixed]="false" />
+        <el-back-to-top
+          [scrollRoot]="area"
+          [focusTarget]="title"
+          [threshold]="200"
+          [fixed]="false"
+        />
       </div>
     </app-docs-example>
   </section>
@@ -123,13 +154,13 @@
   <section>
     <h2 id="space">Keeping content clear</h2>
     <p class="docs-page__section-lead">
-      A fixed button floats over the page, so leave room under the last row
-      of content: the button is 3.5rem tall and sits 1rem from the edge.
+      A fixed button floats over the page, so leave room under the last row of
+      content: the button is 3.5rem tall and sits 1rem from the edge.
     </p>
     <app-code-block [code]="reserveCode" language="scss" />
     <p class="docs-page__not-supported">
-      Not supported yet: hiding the button while scrolling down, and a
-      tooltip for actions in the fan layout.
+      Not supported yet: hiding the button while scrolling down, and a tooltip
+      for actions in the fan layout.
     </p>
   </section>
 
@@ -180,12 +211,13 @@
         click outside, Escape or Tab closes it.
       </li>
       <li>
-        <code>el-back-to-top</code> is <code>inert</code> and invisible until
-        it appears, so it is never a hidden tab stop.
+        <code>el-back-to-top</code> is <code>inert</code> and invisible until it
+        appears, so it is never a hidden tab stop.
       </li>
       <li>
-        The main button is 3.5rem across and actions 2.75rem (44px), so each is at least a 44px touch target.
-        Under reduced motion nothing moves or fades.
+        The main button is 3.5rem across and actions 2.75rem (44px), so each is
+        at least a 44px touch target. Under reduced motion nothing moves or
+        fades.
       </li>
     </ul>
   </section>
@@ -200,9 +232,9 @@
       </li>
       <li>
         Actions and back to top: <code>--el-color-surface-container-high</code>,
-        <code>--el-color-surface</code>, <code>--el-color-outline-variant</code>,
-        <code>--el-shadow-1</code>; labels
-        <code>--el-color-inverse-surface</code>,
+        <code>--el-color-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-shadow-1</code>;
+        labels <code>--el-color-inverse-surface</code>,
         <code>--el-color-inverse-on-surface</code>
       </li>
       <li>

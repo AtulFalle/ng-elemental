@@ -18,14 +18,19 @@ describe('add fab e2e', () => {
       );
       expect(backToTop).toContain('export class ElBackToTop');
 
-      const html = await readFile(componentUiPath(tmp, 'fab', 'fab.html'), 'utf8');
+      const html = await readFile(
+        componentUiPath(tmp, 'fab', 'fab.html'),
+        'utf8',
+      );
       expect(html).toContain('role="menu"');
 
       for (const file of ['fab.scss', 'fab-action.scss', 'back-to-top.scss']) {
         expect(existsSync(componentUiPath(tmp, 'fab', file))).toBe(true);
       }
       expect(existsSync(componentUiPath(tmp, 'icon', 'icon.ts'))).toBe(true);
-      expect(existsSync(componentUiPath(tmp, 'fab', 'fab.stories.ts'))).toBe(false);
+      expect(existsSync(componentUiPath(tmp, 'fab', 'fab.stories.ts'))).toBe(
+        false,
+      );
     });
   });
 });

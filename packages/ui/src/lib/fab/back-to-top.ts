@@ -46,7 +46,8 @@ import type { ElFabPosition } from './fab';
 })
 export class ElBackToTop {
   protected readonly motion = inject(ElMotion);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** Pixels scrolled before the button appears. */
   readonly threshold = input(400);
@@ -81,7 +82,9 @@ export class ElBackToTop {
 
   /** Scrolls to the top and moves focus. */
   toTop(): void {
-    const behavior: ScrollBehavior = this.motion.reduced() ? 'instant' : 'smooth';
+    const behavior: ScrollBehavior = this.motion.reduced()
+      ? 'instant'
+      : 'smooth';
     const root = this.scrollRoot();
     const doc = this.host.ownerDocument;
     if (root) {

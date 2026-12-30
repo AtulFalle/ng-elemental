@@ -4,8 +4,10 @@
   align-items: center;
   gap: var(--el-space-2);
   transition:
-    translate calc(var(--el-duration-normal) * var(--el-motion-scale)) var(--el-ease-emphasized),
-    opacity calc(var(--el-duration-fast) * var(--el-motion-scale)) var(--el-ease-standard);
+    translate calc(var(--el-duration-normal) * var(--el-motion-scale))
+      var(--el-ease-emphasized),
+    opacity calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
 }
 
 // At the start edge the label goes after the button.
@@ -45,9 +47,6 @@
     color: var(--el-color-on-surface);
     cursor: pointer;
 
-    &:hover:not(:disabled) {
-      background: var(--el-color-surface-container-highest);
-    }
 
     &:focus-visible {
       outline: var(--el-border-width-thick) solid var(--el-color-primary);
@@ -57,6 +56,10 @@
     &:disabled {
       opacity: 0.5;
       cursor: default;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--el-color-surface-container-highest);
     }
   }
 

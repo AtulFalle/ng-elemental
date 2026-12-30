@@ -21,7 +21,8 @@ import { elIconPlus } from '../icon/icons';
 import { ElMotion } from '../motion/motion';
 
 /** Corner of the viewport, or of the positioned parent when `fixed` is false. */
-export type ElFabPosition = 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start';
+export type ElFabPosition =
+  'bottom-end' | 'bottom-start' | 'top-end' | 'top-start';
 /** How actions open: a column with labels, or a quarter circle of icons. */
 export type ElFabLayout = 'list' | 'fan';
 
@@ -98,7 +99,8 @@ export class ElFabAction {
   /** @internal Set by `el-fab`. */
   closeParent: (() => void) | null = null;
 
-  private readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('button');
+  private readonly button =
+    viewChild.required<ElementRef<HTMLButtonElement>>('button');
 
   focus(): void {
     this.button().nativeElement.focus();
@@ -136,7 +138,8 @@ export class ElFabAction {
 })
 export class ElFab {
   protected readonly motion = inject(ElMotion);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly id = `el-fab-${nextId++}`;
 
@@ -159,7 +162,8 @@ export class ElFab {
   protected readonly actions = contentChildren(ElFabAction);
   protected readonly hasActions = computed(() => this.actions().length > 0);
   protected readonly menuId = `${this.id}-menu`;
-  private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly trigger =
+    viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly rtl = signal(false);
 
   constructor() {
@@ -171,7 +175,9 @@ export class ElFab {
       const towardStart = start ? 1 : -1;
       const toward = (this.rtl() ? -towardStart : towardStart) as 1 | -1;
       const offsets =
-        this.layout() === 'fan' ? fabFanOffsets(actions.length, top ? -1 : 1, toward) : [];
+        this.layout() === 'fan'
+          ? fabFanOffsets(actions.length, top ? -1 : 1, toward)
+          : [];
       const fanOpen = this.layout() === 'fan' && this.open();
       actions.forEach((action, index) => {
         action.index.set(index);
@@ -191,7 +197,9 @@ export class ElFab {
         }
       };
       doc.addEventListener('pointerdown', onPointerDown, true);
-      destroyRef.onDestroy(() => doc.removeEventListener('pointerdown', onPointerDown, true));
+      destroyRef.onDestroy(() =>
+        doc.removeEventListener('pointerdown', onPointerDown, true),
+      );
     });
   }
 
@@ -214,9 +222,12 @@ export class ElFab {
     }
     this.rtl.set(getComputedStyle(this.host).direction === 'rtl');
     this.open.set(true);
-    afterNextRender(() => this.focusAction(focus === 0 ? 0 : this.enabled().length - 1), {
-      injector: this.injector,
-    });
+    afterNextRender(
+      () => this.focusAction(focus === 0 ? 0 : this.enabled().length - 1),
+      {
+        injector: this.injector,
+      },
+    );
   }
 
   /** Closes the actions; with `refocus`, focus goes back to the main button. */

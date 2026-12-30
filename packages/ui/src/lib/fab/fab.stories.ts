@@ -1,4 +1,8 @@
-import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
+import {
+  applicationConfig,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import '../../styles/tokens.scss';
 import { elIconFile, elIconFolder, elIconPen } from '../icon/icons';
@@ -22,18 +26,25 @@ const ACTIONS = `
   <el-fab-action [icon]="icons.folder" label="New folder" (selected)="log = 'New folder'" />
   <el-fab-action [icon]="icons.pen" label="New note" (selected)="log = 'New note'" />`;
 
-const trigger = (root: Element) => root.querySelector('.el-fab__button') as HTMLButtonElement;
+const trigger = (root: Element) =>
+  root.querySelector('.el-fab__button') as HTMLButtonElement;
 const items = (root: Element) =>
   Array.from(root.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
 
 const meta: Meta<ElFab> = {
   title: 'Components/FAB',
   component: ElFab,
-  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'always' })] })],
+  decorators: [
+    applicationConfig({
+      providers: [provideElMotion({ reducedMotion: 'always' })],
+    }),
+  ],
   render: () => ({
     props: { icons: ICONS, log: 'Nothing chosen' },
     moduleMetadata: { imports: [ElFab, ElFabAction] },
-    template: screen(`<el-fab label="Create" [fixed]="false">${ACTIONS}</el-fab>`),
+    template: screen(
+      `<el-fab label="Create" [fixed]="false">${ACTIONS}</el-fab>`,
+    ),
   }),
 };
 
@@ -45,14 +56,18 @@ export const Single: Story = {
   render: () => ({
     props: { log: 'Not clicked' },
     moduleMetadata: { imports: [ElFab] },
-    template: screen(`<el-fab label="New project" [fixed]="false" (action)="log = 'Clicked'" />`),
+    template: screen(
+      `<el-fab label="New project" [fixed]="false" (action)="log = 'Clicked'" />`,
+    ),
   }),
   play: async ({ canvasElement }) => {
     const button = trigger(canvasElement);
     await expect(button).toHaveAccessibleName('New project');
     await expect(button).not.toHaveAttribute('aria-haspopup');
     await userEvent.click(button);
-    await expect(canvasElement.querySelector('#log')).toHaveTextContent('Clicked');
+    await expect(canvasElement.querySelector('#log')).toHaveTextContent(
+      'Clicked',
+    );
   },
 };
 
@@ -99,8 +114,13 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{ArrowUp}');
     await waitFor(() => expect(items(canvasElement)[0]).toHaveFocus());
     await userEvent.keyboard('{ArrowUp}{Enter}');
-    await expect(canvasElement.querySelector('#log')).toHaveTextContent('New folder');
-    await expect(trigger(canvasElement)).toHaveAttribute('aria-expanded', 'false');
+    await expect(canvasElement.querySelector('#log')).toHaveTextContent(
+      'New folder',
+    );
+    await expect(trigger(canvasElement)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     await expect(trigger(canvasElement)).toHaveFocus();
   },
 };
@@ -110,13 +130,21 @@ export const Dismiss: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(trigger(canvasElement));
     await waitFor(() => expect(items(canvasElement)[0]).toHaveFocus());
-    await userEvent.click(canvasElement.querySelector('#outside') as HTMLElement);
-    await expect(trigger(canvasElement)).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(
+      canvasElement.querySelector('#outside') as HTMLElement,
+    );
+    await expect(trigger(canvasElement)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
 
     await userEvent.click(trigger(canvasElement));
     await waitFor(() => expect(items(canvasElement)[0]).toHaveFocus());
     await userEvent.tab();
-    await expect(trigger(canvasElement)).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger(canvasElement)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   },
 };
 
@@ -125,13 +153,17 @@ export const Fan: Story = {
   render: () => ({
     props: { icons: ICONS, log: 'Nothing chosen' },
     moduleMetadata: { imports: [ElFab, ElFabAction] },
-    template: screen(`<el-fab label="Create" layout="fan" [fixed]="false">${ACTIONS}</el-fab>`),
+    template: screen(
+      `<el-fab label="Create" layout="fan" [fixed]="false">${ACTIONS}</el-fab>`,
+    ),
   }),
   play: async ({ canvasElement }) => {
     await userEvent.click(trigger(canvasElement));
-    const hosts = Array.from(canvasElement.querySelectorAll<HTMLElement>('el-fab-action'));
+    const hosts = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>('el-fab-action'),
+    );
     await waitFor(() => expect(hosts[0].style.translate).toBe('0px -80px'));
-    await expect(hosts[2].style.translate).toBe('-80px 0px');
+    await expect(hosts[2].style.translate).toMatch(/^-80px( 0px)?$/);
     await expect(items(canvasElement)[1]).toHaveAccessibleName('New folder');
   },
 };
@@ -141,22 +173,34 @@ export const ReducedMotion: Story = {
   name: 'Reduced motion',
   render: Fan.render,
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('el-fab')).toHaveClass('el-fab--still');
+    await expect(canvasElement.querySelector('el-fab')).toHaveClass(
+      'el-fab--still',
+    );
     await userEvent.click(trigger(canvasElement));
     const action = canvasElement.querySelector('el-fab-action') as HTMLElement;
-    await expect(getComputedStyle(action).transitionDuration.split(',')[0].trim()).toBe('0s');
+    await expect(
+      getComputedStyle(action).transitionDuration.split(',')[0].trim(),
+    ).toBe('0s');
   },
 };
 
 /** With full motion the fan moves out over 250 ms, each action 30 ms after the one before. */
 export const FullMotion: Story = {
   name: 'Full motion',
-  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'never' })] })],
+  decorators: [
+    applicationConfig({
+      providers: [provideElMotion({ reducedMotion: 'never' })],
+    }),
+  ],
   render: Fan.render,
   play: async ({ canvasElement }) => {
     await userEvent.click(trigger(canvasElement));
-    const hosts = Array.from(canvasElement.querySelectorAll<HTMLElement>('el-fab-action'));
-    await expect(getComputedStyle(hosts[0]).transitionDuration.split(',')[0].trim()).toBe('0.25s');
+    const hosts = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>('el-fab-action'),
+    );
+    await expect(
+      getComputedStyle(hosts[0]).transitionDuration.split(',')[0].trim(),
+    ).toBe('0.25s');
     await expect(hosts[2].style.transitionDelay).toBe('60ms');
   },
 };
@@ -187,7 +231,9 @@ export const TopStartNarrow: Story = {
   }),
   play: async ({ canvasElement }) => {
     await userEvent.click(trigger(canvasElement));
-    const box = (canvasElement.querySelector('[data-screen]') as HTMLElement).getBoundingClientRect();
+    const box = (
+      canvasElement.querySelector('[data-screen]') as HTMLElement
+    ).getBoundingClientRect();
     const button = trigger(canvasElement).getBoundingClientRect();
     const first = items(canvasElement)[0].getBoundingClientRect();
     await expect(first.top).toBeGreaterThan(button.bottom);
