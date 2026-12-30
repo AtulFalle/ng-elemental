@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-30
+
 ### Added
 
 - `el-chart` `range` (model) and `zoom`: zoom buttons, + and - keys, Ctrl or ⌘ with the wheel, pinch, drag to pan and double-click to reset; `el-chart-brush`, an overview with a two-thumb window that shares `range` with the chart. `charts/core` gains `ElChartRange`, `rangeIndexes`, `indexRange`, `zoomIndexes` and `panIndexes` (CH6, #606).
@@ -470,7 +472,8 @@ This release has breaking changes, so it is a major version. Components you alre
 
 - `ElLabel` form-oriented label component (`ng-elemental add label`)
 
-[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.3.0
 [2.2.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.2.0
 [2.1.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.1.0
 [2.0.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.0.0
