@@ -71,17 +71,66 @@ ui/anchor/anchor.scss`;
 ];`;
 
   protected readonly props: PropDefinition[] = [
-    { name: 'items', type: 'readonly ElAnchorItem[]', default: '[]', description: 'The links: id of the target, label and an optional heading level. Leave empty to read them from container.' },
-    { name: 'container', type: 'HTMLElement | null | undefined', default: 'undefined', description: 'Element to read headings from when items is empty. A heading without an id gets one from its text.' },
-    { name: 'selector', type: 'string', default: "'h2, h3'", description: 'Headings to read from container.' },
-    { name: 'scrollRoot', type: 'HTMLElement | null | undefined', default: 'undefined', description: 'The element that scrolls. Unset, the page scrolls.' },
-    { name: 'offset', type: 'number', default: '0', description: 'Height of a sticky header in pixels. Clicked sections scroll to below it, and a section is current once its top reaches it.' },
-    { name: 'ariaLabel', type: 'string', default: "'On this page'", description: 'Name of the nav landmark.' },
-    { name: 'updateHash', type: 'boolean', default: 'true', description: 'Writes #id to the address bar on click with history.replaceState, so no history entry is added.' },
-    { name: 'active', type: 'string', default: "''", description: 'Id of the current section. Two-way with [(active)].' },
+    {
+      name: 'items',
+      type: 'readonly ElAnchorItem[]',
+      default: '[]',
+      description:
+        'The links: id of the target, label and an optional heading level. Leave empty to read them from container.',
+    },
+    {
+      name: 'container',
+      type: 'HTMLElement | null | undefined',
+      default: 'undefined',
+      description:
+        'Element to read headings from when items is empty. A heading without an id gets one from its text.',
+    },
+    {
+      name: 'selector',
+      type: 'string',
+      default: "'h2, h3'",
+      description: 'Headings to read from container.',
+    },
+    {
+      name: 'scrollRoot',
+      type: 'HTMLElement | null | undefined',
+      default: 'undefined',
+      description: 'The element that scrolls. Unset, the page scrolls.',
+    },
+    {
+      name: 'offset',
+      type: 'number',
+      default: '0',
+      description:
+        'Height of a sticky header in pixels. Clicked sections scroll to below it, and a section is current once its top reaches it.',
+    },
+    {
+      name: 'ariaLabel',
+      type: 'string',
+      default: "'On this page'",
+      description: 'Name of the nav landmark.',
+    },
+    {
+      name: 'updateHash',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Writes #id to the address bar on click with history.replaceState, so no history entry is added.',
+    },
+    {
+      name: 'active',
+      type: 'string',
+      default: "''",
+      description: 'Id of the current section. Two-way with [(active)].',
+    },
   ];
 
   protected readonly outputs: PropDefinition[] = [
-    { name: 'navigate', type: 'ElAnchorItem', default: '', description: 'The item a reader clicked.' },
+    {
+      name: 'navigate',
+      type: 'ElAnchorItem',
+      default: '',
+      description: 'The item a reader clicked.',
+    },
   ];
 }

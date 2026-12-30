@@ -14,12 +14,20 @@
 
   <app-docs-example [code]="heroCode">
     <div class="docs-anchor-demo">
-      <div #settings class="docs-anchor-demo__scroll" tabindex="0" aria-label="Settings">
+      <div
+        #settings
+        class="docs-anchor-demo__scroll"
+        tabindex="0"
+        aria-label="Settings"
+      >
         <h2>Profile</h2>
         <p>Name, photo and the email address people see on comments.</p>
         <p class="docs-anchor-demo__spacer"></p>
         <h2>Notifications</h2>
-        <p>Email for mentions and assigned tasks, and a weekly summary on Mondays.</p>
+        <p>
+          Email for mentions and assigned tasks, and a weekly summary on
+          Mondays.
+        </p>
         <p class="docs-anchor-demo__spacer"></p>
         <h3>Quiet hours</h3>
         <p>No push notifications between 20:00 and 08:00.</p>
@@ -56,7 +64,9 @@
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy these files into your project, with <code>motion</code>.</p>
+              <p>
+                Copy these files into your project, with <code>motion</code>.
+              </p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
@@ -84,15 +94,23 @@
     <h2 id="offset">Below a sticky header</h2>
     <p class="docs-page__section-lead">
       <code>offset</code> is the height of the sticky header. Clicked sections
-      land below it, and a section becomes current when its heading reaches
-      it. These links come from <code>items</code> instead of the headings.
+      land below it, and a section becomes current when its heading reaches it.
+      These links come from <code>items</code> instead of the headings.
     </p>
     <app-docs-example [code]="offsetCode">
       <div class="docs-anchor-demo">
-        <div #guide class="docs-anchor-demo__scroll" tabindex="0" aria-label="Release guide">
+        <div
+          #guide
+          class="docs-anchor-demo__scroll"
+          tabindex="0"
+          aria-label="Release guide"
+        >
           <header class="docs-anchor-demo__header">Release guide</header>
           <h2 id="anchor-demo-freeze">Code freeze</h2>
-          <p>Merge window closes on Thursday at 18:00. Only fixes for release blockers after that.</p>
+          <p>
+            Merge window closes on Thursday at 18:00. Only fixes for release
+            blockers after that.
+          </p>
           <p class="docs-anchor-demo__spacer"></p>
           <h2 id="anchor-demo-qa">QA sign-off</h2>
           <p>Two reviewers run the smoke checklist on the staging build.</p>
@@ -115,8 +133,8 @@
     </app-docs-example>
     <app-code-block [code]="itemsCode" language="typescript" />
     <p class="docs-page__not-supported">
-      Not supported yet: a horizontal layout, and highlighting every section
-      in view rather than one.
+      Not supported yet: a horizontal layout, and highlighting every section in
+      view rather than one.
     </p>
   </section>
 
@@ -128,8 +146,8 @@
     <app-props-table [props]="outputs" />
     <h3>Methods</h3>
     <p>
-      <code>refresh()</code> reads the headings again and restarts tracking,
-      for content that changed after the first render.
+      <code>refresh()</code> reads the headings again and restarts tracking, for
+      content that changed after the first render.
     </p>
   </section>
 
@@ -137,15 +155,14 @@
     <h2 id="accessibility">Accessibility</h2>
     <ul>
       <li>
-        A <code>nav</code> landmark named by <code>ariaLabel</code>, with a
-        list of links. The current one has
-        <code>aria-current="location"</code>, and a thicker line in
-        <code>--el-color-primary</code> as well as a heavier weight, so colour
-        is not the only cue.
+        A <code>nav</code> landmark named by <code>ariaLabel</code>, with a list
+        of links. The current one has <code>aria-current="location"</code>, and
+        a thicker line in <code>--el-color-primary</code> as well as a heavier
+        weight, so colour is not the only cue.
       </li>
       <li>
-        Links are real <code>a href="#id"</code>: they work without
-        JavaScript, and Ctrl or Cmd + click opens them in a new tab.
+        Links are real <code>a href="#id"</code>: they work without JavaScript,
+        and Ctrl or Cmd + click opens them in a new tab.
       </li>
       <li>
         A click moves focus to the section (with <code>tabindex="-1"</code>

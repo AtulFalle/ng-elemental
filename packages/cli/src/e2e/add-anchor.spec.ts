@@ -24,7 +24,9 @@ describe('add anchor e2e', () => {
       expect(existsSync(componentUiPath(tmp, 'anchor', 'anchor.scss'))).toBe(
         true,
       );
-      expect(existsSync(componentUiPath(tmp, 'motion', 'motion.ts'))).toBe(true);
+      expect(existsSync(componentUiPath(tmp, 'motion', 'motion.ts'))).toBe(
+        true,
+      );
       expect(
         existsSync(componentUiPath(tmp, 'anchor', 'anchor.stories.ts')),
       ).toBe(false);

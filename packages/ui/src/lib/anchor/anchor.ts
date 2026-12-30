@@ -5,7 +5,6 @@ import {
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
   input,
   model,
@@ -40,20 +39,29 @@ export function anchorSlug(text: string): string {
  * Items from the headings in `container` that match `selector`. A heading without an id
  * gets one from its text, made unique in the document.
  */
-export function anchorItemsFromHeadings(container: ParentNode, selector: string): ElAnchorItem[] {
+export function anchorItemsFromHeadings(
+  container: ParentNode,
+  selector: string,
+): ElAnchorItem[] {
   const doc = (container as Node).ownerDocument ?? (container as Document);
-  return Array.from(container.querySelectorAll<HTMLElement>(selector)).map((heading) => {
-    if (!heading.id) {
-      const base = anchorSlug(heading.textContent ?? '');
-      let id = base;
-      for (let n = 2; doc.getElementById(id); n++) {
-        id = `${base}-${n}`;
+  return Array.from(container.querySelectorAll<HTMLElement>(selector)).map(
+    (heading) => {
+      if (!heading.id) {
+        const base = anchorSlug(heading.textContent ?? '');
+        let id = base;
+        for (let n = 2; doc.getElementById(id); n++) {
+          id = `${base}-${n}`;
+        }
+        heading.id = id;
       }
-      heading.id = id;
-    }
-    const level = Number(/^H([1-6])$/.exec(heading.tagName)?.[1] ?? 2);
-    return { id: heading.id, label: (heading.textContent ?? '').trim(), level };
-  });
+      const level = Number(/^H([1-6])$/.exec(heading.tagName)?.[1] ?? 2);
+      return {
+        id: heading.id,
+        label: (heading.textContent ?? '').trim(),
+        level,
+      };
+    },
+  );
 }
 
 /**
@@ -174,11 +182,20 @@ export class ElAnchor {
   }
 
   protected labelLevel(item: ElAnchorItem): number {
-    return Math.max(0, Math.min(3, (item.level ?? this.baseLevel()) - this.baseLevel()));
+    return Math.max(
+      0,
+      Math.min(3, (item.level ?? this.baseLevel()) - this.baseLevel()),
+    );
   }
 
   protected onClick(event: MouseEvent, item: ElAnchorItem): void {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
       return;
     }
     const target = this.targetOf(item.id);
@@ -194,11 +211,16 @@ export class ElAnchor {
     const offset = Number(this.offset()) || 0;
     const behavior: ScrollBehavior = reduced ? 'instant' : 'smooth';
     if (root) {
-      const top = target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - offset;
+      const top =
+        target.getBoundingClientRect().top -
+        (root.getBoundingClientRect().top + root.clientTop) +
+        root.scrollTop -
+        offset;
       root.scrollTo({ top, behavior });
     } else {
       const view = target.ownerDocument.defaultView;
-      const top = target.getBoundingClientRect().top + (view?.scrollY ?? 0) - offset;
+      const top =
+        target.getBoundingClientRect().top + (view?.scrollY ?? 0) - offset;
       view?.scrollTo({ top, behavior });
     }
 
@@ -210,7 +232,11 @@ export class ElAnchor {
 
     if (this.updateHash()) {
       const view = target.ownerDocument.defaultView;
-      view?.history.replaceState(view.history.state, '', `#${encodeURIComponent(item.id)}`);
+      view?.history.replaceState(
+        view.history.state,
+        '',
+        `#${encodeURIComponent(item.id)}`,
+      );
     }
     this.navigate.emit(item);
   }
@@ -240,10 +266,12 @@ export class ElAnchor {
     targets.forEach((target) => this.observer?.observe(target));
 
     // The end of the area can be reached without a crossing: short last sections.
-    const scroller: HTMLElement | Window | null = root ?? targets[0].ownerDocument.defaultView;
+    const scroller: HTMLElement | Window | null =
+      root ?? targets[0].ownerDocument.defaultView;
     const onScroll = () => this.schedule();
     scroller?.addEventListener('scroll', onScroll, { passive: true });
-    this.teardownScroll = () => scroller?.removeEventListener('scroll', onScroll);
+    this.teardownScroll = () =>
+      scroller?.removeEventListener('scroll', onScroll);
     this.schedule();
   }
 
@@ -265,19 +293,31 @@ export class ElAnchor {
     }
     const links = this.links();
     const root = this.scrollRoot();
-    const rootTop = root ? root.getBoundingClientRect().top : 0;
+    const rootTop = root
+      ? root.getBoundingClientRect().top + root.clientTop
+      : 0;
     const tops = links.map((item) => {
       const target = this.targetOf(item.id);
-      return target ? target.getBoundingClientRect().top - rootTop : Number.POSITIVE_INFINITY;
+      return target
+        ? target.getBoundingClientRect().top - rootTop
+        : Number.POSITIVE_INFINITY;
     });
     let atEnd: boolean;
     if (root) {
-      atEnd = root.scrollHeight > root.clientHeight && root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
+      atEnd =
+        root.scrollHeight > root.clientHeight &&
+        root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
     } else {
       const doc = globalThis.document.documentElement;
-      atEnd = doc.scrollHeight > globalThis.innerHeight && globalThis.scrollY + globalThis.innerHeight >= doc.scrollHeight - 2;
+      atEnd =
+        doc.scrollHeight > globalThis.innerHeight &&
+        globalThis.scrollY + globalThis.innerHeight >= doc.scrollHeight - 2;
     }
-    const index = anchorCurrent(tops, (Number(this.offset()) || 0) + LINE_SLACK, atEnd);
+    const index = anchorCurrent(
+      tops,
+      (Number(this.offset()) || 0) + LINE_SLACK,
+      atEnd,
+    );
     const id = index >= 0 ? links[index].id : '';
     if (id !== this.active()) {
       this.active.set(id);

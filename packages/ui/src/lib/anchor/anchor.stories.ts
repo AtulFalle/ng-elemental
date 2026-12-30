@@ -1,4 +1,8 @@
-import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
+import {
+  applicationConfig,
+  type Meta,
+  type StoryObj,
+} from '@storybook/angular-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import '../../styles/tokens.scss';
 import { provideElMotion } from '../motion/motion';
@@ -25,16 +29,26 @@ const linkNamed = (root: Element, name: string) =>
     (link) => link.textContent?.trim() === name,
   ) as HTMLAnchorElement;
 const current = (root: Element) =>
-  root.querySelector('.el-anchor__link[aria-current="location"]')?.textContent?.trim();
-const boxOf = (root: Element) => root.querySelector('[data-box]') as HTMLElement;
+  root
+    .querySelector('.el-anchor__link[aria-current="location"]')
+    ?.textContent?.trim();
+const boxOf = (root: Element) =>
+  root.querySelector('[data-box]') as HTMLElement;
 const topIn = (box: HTMLElement, el: Element) =>
   el.getBoundingClientRect().top - box.getBoundingClientRect().top;
 
 const meta: Meta<ElAnchor> = {
   title: 'Components/Anchor',
   component: ElAnchor,
-  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'always' })] })],
-  render: () => ({ moduleMetadata: { imports: [ElAnchor] }, template: layout('') }),
+  decorators: [
+    applicationConfig({
+      providers: [provideElMotion({ reducedMotion: 'always' })],
+    }),
+  ],
+  render: () => ({
+    moduleMetadata: { imports: [ElAnchor] },
+    template: layout(''),
+  }),
 };
 
 export default meta;
@@ -46,10 +60,20 @@ export const Default: Story = {
     const nav = canvas.getByRole('navigation', { name: 'On this page' });
     await expect(nav.querySelector('ul')).not.toBeNull();
     await waitFor(() => expect(current(canvasElement)).toBe('Profile'));
-    const links = Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    const links = Array.from(nav.querySelectorAll('a')).map((a) =>
+      a.getAttribute('href'),
+    );
     // Ids come from the heading text; an existing id is kept.
-    await expect(links).toEqual(['#profile', '#notifications', '#quiet-hours', '#billing', '#danger']);
-    await expect(linkNamed(canvasElement, 'Quiet hours').parentElement).toHaveAttribute('data-depth', '1');
+    await expect(links).toEqual([
+      '#profile',
+      '#notifications',
+      '#quiet-hours',
+      '#billing',
+      '#danger',
+    ]);
+    await expect(
+      linkNamed(canvasElement, 'Quiet hours').parentElement,
+    ).toHaveAttribute('data-depth', '1');
   },
 };
 
@@ -63,7 +87,9 @@ export const FollowsScroll: Story = {
     box.scrollTop += topIn(box, billing) - 2;
     await waitFor(() => expect(current(canvasElement)).toBe('Billing'));
     box.scrollTop = box.scrollHeight;
-    await waitFor(() => expect(current(canvasElement)).toBe('Delete workspace'));
+    await waitFor(() =>
+      expect(current(canvasElement)).toBe('Delete workspace'),
+    );
     box.scrollTop = 0;
     await waitFor(() => expect(current(canvasElement)).toBe('Profile'));
   },
@@ -96,7 +122,9 @@ export const StickyHeaderOffset: Story = {
   play: async ({ canvasElement }) => {
     const box = boxOf(canvasElement);
     await userEvent.click(linkNamed(canvasElement, 'Billing'));
-    await expect(Math.round(topIn(box, box.querySelector('#billing') as HTMLElement))).toBe(48 + 1);
+    await expect(
+      Math.round(topIn(box, box.querySelector('#billing') as HTMLElement)),
+    ).toBe(48 + 1);
     await waitFor(() => expect(current(canvasElement)).toBe('Billing'));
   },
 };
@@ -124,24 +152,38 @@ export const GivenItems: Story = {
       </div>`,
   }),
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole('navigation', { name: 'Settings sections' })).toBeVisible();
+    await expect(
+      canvas.getByRole('navigation', { name: 'Settings sections' }),
+    ).toBeVisible();
     await waitFor(() => expect(current(canvasElement)).toBe('Your profile'));
-    await expect(linkNamed(canvasElement, 'Delete').parentElement).toHaveAttribute('data-depth', '1');
+    await expect(
+      linkNamed(canvasElement, 'Delete').parentElement,
+    ).toHaveAttribute('data-depth', '1');
   },
 };
 
 /** With full motion the click scrolls smoothly and the clicked link stays current on the way. */
 export const SmoothScroll: Story = {
   name: 'Smooth scroll',
-  decorators: [applicationConfig({ providers: [provideElMotion({ reducedMotion: 'never' })] })],
+  decorators: [
+    applicationConfig({
+      providers: [provideElMotion({ reducedMotion: 'never' })],
+    }),
+  ],
   play: async ({ canvasElement }) => {
     const box = boxOf(canvasElement);
     await userEvent.click(linkNamed(canvasElement, 'Delete workspace'));
     await expect(current(canvasElement)).toBe('Delete workspace');
     await waitFor(() => expect(box.scrollTop).toBeGreaterThan(0));
-    await waitFor(() => expect(box.scrollTop + box.clientHeight).toBeGreaterThanOrEqual(box.scrollHeight - 2), {
-      timeout: 3000,
-    });
+    await waitFor(
+      () =>
+        expect(box.scrollTop + box.clientHeight).toBeGreaterThanOrEqual(
+          box.scrollHeight - 2,
+        ),
+      {
+        timeout: 3000,
+      },
+    );
     await expect(current(canvasElement)).toBe('Delete workspace');
   },
 };

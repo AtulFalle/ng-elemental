@@ -11,7 +11,8 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    border-inline-start: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-inline-start: var(--el-border-width) solid
+      var(--el-color-outline-variant);
   }
 
   &__item {
@@ -40,8 +41,10 @@
     text-decoration: none;
     overflow-wrap: anywhere;
     transition:
-      color calc(var(--el-duration-fast) * var(--el-motion-scale)) var(--el-ease-standard),
-      border-color calc(var(--el-duration-fast) * var(--el-motion-scale)) var(--el-ease-standard);
+      color calc(var(--el-duration-fast) * var(--el-motion-scale))
+        var(--el-ease-standard),
+      border-color calc(var(--el-duration-fast) * var(--el-motion-scale))
+        var(--el-ease-standard);
 
     &:hover {
       color: var(--el-color-on-surface);
@@ -59,4 +62,3 @@
     }
   }
 }
-

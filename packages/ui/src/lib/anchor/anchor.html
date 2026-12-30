@@ -1,16 +1,16 @@
 <nav class="el-anchor__nav" [attr.aria-label]="ariaLabel()">
   <ul class="el-anchor__list">
     @for (item of links(); track item.id) {
-      <li class="el-anchor__item" [attr.data-depth]="labelLevel(item)">
-        <a
-          class="el-anchor__link"
-          [class.el-anchor__link--active]="active() === item.id"
-          [href]="'#' + item.id"
-          [attr.aria-current]="active() === item.id ? 'location' : null"
-          (click)="onClick($event, item)"
-          >{{ item.label }}</a
-        >
-      </li>
+    <li class="el-anchor__item" [attr.data-depth]="labelLevel(item)">
+      <a
+        class="el-anchor__link"
+        [class.el-anchor__link--active]="active() === item.id"
+        [href]="'#' + item.id"
+        [attr.aria-current]="active() === item.id ? 'location' : null"
+        (click)="onClick($event, item)"
+        >{{ item.label }}</a
+      >
+    </li>
     }
   </ul>
 </nav>
