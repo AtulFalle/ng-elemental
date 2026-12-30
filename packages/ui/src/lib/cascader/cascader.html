@@ -1,0 +1,178 @@
+<div class="el-cascader__field" (pointerdown)="onFieldPointerDown($event)">
+  @if (multiple() && selectedItems().length) {
+    <ul class="el-cascader__chips" [attr.aria-label]="(ariaLabel() || 'Selected') + ' values'">
+      @for (item of selectedItems(); track item.id) {
+        <li class="el-cascader__chip" [attr.title]="item.path">
+          <el-chip
+            removable
+            [disabled]="disabled()"
+            [removeLabel]="removeLabel(item.path)"
+            (removed)="removeChip(item.id)"
+            >{{ item.label }}</el-chip
+          >
+        </li>
+      }
+    </ul>
+  }
+  <button
+    #trigger
+    type="button"
+    class="el-cascader__trigger"
+    role="combobox"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="panelId"
+    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null"
+    [attr.aria-labelledby]="ariaLabelledby() || null"
+    [attr.aria-describedby]="ariaDescribedby() || null"
+    [attr.aria-invalid]="showError() ? true : null"
+    [attr.aria-required]="required() || null"
+    [disabled]="disabled()"
+    (click)="toggleOpen($event)"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    <span
+      class="el-cascader__value"
+      [class.el-cascader__value--placeholder]="isPlaceholder()"
+      [class.el-cascader__value--count]="multiple() && !isPlaceholder()"
+    >
+      {{ triggerText() }}
+    </span>
+    <el-icon class="el-cascader__chevron" [icon]="chevronIcon" [size]="iconSize()" />
+  </button>
+</div>
+
+<p class="el-cascader__sr-only" role="status">{{ announcement() }}</p>
+
+<div
+  #panel
+  class="el-cascader__panel"
+  [id]="panelId"
+  [class.el-cascader__panel--open]="open()"
+  [attr.inert]="open() ? null : ''"
+>
+  @if (searchable()) {
+    <div class="el-cascader__search">
+      <el-icon class="el-cascader__search-icon" [icon]="searchIcon" size="sm" />
+      <input
+        #search
+        class="el-cascader__search-input"
+        type="search"
+        autocomplete="off"
+        [attr.aria-label]="searchPlaceholder()"
+        [attr.aria-controls]="searching() ? resultsId : null"
+        [attr.aria-describedby]="searchStatusId"
+        [placeholder]="searchPlaceholder()"
+        [value]="query()"
+        (input)="onSearchInput($event)"
+        (keydown)="onSearchKeydown($event)"
+      />
+    </div>
+    <p class="el-cascader__sr-only" [id]="searchStatusId" role="status">{{ searchStatus() }}</p>
+  }
+
+  @if (searching()) {
+    @if (results().length === 0) {
+      <p class="el-cascader__empty">{{ emptyText() }}</p>
+    } @else {
+      <ul
+        class="el-cascader__results"
+        role="listbox"
+        [id]="resultsId"
+        [attr.aria-label]="(ariaLabel() || 'Options') + ' matches'"
+        [attr.aria-multiselectable]="multiple() || null"
+      >
+        @for (result of results(); track result.id) {
+          <li
+            class="el-cascader__option el-cascader__option--result"
+            role="option"
+            [attr.data-result-id]="result.id"
+            [attr.tabindex]="resultTabIndex(result.id)"
+            [attr.aria-selected]="isSelected(result.id)"
+            [attr.aria-disabled]="result.disabled || null"
+            [class.el-cascader__option--selected]="isSelected(result.id)"
+            [class.el-cascader__option--disabled]="result.disabled"
+            (focus)="onResultFocus(result.id)"
+            (click)="pickResult(result.id)"
+            (keydown)="onResultKeydown($event, result.id)"
+          >
+            @if (multiple()) {
+              <span class="el-cascader__check" aria-hidden="true">
+                @if (isSelected(result.id)) {
+                  <el-icon [icon]="checkIcon" size="sm" />
+                }
+              </span>
+            }
+            <span class="el-cascader__label">{{ pathLabel(result.options) }}</span>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    @if (compact() && columns().length > 1) {
+      <div class="el-cascader__back-row">
+        <button
+          type="button"
+          class="el-cascader__back"
+          [attr.aria-label]="backLabel()"
+          (click)="onBack()"
+        >
+          <el-icon class="el-cascader__back-icon" [icon]="backIcon" size="sm" />
+          <span aria-hidden="true">Back</span>
+        </button>
+        <span class="el-cascader__heading" aria-hidden="true">{{ columns()[columns().length - 1].label }}</span>
+      </div>
+    }
+    <div class="el-cascader__columns">
+      @for (entry of visibleColumns(); track entry.index) {
+        <ul
+          class="el-cascader__column"
+          role="listbox"
+          [attr.data-column]="entry.index"
+          [attr.aria-label]="entry.column.label"
+          [attr.aria-busy]="entry.column.loading || null"
+          [attr.aria-multiselectable]="multiple() || null"
+        >
+          @if (entry.column.loading) {
+            <li class="el-cascader__loading" role="presentation">
+              <span class="el-cascader__spinner" aria-hidden="true"></span>
+              {{ loadingText() }}
+            </li>
+          }
+          @for (option of entry.column.options; track option.id) {
+            <li
+              class="el-cascader__option"
+              role="option"
+              [attr.data-option-id]="option.id"
+              [attr.tabindex]="tabIndex(entry.index, option.id)"
+              [attr.aria-selected]="isParent(option) ? !multiple() && isOnPath(entry.index, option.id) : isSelected(option.id)"
+              [attr.aria-disabled]="option.disabled || null"
+              [class.el-cascader__option--active]="isOnPath(entry.index, option.id)"
+              [class.el-cascader__option--selected]="isSelected(option.id)"
+              [class.el-cascader__option--disabled]="option.disabled"
+              (focus)="onOptionFocus(entry.index, option.id)"
+              (click)="onOptionClick(entry.index, option)"
+              (keydown)="onOptionKeydown($event, entry.index, option)"
+            >
+              @if (multiple() && !isParent(option)) {
+                <span class="el-cascader__check" aria-hidden="true">
+                  @if (isSelected(option.id)) {
+                    <el-icon [icon]="checkIcon" size="sm" />
+                  }
+                </span>
+              }
+              <span class="el-cascader__label">{{ option.label }}</span>
+              @if (isParent(option)) {
+                @if (pickedUnder(option); as count) {
+                  <span class="el-cascader__count">{{ count }}<span class="el-cascader__sr-only"> picked</span></span>
+                }
+                <span class="el-cascader__sr-only">, has more options</span>
+                <el-icon class="el-cascader__next" [icon]="nextIcon" size="sm" />
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>
