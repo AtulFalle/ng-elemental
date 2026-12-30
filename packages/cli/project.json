@@ -1305,6 +1305,26 @@
             "output": "registry/datepicker"
           },
           {
+            "glob": "time.ts",
+            "input": "packages/ui/src/lib/time-picker",
+            "output": "registry/time-picker"
+          },
+          {
+            "glob": "time-list.{ts,html,scss}",
+            "input": "packages/ui/src/lib/time-picker",
+            "output": "registry/time-picker"
+          },
+          {
+            "glob": "time-picker.{ts,html,scss}",
+            "input": "packages/ui/src/lib/time-picker",
+            "output": "registry/time-picker"
+          },
+          {
+            "glob": "date-time-picker.{ts,html,scss}",
+            "input": "packages/ui/src/lib/time-picker",
+            "output": "registry/time-picker"
+          },
+          {
             "glob": "spotlight.ts",
             "input": "packages/ui/src/lib/spotlight",
             "output": "registry/spotlight"

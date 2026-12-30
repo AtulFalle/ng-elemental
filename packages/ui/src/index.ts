@@ -207,6 +207,22 @@ export {
   type ElDateRange,
 } from './lib/datepicker/date-range-picker';
 export {
+  ElTimePicker,
+  ElTimeList,
+  buildTimeOptions,
+  formatTimeText,
+  localeHourCycle,
+  parseTimeValue,
+  readTypedTime,
+  toTimeValue,
+  type ElTimeHourCycle,
+  type ElTimeOption,
+  type ElTimeSegment,
+  type ElTimePickerSize,
+  type ElTimePickerError,
+} from './lib/time-picker/time-picker';
+export { ElDateTimePicker } from './lib/time-picker/date-time-picker';
+export {
   ElSegmentedButton,
   ElSegmentedButtonItem,
   type ElSegmentedButtonSize,

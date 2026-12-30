@@ -1857,6 +1857,22 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     category: 'components',
   },
   {
+    name: 'time-picker',
+    kind: 'component',
+    title: 'Time Picker',
+    description:
+      'A time on its own, or a date and a time together. el-time-picker is a text field that reads 14:30, 2:30 pm or 1430, with arrow keys that change the hour, minute or AM/PM under the caret and a list of times every step minutes (listbox pattern). min and max disable times in the list, and a typed time outside them shows an error. The value is HH:mm (or HH:mm:ss) or null; hourCycle 12 or 24 follows the locale by default. el-date-time-picker puts the calendar and the times side by side and its value is a Date. Both work with signal, reactive and template-driven forms.',
+    keywords: ['time', 'time picker', 'timepicker', 'clock', 'hour', 'minute', 'date time', 'datetime', 'appointment', 'schedule'],
+    selectors: ['el-time-picker', 'el-date-time-picker', 'el-time-list'],
+    classNames: ['ElTimePicker', 'ElDateTimePicker', 'ElTimeList'],
+    usage: `<el-time-picker ariaLabel="Pickup time" min="08:00" max="18:00" [(value)]="pickup" />
+<el-date-time-picker ariaLabel="Delivery" [(value)]="delivery" />`,
+    registryDependencies: ['calendar', 'field', 'icon'],
+    npmDependencies: ['@angular/forms'],
+    docsPath: '/components/time-picker',
+    category: 'components',
+  },
+  {
     name: 'spotlight',
     kind: 'component',
     title: 'Spotlight',
