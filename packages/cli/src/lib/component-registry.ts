@@ -718,6 +718,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['empty-state'],
   },
   {
+    name: 'watermark',
+    assetGlobs: ['watermark.{ts,scss}'],
+    requiredBasenames: ['watermark'],
+  },
+  {
     name: 'snackbar',
     assetGlobs: [
       'snackbar.{ts,html,scss}',

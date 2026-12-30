@@ -735,6 +735,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/empty-state-doc').then((m) => m.EmptyStateDocPage),
       },
       {
+        path: 'components/watermark',
+        loadComponent: () =>
+          import('./docs/pages/watermark-doc').then((m) => m.WatermarkDocPage),
+      },
+      {
         path: 'components/segmented-button',
         loadComponent: () =>
           import('./docs/pages/segmented-button-doc').then(

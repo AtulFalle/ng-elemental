@@ -1652,6 +1652,24 @@ this.toast.show('Saved', { color: 'success' });`,
     category: 'components',
   },
   {
+    name: 'watermark',
+    kind: 'component',
+    title: 'Watermark',
+    description:
+      'Tiles text or an image over the content it wraps, for confidential screens, drafts and screenshots that should carry a name. One or more lines of text, angle, gap, opacity, font size and a colour role; the text is drawn once on a canvas in --el-font-sans and repeated as a mask, so it follows dark mode. The layer ignores the pointer, is aria-hidden, prints with the page, and is put back if it is removed or its style is changed in devtools.',
+    keywords: ['watermark', 'confidential', 'draft', 'overlay', 'stamp', 'background', 'print', 'screenshot'],
+    selectors: ['el-watermark'],
+    classNames: ['ElWatermark'],
+    usage: `<el-watermark text="Confidential">
+  <app-pricing-review />
+</el-watermark>
+<el-watermark [text]="[user.name, user.email]" [angle]="-30" [opacity]="0.1">…</el-watermark>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/watermark',
+    category: 'components',
+  },
+  {
     name: 'snackbar',
     kind: 'component',
     title: 'Snackbar',
