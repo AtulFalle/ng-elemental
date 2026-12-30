@@ -104,6 +104,11 @@ describe('add chart e2e', () => {
       );
       expect(exporter).toContain('export function exportChartSvg');
       expect(exporter).toContain('export async function copyChartCsv');
+      const sync = await readFile(
+        componentUiPath(tmp, 'charts/core', 'chart-sync.ts'),
+        'utf8',
+      );
+      expect(sync).toContain('export class ElChartSync');
 
       // Only what el-chart needs: the other charts are their own entries.
       for (const other of ['sparkline', 'donut', 'gauge']) {

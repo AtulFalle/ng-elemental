@@ -278,6 +278,39 @@
   </section>
 
   <section>
+    <h2 id="synced">Two charts, one crosshair</h2>
+    <p class="docs-page__section-lead">
+      Charts with the same <code>syncId</code> move together: point at a month
+      on one, or move with the arrow keys, and the other shows the same month.
+      Zooming one zooms the other. Only the chart with keyboard focus announces
+      its values. The figures are sample data.
+    </p>
+    <app-docs-example [code]="syncCode">
+      <div class="docs-page__full docs-page__stack">
+        <el-chart
+          label="Invoices paid, January to June"
+          [data]="firstHalf"
+          [series]="paid"
+          xKey="month"
+          [valueFormat]="euro"
+          [height]="180"
+          syncId="docs-invoices"
+        />
+        <el-chart
+          type="line"
+          label="Invoices overdue, January to June"
+          [data]="firstHalf"
+          [series]="overdueOnly"
+          xKey="month"
+          [valueFormat]="euro"
+          [height]="180"
+          syncId="docs-invoices"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="legend">A legend with live values, beside the plot</h2>
     <p class="docs-page__section-lead">
       <code>legendPosition="right"</code> lists the series beside the plot,
@@ -965,6 +998,11 @@
         The plot is one tab stop, a <code>group</code> named by
         <code>label</code>, with a hint about the keys in
         <code>aria-describedby</code>.
+      </li>
+      <li>
+        Charts linked by <code>syncId</code> move their crosshairs together,
+        but only the chart with keyboard focus announces its values; the others
+        update silently.
       </li>
       <li>
         Note pins are buttons named "Note 1: Reminder emails, Mar" with
