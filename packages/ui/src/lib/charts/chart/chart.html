@@ -328,7 +328,7 @@
     <div class="el-chart__notes" data-el-chart-export="skip">
       @for (pin of annotationPins(); track pin.id) {
       <!-- Keeps the plot's pointer and key handling away from the pin and its note; the pin and the note's buttons take the keys. -->
-      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+      <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
       <div
         class="el-chart__note"
         [class.el-chart__note--below]="pin.below"
