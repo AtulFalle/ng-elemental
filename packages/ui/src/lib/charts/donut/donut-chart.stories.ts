@@ -473,3 +473,63 @@ export const UpdateReducedMotion: Story = {
     await expect(drawnLength(card)).toBeCloseTo(parseFloat(card.getAttribute('stroke-dasharray') ?? ''), 0);
   },
 };
+
+/** With legendToggle each row is a button: the total and the shares follow the slices shown. */
+export const LegendToggle: Story = {
+  name: 'Legend toggle and isolate',
+  render: (args) => ({
+    props: { ...args, data: payments },
+    moduleMetadata: { imports: [ElDonutChart] },
+    template: `<div style="max-width: 28rem">
+      <el-donut-chart label="Payments by method, March" [data]="data" legendToggle
+        [size]="size" [totalLabel]="totalLabel" [animate]="false" />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const total = () => canvasElement.querySelector('.el-donut-chart__total')?.textContent?.trim();
+    await expect(total()).toBe('2,000');
+    const card = canvas.getByRole('button', { name: /^Card/ });
+    await expect(card).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(card);
+    await expect(card).toHaveAttribute('aria-pressed', 'false');
+    await expect(total()).toBe('760');
+    await expect(canvasElement.querySelectorAll('.el-donut-chart__slice')).toHaveLength(3);
+    // Bank transfer is now 460 of 760.
+    await expect(canvas.getByRole('button', { name: /^Bank transfer/ })).toHaveTextContent('60.5%');
+    await expect(card).toHaveTextContent('Off');
+
+    // Alt+Enter shows PayPal alone; Show all brings everything back.
+    canvas.getByRole('button', { name: /^PayPal/ }).focus();
+    await userEvent.keyboard('{Alt>}{Enter}{/Alt}');
+    await expect(total()).toBe('210');
+    await userEvent.click(canvas.getByRole('button', { name: 'Show all' }));
+    await expect(total()).toBe('2,000');
+    await waitFor(() => expect(canvas.getByRole('button', { name: /^Card/ })).toHaveFocus());
+
+    // Focusing a row pulls its slice out.
+    canvas.getByRole('button', { name: /^Invoice/ }).focus();
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('.el-donut-chart__slice')[3]).toHaveClass('el-donut-chart__slice--active'),
+    );
+  },
+};
+
+/** Every slice switched off: the legend stays and the ring says so. */
+export const LegendAllOff: Story = {
+  name: 'Legend all off',
+  render: (args) => ({
+    props: { ...args, data: payments.slice(0, 2), hidden: ['Card', 'Bank transfer'] },
+    moduleMetadata: { imports: [ElDonutChart] },
+    template: `<div style="max-width: 28rem">
+      <el-donut-chart label="Payments by method, March" [data]="data" legendToggle
+        [hiddenSlices]="hidden" [animate]="false" />
+    </div>`,
+  }),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Every slice is switched off')).toBeVisible();
+    await expect(canvas.getAllByRole('button', { pressed: false })).toHaveLength(2);
+    await userEvent.click(canvas.getByRole('button', { name: 'Show all' }));
+    await expect(canvas.queryByText('Every slice is switched off')).toBeNull();
+  },
+};

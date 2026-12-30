@@ -1,0 +1,25 @@
+@if (label()) {
+  <button
+    #trigger
+    type="button"
+    class="el-navigation-menu-item__trigger"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="panelId"
+    (click)="onClick()"
+    (pointerenter)="onPointerEnter($event)"
+    (pointerleave)="onPointerLeave($event)"
+  >
+    <span class="el-navigation-menu-item__label">{{ label() }}</span>
+    <el-icon class="el-navigation-menu-item__chevron" [icon]="chevron" size="sm" />
+  </button>
+}
+<div
+  #panel
+  [class.el-navigation-menu-item__panel]="!!label()"
+  [class.el-navigation-menu-item__content]="!label()"
+  [attr.id]="label() ? panelId : null"
+  [hidden]="!!label() && !isOpen()"
+  [style.--el-navigation-menu-columns]="columns()"
+>
+  <ng-content />
+</div>

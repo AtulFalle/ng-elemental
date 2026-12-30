@@ -1,0 +1,30 @@
+<ul
+  #list
+  class="el-time-list__list"
+  role="listbox"
+  [id]="listId()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.tabindex]="focusable() && !disabled() ? 0 : null"
+  [attr.aria-activedescendant]="focusable() ? activeId() : null"
+  [attr.aria-disabled]="disabled() || null"
+  (focus)="onFocus()"
+  (keydown)="onKeydown($event)"
+>
+  @for (option of options(); track option.seconds; let i = $index) {
+    <!-- The listbox or the field owns the keys and points here with aria-activedescendant. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <li
+      class="el-time-list__option"
+      role="option"
+      [id]="optionId(option)"
+      [class.el-time-list__option--active]="i === active()"
+      [class.el-time-list__option--selected]="option.seconds === selected()"
+      [attr.aria-selected]="option.seconds === selected()"
+      [attr.aria-disabled]="option.disabled || null"
+      (pointerdown)="$event.preventDefault()"
+      (click)="onOptionClick(i)"
+    >
+      {{ option.label }}
+    </li>
+  }
+</ul>

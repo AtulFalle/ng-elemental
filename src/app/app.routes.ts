@@ -117,6 +117,21 @@ export const appRoutes: Route[] = [
         path: 'components/item',
         loadComponent: () =>
           import('./docs/pages/item-doc').then((m) => m.ItemDocPage),
+        )
+      },
+      {
+        path: 'components/navigation-menu',
+        loadComponent: () =>
+          import('./docs/pages/navigation-menu-doc').then(
+            (m) => m.NavigationMenuDocPage,
+            ),
+      },
+      {
+        path: 'components/time-picker',
+        loadComponent: () =>
+          import('./docs/pages/time-picker-doc').then(
+            (m) => m.TimePickerDocPage,
+          ),
       },
       {
         path: 'components/otp-input',
@@ -393,6 +408,20 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'blocks/analytics-overview',
+        loadComponent: () =>
+          import('./docs/pages/blocks/analytics-overview-doc').then(
+            (m) => m.AnalyticsOverviewBlockDocPage,
+          ),
+      },
+      {
+        path: 'blocks/report-chart-card',
+        loadComponent: () =>
+          import('./docs/pages/blocks/report-chart-card-doc').then(
+            (m) => m.ReportChartCardBlockDocPage,
+          ),
+      },
+      {
         path: 'blocks/sidebar-shell',
         loadComponent: () =>
           import('./docs/pages/blocks/sidebar-shell-doc').then(
@@ -528,6 +557,13 @@ export const appRoutes: Route[] = [
         path: 'components/image',
         loadComponent: () =>
           import('./docs/pages/image-doc').then((m) => m.ImageDocPage),
+      },
+      {
+        path: 'components/image-compare',
+        loadComponent: () =>
+          import('./docs/pages/image-compare-doc').then(
+            (m) => m.ImageCompareDocPage,
+          ),
       },
       {
         path: 'components/scroll-area',

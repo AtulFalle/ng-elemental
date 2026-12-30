@@ -51,6 +51,15 @@
     stroke: var(--el-color-on-surface-variant);
   }
 
+  &__shape {
+    transition: opacity calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
+
+    &--dim {
+      opacity: 0.3;
+    }
+  }
+
   &__area {
     fill: none;
     stroke: currentcolor;

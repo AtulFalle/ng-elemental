@@ -1,0 +1,42 @@
+<section class="el-report-chart-card-block" [attr.aria-labelledby]="id + '-heading'">
+  <header class="el-report-chart-card-block__header">
+    <div class="el-report-chart-card-block__titles">
+      <h2 class="el-report-chart-card-block__heading" [id]="id + '-heading'">{{ heading() }}</h2>
+      @if (description()) {
+        <p class="el-report-chart-card-block__description">{{ description() }}</p>
+      }
+    </div>
+    <div class="el-report-chart-card-block__actions">
+      <el-select
+        class="el-report-chart-card-block__period"
+        size="sm"
+        ariaLabel="Period"
+        [value]="current()?.value ?? ''"
+        (valueChange)="choose($event)"
+      >
+        @for (option of periods(); track option.value) {
+          <el-select-item [value]="option.value" [label]="option.label">{{ option.label }}</el-select-item>
+        }
+      </el-select>
+      <el-chart-toolbar [chart]="chart" />
+    </div>
+  </header>
+
+  <el-chart
+    #chart
+    class="el-report-chart-card-block__chart"
+    [type]="type()"
+    [label]="heading() + ', ' + (current()?.label ?? '')"
+    [data]="rows()"
+    [series]="series()"
+    [xKey]="xKey()"
+    [xLabel]="xLabel()"
+    [height]="260"
+    [valueFormat]="valueFormat()"
+  />
+
+  <p class="el-report-chart-card-block__total">
+    <span class="el-report-chart-card-block__total-value">{{ valueFormat()(total()) }}</span>
+    {{ unit() }} in {{ current()?.label }}
+  </p>
+</section>
