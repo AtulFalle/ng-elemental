@@ -3,6 +3,13 @@
   class="el-scatter-chart__legend"
   [items]="legendItems()"
   [ariaLabel]="label() + ', series'"
+  [toggleable]="legendToggle()"
+  [isolatable]="legendToggle()"
+  [max]="legendMax()"
+  (itemToggle)="onLegendToggle($event)"
+  (itemIsolate)="onLegendIsolate($event)"
+  (showAll)="showAllSeries()"
+  (itemHover)="onLegendHover($event)"
 />
 } @if (yLabel()) {
 <span class="el-scatter-chart__y-title" aria-hidden="true">{{ yLabel() }}</span>
@@ -67,6 +74,7 @@
       @for (p of drawn(); track p.key) {
       <circle
         class="el-scatter-chart__point"
+        [class.el-scatter-chart__point--dim]="dimmed(p.si)"
         [attr.cx]="p.cx"
         [attr.cy]="p.cy"
         [attr.r]="p.r"
@@ -95,7 +103,7 @@
     [hideIndicator]="true"
   />
   } @if (!count()) {
-  <p class="el-scatter-chart__empty">No data</p>
+  <p class="el-scatter-chart__empty">{{ emptyText() }}</p>
   }
 </div>
 @if (xLabel()) {

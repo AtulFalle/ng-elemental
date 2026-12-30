@@ -6,6 +6,8 @@ import {
   ElementRef,
   inject,
   input,
+  model,
+  output,
   LOCALE_ID,
   numberAttribute,
   signal,
@@ -16,7 +18,13 @@ import {
   exportChartSvg,
   type ElChartExportOptions,
 } from '../core/chart-export';
-import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
+import {
+  ElChartLegend,
+  isolateHiddenKey,
+  toggleHiddenKey,
+  type ElChartLegendChange,
+  type ElChartLegendItem,
+} from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
 import { ElChartTooltip, type ElChartTooltipRow } from '../core/chart-tooltip';
 import { chartColor, niceTicks } from '../core/scale';
@@ -83,6 +91,24 @@ export class ElRadarChart {
   readonly valueFormat = input<ElRadarFormat | null>(null);
   /** Shows the data table under the chart to everyone. It is always there for screen readers. */
   readonly showTable = input(false, { transform: booleanAttribute });
+  /**
+   * Labels of the series that are switched off. The legend's buttons change it,
+   * and the rings, the tooltip, the table and the announcements follow what is left.
+   */
+  readonly hiddenSeries = model<readonly string[]>([]);
+  /**
+   * Makes legend items buttons that switch their series on and off. Alt+click,
+   * a double-click or Alt+Enter shows that series alone, and a Show all button
+   * brings the rest back. Hovering or focusing an item dims the other shapes.
+   */
+  readonly legendToggle = input(true, { transform: booleanAttribute });
+  /** Most series listed in the legend; the rest go behind "+ N more", a popover with their buttons. */
+  readonly legendMax = input<number | undefined, unknown>(undefined, {
+    transform: (v: unknown) =>
+      v === undefined || v === null || v === '' ? undefined : numberAttribute(v),
+  });
+  /** A legend item was pressed: the series' label as `key`, and whether it is now hidden. */
+  readonly legendClick = output<ElChartLegendChange>();
 
   private readonly locale = inject(LOCALE_ID);
 
@@ -101,7 +127,8 @@ export class ElRadarChart {
     return (value: number) => number.format(value);
   });
 
-  private readonly clean = computed(() =>
+  /** Every series with its colour, kept by its place in `series` so hiding one recolours nothing. */
+  private readonly all = computed(() =>
     this.series().map((series, si) => ({
       label: series.label,
       color: series.color || chartColor(si),
@@ -111,6 +138,15 @@ export class ElRadarChart {
       }),
     })),
   );
+
+  /** The series that are drawn: every one not in `hiddenSeries`. */
+  private readonly clean = computed(() => {
+    const hidden = this.hiddenSeries();
+    return this.all().filter((s) => !hidden.includes(s.label));
+  });
+
+  /** Label of the series on a hovered or focused legend item, whose shape stays bright. */
+  protected readonly hoveredSeries = signal<string | null>(null);
 
   /** The ring values, from the centre out; the last one is the outer ring. */
   protected readonly levels = computed(() => {
@@ -191,9 +227,47 @@ export class ElRadarChart {
     });
   });
 
-  protected readonly legendItems = computed<ElChartLegendItem[]>(() =>
-    this.clean().map((s) => ({ label: s.label, color: s.color })),
-  );
+  protected readonly legendItems = computed<ElChartLegendItem[]>(() => {
+    const hidden = this.hiddenSeries();
+    return this.all().map((s) => ({
+      label: s.label,
+      color: s.color,
+      hidden: hidden.includes(s.label),
+    }));
+  });
+
+  protected onLegendToggle(index: number): void {
+    const s = this.all()[index];
+    if (!s) {
+      return;
+    }
+    const next = toggleHiddenKey(this.hiddenSeries(), s.label);
+    this.hiddenSeries.set(next);
+    this.legendClick.emit({ key: s.label, hidden: next.includes(s.label) });
+  }
+
+  /** Shows only the series at `index`, or every series when it is already the only one shown. */
+  protected onLegendIsolate(index: number): void {
+    const s = this.all()[index];
+    if (s) {
+      this.hiddenSeries.set(
+        isolateHiddenKey(
+          this.all().map((each) => each.label),
+          this.hiddenSeries(),
+          s.label,
+        ),
+      );
+    }
+  }
+
+  protected showAllSeries(): void {
+    this.hiddenSeries.set([]);
+  }
+
+  protected onLegendHover(index: number | null): void {
+    const s = index === null ? null : this.all()[index];
+    this.hoveredSeries.set(s && !this.hiddenSeries().includes(s.label) ? s.label : null);
+  }
 
   protected readonly tooltipRows = computed<ElChartTooltipRow[]>(() => {
     const index = this.active();
@@ -233,7 +307,7 @@ export class ElRadarChart {
     const axes = this.axes().length;
     const series = this.clean().length;
     if (!axes || !series) {
-      return 'No data.';
+      return `${this.emptyText()}.`;
     }
     return (
       `${axes} axes${series > 1 ? `, ${series} series` : ''}, ` +
@@ -243,6 +317,13 @@ export class ElRadarChart {
 
   protected readonly empty = computed(
     () => !this.axes().length || !this.clean().length,
+  );
+
+  /** What the empty box says: no data, or every series switched off in the legend. */
+  protected readonly emptyText = computed(() =>
+    this.axes().length && this.all().length && !this.clean().length
+      ? 'Every series is switched off'
+      : 'No data',
   );
 
   protected onPointerMove(event: PointerEvent): void {

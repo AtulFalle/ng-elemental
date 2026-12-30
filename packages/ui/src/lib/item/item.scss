@@ -1,0 +1,146 @@
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--el-space-3);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--el-space-3) var(--el-space-2);
+  border: var(--el-border-width) solid transparent;
+  border-radius: var(--el-radius-sm, var(--el-radius-xs));
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+:host(.el-item--outline) {
+  padding-inline: var(--el-space-4);
+  border-color: var(--el-color-outline-variant);
+  background: var(--el-color-surface);
+}
+
+:host(.el-item--muted) {
+  padding-inline: var(--el-space-4);
+  background: var(--el-color-surface-container);
+}
+
+:host(.el-item--sm) {
+  gap: var(--el-space-2);
+  padding-block: var(--el-space-2);
+}
+
+// A title that is a link or a button makes the whole row clickable.
+:host(:has(a.el-item-title, button.el-item-title):hover) {
+  background: var(--el-color-hover);
+}
+
+:host(:has(a.el-item-title:focus-visible, button.el-item-title:focus-visible)) {
+  outline: var(--el-border-width-thick) solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+
+.el-item {
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-inline-size: 0;
+  }
+}
+
+/* The slots are the app's own elements, projected here, so these styles pierce encapsulation. */
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+:host ::ng-deep {
+  .el-item-media {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .el-item-media--icon {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface-container-high, var(--el-color-surface-container));
+    color: var(--el-color-on-surface-variant);
+  }
+
+  .el-item-media--image {
+    inline-size: 3rem;
+    block-size: 3rem;
+    overflow: hidden;
+    border-radius: var(--el-radius-xs);
+    object-fit: cover;
+  }
+
+  .el-item-title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: start;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  // The link or button covers the row; actions sit above it and stay separate.
+  a.el-item-title,
+  button.el-item-title {
+    cursor: pointer;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .el-item-description {
+    margin: 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .el-item-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--el-space-2);
+  }
+}
+
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+:host(.el-item--sm) ::ng-deep {
+  .el-item-media--icon {
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+
+  .el-item-media--image {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+
+  .el-item-title {
+    font-size: 0.875rem;
+  }
+
+  .el-item-description {
+    font-size: 0.8125rem;
+  }
+}
