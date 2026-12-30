@@ -611,6 +611,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['breadcrumb', 'breadcrumb-item'],
   },
   {
+    name: 'anchor',
+    assetGlobs: ['anchor.{ts,html,scss}'],
+    requiredBasenames: ['anchor'],
+  },
+  {
     name: 'tooltip',
     assetGlobs: ['tooltip.ts', 'tooltip-bubble.{ts,html,scss}'],
     requiredBasenames: ['tooltip', 'tooltip-bubble'],

@@ -122,6 +122,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Tree', path: '/docs/components/tree', group: 'Data display' },
   { label: 'User Profile', path: '/docs/components/user-profile', group: 'Data display' },
 
+  { label: 'Anchor', path: '/docs/components/anchor', group: 'Navigation' },
   { label: 'Breadcrumb', path: '/docs/components/breadcrumb', group: 'Navigation' },
   { label: 'Menubar', path: '/docs/components/menubar', group: 'Navigation' },
   { label: 'Navigation', path: '/docs/components/navigation', group: 'Navigation' },

@@ -696,6 +696,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/breadcrumb-doc').then((m) => m.BreadcrumbDocPage),
       },
       {
+        path: 'components/anchor',
+        loadComponent: () =>
+          import('./docs/pages/anchor-doc').then((m) => m.AnchorDocPage),
+      },
+      {
         path: 'components/navigation',
         loadComponent: () =>
           import('./docs/pages/navigation-doc').then((m) => m.NavigationDocPage),
