@@ -94,6 +94,29 @@
     </app-docs-example>
   </section>
 
+  <section>
+    <h2 id="legend">Switch series on and off</h2>
+    <p class="docs-page__section-lead">
+      With two or more series, each legend item is a button. Press one to hide
+      its points; both axes fit the points that are left. Alt+click, a
+      double-click or Alt+Enter shows one series alone, and Show all brings
+      the rest back. Hovering an item dims the other series.
+    </p>
+    <app-docs-example [code]="legendCode">
+      <el-scatter-chart
+        style="inline-size: 100%"
+        label="Price against rating, sample data"
+        xLabel="Price (EUR)"
+        yLabel="Rating"
+        [series]="products"
+        [(hiddenSeries)]="hidden"
+      />
+    </app-docs-example>
+    <p class="docs-page__section-lead">
+      Hidden: {{ hidden().length ? hidden().join(', ') : 'none' }}.
+    </p>
+  </section>
+
   <p class="docs-page__not-supported">
     Not supported yet: zoom, clicking a point, a log scale, and mirroring the
     axes right to left (the x axis grows to the right in every direction).
@@ -103,6 +126,17 @@
     <h2 id="api">API</h2>
     <h3>el-scatter-chart inputs</h3>
     <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <ul>
+      <li>
+        <code>legendClick</code> (<code>&#123; key, hidden &#125;</code>): a legend
+        button was pressed. <code>key</code> is the series' label.
+      </li>
+      <li>
+        <code>hiddenSeriesChange</code>: the new list of hidden labels, for
+        <code>[(hiddenSeries)]</code>.
+      </li>
+    </ul>
   </section>
 
   <section>
@@ -127,6 +161,12 @@
       </li>
       <li>
         The pointer picks the point whose edge is nearest, within 24 pixels.
+      </li>
+      <li>
+        With two or more series, the legend buttons come before the plot in
+        the tab order. Each has <code>aria-pressed</code> and the series'
+        name. The table, the summary and the announcements leave out hidden
+        series.
       </li>
     </ul>
   </section>

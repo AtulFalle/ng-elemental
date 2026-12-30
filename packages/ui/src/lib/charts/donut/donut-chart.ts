@@ -10,6 +10,7 @@ import {
   LOCALE_ID,
   model,
   numberAttribute,
+  output,
   signal,
   type TemplateRef,
 } from '@angular/core';
@@ -21,6 +22,11 @@ import {
   exportChartSvg,
   type ElChartExportOptions,
 } from '../core/chart-export';
+import {
+  isolateHiddenKey,
+  toggleHiddenKey,
+  type ElChartLegendChange,
+} from '../core/chart-legend';
 import { chartColor } from '../core/scale';
 
 /** One share of a donut chart. */
@@ -82,6 +88,18 @@ interface DrawnSlice extends ElDonutActiveSlice {
   readonly offset: number;
   /** Middle of the slice, as a share of the turn from the top. */
   readonly middle: number;
+}
+
+/** One row of the legend: every slice, switched off or not. */
+interface LegendRow {
+  readonly label: string;
+  readonly color: string;
+  readonly valueText: string;
+  /** Share of the shown total, or empty for a slice that is switched off. */
+  readonly percentText: string;
+  readonly hidden: boolean;
+  /** Index among the drawn slices, or -1 when switched off. */
+  readonly drawn: number;
 }
 
 interface OutsideLabel {
@@ -174,6 +192,17 @@ export class ElDonutChart {
   readonly valueFormat = input<ElDonutFormat | null>(null);
   /** Index of the slice that is pulled out: the one under the pointer or keyboard focus. */
   readonly activeIndex = model<number | null>(null);
+  /**
+   * Makes each legend row a button that switches its slice on and off, with
+   * `aria-pressed`. Alt+click, a double-click or Alt+Enter shows that slice
+   * alone, and a Show all button brings the rest back. The total and the
+   * shares follow the slices that are shown.
+   */
+  readonly legendToggle = input(false, { transform: booleanAttribute });
+  /** Labels of the slices that are switched off (the `otherLabel` for the folded slice). */
+  readonly hiddenSlices = model<readonly string[]>([]);
+  /** A legend row was pressed: the slice's label as `key`, and whether it is now hidden. */
+  readonly legendClick = output<ElChartLegendChange>();
 
   private readonly locale = inject(LOCALE_ID);
 
@@ -217,7 +246,8 @@ export class ElDonutChart {
       }),
   );
 
-  private readonly positive = computed(() => {
+  /** Every slice with a value, the folded Other included, before any is switched off. */
+  protected readonly positive = computed(() => {
     const items = this.data()
       .map((slice, index) => ({
         label: slice.label,
@@ -275,15 +305,21 @@ export class ElDonutChart {
     }
   }
 
+  /** The slices that are drawn: every one not in `hiddenSlices`. */
+  private readonly shown = computed(() => {
+    const hidden = this.hiddenSlices();
+    return this.positive().filter((slice) => !hidden.includes(slice.label));
+  });
+
   protected readonly total = computed(() =>
-    this.positive().reduce((sum, slice) => sum + slice.value, 0),
+    this.shown().reduce((sum, slice) => sum + slice.value, 0),
   );
 
   protected readonly totalText = computed(() => this.format()(this.total()));
 
   protected readonly slices = computed<DrawnSlice[]>(() => {
     const total = this.total();
-    const items = this.positive();
+    const items = this.shown();
     const gap = items.length > 1 ? GAP : 0;
     const format = this.format();
     const percent = this.percent();
@@ -307,6 +343,68 @@ export class ElDonutChart {
       return slice;
     });
   });
+
+  /** The legend: every slice, with its share of what is shown, or none when it is switched off. */
+  protected readonly legendRows = computed<LegendRow[]>(() => {
+    const drawn = this.slices();
+    const format = this.format();
+    return this.positive().map((item) => {
+      const index = drawn.findIndex((slice) => slice.label === item.label);
+      return {
+        label: item.label,
+        color: item.color,
+        valueText: index >= 0 ? drawn[index].valueText : format(item.value),
+        percentText: index >= 0 ? drawn[index].percentText : '',
+        hidden: index < 0,
+        drawn: index,
+      };
+    });
+  });
+
+  protected readonly anyHidden = computed(() => this.legendRows().some((row) => row.hidden));
+
+  protected onLegendClick(event: MouseEvent, row: LegendRow): void {
+    if (event.altKey) {
+      this.isolate(row.label);
+      return;
+    }
+    const next = toggleHiddenKey(this.hiddenSlices(), row.label);
+    this.hiddenSlices.set(next);
+    this.activeIndex.set(null);
+    this.legendClick.emit({ key: row.label, hidden: next.includes(row.label) });
+  }
+
+  protected onLegendKeydown(event: KeyboardEvent, row: LegendRow): void {
+    if (event.altKey && event.key === 'Enter') {
+      event.preventDefault();
+      this.isolate(row.label);
+    }
+  }
+
+  /** Shows only the slice with `label`, or every slice when it is already the only one shown. */
+  protected isolate(label: string): void {
+    this.hiddenSlices.set(
+      isolateHiddenKey(
+        this.positive().map((slice) => slice.label),
+        this.hiddenSlices(),
+        label,
+      ),
+    );
+    this.activeIndex.set(null);
+  }
+
+  protected showAllSlices(event: Event): void {
+    this.hiddenSlices.set([]);
+    this.activeIndex.set(null);
+    // The Show all button goes away, so focus moves to the first row.
+    const list = (event.currentTarget as HTMLElement).closest('.el-donut-chart__legend');
+    setTimeout(() => list?.querySelector<HTMLElement>('.el-donut-chart__toggle')?.focus());
+  }
+
+  /** Pulls the row's slice out while the pointer or focus is on a shown row. */
+  protected onRowEnter(row: LegendRow): void {
+    this.activeIndex.set(row.drawn >= 0 ? row.drawn : null);
+  }
 
   /** The active slice, when `activeIndex` points at one. */
   protected readonly active = computed<DrawnSlice | null>(() => {
