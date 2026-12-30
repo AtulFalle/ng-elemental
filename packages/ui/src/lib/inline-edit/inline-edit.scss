@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.el-inline-edit {
+  &__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 2.5rem;
+    margin: 0;
+    padding: 0.125rem 0.75rem;
+    border: var(--el-border-width) solid transparent;
+    border-radius: var(--el-radius-xs);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: text;
+
+    :host(.el-inline-edit--sm) & {
+      min-height: 2rem;
+    }
+
+    :host(.el-inline-edit--lg) & {
+      min-height: 3rem;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--el-color-outline-variant);
+      background: var(--el-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      cursor: default;
+      color: var(--el-color-on-surface-variant);
+    }
+  }
+
+  &__value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    &--empty {
+      color: var(--el-color-on-surface-variant);
+    }
+  }
+
+  &__icon {
+    flex: none;
+    color: var(--el-color-on-surface-variant);
+    opacity: 0;
+
+    :host(.el-inline-edit--disabled) & {
+      display: none;
+    }
+  }
+
+  &__trigger:hover &__icon,
+  &__trigger:focus-visible &__icon {
+    opacity: 1;
+  }
+
+  &__editor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-2);
+  }
+
+  &__input {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--el-space-2);
+  }
+
+  &__error {
+    margin: var(--el-space-1) 0 0;
+    color: var(--el-color-error);
+    font-family: var(--el-font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+
+    &:empty {
+      margin: 0;
+    }
+  }
+}
+
+@media (hover: none) {
+  .el-inline-edit__icon {
+    opacity: 1;
+  }
+}

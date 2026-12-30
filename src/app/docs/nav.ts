@@ -73,6 +73,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Field', path: '/docs/components/field', group: 'Forms' },
   { label: 'File Upload', path: '/docs/components/file-upload', group: 'Forms' },
   { label: 'Form Error', path: '/docs/components/form-error', group: 'Forms' },
+  { label: 'Inline Edit', path: '/docs/components/inline-edit', group: 'Forms' },
   { label: 'Input', path: '/docs/components/input', group: 'Forms' },
   { label: 'Input Group', path: '/docs/components/input-group', group: 'Forms' },
   { label: 'Number Input', path: '/docs/components/number-input', group: 'Forms' },

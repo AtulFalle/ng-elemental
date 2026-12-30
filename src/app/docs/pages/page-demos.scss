@@ -192,3 +192,31 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.docs-inline-edit-demo {
+  display: grid;
+  gap: var(--el-space-2);
+  width: min(100%, 26rem);
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  &__status {
+    margin: 0;
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__select {
+    min-height: 2.5rem;
+    padding: 0 0.5rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    font: inherit;
+  }
+}

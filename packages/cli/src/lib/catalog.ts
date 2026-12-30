@@ -163,6 +163,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'inline-edit',
+    kind: 'component',
+    title: 'Inline Edit',
+    description:
+      'Text that turns into an input when clicked, for renaming a title, a project or a list item in place. The text is a button named "Edit <label>"; Enter or Save keeps the change, Escape or Cancel drops it, and focus returns to the button. Blur saves by default (or cancels, or does nothing). A validate function keeps the editor open and announces its message. Display and editor templates replace the text and the default el-input.',
+    keywords: ['inline edit', 'edit in place', 'editable', 'rename', 'click to edit', 'title', 'inline'],
+    selectors: ['el-inline-edit'],
+    classNames: ['ElInlineEdit', 'ElInlineEditDisplay', 'ElInlineEditEditor'],
+    usage: `<el-inline-edit [(value)]="title" label="title" (saved)="rename($event)" />
+<el-inline-edit [(value)]="name" label="project name" [validate]="required" buttons />`,
+    registryDependencies: ['button', 'icon', 'input'],
+    npmDependencies: [],
+    docsPath: '/components/inline-edit',
+    category: 'components',
+  },
+  {
     name: 'input-group',
     kind: 'component',
     title: 'Input Group',

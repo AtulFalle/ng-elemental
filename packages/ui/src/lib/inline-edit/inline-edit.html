@@ -1,0 +1,43 @@
+@if (editing()) {
+  <div #editor class="el-inline-edit__editor" (keydown)="onKeydown($event)">
+    @if (editorTemplate(); as custom) {
+      <ng-container [ngTemplateOutlet]="custom.template" [ngTemplateOutletContext]="editorContext()" />
+    } @else {
+      <el-input
+        class="el-inline-edit__input"
+        [size]="size()"
+        [value]="draft()"
+        (valueChange)="onDraft($event)"
+        [ariaLabel]="label()"
+        [error]="!!error()"
+        [ariaDescribedby]="error() ? errorId : ''"
+      />
+    }
+    @if (buttons()) {
+      <div class="el-inline-edit__actions">
+        <el-button size="sm" (click)="save()">{{ saveLabel() }}</el-button>
+        <el-button size="sm" variant="outline" (click)="cancel()">{{ cancelLabel() }}</el-button>
+      </div>
+    }
+  </div>
+  <p class="el-inline-edit__error" role="alert" [id]="errorId">{{ error() }}</p>
+} @else {
+  <button
+    #trigger
+    type="button"
+    class="el-inline-edit__trigger"
+    [disabled]="disabled()"
+    [attr.aria-label]="triggerLabel()"
+    [attr.aria-describedby]="valueId"
+    (click)="edit()"
+  >
+    <span class="el-inline-edit__value" [class.el-inline-edit__value--empty]="isEmpty()" [id]="valueId">
+      @if (displayTemplate(); as custom) {
+        <ng-container [ngTemplateOutlet]="custom.template" [ngTemplateOutletContext]="{ $implicit: value() }" />
+      } @else {
+        {{ isEmpty() ? placeholder() : value() }}
+      }
+    </span>
+    <el-icon class="el-inline-edit__icon" [icon]="penIcon" size="sm" />
+  </button>
+}

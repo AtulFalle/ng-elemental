@@ -1,0 +1,224 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Inline Edit</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Text that turns into an input when clicked, for renaming a title or a
+      list item in place. Use an Input in a form when people fill in several
+      fields at once.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-inline-edit-demo">
+      <div class="docs-inline-edit-demo__title">
+        <el-inline-edit [value]="title()" (valueChange)="title.set($event)" label="title" (saved)="lastSaved.set($event)" />
+      </div>
+      <p class="docs-inline-edit-demo__status">
+        @if (lastSaved(); as saved) {
+          Saved "{{ saved }}".
+        } @else {
+          Click the title, change it and press Enter.
+        }
+      </p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project, with <code>input</code>, <code>button</code> and <code>icon</code>.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      <code>value</code> changes only on save, so you can send it to the
+      server from <code>(saved)</code>. Give <code>label</code> the name of
+      what is edited: the text becomes a button named "Edit title".
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="validation">Checking the name before saving</h2>
+    <p class="docs-page__section-lead">
+      Clear the name and press Save. The editor stays open, the input is
+      marked invalid and the message is announced. It clears as soon as the
+      name is valid again.
+    </p>
+    <app-docs-example [code]="validateCode">
+      <div class="docs-inline-edit-demo">
+        <el-inline-edit
+          [value]="project()"
+          (valueChange)="project.set($event)"
+          label="project name"
+          [validate]="required"
+          buttons
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="blur">Dropping changes on blur</h2>
+    <p class="docs-page__section-lead">
+      By default, clicking elsewhere saves the draft. With
+      <code>blur="cancel"</code> it is dropped, so only Enter saves.
+    </p>
+    <app-docs-example [code]="blurCode">
+      <div class="docs-inline-edit-demo">
+        <el-inline-edit [value]="owner()" (valueChange)="owner.set($event)" label="owner" blur="cancel" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="templates">A different editor</h2>
+    <p class="docs-page__section-lead">
+      Templates replace the text and the input. The editor template gets the
+      draft and a <code>setValue</code> function; Enter and Escape keep
+      working, and the first control in it gets focus.
+    </p>
+    <app-docs-example [code]="templatesCode">
+      <div class="docs-inline-edit-demo">
+        <el-inline-edit [value]="status()" (valueChange)="status.set($event)" label="status">
+          <ng-template elInlineEditDisplay let-value>
+            <strong>Status:</strong>&nbsp;{{ value }}
+          </ng-template>
+          <ng-template elInlineEditEditor let-draft let-setValue="setValue">
+            <select
+              class="docs-inline-edit-demo__select"
+              aria-label="Status"
+              [value]="draft"
+              (change)="setValue($any($event.target).value)"
+            >
+              @for (option of statuses; track option) {
+                <option [selected]="option === draft">{{ option }}</option>
+              }
+            </select>
+          </ng-template>
+        </el-inline-edit>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: waiting for an async save (show a loading state and
+      keep the editor open on a server error), and a multi-line default editor.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="keyboard">Keyboard</h2>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Does</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of keys; track row[0]) {
+        <tr>
+          <td><kbd>{{ row[0] }}</kbd></td>
+          <td>{{ row[1] }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-inline-edit inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+    <h3>Templates</h3>
+    <p>
+      <code>ng-template elInlineEditDisplay let-value</code> replaces the text
+      inside the button. <code>ng-template elInlineEditEditor</code> replaces
+      the input; its context has the draft as <code>$implicit</code>, and
+      <code>setValue</code>, <code>save</code>, <code>cancel</code>,
+      <code>error</code> and <code>errorId</code>.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>edit()</code> opens the editor and focuses it,
+      <code>save()</code> validates and saves (it returns <code>false</code>
+      when the draft is invalid), <code>cancel()</code> drops the draft.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The text is a <code>button</code> named "Edit" plus
+        <code>label</code>, such as "Edit title", and described by the current
+        value. The pen icon is hidden from screen readers.
+      </li>
+      <li>
+        Opening moves focus to the input with its text selected. Saving or
+        cancelling moves focus back to the button, unless the user clicked
+        somewhere else to leave.
+      </li>
+      <li>
+        A validation message is in a <code>role="alert"</code> element, linked
+        to the input with <code>aria-describedby</code>, and the input gets
+        <code>aria-invalid="true"</code>.
+      </li>
+      <li>
+        The pen icon shows on hover and focus, and always on touch screens.
+        The button keeps the input's height, so the row does not jump when
+        the editor opens.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Text: inherits the surrounding font and colour; empty and disabled use
+        <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>
+        Hover: <code>--el-color-hover</code>,
+        <code>--el-color-outline-variant</code>,
+        <code>--el-radius-xs</code>
+      </li>
+      <li>
+        Focus: <code>--el-color-primary</code>; error:
+        <code>--el-color-error</code>
+      </li>
+    </ul>
+  </section>
+</article>

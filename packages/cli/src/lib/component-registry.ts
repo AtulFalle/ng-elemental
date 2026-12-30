@@ -73,6 +73,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['input'],
   },
   {
+    name: 'inline-edit',
+    assetGlobs: ['inline-edit.{ts,html,scss}'],
+    requiredBasenames: ['inline-edit'],
+  },
+  {
     name: 'input-group',
     assetGlobs: ['input-group.{ts,html,scss}'],
     requiredBasenames: ['input-group'],
