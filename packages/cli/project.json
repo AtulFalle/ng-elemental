@@ -485,6 +485,11 @@
             "output": "registry/image"
           },
           {
+            "glob": "image-compare.{ts,html,scss}",
+            "input": "packages/ui/src/lib/image-compare",
+            "output": "registry/image-compare"
+          },
+          {
             "glob": "scroll-area.{ts,html,scss}",
             "input": "packages/ui/src/lib/scroll-area",
             "output": "registry/scroll-area"

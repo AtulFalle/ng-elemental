@@ -1,0 +1,189 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Image Compare</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Two images on top of each other with a divider you drag, for before and
+      after edits, redesigns and restorations.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-image-compare
+      class="docs-image-compare-demo"
+      [before]="raw"
+      [after]="graded"
+      beforeAlt="Unedited photo of hills under a grey sky"
+      afterAlt="The same photo, colour graded, with a blue sky"
+      ratio="16 / 10"
+    />
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Give both sources and both alternative texts. Use two images of the same
+      size, or set <code>ratio</code>: both images cover the frame, so
+      different sizes are cropped the same way.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="vertical">Vertical</h2>
+    <p class="docs-page__section-lead">
+      Before on top, after below, with your own labels.
+    </p>
+    <app-docs-example [code]="verticalCode">
+      <el-image-compare
+        class="docs-image-compare-demo docs-image-compare-demo--narrow"
+        orientation="vertical"
+        [before]="graded"
+        [after]="night"
+        beforeAlt="Hills by day"
+        afterAlt="Hills at night"
+        beforeLabel="Day"
+        afterLabel="Night"
+        ratio="4 / 3"
+      />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="position">Position and step</h2>
+    <p class="docs-page__section-lead">
+      <code>position</code> is a two-way model in percent from the before
+      side. Here it starts at 35, arrow keys move 5 at a time, and the corner
+      labels are hidden.
+    </p>
+    <app-docs-example [code]="modelCode">
+      <div class="docs-image-compare-demo">
+        <el-image-compare
+          [(position)]="position"
+          [step]="5"
+          [before]="raw"
+          [after]="graded"
+          beforeAlt="Unedited photo"
+          afterAlt="Colour graded photo"
+          beforeLabel=""
+          afterLabel=""
+          ratio="16 / 10"
+        />
+        <p class="docs-image-compare-demo__status">Divider at {{ position() }}%</p>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: zooming into both images together, and a lightbox
+      gallery (planned as <code>el-gallery</code>).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="keyboard">Keyboard</h2>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Does</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of keys; track row[0]) {
+        <tr>
+          <td><kbd>{{ row[0] }}</kbd></td>
+          <td>{{ row[1] }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    <p>
+      On right to left pages the before image is on the right, and Arrow left
+      and right still move the divider the way they point.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-image-compare inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The divider handle is a <code>slider</code> from 0 to 100 with a name,
+        <code>aria-orientation</code>, and a value text such as "35% Before,
+        65% After". It is the only tab stop.
+      </li>
+      <li>
+        Both images keep their own alternative text. The corner labels are
+        hidden from screen readers, since the value text already names the
+        sides.
+      </li>
+      <li>
+        Pressing on the picture moves the divider there and focuses the
+        handle, so keyboard use can continue from that point. Dragging
+        sideways still lets the page scroll up and down on touch screens.
+      </li>
+      <li>
+        The divider moves without transitions, so there is nothing to turn
+        off for reduced motion.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Frame: <code>--el-radius-md</code>,
+        <code>--el-color-surface-container</code> while images load
+      </li>
+      <li>
+        Divider and handle: <code>--el-color-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-shadow-1</code>,
+        <code>--el-color-primary</code> for focus and dragging
+      </li>
+      <li>
+        Labels: <code>--el-color-inverse-surface</code>,
+        <code>--el-color-inverse-on-surface</code>,
+        <code>--el-font-sans</code>
+      </li>
+    </ul>
+  </section>
+</article>

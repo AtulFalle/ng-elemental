@@ -525,6 +525,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/image-doc').then((m) => m.ImageDocPage),
       },
       {
+        path: 'components/image-compare',
+        loadComponent: () =>
+          import('./docs/pages/image-compare-doc').then(
+            (m) => m.ImageCompareDocPage,
+          ),
+      },
+      {
         path: 'components/scroll-area',
         loadComponent: () =>
           import('./docs/pages/scroll-area-doc').then((m) => m.ScrollAreaDocPage),
