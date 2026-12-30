@@ -555,6 +555,21 @@
             "output": "registry/list"
           },
           {
+            "glob": "item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/item",
+            "output": "registry/item"
+          },
+          {
+            "glob": "item-group.{ts,scss}",
+            "input": "packages/ui/src/lib/item",
+            "output": "registry/item"
+          },
+          {
+            "glob": "item.token.ts",
+            "input": "packages/ui/src/lib/item",
+            "output": "registry/item"
+          },
+          {
             "glob": "tree.{ts,html,scss}",
             "input": "packages/ui/src/lib/tree",
             "output": "registry/tree"

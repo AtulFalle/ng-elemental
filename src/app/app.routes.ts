@@ -114,6 +114,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/item',
+        loadComponent: () =>
+          import('./docs/pages/item-doc').then((m) => m.ItemDocPage),
+      },
+      {
         path: 'components/navigation-menu',
         loadComponent: () =>
           import('./docs/pages/navigation-menu-doc').then(

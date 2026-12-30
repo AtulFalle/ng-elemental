@@ -1038,6 +1038,28 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'item',
+    kind: 'component',
+    title: 'Item',
+    description:
+      'One row with media (icon, avatar or image), a title, a description and trailing actions: the building block of settings lists, pickers and search results. Variants plain, outline and muted; sizes sm and md. Put the title on an <a> or a <button> and the whole row clicks it, while buttons in elItemActions stay separately reachable and named. el-item-group makes a list with lines between the rows.',
+    keywords: ['item', 'row', 'list row', 'settings row', 'media object', 'search result', 'picker row', 'list item'],
+    selectors: ['el-item', 'el-item-group', '[elItemMedia]', '[elItemTitle]', '[elItemDescription]', '[elItemActions]'],
+    classNames: ['ElItem', 'ElItemGroup', 'ElItemMedia', 'ElItemTitle', 'ElItemDescription', 'ElItemActions'],
+    usage: `<el-item-group>
+  <el-item>
+    <el-icon elItemMedia [icon]="keyIcon" />
+    <span elItemTitle>Two-factor sign-in</span>
+    <span elItemDescription>Authenticator app added 3 Dec</span>
+    <div elItemActions><el-button variant="outline" size="sm">Manage</el-button></div>
+  </el-item>
+</el-item-group>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/item',
+    category: 'components',
+  },
+  {
     name: 'tree',
     kind: 'component',
     title: 'Tree',

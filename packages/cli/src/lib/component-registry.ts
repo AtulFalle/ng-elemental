@@ -414,6 +414,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['list', 'list-item', 'list-item-def', 'list-virtual'],
   },
   {
+    name: 'item',
+    assetGlobs: ['item.{ts,html,scss}', 'item-group.{ts,scss}', 'item.token.ts'],
+    requiredBasenames: ['item', 'item-group', 'item.token'],
+  },
+  {
     name: 'tree',
     assetGlobs: [
       'tree.{ts,html,scss}',
