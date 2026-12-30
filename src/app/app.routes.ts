@@ -249,6 +249,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/code-block-doc').then((m) => m.CodeBlockDocPage),
       },
       {
+        path: 'components/rich-text',
+        loadComponent: () =>
+          import('./docs/pages/rich-text-doc').then((m) => m.RichTextDocPage),
+      },
+      {
         path: 'components/markdown',
         loadComponent: () =>
           import('./docs/pages/markdown-doc').then((m) => m.MarkdownDocPage),

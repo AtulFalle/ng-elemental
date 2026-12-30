@@ -82,6 +82,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Radio', path: '/docs/components/radio', group: 'Forms' },
   { label: 'Questionnaire', path: '/docs/components/questionnaire', group: 'Forms' },
   { label: 'Rating', path: '/docs/components/rating', group: 'Forms' },
+  { label: 'Rich Text', path: '/docs/components/rich-text', group: 'Forms' },
   { label: 'Segmented Button', path: '/docs/components/segmented-button', group: 'Forms' },
   { label: 'Select', path: '/docs/components/select', group: 'Forms' },
   { label: 'Slide Toggle', path: '/docs/components/slide-toggle', group: 'Forms' },

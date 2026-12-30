@@ -321,6 +321,20 @@ export {
   type ElMarkdownListItem,
   type ElMarkdownParseOptions,
 } from './lib/markdown/markdown';
+export {
+  ElRichText,
+  docToHtml,
+  docToMarkdown,
+  htmlToDoc,
+  markdownToDoc,
+  type ElRichTextBlock,
+  type ElRichTextBlockType,
+  type ElRichTextCommand,
+  type ElRichTextDoc,
+  type ElRichTextError,
+  type ElRichTextFormat,
+  type ElRichTextRun,
+} from './lib/rich-text/rich-text';
 export { ElReasoning, elReasoningDoneLabel } from './lib/reasoning/reasoning';
 export {
   ElCitation,

@@ -340,6 +340,16 @@
             "output": "registry/markdown"
           },
           {
+            "glob": "rich-text.{ts,html,scss}",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-model.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
             "glob": "reasoning.{ts,html,scss}",
             "input": "packages/ui/src/lib/reasoning",
             "output": "registry/reasoning"
