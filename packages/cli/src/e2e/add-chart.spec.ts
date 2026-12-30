@@ -53,6 +53,7 @@ describe('add chart e2e', () => {
         'utf8',
       );
       expect(handles).toContain('el-chart__handle');
+      expect(handles).toContain('el-chart__pin');
 
       const brush = await readFile(
         componentUiPath(tmp, 'charts/chart', 'chart-brush.ts'),

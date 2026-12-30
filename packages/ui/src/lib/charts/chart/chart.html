@@ -69,7 +69,7 @@
     tabindex="0"
     role="group"
     [attr.aria-label]="label()"
-    [attr.aria-describedby]="referenceDescription() ? hintId + ' ' + hintId + '-references' : hintId"
+    [attr.aria-describedby]="describedBy()"
     (pointerdown)="onPointerDown($event)"
     (pointermove)="onPointerMove($event)"
     (pointerup)="onPointerUp($event)"
@@ -324,6 +324,68 @@
       }
     </div>
     }
+    @if (annotationPins().length > 0) {
+    <div class="el-chart__notes" data-el-chart-export="skip">
+      @for (pin of annotationPins(); track pin.id) {
+      <!-- Keeps the plot's pointer and key handling away from the pin and its note; the pin and the note's buttons take the keys. -->
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+      <div
+        class="el-chart__note"
+        [class.el-chart__note--below]="pin.below"
+        [class.el-chart__note--flip]="pin.flip"
+        [style.inset-inline-start.%]="pin.percent"
+        [style.top.px]="pin.top"
+        (keydown)="onNoteKeydown($event, pin.id)"
+        (pointerdown)="$event.stopPropagation()"
+        (pointermove)="$event.stopPropagation()"
+        (click)="$event.stopPropagation()"
+      >
+        <button
+          type="button"
+          class="el-chart__pin"
+          [attr.data-el-chart-pin]="pin.id"
+          [attr.aria-label]="pin.label"
+          [attr.aria-expanded]="openNote() === pin.id"
+          [attr.aria-controls]="hintId + '-note-' + pin.id"
+          (click)="onPinClick($event, pin.id)"
+        >
+          {{ pin.number }}
+        </button>
+        @if (openNote() === pin.id) {
+        <div
+          class="el-chart__note-card"
+          role="group"
+          [id]="hintId + '-note-' + pin.id"
+          [attr.aria-label]="pin.title"
+        >
+          <span class="el-chart__note-title">{{ pin.title }}</span>
+          <span class="el-chart__note-at">{{ pin.at }}</span>
+          @if (pin.text) {
+          <span class="el-chart__note-text">{{ pin.text }}</span>
+          } @if (annotationsEditable()) {
+          <span class="el-chart__note-actions">
+            <button
+              type="button"
+              class="el-chart__note-action"
+              (click)="onNoteAction($event, pin.id, 'edit')"
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              class="el-chart__note-action"
+              (click)="onNoteAction($event, pin.id, 'delete')"
+            >
+              Delete
+            </button>
+          </span>
+          }
+        </div>
+        }
+      </div>
+      }
+    </div>
+    }
     @if (pointLabelBoxes().length > 0) {
     <div class="el-chart__labels" aria-hidden="true">
       @for (box of pointLabelBoxes(); track $index) {
@@ -402,6 +464,30 @@
   } @if (y2Title() && dual()) {
   <span class="el-chart__axis-title el-chart__axis-title--y2">{{ y2Title() }}</span>
   }
+  @if (axisButtons()) {
+  <div
+    #xAxis
+    class="el-chart__x-axis el-chart__x-axis--buttons"
+    role="group"
+    [attr.aria-label]="axisGroupLabel()"
+    (keydown)="onAxisKeydown($event)"
+  >
+    @for (tick of xLabels(); track $index) {
+    <button
+      type="button"
+      class="el-chart__x-label el-chart__x-label--button"
+      [class.el-chart__x-label--hidden]="tick.hidden"
+      [attr.data-el-chart-axis]="$index"
+      [attr.tabindex]="$index === axisTabStop() ? 0 : -1"
+      [style.inset-inline-start.%]="tick.percent"
+      (focus)="axisFocus.set($index)"
+      (click)="onAxisLabelClick($index)"
+    >
+      {{ tick.label }}
+    </button>
+    }
+  </div>
+  } @else {
   <div #xAxis class="el-chart__x-axis" aria-hidden="true">
     @for (tick of xLabels(); track $index) {
     <span
@@ -414,6 +500,7 @@
     >
     }
   </div>
+  }
   @if (xTitle()) {
   <span class="el-chart__axis-title el-chart__axis-title--x">{{ xTitle() }}</span>
   }
@@ -448,6 +535,11 @@
   referenceDescription()
 }}</span>
 }
+@if (annotationDescription()) {
+<span class="el-chart__sr-only" [id]="hintId + '-notes'">{{
+  annotationDescription()
+}}</span>
+}
 <div class="el-chart__sr-only" aria-live="polite">{{ announcement() }}</div>
 }
 <el-chart-table
@@ -457,6 +549,7 @@
   [rows]="tableRows()"
   [visible]="tableVisible()"
   [references]="referenceRows()"
+  [notes]="annotationRows()"
 />
 
 <ng-template #legendTpl>
