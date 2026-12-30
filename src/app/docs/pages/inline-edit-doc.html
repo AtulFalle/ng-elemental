@@ -7,23 +7,25 @@
       </div>
     </div>
     <p class="docs-lead">
-      Text that turns into an input when clicked, for renaming a title or a
-      list item in place. Use an Input in a form when people fill in several
-      fields at once.
+      Text that turns into an input when clicked, for renaming a title or a list
+      item in place. Use an Input in a form when people fill in several fields
+      at once.
     </p>
   </header>
 
   <app-docs-example [code]="heroCode">
     <div class="docs-inline-edit-demo">
       <div class="docs-inline-edit-demo__title">
-        <el-inline-edit [value]="title()" (valueChange)="title.set($event)" label="title" (saved)="lastSaved.set($event)" />
+        <el-inline-edit
+          [value]="title()"
+          (valueChange)="title.set($event)"
+          label="title"
+          (saved)="lastSaved.set($event)"
+        />
       </div>
       <p class="docs-inline-edit-demo__status">
-        @if (lastSaved(); as saved) {
-          Saved "{{ saved }}".
-        } @else {
-          Click the title, change it and press Enter.
-        }
+        @if (lastSaved(); as saved) { Saved "{{ saved }}". } @else { Click the
+        title, change it and press Enter. }
       </p>
     </div>
   </app-docs-example>
@@ -44,7 +46,10 @@
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Copy these files into your project, with <code>input</code>, <code>button</code> and <code>icon</code>.</p>
+              <p>
+                Copy these files into your project, with <code>input</code>,
+                <code>button</code> and <code>icon</code>.
+              </p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
             <li>
@@ -60,9 +65,9 @@
   <section>
     <h2 id="usage">Usage</h2>
     <p class="docs-page__section-lead">
-      <code>value</code> changes only on save, so you can send it to the
-      server from <code>(saved)</code>. Give <code>label</code> the name of
-      what is edited: the text becomes a button named "Edit title".
+      <code>value</code> changes only on save, so you can send it to the server
+      from <code>(saved)</code>. Give <code>label</code> the name of what is
+      edited: the text becomes a button named "Edit title".
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
@@ -71,9 +76,9 @@
   <section>
     <h2 id="validation">Checking the name before saving</h2>
     <p class="docs-page__section-lead">
-      Clear the name and press Save. The editor stays open, the input is
-      marked invalid and the message is announced. It clears as soon as the
-      name is valid again.
+      Clear the name and press Save. The editor stays open, the input is marked
+      invalid and the message is announced. It clears as soon as the name is
+      valid again.
     </p>
     <app-docs-example [code]="validateCode">
       <div class="docs-inline-edit-demo">
@@ -96,7 +101,12 @@
     </p>
     <app-docs-example [code]="blurCode">
       <div class="docs-inline-edit-demo">
-        <el-inline-edit [value]="owner()" (valueChange)="owner.set($event)" label="owner" blur="cancel" />
+        <el-inline-edit
+          [value]="owner()"
+          (valueChange)="owner.set($event)"
+          label="owner"
+          blur="cancel"
+        />
       </div>
     </app-docs-example>
   </section>
@@ -105,12 +115,16 @@
     <h2 id="templates">A different editor</h2>
     <p class="docs-page__section-lead">
       Templates replace the text and the input. The editor template gets the
-      draft and a <code>setValue</code> function; Enter and Escape keep
-      working, and the first control in it gets focus.
+      draft and a <code>setValue</code> function; Enter and Escape keep working,
+      and the first control in it gets focus.
     </p>
     <app-docs-example [code]="templatesCode">
       <div class="docs-inline-edit-demo">
-        <el-inline-edit [value]="status()" (valueChange)="status.set($event)" label="status">
+        <el-inline-edit
+          [value]="status()"
+          (valueChange)="status.set($event)"
+          label="status"
+        >
           <ng-template elInlineEditDisplay let-value>
             <strong>Status:</strong>&nbsp;{{ value }}
           </ng-template>
@@ -122,7 +136,7 @@
               (change)="setValue($any($event.target).value)"
             >
               @for (option of statuses; track option) {
-                <option [selected]="option === draft">{{ option }}</option>
+              <option [selected]="option === draft">{{ option }}</option>
               }
             </select>
           </ng-template>
@@ -172,8 +186,9 @@
     <h3>Methods</h3>
     <p>
       <code>edit()</code> opens the editor and focuses it,
-      <code>save()</code> validates and saves (it returns <code>false</code>
-      when the draft is invalid), <code>cancel()</code> drops the draft.
+      <code>save()</code> validates and saves (it returns
+      <code>false</code> when the draft is invalid), <code>cancel()</code> drops
+      the draft.
     </p>
   </section>
 
@@ -181,9 +196,9 @@
     <h2 id="accessibility">Accessibility</h2>
     <ul>
       <li>
-        The text is a <code>button</code> named "Edit" plus
-        <code>label</code>, such as "Edit title", and described by the current
-        value. The pen icon is hidden from screen readers.
+        The text is a <code>button</code> named "Edit" plus <code>label</code>,
+        such as "Edit title", and described by the current value. The pen icon
+        is hidden from screen readers.
       </li>
       <li>
         Opening moves focus to the input with its text selected. Saving or
@@ -196,9 +211,9 @@
         <code>aria-invalid="true"</code>.
       </li>
       <li>
-        The pen icon shows on hover and focus, and always on touch screens.
-        The button keeps the input's height, so the row does not jump when
-        the editor opens.
+        The pen icon shows on hover and focus, and always on touch screens. The
+        button keeps the input's height, so the row does not jump when the
+        editor opens.
       </li>
     </ul>
   </section>

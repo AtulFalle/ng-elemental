@@ -92,27 +92,103 @@ ui/inline-edit/inline-edit.scss`;
 
   protected readonly keys: readonly [string, string][] = [
     ['Enter or Space', 'On the text: opens the editor with the text selected.'],
-    ['Enter', 'In the editor: saves, unless the validator returns a message. In a textarea, Ctrl or Cmd + Enter.'],
+    [
+      'Enter',
+      'In the editor: saves, unless the validator returns a message. In a textarea, Ctrl or Cmd + Enter.',
+    ],
     ['Escape', 'Drops the draft and closes the editor.'],
-    ['Tab', 'Moves to the Save and Cancel buttons when shown. Leaving the component applies blur.'],
+    [
+      'Tab',
+      'Moves to the Save and Cancel buttons when shown. Leaving the component applies blur.',
+    ],
   ];
 
   protected readonly props: PropDefinition[] = [
-    { name: 'value', type: 'string', default: "''", description: 'The saved value. Two-way with [(value)]; it changes only when a draft is saved.' },
-    { name: 'editing', type: 'boolean', default: 'false', description: 'True while the editor is open. Two-way with [(editing)].' },
-    { name: 'label', type: 'string', default: "'value'", description: 'What is edited, in lower case. The text is a button named "Edit " followed by it, and the input is named by it.' },
-    { name: 'placeholder', type: 'string', default: "'Empty'", description: 'Shown in a muted colour when the value is empty.' },
-    { name: 'validate', type: '(value: string) => string | null | undefined', default: 'undefined', description: 'Called on save. A message keeps the editor open, marks the input invalid and is announced. Once shown, it is checked again on every change.' },
-    { name: 'buttons', type: 'boolean', default: 'false', description: 'Shows Save and Cancel buttons after the input.' },
-    { name: 'blur', type: "'save' | 'cancel' | 'none'", default: "'save'", description: 'What focus leaving the component does. Focus moving to the buttons does not count.' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables the button, so the editor cannot open.' },
-    { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Height of the text and of the input: 2, 2.5 or 3rem.' },
-    { name: 'saveLabel', type: 'string', default: "'Save'", description: 'Text of the Save button.' },
-    { name: 'cancelLabel', type: 'string', default: "'Cancel'", description: 'Text of the Cancel button.' },
+    {
+      name: 'value',
+      type: 'string',
+      default: "''",
+      description:
+        'The saved value. Two-way with [(value)]; it changes only when a draft is saved.',
+    },
+    {
+      name: 'editing',
+      type: 'boolean',
+      default: 'false',
+      description: 'True while the editor is open. Two-way with [(editing)].',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      default: "'value'",
+      description:
+        'What is edited, in lower case. The text is a button named "Edit " followed by it, and the input is named by it.',
+    },
+    {
+      name: 'placeholder',
+      type: 'string',
+      default: "'Empty'",
+      description: 'Shown in a muted colour when the value is empty.',
+    },
+    {
+      name: 'validate',
+      type: '(value: string) => string | null | undefined',
+      default: 'undefined',
+      description:
+        'Called on save. A message keeps the editor open, marks the input invalid and is announced. Once shown, it is checked again on every change.',
+    },
+    {
+      name: 'buttons',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows Save and Cancel buttons after the input.',
+    },
+    {
+      name: 'blur',
+      type: "'save' | 'cancel' | 'none'",
+      default: "'save'",
+      description:
+        'What focus leaving the component does. Focus moving to the buttons does not count.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      default: 'false',
+      description: 'Disables the button, so the editor cannot open.',
+    },
+    {
+      name: 'size',
+      type: "'sm' | 'md' | 'lg'",
+      default: "'md'",
+      description: 'Height of the text and of the input: 2, 2.5 or 3rem.',
+    },
+    {
+      name: 'saveLabel',
+      type: 'string',
+      default: "'Save'",
+      description: 'Text of the Save button.',
+    },
+    {
+      name: 'cancelLabel',
+      type: 'string',
+      default: "'Cancel'",
+      description: 'Text of the Cancel button.',
+    },
   ];
 
   protected readonly outputs: PropDefinition[] = [
-    { name: 'saved', type: 'string', default: '', description: 'The new value, after it passed validation and value was set.' },
-    { name: 'canceled', type: 'void', default: '', description: 'A draft was dropped with Escape, Cancel or blur="cancel".' },
+    {
+      name: 'saved',
+      type: 'string',
+      default: '',
+      description:
+        'The new value, after it passed validation and value was set.',
+    },
+    {
+      name: 'canceled',
+      type: 'void',
+      default: '',
+      description: 'A draft was dropped with Escape, Cancel or blur="cancel".',
+    },
   ];
 }

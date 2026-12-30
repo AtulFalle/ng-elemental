@@ -25,10 +25,14 @@ describe('add inline-edit e2e', () => {
         existsSync(componentUiPath(tmp, 'inline-edit', 'inline-edit.scss')),
       ).toBe(true);
       expect(existsSync(componentUiPath(tmp, 'input', 'input.ts'))).toBe(true);
-      expect(existsSync(componentUiPath(tmp, 'button', 'button.ts'))).toBe(true);
+      expect(existsSync(componentUiPath(tmp, 'button', 'button.ts'))).toBe(
+        true,
+      );
       expect(existsSync(componentUiPath(tmp, 'icon', 'icon.ts'))).toBe(true);
       expect(
-        existsSync(componentUiPath(tmp, 'inline-edit', 'inline-edit.stories.ts')),
+        existsSync(
+          componentUiPath(tmp, 'inline-edit', 'inline-edit.stories.ts'),
+        ),
       ).toBe(false);
     });
   });

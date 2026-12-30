@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import '../../styles/tokens.scss';
-import { ElInlineEdit, ElInlineEditDisplay, ElInlineEditEditor } from './inline-edit';
+import {
+  ElInlineEdit,
+  ElInlineEditDisplay,
+  ElInlineEditEditor,
+} from './inline-edit';
 
 const titleRequired = (value: string) =>
   value.trim() === ''
@@ -12,7 +16,8 @@ const titleRequired = (value: string) =>
 
 const triggerOf = (root: Element) =>
   root.querySelector('.el-inline-edit__trigger') as HTMLButtonElement;
-const inputOf = (root: Element) => root.querySelector('.el-inline-edit input') as HTMLInputElement;
+const inputOf = (root: Element) =>
+  root.querySelector('.el-inline-edit input') as HTMLInputElement;
 
 const meta: Meta<ElInlineEdit> = {
   title: 'Components/Inline Edit',
@@ -73,8 +78,12 @@ export const Cancel: Story = {
     await userEvent.type(inputOf(canvasElement), ' draft');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(triggerOf(canvasElement)).toHaveFocus());
-    await expect(triggerOf(canvasElement)).toHaveTextContent('Q4 pricing review');
-    await expect(canvasElement.querySelector('#saved')).toHaveTextContent('(0 saves)');
+    await expect(triggerOf(canvasElement)).toHaveTextContent(
+      'Q4 pricing review',
+    );
+    await expect(canvasElement.querySelector('#saved')).toHaveTextContent(
+      '(0 saves)',
+    );
   },
 };
 
@@ -94,17 +103,26 @@ export const Validation: Story = {
 
     const alert = canvasElement.querySelector('[role="alert"]') as HTMLElement;
     await expect(alert).toHaveTextContent('Enter a title.');
-    await expect(inputOf(canvasElement)).toHaveAttribute('aria-invalid', 'true');
-    await expect(inputOf(canvasElement)).toHaveAccessibleDescription('Enter a title.');
+    await expect(inputOf(canvasElement)).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+    await expect(inputOf(canvasElement)).toHaveAccessibleDescription(
+      'Enter a title.',
+    );
     await expect(inputOf(canvasElement)).toHaveFocus();
-    await expect(canvasElement.querySelector('#saved')).toHaveTextContent('(0 saves)');
+    await expect(canvasElement.querySelector('#saved')).toHaveTextContent(
+      '(0 saves)',
+    );
 
     // Typing checks again, so the message clears once the draft is valid.
     await userEvent.type(inputOf(canvasElement), 'Renewals');
     await expect(alert).toHaveTextContent('');
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(triggerOf(canvasElement)).toHaveFocus());
-    await expect(canvasElement.querySelector('#saved')).toHaveTextContent('Saved value: Renewals (1 saves)');
+    await expect(canvasElement.querySelector('#saved')).toHaveTextContent(
+      'Saved value: Renewals (1 saves)',
+    );
   },
 };
 
@@ -120,7 +138,9 @@ export const WithButtons: Story = {
     await expect(canvas.getByRole('button', { name: 'Save' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(triggerOf(canvasElement)).toHaveFocus());
-    await expect(triggerOf(canvasElement)).toHaveTextContent('Q4 pricing review 2027');
+    await expect(triggerOf(canvasElement)).toHaveTextContent(
+      'Q4 pricing review 2027',
+    );
   },
 };
 
@@ -134,7 +154,9 @@ export const BlurSaves: Story = {
     const elsewhere = canvasElement.querySelector('#elsewhere') as HTMLElement;
     await userEvent.click(elsewhere);
     await waitFor(() => expect(triggerOf(canvasElement)).not.toBeNull());
-    await expect(triggerOf(canvasElement)).toHaveTextContent('Q4 pricing review (draft)');
+    await expect(triggerOf(canvasElement)).toHaveTextContent(
+      'Q4 pricing review (draft)',
+    );
     await expect(elsewhere).toHaveFocus();
   },
 };
@@ -147,9 +169,13 @@ export const BlurCancels: Story = {
     await userEvent.click(triggerOf(canvasElement));
     await waitFor(() => expect(inputOf(canvasElement)).toHaveFocus());
     await userEvent.type(inputOf(canvasElement), ' (draft)');
-    await userEvent.click(canvasElement.querySelector('#elsewhere') as HTMLElement);
+    await userEvent.click(
+      canvasElement.querySelector('#elsewhere') as HTMLElement,
+    );
     await waitFor(() => expect(triggerOf(canvasElement)).not.toBeNull());
-    await expect(triggerOf(canvasElement)).toHaveTextContent(/^\s*Q4 pricing review\s*$/);
+    await expect(triggerOf(canvasElement)).toHaveTextContent(
+      /^\s*Q4 pricing review\s*$/,
+    );
   },
 };
 
@@ -163,7 +189,9 @@ export const Empty: Story = {
   }),
   play: async ({ canvasElement }) => {
     await expect(triggerOf(canvasElement)).toHaveTextContent('Add a title');
-    await expect(canvasElement.querySelector('.el-inline-edit__value--empty')).not.toBeNull();
+    await expect(
+      canvasElement.querySelector('.el-inline-edit__value--empty'),
+    ).not.toBeNull();
   },
 };
 
@@ -182,7 +210,9 @@ export const CustomTemplates: Story = {
   name: 'Custom templates',
   render: () => ({
     props: { status: 'In review' },
-    moduleMetadata: { imports: [ElInlineEdit, ElInlineEditDisplay, ElInlineEditEditor] },
+    moduleMetadata: {
+      imports: [ElInlineEdit, ElInlineEditDisplay, ElInlineEditEditor],
+    },
     template: `
       <el-inline-edit [(value)]="status" label="status">
         <ng-template elInlineEditDisplay let-value><strong>Status:</strong> {{ value }}</ng-template>
@@ -195,7 +225,9 @@ export const CustomTemplates: Story = {
       <p id="status">{{ status }}</p>`,
   }),
   play: async ({ canvasElement }) => {
-    await expect(triggerOf(canvasElement)).toHaveTextContent('Status: In review');
+    await expect(triggerOf(canvasElement)).toHaveTextContent(
+      'Status: In review',
+    );
     await userEvent.click(triggerOf(canvasElement));
     const select = (await waitFor(() => {
       const el = canvasElement.querySelector('select');
@@ -204,7 +236,11 @@ export const CustomTemplates: Story = {
     })) as HTMLSelectElement;
     await userEvent.selectOptions(select, 'Approved');
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(canvasElement.querySelector('#status')).toHaveTextContent('Approved'));
+    await waitFor(() =>
+      expect(canvasElement.querySelector('#status')).toHaveTextContent(
+        'Approved',
+      ),
+    );
   },
 };
 
@@ -220,9 +256,9 @@ export const Sizes: Story = {
     </div>`,
   }),
   play: async ({ canvasElement }) => {
-    const heights = Array.from(canvasElement.querySelectorAll('.el-inline-edit__trigger')).map(
-      (el) => el.getBoundingClientRect().height,
-    );
+    const heights = Array.from(
+      canvasElement.querySelectorAll('.el-inline-edit__trigger'),
+    ).map((el) => el.getBoundingClientRect().height);
     await expect(heights).toEqual([32, 40, 48]);
   },
 };

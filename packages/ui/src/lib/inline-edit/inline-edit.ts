@@ -26,7 +26,9 @@ import { ElInput, type ElInputSize } from '../input/input';
 export type ElInlineEditBlur = 'save' | 'cancel' | 'none';
 
 /** Returns an error message for a draft, or `null` when it can be saved. */
-export type ElInlineEditValidator = (value: string) => string | null | undefined;
+export type ElInlineEditValidator = (
+  value: string,
+) => string | null | undefined;
 
 /** Context of a custom display template. */
 export interface ElInlineEditDisplayContext {
@@ -51,7 +53,8 @@ export interface ElInlineEditEditorContext {
 /** Template for the value when not editing: `<ng-template elInlineEditDisplay let-value>`. */
 @Directive({ selector: 'ng-template[elInlineEditDisplay]' })
 export class ElInlineEditDisplay {
-  readonly template = inject<TemplateRef<ElInlineEditDisplayContext>>(TemplateRef);
+  readonly template =
+    inject<TemplateRef<ElInlineEditDisplayContext>>(TemplateRef);
 
   static ngTemplateContextGuard(
     _dir: ElInlineEditDisplay,
@@ -64,7 +67,8 @@ export class ElInlineEditDisplay {
 /** Template for the editor: `<ng-template elInlineEditEditor let-draft let-edit="setValue">`. */
 @Directive({ selector: 'ng-template[elInlineEditEditor]' })
 export class ElInlineEditEditor {
-  readonly template = inject<TemplateRef<ElInlineEditEditorContext>>(TemplateRef);
+  readonly template =
+    inject<TemplateRef<ElInlineEditEditorContext>>(TemplateRef);
 
   static ngTemplateContextGuard(
     _dir: ElInlineEditEditor,
@@ -94,11 +98,13 @@ let nextId = 0;
     '[class.el-inline-edit--sm]': 'size() === "sm"',
     '[class.el-inline-edit--lg]': 'size() === "lg"',
     '(focusout)': 'onFocusOut($event)',
+    '(keydown)': 'onKeydown($event)',
   },
 })
 export class ElInlineEdit {
   private readonly injector = inject(Injector);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly id = `el-inline-edit-${nextId++}`;
 
   /** The saved value. Two-way with `[(value)]`; changes only when a draft is saved. */
@@ -128,7 +134,9 @@ export class ElInlineEdit {
   protected readonly displayTemplate = contentChild(ElInlineEditDisplay);
   protected readonly editorTemplate = contentChild(ElInlineEditEditor);
 
-  private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly trigger =
+    viewChild<ElementRef<HTMLButtonElement>>('trigger');
+  private leaving = false;
   private readonly editorBox = viewChild<ElementRef<HTMLElement>>('editor');
 
   protected readonly draft = signal('');
@@ -140,14 +148,16 @@ export class ElInlineEdit {
   protected readonly triggerLabel = computed(() => `Edit ${this.label()}`);
   protected readonly isEmpty = computed(() => this.value() === '');
 
-  protected readonly editorContext = computed<ElInlineEditEditorContext>(() => ({
-    $implicit: this.draft(),
-    setValue: (value: string) => this.onDraft(value),
-    save: () => this.save(),
-    cancel: () => this.cancel(),
-    error: this.error(),
-    errorId: this.errorId,
-  }));
+  protected readonly editorContext = computed<ElInlineEditEditorContext>(
+    () => ({
+      $implicit: this.draft(),
+      setValue: (value: string) => this.onDraft(value),
+      save: () => this.save(),
+      cancel: () => this.cancel(),
+      error: this.error(),
+      errorId: this.errorId,
+    }),
+  );
 
   /** Opens the editor with the saved value as the draft, and focuses it. */
   edit(): void {
@@ -164,7 +174,10 @@ export class ElInlineEdit {
           'input, textarea, select, [contenteditable="true"], [tabindex]:not([tabindex="-1"]), button',
         );
         control?.focus();
-        if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) {
+        if (
+          control instanceof HTMLInputElement ||
+          control instanceof HTMLTextAreaElement
+        ) {
           control.select();
         }
       },
@@ -209,6 +222,10 @@ export class ElInlineEdit {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
+    const editor = this.editorBox()?.nativeElement;
+    if (!this.editing() || !editor || !editor.contains(event.target as Node)) {
+      return;
+    }
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -216,7 +233,11 @@ export class ElInlineEdit {
     } else if (
       event.key === 'Enter' &&
       !event.isComposing &&
-      !(event.target instanceof HTMLTextAreaElement && !event.ctrlKey && !event.metaKey)
+      !(
+        event.target instanceof HTMLTextAreaElement &&
+        !event.ctrlKey &&
+        !event.metaKey
+      )
     ) {
       event.preventDefault();
       this.save();
@@ -224,7 +245,10 @@ export class ElInlineEdit {
   }
 
   protected onFocusOut(event: FocusEvent): void {
-    if (!this.editing()) {
+    // Only focus leaving the editor counts. The button losing focus as the editor opens,
+    // or the editor's input as it closes, does not.
+    const editor = this.editorBox()?.nativeElement;
+    if (!this.editing() || !editor || !editor.contains(event.target as Node)) {
       return;
     }
     const next = event.relatedTarget as Node | null;
@@ -232,22 +256,32 @@ export class ElInlineEdit {
       return;
     }
     const blur = this.blur();
-    if (blur === 'save') {
-      // An invalid draft stays open, so the message is not lost.
-      this.save();
-    } else if (blur === 'cancel') {
-      this.cancel();
+    // Focus stays where the user moved it.
+    this.leaving = true;
+    try {
+      if (blur === 'save') {
+        // An invalid draft stays open, so the message is not lost.
+        this.save();
+      } else if (blur === 'cancel') {
+        this.cancel();
+      }
+    } finally {
+      this.leaving = false;
     }
   }
 
   private close(): void {
-    // Only take focus back when it is still inside: a blur save leaves focus where the user went.
+    // Take focus back to the button, unless the user moved it elsewhere on the page.
     const doc = this.host.ownerDocument;
     const active = doc.activeElement;
-    const hadFocus = !active || active === doc.body || this.host.contains(active);
+    const hadFocus =
+      !this.leaving &&
+      (!active || active === doc.body || this.host.contains(active));
     this.editing.set(false);
     if (hadFocus) {
-      afterNextRender(() => this.trigger()?.nativeElement.focus(), { injector: this.injector });
+      afterNextRender(() => this.trigger()?.nativeElement.focus(), {
+        injector: this.injector,
+      });
     }
   }
 }

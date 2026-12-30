@@ -21,19 +21,6 @@
     text-align: start;
     cursor: text;
 
-    :host(.el-inline-edit--sm) & {
-      min-height: 2rem;
-    }
-
-    :host(.el-inline-edit--lg) & {
-      min-height: 3rem;
-    }
-
-    &:hover:not(:disabled) {
-      border-color: var(--el-color-outline-variant);
-      background: var(--el-color-hover);
-    }
-
     &:focus-visible {
       outline: var(--el-border-width-thick) solid var(--el-color-primary);
       outline-offset: 1px;
@@ -42,6 +29,19 @@
     &:disabled {
       cursor: default;
       color: var(--el-color-on-surface-variant);
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--el-color-outline-variant);
+      background: var(--el-color-hover);
+    }
+
+    :host(.el-inline-edit--sm) & {
+      min-height: 2rem;
+    }
+
+    :host(.el-inline-edit--lg) & {
+      min-height: 3rem;
     }
   }
 
