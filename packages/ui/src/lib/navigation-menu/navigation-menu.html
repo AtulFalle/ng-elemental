@@ -1,0 +1,10 @@
+<nav class="el-navigation-menu__nav" [attr.aria-label]="ariaLabel()">
+  <div class="el-navigation-menu__list" role="list">
+    <ng-content />
+  </div>
+</nav>
+<div
+  class="el-navigation-menu__viewport"
+  [class.el-navigation-menu__viewport--sized]="sized()"
+  aria-hidden="true"
+></div>

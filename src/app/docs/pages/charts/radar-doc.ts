@@ -64,6 +64,19 @@ export class RadarDocPage {
 
   protected readonly percent = (value: number) => `${value}%`;
 
+  /** Labels of the teams switched off in the legend example. */
+  protected readonly hidden = signal<readonly string[]>([]);
+
+  protected readonly legendCode = `<el-radar-chart
+  label="Skills by team"
+  [axes]="axes"
+  [series]="teams"
+  [max]="5"
+  [(hiddenSeries)]="hidden"
+/>
+
+// hidden = signal<readonly string[]>([]);`;
+
   protected readonly addCode = `npx @ng-elemental/cli add charts/radar`;
 
   protected readonly manualDepsCode = `npx @ng-elemental/cli add theme charts/core`;
@@ -160,6 +173,27 @@ teams: ElRadarSeries[] = [{ label: 'Team A', values: [4, 5, 3, 4, 2] }];
       default: 'false',
       description:
         'Shows the data table under the chart to everyone. Screen readers always have it.',
+    },
+    {
+      name: 'hiddenSeries',
+      type: 'string[]',
+      default: '[]',
+      description:
+        'Labels of the series that are switched off. The legend buttons change it, and the rings, the tooltip, the table and the announcements follow what is left. Works with [(hiddenSeries)].',
+    },
+    {
+      name: 'legendToggle',
+      type: 'boolean',
+      default: 'true',
+      description:
+        'Makes legend items buttons that switch their series on and off. Alt+click, a double-click or Alt+Enter shows one alone; Show all brings the rest back. Hovering or focusing an item dims the others.',
+    },
+    {
+      name: 'legendMax',
+      type: 'number | undefined',
+      default: 'undefined',
+      description:
+        'Most series listed in the legend. The rest go behind a "+ N more" button that opens their toggles in a popover.',
     },
   ];
 }

@@ -1,0 +1,73 @@
+:host {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--el-font-sans);
+}
+
+.el-navigation-menu {
+  &__nav {
+    display: block;
+  }
+
+  // One row as wide as its items, so the menu can tell when they no longer fit.
+  &__list {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-1);
+    inline-size: max-content;
+  }
+
+  // The panel background: one surface that takes the size of the open panel and
+  // animates between sizes when another panel opens.
+  &__viewport {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: calc(100% + var(--el-space-2));
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: var(--el-navigation-menu-panel-width, 0);
+    block-size: var(--el-navigation-menu-panel-height, 0);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md, var(--el-radius-xs));
+    background: var(--el-color-surface);
+    box-shadow: var(--el-shadow-3);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity calc(var(--el-duration-fast) * var(--el-motion-scale, 1)) var(--el-ease-standard),
+      visibility 0s linear calc(var(--el-duration-fast) * var(--el-motion-scale, 1));
+  }
+
+  &__viewport--sized {
+    transition:
+      inline-size calc(var(--el-duration-normal) * var(--el-motion-scale, 1)) var(--el-ease-standard),
+      block-size calc(var(--el-duration-normal) * var(--el-motion-scale, 1)) var(--el-ease-standard),
+      opacity calc(var(--el-duration-fast) * var(--el-motion-scale, 1)) var(--el-ease-standard);
+  }
+}
+
+:host(.el-navigation-menu--open) .el-navigation-menu__viewport {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+// Reduced motion: panels change size at once.
+:host(.el-navigation-menu--reduced) .el-navigation-menu__viewport {
+  transition: none;
+}
+
+:host(.el-navigation-menu--collapsed) {
+  .el-navigation-menu__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    inline-size: auto;
+  }
+
+  .el-navigation-menu__viewport {
+    display: none;
+  }
+}

@@ -4,6 +4,7 @@ import {
   inject,
 } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { ElButton } from '../button/button';
 import { ElToastService } from './toast.service';
 import { ElToaster } from './toaster';
@@ -43,7 +44,13 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await expect(await canvas.findByRole('status')).toHaveTextContent('Saved to your library.');
+  },
+};
 
 export const Stacked: Story = {
   render: () => ({

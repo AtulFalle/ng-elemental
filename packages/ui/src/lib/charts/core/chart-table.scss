@@ -25,7 +25,8 @@
     width: 100%;
     border-collapse: collapse;
 
-    &--references {
+    &--references,
+    &--notes {
       margin-block-start: var(--el-space-4);
     }
   }

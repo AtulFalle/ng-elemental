@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, within } from 'storybook/test';
 import { ElLabel } from './label';
 
 const meta: Meta<ElLabel> = {
@@ -31,7 +32,12 @@ const meta: Meta<ElLabel> = {
 export default meta;
 type Story = StoryObj<ElLabel>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const label = within(canvasElement).getByText('Email', { selector: 'label' });
+    await expect(label).toHaveAttribute('for', 'email');
+  },
+};
 
 export const Muted: Story = {
   args: { variant: 'muted' },

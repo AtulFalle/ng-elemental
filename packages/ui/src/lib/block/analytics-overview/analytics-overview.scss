@@ -1,0 +1,112 @@
+// Sizes follow the width the block is given, not the window.
+:host(.el-analytics-overview-block-host) {
+  display: block;
+  container-type: inline-size;
+}
+
+.el-analytics-overview-block {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-6);
+  padding: var(--el-space-6) var(--el-space-4);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+
+  @container (min-width: 48rem) {
+    padding: var(--el-space-8);
+  }
+
+  &__heading {
+    margin: 0;
+    font-family: var(--el-font-heading, var(--el-font-sans));
+    font-size: 1.5rem;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  &__period {
+    margin: var(--el-space-1) 0 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  // One column on a phone, two on a tablet, four on a desktop.
+  &__stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--el-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @container (min-width: 32rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @container (min-width: 64rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__stat {
+    min-width: 0;
+
+    > el-stat {
+      height: 100%;
+    }
+  }
+
+  &__panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--el-space-4);
+
+    @container (min-width: 64rem) {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+  }
+
+  &__panel {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--el-space-4);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    background-color: var(--el-color-surface);
+
+    @container (min-width: 32rem) {
+      padding: var(--el-space-6);
+    }
+  }
+
+  // The title on the left and the range control on the right; the control
+  // wraps under the title when the panel is narrow.
+  &__panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--el-space-3);
+    margin-bottom: var(--el-space-4);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__note {
+    margin: var(--el-space-1) 0 var(--el-space-4);
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.8125rem;
+
+    // Under a title that shares its row with a control.
+    &--flush {
+      margin-bottom: 0;
+    }
+  }
+}

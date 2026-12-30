@@ -6,3 +6,4 @@ export * from './chart-tooltip';
 export * from './chart-table';
 export * from './chart-export';
 export * from './chart-toolbar';
+export * from './chart-sync';
