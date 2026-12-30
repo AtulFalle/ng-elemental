@@ -905,6 +905,21 @@
             "output": "registry/menubar"
           },
           {
+            "glob": "fab.{ts,html,scss}",
+            "input": "packages/ui/src/lib/fab",
+            "output": "registry/fab"
+          },
+          {
+            "glob": "fab-action.scss",
+            "input": "packages/ui/src/lib/fab",
+            "output": "registry/fab"
+          },
+          {
+            "glob": "back-to-top.{ts,scss}",
+            "input": "packages/ui/src/lib/fab",
+            "output": "registry/fab"
+          },
+          {
             "glob": "command.{ts,html,scss}",
             "input": "packages/ui/src/lib/command",
             "output": "registry/command"

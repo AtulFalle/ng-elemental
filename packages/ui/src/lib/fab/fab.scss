@@ -1,0 +1,161 @@
+:host {
+  position: fixed;
+  inset-block-end: calc(var(--el-space-4) + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: calc(
+    var(--el-space-4) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+  );
+  z-index: 40;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: var(--el-space-3);
+  font-family: var(--el-font-sans);
+}
+
+:host(.el-fab--contained) {
+  position: absolute;
+  inset-block-end: var(--el-space-4);
+  inset-inline-end: var(--el-space-4);
+}
+
+:host(.el-fab--top) {
+  inset-block: calc(var(--el-space-4) + env(safe-area-inset-top, 0px)) auto;
+  flex-direction: column;
+}
+
+:host(.el-fab--top.el-fab--contained) {
+  inset-block: var(--el-space-4) auto;
+}
+
+:host(.el-fab--start) {
+  inset-inline: calc(
+      var(--el-space-4) + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))
+    )
+    auto;
+  align-items: flex-start;
+}
+
+:host(.el-fab--start.el-fab--contained) {
+  inset-inline: var(--el-space-4) auto;
+}
+
+.el-fab {
+  &__menu {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: inherit;
+    gap: var(--el-space-2);
+    padding-inline: 0.375rem;
+    opacity: 0;
+    translate: 0 0.5rem;
+    visibility: hidden;
+    transition:
+      opacity calc(var(--el-duration-fast) * var(--el-motion-scale)) var(--el-ease-standard),
+      translate calc(var(--el-duration-fast) * var(--el-motion-scale)) var(--el-ease-standard),
+      visibility 0s linear calc(var(--el-duration-fast) * var(--el-motion-scale));
+
+    :host(.el-fab--top) & {
+      flex-direction: column;
+      translate: 0 -0.5rem;
+    }
+
+    :host(.el-fab--open) & {
+      opacity: 1;
+      translate: 0 0;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    // Fan: the actions sit on the main button and move out on a quarter circle.
+    :host(.el-fab--fan) & {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-end: 0;
+      width: 3.5rem;
+      height: 3.5rem;
+      padding: 0;
+      opacity: 1;
+      translate: none;
+    }
+
+    :host(.el-fab--fan.el-fab--top) & {
+      inset-block: 0 auto;
+    }
+
+    :host(.el-fab--fan.el-fab--start) & {
+      inset-inline: 0 auto;
+    }
+
+    :host(.el-fab--still) & {
+      transition: none;
+    }
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--el-space-2);
+    box-sizing: border-box;
+    min-width: 3.5rem;
+    height: 3.5rem;
+    margin: 0;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: var(--el-radius-full);
+    background: var(--el-color-primary);
+    box-shadow: var(--el-shadow-3);
+    color: var(--el-color-on-primary);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--el-color-primary) 88%, var(--el-color-on-primary));
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 3px;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  &__icon {
+    transition: rotate calc(var(--el-duration-fast) * var(--el-motion-scale)) var(--el-ease-standard);
+
+    :host(.el-fab--open) & {
+      rotate: 45deg;
+    }
+
+    :host(.el-fab--still) & {
+      transition: none;
+    }
+  }
+
+  &__label {
+    padding-inline-end: 0.25rem;
+  }
+}
+
+// On narrow screens an extended button shows its icon only; the label stays its name.
+@media (width <= 30rem) {
+  .el-fab__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .el-fab__button {
+    padding: 0;
+  }
+}

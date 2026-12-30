@@ -675,6 +675,10 @@ export const appRoutes: Route[] = [
           import('./docs/pages/menubar-doc').then((m) => m.MenubarDocPage),
       },
       {
+        path: 'components/fab',
+        loadComponent: () => import('./docs/pages/fab-doc').then((m) => m.FabDocPage),
+      },
+      {
         path: 'components/command',
         loadComponent: () =>
           import('./docs/pages/command-doc').then((m) => m.CommandDocPage),

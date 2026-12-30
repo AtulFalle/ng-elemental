@@ -1,0 +1,215 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Floating Action Button</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A floating button for the main action of a screen, with an optional
+      menu of related actions, and a back-to-top button for long pages. Use a
+      regular Button when the action fits in the page header.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-fab-demo">
+      <p class="docs-fab-demo__text">Projects · 12 · {{ last() }}</p>
+      <el-fab label="Create" [fixed]="false">
+        <el-fab-action [icon]="fileIcon" label="New document" (selected)="last.set('Created a document.')" />
+        <el-fab-action [icon]="folderIcon" label="New folder" (selected)="last.set('Created a folder.')" />
+        <el-fab-action [icon]="penIcon" label="New note" (selected)="last.set('Created a note.')" />
+      </el-fab>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project, with <code>icon</code> and <code>motion</code>.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the imports at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      The button is fixed to the viewport, 1rem from the corner plus the
+      device's safe-area inset. The examples here use
+      <code>[fixed]="false"</code> to stay inside their frame.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="single">One action, with its name</h2>
+    <p class="docs-page__section-lead">
+      Without actions the button fires <code>(action)</code>.
+      <code>extended</code> shows the label; on screens 30rem wide or less it
+      shrinks to the icon.
+    </p>
+    <app-docs-example [code]="singleCode">
+      <div class="docs-fab-demo">
+        <p class="docs-fab-demo__text">Invoices · 48 this month</p>
+        <el-fab label="New invoice" extended [fixed]="false" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="fan">A fan of icons</h2>
+    <p class="docs-page__section-lead">
+      <code>layout="fan"</code> places the actions on a quarter circle round
+      the button. Their names are only on the buttons, so use icons people
+      recognise. Under reduced motion they appear without moving.
+    </p>
+    <app-docs-example [code]="fanCode">
+      <div class="docs-fab-demo">
+        <p class="docs-fab-demo__text docs-fab-demo__text--end">Notes · synced</p>
+        <el-fab label="Create" layout="fan" position="bottom-start" [fixed]="false">
+          <el-fab-action [icon]="fileIcon" label="New document" />
+          <el-fab-action [icon]="folderIcon" label="New folder" />
+          <el-fab-action [icon]="penIcon" label="New note" />
+        </el-fab>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="back-to-top">Back to top</h2>
+    <p class="docs-page__section-lead">
+      <code>el-back-to-top</code> appears after <code>threshold</code> pixels
+      of scrolling. It scrolls up, then moves focus to
+      <code>focusTarget</code> so keyboard users start from the top as well.
+      Scroll the box past 200px.
+    </p>
+    <app-docs-example [code]="backToTopCode">
+      <div class="docs-fab-demo">
+        <div #area class="docs-fab-demo__scroll" tabindex="0" aria-label="Changelog">
+          <h3 #title class="docs-fab-demo__title">Changelog</h3>
+          <p>4.2: reports can be shared with a link that expires.</p>
+          <p>4.1: invoices in euro and pound sterling.</p>
+          <p>4.0: projects get their own members and roles.</p>
+          <p class="docs-fab-demo__spacer">3.9: faster search across notes.</p>
+        </div>
+        <el-back-to-top [scrollRoot]="area" [focusTarget]="title" [threshold]="200" [fixed]="false" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="space">Keeping content clear</h2>
+    <p class="docs-page__section-lead">
+      A fixed button floats over the page, so leave room under the last row
+      of content: the button is 3.5rem tall and sits 1rem from the edge.
+    </p>
+    <app-code-block [code]="reserveCode" language="scss" />
+    <p class="docs-page__not-supported">
+      Not supported yet: hiding the button while scrolling down, and a
+      tooltip for actions in the fan layout.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="keyboard">Keyboard</h2>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Does</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of keys; track $index) {
+        <tr>
+          <td><kbd>{{ row[0] }}</kbd></td>
+          <td>{{ row[1] }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-fab inputs</h3>
+    <app-props-table [props]="fabProps" />
+    <h3>el-fab-action inputs</h3>
+    <app-props-table [props]="actionProps" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="fabOutputs" />
+    <h3>el-back-to-top inputs</h3>
+    <app-props-table [props]="backToTopProps" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        With actions, the main button follows the menu button pattern:
+        <code>aria-haspopup="menu"</code>, <code>aria-expanded</code> and
+        <code>aria-controls</code> point at a <code>role="menu"</code> named by
+        <code>label</code>, whose actions are <code>menuitem</code> buttons
+        named by their labels.
+      </li>
+      <li>
+        A closed menu is <code>inert</code> and hidden from screen readers. A
+        click outside, Escape or Tab closes it.
+      </li>
+      <li>
+        <code>el-back-to-top</code> is <code>inert</code> and invisible until
+        it appears, so it is never a hidden tab stop.
+      </li>
+      <li>
+        The main button is 3.5rem across and actions 2.75rem (44px), so each is at least a 44px touch target.
+        Under reduced motion nothing moves or fades.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Main button: <code>--el-color-primary</code>,
+        <code>--el-color-on-primary</code>, <code>--el-shadow-3</code>,
+        <code>--el-radius-full</code>
+      </li>
+      <li>
+        Actions and back to top: <code>--el-color-surface-container-high</code>,
+        <code>--el-color-surface</code>, <code>--el-color-outline-variant</code>,
+        <code>--el-shadow-1</code>; labels
+        <code>--el-color-inverse-surface</code>,
+        <code>--el-color-inverse-on-surface</code>
+      </li>
+      <li>
+        Motion: <code>--el-duration-fast</code>,
+        <code>--el-duration-normal</code>, <code>--el-ease-standard</code>,
+        <code>--el-ease-emphasized</code>, <code>--el-motion-scale</code>
+      </li>
+    </ul>
+  </section>
+</article>

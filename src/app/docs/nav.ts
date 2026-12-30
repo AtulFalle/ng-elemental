@@ -118,6 +118,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'User Profile', path: '/docs/components/user-profile', group: 'Data display' },
 
   { label: 'Breadcrumb', path: '/docs/components/breadcrumb', group: 'Navigation' },
+  { label: 'Floating Action Button', path: '/docs/components/fab', group: 'Navigation' },
   { label: 'Menubar', path: '/docs/components/menubar', group: 'Navigation' },
   { label: 'Navigation', path: '/docs/components/navigation', group: 'Navigation' },
   { label: 'Pagination', path: '/docs/components/pagination', group: 'Navigation' },

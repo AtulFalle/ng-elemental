@@ -192,3 +192,41 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.docs-fab-demo {
+  position: relative;
+  width: 100%;
+  min-height: 20rem;
+  overflow: hidden;
+  font-size: 0.875rem;
+
+  &__text {
+    margin: 0;
+    color: var(--el-color-on-surface-variant);
+
+    &--end {
+      text-align: end;
+    }
+  }
+
+  &__scroll {
+    height: 20rem;
+    overflow: auto;
+    padding: 0 var(--el-space-4);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    }
+  }
+
+  &__title {
+    margin: var(--el-space-4) 0 var(--el-space-2);
+    font-size: 1rem;
+  }
+
+  &__spacer {
+    padding-block-end: 40rem;
+  }
+}

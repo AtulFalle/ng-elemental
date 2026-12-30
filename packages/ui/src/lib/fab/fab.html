@@ -1,0 +1,28 @@
+@if (hasActions()) {
+  <div
+    class="el-fab__menu"
+    role="menu"
+    [id]="menuId"
+    [attr.aria-label]="label()"
+    [attr.aria-hidden]="open() ? null : 'true'"
+    [attr.inert]="open() ? null : ''"
+  >
+    <ng-content select="el-fab-action" />
+  </div>
+}
+<button
+  #trigger
+  type="button"
+  class="el-fab__button"
+  [disabled]="disabled()"
+  [attr.aria-label]="extended() ? null : label()"
+  [attr.aria-haspopup]="hasActions() ? 'menu' : null"
+  [attr.aria-expanded]="hasActions() ? open() : null"
+  [attr.aria-controls]="hasActions() ? menuId : null"
+  (click)="onTriggerClick()"
+>
+  <el-icon class="el-fab__icon" [icon]="icon()" />
+  @if (extended()) {
+    <span class="el-fab__label">{{ label() }}</span>
+  }
+</button>
