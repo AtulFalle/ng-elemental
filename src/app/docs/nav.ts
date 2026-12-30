@@ -91,6 +91,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Textarea', path: '/docs/components/textarea', group: 'Forms' },
   { label: 'Time Picker', path: '/docs/components/time-picker', group: 'Forms' },
   { label: 'Toggle', path: '/docs/components/toggle', group: 'Forms' },
+  { label: 'Transfer', path: '/docs/components/transfer', group: 'Forms' },
 
   { label: 'Attachment', path: '/docs/components/attachment', group: 'Data display' },
   { label: 'Chat', path: '/docs/components/chat', group: 'Data display' },

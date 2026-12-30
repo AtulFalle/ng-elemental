@@ -1112,6 +1112,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'transfer',
+    kind: 'component',
+    title: 'Transfer',
+    description:
+      'Two lists with checkboxes and move buttons named by count ("Move 3 to Selected"), search per list, and optional keyboard and pointer reorder of the target. The value is the target ids, in order.',
+    keywords: ['transfer', 'transfer list', 'dual list', 'shuttle', 'pick list', 'columns', 'move items', 'form'],
+    selectors: ['el-transfer'],
+    classNames: ['ElTransfer'],
+    usage: `<el-transfer [items]="columns" [(value)]="shown" targetTitle="Shown columns" reorderable />`,
+    registryDependencies: ['button', 'checkbox', 'icon', 'sortable-list'],
+    npmDependencies: [],
+    docsPath: '/components/transfer',
+    category: 'components',
+  },
+  {
     name: 'kanban',
     kind: 'component',
     title: 'Kanban',

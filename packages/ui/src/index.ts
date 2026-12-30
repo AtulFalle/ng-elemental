@@ -585,6 +585,12 @@ export {
   type ElSortableTransfer,
 } from './lib/sortable-list/sortable-list';
 export {
+  ElTransfer,
+  filterTransferItems,
+  type ElTransferItem,
+  type ElTransferSide,
+} from './lib/transfer/transfer';
+export {
   ElKanban,
   ElKanbanCard,
   type ElKanbanCardContext,

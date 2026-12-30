@@ -20,6 +20,12 @@
   align-self: flex-start;
 }
 
+.docs-transfer-demo {
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+}
+
 .docs-rich-text-demo {
   width: 100%;
   max-width: 40rem;

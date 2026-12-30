@@ -630,6 +630,11 @@
             "output": "registry/sortable-list"
           },
           {
+            "glob": "transfer.{ts,html,scss}",
+            "input": "packages/ui/src/lib/transfer",
+            "output": "registry/transfer"
+          },
+          {
             "glob": "kanban.{ts,html,scss}",
             "input": "packages/ui/src/lib/kanban",
             "output": "registry/kanban"
