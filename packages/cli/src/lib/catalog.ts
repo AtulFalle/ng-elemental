@@ -1332,7 +1332,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     selectors: ['el-anchor'],
     classNames: ['ElAnchor'],
     usage: `<el-anchor [container]="article" [offset]="64" />
-<el-anchor [items]="[{ id: 'billing', label: 'Billing' }, { id: 'team', label: 'Team' }]" />`,
+<el-anchor [items]="sections" ariaLabel="Settings sections" />`,
     registryDependencies: ['motion'],
     npmDependencies: [],
     docsPath: '/components/anchor',
