@@ -119,7 +119,7 @@ export const appRoutes: Route[] = [
           import('./docs/pages/navigation-menu-doc').then(
             (m) => m.NavigationMenuDocPage,
             ),
-      }
+      },
       {
         path: 'components/time-picker',
         loadComponent: () =>
