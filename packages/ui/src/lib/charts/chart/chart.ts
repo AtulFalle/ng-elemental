@@ -553,7 +553,12 @@ export class ElChart {
   readonly fill = input<ElChartFill>('solid');
   /** A missing value leaves a gap (`gap`), or the points either side are joined (`connect`). */
   readonly gaps = input<ElChartGaps>('gap');
-  /** With `time`, rows are placed by the date under `xKey` and the axis shows round dates. Rows must be in time order. */
+  /**
+   * With `time`, rows are placed by the date under `xKey` and the axis shows
+   * round dates. Rows must be in time order. A date-only string
+   * (`YYYY-MM-DD`) means local midnight on that day; strings with a time
+   * keep their usual meaning.
+   */
   readonly xType = input<ElChartXType>('category');
   /** Formats dates in the tooltip, table and announcements when `xType` is `time`. Defaults to the app locale. */
   readonly xFormat = input<ElChartDateFormat | null>(null);
