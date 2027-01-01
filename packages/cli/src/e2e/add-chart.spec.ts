@@ -22,6 +22,25 @@ describe('add chart e2e', () => {
       expect(ts).toContain("from './chart-types'");
       expect(ts).toContain("from './chart-layout'");
       expect(ts).toContain("from './chart-tween'");
+      for (const piece of [
+        'chart-keys',
+        'chart-label-buttons',
+        'chart-notes',
+        'chart-points',
+        'chart-reference-handles',
+        'chart-reference-labels',
+        'chart-references',
+        'chart-selection',
+        'chart-series-legend',
+        'chart-sync-link',
+        'chart-tooltip-place',
+        'chart-update',
+        'chart-value-labels',
+        'chart-zoom',
+      ]) {
+        expect(ts).toContain(`from './${piece}'`);
+        expect(existsSync(componentUiPath(tmp, 'charts/chart', `${piece}.ts`)), piece).toBe(true);
+      }
 
       const types = await readFile(
         componentUiPath(tmp, 'charts/chart', 'chart-types.ts'),
@@ -38,7 +57,7 @@ describe('add chart e2e', () => {
         'utf8',
       );
       expect(tween).toContain('export function tweenRows');
-      for (const helper of ['chart-layout', 'chart-tween']) {
+      for (const helper of ['chart-layout', 'chart-tween', 'chart-tooltip-place']) {
         expect(
           existsSync(componentUiPath(tmp, 'charts/chart', `${helper}.spec.ts`)),
         ).toBe(false);
