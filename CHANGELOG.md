@@ -11,6 +11,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- blocks: analytics overview and report chart card blocks (CH11, part 2) (#621)
+- charts: interactive legend for donut, radar and scatter (CH12, part 2) (#622)
+- charts: drill-down with el-chart-drill, a breadcrumb path that moves focus between levels (CH13, part 2) (#623)
+- image-compare: el-image-compare with a draggable divider that is a slider, horizontal or vertical (CM4, part 1) (#678)
+- charts: notes pinned to points and category labels as buttons (CH14, part 2) (#624)
+- charts: syncId shares the crosshair, tooltip and zoomed range between charts (CH15, part 1) (#625)
+- time-picker: el-time-picker and el-date-time-picker (IN1) (#626)
+- navigation-menu: el-navigation-menu with flyout panels of grouped links (IN2) (#627)
+- item: el-item and el-item-group rows with media, title, description and actions (IN3) (#628)
+- rich-text: el-rich-text with its own document model, toolbar, undo and redo, and sanitised paste (CM1, part 1) (#675)
+- transfer: el-transfer with checkbox lists, counted move buttons, search and target reorder (IN9) (#634)
+- anchor: el-anchor, a table of contents that follows the scroll (CM8) (#682)
+- color-picker: el-color-picker and el-color-area (IN4, part 1) (#629)
+- tree-select: el-tree-select with search, cascading multi-select chips and lazy children (IN5) (#630)
+- mentions: el-mentions with trigger characters, options or search, plain-text inserts and mentioned ids (IN6) (#632)
+- native-select: el-native-select, a real select with our chevron, sizes, states, groups and field support (IN7) (#633)
+- diff: el-diff with a Myers line diff, word highlights, unified and split views and folded runs (CM2) (#676)
+- json-viewer: el-json-viewer with folding rows, pages of 100, cut long strings, and copy value or path (CM3) (#677)
+- qr-code: el-qr-code with its own encoder: byte mode, versions 1 to 40, levels L to H, optional centre image (CM5) (#679)
+- watermark: el-watermark tiles text or an image over its content, aria-hidden, printed, put back if removed (CM6) (#680)
+- inline-edit: el-inline-edit, text that turns into an input with save, cancel and validation (CM7) (#681)
+- fab: el-fab with a menu of actions as a list or a fan, and el-back-to-top (CM9) (#683)
+- charts: elChartHighlight, el-table highlightedRow and el-sparkline syncId link a chart to a table, sparkline or list (CH15) (#688)
+- charts: legendPosition and legendTemplate for radar and scatter, live values on the radar (CH12, part 3) (#691)
+- charts: labelButtons makes value and point labels buttons that emit labelClick (CH14, part 3) (#692)
+- meter-group: el-meter-group, one meter split into labelled parts, horizontal or vertical (CM10) (#693)
+
+### Fixed
+
+- charts: read date-only strings as local midnight (#686)
+
+## [2.4.0] - 2027-01-01
+
+### Added
+
 - `block/analytics-overview`: figures with sparklines, visitors per day with a 7, 30 or 90 day range, and visitors by source (CH11, #621).
 - `block/report-chart-card`: a chart card with a period select, download as PNG or SVG, copy as CSV and the period total (CH11, #621).
 - `el-radar-chart` and `el-scatter-chart`: legend toggles with `hiddenSeries`, isolate, hover dimming, `legendMax` and `legendClick`. `el-donut-chart`: `legendToggle` and `hiddenSlices` switch slices off, and the total and shares follow. `charts/core`: `toggleHiddenKey`, `isolateHiddenKey` and `ElChartLegendChange` (CH12, #622).
