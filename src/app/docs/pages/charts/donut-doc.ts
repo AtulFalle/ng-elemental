@@ -74,6 +74,32 @@ export class DonutDocPage {
 
 // hidden = signal<readonly string[]>([]);`;
 
+  /** Sample data for the legend layout example: visits by source. */
+  protected readonly sources: ElDonutSlice[] = [
+    { label: 'Search', value: 4200 },
+    { label: 'Direct', value: 2600 },
+    { label: 'Newsletter', value: 1300 },
+    { label: 'Social', value: 900 },
+    { label: 'Partners', value: 420 },
+    { label: 'Ads', value: 310 },
+    { label: 'Podcasts', value: 150 },
+    { label: 'Events', value: 120 },
+  ];
+
+  protected readonly layoutCode = `<el-donut-chart
+  label="Visits by source"
+  totalLabel="visits"
+  [data]="sources"
+  legendPosition="bottom"
+  [legendMax]="4"
+/>
+
+<!-- Your own rows -->
+<ng-template #row let-item>
+  <strong>{{ item.label }}</strong> {{ item.percentText }}
+</ng-template>
+<el-donut-chart label="Visits by source" [data]="sources" [legendTemplate]="row" />`;
+
   protected readonly costs: ElDonutSlice[] = [
     { label: 'Hosting', value: 1850, color: 'var(--el-color-chart-1)' },
     { label: 'Payroll tools', value: 620, color: 'var(--el-color-chart-3)' },
@@ -245,6 +271,27 @@ ui/charts/donut/donut-chart.scss`;
       default: 'true',
       description:
         'Shows the legend list. When false it is hidden from sight but still read by screen readers.',
+    },
+    {
+      name: 'legendPosition',
+      type: "'top' | 'right' | 'bottom' | 'none'",
+      default: "'right'",
+      description:
+        "Where the legend goes. 'right' wraps under the ring when there is no room; 'top' and 'bottom' centre the ring and give the legend the full width; 'none' hides it from sight like legend false, still read by screen readers.",
+    },
+    {
+      name: 'legendTemplate',
+      type: 'TemplateRef<ElDonutLegendItemContext> | null',
+      default: 'null',
+      description:
+        'Replaces what each legend row shows. Context: the row as $implicit (label, color, value, valueText, percentText, hidden, active) and index. The row stays a list item, or a toggle button with legendToggle.',
+    },
+    {
+      name: 'legendMax',
+      type: 'number | undefined',
+      default: 'undefined',
+      description:
+        'Most rows listed before the rest go behind a "+ N more" button that opens them in a popover (Escape or a click outside closes it). Without legendToggle, screen readers still read every row.',
     },
     {
       name: 'groupBelow',

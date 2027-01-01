@@ -13,6 +13,7 @@ import {
   output,
   signal,
   type TemplateRef,
+  viewChild,
 } from '@angular/core';
 import { elInViewport } from '../../motion/in-viewport';
 import { ElMotion } from '../../motion/reduced-motion';
@@ -26,6 +27,7 @@ import {
   isolateHiddenKey,
   toggleHiddenKey,
   type ElChartLegendChange,
+  type ElChartLegendPosition,
 } from '../core/chart-legend';
 import { chartColor } from '../core/scale';
 
@@ -42,6 +44,28 @@ export type ElDonutFormat = (value: number) => string;
 
 /** Where the slice names go besides the legend. */
 export type ElDonutLabels = 'none' | 'outside';
+
+/** One row of the legend, as `legendTemplate` sees it. */
+export interface ElDonutLegendItem {
+  readonly label: string;
+  readonly color: string;
+  readonly value: number;
+  /** The formatted value. */
+  readonly valueText: string;
+  /** Share of the shown total, or empty for a slice that is switched off. */
+  readonly percentText: string;
+  /** True when the slice is switched off (with `legendToggle`). */
+  readonly hidden: boolean;
+  /** True when the slice is under the pointer or keyboard focus. */
+  readonly active: boolean;
+}
+
+/** Context of `legendTemplate`. */
+export interface ElDonutLegendItemContext {
+  readonly $implicit: ElDonutLegendItem;
+  /** Position of the row in the legend. */
+  readonly index: number;
+}
 
 /** A slice as the centre template and `activeIndex` see it. */
 export interface ElDonutActiveSlice {
@@ -94,6 +118,7 @@ interface DrawnSlice extends ElDonutActiveSlice {
 interface LegendRow {
   readonly label: string;
   readonly color: string;
+  readonly value: number;
   readonly valueText: string;
   /** Share of the shown total, or empty for a slice that is switched off. */
   readonly percentText: string;
@@ -136,6 +161,9 @@ function boxPercent(v: number): number {
     role: 'figure',
     '[attr.aria-label]': 'label()',
     '[class.el-donut-chart--outside]': "labels() === 'outside'",
+    '[class.el-donut-chart--legend-top]': "legendPosition() === 'top'",
+    '[class.el-donut-chart--legend-bottom]': "legendPosition() === 'bottom'",
+    '(document:pointerdown)': 'onDocumentPointerDown($event)',
     '[class.el-donut-chart--pending]': 'enter() === "pending"',
     '[class.el-donut-chart--entering]': 'enter() === "entering"',
     '[class.el-donut-chart--moves]': 'moves()',
@@ -177,6 +205,28 @@ export class ElDonutChart {
   readonly labels = input<ElDonutLabels>('none');
   /** Shows the legend list. Hidden, it is still there for screen readers. */
   readonly legend = input(true, { transform: booleanAttribute });
+  /**
+   * Where the legend goes: `right` of the ring (the default; it wraps under
+   * the ring when there is no room), `top` or `bottom` of it, or `none`,
+   * which hides it from sight like `[legend]="false"` and keeps it for
+   * screen readers.
+   */
+  readonly legendPosition = input<ElChartLegendPosition>('right');
+  /**
+   * Replaces what each legend row shows. The row stays a list item (a button
+   * with `legendToggle`), so the list is still read in order.
+   * Context: `ElDonutLegendItemContext`.
+   */
+  readonly legendTemplate = input<TemplateRef<ElDonutLegendItemContext> | null>(null);
+  /**
+   * Most rows listed before the rest go behind a "+ N more" button that
+   * opens them in a popover. Screen readers still read every row without
+   * `legendToggle`. Unset lists every row.
+   */
+  readonly legendMax = input<number | undefined, unknown>(undefined, {
+    transform: (v: unknown) =>
+      v === null || v === undefined || v === '' ? undefined : numberAttribute(v),
+  });
   /**
    * Slices smaller than this share of the total (0 to 1) are folded into one
    * "Other" slice, when there are at least two of them. `0` keeps every slice.
@@ -353,6 +403,7 @@ export class ElDonutChart {
       return {
         label: item.label,
         color: item.color,
+        value: item.value,
         valueText: index >= 0 ? drawn[index].valueText : format(item.value),
         percentText: index >= 0 ? drawn[index].percentText : '',
         hidden: index < 0,
@@ -362,6 +413,100 @@ export class ElDonutChart {
   });
 
   protected readonly anyHidden = computed(() => this.legendRows().some((row) => row.hidden));
+
+  /** The legend is out of sight, still read by screen readers. */
+  protected readonly legendHidden = computed(
+    () => !this.legend() || this.legendPosition() === 'none',
+  );
+
+  /** Rows are toggle buttons: `legendToggle` with the legend in sight. */
+  protected readonly toggleable = computed(() => this.legendToggle() && !this.legendHidden());
+
+  /** The rows the legend lists: every slice when they toggle, else the ones drawn. */
+  protected readonly listedRows = computed(() =>
+    this.toggleable() ? this.legendRows() : this.legendRows().filter((row) => !row.hidden),
+  );
+
+  /** Rows listed before "+ N more". */
+  protected readonly firstRows = computed(() => {
+    const max = this.legendMax();
+    const rows = this.listedRows();
+    return max !== undefined && max >= 0 && rows.length > max ? rows.slice(0, max) : rows;
+  });
+
+  /** Rows behind "+ N more". */
+  protected readonly moreRows = computed(() => this.listedRows().slice(this.firstRows().length));
+
+  /** How many of the rows behind "+ N more" are switched off, for the button's name. */
+  protected readonly moreOff = computed(() => this.moreRows().filter((row) => row.hidden).length);
+
+  protected readonly moreId = this.hintId.replace('-hint-', '-more-');
+  protected readonly moreOpen = signal(false);
+  private readonly moreButton = viewChild<ElementRef<HTMLButtonElement>>('moreButton');
+
+  /** What `legendTemplate` gets for a row. */
+  protected itemContext(row: LegendRow, index: number): ElDonutLegendItemContext {
+    return {
+      $implicit: {
+        label: row.label,
+        color: row.color,
+        value: row.value,
+        valueText: row.valueText,
+        percentText: row.percentText,
+        hidden: row.hidden,
+        active: row.drawn >= 0 && row.drawn === this.activeIndex(),
+      },
+      index,
+    };
+  }
+
+  protected toggleMore(): void {
+    if (this.moreOpen()) {
+      this.closeMore(false);
+      return;
+    }
+    this.moreOpen.set(true);
+    if (this.toggleable()) {
+      setTimeout(() =>
+        this.exportHost.nativeElement
+          .querySelector<HTMLElement>(`#${this.moreId} button`)
+          ?.focus(),
+      );
+    }
+  }
+
+  protected onMoreKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.moreOpen()) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeMore(true);
+    }
+  }
+
+  protected onMoreFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    const group = (event.currentTarget as HTMLElement | null) ?? null;
+    if (next && group && !group.contains(next)) {
+      this.closeMore(false);
+    }
+  }
+
+  protected onDocumentPointerDown(event: PointerEvent): void {
+    if (!this.moreOpen()) {
+      return;
+    }
+    const group = this.moreButton()?.nativeElement.parentElement;
+    if (group && !group.contains(event.target as Node)) {
+      this.closeMore(false);
+    }
+  }
+
+  private closeMore(restoreFocus: boolean): void {
+    this.moreOpen.set(false);
+    if (restoreFocus) {
+      this.moreButton()?.nativeElement.focus();
+    }
+  }
 
   protected onLegendClick(event: MouseEvent, row: LegendRow): void {
     if (event.altKey) {

@@ -645,6 +645,11 @@
             "output": "registry/qr-code"
           },
           {
+            "glob": "gallery.{ts,html,scss}",
+            "input": "packages/ui/src/lib/gallery",
+            "output": "registry/gallery"
+          },
+          {
             "glob": "image-compare.{ts,html,scss}",
             "input": "packages/ui/src/lib/image-compare",
             "output": "registry/image-compare"

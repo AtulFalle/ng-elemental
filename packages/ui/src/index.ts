@@ -495,6 +495,8 @@ export {
   type ElDonutCentreContext,
   type ElDonutFormat,
   type ElDonutLabels,
+  type ElDonutLegendItem,
+  type ElDonutLegendItemContext,
   type ElDonutSlice,
 } from './lib/charts/donut/donut-chart';
 export { ElGauge, type ElGaugeFormat } from './lib/charts/gauge/gauge';
@@ -597,6 +599,11 @@ export {
   type ElQrImageBox,
   type ElQrMatrix,
 } from './lib/qr-code/qr-code';
+export {
+  ElGallery,
+  elGalleryStep,
+  type ElGalleryItem,
+} from './lib/gallery/gallery';
 export {
   ElImageCompare,
   clampComparePosition,

@@ -216,6 +216,90 @@
     }
   }
 
+  // With legendMax, the row that holds "+ N more" and its popover.
+  &__item--more {
+    justify-items: start;
+  }
+
+  &__more-group {
+    position: relative;
+    grid-column: 1 / -1;
+  }
+
+  &__more {
+    grid-column: 1 / -1;
+    margin: calc(var(--el-space-1) * -1);
+    padding: var(--el-space-1);
+    border: 0;
+    border-radius: var(--el-radius-sm);
+    background: none;
+    color: var(--el-color-on-surface);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 0;
+    }
+  }
+
+  &__more-off {
+    color: var(--el-color-on-surface-variant);
+    font-weight: 400;
+  }
+
+  // Closed, the popover's rows are out of sight and still read; with
+  // legendToggle they are removed with [hidden] instead.
+  &__panel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    list-style: none;
+
+    &--open {
+      z-index: 10;
+      inset-block-start: calc(100% + var(--el-space-2));
+      inset-inline-start: calc(var(--el-space-2) * -1);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      gap: var(--el-space-2) var(--el-space-3);
+      align-items: center;
+      box-sizing: border-box;
+      inline-size: max-content;
+      min-inline-size: 14rem;
+      max-inline-size: min(22rem, calc(100vw - 2 * var(--el-space-4)));
+      block-size: auto;
+      max-block-size: 16rem;
+      overflow-y: auto;
+      padding: var(--el-space-3);
+      clip-path: none;
+      border: var(--el-border-width) solid var(--el-color-outline-variant);
+      border-radius: var(--el-radius-md);
+      background: var(--el-color-surface);
+      box-shadow: var(--el-shadow-2);
+      white-space: normal;
+    }
+  }
+
+  // A legendTemplate row spans the four columns.
+  &__custom {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: var(--el-space-2);
+    min-inline-size: 0;
+  }
+
   &__marker {
     box-sizing: border-box;
     inline-size: 0.625rem;
@@ -254,6 +338,23 @@
     color: var(--el-color-on-surface-variant);
     font-size: 0.875rem;
   }
+}
+
+// Legend above or below the ring: the ring is centred, the legend takes the full width.
+:host(.el-donut-chart--legend-top),
+:host(.el-donut-chart--legend-bottom) {
+  flex-flow: column nowrap;
+  align-items: center;
+}
+
+:host(.el-donut-chart--legend-top) .el-donut-chart__legend,
+:host(.el-donut-chart--legend-bottom) .el-donut-chart__legend {
+  flex: none;
+  align-self: stretch;
+}
+
+:host(.el-donut-chart--legend-top) .el-donut-chart__legend {
+  order: -1;
 }
 
 :host(.el-donut-chart--outside) .el-donut-chart__ring {
