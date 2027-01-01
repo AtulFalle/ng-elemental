@@ -1065,8 +1065,10 @@ ui/charts/chart/chart.scss
 ui/charts/chart/chart-types.ts
 ui/charts/chart/chart-layout.ts
 ui/charts/chart/chart-tween.ts
+ui/charts/chart/chart-axes.ts
 ui/charts/chart/chart-keys.ts
 ui/charts/chart/chart-label-buttons.ts
+ui/charts/chart/chart-marks.ts
 ui/charts/chart/chart-notes.ts
 ui/charts/chart/chart-points.ts
 ui/charts/chart/chart-reference-handles.ts
