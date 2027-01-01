@@ -25,6 +25,27 @@
   min-width: 0;
 }
 
+.docs-tree-select-demo {
+  width: 100%;
+
+  // Room for the open list, which is 20rem at most, so it does not get cut off.
+  min-height: 25rem;
+  align-self: flex-start;
+}
+
+.docs-cascader-demo {
+  width: 100%;
+  max-width: 36rem;
+
+  // Room for the open list, which is 20rem at most, so it does not get cut off.
+  min-height: 25rem;
+  align-self: flex-start;
+}
+
+.docs-cascader-demo--narrow {
+  max-width: 18rem;
+}
+
 .docs-transfer-demo {
   width: 100%;
   min-width: 0;

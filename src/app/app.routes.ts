@@ -114,6 +114,13 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/color-picker',
+        loadComponent: () =>
+          import('./docs/pages/color-picker-doc').then(
+            (m) => m.ColorPickerDocPage,
+          ),
+      },
+      {
         path: 'components/item',
         loadComponent: () =>
           import('./docs/pages/item-doc').then((m) => m.ItemDocPage),
@@ -183,6 +190,18 @@ export const appRoutes: Route[] = [
         path: 'components/select',
         loadComponent: () =>
           import('./docs/pages/select-doc').then((m) => m.SelectDocPage),
+      },
+      {
+        path: 'components/cascader',
+        loadComponent: () =>
+          import('./docs/pages/cascader-doc').then((m) => m.CascaderDocPage),
+      },
+      {
+        path: 'components/tree-select',
+        loadComponent: () =>
+          import('./docs/pages/tree-select-doc').then(
+            (m) => m.TreeSelectDocPage,
+          ),
       },
       {
         path: 'components/transfer',

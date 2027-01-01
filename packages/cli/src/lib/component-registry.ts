@@ -448,6 +448,16 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'tree-select',
+    assetGlobs: ['tree-select.{ts,html,scss}', 'tree-select-utils.ts'],
+    requiredBasenames: ['tree-select', 'tree-select-utils'],
+  },
+  {
+    name: 'cascader',
+    assetGlobs: ['cascader.{ts,html,scss}', 'cascader-utils.ts'],
+    requiredBasenames: ['cascader', 'cascader-utils'],
+  },
+  {
     name: 'sortable-list',
     assetGlobs: [
       'sortable-list.{ts,html,scss}',
@@ -929,6 +939,11 @@ export const COMPONENT_REGISTRY = [
       'date-picker',
       'date-range-picker',
     ],
+  },
+  {
+    name: 'color-picker',
+    assetGlobs: ['color.ts', 'color-area.{ts,html,scss}', 'color-picker.{ts,html,scss}'],
+    requiredBasenames: ['color', 'color-area', 'color-picker'],
   },
   {
     name: 'time-picker',

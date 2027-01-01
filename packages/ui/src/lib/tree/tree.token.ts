@@ -16,6 +16,7 @@ export interface ElTreeContext {
   isExpanded(id: string): boolean;
   isActive(id: string): boolean;
   isLoading(id: string): boolean;
+  isSelected(id: string): boolean | null;
   isItemDisabled(itemDisabled: boolean): boolean;
   checkState(id: string): ElTreeCheckState;
   nodeTemplate(): TemplateRef<ElTreeNodeContext> | null;
