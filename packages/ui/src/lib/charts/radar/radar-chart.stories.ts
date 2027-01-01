@@ -72,6 +72,9 @@ export const Keyboard: Story = {
     const group = canvas.getByRole('group', {
       name: 'Skills by team, sample data',
     });
+    // The two legend buttons come first, then the chart.
+    await userEvent.tab();
+    await userEvent.tab();
     await userEvent.tab();
     await expect(group).toHaveFocus();
     const live = canvasElement.querySelector('[aria-live="polite"]');
@@ -178,5 +181,74 @@ export const EmptyAndNarrow: Story = {
       await expect(rect.left).toBeGreaterThanOrEqual(hostBox.left - 1);
       await expect(rect.right).toBeLessThanOrEqual(hostBox.right + 1);
     }
+  },
+};
+
+/** Legend items are toggles: switch a team off, show one alone, then all again. */
+export const LegendToggle: Story = {
+  name: 'Legend toggle and isolate',
+  play: async ({ canvas, canvasElement }) => {
+    const legend = canvas.getByRole('list', { name: 'Skills by team, sample data, series' });
+    const teamB = within(legend).getByRole('button', { name: 'Team B' });
+    await expect(teamB).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(teamB);
+    await expect(teamB).toHaveAttribute('aria-pressed', 'false');
+    await expect(canvasElement.querySelectorAll('.el-radar-chart__area')).toHaveLength(1);
+    // The table and the description follow the series that are left.
+    const headers = Array.from(canvasElement.querySelectorAll('table thead th')).map((th) => th.textContent?.trim());
+    await expect(headers).toEqual(['Axis', 'Team A']);
+    const group = canvas.getByRole('group', { name: 'Skills by team, sample data' });
+    await expect(group).toHaveAccessibleDescription('5 axes, from 0 to 5. Arrow keys move between axes.');
+
+    await userEvent.click(within(legend).getByRole('button', { name: 'Show all' }));
+    await expect(canvasElement.querySelectorAll('.el-radar-chart__area')).toHaveLength(2);
+
+    // Alt+Enter shows one team alone.
+    within(legend).getByRole('button', { name: 'Team A' }).focus();
+    await userEvent.keyboard('{Alt>}{Enter}{/Alt}');
+    await expect(within(legend).getByRole('button', { name: 'Team B' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(within(legend).getByRole('button', { name: 'Team A' })).toHaveAttribute('aria-pressed', 'true');
+
+    // Both off: the box says so.
+    await userEvent.click(within(legend).getByRole('button', { name: 'Team A' }));
+    await expect(canvas.getByText('Every series is switched off')).toBeVisible();
+  },
+};
+
+/** Hovering a legend item dims the other shapes. */
+export const LegendHover: Story = {
+  name: 'Legend hover',
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.hover(canvas.getByRole('button', { name: 'Team A' }));
+    const shapes = canvasElement.querySelectorAll('.el-radar-chart__shape');
+    await expect(shapes[0]).not.toHaveClass('el-radar-chart__shape--dim');
+    await expect(shapes[1]).toHaveClass('el-radar-chart__shape--dim');
+    await userEvent.unhover(canvas.getByRole('button', { name: 'Team A' }));
+    await expect(shapes[1]).not.toHaveClass('el-radar-chart__shape--dim');
+  },
+};
+
+/** Five series with legendMax 3: two go behind "+ 2 more". */
+export const LegendMore: Story = {
+  name: 'Legend + N more',
+  render: () => ({
+    props: {
+      axes,
+      series: ['A', 'B', 'C', 'D', 'E'].map((t, i) => ({
+        label: `Team ${t}`,
+        values: axes.map((_, a) => 1 + ((i + a) % 5)),
+      })),
+    },
+    moduleMetadata: { imports: [ElRadarChart] },
+    template: `<div style="max-width: 28rem">
+      <el-radar-chart label="Skills by team, sample data" [axes]="axes" [series]="series" [max]="5" [legendMax]="3" />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const more = canvas.getByRole('button', { name: /2 more/ });
+    await userEvent.click(more);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Team E' }));
+    await expect(canvasElement.querySelectorAll('.el-radar-chart__area')).toHaveLength(4);
   },
 };

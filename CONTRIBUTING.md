@@ -161,7 +161,7 @@ Contributors merge work through PRs. CI runs lint, build, and test on every pull
 
 ## Releases (maintainers only)
 
-Only **`@ng-elemental/cli`** is published to npm.
+**`@ng-elemental/cli`** and **`@ng-elemental/mcp`** are published to npm, with the same version.
 
 | Event | What runs |
 | --- | --- |

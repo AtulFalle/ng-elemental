@@ -66,8 +66,158 @@
   opacity: 0.6;
 }
 
+// Notes pinned to points: a numbered 24 px pin that opens a small card.
+.el-chart__notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.el-chart__note {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: auto;
+}
+
+.el-chart__pin {
+  position: absolute;
+  inset-block-start: -12px;
+  inset-inline-start: -12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border: var(--el-border-width-thick) solid var(--el-color-surface);
+  border-radius: var(--el-radius-full);
+  background: var(--el-color-on-surface);
+  color: var(--el-color-surface);
+  font-family: var(--el-font-sans);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: var(--el-shadow-xs);
+  cursor: pointer;
+
+  &[aria-expanded='true'],
+  &:hover {
+    background: var(--el-color-primary);
+    color: var(--el-color-on-primary);
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.el-chart__note-card {
+  position: absolute;
+  inset-block-end: 18px;
+  inset-inline-start: -12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-1);
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: min(16rem, 70vw);
+  padding: var(--el-space-2) var(--el-space-3);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-md);
+  background: var(--el-color-surface);
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  box-shadow: var(--el-shadow-md);
+  white-space: normal;
+}
+
+.el-chart__note--below .el-chart__note-card {
+  inset-block: 18px auto;
+}
+
+.el-chart__note--flip .el-chart__note-card {
+  inset-inline: auto -12px;
+}
+
+.el-chart__note-title {
+  font-weight: 600;
+}
+
+.el-chart__note-at {
+  color: var(--el-color-on-surface-variant);
+  font-size: 0.75rem;
+}
+
+.el-chart__note-actions {
+  display: flex;
+  gap: var(--el-space-2);
+  margin-block-start: var(--el-space-1);
+}
+
+.el-chart__note-action {
+  min-block-size: 24px;
+  padding: 0 var(--el-space-2);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-sm);
+  background: var(--el-color-surface);
+  color: var(--el-color-on-surface);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--el-color-outline);
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// Category labels as buttons: the text stays the same size, the hit area is 24 px tall.
+.el-chart__x-label--button {
+  padding: 0 var(--el-space-1);
+  border: 0;
+  border-radius: var(--el-radius-xs);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &::before {
+    position: absolute;
+    inset: -5px 0;
+    content: '';
+  }
+
+  &:hover {
+    color: var(--el-color-on-surface);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+}
+
 @media (forced-colors: active) {
-  .el-chart__handle {
+  .el-chart__handle,
+  .el-chart__note-card {
     border-color: CanvasText;
+  }
+
+  .el-chart__pin {
+    border-color: CanvasText;
+    background: ButtonText;
+    color: ButtonFace;
   }
 }

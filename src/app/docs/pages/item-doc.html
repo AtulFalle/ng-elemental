@@ -1,0 +1,245 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Item</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      One row with media, a title, a description and actions: the building
+      block of settings lists, pickers and search results. It only lays out
+      what you put in it. For a selectable list with keyboard navigation and
+      virtual scrolling, use <a routerLink="/docs/components/list">List</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-item-demo">
+      <el-item-group>
+        <el-item>
+          <el-icon elItemMedia [icon]="icons.send" />
+          <label elItemTitle for="docs-item-email">Email notifications</label>
+          <span elItemDescription>Weekly summary and mentions</span>
+          <div elItemActions>
+            <el-slide-toggle inputId="docs-item-email" [(checked)]="emails" />
+          </div>
+        </el-item>
+        <el-item>
+          <el-icon elItemMedia [icon]="icons.key" />
+          <span elItemTitle>Two-factor sign-in</span>
+          <span elItemDescription>Authenticator app added 3 Dec</span>
+          <div elItemActions>
+            <el-button variant="outline" size="sm">Manage</el-button>
+          </div>
+        </el-item>
+        <el-item>
+          <el-avatar elItemMedia="plain" initials="ML" />
+          <button elItemTitle type="button" (click)="member.set('Maya Lindqvist')">
+            Maya Lindqvist
+          </button>
+          <span elItemDescription>maya&#64;example.com · Admin</span>
+          <el-icon elItemActions [icon]="icons.chevron" size="sm" aria-hidden="true" />
+        </el-item>
+      </el-item-group>
+      <p class="docs-page__section-lead" role="status">
+        @if (member()) {
+          Opened {{ member() }}.
+        }
+      </p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>It has no dependencies; add the icons, avatars and buttons you put in it.</p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Mark the parts with directives: <code>elItemMedia</code>,
+      <code>elItemTitle</code>, <code>elItemDescription</code> and
+      <code>elItemActions</code>. Every part is optional.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="variants-and-sizes">Variants and sizes</h2>
+    <p class="docs-page__section-lead">
+      <code>plain</code> has no frame and suits a group with lines between
+      rows. <code>outline</code> and <code>muted</code> stand on their own.
+      <code>size="sm"</code> makes a denser row.
+    </p>
+    <app-docs-example [code]="variantsCode">
+      <div class="docs-item-demo">
+        <el-item>
+          <el-icon elItemMedia [icon]="icons.file" />
+          <span elItemTitle>Plain</span>
+          <span elItemDescription>variant="plain", the default</span>
+        </el-item>
+        <el-item variant="outline">
+          <el-icon elItemMedia [icon]="icons.file" />
+          <span elItemTitle>Outline</span>
+          <span elItemDescription>variant="outline"</span>
+        </el-item>
+        <el-item variant="muted">
+          <el-icon elItemMedia [icon]="icons.file" />
+          <span elItemTitle>Muted</span>
+          <span elItemDescription>variant="muted"</span>
+        </el-item>
+        <el-item variant="outline" size="sm">
+          <el-icon elItemMedia [icon]="icons.file" />
+          <span elItemTitle>Small</span>
+          <span elItemDescription>size="sm"</span>
+        </el-item>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="whole-row-link">The whole row as a link</h2>
+    <p class="docs-page__section-lead">
+      Put <code>elItemTitle</code> on an <code>&lt;a&gt;</code> and it covers
+      the row, so a click anywhere follows it. The link is named by the title
+      alone, and buttons in <code>elItemActions</code> sit above it: they stay
+      separate tab stops with their own names. Focus on the link draws the
+      ring around the row.
+    </p>
+    <app-docs-example [code]="linkCode">
+      <div class="docs-item-demo">
+        <el-item variant="outline">
+          <el-icon elItemMedia [icon]="icons.globe" />
+          <a elItemTitle routerLink="." fragment="whole-row-link">example.com</a>
+          <span elItemDescription>Primary domain · renews 4 Mar</span>
+          <div elItemActions>
+            <el-button
+              variant="outline"
+              size="sm"
+              ariaLabel="Copy example.com"
+              (click)="copied.set('Copied example.com.')"
+            >
+              <el-icon [icon]="icons.copy" size="sm" /> Copy
+            </el-button>
+          </div>
+        </el-item>
+        <p class="docs-page__section-lead" role="status">{{ copied() }}</p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="whole-row-button">The whole row as a button</h2>
+    <p class="docs-page__section-lead">
+      In a picker, put <code>elItemTitle</code> on a
+      <code>&lt;button&gt;</code>. Without separators the rows have a small
+      gap.
+    </p>
+    <app-docs-example [code]="buttonCode">
+      <div class="docs-item-demo">
+        <el-item-group [separators]="false">
+          <el-item size="sm">
+            <el-icon elItemMedia [icon]="icons.file" />
+            <button elItemTitle type="button" (click)="picked.set('q4-report.pdf')">
+              q4-report.pdf
+            </button>
+            <span elItemDescription>2.4 MB · edited yesterday</span>
+          </el-item>
+          <el-item size="sm">
+            <el-icon elItemMedia [icon]="icons.file" />
+            <button elItemTitle type="button" (click)="picked.set('budget-2027.xlsx')">
+              budget-2027.xlsx
+            </button>
+            <span elItemDescription>310 KB · edited 2 Dec</span>
+          </el-item>
+        </el-item-group>
+        <p class="docs-page__section-lead" role="status">
+          @if (picked()) {
+            Picked {{ picked() }}.
+          }
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-item inputs</h3>
+    <app-props-table [props]="itemProps" />
+    <h3>el-item-group inputs</h3>
+    <app-props-table [props]="groupProps" />
+    <h3>Parts</h3>
+    <app-props-table [props]="slotProps" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        <code>el-item-group</code> is a <code>list</code> and its items are
+        <code>listitem</code>s. An item on its own has no role.
+      </li>
+      <li>
+        A whole-row link or button is one real element, the title: screen
+        readers read the title as its name, not the whole row. A click
+        anywhere else on the row goes to it.
+      </li>
+      <li>
+        Actions are separate, named controls in the tab order after the
+        title. Give icon-only buttons an <code>ariaLabel</code>.
+      </li>
+      <li>
+        A <code>&lt;label elItemTitle for="…"&gt;</code> names a switch or
+        checkbox in the actions with the row title.
+      </li>
+      <li>Media that only decorates should be <code>aria-hidden</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Frame: <code>--el-color-outline-variant</code> (outline and
+        separators), <code>--el-color-surface-container</code> (muted),
+        <code>--el-radius-sm</code>
+      </li>
+      <li>
+        Media square: <code>--el-color-surface-container-high</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>
+        Interactive rows: <code>--el-color-hover</code>,
+        <code>--el-color-primary</code> for the focus ring
+      </li>
+      <li>Text: <code>--el-font-sans</code>, <code>--el-color-on-surface-variant</code> for the description</li>
+    </ul>
+  </section>
+</article>
