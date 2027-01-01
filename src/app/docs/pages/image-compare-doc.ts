@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ElImageCompare } from '@ng-elemental/ui/image-compare/image-compare';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -19,6 +20,7 @@ function scene(sky: string, ground: string, sun: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ElImageCompare,
+    RouterLink,
     ElTabs,
     ElTab,
     ElTabContent,
