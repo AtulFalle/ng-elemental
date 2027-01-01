@@ -1,0 +1,174 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Meter Group</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      One bar split into labelled parts, such as storage used by type. Screen
+      readers hear it as one meter that names every part.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__full">
+      <el-meter-group
+        label="Storage"
+        [items]="storage"
+        [max]="100"
+        [valueFormat]="gb"
+        remainingLabel="Free"
+      />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the parts and the value of a full bar. Each part is its share of
+      <code>max</code>, drawn from the start of the bar in the order given.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="colors">Colour roles and a legend beside the bar</h2>
+    <p class="docs-page__section-lead">
+      Give a part a theme role (<code>primary</code>, <code>info</code>,
+      <code>success</code>, <code>warning</code>, <code>error</code>) or a
+      chart colour. <code>legend="beside"</code> puts the legend at the inline
+      end; it wraps under the bar when there is no room. The hours are sample
+      data.
+    </p>
+    <app-docs-example [code]="colorsCode">
+      <div class="docs-page__full">
+        <el-meter-group
+          label="Hours this week"
+          [items]="hours"
+          [max]="40"
+          [valueFormat]="hoursFormat"
+          remainingLabel="Unplanned"
+          legend="beside"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="vertical">Vertical</h2>
+    <p class="docs-page__section-lead">
+      <code>orientation="vertical"</code> fills from the bottom, with the
+      legend beside it, listed bottom up in the same order.
+      <code>height</code> sets the length of the bar.
+    </p>
+    <app-docs-example [code]="verticalCode">
+      <el-meter-group
+        label="Storage"
+        [items]="storage"
+        [max]="100"
+        [valueFormat]="gb"
+        orientation="vertical"
+        [height]="180"
+      />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="no-max">Shares of a whole</h2>
+    <p class="docs-page__section-lead">
+      Without <code>max</code>, the bar is the sum of the values, so the parts
+      fill it. If the values add up to more than <code>max</code>, the parts
+      shrink to fit and the reading keeps the real values. The votes are
+      sample data.
+    </p>
+    <app-docs-example [code]="noMaxCode">
+      <div class="docs-page__full">
+        <el-meter-group label="Votes" [items]="votes" size="lg" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-meter-group inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>ElMeterGroupItem</h3>
+    <app-props-table [props]="itemProps" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The bar is one element with <code>role="meter"</code>, named by
+        <code>label</code>, with <code>aria-valuenow</code> (the sum of the
+        values), <code>aria-valuemax</code> and an
+        <code>aria-valuetext</code> that names every part: "Photos 12 GB of
+        100 GB, Videos 28 GB of 100 GB, …, Free 45 GB" for the first example.
+      </li>
+      <li>
+        The legend repeats the reading, so it is <code>aria-hidden</code> and
+        not read twice.
+      </li>
+      <li>
+        Colour is not the only cue: every part is named in the legend, and a
+        2 px line in the surface colour separates neighbouring parts.
+      </li>
+      <li>It is not interactive and adds no tab stops.</li>
+      <li>Right to left, a horizontal bar fills from the right.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Parts: <code>--el-color-chart-1</code> to <code>-8</code>, or
+        <code>--el-color-primary</code>, <code>-info</code>,
+        <code>-success</code>, <code>-warning</code>, <code>-error</code>
+      </li>
+      <li>Track: <code>--el-color-surface-container-highest</code></li>
+      <li>
+        Separator: <code>--el-color-surface</code>; text:
+        <code>--el-font-sans</code>, <code>--el-color-on-surface</code> and
+        <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>
+        Motion: parts grow with <code>--el-duration-normal</code> ×
+        <code>--el-motion-scale</code>, so they jump with reduced motion
+      </li>
+    </ul>
+  </section>
+</article>

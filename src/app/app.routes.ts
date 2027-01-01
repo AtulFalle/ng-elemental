@@ -845,6 +845,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/empty-state-doc').then((m) => m.EmptyStateDocPage),
       },
       {
+        path: 'components/meter-group',
+        loadComponent: () =>
+          import('./docs/pages/meter-group-doc').then((m) => m.MeterGroupDocPage),
+      },
+      {
         path: 'components/watermark',
         loadComponent: () =>
           import('./docs/pages/watermark-doc').then((m) => m.WatermarkDocPage),

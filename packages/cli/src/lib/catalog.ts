@@ -1929,6 +1929,27 @@ this.toast.show('Saved', { color: 'success' });`,
     category: 'components',
   },
   {
+    name: 'meter-group',
+    kind: 'component',
+    title: 'Meter Group',
+    description:
+      'One bar split into labelled parts, such as storage used by type or hours by activity. Each part has a label, a value and a colour role (primary, info, success, warning, error or chart-1 to chart-8; chart colours in order by default) against a max, or the sum when no max is set. Horizontal or vertical, a legend below, beside or none, three sizes, and an optional row for what is left. The bar is one meter whose aria-valuetext names every part ("Photos 12 GB of 100 GB, …").',
+    keywords: ['meter group', 'meter', 'stacked bar', 'storage', 'usage', 'quota', 'progress', 'segments', 'breakdown'],
+    selectors: ['el-meter-group'],
+    classNames: ['ElMeterGroup'],
+    usage: `<el-meter-group
+  label="Storage"
+  [items]="[{ label: 'Photos', value: 12 }, { label: 'Videos', value: 28 }]"
+  [max]="100"
+  [valueFormat]="gb"
+  remainingLabel="Free"
+/>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/meter-group',
+    category: 'components',
+  },
+  {
     name: 'snackbar',
     kind: 'component',
     title: 'Snackbar',
