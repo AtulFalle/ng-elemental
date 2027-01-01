@@ -365,6 +365,16 @@
             "output": "registry/markdown"
           },
           {
+            "glob": "json-viewer.{ts,html,scss}",
+            "input": "packages/ui/src/lib/json-viewer",
+            "output": "registry/json-viewer"
+          },
+          {
+            "glob": "json-viewer-utils.ts",
+            "input": "packages/ui/src/lib/json-viewer",
+            "output": "registry/json-viewer"
+          },
+          {
             "glob": "rich-text.{ts,html,scss}",
             "input": "packages/ui/src/lib/rich-text",
             "output": "registry/rich-text"

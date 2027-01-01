@@ -645,6 +645,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'json-viewer',
+    kind: 'component',
+    title: 'JSON Viewer',
+    description:
+      'A folding tree of a JSON value, for API responses, tool output and settings: types in colour, nesting opened to expandDepth, long strings cut with a control to show the rest, and objects or arrays with more than pageSize children (100 by default) split into pages that render only when opened. Each row copies its value or its path ($.user.roles[0]) with a button or the C and P keys. Follows the ARIA tree pattern: one tab stop, arrow keys move and fold, Home, End and * for siblings.',
+    keywords: ['json', 'json viewer', 'tree', 'inspector', 'api response', 'object', 'payload', 'tool output', 'debug'],
+    selectors: ['el-json-viewer'],
+    classNames: ['ElJsonViewer'],
+    usage: '<el-json-viewer [value]="response()" rootLabel="response" [expandDepth]="2" />',
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/json-viewer',
+    category: 'components',
+  },
+  {
     name: 'rich-text',
     kind: 'component',
     title: 'Rich Text',

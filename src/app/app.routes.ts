@@ -290,6 +290,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/code-block-doc').then((m) => m.CodeBlockDocPage),
       },
       {
+        path: 'components/json-viewer',
+        loadComponent: () =>
+          import('./docs/pages/json-viewer-doc').then((m) => m.JsonViewerDocPage),
+      },
+      {
         path: 'components/rich-text',
         loadComponent: () =>
           import('./docs/pages/rich-text-doc').then((m) => m.RichTextDocPage),

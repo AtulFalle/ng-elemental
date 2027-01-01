@@ -265,6 +265,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['markdown', 'markdown-parse'],
   },
   {
+    name: 'json-viewer',
+    assetGlobs: ['json-viewer.{ts,html,scss}', 'json-viewer-utils.ts'],
+    requiredBasenames: ['json-viewer', 'json-viewer-utils'],
+  },
+  {
     name: 'rich-text',
     assetGlobs: ['rich-text.{ts,html,scss}', 'rich-text-model.ts'],
     requiredBasenames: ['rich-text', 'rich-text-model'],

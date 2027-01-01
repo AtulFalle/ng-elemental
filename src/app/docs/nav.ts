@@ -110,6 +110,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Diff', path: '/docs/components/diff', group: 'Data display' },
   { label: 'Filter Bar', path: '/docs/components/filter-bar', group: 'Data display' },
   { label: 'Image', path: '/docs/components/image', group: 'Data display' },
+  { label: 'JSON Viewer', path: '/docs/components/json-viewer', group: 'Data display' },
   { label: 'Item', path: '/docs/components/item', group: 'Data display' },
   { label: 'Image Compare', path: '/docs/components/image-compare', group: 'Data display' },
   { label: 'Kbd', path: '/docs/components/kbd', group: 'Data display' },
