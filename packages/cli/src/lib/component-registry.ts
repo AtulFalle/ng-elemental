@@ -73,6 +73,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['input'],
   },
   {
+    name: 'inline-edit',
+    assetGlobs: ['inline-edit.{ts,html,scss}'],
+    requiredBasenames: ['inline-edit'],
+  },
+  {
     name: 'input-group',
     assetGlobs: ['input-group.{ts,html,scss}'],
     requiredBasenames: ['input-group'],
@@ -96,6 +101,11 @@ export const COMPONENT_REGISTRY = [
     name: 'textarea',
     assetGlobs: ['textarea.{ts,html,scss}'],
     requiredBasenames: ['textarea'],
+  },
+  {
+    name: 'mentions',
+    assetGlobs: ['mentions.{ts,html,scss}', 'mentions-utils.ts'],
+    requiredBasenames: ['mentions', 'mentions-utils'],
   },
   {
     name: 'tag-input',
@@ -147,6 +157,11 @@ export const COMPONENT_REGISTRY = [
       'select-value',
       'select.token',
     ],
+  },
+  {
+    name: 'native-select',
+    assetGlobs: ['native-select.{ts,html,scss}'],
+    requiredBasenames: ['native-select'],
   },
   {
     name: 'autocomplete',
@@ -235,6 +250,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['code-block'],
   },
   {
+    name: 'diff',
+    assetGlobs: ['diff.{ts,html,scss}', 'diff-utils.ts'],
+    requiredBasenames: ['diff', 'diff-utils'],
+  },
+  {
     name: 'citation',
     assetGlobs: ['citation.{ts,html,scss}'],
     requiredBasenames: ['citation'],
@@ -248,6 +268,11 @@ export const COMPONENT_REGISTRY = [
     name: 'markdown',
     assetGlobs: ['markdown.{ts,html,scss}', 'markdown-parse.ts'],
     requiredBasenames: ['markdown', 'markdown-parse'],
+  },
+  {
+    name: 'json-viewer',
+    assetGlobs: ['json-viewer.{ts,html,scss}', 'json-viewer-utils.ts'],
+    requiredBasenames: ['json-viewer', 'json-viewer-utils'],
   },
   {
     name: 'rich-text',
@@ -281,6 +306,7 @@ export const COMPONENT_REGISTRY = [
       'chart-export.ts',
       'chart-toolbar.{ts,html,scss}',
       'chart-sync.ts',
+      'chart-highlight.ts',
     ],
     requiredBasenames: [
       'core',
@@ -291,6 +317,7 @@ export const COMPONENT_REGISTRY = [
       'chart-export',
       'chart-toolbar',
       'chart-sync',
+      'chart-highlight',
     ],
   },
   {
@@ -375,6 +402,11 @@ export const COMPONENT_REGISTRY = [
     name: 'image',
     assetGlobs: ['image.{ts,html,scss}'],
     requiredBasenames: ['image'],
+  },
+  {
+    name: 'qr-code',
+    assetGlobs: ['qr-code.{ts,html,scss}', 'qr-encode.ts'],
+    requiredBasenames: ['qr-code', 'qr-encode'],
   },
   {
     name: 'image-compare',
@@ -670,6 +702,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['menubar'],
   },
   {
+    name: 'fab',
+    assetGlobs: ['fab.{ts,html,scss}', 'fab-action.scss', 'back-to-top.{ts,scss}'],
+    requiredBasenames: ['fab', 'back-to-top'],
+  },
+  {
     name: 'navigation-menu',
     assetGlobs: [
       'navigation-menu.{ts,html,scss}',
@@ -771,6 +808,11 @@ export const COMPONENT_REGISTRY = [
     name: 'empty-state',
     assetGlobs: ['empty-state.{ts,html,scss}'],
     requiredBasenames: ['empty-state'],
+  },
+  {
+    name: 'watermark',
+    assetGlobs: ['watermark.{ts,scss}'],
+    requiredBasenames: ['watermark'],
   },
   {
     name: 'snackbar',

@@ -1,0 +1,220 @@
+:host(.el-json-viewer) {
+  display: block;
+  min-width: 0;
+}
+
+.el-json-viewer {
+  &__tree {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0.25rem;
+    overflow-x: auto;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-md);
+    background: var(--el-color-surface-container-low);
+    color: var(--el-color-on-surface);
+    font-family: var(--el-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  &__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 1.75rem;
+    padding-block: 0.125rem;
+    padding-inline: calc(0.25rem + var(--el-json-viewer-level, 0) * 1.125rem)
+      0.25rem;
+    border-radius: var(--el-radius-xs);
+    cursor: default;
+
+    &:hover {
+      background: var(--el-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: -2px;
+    }
+
+    &--page {
+      color: var(--el-color-on-surface-variant);
+    }
+
+    &--expandable {
+      cursor: pointer;
+    }
+  }
+
+  &__head {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: 1.5rem;
+  }
+
+  &__toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-inline-end: 0.125rem;
+    color: var(--el-color-on-surface-variant);
+    transition: transform var(--el-duration-fast) var(--el-ease-standard);
+
+    &--open {
+      transform: rotate(90deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__key {
+    color: color-mix(
+      in oklab,
+      var(--el-color-info) 70%,
+      var(--el-color-on-surface)
+    );
+    white-space: pre;
+
+    &--index {
+      color: var(--el-color-on-surface-variant);
+    }
+  }
+
+  &__colon {
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__page {
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__value {
+    display: inline-flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 1.5rem;
+    padding-block-start: 0.125rem;
+    padding-inline-start: 0.25rem;
+  }
+
+  &__brace {
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__count {
+    color: var(--el-color-on-surface-variant);
+    font-family: var(--el-font-sans);
+    font-size: 0.75rem;
+  }
+
+  &__string {
+    color: color-mix(
+      in oklab,
+      var(--el-color-success) 85%,
+      var(--el-color-on-surface)
+    );
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 60ch;
+  }
+
+  &__scalar {
+    &--number {
+      color: color-mix(
+        in oklab,
+        var(--el-color-warning) 85%,
+        var(--el-color-on-surface)
+      );
+    }
+
+    &--boolean {
+      color: color-mix(
+        in oklab,
+        var(--el-color-info) 50%,
+        var(--el-color-error)
+      );
+    }
+
+    &--null,
+    &--undefined {
+      color: var(--el-color-on-surface-variant);
+      font-style: italic;
+    }
+  }
+
+  &__more {
+    padding: 0 0.375rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    color: var(--el-color-primary);
+    font-family: var(--el-font-sans);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-hover);
+    }
+  }
+
+  &__actions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 0.125rem;
+    margin-inline-start: 0.5rem;
+    opacity: 0;
+  }
+
+  &__row:hover &__actions,
+  &__row:focus-visible &__actions {
+    opacity: 1;
+  }
+
+  &__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--el-radius-xs);
+    background: transparent;
+    color: var(--el-color-on-surface-variant);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-hover);
+      color: var(--el-color-on-surface);
+    }
+  }
+
+  &__hint,
+  &__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (hover: none) {
+  .el-json-viewer__actions {
+    opacity: 1;
+  }
+}

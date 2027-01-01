@@ -175,6 +175,17 @@ export class ElTable implements ElTableContext {
   readonly selection = model<readonly string[]>([]);
   /** Every row in `selectionTotal` is selected, also those on other pages. */
   readonly allSelected = model(false);
+  /**
+   * Hovering or focusing a row sets `highlightedRow` to its id, and leaving
+   * clears it. Use it to point a chart at the row, or the other way round.
+   */
+  readonly highlightRows = input(false, { transform: booleanAttribute });
+  /**
+   * Id (from the `track` field) of the row drawn as highlighted, or null.
+   * Two-way with `[(highlightedRow)]`; set it from outside to mark a row,
+   * such as the one under a chart's crosshair.
+   */
+  readonly highlightedRow = model<string | null>(null);
   /** Active filters by column name. Two-way with `[(filters)]`. */
   readonly filters = model<ElTableFilters>({});
   /** Drag the edge of a header, or focus it and press the arrow keys, to change a column's width. */
@@ -191,6 +202,27 @@ export class ElTable implements ElTableContext {
     sort: this.sort(),
     filters: this.filters(),
   }));
+
+  protected onRowEnter(id: string): void {
+    if (this.highlightRows() && this.highlightedRow() !== id) {
+      this.highlightedRow.set(id);
+    }
+  }
+
+  protected onRowLeave(id: string): void {
+    if (this.highlightRows() && this.highlightedRow() === id) {
+      this.highlightedRow.set(null);
+    }
+  }
+
+  protected onRowFocusOut(event: FocusEvent, id: string): void {
+    const row = event.currentTarget as HTMLElement;
+    const next = event.relatedTarget;
+    if (next instanceof Node && row.contains(next)) {
+      return;
+    }
+    this.onRowLeave(id);
+  }
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly uid = ElTable.nextId++;

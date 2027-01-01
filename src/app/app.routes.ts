@@ -102,6 +102,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/input-doc').then((m) => m.InputDocPage),
       },
       {
+        path: 'components/inline-edit',
+        loadComponent: () =>
+          import('./docs/pages/inline-edit-doc').then((m) => m.InlineEditDocPage),
+      },
+      {
         path: 'components/input-group',
         loadComponent: () =>
           import('./docs/pages/input-group-doc').then((m) => m.InputGroupDocPage),
@@ -192,6 +197,18 @@ export const appRoutes: Route[] = [
           import('./docs/pages/select-doc').then((m) => m.SelectDocPage),
       },
       {
+        path: 'components/native-select',
+        loadComponent: () =>
+          import('./docs/pages/native-select-doc').then(
+            (m) => m.NativeSelectDocPage,
+          ),
+      },
+      {
+        path: 'components/mentions',
+        loadComponent: () =>
+          import('./docs/pages/mentions-doc').then((m) => m.MentionsDocPage),
+      },
+      {
         path: 'components/cascader',
         loadComponent: () =>
           import('./docs/pages/cascader-doc').then((m) => m.CascaderDocPage),
@@ -268,9 +285,19 @@ export const appRoutes: Route[] = [
           import('./docs/pages/avatar-doc').then((m) => m.AvatarDocPage),
       },
       {
+        path: 'components/diff',
+        loadComponent: () =>
+          import('./docs/pages/diff-doc').then((m) => m.DiffDocPage),
+      },
+      {
         path: 'components/code-block',
         loadComponent: () =>
           import('./docs/pages/code-block-doc').then((m) => m.CodeBlockDocPage),
+      },
+      {
+        path: 'components/json-viewer',
+        loadComponent: () =>
+          import('./docs/pages/json-viewer-doc').then((m) => m.JsonViewerDocPage),
       },
       {
         path: 'components/rich-text',
@@ -739,6 +766,11 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./docs/pages/kbd-doc').then((m) => m.KbdDocPage),
       },
       {
+        path: 'components/qr-code',
+        loadComponent: () =>
+          import('./docs/pages/qr-code-doc').then((m) => m.QrCodeDocPage),
+      },
+      {
         path: 'components/menu',
         loadComponent: () =>
           import('./docs/pages/menu-doc').then((m) => m.MenuDocPage),
@@ -747,6 +779,10 @@ export const appRoutes: Route[] = [
         path: 'components/menubar',
         loadComponent: () =>
           import('./docs/pages/menubar-doc').then((m) => m.MenubarDocPage),
+      },
+      {
+        path: 'components/fab',
+        loadComponent: () => import('./docs/pages/fab-doc').then((m) => m.FabDocPage),
       },
       {
         path: 'components/command',
@@ -807,6 +843,11 @@ export const appRoutes: Route[] = [
         path: 'components/empty-state',
         loadComponent: () =>
           import('./docs/pages/empty-state-doc').then((m) => m.EmptyStateDocPage),
+      },
+      {
+        path: 'components/watermark',
+        loadComponent: () =>
+          import('./docs/pages/watermark-doc').then((m) => m.WatermarkDocPage),
       },
       {
         path: 'components/segmented-button',

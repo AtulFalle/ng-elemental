@@ -163,6 +163,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'inline-edit',
+    kind: 'component',
+    title: 'Inline Edit',
+    description:
+      'Text that turns into an input when clicked, for renaming a title, a project or a list item in place. The text is a button named "Edit <label>"; Enter or Save keeps the change, Escape or Cancel drops it, and focus returns to the button. Blur saves by default (or cancels, or does nothing). A validate function keeps the editor open and announces its message. Display and editor templates replace the text and the default el-input.',
+    keywords: ['inline edit', 'edit in place', 'editable', 'rename', 'click to edit', 'title', 'inline'],
+    selectors: ['el-inline-edit'],
+    classNames: ['ElInlineEdit', 'ElInlineEditDisplay', 'ElInlineEditEditor'],
+    usage: `<el-inline-edit [(value)]="title" label="title" (saved)="rename($event)" />
+<el-inline-edit [(value)]="name" label="project name" [validate]="required" buttons />`,
+    registryDependencies: ['button', 'icon', 'input'],
+    npmDependencies: [],
+    docsPath: '/components/inline-edit',
+    category: 'components',
+  },
+  {
     name: 'input-group',
     kind: 'component',
     title: 'Input Group',
@@ -240,6 +256,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['field'],
     npmDependencies: [],
     docsPath: '/components/textarea',
+    category: 'components',
+  },
+  {
+    name: 'mentions',
+    kind: 'component',
+    title: 'Mentions',
+    description:
+      'Wraps a textarea or el-chat-input: typing @ (or any trigger) opens a suggestion list from options or a search function, inserts the pick as plain text, and keeps a list of mentioned ids.',
+    keywords: ['mentions', 'mention', 'at mention', 'tag people', 'hashtag', 'autocomplete', 'textarea', 'comment'],
+    selectors: ['el-mentions'],
+    classNames: ['ElMentions'],
+    usage: `<el-mentions [options]="people" [(mentions)]="mentionedIds">
+  <el-textarea [(value)]="comment" ariaLabel="Comment" />
+</el-mentions>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/mentions',
     category: 'components',
   },
   {
@@ -370,6 +403,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['icon'],
     npmDependencies: [],
     docsPath: '/components/select',
+    category: 'components',
+  },
+  {
+    name: 'native-select',
+    kind: 'component',
+    title: 'Native Select',
+    description:
+      'A real <select> styled like the other inputs, with our chevron, sizes, error and disabled states, option groups, el-field integration and forms support. Keyboard and screen reader behaviour are the browser\'s.',
+    keywords: ['native select', 'select', 'dropdown', 'html select', 'optgroup', 'form', 'mobile picker'],
+    selectors: ['el-native-select'],
+    classNames: ['ElNativeSelect'],
+    usage: `<el-native-select [options]="shipping" [(value)]="method" placeholder="Choose shipping" ariaLabel="Shipping" />`,
+    registryDependencies: ['icon', 'field'],
+    npmDependencies: [],
+    docsPath: '/components/native-select',
     category: 'components',
   },
   {
@@ -583,6 +631,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'diff',
+    kind: 'component',
+    title: 'Diff',
+    description:
+      'Shows what changed between two texts, or a unified diff from git: a line diff written from scratch (Myers) with word-level highlights inside changed lines, unified or split view, long unchanged runs folded and not rendered, + and − signs with screen reader labels, and the el-code-block highlighter for colours.',
+    keywords: ['diff', 'compare', 'changes', 'patch', 'unified diff', 'side by side', 'code review', 'git'],
+    selectors: ['el-diff'],
+    classNames: ['ElDiff'],
+    usage: '<el-diff [before]="oldConfig" [after]="newConfig" view="split" filename="settings.ts" />',
+    registryDependencies: ['code-block'],
+    npmDependencies: [],
+    docsPath: '/components/diff',
+    category: 'components',
+  },
+  {
     name: 'markdown',
     kind: 'component',
     title: 'Markdown',
@@ -595,6 +658,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['code-block', 'citation'],
     npmDependencies: [],
     docsPath: '/components/markdown',
+    category: 'components',
+  },
+  {
+    name: 'json-viewer',
+    kind: 'component',
+    title: 'JSON Viewer',
+    description:
+      'A folding tree of a JSON value, for API responses, tool output and settings: types in colour, nesting opened to expandDepth, long strings cut with a control to show the rest, and objects or arrays with more than pageSize children (100 by default) split into pages that render only when opened. Each row copies its value or its path ($.user.roles[0]) with a button or the C and P keys. Follows the ARIA tree pattern: one tab stop, arrow keys move and fold, Home, End and * for siblings.',
+    keywords: ['json', 'json viewer', 'tree', 'inspector', 'api response', 'object', 'payload', 'tool output', 'debug'],
+    selectors: ['el-json-viewer'],
+    classNames: ['ElJsonViewer'],
+    usage: '<el-json-viewer [value]="response()" rootLabel="response" [expandDepth]="2" />',
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/json-viewer',
     category: 'components',
   },
   {
@@ -707,10 +785,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Charts core',
     description:
-      'What every chart shares: scale.ts with the scale, tick, path, stack, time-axis and colour functions (chartColor reads --el-color-chart-1 to -8), el-chart-legend, el-chart-tooltip and el-chart-table, the table every chart writes its data into for screen readers. chart-export.ts saves any chart as an SVG (text as text, theme colours written in) or a PNG at 2x and copies its data as CSV, behind exportSvg(), exportPng() and copyData() on every chart; el-chart-toolbar is an optional toolbar with a download menu, copy data, the table view and zoom reset. Each chart lists it as a dependency, so it is copied once. Use it on its own to build a chart of yours.',
-    keywords: ['chart', 'charts', 'scale', 'ticks', 'legend', 'tooltip', 'data table', 'axis', 'svg path', 'data visualization', 'export', 'png', 'svg', 'csv', 'toolbar'],
-    selectors: ['el-chart-legend', 'el-chart-tooltip', 'el-chart-table', 'el-chart-toolbar'],
-    classNames: ['ElChartLegend', 'ElChartTooltip', 'ElChartTable', 'ElChartToolbar'],
+      'What every chart shares: scale.ts with the scale, tick, path, stack, time-axis and colour functions (chartColor reads --el-color-chart-1 to -8), el-chart-legend, el-chart-tooltip and el-chart-table, the table every chart writes its data into for screen readers. chart-export.ts saves any chart as an SVG (text as text, theme colours written in) or a PNG at 2x and copies its data as CSV, behind exportSvg(), exportPng() and copyData() on every chart; el-chart-toolbar is an optional toolbar with a download menu, copy data, the table view and zoom reset. Each chart lists it as a dependency, so it is copied once. chart-sync.ts holds the syncId groups (ElChartSync), and the elChartHighlight directive links a table row, list item or card to them: hovering or focusing it moves the crosshair of those charts, and it gets el-chart-highlight--active while a chart points at its row. Use it on its own to build a chart of yours.',
+    keywords: ['chart', 'charts', 'scale', 'ticks', 'legend', 'tooltip', 'data table', 'axis', 'svg path', 'data visualization', 'export', 'png', 'svg', 'csv', 'toolbar', 'synced charts', 'linked highlight'],
+    selectors: ['el-chart-legend', 'el-chart-tooltip', 'el-chart-table', 'el-chart-toolbar', '[elChartHighlight]'],
+    classNames: ['ElChartLegend', 'ElChartTooltip', 'ElChartTable', 'ElChartToolbar', 'ElChartSync', 'ElChartHighlight'],
     usage: `import { linearScale, niceTicks, linePath } from './ui/charts/core/scale';
 
 <el-chart-legend [items]="[{ label: 'Paid', color: 'var(--el-color-chart-1)' }]" />`,
@@ -965,6 +1043,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['icon'],
     npmDependencies: [],
     docsPath: '/components/image',
+    category: 'components',
+  },
+  {
+    name: 'qr-code',
+    kind: 'component',
+    title: 'QR Code',
+    description:
+      'A QR code drawn as one SVG path from a string, with an optional image in the middle. The encoder is included and has no dependencies: byte mode (UTF-8), versions 1 to 40 chosen by length, error correction L, M, Q or H (H by default when there is an image), Reed-Solomon and mask scoring. Dark modules use a colour role on a light tile, also in dark mode unless tone is theme. The SVG has role="img" and is named after the encoded text or a label.',
+    keywords: ['qr', 'qr code', 'barcode', '2d code', 'scan', 'share link', 'wifi', 'ticket', 'svg'],
+    selectors: ['el-qr-code'],
+    classNames: ['ElQrCode'],
+    usage: `<el-qr-code value="https://example.com/tickets/2049" />
+<el-qr-code [value]="shareUrl()" [size]="200" image="/logo.svg" label="Scan to open this page on your phone" />`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/qr-code',
     category: 'components',
   },
   {
@@ -1598,6 +1692,26 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'fab',
+    kind: 'component',
+    title: 'Floating Action Button',
+    description:
+      'A floating button for the main action of a screen, and el-back-to-top. With el-fab-action children the button is a menu button (aria-haspopup, arrow keys, Home, End, Escape, Tab and outside click close) whose actions open as a list with labels or a fan of icons on a quarter circle. Four corners, extended with a label, fixed or inside a positioned parent, clear of safe-area insets. el-back-to-top appears after a scroll distance and scrolls up, then moves focus. No movement under reduced motion.',
+    keywords: ['fab', 'floating action button', 'speed dial', 'fan', 'back to top', 'scroll to top', 'primary action'],
+    selectors: ['el-fab', 'el-fab-action', 'el-back-to-top'],
+    classNames: ['ElFab', 'ElFabAction', 'ElBackToTop'],
+    usage: `<el-fab label="New project" (action)="create()" />
+<el-fab label="Create">
+  <el-fab-action [icon]="fileIcon" label="New document" (selected)="newDoc()" />
+  <el-fab-action [icon]="folderIcon" label="New folder" (selected)="newFolder()" />
+</el-fab>
+<el-back-to-top [threshold]="600" [focusTarget]="pageTitle" />`,
+    registryDependencies: ['icon', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/fab',
+    category: 'components',
+  },
+  {
     name: 'menubar',
     kind: 'component',
     title: 'Menubar',
@@ -1794,6 +1908,24 @@ this.toast.show('Saved', { color: 'success' });`,
     registryDependencies: ['icon'],
     npmDependencies: [],
     docsPath: '/components/empty-state',
+    category: 'components',
+  },
+  {
+    name: 'watermark',
+    kind: 'component',
+    title: 'Watermark',
+    description:
+      'Tiles text or an image over the content it wraps, for confidential screens, drafts and screenshots that should carry a name. One or more lines of text, angle, gap, opacity, font size and a colour role; the text is drawn once on a canvas in --el-font-sans and repeated as a mask, so it follows dark mode. The layer ignores the pointer, is aria-hidden, prints with the page, and is put back if it is removed or its style is changed in devtools.',
+    keywords: ['watermark', 'confidential', 'draft', 'overlay', 'stamp', 'background', 'print', 'screenshot'],
+    selectors: ['el-watermark'],
+    classNames: ['ElWatermark'],
+    usage: `<el-watermark text="Confidential">
+  <app-pricing-review />
+</el-watermark>
+<el-watermark [text]="[user.name, user.email]" [angle]="-30" [opacity]="0.1">…</el-watermark>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/watermark',
     category: 'components',
   },
   {

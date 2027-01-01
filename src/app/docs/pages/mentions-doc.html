@@ -1,0 +1,186 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Mentions</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Wrap a textarea, <a routerLink="/docs/components/textarea">el-textarea</a> or
+      <a routerLink="/docs/components/chat">el-chat-input</a> in <code>el-mentions</code>, and typing
+      <kbd>&#64;</kbd> opens a list of people to mention. The pick goes in as plain text, and the ids
+      of everyone mentioned come out in <code>mentions</code>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-mentions-demo">
+      <el-label htmlFor="mentions-comment-preview">Comment</el-label>
+      <el-mentions [options]="options" [triggers]="['@', '#']" [(mentions)]="commentIds">
+        <el-textarea inputId="mentions-comment-preview" [(value)]="comment" rows="3" />
+      </el-mentions>
+      <p class="docs-page__section-lead">
+        Type <kbd>&#64;da</kbd> or <kbd>#20</kbd>. Mentioned ids: {{ commentIdsText() }}
+      </p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>It has no dependencies. Bring your own textarea or input.</p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      <code>el-mentions</code> attaches to the first <code>textarea</code> or text
+      <code>input</code> inside it. The field keeps its own value and form binding; a pick writes the
+      new text into the field and fires an <code>input</code> event, so <code>[(value)]</code>,
+      <code>ngModel</code> and forms see it.
+    </p>
+    <app-docs-snippet [code]="usageCode" />
+  </section>
+
+  <section>
+    <h2 id="search-and-format">Search a server, choose the inserted text</h2>
+    <p class="docs-page__section-lead">
+      Pass <code>search</code> to look people up as the user types; it can return a promise, and
+      answers to older queries are dropped. <code>format</code> decides what goes into the text: here
+      a Markdown-style link that keeps the id with the name. This example waits 300 ms before it
+      answers.
+    </p>
+    <app-docs-example [code]="searchCode">
+      <div class="docs-stack docs-mentions-demo">
+        <el-mentions [search]="searchPeople" [format]="markdownFormat">
+          <el-textarea [(value)]="note" ariaLabel="Release note" rows="3" placeholder="Type @so" />
+        </el-mentions>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="in-a-chat-input">In a chat input</h2>
+    <p class="docs-page__section-lead">
+      While the list is open, <kbd>Enter</kbd> picks a suggestion instead of sending the message.
+      With the list closed, <kbd>Enter</kbd> sends as usual.
+    </p>
+    <app-docs-example [code]="chatCode">
+      <div class="docs-stack docs-mentions-demo">
+        <el-mentions [options]="people" [(mentions)]="chatIds">
+          <el-chat-input (send)="send($event)" />
+        </el-mentions>
+        @if (lastSent()) {
+          <p class="docs-page__section-lead" role="status">{{ lastSent() }}</p>
+        }
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>mentionsChange</code> (<code>string[]</code>) is the change half of
+      <code>[(mentions)]</code>. <code>picked</code> (<code>{{ '{' }} option, trigger {{ '}' }}</code>)
+      fires each time an option is picked.
+    </p>
+    <h3>Helpers</h3>
+    <p>
+      <code>findMentionQuery(text, caret, triggers)</code>, <code>filterMentionOptions()</code> and
+      <code>insertMention()</code> are the pure functions the component uses, exported for tests
+      and custom fields.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The field gets <code>role="combobox"</code>, <code>aria-autocomplete="list"</code>,
+        <code>aria-controls</code> and <code>aria-expanded</code>. Focus stays in the field; the
+        highlighted suggestion is named by <code>aria-activedescendant</code>.
+      </li>
+      <li>
+        The list is <code>role="listbox"</code>, named by <code>listLabel</code>. A live region reads
+        the number of suggestions, or <code>emptyText</code>.
+      </li>
+      <li>
+        While an input method editor is composing text, the list stays closed. It opens when
+        composition ends.
+      </li>
+      <li>
+        The list fades in over 150 ms and does not move, so reduced motion needs no change.
+      </li>
+      <li>
+        The textarea shows the inserted text as plain text; it cannot colour mentions. Use
+        <code>mentions</code> or <code>format</code> to render them richly after sending.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>↓</kbd> / <kbd>↑</kbd></td>
+          <td>Next or previous suggestion. Wraps at the ends.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Tab</kbd></td>
+          <td>Inserts the highlighted suggestion and a space.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the list. The text stays as typed.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        List: <code>--el-color-surface</code>, <code>--el-color-outline-variant</code>,
+        <code>--el-radius-md</code>, <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Suggestions: <code>--el-color-on-surface</code>, <code>--el-color-on-surface-variant</code>,
+        <code>--el-color-surface-container-high</code> (highlighted),
+        <code>--el-color-disabled</code>
+      </li>
+    </ul>
+    <p>The full list is on <a routerLink="/docs/theming">Theming</a>.</p>
+  </section>
+</article>

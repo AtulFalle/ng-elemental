@@ -1,0 +1,48 @@
+@switch (state().kind) { @case ('code') {
+<svg
+  class="el-qr-code__svg"
+  role="img"
+  xmlns="http://www.w3.org/2000/svg"
+  shape-rendering="crispEdges"
+  [attr.aria-label]="name()"
+  [attr.viewBox]="'0 0 ' + extent() + ' ' + extent()"
+  [attr.width]="size()"
+  [attr.height]="size()"
+>
+  <rect
+    class="el-qr-code__tile"
+    [attr.width]="extent()"
+    [attr.height]="extent()"
+  />
+  <path class="el-qr-code__modules" [attr.d]="path()" />
+  @if (imageBox(); as box) {
+  <image
+    class="el-qr-code__image"
+    preserveAspectRatio="xMidYMid meet"
+    [attr.href]="image()"
+    [attr.x]="box.start + quiet() + 0.5"
+    [attr.y]="box.start + quiet() + 0.5"
+    [attr.width]="box.length - 1"
+    [attr.height]="box.length - 1"
+  />
+  }
+</svg>
+} @case ('too-long') {
+<div
+  class="el-qr-code__placeholder el-qr-code__placeholder--error"
+  role="img"
+  [attr.aria-label]="name()"
+  [style.width.px]="size()"
+>
+  <span aria-hidden="true">Too long for a QR code</span>
+</div>
+} @default {
+<div
+  class="el-qr-code__placeholder"
+  role="img"
+  [attr.aria-label]="name()"
+  [style.width.px]="size()"
+>
+  <span aria-hidden="true">No value</span>
+</div>
+} }

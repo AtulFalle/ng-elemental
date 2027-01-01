@@ -109,6 +109,11 @@ describe('add chart e2e', () => {
         'utf8',
       );
       expect(sync).toContain('export class ElChartSync');
+      const highlight = await readFile(
+        componentUiPath(tmp, 'charts/core', 'chart-highlight.ts'),
+        'utf8',
+      );
+      expect(highlight).toContain('export class ElChartHighlight');
 
       // Only what el-chart needs: the other charts are their own entries.
       for (const other of ['sparkline', 'donut', 'gauge']) {

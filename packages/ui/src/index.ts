@@ -66,6 +66,15 @@ export {
   type ElInputGroupControl,
 } from './lib/input/input';
 export {
+  ElInlineEdit,
+  ElInlineEditDisplay,
+  ElInlineEditEditor,
+  type ElInlineEditBlur,
+  type ElInlineEditDisplayContext,
+  type ElInlineEditEditorContext,
+  type ElInlineEditValidator,
+} from './lib/inline-edit/inline-edit';
+export {
   ElInputGroup,
   ElInputGroupAddon,
 } from './lib/input-group/input-group';
@@ -99,6 +108,17 @@ export {
   type ElTextareaSize,
   type ElTextareaError,
 } from './lib/textarea/textarea';
+export {
+  ElMentions,
+  filterMentionOptions,
+  findMentionQuery,
+  insertMention,
+  type ElMentionFormat,
+  type ElMentionOption,
+  type ElMentionPick,
+  type ElMentionQuery,
+  type ElMentionSearch,
+} from './lib/mentions/mentions';
 export {
   ElTagInput,
   splitTags,
@@ -185,6 +205,13 @@ export {
   type ElSelectValueContext,
   type ElSelectError,
 } from './lib/select/select';
+export {
+  ElNativeSelect,
+  groupNativeOptions,
+  type ElNativeSelectError,
+  type ElNativeSelectOption,
+  type ElNativeSelectSize,
+} from './lib/native-select/native-select';
 export {
   ElCalendar,
   ElCalendarDay,
@@ -325,6 +352,20 @@ export {
   type ElCodeToken,
 } from './lib/code-block/code-block';
 export {
+  ElDiff,
+  diffLines,
+  diffSequences,
+  parseUnifiedDiff,
+  wordRanges,
+  type ElDiffEdit,
+  type ElDiffEntry,
+  type ElDiffGap,
+  type ElDiffLine,
+  type ElDiffRange,
+  type ElDiffView,
+  type ElParsedPatch,
+} from './lib/diff/diff';
+export {
   ElMarkdown,
   parseInline,
   parseMarkdown,
@@ -337,6 +378,21 @@ export {
   type ElMarkdownListItem,
   type ElMarkdownParseOptions,
 } from './lib/markdown/markdown';
+export {
+  ElJsonViewer,
+  EL_JSON_VIEWER_COPIED_MS,
+  flattenJson,
+  formatJsonPath,
+  jsonCopyText,
+  jsonKind,
+  jsonSize,
+  type ElJsonCopyEvent,
+  type ElJsonCopyKind,
+  type ElJsonFlattenOptions,
+  type ElJsonKind,
+  type ElJsonPathSegment,
+  type ElJsonRow,
+} from './lib/json-viewer/json-viewer';
 export {
   ElRichText,
   docToHtml,
@@ -426,6 +482,7 @@ export {
 } from './lib/charts/core/chart-export';
 export { ElChartToolbar, type ElChartExportable } from './lib/charts/core/chart-toolbar';
 export { ElChartSync, type ElChartSyncState } from './lib/charts/core/chart-sync';
+export { chartSyncKey, ElChartHighlight } from './lib/charts/core/chart-highlight';
 export {
   ElSparkline,
   type ElSparklineFormat,
@@ -519,6 +576,26 @@ export {
   type ElImageRadius,
   type ElImageStatus,
 } from './lib/image/image';
+export {
+  ElQrCode,
+  EL_QR_IMAGE_SIZE_RANGE,
+  alignmentCentres,
+  byteCapacity,
+  encodeQr,
+  formatBits,
+  maskPenalty,
+  qrImageBox,
+  qrModulesPath,
+  qrVersionFor,
+  reedSolomon,
+  versionBits,
+  type ElQrCodeColor,
+  type ElQrCodeTone,
+  type ElQrEncodeOptions,
+  type ElQrErrorLevel,
+  type ElQrImageBox,
+  type ElQrMatrix,
+} from './lib/qr-code/qr-code';
 export {
   ElImageCompare,
   clampComparePosition,
@@ -779,6 +856,15 @@ export {
 } from './lib/menu/menu';
 export { ElMenubar, type ElMenubarSize } from './lib/menubar/menubar';
 export {
+  ElFab,
+  ElFabAction,
+  EL_FAB_FAN_RADIUS,
+  fabFanOffsets,
+  type ElFabLayout,
+  type ElFabPosition,
+} from './lib/fab/fab';
+export { ElBackToTop } from './lib/fab/back-to-top';
+export {
   ElCommand,
   ElCommandEmpty,
   ElCommandGroup,
@@ -832,6 +918,14 @@ export {
   ElEmptyState,
   type ElEmptyStateSize,
 } from './lib/empty-state/empty-state';
+export {
+  ElWatermark,
+  EL_WATERMARK_LINE_HEIGHT,
+  watermarkGap,
+  watermarkTile,
+  type ElWatermarkColor,
+  type ElWatermarkTile,
+} from './lib/watermark/watermark';
 export {
   ElSnackbar,
   type ElSnackbarColor,

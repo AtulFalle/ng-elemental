@@ -115,6 +115,11 @@
             "output": "registry/input"
           },
           {
+            "glob": "inline-edit.{ts,html,scss}",
+            "input": "packages/ui/src/lib/inline-edit",
+            "output": "registry/inline-edit"
+          },
+          {
             "glob": "input-group.{ts,html,scss}",
             "input": "packages/ui/src/lib/input-group",
             "output": "registry/input-group"
@@ -138,6 +143,16 @@
             "glob": "textarea.{ts,html,scss}",
             "input": "packages/ui/src/lib/textarea",
             "output": "registry/textarea"
+          },
+          {
+            "glob": "mentions.{ts,html,scss}",
+            "input": "packages/ui/src/lib/mentions",
+            "output": "registry/mentions"
+          },
+          {
+            "glob": "mentions-utils.ts",
+            "input": "packages/ui/src/lib/mentions",
+            "output": "registry/mentions"
           },
           {
             "glob": "tag-input.{ts,html,scss}",
@@ -203,6 +218,11 @@
             "glob": "select.token.ts",
             "input": "packages/ui/src/lib/select",
             "output": "registry/select"
+          },
+          {
+            "glob": "native-select.{ts,html,scss}",
+            "input": "packages/ui/src/lib/native-select",
+            "output": "registry/native-select"
           },
           {
             "glob": "autocomplete.{ts,html,scss}",
@@ -320,6 +340,16 @@
             "output": "registry/code-block"
           },
           {
+            "glob": "diff.{ts,html,scss}",
+            "input": "packages/ui/src/lib/diff",
+            "output": "registry/diff"
+          },
+          {
+            "glob": "diff-utils.ts",
+            "input": "packages/ui/src/lib/diff",
+            "output": "registry/diff"
+          },
+          {
             "glob": "citation.{ts,html,scss}",
             "input": "packages/ui/src/lib/citation",
             "output": "registry/citation"
@@ -338,6 +368,16 @@
             "glob": "markdown-parse.ts",
             "input": "packages/ui/src/lib/markdown",
             "output": "registry/markdown"
+          },
+          {
+            "glob": "json-viewer.{ts,html,scss}",
+            "input": "packages/ui/src/lib/json-viewer",
+            "output": "registry/json-viewer"
+          },
+          {
+            "glob": "json-viewer-utils.ts",
+            "input": "packages/ui/src/lib/json-viewer",
+            "output": "registry/json-viewer"
           },
           {
             "glob": "rich-text.{ts,html,scss}",
@@ -401,6 +441,11 @@
           },
           {
             "glob": "chart-sync.ts",
+            "input": "packages/ui/src/lib/charts/core",
+            "output": "registry/charts/core"
+          },
+          {
+            "glob": "chart-highlight.ts",
             "input": "packages/ui/src/lib/charts/core",
             "output": "registry/charts/core"
           },
@@ -503,6 +548,16 @@
             "glob": "image.{ts,html,scss}",
             "input": "packages/ui/src/lib/image",
             "output": "registry/image"
+          },
+          {
+            "glob": "qr-code.{ts,html,scss}",
+            "input": "packages/ui/src/lib/qr-code",
+            "output": "registry/qr-code"
+          },
+          {
+            "glob": "qr-encode.ts",
+            "input": "packages/ui/src/lib/qr-code",
+            "output": "registry/qr-code"
           },
           {
             "glob": "image-compare.{ts,html,scss}",
@@ -975,6 +1030,21 @@
             "output": "registry/menubar"
           },
           {
+            "glob": "fab.{ts,html,scss}",
+            "input": "packages/ui/src/lib/fab",
+            "output": "registry/fab"
+          },
+          {
+            "glob": "fab-action.scss",
+            "input": "packages/ui/src/lib/fab",
+            "output": "registry/fab"
+          },
+          {
+            "glob": "back-to-top.{ts,scss}",
+            "input": "packages/ui/src/lib/fab",
+            "output": "registry/fab"
+          },
+          {
             "glob": "navigation-menu.{ts,html,scss}",
             "input": "packages/ui/src/lib/navigation-menu",
             "output": "registry/navigation-menu"
@@ -1128,6 +1198,11 @@
             "glob": "empty-state.{ts,html,scss}",
             "input": "packages/ui/src/lib/empty-state",
             "output": "registry/empty-state"
+          },
+          {
+            "glob": "watermark.{ts,scss}",
+            "input": "packages/ui/src/lib/watermark",
+            "output": "registry/watermark"
           },
           {
             "glob": "snackbar.{ts,html,scss}",
