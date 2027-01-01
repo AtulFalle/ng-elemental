@@ -108,7 +108,11 @@ export const Default: Story = {
       'el-chat-marker time',
     ) as HTMLTimeElement;
     await expect(time).toHaveAttribute('datetime', '2026-12-03');
-    await expect(time).toHaveTextContent('Thursday 3 December');
+    // The label adds the year once 3 December 2026 is in a past year.
+    const pastYear = new Date().getFullYear() > 2026;
+    await expect(time).toHaveTextContent(
+      pastYear ? /Thursday,? 3 December 2026/ : /Thursday,? 3 December$/,
+    );
     await expect(
       canvasElement.querySelector('.el-chat-marker--status'),
     ).toHaveTextContent('Agent joined the conversation');
