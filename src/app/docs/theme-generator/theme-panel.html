@@ -111,11 +111,10 @@
                 }
               </div>
               <div class="docs-theme-panel__controls">
-                <el-input
-                  type="color"
-                  size="sm"
+                <el-color-picker
+                  swatchOnly
                   [value]="colorOf(token)"
-                  [ariaLabel]="token.label + ' swatch, ' + mode()"
+                  [ariaLabel]="token.label + ', ' + mode()"
                   (valueChange)="onPicker(token, $event)"
                 />
                 <div class="docs-theme-panel__hex">

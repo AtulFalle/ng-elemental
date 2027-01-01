@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { addComponents } from './add';
-import { addIcons } from './icons';
+import { addIcons, resolveIcons } from './icons';
 import {
   formatCatalogJson,
   formatCatalogList,
@@ -48,6 +48,10 @@ export async function run(argv: string[]): Promise<void> {
     const icons = flags.names.filter((name) => name.startsWith('icon/'));
     const components = flags.names.filter((name) => !name.startsWith('icon/'));
     if (components.length > 0) {
+      // Check mixed requests before writing any component files.
+      if (icons.length > 0) {
+        resolveIcons(icons);
+      }
       addComponents({
         cwd: process.cwd(),
         names: components,

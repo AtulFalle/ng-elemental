@@ -38,14 +38,41 @@
   @if (yTitle()) {
   <span class="el-chart__axis-title el-chart__axis-title--y">{{ yTitle() }}</span>
   }
-  <div class="el-chart__y-axis" aria-hidden="true">
-    @if (horizontal()) {
-    <div class="el-chart__y-sizer el-chart__y-sizer--categories">
-      @for (row of categoryLabels(); track $index) {
+  @if (buttons.sideButtons()) {
+  <div
+    class="el-chart__y-axis el-chart__y-axis--buttons"
+    role="group"
+    [attr.aria-label]="buttons.axisGroupLabel()"
+    (keydown)="buttons.onAxisKeydown($event)"
+  >
+    <div class="el-chart__y-sizer el-chart__y-sizer--categories" aria-hidden="true">
+      @for (row of axes.categoryLabels(); track $index) {
       <span>{{ row.label }}</span>
       }
     </div>
-    @for (row of categoryLabels(); track $index) {
+    @for (row of axes.categoryLabels(); track $index) {
+    <button
+      type="button"
+      class="el-chart__y-label el-chart__y-label--button"
+      [attr.data-el-chart-axis]="$index"
+      [attr.tabindex]="$index === buttons.axisTabStop() ? 0 : -1"
+      [style.top.%]="row.percent"
+      (focus)="buttons.axisFocus.set($index)"
+      (click)="buttons.onAxisLabelClick($index)"
+    >
+      <span class="el-chart__y-label-text">{{ row.label }}</span>
+    </button>
+    }
+  </div>
+  } @else {
+  <div class="el-chart__y-axis" aria-hidden="true">
+    @if (horizontal()) {
+    <div class="el-chart__y-sizer el-chart__y-sizer--categories">
+      @for (row of axes.categoryLabels(); track $index) {
+      <span>{{ row.label }}</span>
+      }
+    </div>
+    @for (row of axes.categoryLabels(); track $index) {
     <span
       class="el-chart__y-label el-chart__y-label--category"
       [style.top.%]="row.percent"
@@ -53,16 +80,17 @@
     >
     } } @else {
     <div class="el-chart__y-sizer">
-      @for (tick of leftTicks(); track tick.value) {
+      @for (tick of axes.leftTicks(); track tick.value) {
       <span>{{ tick.label }}</span>
       }
     </div>
-    @for (tick of leftTicks(); track tick.value) {
+    @for (tick of axes.leftTicks(); track tick.value) {
     <span class="el-chart__y-label" [style.top.%]="tick.percent"
       >{{ tick.label }}</span
     >
     } }
   </div>
+  }
   <div
     #plot
     class="el-chart__plot"
@@ -91,7 +119,7 @@
     >
       @if (gradients()) {
       <defs>
-        @for (mark of marks(); track mark.key) { @if (mark.type === 'area') {
+        @for (mark of drawn.all(); track mark.key) { @if (mark.type === 'area') {
         <linearGradient [attr.id]="gradientId(mark.si)" x1="0" y1="0" x2="0" y2="1">
           <stop
             offset="0"
@@ -104,7 +132,7 @@
         } }
       </defs>
       }
-      @if (grid()) { @for (tick of leftTicks(); track tick.value) { @if
+      @if (grid()) { @for (tick of axes.leftTicks(); track tick.value) { @if
       (horizontal()) {
       <line
         class="el-chart__grid"
@@ -168,7 +196,7 @@
       @if (horizontal()) {
       <line
         class="el-chart__baseline"
-        [class.el-chart__baseline--zero]="crossesZero()"
+        [class.el-chart__baseline--zero]="axes.crossesZero()"
         y1="0"
         [attr.y2]="height()"
         [attr.x1]="baseline()"
@@ -177,14 +205,14 @@
       } @else {
       <line
         class="el-chart__baseline"
-        [class.el-chart__baseline--zero]="crossesZero()"
+        [class.el-chart__baseline--zero]="axes.crossesZero()"
         x1="0"
         [attr.x2]="width()"
         [attr.y1]="baseline()"
         [attr.y2]="baseline()"
       />
       }
-      @for (mark of orderedMarks(); track mark.key) {
+      @for (mark of drawn.ordered(); track mark.key) {
       <g
         class="el-chart__series"
         [class.el-chart__series--dim]="emphasised() !== null && emphasised() !== mark.key"
@@ -333,8 +361,9 @@
         class="el-chart__note"
         [class.el-chart__note--below]="pin.below"
         [class.el-chart__note--flip]="pin.flip"
-        [style.inset-inline-start.%]="pin.percent"
+        [style.inset-inline-start]="pin.inset ?? pin.percent + '%'"
         [style.top.px]="pin.top"
+        [style.--el-chart-note-room]="pin.room === null ? null : pin.room + 'px'"
         (keydown)="notes.onNoteKeydown($event, pin.id)"
         (pointerdown)="$event.stopPropagation()"
         (pointermove)="$event.stopPropagation()"
@@ -501,14 +530,14 @@
     />
     }
   </div>
-  @if (rightTicks().length > 0) {
+  @if (axes.rightTicks().length > 0) {
   <div class="el-chart__y-axis el-chart__y-axis--right" aria-hidden="true">
     <div class="el-chart__y-sizer">
-      @for (tick of rightTicks(); track tick.value) {
+      @for (tick of axes.rightTicks(); track tick.value) {
       <span>{{ tick.label }}</span>
       }
     </div>
-    @for (tick of rightTicks(); track tick.value) {
+    @for (tick of axes.rightTicks(); track tick.value) {
     <span
       class="el-chart__y-label el-chart__y-label--right"
       [style.top.%]="tick.percent"
@@ -519,7 +548,7 @@
   } @if (y2Title() && dual()) {
   <span class="el-chart__axis-title el-chart__axis-title--y2">{{ y2Title() }}</span>
   }
-  @if (buttons.axisButtons()) {
+  @if (buttons.bottomButtons()) {
   <div
     #xAxis
     class="el-chart__x-axis el-chart__x-axis--buttons"
@@ -527,7 +556,7 @@
     [attr.aria-label]="buttons.axisGroupLabel()"
     (keydown)="buttons.onAxisKeydown($event)"
   >
-    @for (tick of xLabels(); track $index) {
+    @for (tick of axes.xLabels(); track $index) {
     <button
       type="button"
       class="el-chart__x-label el-chart__x-label--button"
@@ -544,7 +573,7 @@
   </div>
   } @else {
   <div #xAxis class="el-chart__x-axis" aria-hidden="true">
-    @for (tick of xLabels(); track $index) {
+    @for (tick of axes.xLabels(); track $index) {
     <span
       class="el-chart__x-label"
       [class.el-chart__x-label--hidden]="tick.hidden"

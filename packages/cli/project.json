@@ -495,6 +495,16 @@
             "output": "registry/charts/chart"
           },
           {
+            "glob": "chart-axes.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-marks.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
             "glob": "chart-keys.ts",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"

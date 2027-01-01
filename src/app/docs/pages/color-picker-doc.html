@@ -44,7 +44,8 @@
             <li>
               <p>
                 Copy these files into your project, next to the
-                <code>field</code> and <code>icon</code> folders.
+                <code>field</code>, <code>icon</code> and <code>popover</code> folders
+                (the panel uses <code>popover/popover-position.ts</code> to stay in view).
               </p>
               <app-code-block [code]="manualFilesCode" language="text" />
             </li>
@@ -64,6 +65,8 @@
       Bind a <code>string | null</code> signal to <code>value</code>. The
       button opens a panel with the area, the hue slider, hex and RGB fields
       and any <code>swatches</code>; Escape or a click outside closes it.
+      The panel opens below the button, or above it when there is no room,
+      and stays in view inside dialogs, sheets and scrolling lists.
     </p>
     <app-docs-snippet [code]="importSnippet" />
     <app-docs-snippet [code]="usageSnippet" />
@@ -144,9 +147,7 @@
       </form>
     </app-docs-example>
     <p class="docs-page__not-supported">
-      Not supported yet: the site's theme generator (the palette button in
-      the header) still uses the browser's own colour input; moving it onto
-      this picker is the next step. Named colours such as <code>blue</code> and <code>hsl()</code> are
+      Not supported yet: named colours such as <code>blue</code> and <code>hsl()</code> are
       not read.
     </p>
   </section>

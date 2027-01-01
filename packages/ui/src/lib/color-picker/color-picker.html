@@ -32,9 +32,12 @@
 
 @if (open()) {
   <div
+    #panel
     class="el-color-picker__panel"
     role="dialog"
     [id]="panelId"
+    [style.left.px]="panelLeft()"
+    [style.top.px]="panelTop()"
     [attr.aria-label]="name()"
     (keydown)="onPanelKeydown($event)"
   >
