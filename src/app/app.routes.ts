@@ -192,6 +192,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/select-doc').then((m) => m.SelectDocPage),
       },
       {
+        path: 'components/native-select',
+        loadComponent: () =>
+          import('./docs/pages/native-select-doc').then(
+            (m) => m.NativeSelectDocPage,
+          ),
+      },
+      {
         path: 'components/mentions',
         loadComponent: () =>
           import('./docs/pages/mentions-doc').then((m) => m.MentionsDocPage),

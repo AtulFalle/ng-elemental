@@ -197,6 +197,13 @@ export {
   type ElSelectError,
 } from './lib/select/select';
 export {
+  ElNativeSelect,
+  groupNativeOptions,
+  type ElNativeSelectError,
+  type ElNativeSelectOption,
+  type ElNativeSelectSize,
+} from './lib/native-select/native-select';
+export {
   ElCalendar,
   ElCalendarDay,
   type ElCalendarDayContext,

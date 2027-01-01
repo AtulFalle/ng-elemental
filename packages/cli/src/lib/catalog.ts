@@ -390,6 +390,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'native-select',
+    kind: 'component',
+    title: 'Native Select',
+    description:
+      'A real <select> styled like the other inputs, with our chevron, sizes, error and disabled states, option groups, el-field integration and forms support. Keyboard and screen reader behaviour are the browser\'s.',
+    keywords: ['native select', 'select', 'dropdown', 'html select', 'optgroup', 'form', 'mobile picker'],
+    selectors: ['el-native-select'],
+    classNames: ['ElNativeSelect'],
+    usage: `<el-native-select [options]="shipping" [(value)]="method" placeholder="Choose shipping" ariaLabel="Shipping" />`,
+    registryDependencies: ['icon', 'field'],
+    npmDependencies: [],
+    docsPath: '/components/native-select',
+    category: 'components',
+  },
+  {
     name: 'autocomplete',
     kind: 'component',
     title: 'Autocomplete',
