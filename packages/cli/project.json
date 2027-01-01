@@ -1175,6 +1175,11 @@
             "output": "registry/empty-state"
           },
           {
+            "glob": "watermark.{ts,scss}",
+            "input": "packages/ui/src/lib/watermark",
+            "output": "registry/watermark"
+          },
+          {
             "glob": "snackbar.{ts,html,scss}",
             "input": "packages/ui/src/lib/snackbar",
             "output": "registry/snackbar"

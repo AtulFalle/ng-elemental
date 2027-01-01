@@ -900,6 +900,14 @@ export {
   type ElEmptyStateSize,
 } from './lib/empty-state/empty-state';
 export {
+  ElWatermark,
+  EL_WATERMARK_LINE_HEIGHT,
+  watermarkGap,
+  watermarkTile,
+  type ElWatermarkColor,
+  type ElWatermarkTile,
+} from './lib/watermark/watermark';
+export {
   ElSnackbar,
   type ElSnackbarColor,
   type ElSnackbarPosition,

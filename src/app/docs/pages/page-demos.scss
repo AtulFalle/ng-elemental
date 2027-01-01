@@ -240,6 +240,36 @@
   white-space: nowrap;
 }
 
+.docs-watermark-demo {
+  width: 100%;
+
+  &__card {
+    display: grid;
+    gap: var(--el-space-3);
+    min-height: 14rem;
+    padding: var(--el-space-6);
+    font-size: 0.875rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  &__text {
+    margin: 0;
+    max-width: 36rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-3);
+    color: var(--el-color-on-surface-variant);
+  }
+}
+
 .docs-qr-code-demo {
   display: flex;
   flex-wrap: wrap;

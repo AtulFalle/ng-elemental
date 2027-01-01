@@ -157,6 +157,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Skeleton', path: '/docs/components/skeleton', group: 'Feedback' },
   { label: 'Snackbar', path: '/docs/components/snackbar', group: 'Feedback' },
   { label: 'Toast', path: '/docs/components/toast', group: 'Feedback' },
+  { label: 'Watermark', path: '/docs/components/watermark', group: 'Feedback' },
 
   { label: 'Icon', path: '/docs/components/icon', group: 'Utility' },
   { label: 'Infinite Scroll', path: '/docs/components/infinite-scroll', group: 'Utility' },
