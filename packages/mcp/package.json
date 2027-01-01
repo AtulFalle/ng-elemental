@@ -18,7 +18,7 @@
   "type": "module",
   "main": "./index.cjs",
   "bin": {
-    "ng-elemental-mcp": "./bin.cjs"
+    "ng-elemental-mcp": "bin.cjs"
   },
   "files": [
     "index.cjs",

@@ -127,10 +127,10 @@ jobs:
 
           [ "$CLI_NAME" = "@ng-elemental/cli" ]
           [ "$CLI_VER" = "$VERSION" ]
-          [ "$CLI_BIN" = "./bin.cjs" ]
+          [ "$CLI_BIN" = "bin.cjs" ]
           [ "$MCP_NAME" = "@ng-elemental/mcp" ]
           [ "$MCP_VER" = "$VERSION" ]
-          [ "$MCP_BIN" = "./bin.cjs" ]
+          [ "$MCP_BIN" = "bin.cjs" ]
           [ "$MCP_CLI_DEP" = "$VERSION" ]
 
           node dist/packages/cli/bin.cjs --help | grep -q "@ng-elemental/cli"
