@@ -9,7 +9,9 @@ import {
   inject,
   input,
   LOCALE_ID,
+  model,
   numberAttribute,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -19,7 +21,13 @@ import {
   exportChartSvg,
   type ElChartExportOptions,
 } from '../core/chart-export';
-import { ElChartLegend, type ElChartLegendItem } from '../core/chart-legend';
+import {
+  ElChartLegend,
+  isolateHiddenKey,
+  toggleHiddenKey,
+  type ElChartLegendChange,
+  type ElChartLegendItem,
+} from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
 import { ElChartTooltip, type ElChartTooltipRow } from '../core/chart-tooltip';
 import { chartColor, linearScale, niceTicks } from '../core/scale';
@@ -115,6 +123,24 @@ export class ElScatterChart {
   readonly sizeFormat = input<ElScatterFormat | null>(null);
   /** Shows the data table under the chart to everyone. It is always there for screen readers. */
   readonly showTable = input(false, { transform: booleanAttribute });
+  /**
+   * Labels of the series that are switched off. The legend's buttons change it,
+   * and the axes, the table and the announcements follow the points that are left.
+   */
+  readonly hiddenSeries = model<readonly string[]>([]);
+  /**
+   * Makes legend items buttons that switch their series on and off. Alt+click,
+   * a double-click or Alt+Enter shows that series alone, and a Show all button
+   * brings the rest back. Hovering or focusing an item dims the other points.
+   */
+  readonly legendToggle = input(true, { transform: booleanAttribute });
+  /** Most series listed in the legend; the rest go behind "+ N more", a popover with their buttons. */
+  readonly legendMax = input<number | undefined, unknown>(undefined, {
+    transform: (v: unknown) =>
+      v === undefined || v === null || v === '' ? undefined : numberAttribute(v),
+  });
+  /** A legend item was pressed: the series' label as `key`, and whether it is now hidden. */
+  readonly legendClick = output<ElChartLegendChange>();
 
   private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
@@ -135,7 +161,8 @@ export class ElScatterChart {
   protected readonly fy = computed(() => this.yFormat() ?? this.number());
   private readonly fs = computed(() => this.sizeFormat() ?? this.number());
 
-  private readonly clean = computed(() =>
+  /** Every series with its colour, kept by its place in `series` so hiding one recolours nothing. */
+  private readonly all = computed(() =>
     this.series().map((series, si) => ({
       label: series.label,
       color: series.color || chartColor(si),
@@ -144,6 +171,18 @@ export class ElScatterChart {
       ),
     })),
   );
+
+  /** The series that are drawn: every one not in `hiddenSeries`. */
+  private readonly clean = computed(() => {
+    const hidden = this.hiddenSeries();
+    return this.all().filter((s) => !hidden.includes(s.label));
+  });
+
+  /** True with more than one series, switched off or not, so names stay the same while toggling. */
+  private readonly several = computed(() => this.all().length > 1);
+
+  /** Label of the series on a hovered or focused legend item, whose points stay bright. */
+  protected readonly hoveredSeries = signal<string | null>(null);
 
   protected readonly hasSize = computed(() =>
     this.clean().some((s) => s.points.some((p) => Number.isFinite(p.size))),
@@ -297,8 +336,62 @@ export class ElScatterChart {
     return index === null ? null : (this.order()[index] ?? null);
   });
 
-  protected readonly legendItems = computed<ElChartLegendItem[]>(() =>
-    this.clean().map((s) => ({ label: s.label, color: s.color })),
+  protected readonly legendItems = computed<ElChartLegendItem[]>(() => {
+    const hidden = this.hiddenSeries();
+    return this.all().map((s) => ({
+      label: s.label,
+      color: s.color,
+      hidden: hidden.includes(s.label),
+    }));
+  });
+
+  /** True for a point whose series is not the one on a hovered legend item. */
+  protected dimmed(si: number): boolean {
+    const hovered = this.hoveredSeries();
+    return hovered !== null && this.clean()[si]?.label !== hovered;
+  }
+
+  protected onLegendToggle(index: number): void {
+    const s = this.all()[index];
+    if (!s) {
+      return;
+    }
+    const next = toggleHiddenKey(this.hiddenSeries(), s.label);
+    this.hiddenSeries.set(next);
+    this.active.set(null);
+    this.legendClick.emit({ key: s.label, hidden: next.includes(s.label) });
+  }
+
+  /** Shows only the series at `index`, or every series when it is already the only one shown. */
+  protected onLegendIsolate(index: number): void {
+    const s = this.all()[index];
+    if (s) {
+      this.hiddenSeries.set(
+        isolateHiddenKey(
+          this.all().map((each) => each.label),
+          this.hiddenSeries(),
+          s.label,
+        ),
+      );
+      this.active.set(null);
+    }
+  }
+
+  protected showAllSeries(): void {
+    this.hiddenSeries.set([]);
+    this.active.set(null);
+  }
+
+  protected onLegendHover(index: number | null): void {
+    const s = index === null ? null : this.all()[index];
+    this.hoveredSeries.set(s && !this.hiddenSeries().includes(s.label) ? s.label : null);
+  }
+
+  /** What the empty plot says: no data, or every series switched off in the legend. */
+  protected readonly emptyText = computed(() =>
+    this.all().some((s) => s.points.length) && !this.count()
+      ? 'Every series is switched off'
+      : 'No data',
   );
 
   protected readonly tooltipHeading = computed(() => {
@@ -317,7 +410,7 @@ export class ElScatterChart {
     }
     const color = active.color;
     const rows: ElChartTooltipRow[] = [];
-    if (active.point.label && this.clean().length > 1) {
+    if (active.point.label && this.several()) {
       rows.push({
         label: 'Series',
         value: this.clean()[active.si].label,
@@ -353,7 +446,7 @@ export class ElScatterChart {
   });
 
   protected readonly tableRows = computed(() => {
-    const several = this.clean().length > 1;
+    const several = this.several();
     const size = this.hasSize();
     return this.clean().flatMap((series) =>
       series.points.map((p, pi) => {
@@ -375,7 +468,7 @@ export class ElScatterChart {
   protected readonly summary = computed(() => {
     const count = this.count();
     if (!count) {
-      return 'No data.';
+      return `${this.emptyText()}.`;
     }
     const [x0, x1] = [this.extent().x0, this.extent().x1];
     const [y0, y1] = [this.extent().y0, this.extent().y1];
@@ -519,7 +612,7 @@ export class ElScatterChart {
     const p = this.order()[index];
     const series = this.clean()[p.si];
     const name = p.point.label
-      ? this.clean().length > 1
+      ? this.several()
         ? `${series.label}, ${p.point.label}`
         : p.point.label
       : series.label;

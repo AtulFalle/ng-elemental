@@ -1,0 +1,70 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.el-time-list {
+  &__list {
+    box-sizing: border-box;
+    max-block-size: var(--el-time-list-max-height, 15rem);
+    margin: 0;
+    padding: var(--el-space-1);
+    overflow-y: auto;
+    list-style: none;
+    border-radius: var(--el-radius-xs);
+    overscroll-behavior: contain;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: -2px;
+    }
+  }
+
+  &__option {
+    box-sizing: border-box;
+    min-block-size: 2.25rem;
+    padding: var(--el-space-2) var(--el-space-3);
+    border-radius: var(--el-radius-xs);
+    color: var(--el-color-on-surface);
+    font-family: var(--el-font-sans);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover:not([aria-disabled='true']) {
+      background: var(--el-color-hover);
+    }
+
+    &[aria-disabled='true'] {
+      color: var(--el-color-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  &__option--active {
+    background: var(--el-color-hover);
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: -2px;
+  }
+
+  &__option--selected {
+    background: var(--el-color-primary-container);
+    color: var(--el-color-on-primary-container);
+    font-weight: 600;
+
+    &:hover:not([aria-disabled='true']) {
+      background: var(--el-color-primary-container);
+    }
+  }
+}
+
+// A list that takes focus marks the active time only while it has focus.
+:host(.el-time-list--focusable) .el-time-list__list:not(:focus) .el-time-list__option--active {
+  outline: none;
+
+  &:not(.el-time-list__option--selected):not(:hover) {
+    background: transparent;
+  }
+}

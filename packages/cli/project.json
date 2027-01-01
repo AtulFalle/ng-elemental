@@ -340,6 +340,16 @@
             "output": "registry/markdown"
           },
           {
+            "glob": "rich-text.{ts,html,scss}",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-model.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
             "glob": "reasoning.{ts,html,scss}",
             "input": "packages/ui/src/lib/reasoning",
             "output": "registry/reasoning"
@@ -390,6 +400,11 @@
             "output": "registry/charts/core"
           },
           {
+            "glob": "chart-sync.ts",
+            "input": "packages/ui/src/lib/charts/core",
+            "output": "registry/charts/core"
+          },
+          {
             "glob": "chart.{ts,html,scss}",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
@@ -416,6 +431,11 @@
           },
           {
             "glob": "chart-brush.{ts,html,scss}",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-drill.{ts,html,scss}",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
           },
@@ -485,6 +505,11 @@
             "output": "registry/image"
           },
           {
+            "glob": "image-compare.{ts,html,scss}",
+            "input": "packages/ui/src/lib/image-compare",
+            "output": "registry/image-compare"
+          },
+          {
             "glob": "scroll-area.{ts,html,scss}",
             "input": "packages/ui/src/lib/scroll-area",
             "output": "registry/scroll-area"
@@ -540,6 +565,21 @@
             "output": "registry/list"
           },
           {
+            "glob": "item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/item",
+            "output": "registry/item"
+          },
+          {
+            "glob": "item-group.{ts,scss}",
+            "input": "packages/ui/src/lib/item",
+            "output": "registry/item"
+          },
+          {
+            "glob": "item.token.ts",
+            "input": "packages/ui/src/lib/item",
+            "output": "registry/item"
+          },
+          {
             "glob": "tree.{ts,html,scss}",
             "input": "packages/ui/src/lib/tree",
             "output": "registry/tree"
@@ -588,6 +628,11 @@
             "glob": "sortable-group.ts",
             "input": "packages/ui/src/lib/sortable-list",
             "output": "registry/sortable-list"
+          },
+          {
+            "glob": "transfer.{ts,html,scss}",
+            "input": "packages/ui/src/lib/transfer",
+            "output": "registry/transfer"
           },
           {
             "glob": "kanban.{ts,html,scss}",
@@ -840,6 +885,11 @@
             "output": "registry/breadcrumb"
           },
           {
+            "glob": "anchor.{ts,html,scss}",
+            "input": "packages/ui/src/lib/anchor",
+            "output": "registry/anchor"
+          },
+          {
             "glob": "tooltip.ts",
             "input": "packages/ui/src/lib/tooltip",
             "output": "registry/tooltip"
@@ -918,6 +968,31 @@
             "glob": "back-to-top.{ts,scss}",
             "input": "packages/ui/src/lib/fab",
             "output": "registry/fab"
+          },
+          {
+            "glob": "navigation-menu.{ts,html,scss}",
+            "input": "packages/ui/src/lib/navigation-menu",
+            "output": "registry/navigation-menu"
+          },
+          {
+            "glob": "navigation-menu-item.{ts,html,scss}",
+            "input": "packages/ui/src/lib/navigation-menu",
+            "output": "registry/navigation-menu"
+          },
+          {
+            "glob": "navigation-menu-group.{ts,html,scss}",
+            "input": "packages/ui/src/lib/navigation-menu",
+            "output": "registry/navigation-menu"
+          },
+          {
+            "glob": "navigation-menu-link.ts",
+            "input": "packages/ui/src/lib/navigation-menu",
+            "output": "registry/navigation-menu"
+          },
+          {
+            "glob": "navigation-menu.token.ts",
+            "input": "packages/ui/src/lib/navigation-menu",
+            "output": "registry/navigation-menu"
           },
           {
             "glob": "command.{ts,html,scss}",
@@ -1305,6 +1380,26 @@
             "output": "registry/datepicker"
           },
           {
+            "glob": "time.ts",
+            "input": "packages/ui/src/lib/time-picker",
+            "output": "registry/time-picker"
+          },
+          {
+            "glob": "time-list.{ts,html,scss}",
+            "input": "packages/ui/src/lib/time-picker",
+            "output": "registry/time-picker"
+          },
+          {
+            "glob": "time-picker.{ts,html,scss}",
+            "input": "packages/ui/src/lib/time-picker",
+            "output": "registry/time-picker"
+          },
+          {
+            "glob": "date-time-picker.{ts,html,scss}",
+            "input": "packages/ui/src/lib/time-picker",
+            "output": "registry/time-picker"
+          },
+          {
             "glob": "spotlight.ts",
             "input": "packages/ui/src/lib/spotlight",
             "output": "registry/spotlight"
@@ -1508,6 +1603,16 @@
             "glob": "dashboard.{ts,html,scss}",
             "input": "packages/ui/src/lib/block/dashboard",
             "output": "registry/block/dashboard"
+          },
+          {
+            "glob": "analytics-overview.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/analytics-overview",
+            "output": "registry/block/analytics-overview"
+          },
+          {
+            "glob": "report-chart-card.{ts,html,scss}",
+            "input": "packages/ui/src/lib/block/report-chart-card",
+            "output": "registry/block/report-chart-card"
           },
           {
             "glob": "sidebar-shell.{ts,html,scss}",

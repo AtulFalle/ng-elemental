@@ -8,6 +8,7 @@ import {
 } from '@storybook/angular-vite';
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 // Storybook loads the tokens globally; the vitest runner does not.
+// @ts-expect-error SCSS is handled by Vite, not TypeScript.
 import '../../styles/tokens.scss';
 import { provideElMotion } from '../motion/motion';
 import {

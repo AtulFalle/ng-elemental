@@ -132,6 +132,32 @@
   </section>
 
   <section>
+    <h2 id="legend">Switch slices on and off</h2>
+    <p class="docs-page__section-lead">
+      <code>legendToggle</code> turns each legend row into a button. A slice
+      that is switched off leaves the ring, and the total and every share are
+      worked out again from the slices that are left. Alt+click, a
+      double-click or Alt+Enter shows one slice alone; Show all brings the
+      rest back.
+    </p>
+    <app-docs-example [code]="legendCode">
+      <el-donut-chart
+        style="inline-size: 100%; max-inline-size: 26rem"
+        label="Payments by method, March"
+        totalLabel="payments"
+        [data]="paymentMethods"
+        legendToggle
+        [(hiddenSlices)]="hiddenSlices"
+      />
+    </app-docs-example>
+    <p class="docs-page__section-lead">
+      Hidden: {{ hiddenSlices().length ? hiddenSlices().join(', ') : 'none' }}.
+      It is off by default, so the legend stays a plain list where it is the
+      chart's text.
+    </p>
+  </section>
+
+  <section>
     <h2 id="centre">Your own centre</h2>
     <p class="docs-page__section-lead">
       <code>centreTemplate</code> replaces the total. Its context has the
@@ -196,6 +222,22 @@
     <h2 id="api">API</h2>
     <h3>el-donut-chart inputs</h3>
     <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <ul>
+      <li>
+        <code>legendClick</code> (<code>&#123; key, hidden &#125;</code>): with
+        <code>legendToggle</code>, a legend row was pressed. <code>key</code>
+        is the slice's label.
+      </li>
+      <li>
+        <code>hiddenSlicesChange</code>: the new list of hidden labels, for
+        <code>[(hiddenSlices)]</code>.
+      </li>
+      <li>
+        <code>activeIndexChange</code>: the slice that is pulled out, for
+        <code>[(activeIndex)]</code>.
+      </li>
+    </ul>
   </section>
 
   <section>
@@ -212,6 +254,13 @@
         keys move to the next or previous slice, Home and End to the first and
         last, Escape lets go. Each move is announced as label, value, share
         and position, for example "Card, 1,240, 62%. 1 of 4."
+      </li>
+      <li>
+        With <code>legendToggle</code>, each legend row is a button with
+        <code>aria-pressed</code>, the slice's name, value and share, or Off.
+        Focusing a row pulls its slice out. The buttons come after the ring in
+        the tab order, and the arrow keys on the ring step through the slices
+        that are shown.
       </li>
       <li>
         Outside labels and the leader lines are hidden from screen readers:

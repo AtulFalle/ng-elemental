@@ -156,17 +156,86 @@
     &--active {
       background: var(--el-color-surface-container);
     }
+
+    // A slice switched off: the marker is an outline and the name is struck through.
+    &--hidden {
+      color: var(--el-color-on-surface-variant);
+    }
+
+    &--action {
+      justify-items: start;
+    }
+  }
+
+  // With legendToggle the row is a button on the same columns as the list.
+  &__toggle {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    margin: calc(var(--el-space-1) * -1);
+    padding: var(--el-space-1);
+    border: 0;
+    border-radius: var(--el-radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 0;
+    }
+  }
+
+  &__show-all {
+    grid-column: 1 / -1;
+    margin: calc(var(--el-space-1) * -1);
+    padding: var(--el-space-1);
+    border: 0;
+    border-radius: var(--el-radius-sm);
+    background: none;
+    color: var(--el-color-primary);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-hover);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 0;
+    }
   }
 
   &__marker {
+    box-sizing: border-box;
     inline-size: 0.625rem;
     block-size: 0.625rem;
+    border: 0 solid transparent;
     border-radius: 2px;
     forced-color-adjust: none;
+
+    &--off {
+      border-width: var(--el-border-width-thick);
+      background: transparent;
+    }
   }
 
   &__name {
     overflow-wrap: anywhere;
+  }
+
+  &__item--hidden &__name {
+    text-decoration: line-through;
   }
 
   &__value,

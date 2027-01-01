@@ -1,0 +1,144 @@
+:host(.el-date-time-picker) {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  inline-size: 100%;
+  vertical-align: top;
+}
+
+.el-date-time-picker {
+  &__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--el-space-2);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    font-family: var(--el-font-sans);
+    font-size: 0.875rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      color: var(--el-color-disabled);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--el-color-outline);
+    }
+  }
+
+  &__value {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__value--placeholder {
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    color: var(--el-color-on-surface-variant);
+    pointer-events: none;
+  }
+
+  &__panel {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: calc(100% + var(--el-space-1));
+    inset-inline-start: 0;
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: calc(100vw - 2rem);
+    padding: var(--el-space-3);
+    gap: var(--el-space-3);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    box-shadow: var(--el-shadow-3);
+    transition:
+      opacity var(--el-duration-fast) var(--el-ease-standard),
+      translate var(--el-duration-fast) var(--el-ease-standard);
+
+    // 150 ms, short enough for reduced motion too; --el-motion-scale takes out the movement.
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(-0.25rem * var(--el-motion-scale, 1));
+    }
+
+    // Narrow screens: the times go under the calendar.
+    @media (width < 36rem) {
+      flex-direction: column;
+      inline-size: calc(100vw - 2rem);
+    }
+  }
+
+  &__calendar {
+    flex: none;
+    inline-size: 20.5rem;
+
+    @media (width < 36rem) {
+      inline-size: 100%;
+    }
+  }
+
+  &__times {
+    --el-time-list-max-height: 18rem;
+
+    flex: 0 0 7.5rem;
+    padding-inline-start: var(--el-space-3);
+    border-inline-start: var(--el-border-width) solid var(--el-color-outline-variant);
+
+    @media (width < 36rem) {
+      --el-time-list-max-height: 10rem;
+
+      flex-basis: auto;
+      padding-block-start: var(--el-space-3);
+      padding-inline-start: 0;
+      border-block-start: var(--el-border-width) solid var(--el-color-outline-variant);
+      border-inline-start: 0;
+    }
+  }
+}
+
+:host(.el-date-time-picker--sm) .el-date-time-picker__trigger {
+  min-block-size: 2rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+}
+
+:host(.el-date-time-picker--lg) .el-date-time-picker__trigger {
+  min-block-size: 3rem;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+}
+
+:host(.el-date-time-picker--readonly) .el-date-time-picker__trigger {
+  cursor: default;
+}
+
+:host(.el-date-time-picker--error) .el-date-time-picker__trigger {
+  border-color: var(--el-color-error);
+}

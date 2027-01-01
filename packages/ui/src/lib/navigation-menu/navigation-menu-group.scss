@@ -1,0 +1,26 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-2);
+  min-inline-size: 0;
+}
+
+.el-navigation-menu-group {
+  &__title {
+    margin: 0;
+    padding-inline: var(--el-space-3);
+    color: var(--el-color-on-surface-variant);
+    font-family: var(--el-font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  &__links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-1);
+  }
+}

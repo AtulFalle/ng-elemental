@@ -1,0 +1,273 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Rich Text</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A small editor for formatted text: paragraphs, bold, italic, bulleted and numbered lists, and
+      links. It is written from scratch on <code>contenteditable</code> with its own document model,
+      and its value is sanitised HTML or markdown. For plain text, use
+      <a routerLink="/docs/components/textarea">Textarea</a>; to show markdown, use
+      <a routerLink="/docs/components/markdown">Markdown</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-rich-text-demo">
+      <el-label id="notes-label-preview">Release notes</el-label>
+      <el-rich-text
+        [(value)]="notes"
+        ariaLabelledby="notes-label-preview"
+        placeholder="Write the release notes"
+      />
+      <p class="docs-page__section-lead">Value:</p>
+      <app-code-block [code]="notes()" language="html" />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>markdown</code>, whose parser reads markdown values and checks link URLs, and
+            <code>icon</code>. The CLI adds them.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the components it builds on.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <app-docs-snippet [code]="usageCode" />
+    <p>
+      The value only ever holds <code>&lt;p&gt;</code>, <code>&lt;ul&gt;</code>,
+      <code>&lt;ol&gt;</code>, <code>&lt;li&gt;</code>, <code>&lt;strong&gt;</code>,
+      <code>&lt;em&gt;</code> and <code>&lt;a href&gt;</code> with an <code>http</code>,
+      <code>https</code>, <code>mailto</code> or relative URL. HTML you pass in is read through the
+      same allowlist, so anything else is dropped or kept as plain text.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="markdown">Markdown</h2>
+    <p class="docs-page__section-lead">
+      With <code>format="markdown"</code> the value is markdown: blank lines between paragraphs,
+      <code>-</code> and <code>1.</code> lists, <code>**bold**</code>, <code>_italic_</code> and
+      <code>[text](url)</code>. Markdown in is read with the
+      <a routerLink="/docs/components/markdown">Markdown</a> parser; headings, quotes, code and
+      tables become plain paragraphs, since the editor has no blocks for them.
+    </p>
+    <app-docs-example [code]="markdownCode">
+      <div class="docs-stack docs-rich-text-demo">
+        <el-label id="comment-label-preview">Comment</el-label>
+        <el-rich-text
+          [(value)]="comment"
+          format="markdown"
+          ariaLabelledby="comment-label-preview"
+        />
+        <p class="docs-page__section-lead">Value:</p>
+        <app-code-block [code]="comment()" language="text" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="paste">Paste</h2>
+    <p class="docs-page__section-lead">
+      Pasting from a web page, a document or an email keeps paragraphs, lists, bold, italic and safe
+      links, including bold and italic set by <code>font-weight</code> and <code>font-style</code>,
+      as word processors write them. Scripts, styles, images, forms and every attribute but
+      <code>href</code> are dropped. Plain text pastes as one paragraph per line. Dropping text onto
+      the editor is turned off in this first version.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="undo-and-redo">Undo and redo</h2>
+    <p class="docs-page__section-lead">
+      The editor keeps its own history of up to 100 steps. Typing within 800 ms of the last keystroke
+      undoes as one step; each toolbar command, paste and Enter is a step of its own. Use the toolbar
+      buttons, <kbd>Ctrl</kbd>+<kbd>Z</kbd>, and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> or
+      <kbd>Ctrl</kbd>+<kbd>Y</kbd>. Setting <code>value</code> from outside clears the history.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-rich-text</code> is a signal forms <code>FormValueControl</code>, so
+      <code>[formField]</code>, <code>formControlName</code>, <code>[formControl]</code> and
+      <code>ngModel</code> bind to its <code>value</code> without a value accessor. It counts as
+      touched when focus leaves the editor and its toolbar. Press Post with the editor empty: focus
+      moves to it.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-rich-text-demo" novalidate (submit)="submitPost($event)">
+        <div class="docs-stack">
+          <el-label id="post-label-preview" required>Announcement</el-label>
+          <el-rich-text
+            [formField]="post.body"
+            ariaLabelledby="post-label-preview"
+            placeholder="What changed?"
+            [ariaDescribedby]="bodyError() ? 'post-error-preview' : ''"
+          />
+          @if (bodyError(); as message) {
+            <el-form-error id="post-error-preview">{{ message }}</el-form-error>
+          }
+        </div>
+        <div>
+          <el-button type="submit" size="sm">Post</el-button>
+        </div>
+        @if (posted()) {
+          <p class="docs-page__section-lead" role="status">{{ posted() }}</p>
+        }
+      </form>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> is the change half of <code>[(value)]</code>. <code>touch</code> fires
+      when focus leaves the editor and its toolbar.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the editor; signal forms call it from
+      <code>focusBoundControl()</code>. <code>run(command)</code> runs a toolbar command
+      (<code>'bold'</code>, <code>'italic'</code>, <code>'bullet'</code>, <code>'ordered'</code>,
+      <code>'link'</code>, <code>'clear'</code>, <code>'undo'</code>, <code>'redo'</code>) on the
+      current selection.
+    </p>
+    <h3>Helpers</h3>
+    <p>
+      <code>htmlToDoc</code> and <code>markdownToDoc</code> read a value into the document model, and
+      <code>docToHtml</code> and <code>docToMarkdown</code> write one, the same functions the editor
+      uses. HTML is read by the editor's own small reader into plain objects, never into page
+      elements, so nothing in it can run or load, and the helpers work on the server too.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The editor is <code>role="textbox"</code> with <code>aria-multiline="true"</code>. Name it
+        with <code>ariaLabelledby</code> or <code>ariaLabel</code>; <code>aria-placeholder</code>,
+        <code>aria-readonly</code>, <code>aria-disabled</code>, <code>aria-invalid</code> and
+        <code>aria-required</code> follow the inputs.
+      </li>
+      <li>
+        The toolbar is <code>role="toolbar"</code>, named by <code>toolbarLabel</code>, with one tab
+        stop. Every button has a label, its shortcut in <code>aria-keyshortcuts</code> and in its
+        tooltip, and Bold, Italic, the lists and Link have <code>aria-pressed</code>. Undo and Redo
+        stay focusable with <code>aria-disabled</code> when there is nothing to undo.
+      </li>
+      <li>
+        Clicking a toolbar button keeps focus and the selection in the editor. The link field opens
+        below the toolbar with focus in it; <kbd>Enter</kbd> applies, <kbd>Escape</kbd> returns to the
+        editor.
+      </li>
+      <li>
+        There is no animation. In right-to-left layouts the arrow keys in the toolbar swap.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>B</kbd>, <kbd>Ctrl</kbd>+<kbd>I</kbd></td>
+          <td>Bold, italic. At a caret, applies to the text typed next.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>7</kbd></td>
+          <td>Bulleted list, numbered list. Again to turn the items back into paragraphs.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>K</kbd></td>
+          <td>Opens the link field for the selection, or the link at the caret.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>\</kbd></td>
+          <td>Clears bold, italic and links from the selection.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>Z</kbd>; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd></td>
+          <td>Undo; redo.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd></td>
+          <td>New paragraph or list item. On an empty list item, ends the list.</td>
+        </tr>
+        <tr>
+          <td><kbd>Alt</kbd>+<kbd>F10</kbd></td>
+          <td>From the editor to the toolbar.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd> / <kbd>→</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>In the toolbar: previous, next, first or last button. <kbd>Escape</kbd> returns to the editor.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>On macOS, <kbd>⌘</kbd> works wherever <kbd>Ctrl</kbd> is listed.</p>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Editor height: <code>--el-rich-text-min-height</code> (8rem),
+        <code>--el-rich-text-max-height</code> (24rem, then it scrolls)
+      </li>
+      <li>
+        Frame and toolbar: <code>--el-color-surface</code>, <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>, <code>--el-color-outline-variant</code>,
+        <code>--el-color-primary</code>, <code>--el-color-surface-container</code>,
+        <code>--el-color-surface-container-high</code>, <code>--el-radius-xs</code>
+      </li>
+      <li>
+        Link field and read-only: <code>--el-color-surface-container-low</code>,
+        <code>--el-color-on-primary</code>
+      </li>
+      <li>Error and disabled: <code>--el-color-error</code>, <code>--el-color-disabled</code></li>
+    </ul>
+    <p>The full list is on <a routerLink="/docs/theming">Theming</a>.</p>
+  </section>
+</article>
