@@ -1,0 +1,265 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Navigation Menu</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Top-bar navigation whose items open panels of grouped links, for
+      marketing sites and large apps. It is site navigation, not an action
+      menu: for commands such as Copy or Delete, use
+      <a routerLink="/docs/components/menubar">Menubar</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-navigation-menu-demo">
+      <div class="docs-navigation-menu-demo__bar">
+        <span class="docs-navigation-menu-demo__brand">Northpeak</span>
+        <el-navigation-menu class="docs-navigation-menu-demo__menu" ariaLabel="Example">
+          <el-navigation-menu-item label="Products">
+            <el-navigation-menu-group heading="Track">
+              <a elNavigationMenuLink href="#shipments">
+                Shipments
+                <span elNavigationMenuDescription>Live position and ETA for every order</span>
+              </a>
+              <a elNavigationMenuLink href="#fleet">
+                Fleet
+                <span elNavigationMenuDescription>Vehicles, drivers and maintenance</span>
+              </a>
+            </el-navigation-menu-group>
+            <el-navigation-menu-group heading="Plan">
+              <a elNavigationMenuLink href="#routes">
+                Routes
+                <span elNavigationMenuDescription>Optimise stops across a day</span>
+              </a>
+              <a elNavigationMenuLink href="#warehouses">
+                Warehouses
+                <span elNavigationMenuDescription>Stock levels and dock slots</span>
+              </a>
+            </el-navigation-menu-group>
+          </el-navigation-menu-item>
+          <el-navigation-menu-item label="Solutions" [columns]="1">
+            <el-navigation-menu-group heading="By industry">
+              <a elNavigationMenuLink href="#retail">Retail</a>
+              <a elNavigationMenuLink href="#grocery">Grocery</a>
+              <a elNavigationMenuLink href="#pharmacy">Pharmacy</a>
+            </el-navigation-menu-group>
+          </el-navigation-menu-item>
+          <el-navigation-menu-item>
+            <a elNavigationMenuLink href="#pricing">Pricing</a>
+          </el-navigation-menu-item>
+        </el-navigation-menu>
+        <el-button>Start free</el-button>
+      </div>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Adds <code>icon</code> and <code>motion</code> too, which it
+            imports.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, next to the
+                <code>icon</code> and <code>motion</code> folders.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      An item with a <code>label</code> is a button that opens the content
+      inside it. An item without one holds a link. Links are your own
+      <code>&lt;a&gt;</code> elements with <code>elNavigationMenuLink</code>,
+      so <code>href</code>, <code>routerLink</code> and
+      <code>routerLinkActive</code> work as usual; the menu colours a link with
+      <code>aria-current="page"</code>.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="hover-and-keyboard">Hover and keyboard</h2>
+    <p class="docs-page__section-lead">
+      Resting the pointer on a button for {{ openDelay }} ms opens its panel.
+      A pointer that only passes over another button on its way down to the
+      panel does not switch panels, and a panel opened by hover closes
+      {{ closeDelay }} ms after the pointer leaves the menu. A panel opened by
+      click or keyboard stays open until a click outside, Escape, or focus
+      leaving the menu. While one panel is open, the background behind it
+      takes the size of the next one as you move between buttons.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="narrow-screens">Narrow screens</h2>
+    <p class="docs-page__section-lead">
+      When its items no longer fit on one row, or below
+      <code>collapseAt</code> pixels of its own width, the menu becomes a
+      disclosure list: the buttons stack, and a panel opens
+      in place under its button and pushes the next items down. Put it in a
+      drawer or a sheet for a phone header.
+    </p>
+    <app-docs-example [code]="narrowCode">
+      <div class="docs-navigation-menu-demo docs-navigation-menu-demo--narrow">
+        <el-navigation-menu ariaLabel="Example, narrow" [collapseAt]="400">
+          <el-navigation-menu-item label="Products">
+            <el-navigation-menu-group heading="Track">
+              <a elNavigationMenuLink href="#shipments">
+                Shipments
+                <span elNavigationMenuDescription>Live position and ETA for every order</span>
+              </a>
+              <a elNavigationMenuLink href="#fleet">
+                Fleet
+                <span elNavigationMenuDescription>Vehicles, drivers and maintenance</span>
+              </a>
+            </el-navigation-menu-group>
+            <el-navigation-menu-group heading="Plan">
+              <a elNavigationMenuLink href="#routes">
+                Routes
+                <span elNavigationMenuDescription>Optimise stops across a day</span>
+              </a>
+              <a elNavigationMenuLink href="#warehouses">
+                Warehouses
+                <span elNavigationMenuDescription>Stock levels and dock slots</span>
+              </a>
+            </el-navigation-menu-group>
+          </el-navigation-menu-item>
+          <el-navigation-menu-item label="Solutions" [columns]="1">
+            <el-navigation-menu-group heading="By industry">
+              <a elNavigationMenuLink href="#retail">Retail</a>
+              <a elNavigationMenuLink href="#grocery">Grocery</a>
+              <a elNavigationMenuLink href="#pharmacy">Pharmacy</a>
+            </el-navigation-menu-group>
+          </el-navigation-menu-item>
+          <el-navigation-menu-item>
+            <a elNavigationMenuLink href="#pricing">Pricing</a>
+          </el-navigation-menu-item>
+        </el-navigation-menu>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-navigation-menu inputs</h3>
+    <app-props-table [props]="menuProps" />
+    <h3>el-navigation-menu-item inputs</h3>
+    <app-props-table [props]="itemProps" />
+    <h3>el-navigation-menu-group inputs</h3>
+    <app-props-table [props]="groupProps" />
+    <h3>Directives</h3>
+    <p>
+      <code>a[elNavigationMenuLink]</code> styles a link in the bar or in a
+      panel. <code>[elNavigationMenuDescription]</code> on an element inside
+      it adds the line under the link text.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>close()</code> on the menu closes the open panel, for example
+      after navigating. <code>focus()</code> on an item focuses its button.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        It follows the disclosure navigation pattern, not the menu pattern:
+        a <code>nav</code> landmark, a list of items, buttons with
+        <code>aria-expanded</code> and <code>aria-controls</code>, and panels
+        that come right after their button in the tab order. There is no
+        <code>role="menu"</code>, so screen readers keep their usual link
+        navigation.
+      </li>
+      <li>
+        A closed panel is <code>hidden</code>, so its links are not in the
+        tab order. Each group with a heading is a <code>group</code> named by
+        it.
+      </li>
+      <li>
+        Hover is for the mouse only; touch opens with a tap. Hover does not
+        open panels in the narrow layout.
+      </li>
+      <li>
+        Under reduced motion the background changes size at once, and the
+        panel and chevron change without animating.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td>
+          <td>Moves through the buttons, top-level links and the links of an open panel.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+          <td>On a button, opens or closes its panel. On a link, follows it.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the open panel and returns focus to its button.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Panel: <code>--el-color-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-radius-md</code>,
+        <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Buttons and links: <code>--el-color-on-surface</code>,
+        <code>--el-color-hover</code>,
+        <code>--el-color-on-surface-variant</code> for headings and
+        descriptions, <code>--el-color-primary</code> for the current page and
+        focus
+      </li>
+      <li>
+        Motion: <code>--el-duration-normal</code> for the size change,
+        <code>--el-duration-fast</code> for the fade, both times
+        <code>--el-motion-scale</code>
+      </li>
+      <li>Text: <code>--el-font-sans</code></li>
+    </ul>
+  </section>
+</article>

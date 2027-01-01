@@ -1,0 +1,6 @@
+// The card is a page part, not a page: show it at the width of a dashboard column.
+.docs-report-card-preview {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: var(--el-space-6) var(--el-space-4);
+}

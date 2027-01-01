@@ -613,6 +613,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'rich-text',
+    kind: 'component',
+    title: 'Rich Text',
+    description:
+      'A small rich text editor written from scratch on contenteditable with its own document model: paragraphs, bold, italic, bulleted and numbered lists and links, a toolbar with arrow-key navigation and shortcuts, undo and redo, and paste that keeps only that formatting. value is sanitised HTML or markdown.',
+    keywords: ['rich text', 'editor', 'wysiwyg', 'contenteditable', 'markdown', 'html', 'formatting', 'toolbar', 'form'],
+    selectors: ['el-rich-text'],
+    classNames: ['ElRichText'],
+    usage: '<el-rich-text [(value)]="notes" ariaLabel="Release notes" placeholder="Write the release notes" />',
+    registryDependencies: ['markdown', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/rich-text',
+    category: 'components',
+  },
+  {
     name: 'citation',
     kind: 'component',
     title: 'Citation',
@@ -724,10 +739,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Chart',
     description:
-      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side, stacked, or stacked to 100% (stacked="expand", percent axis); a time axis with round dates; stays smooth with 1,000 points. Bars run up or sideways (orientation="horizontal", wrapping long category names), go below an emphasised zero line, take barRadius for rounded outer ends, valueLabels inside or outside (stack totals outside) and activeIndex to dim all but one row. Each series can set its own type (bars with a line), and a series with axis set to right gets a second y axis with y2Min, y2Max and y2Format; axis titles (xTitle, yTitle, y2Title), yTicks and yScale="log". Pressing a legend item (aria-pressed) switches its series off (hiddenSeries, a model, with legendClick) and the axes rescale; hovering a series or legend item dims the others; pointClick on click, tap or Enter; Up and Down pick a series with the keyboard. references draws target lines, bands between two values (behind the series) and event markers at a category or date, in colour roles, dashed or solid, listed in the data table and the description. range (a model: dates on a time axis, row indexes on categories) sets the part of the x axis on screen, for a 7, 30 or 90 day select; zoom adds zoom out, zoom in and reset controls above the plot, the + and - keys, Ctrl or Cmd with the wheel, pinch, drag to pan and double-click to reset; el-chart-brush is an overview under the chart whose window, with two slider thumbs, shares range. Bars grow, lines draw and areas fill in once, the first time the chart scrolls into view, and after that new data moves the marks and axes from the old values to the new ones, starting from where they are if data changes mid-way (animate, off under reduced motion); tooltipIndicator (square, dot, line, dashed), tooltipHideLabel, tooltipHideIndicator and tooltipTemplate for custom tooltip content. Lines and areas take curve (linear, monotone without overshoot, step, step-before, step-after), dots (hover, all, last, none), pointLabels that leave out labels that would overlap, fill (solid, gradient, none) and gaps (gap or connect). Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8.',
-    keywords: ['chart', 'charts', 'graph', 'bar chart', 'horizontal bar chart', 'line chart', 'area chart', 'stacked bar', '100% stacked', 'combo chart', 'dual axis', 'log scale', 'reference line', 'target line', 'event marker', 'zoom', 'pan', 'brush', 'time range', 'chart animation', 'custom tooltip', 'smooth line', 'step chart', 'time series', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
-    selectors: ['el-chart', 'el-chart-brush'],
-    classNames: ['ElChart', 'ElChartBrush'],
+      'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side, stacked, or stacked to 100% (stacked="expand", percent axis); a time axis with round dates; stays smooth with 1,000 points. Bars run up or sideways (orientation="horizontal", wrapping long category names), go below an emphasised zero line, take barRadius for rounded outer ends, valueLabels inside or outside (stack totals outside) and activeIndex to dim all but one row. Each series can set its own type (bars with a line), and a series with axis set to right gets a second y axis with y2Min, y2Max and y2Format; axis titles (xTitle, yTitle, y2Title), yTicks and yScale="log". Pressing a legend item (aria-pressed) switches its series off (hiddenSeries, a model, with legendClick) and the axes rescale; hovering a series or legend item dims the others; pointClick on click, tap or Enter; Up and Down pick a series with the keyboard. references draws target lines, bands between two values (behind the series) and event markers at a category or date, in colour roles, dashed or solid, listed in the data table and the description. range (a model: dates on a time axis, row indexes on categories) sets the part of the x axis on screen, for a 7, 30 or 90 day select; zoom adds zoom out, zoom in and reset controls above the plot, the + and - keys, Ctrl or Cmd with the wheel, pinch, drag to pan and double-click to reset; el-chart-brush is an overview under the chart whose window, with two slider thumbs, shares range. drillable makes a click or Enter on a category emit drillDown; el-chart-drill keeps the path of opened categories as an el-breadcrumb that goes back up, moves focus to the new level and back to the category it came from, and zooms in or out between levels (at once under reduced motion). annotations pins numbered notes to points or dates; a pin opens the note, annotationsEditable adds Edit and Delete (annotationEdit, annotationDelete), and the notes are listed in the data table and the description. axisLabelButtons makes the category labels pressable, one tab stop with the arrow keys between them, emitting axisLabelClick. Charts with the same syncId share the crosshair, tooltip and zoomed range (ElChartSync in charts/core), and only the chart with keyboard focus announces its values. Bars grow, lines draw and areas fill in once, the first time the chart scrolls into view, and after that new data moves the marks and axes from the old values to the new ones, starting from where they are if data changes mid-way (animate, off under reduced motion); tooltipIndicator (square, dot, line, dashed), tooltipHideLabel, tooltipHideIndicator and tooltipTemplate for custom tooltip content. Lines and areas take curve (linear, monotone without overshoot, step, step-before, step-after), dots (hover, all, last, none), pointLabels that leave out labels that would overlap, fill (solid, gradient, none) and gaps (gap or connect). Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8.',
+    keywords: ['chart', 'charts', 'graph', 'bar chart', 'horizontal bar chart', 'line chart', 'area chart', 'stacked bar', '100% stacked', 'combo chart', 'dual axis', 'log scale', 'reference line', 'target line', 'event marker', 'zoom', 'pan', 'brush', 'time range', 'drill down', 'drill-down', 'breadcrumb', 'annotation', 'chart notes', 'clickable axis labels', 'synced charts', 'shared crosshair', 'chart animation', 'custom tooltip', 'smooth line', 'step chart', 'time series', 'axis', 'tooltip', 'legend', 'dashboard', 'data visualization', 'svg'],
+    selectors: ['el-chart', 'el-chart-brush', 'el-chart-drill'],
+    classNames: ['ElChart', 'ElChartBrush', 'ElChartDrill'],
     usage: `<el-chart
   label="Invoices paid per month"
   [data]="months"
@@ -735,7 +750,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
   xKey="month"
   xLabel="Month"
 />`,
-    registryDependencies: ['charts/core', 'motion'],
+    registryDependencies: ['charts/core', 'motion', 'breadcrumb'],
     npmDependencies: [],
     docsPath: '/charts/chart',
     category: 'charts',
@@ -968,6 +983,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'image-compare',
+    kind: 'component',
+    title: 'Image Compare',
+    description:
+      'Two images on top of each other with a draggable divider, for before and after edits, redesigns or restorations. Horizontal (before on the inline-start side) or vertical (before on top). The divider is a labelled slider: drag it or press anywhere on the picture, or use the arrow keys, Page Up and Page Down, Home and End. Position is a two-way model in percent; right to left pages put before on the right.',
+    keywords: ['image compare', 'before after', 'comparison slider', 'compare', 'divider', 'photo edit', 'juxtapose'],
+    selectors: ['el-image-compare'],
+    classNames: ['ElImageCompare'],
+    usage: '<el-image-compare before="/photos/raw.jpg" after="/photos/graded.jpg" beforeAlt="Unedited photo of the harbour" afterAlt="Colour graded photo of the harbour" ratio="16 / 9" />',
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/image-compare',
+    category: 'components',
+  },
+  {
     name: 'scroll-area',
     kind: 'component',
     title: 'Scroll Area',
@@ -1038,6 +1068,28 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'item',
+    kind: 'component',
+    title: 'Item',
+    description:
+      'One row with media (icon, avatar or image), a title, a description and trailing actions: the building block of settings lists, pickers and search results. Variants plain, outline and muted; sizes sm and md. Put the title on an <a> or a <button> and the whole row clicks it, while buttons in elItemActions stay separately reachable and named. el-item-group makes a list with lines between the rows.',
+    keywords: ['item', 'row', 'list row', 'settings row', 'media object', 'search result', 'picker row', 'list item'],
+    selectors: ['el-item', 'el-item-group', '[elItemMedia]', '[elItemTitle]', '[elItemDescription]', '[elItemActions]'],
+    classNames: ['ElItem', 'ElItemGroup', 'ElItemMedia', 'ElItemTitle', 'ElItemDescription', 'ElItemActions'],
+    usage: `<el-item-group>
+  <el-item>
+    <el-icon elItemMedia [icon]="keyIcon" />
+    <span elItemTitle>Two-factor sign-in</span>
+    <span elItemDescription>Authenticator app added 3 Dec</span>
+    <div elItemActions><el-button variant="outline" size="sm">Manage</el-button></div>
+  </el-item>
+</el-item-group>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/item',
+    category: 'components',
+  },
+  {
     name: 'tree',
     kind: 'component',
     title: 'Tree',
@@ -1072,6 +1124,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: [],
     npmDependencies: [],
     docsPath: '/components/sortable-list',
+    category: 'components',
+  },
+  {
+    name: 'transfer',
+    kind: 'component',
+    title: 'Transfer',
+    description:
+      'Two lists with checkboxes and move buttons named by count ("Move 3 to Selected"), search per list, and optional keyboard and pointer reorder of the target. The value is the target ids, in order.',
+    keywords: ['transfer', 'transfer list', 'dual list', 'shuttle', 'pick list', 'columns', 'move items', 'form'],
+    selectors: ['el-transfer'],
+    classNames: ['ElTransfer'],
+    usage: `<el-transfer [items]="columns" [(value)]="shown" targetTitle="Shown columns" reorderable />`,
+    registryDependencies: ['button', 'checkbox', 'icon', 'sortable-list'],
+    npmDependencies: [],
+    docsPath: '/components/transfer',
     category: 'components',
   },
   {
@@ -1338,6 +1405,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'anchor',
+    kind: 'component',
+    title: 'Anchor',
+    description:
+      'A table of contents that follows the scroll, for long pages and settings screens. Takes items, or reads headings (h2, h3 by default) from a container and gives them ids from their text. The link of the section in view has aria-current="location"; tracking uses IntersectionObserver in the browser only. A click scrolls smoothly (at once under reduced motion) to below an offset for sticky headers, focuses the section and updates the hash. Works with the page or a scrolling element.',
+    keywords: ['anchor', 'table of contents', 'toc', 'scroll spy', 'scrollspy', 'on this page', 'sections', 'navigation'],
+    selectors: ['el-anchor'],
+    classNames: ['ElAnchor'],
+    usage: `<el-anchor [container]="article" [offset]="64" />
+<el-anchor [items]="sections" ariaLabel="Settings sections" />`,
+    registryDependencies: ['motion'],
+    npmDependencies: [],
+    docsPath: '/components/anchor',
+    category: 'components',
+  },
+  {
     name: 'breadcrumb',
     kind: 'component',
     title: 'Breadcrumb',
@@ -1509,6 +1592,29 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['menu', 'icon', 'button'],
     npmDependencies: [],
     docsPath: '/components/menubar',
+    category: 'components',
+  },
+  {
+    name: 'navigation-menu',
+    kind: 'component',
+    title: 'Navigation Menu',
+    description:
+      'Top-bar navigation for marketing sites and large apps: items are links, or buttons that open a flyout panel of titled groups of links with a line of description each. Disclosure navigation pattern, not a menu role: Tab moves through buttons and links, Enter or Space opens, Escape closes and returns focus. One panel open at a time; hover opens after openDelay (150 ms) and passing over another button on the way to the panel does not switch. The panel background animates between panel sizes (none under reduced motion). When the items no longer fit on one row, or below collapseAt pixels of its own width, they stack and panels open in place.',
+    keywords: ['navigation menu', 'mega menu', 'flyout', 'top bar', 'header navigation', 'nav', 'site navigation', 'disclosure', 'dropdown navigation'],
+    selectors: ['el-navigation-menu', 'el-navigation-menu-item', 'el-navigation-menu-group', '[elNavigationMenuLink]', '[elNavigationMenuDescription]'],
+    classNames: ['ElNavigationMenu', 'ElNavigationMenuItem', 'ElNavigationMenuGroup', 'ElNavigationMenuLink', 'ElNavigationMenuDescription'],
+    usage: `<el-navigation-menu ariaLabel="Main">
+  <el-navigation-menu-item label="Products">
+    <el-navigation-menu-group heading="Track">
+      <a elNavigationMenuLink href="/shipments">Shipments
+        <span elNavigationMenuDescription>Live position and ETA for every order</span></a>
+    </el-navigation-menu-group>
+  </el-navigation-menu-item>
+  <el-navigation-menu-item><a elNavigationMenuLink href="/pricing">Pricing</a></el-navigation-menu-item>
+</el-navigation-menu>`,
+    registryDependencies: ['icon', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/navigation-menu',
     category: 'components',
   },
   {
@@ -1854,6 +1960,22 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     registryDependencies: ['calendar', 'icon', 'input', 'segmented-button'],
     npmDependencies: ['@angular/forms'],
     docsPath: '/components/datepicker',
+    category: 'components',
+  },
+  {
+    name: 'time-picker',
+    kind: 'component',
+    title: 'Time Picker',
+    description:
+      'A time on its own, or a date and a time together. el-time-picker is a text field that reads 14:30, 2:30 pm or 1430, with arrow keys that change the hour, minute or AM/PM under the caret and a list of times every step minutes (listbox pattern). min and max disable times in the list, and a typed time outside them shows an error. The value is HH:mm (or HH:mm:ss) or null; hourCycle 12 or 24 follows the locale by default. el-date-time-picker puts the calendar and the times side by side and its value is a Date. Both work with signal, reactive and template-driven forms.',
+    keywords: ['time', 'time picker', 'timepicker', 'clock', 'hour', 'minute', 'date time', 'datetime', 'appointment', 'schedule'],
+    selectors: ['el-time-picker', 'el-date-time-picker', 'el-time-list'],
+    classNames: ['ElTimePicker', 'ElDateTimePicker', 'ElTimeList'],
+    usage: `<el-time-picker ariaLabel="Pickup time" min="08:00" max="18:00" [(value)]="pickup" />
+<el-date-time-picker ariaLabel="Delivery" [(value)]="delivery" />`,
+    registryDependencies: ['calendar', 'field', 'icon'],
+    npmDependencies: ['@angular/forms'],
+    docsPath: '/components/time-picker',
     category: 'components',
   },
   {
@@ -2526,6 +2648,36 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     registryDependencies: ['charts/chart', 'charts/sparkline', 'stat', 'table'],
     npmDependencies: [],
     docsPath: '/blocks/dashboard',
+    category: 'blocks',
+  },
+  {
+    name: 'block/analytics-overview',
+    kind: 'block',
+    title: 'Analytics overview',
+    description:
+      'A traffic overview: four el-stat figures with an el-sparkline and change against the previous period (invertTrend for figures where down is good, such as bounce rate), visitors per day as a two-series area el-chart on a time axis with an el-segmented-button for 7, 30 or 90 days (range, two-way bindable), and visitors by source as labelled horizontal bars. Cards stack on a narrow block. loading shows placeholders in the figures. Pass stats, traffic, ranges and sources; the defaults are sample data.',
+    keywords: ['analytics', 'overview', 'dashboard', 'traffic', 'visitors', 'kpi', 'metrics', 'time range', 'chart', 'block', 'page'],
+    selectors: ['el-analytics-overview-block'],
+    classNames: ['ElAnalyticsOverviewBlock'],
+    usage: '<el-analytics-overview-block [stats]="stats()" [traffic]="traffic()" [sources]="sources()" [(range)]="range" />',
+    registryDependencies: ['charts/chart', 'charts/sparkline', 'segmented-button', 'stat'],
+    npmDependencies: [],
+    docsPath: '/blocks/analytics-overview',
+    category: 'blocks',
+  },
+  {
+    name: 'block/report-chart-card',
+    kind: 'block',
+    title: 'Report chart card',
+    description:
+      'A chart card for a report or dashboard: a title and description, an el-select of periods that each carry their own rows (period, two-way bindable), el-chart-toolbar to download the chart as PNG or SVG and copy its data, an el-chart (bar by default, any type), and the total of every series for the chosen period. Header controls wrap under the title on a narrow card. Pass periods, series, xKey and valueFormat; the defaults are sample data.',
+    keywords: ['report', 'chart card', 'card', 'period', 'export', 'download', 'png', 'svg', 'chart', 'dashboard', 'block'],
+    selectors: ['el-report-chart-card-block'],
+    classNames: ['ElReportChartCardBlock'],
+    usage: '<el-report-chart-card-block heading="Orders per week" [periods]="periods()" [series]="series" xKey="week" />',
+    registryDependencies: ['charts/chart', 'charts/core', 'select'],
+    npmDependencies: [],
+    docsPath: '/blocks/report-chart-card',
     category: 'blocks',
   },
   {

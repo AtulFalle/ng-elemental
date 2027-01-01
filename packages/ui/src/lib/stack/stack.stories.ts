@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect } from 'storybook/test';
 import { ElStack } from './stack';
 
 const item =
@@ -47,7 +48,13 @@ const meta: Meta<ElStack> = {
 export default meta;
 type Story = StoryObj<ElStack>;
 
-export const Column: Story = {};
+export const Column: Story = {
+  play: async ({ canvasElement }) => {
+    const stack = canvasElement.querySelector('el-stack');
+    await expect(stack).toHaveClass('el-stack--column');
+    await expect(stack).toHaveStyle({ flexDirection: 'column' });
+  },
+};
 
 export const Row: Story = {
   args: { direction: 'row', align: 'center' },
