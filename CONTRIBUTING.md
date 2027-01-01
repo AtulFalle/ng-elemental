@@ -168,34 +168,44 @@ Contributors merge work through PRs. CI runs lint, build, and test on every pull
 | Pull request | CI — lint, build, test; Story tests and Chromatic visual review only if UI/Storybook files changed |
 | Push to `master` | CI — lint, build, test; Story tests and Chromatic Baseline only if UI/Storybook files changed |
 | Push tag `vX.Y.Z` | Opens a release PR (version bump + changelog) |
-| Merge release PR | Publishes to npm, updates tag, creates GitHub Release |
+| Merge release PR | Stages both packages on npm, pushes the tag, creates a draft GitHub Release |
+| Run **Finish Release** (after npm approval) | Publishes the GitHub Release, lists the version in the MCP Registry |
 
 Feature PRs do not publish. Contributors only update `[Unreleased]` in `CHANGELOG.md`.
 
 ### How to release
 
 1. Ensure `[Unreleased]` in `CHANGELOG.md` has the changes you are shipping.
-2. Tag the current `master` commit:
-
-   ```sh
-   git tag vX.Y.Z
-   git push origin vX.Y.Z
-   ```
-
-3. Review and merge the release PR that opens automatically.
-4. Confirm:
+2. Run **Prepare Release** from the Actions tab with the version (or push a `vX.Y.Z` tag on `master`, which does the same; the tag is moved to the release commit later).
+3. Review and merge the release PR that opens.
+4. Approve the staged versions on npmjs.com and run **Finish Release** (see below).
+5. Confirm:
 
    ```sh
    npm view @ng-elemental/cli version
    ```
 
+### Publishing to npm: staged, approved with 2FA
+
+npm no longer lets a token publish directly from CI. **Publish Release** uses trusted publishing (GitHub OIDC, no npm token in the repository) and runs `npm stage publish`, so nothing goes live until a maintainer approves it:
+
+1. Merging the release PR runs **Publish Release**. It builds and tests both packages, stages `@ng-elemental/cli` and `@ng-elemental/mcp` on npm, pushes the `vX.Y.Z` tag and creates a **draft** GitHub Release.
+2. Approve both staged versions on npmjs.com (**Staged Packages** tab, one 2FA challenge for both), or with `npm stage list` and `npm stage approve <stage-id>`.
+3. Run **Finish Release** from the Actions tab with the version. It checks that both versions are live, publishes the draft GitHub Release and lists the version in the MCP Registry.
+
+One-time setup on npmjs.com, for each of the two packages (**Settings → Trusted publisher → GitHub Actions**):
+
+- Organization or user `AtulFalle`, repository `ng-elemental`, workflow filename `publish-release.yml`, environment `npm-publish`.
+- Allow `npm stage publish` only, not `npm publish`.
+- Under **Publishing access**, choose "Require two-factor authentication and disallow tokens".
+
+The `npm-publish` environment appears in the repository settings after the first run. Add required reviewers there for an approval before anything is staged. The `NPM_ACCESS_TOKEN` secret is no longer used and can be deleted.
+
 ### Manual retry
 
-If automation fails after merge, re-run **Publish Release** from the Actions tab with the release version.
+If automation fails after merge, re-run **Publish Release** from the Actions tab with the release version. Versions already on npm are skipped.
 
 If a tag was pushed but no PR opened, re-run **Prepare Release** with the same version.
-
-Set `NPM_ACCESS_TOKEN` as a repository secret for the publish workflow.
 
 Set `CHROMATIC_PROJECT_TOKEN` as a repository secret so the Chromatic workflow can publish Storybook. Require the **Chromatic** check (the PR visual review job) on `master` branch protection. Chromatic publishes only when `packages/ui`, `.storybook`, or `chromatic.config.json` change; docs and website PRs get a passing skip. Unapproved UI diffs fail that check until you accept them in Chromatic and re-run the workflow. Merging a UI PR then runs **Chromatic Baseline**, which auto-accepts a full snapshot set so later PRs compare against `master`.
 
