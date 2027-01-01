@@ -1,0 +1,101 @@
+<div class="el-diff__header">
+  @if (name()) {
+    <span class="el-diff__filename">{{ name() }}</span>
+  }
+  <span class="el-diff__stats">
+    <span class="el-diff__stat el-diff__stat--added" aria-hidden="true">+{{ added() }}</span>
+    <span class="el-diff__stat el-diff__stat--removed" aria-hidden="true">−{{ removed() }}</span>
+    <span class="el-diff__sr-only">{{ summary() }}</span>
+  </span>
+</div>
+
+@if (empty()) {
+  <p class="el-diff__message">Nothing to compare.</p>
+} @else if (unchanged() && !patch()) {
+  <p class="el-diff__message">No changes.</p>
+} @else {
+  <div #scroll class="el-diff__scroll" tabindex="0" role="group" [attr.aria-label]="label()">
+    <table class="el-diff__table">
+      <caption class="el-diff__sr-only">{{ label() }}: {{ summary() }}</caption>
+      @if (view() === 'split') {
+        <thead class="el-diff__sr-only">
+          <tr>
+            <th scope="col">Old line</th>
+            <th scope="col">Change</th>
+            <th scope="col">Old code</th>
+            <th scope="col">New line</th>
+            <th scope="col">Change</th>
+            <th scope="col">New code</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of splitRows(); track row.key) {
+            @if (row.fold; as fold) {
+              <tr class="el-diff__fold-row">
+                <td colspan="6" class="el-diff__fold-cell">
+                  @if (fold.count === null) {
+                    <span class="el-diff__gap">{{ foldLabel(fold) }}</span>
+                  } @else {
+                    <button type="button" class="el-diff__fold" (click)="expand(fold)">{{ foldLabel(fold) }}</button>
+                  }
+                </td>
+              </tr>
+            } @else {
+              <tr class="el-diff__row">
+                @if (row.left; as left) {
+                  <td [class]="'el-diff__number el-diff__number--' + left.line.type">{{ left.line.oldNumber }}</td>
+                  <td [class]="'el-diff__sign el-diff__sign--' + left.line.type"><span aria-hidden="true">{{ sign(left.line.type) }}</span><span class="el-diff__sr-only">{{ signLabel(left.line.type) }}</span></td>
+                  <td [class]="'el-diff__code el-diff__code--' + left.line.type">@for (piece of left.pieces; track $index) {<span [class]="pieceClass(piece)">{{ piece.text }}</span>}</td>
+                } @else {
+                  <td class="el-diff__number el-diff__number--empty"></td>
+                  <td class="el-diff__sign el-diff__sign--empty"></td>
+                  <td class="el-diff__code el-diff__code--empty"></td>
+                }
+                @if (row.right; as right) {
+                  <td [class]="'el-diff__number el-diff__number--split el-diff__number--' + right.line.type">{{ right.line.newNumber }}</td>
+                  <td [class]="'el-diff__sign el-diff__sign--' + right.line.type"><span aria-hidden="true">{{ sign(right.line.type) }}</span><span class="el-diff__sr-only">{{ signLabel(right.line.type) }}</span></td>
+                  <td [class]="'el-diff__code el-diff__code--' + right.line.type">@for (piece of right.pieces; track $index) {<span [class]="pieceClass(piece)">{{ piece.text }}</span>}</td>
+                } @else {
+                  <td class="el-diff__number el-diff__number--split el-diff__number--empty"></td>
+                  <td class="el-diff__sign el-diff__sign--empty"></td>
+                  <td class="el-diff__code el-diff__code--empty"></td>
+                }
+              </tr>
+            }
+          }
+        </tbody>
+      } @else {
+        <thead class="el-diff__sr-only">
+          <tr>
+            <th scope="col">Old line</th>
+            <th scope="col">New line</th>
+            <th scope="col">Change</th>
+            <th scope="col">Code</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.key) {
+            @if (row.kind === 'fold') {
+              <tr class="el-diff__fold-row">
+                <td colspan="4" class="el-diff__fold-cell">
+                  @if (row.count === null) {
+                    <span class="el-diff__gap">{{ foldLabel(row) }}</span>
+                  } @else {
+                    <button type="button" class="el-diff__fold" (click)="expand(row)">{{ foldLabel(row) }}</button>
+                  }
+                </td>
+              </tr>
+            } @else {
+              <tr class="el-diff__row">
+                <td [class]="'el-diff__number el-diff__number--' + row.line.type">{{ row.line.oldNumber }}</td>
+                <td [class]="'el-diff__number el-diff__number--' + row.line.type">{{ row.line.newNumber }}</td>
+                <td [class]="'el-diff__sign el-diff__sign--' + row.line.type"><span aria-hidden="true">{{ sign(row.line.type) }}</span><span class="el-diff__sr-only">{{ signLabel(row.line.type) }}</span></td>
+                <td [class]="'el-diff__code el-diff__code--' + row.line.type">@for (piece of row.pieces; track $index) {<span [class]="pieceClass(piece)">{{ piece.text }}</span>}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      }
+    </table>
+  </div>
+}

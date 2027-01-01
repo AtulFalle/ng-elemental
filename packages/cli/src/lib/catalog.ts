@@ -243,6 +243,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'mentions',
+    kind: 'component',
+    title: 'Mentions',
+    description:
+      'Wraps a textarea or el-chat-input: typing @ (or any trigger) opens a suggestion list from options or a search function, inserts the pick as plain text, and keeps a list of mentioned ids.',
+    keywords: ['mentions', 'mention', 'at mention', 'tag people', 'hashtag', 'autocomplete', 'textarea', 'comment'],
+    selectors: ['el-mentions'],
+    classNames: ['ElMentions'],
+    usage: `<el-mentions [options]="people" [(mentions)]="mentionedIds">
+  <el-textarea [(value)]="comment" ariaLabel="Comment" />
+</el-mentions>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/mentions',
+    category: 'components',
+  },
+  {
     name: 'tag-input',
     kind: 'component',
     title: 'Tag Input',
@@ -370,6 +387,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['icon'],
     npmDependencies: [],
     docsPath: '/components/select',
+    category: 'components',
+  },
+  {
+    name: 'native-select',
+    kind: 'component',
+    title: 'Native Select',
+    description:
+      'A real <select> styled like the other inputs, with our chevron, sizes, error and disabled states, option groups, el-field integration and forms support. Keyboard and screen reader behaviour are the browser\'s.',
+    keywords: ['native select', 'select', 'dropdown', 'html select', 'optgroup', 'form', 'mobile picker'],
+    selectors: ['el-native-select'],
+    classNames: ['ElNativeSelect'],
+    usage: `<el-native-select [options]="shipping" [(value)]="method" placeholder="Choose shipping" ariaLabel="Shipping" />`,
+    registryDependencies: ['icon', 'field'],
+    npmDependencies: [],
+    docsPath: '/components/native-select',
     category: 'components',
   },
   {
@@ -583,6 +615,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'diff',
+    kind: 'component',
+    title: 'Diff',
+    description:
+      'Shows what changed between two texts, or a unified diff from git: a line diff written from scratch (Myers) with word-level highlights inside changed lines, unified or split view, long unchanged runs folded and not rendered, + and − signs with screen reader labels, and the el-code-block highlighter for colours.',
+    keywords: ['diff', 'compare', 'changes', 'patch', 'unified diff', 'side by side', 'code review', 'git'],
+    selectors: ['el-diff'],
+    classNames: ['ElDiff'],
+    usage: '<el-diff [before]="oldConfig" [after]="newConfig" view="split" filename="settings.ts" />',
+    registryDependencies: ['code-block'],
+    npmDependencies: [],
+    docsPath: '/components/diff',
+    category: 'components',
+  },
+  {
     name: 'markdown',
     kind: 'component',
     title: 'Markdown',
@@ -595,6 +642,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['code-block', 'citation'],
     npmDependencies: [],
     docsPath: '/components/markdown',
+    category: 'components',
+  },
+  {
+    name: 'json-viewer',
+    kind: 'component',
+    title: 'JSON Viewer',
+    description:
+      'A folding tree of a JSON value, for API responses, tool output and settings: types in colour, nesting opened to expandDepth, long strings cut with a control to show the rest, and objects or arrays with more than pageSize children (100 by default) split into pages that render only when opened. Each row copies its value or its path ($.user.roles[0]) with a button or the C and P keys. Follows the ARIA tree pattern: one tab stop, arrow keys move and fold, Home, End and * for siblings.',
+    keywords: ['json', 'json viewer', 'tree', 'inspector', 'api response', 'object', 'payload', 'tool output', 'debug'],
+    selectors: ['el-json-viewer'],
+    classNames: ['ElJsonViewer'],
+    usage: '<el-json-viewer [value]="response()" rootLabel="response" [expandDepth]="2" />',
+    registryDependencies: ['icon'],
+    npmDependencies: [],
+    docsPath: '/components/json-viewer',
     category: 'components',
   },
   {
@@ -1109,6 +1171,45 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['icon', 'checkbox', 'button'],
     npmDependencies: [],
     docsPath: '/components/tree',
+    category: 'components',
+  },
+  {
+    name: 'tree-select',
+    kind: 'component',
+    title: 'Tree Select',
+    description: 'Select whose options are a tree: search that opens the path to each match, single or multiple choice with cascading checkboxes and chips, and children loaded on demand.',
+    keywords: ['tree select', 'tree', 'select', 'hierarchy', 'cascading', 'nested options', 'multi-select', 'form'],
+    selectors: ['el-tree-select'],
+    classNames: ['ElTreeSelect'],
+    usage: `<el-tree-select
+  [nodes]="regions"
+  [(value)]="picked"
+  multiple
+  ariaLabel="Regions"
+  placeholder="Choose regions"
+/>`,
+    registryDependencies: ['tree', 'chip', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/tree-select',
+    category: 'components',
+  },
+  {
+    name: 'cascader',
+    kind: 'component',
+    title: 'Cascader',
+    description: 'Pick a path through nested options, such as country, region and city: columns that open as you pick, search that lists full paths, single or multiple picks, children loaded on demand, and one list with a Back button when narrow.',
+    keywords: ['cascader', 'cascade', 'nested select', 'path', 'columns', 'hierarchy', 'multi-select', 'form'],
+    selectors: ['el-cascader'],
+    classNames: ['ElCascader'],
+    usage: `<el-cascader
+  [options]="areas"
+  [(value)]="area"
+  ariaLabel="Delivery area"
+  placeholder="Choose an area"
+/>`,
+    registryDependencies: ['chip', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/cascader',
     category: 'components',
   },
   {
@@ -1961,6 +2062,21 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     registryDependencies: ['calendar', 'icon', 'input', 'segmented-button'],
     npmDependencies: ['@angular/forms'],
     docsPath: '/components/datepicker',
+    category: 'components',
+  },
+  {
+    name: 'color-picker',
+    kind: 'component',
+    title: 'Color Picker',
+    description:
+      'Pick a colour from swatches or a saturation and brightness area, with a hue slider, an optional alpha slider, hex and RGB fields and an eyedropper where the browser has one. el-color-picker opens the controls from a button that shows the swatch and value; el-color-area puts them on the page. value is a model() in hex, rgb() or oklch() (format). The area is a 2D slider: arrow keys move 1%, Shift+arrow 10%, and it announces "Saturation 84%, brightness 92%". Works with signal, reactive and template-driven forms.',
+    keywords: ['color picker', 'colour picker', 'color', 'colour', 'hex', 'rgb', 'oklch', 'swatch', 'eyedropper', 'hue', 'palette'],
+    selectors: ['el-color-picker', 'el-color-area'],
+    classNames: ['ElColorPicker', 'ElColorArea'],
+    usage: '<el-color-picker ariaLabel="Brand colour" [swatches]="swatches" [(value)]="brand" />',
+    registryDependencies: ['field', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/color-picker',
     category: 'components',
   },
   {

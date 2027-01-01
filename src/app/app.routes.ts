@@ -114,6 +114,13 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/color-picker',
+        loadComponent: () =>
+          import('./docs/pages/color-picker-doc').then(
+            (m) => m.ColorPickerDocPage,
+          ),
+      },
+      {
         path: 'components/item',
         loadComponent: () =>
           import('./docs/pages/item-doc').then((m) => m.ItemDocPage),
@@ -185,6 +192,30 @@ export const appRoutes: Route[] = [
           import('./docs/pages/select-doc').then((m) => m.SelectDocPage),
       },
       {
+        path: 'components/native-select',
+        loadComponent: () =>
+          import('./docs/pages/native-select-doc').then(
+            (m) => m.NativeSelectDocPage,
+          ),
+      },
+      {
+        path: 'components/mentions',
+        loadComponent: () =>
+          import('./docs/pages/mentions-doc').then((m) => m.MentionsDocPage),
+      },
+      {
+        path: 'components/cascader',
+        loadComponent: () =>
+          import('./docs/pages/cascader-doc').then((m) => m.CascaderDocPage),
+      },
+      {
+        path: 'components/tree-select',
+        loadComponent: () =>
+          import('./docs/pages/tree-select-doc').then(
+            (m) => m.TreeSelectDocPage,
+          ),
+      },
+      {
         path: 'components/transfer',
         loadComponent: () =>
           import('./docs/pages/transfer-doc').then((m) => m.TransferDocPage),
@@ -249,9 +280,19 @@ export const appRoutes: Route[] = [
           import('./docs/pages/avatar-doc').then((m) => m.AvatarDocPage),
       },
       {
+        path: 'components/diff',
+        loadComponent: () =>
+          import('./docs/pages/diff-doc').then((m) => m.DiffDocPage),
+      },
+      {
         path: 'components/code-block',
         loadComponent: () =>
           import('./docs/pages/code-block-doc').then((m) => m.CodeBlockDocPage),
+      },
+      {
+        path: 'components/json-viewer',
+        loadComponent: () =>
+          import('./docs/pages/json-viewer-doc').then((m) => m.JsonViewerDocPage),
       },
       {
         path: 'components/rich-text',
