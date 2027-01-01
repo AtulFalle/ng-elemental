@@ -163,6 +163,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'inline-edit',
+    kind: 'component',
+    title: 'Inline Edit',
+    description:
+      'Text that turns into an input when clicked, for renaming a title, a project or a list item in place. The text is a button named "Edit <label>"; Enter or Save keeps the change, Escape or Cancel drops it, and focus returns to the button. Blur saves by default (or cancels, or does nothing). A validate function keeps the editor open and announces its message. Display and editor templates replace the text and the default el-input.',
+    keywords: ['inline edit', 'edit in place', 'editable', 'rename', 'click to edit', 'title', 'inline'],
+    selectors: ['el-inline-edit'],
+    classNames: ['ElInlineEdit', 'ElInlineEditDisplay', 'ElInlineEditEditor'],
+    usage: `<el-inline-edit [(value)]="title" label="title" (saved)="rename($event)" />
+<el-inline-edit [(value)]="name" label="project name" [validate]="required" buttons />`,
+    registryDependencies: ['button', 'icon', 'input'],
+    npmDependencies: [],
+    docsPath: '/components/inline-edit',
+    category: 'components',
+  },
+  {
     name: 'input-group',
     kind: 'component',
     title: 'Input Group',
@@ -1673,6 +1689,26 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['icon', 'kbd', 'motion'],
     npmDependencies: [],
     docsPath: '/components/menu',
+    category: 'components',
+  },
+  {
+    name: 'fab',
+    kind: 'component',
+    title: 'Floating Action Button',
+    description:
+      'A floating button for the main action of a screen, and el-back-to-top. With el-fab-action children the button is a menu button (aria-haspopup, arrow keys, Home, End, Escape, Tab and outside click close) whose actions open as a list with labels or a fan of icons on a quarter circle. Four corners, extended with a label, fixed or inside a positioned parent, clear of safe-area insets. el-back-to-top appears after a scroll distance and scrolls up, then moves focus. No movement under reduced motion.',
+    keywords: ['fab', 'floating action button', 'speed dial', 'fan', 'back to top', 'scroll to top', 'primary action'],
+    selectors: ['el-fab', 'el-fab-action', 'el-back-to-top'],
+    classNames: ['ElFab', 'ElFabAction', 'ElBackToTop'],
+    usage: `<el-fab label="New project" (action)="create()" />
+<el-fab label="Create">
+  <el-fab-action [icon]="fileIcon" label="New document" (selected)="newDoc()" />
+  <el-fab-action [icon]="folderIcon" label="New folder" (selected)="newFolder()" />
+</el-fab>
+<el-back-to-top [threshold]="600" [focusTarget]="pageTitle" />`,
+    registryDependencies: ['icon', 'motion'],
+    npmDependencies: [],
+    docsPath: '/components/fab',
     category: 'components',
   },
   {

@@ -102,6 +102,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/input-doc').then((m) => m.InputDocPage),
       },
       {
+        path: 'components/inline-edit',
+        loadComponent: () =>
+          import('./docs/pages/inline-edit-doc').then((m) => m.InlineEditDocPage),
+      },
+      {
         path: 'components/input-group',
         loadComponent: () =>
           import('./docs/pages/input-group-doc').then((m) => m.InputGroupDocPage),
@@ -774,6 +779,10 @@ export const appRoutes: Route[] = [
         path: 'components/menubar',
         loadComponent: () =>
           import('./docs/pages/menubar-doc').then((m) => m.MenubarDocPage),
+      },
+      {
+        path: 'components/fab',
+        loadComponent: () => import('./docs/pages/fab-doc').then((m) => m.FabDocPage),
       },
       {
         path: 'components/command',

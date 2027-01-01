@@ -73,6 +73,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['input'],
   },
   {
+    name: 'inline-edit',
+    assetGlobs: ['inline-edit.{ts,html,scss}'],
+    requiredBasenames: ['inline-edit'],
+  },
+  {
     name: 'input-group',
     assetGlobs: ['input-group.{ts,html,scss}'],
     requiredBasenames: ['input-group'],
@@ -695,6 +700,11 @@ export const COMPONENT_REGISTRY = [
     sourceDir: 'packages/ui/src/lib/menubar',
     assetGlobs: ['menubar.{ts,html,scss}'],
     requiredBasenames: ['menubar'],
+  },
+  {
+    name: 'fab',
+    assetGlobs: ['fab.{ts,html,scss}', 'fab-action.scss', 'back-to-top.{ts,scss}'],
+    requiredBasenames: ['fab', 'back-to-top'],
   },
   {
     name: 'navigation-menu',

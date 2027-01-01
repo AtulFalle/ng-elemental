@@ -115,6 +115,11 @@
             "output": "registry/input"
           },
           {
+            "glob": "inline-edit.{ts,html,scss}",
+            "input": "packages/ui/src/lib/inline-edit",
+            "output": "registry/inline-edit"
+          },
+          {
             "glob": "input-group.{ts,html,scss}",
             "input": "packages/ui/src/lib/input-group",
             "output": "registry/input-group"
@@ -1023,6 +1028,21 @@
             "glob": "menubar.{ts,html,scss}",
             "input": "packages/ui/src/lib/menubar",
             "output": "registry/menubar"
+          },
+          {
+            "glob": "fab.{ts,html,scss}",
+            "input": "packages/ui/src/lib/fab",
+            "output": "registry/fab"
+          },
+          {
+            "glob": "fab-action.scss",
+            "input": "packages/ui/src/lib/fab",
+            "output": "registry/fab"
+          },
+          {
+            "glob": "back-to-top.{ts,scss}",
+            "input": "packages/ui/src/lib/fab",
+            "output": "registry/fab"
           },
           {
             "glob": "navigation-menu.{ts,html,scss}",
