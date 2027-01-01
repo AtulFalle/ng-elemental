@@ -27,4 +27,9 @@ export class ElChartTable {
    * reference: its label, what it is and where. Listed in a second table.
    */
   readonly references = input<readonly (readonly string[])[]>([]);
+  /**
+   * Notes pinned to the chart, one array of cells per note: its number and
+   * title, where it is, and its text. Listed in a third table.
+   */
+  readonly notes = input<readonly (readonly string[])[]>([]);
 }

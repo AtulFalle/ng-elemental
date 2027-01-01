@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, within } from 'storybook/test';
 import { ElTooltipBubble } from './tooltip-bubble';
 
 const meta: Meta<ElTooltipBubble> = {
@@ -27,7 +28,11 @@ const meta: Meta<ElTooltipBubble> = {
 export default meta;
 type Story = StoryObj<ElTooltipBubble>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('tooltip')).toHaveTextContent('Save file');
+  },
+};
 
 export const LongWrap: Story = {
   args: {

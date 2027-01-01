@@ -145,6 +145,9 @@ export const Keyboard: Story = {
     const group = canvas.getByRole('group', {
       name: 'Price against rating, sample data',
     });
+    // The two legend buttons come first, then the chart.
+    await userEvent.tab();
+    await userEvent.tab();
     await userEvent.tab();
     await expect(group).toHaveFocus();
     const live = canvasElement.querySelector('[aria-live="polite"]');
@@ -269,5 +272,45 @@ export const EmptyAndNarrow: Story = {
     await expect(
       canvasElement.querySelectorAll('.el-scatter-chart__point'),
     ).toHaveLength(7);
+  },
+};
+
+/** Legend items are toggles: the axes rescale to the points that are left. */
+export const LegendToggle: Story = {
+  name: 'Legend toggle and isolate',
+  play: async ({ canvas, canvasElement }) => {
+    const legend = canvas.getByRole('list', { name: 'Price against rating, sample data, series' });
+    const floor = within(legend).getByRole('button', { name: 'Floor lamps' });
+    const xTicks = () => Array.from(canvasElement.querySelectorAll('.el-scatter-chart__tick--x')).map((t) => t.textContent?.trim());
+    const before = xTicks();
+
+    await userEvent.click(floor);
+    await expect(floor).toHaveAttribute('aria-pressed', 'false');
+    await expect(canvasElement.querySelectorAll('.el-scatter-chart__point')).toHaveLength(4);
+    await expect(canvasElement.querySelectorAll('table tbody tr')).toHaveLength(4);
+    // Floor lamps reached 149; the x axis now stops near the desk lamps.
+    await waitFor(() => expect(xTicks()).not.toEqual(before));
+    // Names keep the series even with one left.
+    await expect(canvasElement.querySelector('table tbody tr td, table tbody tr th')?.textContent?.trim()).toBe('Desk lamps: Arc');
+
+    // Double-click shows Floor lamps alone.
+    await userEvent.dblClick(floor);
+    await expect(within(legend).getByRole('button', { name: 'Desk lamps' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(floor).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvasElement.querySelectorAll('.el-scatter-chart__point')).toHaveLength(3);
+
+    await userEvent.click(within(legend).getByRole('button', { name: 'Show all' }));
+    await expect(canvasElement.querySelectorAll('.el-scatter-chart__point')).toHaveLength(7);
+  },
+};
+
+/** Hovering a legend item dims the points of the other series. */
+export const LegendHover: Story = {
+  name: 'Legend hover',
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.hover(canvas.getByRole('button', { name: 'Desk lamps' }));
+    await expect(canvasElement.querySelectorAll('.el-scatter-chart__point--dim')).toHaveLength(3);
+    await userEvent.unhover(canvas.getByRole('button', { name: 'Desk lamps' }));
+    await expect(canvasElement.querySelectorAll('.el-scatter-chart__point--dim')).toHaveLength(0);
   },
 };

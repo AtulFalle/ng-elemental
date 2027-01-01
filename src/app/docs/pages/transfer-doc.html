@@ -1,0 +1,148 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Transfer</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Moves items between two lists: check rows on one side and press the move button. Use it when
+      people pick a subset of a long list and the picks need to stay visible, such as report columns
+      or notification channels. For a short list, <a routerLink="/docs/components/select">Select</a>
+      with <code>multiple</code> takes less room.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-transfer-demo">
+      <el-transfer
+        [items]="columns"
+        [(value)]="shown"
+        sourceTitle="Available columns"
+        targetTitle="Selected"
+      />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>button</code>, <code>checkbox</code>, <code>icon</code> and
+            <code>sortable-list</code>. The CLI adds them.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the components it builds on.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="order-the-target">Order the target list</h2>
+    <p class="docs-page__section-lead">
+      With <code>reorderable</code>, the target rows get drag handles from
+      <a routerLink="/docs/components/sortable-list">Sortable List</a>, and <code>value</code>
+      follows the new order. On a handle, <kbd>Space</kbd> picks the row up, the arrow keys move it
+      and <kbd>Space</kbd> drops it. Moved items join at the end. Order: {{ escalationText() }}.
+    </p>
+    <app-docs-example [code]="reorderCode">
+      <div class="docs-transfer-demo">
+        <el-transfer
+          [items]="channels"
+          [(value)]="escalation"
+          sourceTitle="Channels"
+          targetTitle="Escalation order"
+          reorderable
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>value</code> is a <code>model()</code>, so the transfer is a signal forms
+      <code>FormValueControl</code>: <code>[formField]</code>, <code>[formControl]</code> and
+      <code>ngModel</code> bind to it. It counts as touched when focus leaves it.
+    </p>
+    <app-docs-snippet [code]="formCode" />
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> (<code>string[]</code>) fires on every move and reorder.
+      <code>touch</code> fires when focus leaves the component.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>moveToTarget()</code> and <code>moveToSource()</code> move the checked items, as the
+      buttons do.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Each list is a <code>&lt;section&gt;</code> named by its heading, with a native checkbox per
+        row and a search field named "Search" plus the list's title.
+      </li>
+      <li>
+        The move buttons say how many items will move and where: "Move 2 to Selected". They are
+        disabled while nothing is checked on their side.
+      </li>
+      <li>A polite live region reads what moved, such as "Moved 2 items to Selected."</li>
+      <li>
+        Reordering follows <a routerLink="/docs/components/sortable-list">Sortable List</a>: each
+        handle is a button named "Move" plus the row label, with instructions and announcements.
+      </li>
+      <li>
+        Below 36rem of width the lists stack and the buttons sit between them in a row, with the
+        arrows pointing down and up.
+      </li>
+      <li>Nothing animates apart from the reorder movement of Sortable List.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>List height: <code>--el-transfer-list-height</code> (16rem)</li>
+      <li>
+        Panels: <code>--el-color-surface</code>, <code>--el-color-surface-container</code> (header),
+        <code>--el-color-outline-variant</code>, <code>--el-radius-md</code>
+      </li>
+      <li>Text: <code>--el-color-on-surface</code>, <code>--el-color-on-surface-variant</code></li>
+    </ul>
+    <p>The full list is on <a routerLink="/docs/theming">Theming</a>.</p>
+  </section>
+</article>
