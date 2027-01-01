@@ -128,22 +128,16 @@ export interface AddIconsResult {
 
 const LIST_MARKER = '\n/** The icons that the components use';
 
-/**
- * `add icon/<name>`: makes one icon available in the app. Copies `icon` when it is
- * missing. When the app's `icons.ts` is an older copy without the icon, adds the
- * icon to it and to `elIcons`, and leaves the rest of the file as it is.
- */
-export function addIcons(options: AddIconsOptions): AddIconsResult {
-  const { cwd, dryRun, quiet } = options;
+export function resolveIcons(names: string[]): IconInfo[] {
   const requested = [
-    ...new Set(options.names.map((name) => name.replace(/^icon\//, '').trim())),
+    ...new Set(names.map((name) => name.replace(/^icon\//, '').trim())),
   ].filter(Boolean);
   if (requested.length === 0) {
     throw new Error(
       'Usage: ng-elemental add icon/<name> [icon/<more>…], e.g. add icon/calendar',
     );
   }
-  const icons = requested.map((name) => {
+  return requested.map((name) => {
     const icon = findIcon(name);
     if (!icon) {
       const close = searchIcons(name)
@@ -156,7 +150,16 @@ export function addIcons(options: AddIconsOptions): AddIconsResult {
     }
     return icon;
   });
+}
 
+/**
+ * `add icon/<name>`: makes one icon available in the app. Copies `icon` when it is
+ * missing. When the app's `icons.ts` is an older copy without the icon, adds the
+ * icon to it and to `elIcons`, and leaves the rest of the file as it is.
+ */
+export function addIcons(options: AddIconsOptions): AddIconsResult {
+  const { cwd, dryRun, quiet } = options;
+  const icons = resolveIcons(options.names);
   const config = readConfig(cwd);
   const dir = `${config.componentsDir}/icon`;
   const file = `${dir}/icons.ts`;
