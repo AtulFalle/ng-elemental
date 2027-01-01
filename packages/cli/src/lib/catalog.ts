@@ -243,6 +243,23 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'mentions',
+    kind: 'component',
+    title: 'Mentions',
+    description:
+      'Wraps a textarea or el-chat-input: typing @ (or any trigger) opens a suggestion list from options or a search function, inserts the pick as plain text, and keeps a list of mentioned ids.',
+    keywords: ['mentions', 'mention', 'at mention', 'tag people', 'hashtag', 'autocomplete', 'textarea', 'comment'],
+    selectors: ['el-mentions'],
+    classNames: ['ElMentions'],
+    usage: `<el-mentions [options]="people" [(mentions)]="mentionedIds">
+  <el-textarea [(value)]="comment" ariaLabel="Comment" />
+</el-mentions>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/mentions',
+    category: 'components',
+  },
+  {
     name: 'tag-input',
     kind: 'component',
     title: 'Tag Input',
@@ -370,6 +387,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: ['icon'],
     npmDependencies: [],
     docsPath: '/components/select',
+    category: 'components',
+  },
+  {
+    name: 'native-select',
+    kind: 'component',
+    title: 'Native Select',
+    description:
+      'A real <select> styled like the other inputs, with our chevron, sizes, error and disabled states, option groups, el-field integration and forms support. Keyboard and screen reader behaviour are the browser\'s.',
+    keywords: ['native select', 'select', 'dropdown', 'html select', 'optgroup', 'form', 'mobile picker'],
+    selectors: ['el-native-select'],
+    classNames: ['ElNativeSelect'],
+    usage: `<el-native-select [options]="shipping" [(value)]="method" placeholder="Choose shipping" ariaLabel="Shipping" />`,
+    registryDependencies: ['icon', 'field'],
+    npmDependencies: [],
+    docsPath: '/components/native-select',
     category: 'components',
   },
   {

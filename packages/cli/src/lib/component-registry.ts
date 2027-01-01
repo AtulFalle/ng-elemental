@@ -98,6 +98,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['textarea'],
   },
   {
+    name: 'mentions',
+    assetGlobs: ['mentions.{ts,html,scss}', 'mentions-utils.ts'],
+    requiredBasenames: ['mentions', 'mentions-utils'],
+  },
+  {
     name: 'tag-input',
     assetGlobs: ['tag-input.{ts,html,scss}'],
     requiredBasenames: ['tag-input'],
@@ -147,6 +152,11 @@ export const COMPONENT_REGISTRY = [
       'select-value',
       'select.token',
     ],
+  },
+  {
+    name: 'native-select',
+    assetGlobs: ['native-select.{ts,html,scss}'],
+    requiredBasenames: ['native-select'],
   },
   {
     name: 'autocomplete',

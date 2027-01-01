@@ -140,6 +140,16 @@
             "output": "registry/textarea"
           },
           {
+            "glob": "mentions.{ts,html,scss}",
+            "input": "packages/ui/src/lib/mentions",
+            "output": "registry/mentions"
+          },
+          {
+            "glob": "mentions-utils.ts",
+            "input": "packages/ui/src/lib/mentions",
+            "output": "registry/mentions"
+          },
+          {
             "glob": "tag-input.{ts,html,scss}",
             "input": "packages/ui/src/lib/tag-input",
             "output": "registry/tag-input"
@@ -203,6 +213,11 @@
             "glob": "select.token.ts",
             "input": "packages/ui/src/lib/select",
             "output": "registry/select"
+          },
+          {
+            "glob": "native-select.{ts,html,scss}",
+            "input": "packages/ui/src/lib/native-select",
+            "output": "registry/native-select"
           },
           {
             "glob": "autocomplete.{ts,html,scss}",
