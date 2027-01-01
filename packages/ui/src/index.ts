@@ -207,6 +207,22 @@ export {
   type ElDateRange,
 } from './lib/datepicker/date-range-picker';
 export {
+  ElColorPicker,
+  ElColorArea,
+  EL_COLOR_SWATCHES,
+  formatColor,
+  hsvToRgb,
+  oklchToRgb,
+  parseColor,
+  rgbToHex,
+  rgbToHsv,
+  rgbToOklch,
+  type ElColorFormat,
+  type ElColorPickerError,
+  type ElHsv,
+  type ElRgb,
+} from './lib/color-picker/color-picker';
+export {
   ElItem,
   ElItemGroup,
   ElItemMedia,

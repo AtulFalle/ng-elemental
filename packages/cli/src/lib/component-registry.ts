@@ -926,6 +926,11 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'color-picker',
+    assetGlobs: ['color.ts', 'color-area.{ts,html,scss}', 'color-picker.{ts,html,scss}'],
+    requiredBasenames: ['color', 'color-area', 'color-picker'],
+  },
+  {
     name: 'time-picker',
     assetGlobs: [
       'time.ts',

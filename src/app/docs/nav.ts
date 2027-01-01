@@ -68,6 +68,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Button Group', path: '/docs/components/button-group', group: 'Forms' },
   { label: 'Checkbox', path: '/docs/components/checkbox', group: 'Forms' },
   { label: 'Chip', path: '/docs/components/chip', group: 'Forms' },
+  { label: 'Color Picker', path: '/docs/components/color-picker', group: 'Forms' },
   { label: 'Date Picker', path: '/docs/components/datepicker', group: 'Forms' },
   { label: 'Date Range Picker', path: '/docs/components/date-range-picker', group: 'Forms' },
   { label: 'Field', path: '/docs/components/field', group: 'Forms' },
