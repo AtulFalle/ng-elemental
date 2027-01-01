@@ -142,6 +142,21 @@ describe('addComponents', () => {
     expect(existsSync(ui(tmp, 'chip'))).toBe(true);
   });
 
+  it('writes no components when an icon name is unknown', async () => {
+    const cwd = process.cwd();
+    process.chdir(tmp);
+    try {
+      await expect(run(['add', 'button', 'icon/nope'])).rejects.toThrow(
+        'Unknown icon "nope"',
+      );
+    } finally {
+      process.chdir(cwd);
+    }
+    for (const name of ['button', 'icon', 'loader', 'motion']) {
+      expect(existsSync(ui(tmp, name))).toBe(false);
+    }
+  });
+
   it('runs from the command line with several names', async () => {
     const cwd = process.cwd();
     process.chdir(tmp);
