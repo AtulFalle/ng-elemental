@@ -23,8 +23,10 @@ describe('add chart e2e', () => {
       expect(ts).toContain("from './chart-layout'");
       expect(ts).toContain("from './chart-tween'");
       for (const piece of [
+        'chart-axes',
         'chart-keys',
         'chart-label-buttons',
+        'chart-marks',
         'chart-notes',
         'chart-points',
         'chart-reference-handles',

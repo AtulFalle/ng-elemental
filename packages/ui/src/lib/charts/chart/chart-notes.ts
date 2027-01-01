@@ -7,6 +7,11 @@ import type {
   ResolvedSeries,
 } from './chart-types';
 
+/** Distance from the start edge of the plot to the centre of a pin on a horizontal chart: half a pin and a gap. */
+const SIDE_PIN_INSET = 14;
+/** Half the width of a pin. */
+const PIN_RADIUS = 12;
+
 /** What the notes read from the chart. */
 export interface ChartNotesHost {
   readonly annotations: () => readonly ElChartAnnotation[];
@@ -43,12 +48,18 @@ export class ChartNotes {
   /** The note that is open, by index in `annotations`. */
   readonly open = signal<number | null>(null);
 
-  /** Numbered pins of the notes on screen, at their point or at the top of the plot. */
+  /**
+   * Numbered pins of the notes on screen: at their point or at the top of the
+   * plot on a vertical chart, at the start of their row on a horizontal one.
+   */
   readonly pins = computed(() => {
     const chart = this.chart;
     const notes = chart.annotations();
-    if (!notes.length || chart.horizontal()) {
+    if (!notes.length) {
       return [];
+    }
+    if (chart.horizontal()) {
+      return this.sidePins();
     }
     const width = chart.width();
     const height = chart.height();
@@ -89,6 +100,8 @@ export class ChartNotes {
           at,
           label: `Note ${id + 1}: ${note.title}, ${at}`,
           percent: (x / width) * 100,
+          inset: null,
+          room: null,
           top,
           // Near the top the note opens below its pin; past the middle it opens towards the start.
           below: top < height / 2,
@@ -97,6 +110,43 @@ export class ChartNotes {
       ];
     });
   });
+
+  /**
+   * Pins of a horizontal chart, in a column at the start edge of the plot
+   * (the right edge in RTL), each centred on its row. Inside the plot, they
+   * never cover the category names, however long those wrap.
+   */
+  private sidePins() {
+    const chart = this.chart;
+    const width = chart.width();
+    const height = chart.height();
+    return chart.annotations().flatMap((note, id) => {
+      const y = chart.categoryPosition(note.at);
+      if (y === null) {
+        return [];
+      }
+      const top = Math.min(Math.max(0, y), height);
+      const at = chart.valueText(note.at, 'x');
+      return [
+        {
+          id,
+          number: id + 1,
+          title: note.title,
+          text: note.text ?? '',
+          at,
+          label: `Note ${id + 1}: ${note.title}, ${at}`,
+          percent: null,
+          inset: `${SIDE_PIN_INSET}px`,
+          // The note opens from the pin towards the end and may use the rest of the plot's width.
+          room: Math.max(0, width - SIDE_PIN_INSET + PIN_RADIUS),
+          top,
+          // The note opens towards the end, below its pin in the top half and above it in the bottom half.
+          below: top < height / 2,
+          flip: false,
+        },
+      ];
+    });
+  }
 
   /** Each note as table cells: its number and title, where, and its text. */
   readonly rows = computed(() =>

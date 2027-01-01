@@ -278,6 +278,20 @@
   </section>
 
   <section>
+    <h2 id="horizontal-notes">Notes and region names you can press, horizontal</h2>
+    <p class="docs-page__section-lead">
+      On horizontal bars the pins sit at the start of their row, inside the
+      plot, so they never cover the region names. With
+      <code>axisLabelButtons</code> the names are buttons: one tab stop before
+      the plot, <kbd>↑</kbd> and <kbd>↓</kbd> between them. The figures and
+      notes are sample data.
+    </p>
+    <app-docs-example [code]="horizontalNotesCode">
+      <app-chart-horizontal-notes-example />
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="label-buttons">Labels you can press</h2>
     <p class="docs-page__section-lead">
       <code>labelButtons</code> turns the value labels of bars and the point
@@ -1114,9 +1128,10 @@
       </li>
       <li>
         With <code>axisLabelButtons</code>, the labels are a group of buttons
-        named by <code>xLabel</code>, one tab stop after the plot. Labels left
-        out for lack of room are not in the group's keys but stay in the data
-        table.
+        named by <code>xLabel</code>: one tab stop after the plot under a
+        vertical chart, one tab stop before it beside horizontal bars. Labels
+        left out for lack of room are not in the group's keys but stay in the
+        data table.
       </li>
       <li>
         With <code>labelButtons</code>, the value labels and the point labels
@@ -1309,7 +1324,7 @@
           <td>Opens or closes the note; <kbd>Esc</kbd> inside an open note closes it and returns to its pin.</td>
         </tr>
         <tr>
-          <td>Axis labels: <kbd>←</kbd> <kbd>→</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>Axis labels: <kbd>←</kbd> <kbd>→</kbd> (<kbd>↑</kbd> <kbd>↓</kbd> on horizontal bars), <kbd>Home</kbd> / <kbd>End</kbd></td>
           <td>With <code>axisLabelButtons</code>: the next, previous, first or last label. <kbd>Enter</kbd> presses it.</td>
         </tr>
         <tr>
