@@ -1,0 +1,111 @@
+<div
+  class="el-json-viewer__tree"
+  role="tree"
+  dir="ltr"
+  [attr.aria-label]="ariaLabel()"
+>
+  @for (row of rows(); track row.id; let i = $index) {
+  <div
+    class="el-json-viewer__row"
+    role="treeitem"
+    [class.el-json-viewer__row--page]="row.kind === 'page'"
+    [class.el-json-viewer__row--expandable]="row.expandable"
+    [attr.tabindex]="i === activeIndex() ? 0 : -1"
+    [attr.aria-selected]="i === activeIndex()"
+    [attr.aria-level]="row.level"
+    [attr.aria-setsize]="row.setSize"
+    [attr.aria-posinset]="row.posInSet"
+    [attr.aria-expanded]="row.expandable ? row.expanded : null"
+    [attr.aria-label]="rowLabel(row)"
+    [attr.aria-describedby]="copyable() && row.kind !== 'page' ? hintId : null"
+    [attr.aria-keyshortcuts]="row.kind !== 'page' ? keyShortcuts() : null"
+    [style.--el-json-viewer-level]="row.level - 1"
+    (focus)="onRowFocus(row)"
+    (click)="onRowClick(row)"
+    (keydown)="onKeydown($event)"
+  >
+    <span class="el-json-viewer__head" aria-hidden="true">
+      <span
+        class="el-json-viewer__toggle"
+        [class.el-json-viewer__toggle--open]="row.expanded"
+      >
+        @if (row.expandable) {
+        <el-icon [icon]="chevronIcon" size="sm" />
+        }
+      </span>
+      @if (row.kind === 'page') {
+      <span class="el-json-viewer__page">[{{ pageText(row) }}]</span>
+      } @else if (keyText(row)) {
+      <span
+        class="el-json-viewer__key"
+        [class.el-json-viewer__key--index]="isIndex(row)"
+        >{{ keyText(row) }}</span
+      ><span class="el-json-viewer__colon">:</span>
+      }
+    </span>
+    <span class="el-json-viewer__value" aria-hidden="true">
+      @switch (row.kind) { @case ('object') {
+      <span class="el-json-viewer__brace">{{ braceText(row) }}</span>
+      <span class="el-json-viewer__count">{{ summary(row) }}</span>
+      } @case ('array') {
+      <span class="el-json-viewer__brace">{{ braceText(row) }}</span>
+      <span class="el-json-viewer__count">{{ summary(row) }}</span>
+      } @case ('page') {
+      <span class="el-json-viewer__count">{{ summary(row) }}</span>
+      } @case ('string') { @let view = stringView(row);
+      <span class="el-json-viewer__string"
+        >"{{ view.text }}@if (view.hidden) {…}"</span
+      >
+      @if (view.long) {
+      <button
+        type="button"
+        class="el-json-viewer__more"
+        tabindex="-1"
+        (click)="toggleString($event, row)"
+      >
+        {{ view.hidden ? 'Show ' + view.hidden + ' more' : 'Show less' }}
+      </button>
+      } } @default {
+      <span
+        [class]="'el-json-viewer__scalar el-json-viewer__scalar--' + row.kind"
+        >{{ scalarText(row) }}</span
+      >
+      } }
+    </span>
+    @if (copyable() && row.kind !== 'page') {
+    <span class="el-json-viewer__actions" aria-hidden="true">
+      <button
+        type="button"
+        class="el-json-viewer__action"
+        tabindex="-1"
+        title="Copy value (C)"
+        (click)="onCopyClick($event, row, 'value')"
+      >
+        <el-icon
+          [icon]="copiedHere(row, 'value') ? checkIcon : copyIcon"
+          size="sm"
+        />
+      </button>
+      <button
+        type="button"
+        class="el-json-viewer__action"
+        tabindex="-1"
+        title="Copy path (P)"
+        (click)="onCopyClick($event, row, 'path')"
+      >
+        <el-icon
+          [icon]="copiedHere(row, 'path') ? checkIcon : pathIcon"
+          size="sm"
+        />
+      </button>
+    </span>
+    }
+  </div>
+  }
+</div>
+@if (copyable()) {
+<span class="el-json-viewer__hint" [id]="hintId">
+  Press C to copy the value or P to copy the path.
+</span>
+}
+<span class="el-json-viewer__status" aria-live="polite">{{ status() }}</span>

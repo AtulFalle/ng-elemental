@@ -1,0 +1,50 @@
+<button
+  #trigger
+  type="button"
+  class="el-color-picker__trigger"
+  aria-haspopup="dialog"
+  [attr.id]="controlId()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="open() ? panelId : null"
+  [attr.aria-label]="ariaLabel() ? ariaLabel() + ', ' + text() : swatchOnly() && !labelledBy() ? name() + ', ' + text() : null"
+  [attr.aria-labelledby]="labelledBy()"
+  [attr.aria-describedby]="field?.describedBy() || null"
+  [attr.aria-errormessage]="showError() ? (field?.errorMessageId() ?? null) : null"
+  [attr.aria-invalid]="showError() || null"
+  [disabled]="disabled()"
+  (click)="toggle()"
+>
+  <span
+    class="el-color-picker__swatch"
+    [class.el-color-picker__swatch--empty]="!swatchColor()"
+    [style.background-color]="swatchColor()"
+    aria-hidden="true"
+  ></span>
+  <span
+    class="el-color-picker__value"
+    [class.el-color-picker__value--placeholder]="!value()"
+    [id]="valueId"
+  >{{ text() }}</span>
+  @if (!swatchOnly()) {
+    <el-icon class="el-color-picker__chevron" [icon]="chevron" size="sm" />
+  }
+</button>
+
+@if (open()) {
+  <div
+    class="el-color-picker__panel"
+    role="dialog"
+    [id]="panelId"
+    [attr.aria-label]="name()"
+    (keydown)="onPanelKeydown($event)"
+  >
+    <el-color-area
+      [(value)]="value"
+      [format]="format()"
+      [alpha]="alpha()"
+      [swatches]="swatches()"
+      [eyeDropper]="eyeDropper()"
+      [label]="name()"
+    />
+  </div>
+}
