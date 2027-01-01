@@ -52,3 +52,26 @@
   </tbody>
 </table>
 }
+@if (notes().length > 0) {
+<table class="el-chart-table__table el-chart-table__table--notes">
+  <caption class="el-chart-table__caption">
+    {{ caption() }}: notes
+  </caption>
+  <thead>
+    <tr>
+      <th class="el-chart-table__cell" scope="col">Note</th>
+      <th class="el-chart-table__cell" scope="col">At</th>
+      <th class="el-chart-table__cell" scope="col">Text</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of notes(); track $index) {
+    <tr>
+      <th class="el-chart-table__cell" scope="row">{{ row[0] }}</th>
+      <td class="el-chart-table__cell">{{ row[1] }}</td>
+      <td class="el-chart-table__cell">{{ row[2] }}</td>
+    </tr>
+    }
+  </tbody>
+</table>
+}

@@ -90,6 +90,29 @@
     </app-docs-example>
   </section>
 
+  <section>
+    <h2 id="legend">Switch series on and off</h2>
+    <p class="docs-page__section-lead">
+      With two or more series, each legend item is a button. Press one to hide
+      its shape; without <code>max</code> the outer ring rounds to what is left. Alt+click, a
+      double-click or Alt+Enter shows one series alone, and Show all brings
+      the rest back. Bind <code>[(hiddenSeries)]</code> to keep the choice.
+    </p>
+    <app-docs-example [code]="legendCode">
+      <el-radar-chart
+        label="Skills by team, sample data"
+        [axes]="skillAxes"
+        [series]="teams"
+        [max]="5"
+        [(hiddenSeries)]="hidden"
+      />
+    </app-docs-example>
+    <p class="docs-page__section-lead">
+      Hidden: {{ hidden().length ? hidden().join(', ') : 'none' }}. Past
+      <code>legendMax</code> items, the rest go behind "+ N more".
+    </p>
+  </section>
+
   <p class="docs-page__not-supported">
     Not supported yet: a different scale per axis, round grid rings, and
     mirroring right to left (axes run clockwise in every direction).
@@ -99,6 +122,17 @@
     <h2 id="api">API</h2>
     <h3>el-radar-chart inputs</h3>
     <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <ul>
+      <li>
+        <code>legendClick</code> (<code>&#123; key, hidden &#125;</code>): a legend
+        button was pressed. <code>key</code> is the series' label.
+      </li>
+      <li>
+        <code>hiddenSeriesChange</code>: the new list of hidden labels, for
+        <code>[(hiddenSeries)]</code>.
+      </li>
+    </ul>
   </section>
 
   <section>
@@ -120,6 +154,12 @@
       <li>
         Every axis is also a row in a data table, hidden on screen unless
         <code>showTable</code> is set.
+      </li>
+      <li>
+        With two or more series, the legend buttons come before the chart in
+        the tab order. Each has <code>aria-pressed</code> and the series'
+        name. The table, the summary and the announcements leave out hidden
+        series.
       </li>
     </ul>
   </section>

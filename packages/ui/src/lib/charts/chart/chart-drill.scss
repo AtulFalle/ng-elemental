@@ -1,0 +1,51 @@
+// Drill path: a breadcrumb over the chart and a short zoom between levels.
+// The zoom starts at the category that was opened, and its length follows
+// --el-motion-scale; under reduced motion the component skips it.
+:host(.el-chart-drill) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-2);
+  min-width: 0;
+}
+
+.el-chart-drill {
+  &__stage {
+    min-width: 0;
+    transform-origin: var(--el-chart-drill-origin, 50%) 100%;
+  }
+
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+:host(.el-chart-drill--in) .el-chart-drill__stage {
+  animation: el-chart-drill-in
+    calc(var(--el-duration-normal, 250ms) * var(--el-motion-scale, 1))
+    var(--el-ease-decelerate, ease-out) both;
+}
+
+:host(.el-chart-drill--out) .el-chart-drill__stage {
+  animation: el-chart-drill-out
+    calc(var(--el-duration-normal, 250ms) * var(--el-motion-scale, 1))
+    var(--el-ease-decelerate, ease-out) both;
+}
+
+@keyframes el-chart-drill-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes el-chart-drill-out {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}

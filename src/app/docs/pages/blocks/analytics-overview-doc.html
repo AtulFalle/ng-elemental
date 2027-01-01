@@ -1,0 +1,75 @@
+<article class="docs-page docs-page--wide">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Analytics overview</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A traffic overview: four figures with a sparkline, visitors per day with a 7, 30 or 90
+      day range, and visitors by source. The preview shows sample data.
+    </p>
+  </header>
+
+  <app-docs-block-preview [code]="template">
+    <el-analytics-overview-block />
+  </app-docs-block-preview>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <app-docs-snippet [code]="addCode" />
+    <app-code-block [code]="filesCode" language="text" />
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Load 90 days once and pass them in. The range control only slices the rows you
+      passed, so switching between 7, 30 and 90 days needs no new request. Bind
+      <code>[(range)]</code> to keep the choice in your own state, or in the URL.
+    </p>
+    <app-code-block [code]="pageCode" language="ts" />
+  </section>
+
+  <section>
+    <h2 id="rows">Rows and ranges</h2>
+    <p class="docs-page__section-lead">
+      The area chart puts rows on a time axis, so a missing day leaves a gap in the
+      spacing instead of moving the next day up. Change <code>ranges</code> for other
+      periods, such as 12 and 24 weeks.
+    </p>
+    <app-code-block [code]="rowsCode" language="ts" />
+    <p class="docs-page__not-supported">
+      Not supported yet: figures that follow the range. The four figures show what you
+      pass in <code>stats</code>; recompute them from <code>range</code> in your copy if
+      they should change with it.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>One h1, and an h2 for each panel. The figures are a list named Key figures.</li>
+      <li>The range control is a radio group named Time range, moved with the arrow keys.</li>
+      <li>Each trend says up or down in words for screen readers, and each sparkline has a name.</li>
+      <li>Both charts also write their data into a table for screen readers, and their tooltips follow the arrow keys.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <p class="docs-page__section-lead">
+      It reads the theme's colour, space and radius tokens, the chart colours
+      <code>--el-color-chart-1</code> and <code>-2</code>, and the <code>--el-font-*</code> fonts.
+      The figures sit in one column below 32rem, two up to 64rem, then four; the two
+      panels sit side by side from 64rem.
+    </p>
+  </section>
+</article>
