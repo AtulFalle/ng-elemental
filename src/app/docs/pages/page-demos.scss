@@ -20,6 +20,15 @@
   align-self: flex-start;
 }
 
+.docs-mentions-demo {
+  width: 100%;
+  max-width: 36rem;
+
+  // Room below the field for the open suggestion list.
+  min-height: 18rem;
+  align-self: flex-start;
+}
+
 .docs-tree-select-demo {
   width: 100%;
 

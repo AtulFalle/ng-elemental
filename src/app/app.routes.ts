@@ -199,6 +199,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/mentions',
+        loadComponent: () =>
+          import('./docs/pages/mentions-doc').then((m) => m.MentionsDocPage),
+      },
+      {
         path: 'components/cascader',
         loadComponent: () =>
           import('./docs/pages/cascader-doc').then((m) => m.CascaderDocPage),
