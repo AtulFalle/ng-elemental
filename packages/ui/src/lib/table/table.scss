@@ -136,6 +136,13 @@
   &__body &__row:hover &__expand-cell {
     background: var(--el-color-hover);
   }
+
+  // A row pointed at from outside, such as by a synced chart (highlightedRow).
+  &__body &__row#{&}__row--highlighted &__cell,
+  &__body &__row#{&}__row--highlighted &__expand-cell,
+  &__body &__row#{&}__row--highlighted &__select-cell {
+    background: var(--el-color-hover);
+  }
 }
 
 .el-table__caption {

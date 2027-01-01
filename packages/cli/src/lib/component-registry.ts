@@ -281,6 +281,7 @@ export const COMPONENT_REGISTRY = [
       'chart-export.ts',
       'chart-toolbar.{ts,html,scss}',
       'chart-sync.ts',
+      'chart-highlight.ts',
     ],
     requiredBasenames: [
       'core',
@@ -291,6 +292,7 @@ export const COMPONENT_REGISTRY = [
       'chart-export',
       'chart-toolbar',
       'chart-sync',
+      'chart-highlight',
     ],
   },
   {

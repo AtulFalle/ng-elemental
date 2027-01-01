@@ -707,10 +707,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Charts core',
     description:
-      'What every chart shares: scale.ts with the scale, tick, path, stack, time-axis and colour functions (chartColor reads --el-color-chart-1 to -8), el-chart-legend, el-chart-tooltip and el-chart-table, the table every chart writes its data into for screen readers. chart-export.ts saves any chart as an SVG (text as text, theme colours written in) or a PNG at 2x and copies its data as CSV, behind exportSvg(), exportPng() and copyData() on every chart; el-chart-toolbar is an optional toolbar with a download menu, copy data, the table view and zoom reset. Each chart lists it as a dependency, so it is copied once. Use it on its own to build a chart of yours.',
-    keywords: ['chart', 'charts', 'scale', 'ticks', 'legend', 'tooltip', 'data table', 'axis', 'svg path', 'data visualization', 'export', 'png', 'svg', 'csv', 'toolbar'],
-    selectors: ['el-chart-legend', 'el-chart-tooltip', 'el-chart-table', 'el-chart-toolbar'],
-    classNames: ['ElChartLegend', 'ElChartTooltip', 'ElChartTable', 'ElChartToolbar'],
+      'What every chart shares: scale.ts with the scale, tick, path, stack, time-axis and colour functions (chartColor reads --el-color-chart-1 to -8), el-chart-legend, el-chart-tooltip and el-chart-table, the table every chart writes its data into for screen readers. chart-export.ts saves any chart as an SVG (text as text, theme colours written in) or a PNG at 2x and copies its data as CSV, behind exportSvg(), exportPng() and copyData() on every chart; el-chart-toolbar is an optional toolbar with a download menu, copy data, the table view and zoom reset. Each chart lists it as a dependency, so it is copied once. chart-sync.ts holds the syncId groups (ElChartSync), and the elChartHighlight directive links a table row, list item or card to them: hovering or focusing it moves the crosshair of those charts, and it gets el-chart-highlight--active while a chart points at its row. Use it on its own to build a chart of yours.',
+    keywords: ['chart', 'charts', 'scale', 'ticks', 'legend', 'tooltip', 'data table', 'axis', 'svg path', 'data visualization', 'export', 'png', 'svg', 'csv', 'toolbar', 'synced charts', 'linked highlight'],
+    selectors: ['el-chart-legend', 'el-chart-tooltip', 'el-chart-table', 'el-chart-toolbar', '[elChartHighlight]'],
+    classNames: ['ElChartLegend', 'ElChartTooltip', 'ElChartTable', 'ElChartToolbar', 'ElChartSync', 'ElChartHighlight'],
     usage: `import { linearScale, niceTicks, linePath } from './ui/charts/core/scale';
 
 <el-chart-legend [items]="[{ label: 'Paid', color: 'var(--el-color-chart-1)' }]" />`,

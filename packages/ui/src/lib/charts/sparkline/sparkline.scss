@@ -1,4 +1,5 @@
 :host(.el-sparkline) {
+  position: relative;
   display: block;
   inline-size: 100%;
   min-inline-size: 3rem;
@@ -34,4 +35,25 @@
   &__bar {
     fill: currentcolor;
   }
+
+  &__dot {
+    position: absolute;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: 2px solid var(--el-color-surface);
+    border-radius: 50%;
+    background: currentcolor;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    forced-color-adjust: none;
+
+    &:dir(rtl) {
+      transform: translate(50%, -50%);
+    }
+  }
+}
+
+// Synced: the other bars step back so the marked one reads.
+:host(.el-sparkline--synced) .el-sparkline__bar:not(.el-sparkline__bar--active) {
+  fill-opacity: 0.4;
 }
