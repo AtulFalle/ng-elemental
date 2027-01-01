@@ -293,10 +293,10 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 100+ accessible Angular components and 12 page blocks, distributed as source. Full API docs and live examples are on the [documentation website](https://ng-elemental.co.in/docs).
 
 **Form controls**
-`icon` · `button` · `label` · `form-error` · `field` · `input` · `input-group` · `number-input` · `otp-input` · `password-input` · `textarea` · `tag-input` · `checkbox` · `slide-toggle` · `rating` · `radio` · `select` · `autocomplete` · `calendar` · `datepicker` · `segmented-button` · `button-group` · `toggle` · `questionnaire` · `filter-bar`
+`icon` · `button` · `label` · `form-error` · `field` · `input` · `input-group` · `number-input` · `otp-input` · `password-input` · `textarea` · `tag-input` · `checkbox` · `slide-toggle` · `rating` · `radio` · `select` · `autocomplete` · `calendar` · `datepicker` · `time-picker` · `color-picker` · `native-select` · `tree-select` · `cascader` · `mentions` · `transfer` · `inline-edit` · `rich-text` · `segmented-button` · `button-group` · `toggle` · `questionnaire` · `filter-bar`
 
 **Data display**
-`chip` · `badge` · `kbd` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `code-block` · `stat` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `progress` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment` · `chat`
+`chip` · `badge` · `kbd` · `avatar` · `initials` (pipe) · `user-profile` · `card` · `key-value` · `code-block` · `diff` · `json-viewer` · `qr-code` · `stat` · `item` · `list` · `tree` · `sortable-list` · `kanban` · `table` · `column-selector` · `timeline` · `image` · `image-compare` · `progress` · `meter-group` · `slider` · `carousel` · `skeleton` · `breadcrumb` · `navigation` · `sidebar` · `attachment` · `chat`
 
 **Charts** (add with `add charts/<name>`; `charts/core` comes with each)
 `charts/core` · `charts/chart` · `charts/sparkline` · `charts/donut` · `charts/gauge` · `charts/radial-bar` · `charts/scatter` · `charts/radar` · `charts/heatmap`
@@ -305,10 +305,10 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `container` · `stack` · `grid` · `masonry` · `aspect-ratio` · `scroll-area` · `separator` · `resizable`
 
 **Navigation & overlays**
-`tabs` · `stepper` · `accordion` · `collapsible` · `menu` · `menubar` · `command` · `popover` · `hover-card` · `dialog` · `confirm` · `sheet` · `drawer` (all three share `overlay`: one scroll lock and the panel base) · `tooltip` · `tour`
+`tabs` · `stepper` · `accordion` · `collapsible` · `menu` · `menubar` · `navigation-menu` · `anchor` · `fab` · `command` · `popover` · `hover-card` · `dialog` · `confirm` · `sheet` · `drawer` (all three share `overlay`: one scroll lock and the panel base) · `tooltip` · `tour`
 
 **Feedback**
-`alert` · `toast` · `snackbar` · `empty-state`
+`alert` · `toast` · `snackbar` · `empty-state` · `watermark`
 
 **AI and agent UI**
 `markdown` · `trace` · `reasoning` · `tool-call` · `citation` · `sources` (use them with `chat`)
@@ -320,7 +320,7 @@ See [packages/mcp/README.md](packages/mcp/README.md) for full MCP documentation.
 `motion` (shared base: reduced-motion signal, viewport and animation-frame helpers, text splitting; animated components build on it) · `split-text` · `marquee` · `count-up` · `animated-list` · `rotating-text` · `dock` · `text-type` · `card-stack` · `decrypt-text` · `background` · `shiny-text` · `reveal` · `magnet` · `spotlight` · `tilt` · `click-spark` · `border-beam` · `loader`
 
 **Blocks** (add with `add block/<name>`)
-`block/not-found` · `block/sign-in` · `block/sign-up` · `block/reset-password` · `block/two-factor` · `block/sidebar-shell` · `block/top-nav-shell` · `block/dashboard` · `block/settings` · `block/billing` · `block/team-members` · `block/agent-chat`
+`block/not-found` · `block/sign-in` · `block/sign-up` · `block/reset-password` · `block/two-factor` · `block/sidebar-shell` · `block/top-nav-shell` · `block/dashboard` · `block/analytics-overview` · `block/report-chart-card` · `block/settings` · `block/billing` · `block/team-members` · `block/agent-chat`
 
 **Recipes** (docs only, composed from the components above; nothing to install)
 [User Profile](https://ng-elemental.co.in/docs/components/user-profile): install with `npx @ng-elemental/cli add user-profile` for a compact identity row, or build a profile card and team list from `card`, `avatar`, and `key-value`
