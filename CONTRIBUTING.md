@@ -203,8 +203,6 @@ One-time setup on npmjs.com, for each of the two packages (**Settings → Truste
 - Allow `npm publish`.
 - Under **Publishing access**, choose "Require two-factor authentication and disallow tokens". This blocks tokens; trusted publishing still works.
 
-**Finish Release** is for recovery only: when the versions are on npm but the GitHub Release or the MCP Registry listing did not happen.
-
 ### Manual retry
 
 If automation fails after merge, re-run **Publish Release** from the Actions tab with the release version. Versions already on npm are skipped, so a re-run only does what is left.
