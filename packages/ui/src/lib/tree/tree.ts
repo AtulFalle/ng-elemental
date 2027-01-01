@@ -74,6 +74,16 @@ export class ElTree implements ElTreeContext {
   readonly hasMore = input(false, { transform: booleanAttribute });
   readonly nodes = input<readonly ElTreeNode[]>([]);
   readonly loadingIds = input<readonly string[]>([]);
+  /**
+   * The whole tree that check states are worked out against, when `nodes` shows only part
+   * of it (a filtered tree, as in `el-tree-select`). Without it, `nodes` is used.
+   */
+  readonly checkNodes = input<readonly ElTreeNode[] | null>(null);
+  /**
+   * The selected node ids, for a tree that picks a value (`el-tree-select`). When set,
+   * `aria-selected` follows it instead of the focused node.
+   */
+  readonly selected = input<readonly string[] | null>(null);
   readonly itemHeight = input(36, { transform: numberAttribute });
   readonly overscan = input(5, { transform: numberAttribute });
 
@@ -118,6 +128,19 @@ export class ElTree implements ElTreeContext {
   protected readonly treeIndex = computed(() =>
     buildTreeIndex(this.sourceNodes()),
   );
+
+  private readonly checkSource = computed(
+    (): readonly ElTreeNode[] => this.checkNodes() ?? this.sourceNodes(),
+  );
+
+  private readonly checkIndex = computed(() =>
+    this.checkNodes() ? buildTreeIndex(this.checkSource()) : this.treeIndex(),
+  );
+
+  private readonly selectedSet = computed(() => {
+    const ids = this.selected();
+    return ids ? new Set(ids) : null;
+  });
 
   protected readonly flattened = computed(() =>
     flattenVisible(this.sourceNodes(), this.expanded(), {
@@ -216,7 +239,7 @@ export class ElTree implements ElTreeContext {
     if (!this.checkbox()) {
       return 'unchecked';
     }
-    return nodeCheckState(id, this.checked(), this.treeIndex());
+    return nodeCheckState(id, this.checked(), this.checkIndex());
   }
 
   nodeContext(
@@ -256,7 +279,20 @@ export class ElTree implements ElTreeContext {
     if (this.disabled() || !this.checkbox()) {
       return;
     }
-    this.checked.set(toggleCheckedIds(this.checked(), id, this.sourceNodes()));
+    this.checked.set(toggleCheckedIds(this.checked(), id, this.checkSource()));
+  }
+
+  /** `true` or `false` when `selected` is set, otherwise `null`. */
+  isSelected(id: string): boolean | null {
+    const set = this.selectedSet();
+    return set ? set.has(id) : null;
+  }
+
+  /** Moves focus to the node with this id, if it is visible. */
+  focusNode(id: string): void {
+    if (this.visibleNodeIds().includes(id)) {
+      this.focusRow(id);
+    }
   }
 
   activate(id: string): void {

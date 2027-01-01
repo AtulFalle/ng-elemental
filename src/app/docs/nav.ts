@@ -66,6 +66,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Autocomplete', path: '/docs/components/autocomplete', group: 'Forms' },
   { label: 'Button', path: '/docs/components/button', group: 'Forms' },
   { label: 'Button Group', path: '/docs/components/button-group', group: 'Forms' },
+  { label: 'Cascader', path: '/docs/components/cascader', group: 'Forms' },
   { label: 'Checkbox', path: '/docs/components/checkbox', group: 'Forms' },
   { label: 'Chip', path: '/docs/components/chip', group: 'Forms' },
   { label: 'Color Picker', path: '/docs/components/color-picker', group: 'Forms' },
@@ -92,6 +93,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Textarea', path: '/docs/components/textarea', group: 'Forms' },
   { label: 'Time Picker', path: '/docs/components/time-picker', group: 'Forms' },
   { label: 'Toggle', path: '/docs/components/toggle', group: 'Forms' },
+  { label: 'Tree Select', path: '/docs/components/tree-select', group: 'Forms' },
   { label: 'Transfer', path: '/docs/components/transfer', group: 'Forms' },
 
   { label: 'Attachment', path: '/docs/components/attachment', group: 'Data display' },

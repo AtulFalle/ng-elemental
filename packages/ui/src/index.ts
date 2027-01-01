@@ -559,6 +559,29 @@ export {
   type ElTreeSize,
   type ElTreeVisibleRow,
 } from './lib/tree/tree';
+export {
+  ElTreeSelect,
+  filterTreeNodes,
+  withLoadedChildren,
+  type ElTreeSelectError,
+  type ElTreeSelectFilterResult,
+  type ElTreeSelectLoader,
+  type ElTreeSelectSize,
+  type ElTreeSelectValue,
+} from './lib/tree-select/tree-select';
+export {
+  ElCascader,
+  cascaderPathLabel,
+  findCascaderPath,
+  searchCascaderPaths,
+  withLoadedOptions,
+  type ElCascaderError,
+  type ElCascaderLoader,
+  type ElCascaderOption,
+  type ElCascaderPath,
+  type ElCascaderSize,
+  type ElCascaderValue,
+} from './lib/cascader/cascader';
 export { ElTimeline } from './lib/timeline/timeline';
 export {
   ElTimelineItem,

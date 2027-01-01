@@ -1,0 +1,93 @@
+<div class="el-tree-select__field" (pointerdown)="onFieldPointerDown($event)">
+  @if (multiple() && selectedNodes().length) {
+    <ul class="el-tree-select__chips" [attr.aria-label]="(ariaLabel() || 'Selected') + ' values'">
+      @for (item of selectedNodes(); track item.id) {
+        <li class="el-tree-select__chip">
+          <el-chip
+            removable
+            [disabled]="disabled()"
+            [removeLabel]="removeLabel(item.label)"
+            (removed)="removeChip(item.id)"
+            >{{ item.label }}</el-chip
+          >
+        </li>
+      }
+    </ul>
+  }
+  <button
+    #trigger
+    type="button"
+    class="el-tree-select__trigger"
+    role="combobox"
+    aria-haspopup="tree"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="panelId"
+    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null"
+    [attr.aria-labelledby]="ariaLabelledby() || null"
+    [attr.aria-describedby]="ariaDescribedby() || null"
+    [attr.aria-invalid]="showError() ? true : null"
+    [attr.aria-required]="required() || null"
+    [disabled]="disabled()"
+    (click)="toggleOpen($event)"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    <span
+      class="el-tree-select__value"
+      [class.el-tree-select__value--placeholder]="isPlaceholder()"
+      [class.el-tree-select__value--count]="multiple() && !isPlaceholder()"
+    >
+      {{ triggerText() }}
+    </span>
+    <el-icon class="el-tree-select__chevron" [icon]="chevronIcon" [size]="iconSize()" />
+  </button>
+</div>
+
+<div
+  class="el-tree-select__panel"
+  [id]="panelId"
+  [class.el-tree-select__panel--open]="open()"
+  [attr.inert]="open() ? null : ''"
+>
+  @if (searchable()) {
+    <div class="el-tree-select__search">
+      <el-icon class="el-tree-select__search-icon" [icon]="searchIcon" size="sm" />
+      <input
+        #search
+        class="el-tree-select__search-input"
+        type="search"
+        autocomplete="off"
+        [attr.aria-label]="searchPlaceholder()"
+        [attr.aria-controls]="treeId"
+        [attr.aria-describedby]="statusId"
+        [placeholder]="searchPlaceholder()"
+        [value]="query()"
+        (input)="onSearchInput($event)"
+        (keydown)="onSearchKeydown($event)"
+      />
+    </div>
+  }
+  <p class="el-tree-select__status el-tree-select__sr-only" [id]="statusId" role="status">
+    {{ statusText() }}
+  </p>
+  @if (searching() && filtered().matches === 0) {
+    <p class="el-tree-select__empty">{{ emptyText() }}</p>
+  }
+  <el-tree
+    class="el-tree-select__tree"
+    [id]="treeId"
+    [ariaLabel]="ariaLabel() || 'Options'"
+    [size]="treeSize()"
+    [nodes]="treeNodes()"
+    [checkNodes]="searching() ? allNodes() : null"
+    [checkbox]="multiple()"
+    [checked]="treeChecked()"
+    [selected]="treeSelected()"
+    [expanded]="treeExpanded()"
+    [loadingIds]="loadingIds()"
+    [disabled]="disabled()"
+    (checkedChange)="onTreeChecked($event)"
+    (expandedChange)="onTreeExpanded($event)"
+    (activated)="onActivated($event)"
+    (loadChildren)="onLoadChildren($event)"
+  />
+</div>

@@ -1096,6 +1096,45 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'tree-select',
+    kind: 'component',
+    title: 'Tree Select',
+    description: 'Select whose options are a tree: search that opens the path to each match, single or multiple choice with cascading checkboxes and chips, and children loaded on demand.',
+    keywords: ['tree select', 'tree', 'select', 'hierarchy', 'cascading', 'nested options', 'multi-select', 'form'],
+    selectors: ['el-tree-select'],
+    classNames: ['ElTreeSelect'],
+    usage: `<el-tree-select
+  [nodes]="regions"
+  [(value)]="picked"
+  multiple
+  ariaLabel="Regions"
+  placeholder="Choose regions"
+/>`,
+    registryDependencies: ['tree', 'chip', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/tree-select',
+    category: 'components',
+  },
+  {
+    name: 'cascader',
+    kind: 'component',
+    title: 'Cascader',
+    description: 'Pick a path through nested options, such as country, region and city: columns that open as you pick, search that lists full paths, single or multiple picks, children loaded on demand, and one list with a Back button when narrow.',
+    keywords: ['cascader', 'cascade', 'nested select', 'path', 'columns', 'hierarchy', 'multi-select', 'form'],
+    selectors: ['el-cascader'],
+    classNames: ['ElCascader'],
+    usage: `<el-cascader
+  [options]="areas"
+  [(value)]="area"
+  ariaLabel="Delivery area"
+  placeholder="Choose an area"
+/>`,
+    registryDependencies: ['chip', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/cascader',
+    category: 'components',
+  },
+  {
     name: 'sortable-list',
     kind: 'component',
     title: 'Sortable List',
