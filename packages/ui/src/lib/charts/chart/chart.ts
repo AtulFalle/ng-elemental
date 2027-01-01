@@ -1731,7 +1731,7 @@ export class ElChart {
     isTime: () => this.isTime(),
     xLabel: this.xLabel,
     xKey: this.xKey,
-    xLabels: () => this.xLabels(),
+    axisLabels: () => (this.horizontal() ? this.categoryLabels() : this.xLabels()),
     rows: () => this.rows(),
     targetRows: () => this.targetRows(),
     offset: () => this.view()[0],

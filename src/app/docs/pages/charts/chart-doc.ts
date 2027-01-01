@@ -27,6 +27,7 @@ import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../../nav';
 import { CodeBlock } from '../../ui/code-block';
 import { DocsExample } from '../../ui/docs-example';
+import { ChartHorizontalNotesExample, horizontalNotesCode } from './chart-horizontal-notes-example';
 import { DocsPager } from '../../ui/docs-pager';
 import { DocsSnippet } from '../../ui/docs-snippet';
 import { PropsTable } from '../../ui/props-table';
@@ -54,6 +55,7 @@ const euroShortFormat = new Intl.NumberFormat('en-GB', {
   imports: [
     RouterLink,
     ElChart,
+    ChartHorizontalNotesExample,
     ElChartBrush,
     ElChartDrill,
     ElChartToolbar,
@@ -264,6 +266,8 @@ notes = signal<ElChartAnnotation[]>([
   { at: 'Mar', series: 'paid', title: 'Reminder emails', text: 'Automatic payment reminders started on 3 March.' },
   { at: 'May', series: 'paid', title: 'Price change', text: 'Plans went up 10%.' },
 ]);`;
+
+  protected readonly horizontalNotesCode = horizontalNotesCode;
 
   protected readonly overdueOnly: ElChartSeries[] = [{ key: 'overdue', label: 'Overdue' }];
 
@@ -1301,7 +1305,7 @@ ui/charts/chart/chart-drill.scss`;
       type: 'ElChartAnnotation[]',
       default: '[]',
       description:
-        'Notes pinned to points: { at, series?, title, text? }. at is the category, or the date on a time axis; the pin sits on that row\'s value of series (or the first shown series with a value), else at the top of the plot. Each note is a numbered 24 px pin, a button named "Note 1: title, at" that opens the note; Escape closes it. The notes are also a table in the table view and a sentence in the description. Vertical charts only.',
+        'Notes pinned to points: { at, series?, title, text? }. at is the category, or the date on a time axis; the pin sits on that row\'s value of series (or the first shown series with a value), else at the top of the plot. On horizontal bars the pin sits at the start of its row, inside the plot. Each note is a numbered 24 px pin, a button named "Note 1: title, at" that opens the note; Escape closes it. The notes are also a table in the table view and a sentence in the description.',
     },
     {
       name: 'annotationsEditable',
@@ -1315,7 +1319,7 @@ ui/charts/chart/chart-drill.scss`;
       type: 'boolean',
       default: 'false',
       description:
-        'Makes the category labels of the x axis buttons that emit axisLabelClick, for filtering or sorting by a category. They are a group named by xLabel (or "Categories"), one tab stop after the plot, with ←, →, Home and End between them; each has a hit area at least 24 px tall. Labels left out for room are skipped. Vertical charts over categories only.',
+        'Makes the category labels buttons that emit axisLabelClick, for filtering or sorting by a category. They are a group named by xLabel (or "Categories"), each with a hit area at least 24 px tall. Under a vertical chart they are one tab stop after the plot, with ←, →, Home and End between them, and labels left out for room are skipped. Beside horizontal bars they are one tab stop before the plot, with ↑, ↓, Home and End. Category axes only, not dates.',
     },
     {
       name: 'labelButtons',

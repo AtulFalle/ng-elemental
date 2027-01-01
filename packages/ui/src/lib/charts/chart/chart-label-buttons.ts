@@ -23,7 +23,8 @@ export interface ChartLabelButtonsHost {
   readonly isTime: () => boolean;
   readonly xLabel: () => string;
   readonly xKey: () => string;
-  readonly xLabels: () => readonly { readonly hidden: boolean }[];
+  /** The category labels: along the x axis, or down the side of horizontal bars. */
+  readonly axisLabels: () => readonly { readonly label: string; readonly hidden?: boolean }[];
   readonly rows: () => readonly ElChartDatum[];
   readonly targetRows: () => readonly ElChartDatum[];
   readonly offset: () => number;
@@ -42,12 +43,19 @@ export interface ChartLabelButtonsHost {
 export class ChartLabelButtons {
   constructor(private readonly chart: ChartLabelButtonsHost) {}
 
-  /** Whether the x axis labels are buttons: on, vertical, over categories. */
+  /** Whether the category labels are buttons: on, over categories. */
   readonly axisButtons = computed(
-    () =>
-      this.chart.axisLabelButtons() &&
-      !this.chart.horizontal() &&
-      !this.chart.isTime(),
+    () => this.chart.axisLabelButtons() && !this.chart.isTime(),
+  );
+
+  /** The labels under a vertical chart are buttons. */
+  readonly bottomButtons = computed(
+    () => this.axisButtons() && !this.chart.horizontal(),
+  );
+
+  /** The category names beside horizontal bars are buttons. */
+  readonly sideButtons = computed(
+    () => this.axisButtons() && this.chart.horizontal(),
   );
 
   /** Label of the axis button group: the x label, or "Categories". */
@@ -59,7 +67,7 @@ export class ChartLabelButtons {
   /** `axisFocus`, or the first label when that one is gone or hidden. */
   readonly axisTabStop = computed(() => {
     const i = this.axisFocus();
-    const tick = this.chart.xLabels()[i];
+    const tick = this.chart.axisLabels()[i];
     return tick && !tick.hidden ? i : 0;
   });
 
@@ -151,8 +159,9 @@ export class ChartLabelButtons {
     buttons[next]?.focus();
   }
 
+  /** ← and → move along the x axis, ↑ and ↓ down the side of horizontal bars; Home and End go to the ends. */
   onAxisKeydown(event: KeyboardEvent): void {
-    const labels = this.chart.xLabels();
+    const labels = this.chart.axisLabels();
     const shown = labels
       .map((tick, i) => (tick.hidden ? -1 : i))
       .filter((i) => i >= 0);
@@ -160,16 +169,25 @@ export class ChartLabelButtons {
       return;
     }
     const at = Math.max(0, shown.indexOf(this.axisTabStop()));
+    const side = this.chart.horizontal();
     const forward = this.chart.isRtl(event.currentTarget as HTMLElement)
       ? -1
       : 1;
     let next: number;
     switch (event.key) {
       case 'ArrowRight':
-        next = at + forward;
-        break;
       case 'ArrowLeft':
-        next = at - forward;
+        if (side) {
+          return;
+        }
+        next = event.key === 'ArrowRight' ? at + forward : at - forward;
+        break;
+      case 'ArrowDown':
+      case 'ArrowUp':
+        if (!side) {
+          return;
+        }
+        next = event.key === 'ArrowDown' ? at + 1 : at - 1;
         break;
       case 'Home':
         next = 0;

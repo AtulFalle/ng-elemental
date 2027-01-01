@@ -38,6 +38,33 @@
   @if (yTitle()) {
   <span class="el-chart__axis-title el-chart__axis-title--y">{{ yTitle() }}</span>
   }
+  @if (buttons.sideButtons()) {
+  <div
+    class="el-chart__y-axis el-chart__y-axis--buttons"
+    role="group"
+    [attr.aria-label]="buttons.axisGroupLabel()"
+    (keydown)="buttons.onAxisKeydown($event)"
+  >
+    <div class="el-chart__y-sizer el-chart__y-sizer--categories" aria-hidden="true">
+      @for (row of categoryLabels(); track $index) {
+      <span>{{ row.label }}</span>
+      }
+    </div>
+    @for (row of categoryLabels(); track $index) {
+    <button
+      type="button"
+      class="el-chart__y-label el-chart__y-label--button"
+      [attr.data-el-chart-axis]="$index"
+      [attr.tabindex]="$index === buttons.axisTabStop() ? 0 : -1"
+      [style.top.%]="row.percent"
+      (focus)="buttons.axisFocus.set($index)"
+      (click)="buttons.onAxisLabelClick($index)"
+    >
+      <span class="el-chart__y-label-text">{{ row.label }}</span>
+    </button>
+    }
+  </div>
+  } @else {
   <div class="el-chart__y-axis" aria-hidden="true">
     @if (horizontal()) {
     <div class="el-chart__y-sizer el-chart__y-sizer--categories">
@@ -63,6 +90,7 @@
     >
     } }
   </div>
+  }
   <div
     #plot
     class="el-chart__plot"
@@ -333,8 +361,9 @@
         class="el-chart__note"
         [class.el-chart__note--below]="pin.below"
         [class.el-chart__note--flip]="pin.flip"
-        [style.inset-inline-start.%]="pin.percent"
+        [style.inset-inline-start]="pin.inset ?? pin.percent + '%'"
         [style.top.px]="pin.top"
+        [style.--el-chart-note-room]="pin.room === null ? null : pin.room + 'px'"
         (keydown)="notes.onNoteKeydown($event, pin.id)"
         (pointerdown)="$event.stopPropagation()"
         (pointermove)="$event.stopPropagation()"
@@ -519,7 +548,7 @@
   } @if (y2Title() && dual()) {
   <span class="el-chart__axis-title el-chart__axis-title--y2">{{ y2Title() }}</span>
   }
-  @if (buttons.axisButtons()) {
+  @if (buttons.bottomButtons()) {
   <div
     #xAxis
     class="el-chart__x-axis el-chart__x-axis--buttons"
