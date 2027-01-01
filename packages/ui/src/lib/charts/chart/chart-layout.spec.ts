@@ -1,4 +1,4 @@
-import { optionalNumber, sameRange, stackedAttribute } from './chart-layout';
+import { chartValue, optionalNumber, sameRange, stackedAttribute } from './chart-layout';
 
 describe('stackedAttribute', () => {
   it('keeps expand and reads anything else as a boolean attribute', () => {
@@ -42,5 +42,19 @@ describe('sameRange', () => {
   it('treats null and undefined as no range', () => {
     expect(sameRange(null, undefined)).toBe(true);
     expect(sameRange(null, { from: 1, to: 2 })).toBe(false);
+  });
+});
+
+describe('chartValue', () => {
+  it('reads finite numbers and nothing else', () => {
+    const row = { a: 4, b: 0, c: -2.5, d: '4', e: null, f: Number.NaN, g: Infinity };
+    expect(chartValue(row, 'a')).toBe(4);
+    expect(chartValue(row, 'b')).toBe(0);
+    expect(chartValue(row, 'c')).toBe(-2.5);
+    expect(chartValue(row, 'd')).toBeNull();
+    expect(chartValue(row, 'e')).toBeNull();
+    expect(chartValue(row, 'f')).toBeNull();
+    expect(chartValue(row, 'g')).toBeNull();
+    expect(chartValue(row, 'missing')).toBeNull();
   });
 });

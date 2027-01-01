@@ -1,7 +1,7 @@
 // Layout constants and small input helpers of el-chart.
 import { booleanAttribute, numberAttribute } from '@angular/core';
 import { toTime, type ElChartRange } from '../core/scale';
-import type { ElChartStacked } from './chart-types';
+import type { ElChartDatum, ElChartStacked } from './chart-types';
 
 /** Reads a number input that may be left empty: null, undefined and '' become undefined. */
 export function optionalNumber(value: unknown): number | undefined {
@@ -37,6 +37,12 @@ export const LABEL_LINE = 16;
 export const LABEL_GAP = 4;
 /** Height of a reference label or tag. */
 export const REFERENCE_LINE = 18;
+
+/** The number in `row[key]`, or null when it is missing or not a finite number. */
+export function chartValue(row: ElChartDatum, key: string): number | null {
+  const v = row[key];
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
 
 /** Whether two ranges are the same, dates by their time. */
 export function sameRange(
