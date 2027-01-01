@@ -1058,6 +1058,9 @@ ui/charts/core/chart-toolbar.scss
 ui/charts/chart/chart.ts
 ui/charts/chart/chart.html
 ui/charts/chart/chart.scss
+ui/charts/chart/chart-types.ts
+ui/charts/chart/chart-layout.ts
+ui/charts/chart/chart-tween.ts
 ui/charts/chart/chart-motion.scss
 ui/charts/chart/chart-legend-layout.scss
 ui/charts/chart/chart-selection.scss

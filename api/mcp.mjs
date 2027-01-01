@@ -60,6 +60,11 @@ var COMPONENT_REGISTRY = [
     requiredBasenames: ["input"]
   },
   {
+    name: "inline-edit",
+    assetGlobs: ["inline-edit.{ts,html,scss}"],
+    requiredBasenames: ["inline-edit"]
+  },
+  {
     name: "input-group",
     assetGlobs: ["input-group.{ts,html,scss}"],
     requiredBasenames: ["input-group"]
@@ -85,6 +90,11 @@ var COMPONENT_REGISTRY = [
     requiredBasenames: ["textarea"]
   },
   {
+    name: "mentions",
+    assetGlobs: ["mentions.{ts,html,scss}", "mentions-utils.ts"],
+    requiredBasenames: ["mentions", "mentions-utils"]
+  },
+  {
     name: "tag-input",
     assetGlobs: ["tag-input.{ts,html,scss}"],
     requiredBasenames: ["tag-input"]
@@ -98,6 +108,11 @@ var COMPONENT_REGISTRY = [
     name: "slide-toggle",
     assetGlobs: ["slide-toggle.{ts,html,scss}"],
     requiredBasenames: ["slide-toggle"]
+  },
+  {
+    name: "questionnaire",
+    assetGlobs: ["questionnaire.{ts,html,scss}"],
+    requiredBasenames: ["questionnaire"]
   },
   {
     name: "rating",
@@ -129,6 +144,11 @@ var COMPONENT_REGISTRY = [
       "select-value",
       "select.token"
     ]
+  },
+  {
+    name: "native-select",
+    assetGlobs: ["native-select.{ts,html,scss}"],
+    requiredBasenames: ["native-select"]
   },
   {
     name: "autocomplete",
@@ -217,6 +237,41 @@ var COMPONENT_REGISTRY = [
     requiredBasenames: ["code-block"]
   },
   {
+    name: "diff",
+    assetGlobs: ["diff.{ts,html,scss}", "diff-utils.ts"],
+    requiredBasenames: ["diff", "diff-utils"]
+  },
+  {
+    name: "citation",
+    assetGlobs: ["citation.{ts,html,scss}"],
+    requiredBasenames: ["citation"]
+  },
+  {
+    name: "sources",
+    assetGlobs: ["sources.{ts,html,scss}"],
+    requiredBasenames: ["sources"]
+  },
+  {
+    name: "markdown",
+    assetGlobs: ["markdown.{ts,html,scss}", "markdown-parse.ts"],
+    requiredBasenames: ["markdown", "markdown-parse"]
+  },
+  {
+    name: "json-viewer",
+    assetGlobs: ["json-viewer.{ts,html,scss}", "json-viewer-utils.ts"],
+    requiredBasenames: ["json-viewer", "json-viewer-utils"]
+  },
+  {
+    name: "rich-text",
+    assetGlobs: ["rich-text.{ts,html,scss}", "rich-text-model.ts"],
+    requiredBasenames: ["rich-text", "rich-text-model"]
+  },
+  {
+    name: "reasoning",
+    assetGlobs: ["reasoning.{ts,html,scss}"],
+    requiredBasenames: ["reasoning"]
+  },
+  {
     name: "card",
     assetGlobs: ["card.{ts,html,scss}"],
     requiredBasenames: ["card"]
@@ -226,19 +281,84 @@ var COMPONENT_REGISTRY = [
     assetGlobs: ["stat.{ts,html,scss}"],
     requiredBasenames: ["stat"]
   },
+  // Charts: one entry per chart and a shared core, copied to <componentsDir>/charts/<name>.
   {
-    name: "chart",
+    name: "charts/core",
     assetGlobs: [
+      "core.ts",
       "scale.ts",
-      "chart.{ts,html,scss}",
       "chart-legend.{ts,html,scss}",
       "chart-tooltip.{ts,html,scss}",
       "chart-table.{ts,html,scss}",
-      "sparkline.{ts,html,scss}",
-      "donut-chart.{ts,html,scss}",
-      "gauge.{ts,html,scss}"
+      "chart-export.ts",
+      "chart-toolbar.{ts,html,scss}",
+      "chart-sync.ts",
+      "chart-highlight.ts"
     ],
-    requiredBasenames: ["scale", "chart", "chart-legend", "chart-tooltip", "chart-table", "sparkline", "donut-chart", "gauge"]
+    requiredBasenames: [
+      "core",
+      "scale",
+      "chart-legend",
+      "chart-tooltip",
+      "chart-table",
+      "chart-export",
+      "chart-toolbar",
+      "chart-sync",
+      "chart-highlight"
+    ]
+  },
+  {
+    name: "charts/chart",
+    assetGlobs: [
+      "chart.{ts,html,scss}",
+      "chart-motion.scss",
+      "chart-legend-layout.scss",
+      "chart-selection.scss",
+      "chart-handles.scss",
+      "chart-brush.{ts,html,scss}",
+      "chart-drill.{ts,html,scss}"
+    ],
+    requiredBasenames: ["chart", "chart-brush", "chart-drill"],
+    mainFile: "chart"
+  },
+  {
+    name: "charts/sparkline",
+    assetGlobs: ["sparkline.{ts,html,scss}"],
+    requiredBasenames: ["sparkline"]
+  },
+  {
+    name: "charts/donut",
+    assetGlobs: ["donut-chart.{ts,html,scss}"],
+    requiredBasenames: ["donut-chart"],
+    mainFile: "donut-chart"
+  },
+  {
+    name: "charts/gauge",
+    assetGlobs: ["gauge.{ts,html,scss}"],
+    requiredBasenames: ["gauge"]
+  },
+  {
+    name: "charts/radial-bar",
+    assetGlobs: ["radial-bar-chart.{ts,html,scss}"],
+    requiredBasenames: ["radial-bar-chart"],
+    mainFile: "radial-bar-chart"
+  },
+  {
+    name: "charts/scatter",
+    assetGlobs: ["scatter-chart.{ts,html,scss}"],
+    requiredBasenames: ["scatter-chart"],
+    mainFile: "scatter-chart"
+  },
+  {
+    name: "charts/radar",
+    assetGlobs: ["radar-chart.{ts,html,scss}"],
+    requiredBasenames: ["radar-chart"],
+    mainFile: "radar-chart"
+  },
+  {
+    name: "charts/heatmap",
+    assetGlobs: ["heatmap.{ts,html,scss}"],
+    requiredBasenames: ["heatmap"]
   },
   {
     name: "container",
@@ -269,6 +389,16 @@ var COMPONENT_REGISTRY = [
     name: "image",
     assetGlobs: ["image.{ts,html,scss}"],
     requiredBasenames: ["image"]
+  },
+  {
+    name: "qr-code",
+    assetGlobs: ["qr-code.{ts,html,scss}", "qr-encode.ts"],
+    requiredBasenames: ["qr-code", "qr-encode"]
+  },
+  {
+    name: "image-compare",
+    assetGlobs: ["image-compare.{ts,html,scss}"],
+    requiredBasenames: ["image-compare"]
   },
   {
     name: "scroll-area",
@@ -308,6 +438,11 @@ var COMPONENT_REGISTRY = [
     requiredBasenames: ["list", "list-item", "list-item-def", "list-virtual"]
   },
   {
+    name: "item",
+    assetGlobs: ["item.{ts,html,scss}", "item-group.{ts,scss}", "item.token.ts"],
+    requiredBasenames: ["item", "item-group", "item.token"]
+  },
+  {
     name: "tree",
     assetGlobs: [
       "tree.{ts,html,scss}",
@@ -327,6 +462,16 @@ var COMPONENT_REGISTRY = [
     ]
   },
   {
+    name: "tree-select",
+    assetGlobs: ["tree-select.{ts,html,scss}", "tree-select-utils.ts"],
+    requiredBasenames: ["tree-select", "tree-select-utils"]
+  },
+  {
+    name: "cascader",
+    assetGlobs: ["cascader.{ts,html,scss}", "cascader-utils.ts"],
+    requiredBasenames: ["cascader", "cascader-utils"]
+  },
+  {
     name: "sortable-list",
     assetGlobs: [
       "sortable-list.{ts,html,scss}",
@@ -340,6 +485,11 @@ var COMPONENT_REGISTRY = [
       "sortable-list-utils",
       "sortable-group"
     ]
+  },
+  {
+    name: "transfer",
+    assetGlobs: ["transfer.{ts,html,scss}"],
+    requiredBasenames: ["transfer"]
   },
   {
     name: "kanban",
@@ -360,6 +510,20 @@ var COMPONENT_REGISTRY = [
     name: "timeline",
     assetGlobs: ["timeline.{ts,scss}", "timeline-item.{ts,html,scss}"],
     requiredBasenames: ["timeline", "timeline-item"]
+  },
+  {
+    name: "trace",
+    assetGlobs: [
+      "trace.{ts,html,scss}",
+      "trace-step.{ts,html,scss}",
+      "trace.token.ts"
+    ],
+    requiredBasenames: ["trace", "trace-step", "trace.token"]
+  },
+  {
+    name: "tool-call",
+    assetGlobs: ["tool-call.{ts,html,scss}"],
+    requiredBasenames: ["tool-call"]
   },
   {
     name: "infinite-scroll",
@@ -405,9 +569,11 @@ var COMPONENT_REGISTRY = [
       "chat-list.{ts,html,scss}",
       "chat-message.{ts,html,scss}",
       "chat-input.{ts,html,scss}",
+      "chat-model-picker.{ts,scss}",
+      "chat-marker.{ts,html,scss}",
       "chat.token.ts"
     ],
-    requiredBasenames: ["chat-list", "chat-message", "chat-input", "chat.token"]
+    requiredBasenames: ["chat-list", "chat-message", "chat-input", "chat-model-picker", "chat-marker", "chat.token"]
   },
   {
     name: "table",
@@ -455,9 +621,15 @@ var COMPONENT_REGISTRY = [
     assetGlobs: [
       "skeleton.{ts,html,scss}",
       "skeleton-cover.{ts,scss}",
-      "skeleton-target.ts"
+      "skeleton-target.ts",
+      "skeleton-group.{ts,scss}"
     ],
-    requiredBasenames: ["skeleton", "skeleton-cover", "skeleton-target"]
+    requiredBasenames: [
+      "skeleton",
+      "skeleton-cover",
+      "skeleton-target",
+      "skeleton-group"
+    ]
   },
   {
     name: "breadcrumb",
@@ -466,6 +638,11 @@ var COMPONENT_REGISTRY = [
       "breadcrumb-item.{ts,html,scss}"
     ],
     requiredBasenames: ["breadcrumb", "breadcrumb-item"]
+  },
+  {
+    name: "anchor",
+    assetGlobs: ["anchor.{ts,html,scss}"],
+    requiredBasenames: ["anchor"]
   },
   {
     name: "tooltip",
@@ -510,6 +687,28 @@ var COMPONENT_REGISTRY = [
     sourceDir: "packages/ui/src/lib/menubar",
     assetGlobs: ["menubar.{ts,html,scss}"],
     requiredBasenames: ["menubar"]
+  },
+  {
+    name: "fab",
+    assetGlobs: ["fab.{ts,html,scss}", "fab-action.scss", "back-to-top.{ts,scss}"],
+    requiredBasenames: ["fab", "back-to-top"]
+  },
+  {
+    name: "navigation-menu",
+    assetGlobs: [
+      "navigation-menu.{ts,html,scss}",
+      "navigation-menu-item.{ts,html,scss}",
+      "navigation-menu-group.{ts,html,scss}",
+      "navigation-menu-link.ts",
+      "navigation-menu.token.ts"
+    ],
+    requiredBasenames: [
+      "navigation-menu",
+      "navigation-menu-item",
+      "navigation-menu-group",
+      "navigation-menu-link",
+      "navigation-menu.token"
+    ]
   },
   {
     name: "command",
@@ -596,6 +795,16 @@ var COMPONENT_REGISTRY = [
     name: "empty-state",
     assetGlobs: ["empty-state.{ts,html,scss}"],
     requiredBasenames: ["empty-state"]
+  },
+  {
+    name: "watermark",
+    assetGlobs: ["watermark.{ts,scss}"],
+    requiredBasenames: ["watermark"]
+  },
+  {
+    name: "meter-group",
+    assetGlobs: ["meter-group.{ts,html,scss}"],
+    requiredBasenames: ["meter-group"]
   },
   {
     name: "snackbar",
@@ -760,6 +969,21 @@ var COMPONENT_REGISTRY = [
     ]
   },
   {
+    name: "color-picker",
+    assetGlobs: ["color.ts", "color-area.{ts,html,scss}", "color-picker.{ts,html,scss}"],
+    requiredBasenames: ["color", "color-area", "color-picker"]
+  },
+  {
+    name: "time-picker",
+    assetGlobs: [
+      "time.ts",
+      "time-list.{ts,html,scss}",
+      "time-picker.{ts,html,scss}",
+      "date-time-picker.{ts,html,scss}"
+    ],
+    requiredBasenames: ["time", "time-list", "time-picker", "date-time-picker"]
+  },
+  {
     name: "spotlight",
     assetGlobs: ["spotlight.ts", "spotlight-layer.{ts,scss}"],
     requiredBasenames: ["spotlight", "spotlight-layer"]
@@ -913,6 +1137,16 @@ var COMPONENT_REGISTRY = [
     requiredBasenames: ["dashboard"]
   },
   {
+    name: "block/analytics-overview",
+    assetGlobs: ["analytics-overview.{ts,html,scss}"],
+    requiredBasenames: ["analytics-overview"]
+  },
+  {
+    name: "block/report-chart-card",
+    assetGlobs: ["report-chart-card.{ts,html,scss}"],
+    requiredBasenames: ["report-chart-card"]
+  },
+  {
     name: "block/sidebar-shell",
     assetGlobs: ["sidebar-shell.{ts,html,scss}"],
     requiredBasenames: ["sidebar-shell"]
@@ -938,6 +1172,11 @@ var COMPONENT_REGISTRY = [
     requiredBasenames: ["team-members"]
   },
   {
+    name: "block/agent-chat",
+    assetGlobs: ["agent-chat.{ts,html,scss}"],
+    requiredBasenames: ["agent-chat"]
+  },
+  {
     name: "theme",
     sourceDir: "packages/ui/src/lib/theme",
     assetGlobs: ["theme.ts", "theme.token.ts", "tokens.scss", "typography.scss"],
@@ -955,7 +1194,10 @@ var AVAILABLE_COMPONENTS = COMPONENT_REGISTRY.map(
   (entry) => entry.name
 );
 function componentBasename(name) {
-  return name.slice(name.lastIndexOf("/") + 1);
+  const entry = COMPONENT_REGISTRY.find(
+    (item) => item.name === name
+  );
+  return entry?.mainFile ?? name.slice(name.lastIndexOf("/") + 1);
 }
 function isRegistryFilenameAllowed(filename) {
   return !REGISTRY_FORBIDDEN_FILENAME_PARTS.some((part) => filename.includes(part));
@@ -981,19 +1223,21 @@ var COMPONENT_CATALOG = [
     name: "button",
     kind: "component",
     title: "Button",
-    description: "Action button with primary, secondary, outline, ghost, destructive, and icon variants plus optional icons.",
+    description: 'Action button with primary, secondary, outline, ghost, destructive, and icon variants plus optional icons. loading shows a spinner and loadingLabel (loadingStyle="inline", the default) or closes the button into a round el-loader that keeps its place in the layout and its focus (loadingStyle="morph"); success shows a check and successLabel until the app clears it. Loading and success are announced in a status region, and presses are ignored while busy or done.',
     keywords: [
       "button",
       "action",
       "cta",
       "submit",
       "outline",
-      "destructive"
+      "destructive",
+      "loading button",
+      "success state"
     ],
     selectors: ["el-button"],
     classNames: ["ElButton"],
     usage: '<el-button variant="primary" iconStart="plus">Add item</el-button>',
-    registryDependencies: ["icon"],
+    registryDependencies: ["icon", "motion", "loader"],
     npmDependencies: [],
     docsPath: "/components/button",
     category: "components"
@@ -1089,6 +1333,21 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
+    name: "inline-edit",
+    kind: "component",
+    title: "Inline Edit",
+    description: 'Text that turns into an input when clicked, for renaming a title, a project or a list item in place. The text is a button named "Edit <label>"; Enter or Save keeps the change, Escape or Cancel drops it, and focus returns to the button. Blur saves by default (or cancels, or does nothing). A validate function keeps the editor open and announces its message. Display and editor templates replace the text and the default el-input.',
+    keywords: ["inline edit", "edit in place", "editable", "rename", "click to edit", "title", "inline"],
+    selectors: ["el-inline-edit"],
+    classNames: ["ElInlineEdit", "ElInlineEditDisplay", "ElInlineEditEditor"],
+    usage: `<el-inline-edit [(value)]="title" label="title" (saved)="rename($event)" />
+<el-inline-edit [(value)]="name" label="project name" [validate]="required" buttons />`,
+    registryDependencies: ["button", "icon", "input"],
+    npmDependencies: [],
+    docsPath: "/components/inline-edit",
+    category: "components"
+  },
+  {
     name: "input-group",
     kind: "component",
     title: "Input Group",
@@ -1156,6 +1415,22 @@ var COMPONENT_CATALOG = [
     registryDependencies: ["field"],
     npmDependencies: [],
     docsPath: "/components/textarea",
+    category: "components"
+  },
+  {
+    name: "mentions",
+    kind: "component",
+    title: "Mentions",
+    description: "Wraps a textarea or el-chat-input: typing @ (or any trigger) opens a suggestion list from options or a search function, inserts the pick as plain text, and keeps a list of mentioned ids.",
+    keywords: ["mentions", "mention", "at mention", "tag people", "hashtag", "autocomplete", "textarea", "comment"],
+    selectors: ["el-mentions"],
+    classNames: ["ElMentions"],
+    usage: `<el-mentions [options]="people" [(mentions)]="mentionedIds">
+  <el-textarea [(value)]="comment" ariaLabel="Comment" />
+</el-mentions>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: "/components/mentions",
     category: "components"
   },
   {
@@ -1236,6 +1511,20 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
+    name: "questionnaire",
+    kind: "component",
+    title: "Questionnaire",
+    description: "Asks one question at a time, for agents and onboarding: steps as data with single choice, several choices or free text, required questions with a message linked by aria-describedby, Skip for optional ones, Back, and a progress bar. Each step is a fieldset with a legend, and focus moves to the next legend. Number keys pick options, Enter goes on and Shift+Enter goes back. Layouts inline, card or in a dialog. Emits answer per step and complete with every answer; value is a model() keyed by question id, so it works with signal, reactive and template-driven forms.",
+    keywords: ["questionnaire", "survey", "wizard", "quiz", "onboarding", "question", "multi-step", "form", "agent", "clarifying questions"],
+    selectors: ["el-questionnaire", "[elQuestionnaireDone]"],
+    classNames: ["ElQuestionnaire"],
+    usage: '<el-questionnaire [steps]="steps" [(value)]="answers" (complete)="save($event)" />',
+    registryDependencies: ["button", "dialog", "icon", "progress"],
+    npmDependencies: [],
+    docsPath: "/components/questionnaire",
+    category: "components"
+  },
+  {
     name: "radio",
     kind: "component",
     title: "Radio",
@@ -1267,6 +1556,20 @@ var COMPONENT_CATALOG = [
     registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/select",
+    category: "components"
+  },
+  {
+    name: "native-select",
+    kind: "component",
+    title: "Native Select",
+    description: "A real <select> styled like the other inputs, with our chevron, sizes, error and disabled states, option groups, el-field integration and forms support. Keyboard and screen reader behaviour are the browser's.",
+    keywords: ["native select", "select", "dropdown", "html select", "optgroup", "form", "mobile picker"],
+    selectors: ["el-native-select"],
+    classNames: ["ElNativeSelect"],
+    usage: `<el-native-select [options]="shipping" [(value)]="method" placeholder="Choose shipping" ariaLabel="Shipping" />`,
+    registryDependencies: ["icon", "field"],
+    npmDependencies: [],
+    docsPath: "/components/native-select",
     category: "components"
   },
   {
@@ -1475,6 +1778,106 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
+    name: "diff",
+    kind: "component",
+    title: "Diff",
+    description: "Shows what changed between two texts, or a unified diff from git: a line diff written from scratch (Myers) with word-level highlights inside changed lines, unified or split view, long unchanged runs folded and not rendered, + and \u2212 signs with screen reader labels, and the el-code-block highlighter for colours.",
+    keywords: ["diff", "compare", "changes", "patch", "unified diff", "side by side", "code review", "git"],
+    selectors: ["el-diff"],
+    classNames: ["ElDiff"],
+    usage: '<el-diff [before]="oldConfig" [after]="newConfig" view="split" filename="settings.ts" />',
+    registryDependencies: ["code-block"],
+    npmDependencies: [],
+    docsPath: "/components/diff",
+    category: "components"
+  },
+  {
+    name: "markdown",
+    kind: "component",
+    title: "Markdown",
+    description: 'Renders markdown as safe HTML, for model replies and text people write. Its own parser, no package: headings, paragraphs, emphasis, strikethrough, inline code, links, nested and task lists, quotes, fenced code (el-code-block) and tables. Raw HTML shows as text; links keep only http, https, mailto and relative URLs and get rel="noopener noreferrer". streaming keeps finished blocks in place as text arrives and hides an open ** or a half-written table. With sources, [^1]-style references become el-citation chips. Renders on the server.',
+    keywords: ["markdown", "md", "commonmark", "gfm", "rich text", "chat reply", "llm", "agent", "streaming", "render"],
+    selectors: ["el-markdown"],
+    classNames: ["ElMarkdown"],
+    usage: '<el-markdown [source]="reply().text" [streaming]="reply().streaming" [sources]="reply().sources" />',
+    registryDependencies: ["code-block", "citation"],
+    npmDependencies: [],
+    docsPath: "/components/markdown",
+    category: "components"
+  },
+  {
+    name: "json-viewer",
+    kind: "component",
+    title: "JSON Viewer",
+    description: "A folding tree of a JSON value, for API responses, tool output and settings: types in colour, nesting opened to expandDepth, long strings cut with a control to show the rest, and objects or arrays with more than pageSize children (100 by default) split into pages that render only when opened. Each row copies its value or its path ($.user.roles[0]) with a button or the C and P keys. Follows the ARIA tree pattern: one tab stop, arrow keys move and fold, Home, End and * for siblings.",
+    keywords: ["json", "json viewer", "tree", "inspector", "api response", "object", "payload", "tool output", "debug"],
+    selectors: ["el-json-viewer"],
+    classNames: ["ElJsonViewer"],
+    usage: '<el-json-viewer [value]="response()" rootLabel="response" [expandDepth]="2" />',
+    registryDependencies: ["icon"],
+    npmDependencies: [],
+    docsPath: "/components/json-viewer",
+    category: "components"
+  },
+  {
+    name: "rich-text",
+    kind: "component",
+    title: "Rich Text",
+    description: "A small rich text editor written from scratch on contenteditable with its own document model: paragraphs, bold, italic, bulleted and numbered lists and links, a toolbar with arrow-key navigation and shortcuts, undo and redo, and paste that keeps only that formatting. value is sanitised HTML or markdown.",
+    keywords: ["rich text", "editor", "wysiwyg", "contenteditable", "markdown", "html", "formatting", "toolbar", "form"],
+    selectors: ["el-rich-text"],
+    classNames: ["ElRichText"],
+    usage: '<el-rich-text [(value)]="notes" ariaLabel="Release notes" placeholder="Write the release notes" />',
+    registryDependencies: ["markdown", "icon"],
+    npmDependencies: [],
+    docsPath: "/components/rich-text",
+    category: "components"
+  },
+  {
+    name: "citation",
+    kind: "component",
+    title: "Citation",
+    description: 'A numbered citation inside an answer. It is a link to the source (a button when there is no URL) named "Source 2: Refund policy", and on hover or keyboard focus opens a hover card with the site, title and snippet; Escape closes it. The site comes from site or the host name of url; favicon or an elSourceIcon template replaces the globe. The label is a template for translation. el-markdown uses it for [^1] references.',
+    keywords: ["citation", "source", "reference", "footnote", "ai", "agent", "llm", "answer", "hover card"],
+    selectors: ["el-citation", "ng-template[elSourceIcon]"],
+    classNames: ["ElCitation", "ElSourceIcon"],
+    usage: 'Refunds take 5 to 10 days <el-citation [index]="2" [source]="sources[1]" />.',
+    registryDependencies: ["hover-card", "icon"],
+    npmDependencies: [],
+    docsPath: "/components/sources",
+    category: "components"
+  },
+  {
+    name: "sources",
+    kind: "component",
+    title: "Sources",
+    description: 'The sources an answer used, folded under one line ("Used 5 sources") built on el-collapsible. Each item has the number its citations show, a link that opens in a new tab (plain text without a URL) and its site. Same ElSource objects as el-citation. Labels are inputs for translation.',
+    keywords: ["sources", "citations", "references", "ai", "agent", "llm", "answer", "collapsible", "links"],
+    selectors: ["el-sources"],
+    classNames: ["ElSources"],
+    usage: '<el-sources [sources]="sources" />',
+    registryDependencies: ["citation", "collapsible", "icon"],
+    npmDependencies: [],
+    docsPath: "/components/sources",
+    category: "components"
+  },
+  {
+    name: "reasoning",
+    kind: "component",
+    title: "Reasoning",
+    description: `Shows the model's reasoning while it streams, then folds away so the answer stays in front. Open with a shimmering "Thinking" title while streaming; when streaming turns false it folds once to "Thought for 12 s", unless the reader opened or closed it on purpose. Built on el-collapsible, so the reader can open it again. Titles are inputs for translation. Screen readers hear the title and state, not each streamed word.`,
+    keywords: ["reasoning", "thinking", "thoughts", "chain of thought", "ai", "agent", "llm", "collapsible", "streaming"],
+    selectors: ["el-reasoning"],
+    classNames: ["ElReasoning"],
+    usage: `<el-reasoning [streaming]="thinking()" [duration]="seconds()">
+  <el-markdown [source]="reasoning()" [streaming]="thinking()" />
+</el-reasoning>`,
+    registryDependencies: ["collapsible", "icon", "shiny-text", "motion"],
+    npmDependencies: [],
+    docsPath: "/components/reasoning",
+    category: "components"
+  },
+  {
     name: "card",
     kind: "component",
     title: "Card",
@@ -1517,13 +1920,29 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
-    name: "chart",
+    name: "charts/core",
+    kind: "component",
+    title: "Charts core",
+    description: "What every chart shares: scale.ts with the scale, tick, path, stack, time-axis and colour functions (chartColor reads --el-color-chart-1 to -8), el-chart-legend, el-chart-tooltip and el-chart-table, the table every chart writes its data into for screen readers. chart-export.ts saves any chart as an SVG (text as text, theme colours written in) or a PNG at 2x and copies its data as CSV, behind exportSvg(), exportPng() and copyData() on every chart; el-chart-toolbar is an optional toolbar with a download menu, copy data, the table view and zoom reset. Each chart lists it as a dependency, so it is copied once. chart-sync.ts holds the syncId groups (ElChartSync), and the elChartHighlight directive links a table row, list item or card to them: hovering or focusing it moves the crosshair of those charts, and it gets el-chart-highlight--active while a chart points at its row. Use it on its own to build a chart of yours.",
+    keywords: ["chart", "charts", "scale", "ticks", "legend", "tooltip", "data table", "axis", "svg path", "data visualization", "export", "png", "svg", "csv", "toolbar", "synced charts", "linked highlight"],
+    selectors: ["el-chart-legend", "el-chart-tooltip", "el-chart-table", "el-chart-toolbar", "[elChartHighlight]"],
+    classNames: ["ElChartLegend", "ElChartTooltip", "ElChartTable", "ElChartToolbar", "ElChartSync", "ElChartHighlight"],
+    usage: `import { linearScale, niceTicks, linePath } from './ui/charts/core/scale';
+
+<el-chart-legend [items]="[{ label: 'Paid', color: 'var(--el-color-chart-1)' }]" />`,
+    registryDependencies: ["theme"],
+    npmDependencies: [],
+    docsPath: "/charts",
+    category: "charts"
+  },
+  {
+    name: "charts/chart",
     kind: "component",
     title: "Chart",
-    description: "Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side or stacked; a time axis with round dates; stays smooth with 1,000 points. el-sparkline is a small line, area or bar trend for the slot of el-stat; el-donut-chart shows shares of a total with the values written out in its legend; el-gauge shows one value against a range as a half ring (role meter). Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8. scale.ts exports the scale, tick and path functions for your own charts.",
-    keywords: ["chart", "charts", "graph", "bar chart", "line chart", "area chart", "stacked bar", "time series", "sparkline", "trend", "donut chart", "pie chart", "share", "gauge", "meter", "progress", "axis", "tooltip", "legend", "dashboard", "data visualization", "svg"],
-    selectors: ["el-chart", "el-chart-legend", "el-chart-tooltip", "el-chart-table", "el-sparkline", "el-donut-chart", "el-gauge"],
-    classNames: ["ElChart", "ElChartLegend", "ElChartTooltip", "ElChartTable", "ElSparkline", "ElDonutChart", "ElGauge"],
+    description: 'Bar, line or area chart over categories or dates, drawn in SVG with no chart library. Series side by side, stacked, or stacked to 100% (stacked="expand", percent axis); a time axis with round dates; stays smooth with 1,000 points. Bars run up or sideways (orientation="horizontal", wrapping long category names), go below an emphasised zero line, take barRadius for rounded outer ends, valueLabels inside or outside (stack totals outside) and activeIndex to dim all but one row. Each series can set its own type (bars with a line), and a series with axis set to right gets a second y axis with y2Min, y2Max and y2Format; axis titles (xTitle, yTitle, y2Title), yTicks and yScale="log". Pressing a legend item (aria-pressed) switches its series off (hiddenSeries, a model, with legendClick) and the axes rescale; hovering a series or legend item dims the others; pointClick on click, tap or Enter; Up and Down pick a series with the keyboard. references draws target lines, bands between two values (behind the series) and event markers at a category or date, in colour roles, dashed or solid, listed in the data table and the description. range (a model: dates on a time axis, row indexes on categories) sets the part of the x axis on screen, for a 7, 30 or 90 day select; zoom adds zoom out, zoom in and reset controls above the plot, the + and - keys, Ctrl or Cmd with the wheel, pinch, drag to pan and double-click to reset; el-chart-brush is an overview under the chart whose window, with two slider thumbs, shares range. drillable makes a click or Enter on a category emit drillDown; el-chart-drill keeps the path of opened categories as an el-breadcrumb that goes back up, moves focus to the new level and back to the category it came from, and zooms in or out between levels (at once under reduced motion). annotations pins numbered notes to points or dates; a pin opens the note, annotationsEditable adds Edit and Delete (annotationEdit, annotationDelete), and the notes are listed in the data table and the description. axisLabelButtons makes the category labels pressable, one tab stop with the arrow keys between them, emitting axisLabelClick. Charts with the same syncId share the crosshair, tooltip and zoomed range (ElChartSync in charts/core), and only the chart with keyboard focus announces its values. Bars grow, lines draw and areas fill in once, the first time the chart scrolls into view, and after that new data moves the marks and axes from the old values to the new ones, starting from where they are if data changes mid-way (animate, off under reduced motion); tooltipIndicator (square, dot, line, dashed), tooltipHideLabel, tooltipHideIndicator and tooltipTemplate for custom tooltip content. Lines and areas take curve (linear, monotone without overshoot, step, step-before, step-after), dots (hover, all, last, none), pointLabels that leave out labels that would overlap, fill (solid, gradient, none) and gaps (gap or connect). Axes with round ticks, grid, legend and a tooltip that follows the pointer or the arrow keys; the data is also a table for screen readers. Series colours come from --el-color-chart-1 to -8.',
+    keywords: ["chart", "charts", "graph", "bar chart", "horizontal bar chart", "line chart", "area chart", "stacked bar", "100% stacked", "combo chart", "dual axis", "log scale", "reference line", "target line", "event marker", "zoom", "pan", "brush", "time range", "drill down", "drill-down", "breadcrumb", "annotation", "chart notes", "clickable axis labels", "synced charts", "shared crosshair", "chart animation", "custom tooltip", "smooth line", "step chart", "time series", "axis", "tooltip", "legend", "dashboard", "data visualization", "svg"],
+    selectors: ["el-chart", "el-chart-brush", "el-chart-drill"],
+    classNames: ["ElChart", "ElChartBrush", "ElChartDrill"],
     usage: `<el-chart
   label="Invoices paid per month"
   [data]="months"
@@ -1531,10 +1950,130 @@ var COMPONENT_CATALOG = [
   xKey="month"
   xLabel="Month"
 />`,
-    registryDependencies: ["theme"],
+    registryDependencies: ["charts/core", "motion", "breadcrumb"],
     npmDependencies: [],
-    docsPath: "/components/chart",
-    category: "components"
+    docsPath: "/charts/chart",
+    category: "charts"
+  },
+  {
+    name: "charts/sparkline",
+    kind: "component",
+    title: "Sparkline",
+    description: "A small line, area or bar trend with no axes, as wide as its container, for the slot of el-stat. Screen readers hear one sentence: the label, the first and last value, the low and the high.",
+    keywords: ["sparkline", "trend", "mini chart", "stat", "kpi", "chart"],
+    selectors: ["el-sparkline"],
+    classNames: ["ElSparkline"],
+    usage: '<el-sparkline label="Daily sign-ups, last 14 days" [data]="[61, 58, 70, 74, 69, 81, 88]" />',
+    registryDependencies: ["charts/core"],
+    npmDependencies: [],
+    docsPath: "/charts/sparkline",
+    category: "charts"
+  },
+  {
+    name: "charts/donut",
+    kind: "component",
+    title: "Donut Chart",
+    description: "Shares of a total as slices of a ring or a pie (hole 0), with the total in the middle, optional outside labels with leader lines, small slices folded into Other, and every label, value and percentage written out in its legend. The slices sweep in clockwise the first time the chart is seen and move to their new size when the data changes (animate, off under reduced motion). Arrow keys pull out one slice at a time.",
+    keywords: ["donut chart", "pie chart", "share", "proportion", "ring", "chart"],
+    selectors: ["el-donut-chart"],
+    classNames: ["ElDonutChart"],
+    usage: `<el-donut-chart
+  label="Payments by method, March"
+  totalLabel="payments"
+  [data]="[{ label: 'Card', value: 1240 }, { label: 'Bank transfer', value: 460 }]"
+/>`,
+    registryDependencies: ["charts/core", "motion"],
+    npmDependencies: [],
+    docsPath: "/charts/donut",
+    category: "charts"
+  },
+  {
+    name: "charts/gauge",
+    kind: "component",
+    title: "Gauge",
+    description: 'One value against a range as a half ring, with the value in the middle and the ends of the range below. role="meter" with the formatted value as aria-valuetext.',
+    keywords: ["gauge", "meter", "dial", "usage", "quota", "chart"],
+    selectors: ["el-gauge"],
+    classNames: ["ElGauge"],
+    usage: '<el-gauge label="Storage used" [value]="72" />',
+    registryDependencies: ["charts/core"],
+    npmDependencies: [],
+    docsPath: "/charts/gauge",
+    category: "charts"
+  },
+  {
+    name: "charts/radial-bar",
+    kind: "component",
+    title: "Radial Bar Chart",
+    description: "A few values against one maximum as concentric bars, with the first value in the middle and every value written out in the legend. The bars sweep in the first time the chart is seen and move to their new length when the data changes (animate, off under reduced motion). Arrow keys step through the bars.",
+    keywords: ["radial bar chart", "radial chart", "progress ring", "goal", "quota", "chart"],
+    selectors: ["el-radial-bar-chart"],
+    classNames: ["ElRadialBarChart"],
+    usage: `<el-radial-bar-chart
+  label="Quarter targets"
+  centreLabel="of goal"
+  [data]="[{ label: 'Revenue', value: 82 }, { label: 'New accounts', value: 64 }]"
+/>`,
+    registryDependencies: ["charts/core", "motion"],
+    npmDependencies: [],
+    docsPath: "/charts/radial-bar",
+    category: "charts"
+  },
+  {
+    name: "charts/scatter",
+    kind: "component",
+    title: "Scatter Chart",
+    description: "Points on two value axes, in one or more series; a size per point draws bubbles. Tooltip on the nearest point, arrow keys step through the points, and the data is also a table. Stays smooth with 1,000 points.",
+    keywords: ["scatter chart", "scatter plot", "bubble chart", "correlation", "x y chart", "chart"],
+    selectors: ["el-scatter-chart"],
+    classNames: ["ElScatterChart"],
+    usage: `<el-scatter-chart
+  label="Price against rating"
+  xLabel="Price"
+  yLabel="Rating"
+  [series]="[{ label: 'Products', points: [{ x: 12, y: 4.1 }, { x: 30, y: 4.6 }] }]"
+/>`,
+    registryDependencies: ["charts/core"],
+    npmDependencies: [],
+    docsPath: "/charts/scatter",
+    category: "charts"
+  },
+  {
+    name: "charts/radar",
+    kind: "component",
+    title: "Radar Chart",
+    description: "Several measures of one or more things on axes around a centre, each series a closed shape. Tooltip per axis, arrow keys step through the axes, and the data is also a table.",
+    keywords: ["radar chart", "spider chart", "web chart", "polar chart", "skills", "chart"],
+    selectors: ["el-radar-chart"],
+    classNames: ["ElRadarChart"],
+    usage: `<el-radar-chart
+  label="Skills by team"
+  [axes]="['Design', 'Frontend', 'Backend', 'Testing', 'Ops']"
+  [series]="[{ label: 'Team A', values: [4, 5, 3, 4, 2] }]"
+/>`,
+    registryDependencies: ["charts/core"],
+    npmDependencies: [],
+    docsPath: "/charts/radar",
+    category: "charts"
+  },
+  {
+    name: "charts/heatmap",
+    kind: "component",
+    title: "Heatmap",
+    description: "Values on a grid of rows and columns as colour steps from light to dark (levels, color), such as sign-ups by weekday and hour, with optional values in the cells. Given days ({ date, value }), it draws a contribution calendar: one column per week, Monday or Sunday first. Tooltip, arrow keys between cells with announcements, a Less to More key, and the data as a table.",
+    keywords: ["heatmap", "heat map", "contribution calendar", "calendar heatmap", "matrix", "grid", "activity", "chart"],
+    selectors: ["el-heatmap"],
+    classNames: ["ElHeatmap"],
+    usage: `<el-heatmap
+  label="Sign-ups by weekday and time"
+  [rows]="['Mon', 'Tue']"
+  [columns]="['00:00', '12:00']"
+  [values]="[[2, 34], [1, 38]]"
+/>`,
+    registryDependencies: ["charts/core"],
+    npmDependencies: [],
+    docsPath: "/charts/heatmap",
+    category: "charts"
   },
   {
     name: "container",
@@ -1635,6 +2174,35 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
+    name: "qr-code",
+    kind: "component",
+    title: "QR Code",
+    description: 'A QR code drawn as one SVG path from a string, with an optional image in the middle. The encoder is included and has no dependencies: byte mode (UTF-8), versions 1 to 40 chosen by length, error correction L, M, Q or H (H by default when there is an image), Reed-Solomon and mask scoring. Dark modules use a colour role on a light tile, also in dark mode unless tone is theme. The SVG has role="img" and is named after the encoded text or a label.',
+    keywords: ["qr", "qr code", "barcode", "2d code", "scan", "share link", "wifi", "ticket", "svg"],
+    selectors: ["el-qr-code"],
+    classNames: ["ElQrCode"],
+    usage: `<el-qr-code value="https://example.com/tickets/2049" />
+<el-qr-code [value]="shareUrl()" [size]="200" image="/logo.svg" label="Scan to open this page on your phone" />`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: "/components/qr-code",
+    category: "components"
+  },
+  {
+    name: "image-compare",
+    kind: "component",
+    title: "Image Compare",
+    description: "Two images on top of each other with a draggable divider, for before and after edits, redesigns or restorations. Horizontal (before on the inline-start side) or vertical (before on top). The divider is a labelled slider: drag it or press anywhere on the picture, or use the arrow keys, Page Up and Page Down, Home and End. Position is a two-way model in percent; right to left pages put before on the right.",
+    keywords: ["image compare", "before after", "comparison slider", "compare", "divider", "photo edit", "juxtapose"],
+    selectors: ["el-image-compare"],
+    classNames: ["ElImageCompare"],
+    usage: '<el-image-compare before="/photos/raw.jpg" after="/photos/graded.jpg" beforeAlt="Unedited photo of the harbour" afterAlt="Colour graded photo of the harbour" ratio="16 / 9" />',
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: "/components/image-compare",
+    category: "components"
+  },
+  {
     name: "scroll-area",
     kind: "component",
     title: "Scroll Area",
@@ -1705,6 +2273,27 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
+    name: "item",
+    kind: "component",
+    title: "Item",
+    description: "One row with media (icon, avatar or image), a title, a description and trailing actions: the building block of settings lists, pickers and search results. Variants plain, outline and muted; sizes sm and md. Put the title on an <a> or a <button> and the whole row clicks it, while buttons in elItemActions stay separately reachable and named. el-item-group makes a list with lines between the rows.",
+    keywords: ["item", "row", "list row", "settings row", "media object", "search result", "picker row", "list item"],
+    selectors: ["el-item", "el-item-group", "[elItemMedia]", "[elItemTitle]", "[elItemDescription]", "[elItemActions]"],
+    classNames: ["ElItem", "ElItemGroup", "ElItemMedia", "ElItemTitle", "ElItemDescription", "ElItemActions"],
+    usage: `<el-item-group>
+  <el-item>
+    <el-icon elItemMedia [icon]="keyIcon" />
+    <span elItemTitle>Two-factor sign-in</span>
+    <span elItemDescription>Authenticator app added 3 Dec</span>
+    <div elItemActions><el-button variant="outline" size="sm">Manage</el-button></div>
+  </el-item>
+</el-item-group>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: "/components/item",
+    category: "components"
+  },
+  {
     name: "tree",
     kind: "component",
     title: "Tree",
@@ -1726,6 +2315,45 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
+    name: "tree-select",
+    kind: "component",
+    title: "Tree Select",
+    description: "Select whose options are a tree: search that opens the path to each match, single or multiple choice with cascading checkboxes and chips, and children loaded on demand.",
+    keywords: ["tree select", "tree", "select", "hierarchy", "cascading", "nested options", "multi-select", "form"],
+    selectors: ["el-tree-select"],
+    classNames: ["ElTreeSelect"],
+    usage: `<el-tree-select
+  [nodes]="regions"
+  [(value)]="picked"
+  multiple
+  ariaLabel="Regions"
+  placeholder="Choose regions"
+/>`,
+    registryDependencies: ["tree", "chip", "icon"],
+    npmDependencies: [],
+    docsPath: "/components/tree-select",
+    category: "components"
+  },
+  {
+    name: "cascader",
+    kind: "component",
+    title: "Cascader",
+    description: "Pick a path through nested options, such as country, region and city: columns that open as you pick, search that lists full paths, single or multiple picks, children loaded on demand, and one list with a Back button when narrow.",
+    keywords: ["cascader", "cascade", "nested select", "path", "columns", "hierarchy", "multi-select", "form"],
+    selectors: ["el-cascader"],
+    classNames: ["ElCascader"],
+    usage: `<el-cascader
+  [options]="areas"
+  [(value)]="area"
+  ariaLabel="Delivery area"
+  placeholder="Choose an area"
+/>`,
+    registryDependencies: ["chip", "icon"],
+    npmDependencies: [],
+    docsPath: "/components/cascader",
+    category: "components"
+  },
+  {
     name: "sortable-list",
     kind: "component",
     title: "Sortable List",
@@ -1739,6 +2367,20 @@ var COMPONENT_CATALOG = [
     registryDependencies: [],
     npmDependencies: [],
     docsPath: "/components/sortable-list",
+    category: "components"
+  },
+  {
+    name: "transfer",
+    kind: "component",
+    title: "Transfer",
+    description: 'Two lists with checkboxes and move buttons named by count ("Move 3 to Selected"), search per list, and optional keyboard and pointer reorder of the target. The value is the target ids, in order.',
+    keywords: ["transfer", "transfer list", "dual list", "shuttle", "pick list", "columns", "move items", "form"],
+    selectors: ["el-transfer"],
+    classNames: ["ElTransfer"],
+    usage: `<el-transfer [items]="columns" [(value)]="shown" targetTitle="Shown columns" reorderable />`,
+    registryDependencies: ["button", "checkbox", "icon", "sortable-list"],
+    npmDependencies: [],
+    docsPath: "/components/transfer",
     category: "components"
   },
   {
@@ -1774,6 +2416,41 @@ var COMPONENT_CATALOG = [
     registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/timeline",
+    category: "components"
+  },
+  {
+    name: "trace",
+    kind: "component",
+    title: "Trace",
+    description: 'The steps an agent takes, as a list: status marker (pending, running, done, error), label, optional icon, description and duration. A running step shimmers with el-shiny-text. A step with an elTraceStepDetail template opens with Enter or Space to show text, code, markdown or nested steps, rendered only while open. summary folds the whole list behind a line such as "Ran 6 steps in 14 s". Status changes are read out once in one polite live region.',
+    keywords: ["trace", "agent steps", "steps", "tool calls", "chain of thought", "activity", "log", "ai", "agent", "progress"],
+    selectors: ["el-trace", "el-trace-step"],
+    classNames: ["ElTrace", "ElTraceStep", "ElTraceStepDetail"],
+    usage: `<el-trace summary="Ran 3 steps in 4 s">
+  <el-trace-step label="Read ticket #4821" [duration]="420" />
+  <el-trace-step label="Search charges" status="running" />
+  <el-trace-step label="Refund the charge" status="pending" />
+</el-trace>`,
+    registryDependencies: ["icon", "loader", "shiny-text", "motion"],
+    npmDependencies: [],
+    docsPath: "/components/trace",
+    category: "components"
+  },
+  {
+    name: "tool-call",
+    kind: "component",
+    title: "Tool Call",
+    description: 'A card for a tool an agent calls: name, state badge (pending, awaiting-approval, running, done, error, denied), duration, and projected input and output, usually el-code-block with JSON. In awaiting-approval it shows Approve and Deny buttons named after the tool ("Approve run_sql"), with an optional reason field, and emits approve or deny with the reason. Afterwards focus moves to the card header. Open while in progress, folds once when done. State changes are read out once.',
+    keywords: ["tool call", "function call", "approval", "approve", "deny", "human in the loop", "agent", "ai", "mcp", "tool use"],
+    selectors: ["el-tool-call"],
+    classNames: ["ElToolCall", "ElToolCallInput", "ElToolCallOutput"],
+    usage: `<el-tool-call name="run_sql" [state]="state()" (approve)="run()" (deny)="cancel()">
+  <el-code-block elToolCallInput language="json" [code]="args" />
+  <el-code-block elToolCallOutput language="json" [code]="result" />
+</el-tool-call>`,
+    registryDependencies: ["badge", "button", "icon", "loader", "trace", "motion"],
+    npmDependencies: [],
+    docsPath: "/components/tool-call",
     category: "components"
   },
   {
@@ -1864,10 +2541,10 @@ var COMPONENT_CATALOG = [
     name: "chat",
     kind: "component",
     title: "Chat",
-    description: "Message list and message bubbles for support chats and assistants: sender, time, delivery status, streaming text, failed messages with Retry. Stays at the newest message until the reader scrolls up, and announces new messages once. el-chat-input is the box under the chat: grows with the text, Enter sends and Shift+Enter adds a line (never while an input method is composing), attach button, dropped and pasted files, and a Stop button while a reply is coming.",
-    keywords: ["chat", "messages", "conversation", "bubble", "support", "assistant", "streaming", "message list", "chat input", "prompt", "composer", "message box", "send", "stop generating"],
-    selectors: ["el-chat-list", "el-chat-message", "[elChatMessageAvatar]", "[elChatMessageActions]", "el-chat-input", "[elChatInputAttachments]", "[elChatInputActions]"],
-    classNames: ["ElChatList", "ElChatMessage", "ElChatMessageAvatar", "ElChatMessageActions", "ElChatInput", "ElChatInputAttachments", "ElChatInputActions"],
+    description: 'Message list and message bubbles for support chats and assistants: sender, time, delivery status, streaming text, failed messages with Retry. Stays at the newest message until the reader scrolls up, and announces new messages once. el-chat-input is the box under the chat: grows with the text, Enter sends and Shift+Enter adds a line (never while an input method is composing), attach button, dropped and pasted files, a Stop button while a reply is coming, suggestion chips that fill or send a prompt, slash commands that open a filtered list when the text starts with /, a slot for el-chat-model-picker (an el-select of models with a description and badge), a context meter that shows the share of tokens used, and el-chat-marker for date breaks (a <time> with datetime, optionally sticky), events such as "Agent joined the conversation" and tool activity with a small loader, read out once when they arrive.',
+    keywords: ["chat", "messages", "conversation", "bubble", "support", "assistant", "streaming", "message list", "chat input", "prompt", "composer", "message box", "send", "stop generating", "slash commands", "suggestions", "model picker", "context window", "tokens", "agent", "date separator", "system message", "marker"],
+    selectors: ["el-chat-list", "el-chat-message", "[elChatMessageAvatar]", "[elChatMessageActions]", "el-chat-input", "[elChatInputAttachments]", "[elChatInputActions]", "[elChatInputModel]", "el-chat-model-picker", "el-chat-marker"],
+    classNames: ["ElChatList", "ElChatMessage", "ElChatMessageAvatar", "ElChatMessageActions", "ElChatInput", "ElChatInputAttachments", "ElChatInputActions", "ElChatInputModel", "ElChatModelPicker", "ElChatMarker"],
     usage: `<el-chat-list ariaLabel="Ticket #4821" style="height: 24rem">
   @for (message of messages(); track message.id) {
     <el-chat-message
@@ -1883,7 +2560,7 @@ var COMPONENT_CATALOG = [
   }
 </el-chat-list>
 <el-chat-input [busy]="replying()" (send)="write($event)" (stop)="cancelReply()" />`,
-    registryDependencies: ["button", "icon", "motion", "skeleton"],
+    registryDependencies: ["badge", "button", "command", "icon", "loader", "motion", "select", "skeleton", "tooltip"],
     npmDependencies: [],
     docsPath: "/components/chat",
     category: "components"
@@ -1945,16 +2622,35 @@ var COMPONENT_CATALOG = [
     name: "skeleton",
     kind: "component",
     title: "Skeleton",
-    description: "Text, circular, and rectangular placeholders, plus [elSkeleton] to cover a host.",
-    keywords: ["skeleton", "placeholder", "loading", "shimmer"],
-    selectors: ["el-skeleton", "[elSkeleton]"],
-    classNames: ["ElSkeleton", "ElSkeletonDirective"],
+    description: "Text, circular, and rectangular placeholders, plus [elSkeleton] to cover a host. el-skeleton-group wraps the skeletons of one surface so a single light band sweeps across all of them in step (sweep, on by default), measured again on resize and reversed in right-to-left layouts; flat under reduced motion.",
+    keywords: ["skeleton", "placeholder", "loading", "shimmer", "sweep", "skeleton group"],
+    selectors: ["el-skeleton", "[elSkeleton]", "el-skeleton-group"],
+    classNames: ["ElSkeleton", "ElSkeletonDirective", "ElSkeletonGroup"],
     usage: `<el-skeleton [lines]="3" />
 <button [elSkeleton]="loading">Save</button>
-<input [elSkeleton]="loading" />`,
-    registryDependencies: [],
+<input [elSkeleton]="loading" />
+<el-skeleton-group>
+  <el-skeleton variant="circular" />
+  <el-skeleton [lines]="2" />
+</el-skeleton-group>`,
+    registryDependencies: ["motion"],
     npmDependencies: [],
     docsPath: "/components/skeleton",
+    category: "components"
+  },
+  {
+    name: "anchor",
+    kind: "component",
+    title: "Anchor",
+    description: 'A table of contents that follows the scroll, for long pages and settings screens. Takes items, or reads headings (h2, h3 by default) from a container and gives them ids from their text. The link of the section in view has aria-current="location"; tracking uses IntersectionObserver in the browser only. A click scrolls smoothly (at once under reduced motion) to below an offset for sticky headers, focuses the section and updates the hash. Works with the page or a scrolling element.',
+    keywords: ["anchor", "table of contents", "toc", "scroll spy", "scrollspy", "on this page", "sections", "navigation"],
+    selectors: ["el-anchor"],
+    classNames: ["ElAnchor"],
+    usage: `<el-anchor [container]="article" [offset]="64" />
+<el-anchor [items]="sections" ariaLabel="Settings sections" />`,
+    registryDependencies: ["motion"],
+    npmDependencies: [],
+    docsPath: "/components/anchor",
     category: "components"
   },
   {
@@ -2108,6 +2804,25 @@ var COMPONENT_CATALOG = [
     category: "components"
   },
   {
+    name: "fab",
+    kind: "component",
+    title: "Floating Action Button",
+    description: "A floating button for the main action of a screen, and el-back-to-top. With el-fab-action children the button is a menu button (aria-haspopup, arrow keys, Home, End, Escape, Tab and outside click close) whose actions open as a list with labels or a fan of icons on a quarter circle. Four corners, extended with a label, fixed or inside a positioned parent, clear of safe-area insets. el-back-to-top appears after a scroll distance and scrolls up, then moves focus. No movement under reduced motion.",
+    keywords: ["fab", "floating action button", "speed dial", "fan", "back to top", "scroll to top", "primary action"],
+    selectors: ["el-fab", "el-fab-action", "el-back-to-top"],
+    classNames: ["ElFab", "ElFabAction", "ElBackToTop"],
+    usage: `<el-fab label="New project" (action)="create()" />
+<el-fab label="Create">
+  <el-fab-action [icon]="fileIcon" label="New document" (selected)="newDoc()" />
+  <el-fab-action [icon]="folderIcon" label="New folder" (selected)="newFolder()" />
+</el-fab>
+<el-back-to-top [threshold]="600" [focusTarget]="pageTitle" />`,
+    registryDependencies: ["icon", "motion"],
+    npmDependencies: [],
+    docsPath: "/components/fab",
+    category: "components"
+  },
+  {
     name: "menubar",
     kind: "component",
     title: "Menubar",
@@ -2126,6 +2841,28 @@ var COMPONENT_CATALOG = [
     registryDependencies: ["menu", "icon", "button"],
     npmDependencies: [],
     docsPath: "/components/menubar",
+    category: "components"
+  },
+  {
+    name: "navigation-menu",
+    kind: "component",
+    title: "Navigation Menu",
+    description: "Top-bar navigation for marketing sites and large apps: items are links, or buttons that open a flyout panel of titled groups of links with a line of description each. Disclosure navigation pattern, not a menu role: Tab moves through buttons and links, Enter or Space opens, Escape closes and returns focus. One panel open at a time; hover opens after openDelay (150 ms) and passing over another button on the way to the panel does not switch. The panel background animates between panel sizes (none under reduced motion). When the items no longer fit on one row, or below collapseAt pixels of its own width, they stack and panels open in place.",
+    keywords: ["navigation menu", "mega menu", "flyout", "top bar", "header navigation", "nav", "site navigation", "disclosure", "dropdown navigation"],
+    selectors: ["el-navigation-menu", "el-navigation-menu-item", "el-navigation-menu-group", "[elNavigationMenuLink]", "[elNavigationMenuDescription]"],
+    classNames: ["ElNavigationMenu", "ElNavigationMenuItem", "ElNavigationMenuGroup", "ElNavigationMenuLink", "ElNavigationMenuDescription"],
+    usage: `<el-navigation-menu ariaLabel="Main">
+  <el-navigation-menu-item label="Products">
+    <el-navigation-menu-group heading="Track">
+      <a elNavigationMenuLink href="/shipments">Shipments
+        <span elNavigationMenuDescription>Live position and ETA for every order</span></a>
+    </el-navigation-menu-group>
+  </el-navigation-menu-item>
+  <el-navigation-menu-item><a elNavigationMenuLink href="/pricing">Pricing</a></el-navigation-menu-item>
+</el-navigation-menu>`,
+    registryDependencies: ["icon", "motion"],
+    npmDependencies: [],
+    docsPath: "/components/navigation-menu",
     category: "components"
   },
   {
@@ -2277,6 +3014,43 @@ this.toast.show('Saved', { color: 'success' });`,
     registryDependencies: ["icon"],
     npmDependencies: [],
     docsPath: "/components/empty-state",
+    category: "components"
+  },
+  {
+    name: "watermark",
+    kind: "component",
+    title: "Watermark",
+    description: "Tiles text or an image over the content it wraps, for confidential screens, drafts and screenshots that should carry a name. One or more lines of text, angle, gap, opacity, font size and a colour role; the text is drawn once on a canvas in --el-font-sans and repeated as a mask, so it follows dark mode. The layer ignores the pointer, is aria-hidden, prints with the page, and is put back if it is removed or its style is changed in devtools.",
+    keywords: ["watermark", "confidential", "draft", "overlay", "stamp", "background", "print", "screenshot"],
+    selectors: ["el-watermark"],
+    classNames: ["ElWatermark"],
+    usage: `<el-watermark text="Confidential">
+  <app-pricing-review />
+</el-watermark>
+<el-watermark [text]="[user.name, user.email]" [angle]="-30" [opacity]="0.1">\u2026</el-watermark>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: "/components/watermark",
+    category: "components"
+  },
+  {
+    name: "meter-group",
+    kind: "component",
+    title: "Meter Group",
+    description: 'One bar split into labelled parts, such as storage used by type or hours by activity. Each part has a label, a value and a colour role (primary, info, success, warning, error or chart-1 to chart-8; chart colours in order by default) against a max, or the sum when no max is set. Horizontal or vertical, a legend below, beside or none, three sizes, and an optional row for what is left. The bar is one meter whose aria-valuetext names every part ("Photos 12 GB of 100 GB, \u2026").',
+    keywords: ["meter group", "meter", "stacked bar", "storage", "usage", "quota", "progress", "segments", "breakdown"],
+    selectors: ["el-meter-group"],
+    classNames: ["ElMeterGroup"],
+    usage: `<el-meter-group
+  label="Storage"
+  [items]="[{ label: 'Photos', value: 12 }, { label: 'Videos', value: 28 }]"
+  [max]="100"
+  [valueFormat]="gb"
+  remainingLabel="Free"
+/>`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: "/components/meter-group",
     category: "components"
   },
   {
@@ -2464,6 +3238,35 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     registryDependencies: ["calendar", "icon", "input", "segmented-button"],
     npmDependencies: ["@angular/forms"],
     docsPath: "/components/datepicker",
+    category: "components"
+  },
+  {
+    name: "color-picker",
+    kind: "component",
+    title: "Color Picker",
+    description: 'Pick a colour from swatches or a saturation and brightness area, with a hue slider, an optional alpha slider, hex and RGB fields and an eyedropper where the browser has one. el-color-picker opens the controls from a button that shows the swatch and value; el-color-area puts them on the page. value is a model() in hex, rgb() or oklch() (format). The area is a 2D slider: arrow keys move 1%, Shift+arrow 10%, and it announces "Saturation 84%, brightness 92%". Works with signal, reactive and template-driven forms.',
+    keywords: ["color picker", "colour picker", "color", "colour", "hex", "rgb", "oklch", "swatch", "eyedropper", "hue", "palette"],
+    selectors: ["el-color-picker", "el-color-area"],
+    classNames: ["ElColorPicker", "ElColorArea"],
+    usage: '<el-color-picker ariaLabel="Brand colour" [swatches]="swatches" [(value)]="brand" />',
+    registryDependencies: ["field", "icon"],
+    npmDependencies: [],
+    docsPath: "/components/color-picker",
+    category: "components"
+  },
+  {
+    name: "time-picker",
+    kind: "component",
+    title: "Time Picker",
+    description: "A time on its own, or a date and a time together. el-time-picker is a text field that reads 14:30, 2:30 pm or 1430, with arrow keys that change the hour, minute or AM/PM under the caret and a list of times every step minutes (listbox pattern). min and max disable times in the list, and a typed time outside them shows an error. The value is HH:mm (or HH:mm:ss) or null; hourCycle 12 or 24 follows the locale by default. el-date-time-picker puts the calendar and the times side by side and its value is a Date. Both work with signal, reactive and template-driven forms.",
+    keywords: ["time", "time picker", "timepicker", "clock", "hour", "minute", "date time", "datetime", "appointment", "schedule"],
+    selectors: ["el-time-picker", "el-date-time-picker", "el-time-list"],
+    classNames: ["ElTimePicker", "ElDateTimePicker", "ElTimeList"],
+    usage: `<el-time-picker ariaLabel="Pickup time" min="08:00" max="18:00" [(value)]="pickup" />
+<el-date-time-picker ariaLabel="Delivery" [(value)]="delivery" />`,
+    registryDependencies: ["calendar", "field", "icon"],
+    npmDependencies: ["@angular/forms"],
+    docsPath: "/components/time-picker",
     category: "components"
   },
   {
@@ -2861,7 +3664,7 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     name: "shiny-text",
     kind: "component",
     title: "Shiny Text",
-    description: "CSS-only text effects: a light band sweeping across muted text (shine) or an animated multi-colour fill from theme colour roles (gradient). Projected content stays real text. Stops off-screen, when disabled, and under reduced motion, where it shows static colours.",
+    description: "CSS-only text effects: a light band sweeping across muted text (shine) or an animated multi-colour fill from theme colour roles (gradient). thinking adds three dots that appear in turn, for the wait before a streamed reply; they keep their width and are hidden from screen readers. Projected content stays real text. Stops off-screen, when disabled, and under reduced motion, where it shows static colours.",
     keywords: [
       "shiny text",
       "shimmer text",
@@ -3107,9 +3910,37 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     selectors: ["el-dashboard-block"],
     classNames: ["ElDashboardBlock"],
     usage: '<el-dashboard-block [stats]="stats()" [revenue]="revenue()" [invoices]="invoices()" [loading]="loading()" />',
-    registryDependencies: ["chart", "stat", "table"],
+    registryDependencies: ["charts/chart", "charts/sparkline", "stat", "table"],
     npmDependencies: [],
     docsPath: "/blocks/dashboard",
+    category: "blocks"
+  },
+  {
+    name: "block/analytics-overview",
+    kind: "block",
+    title: "Analytics overview",
+    description: "A traffic overview: four el-stat figures with an el-sparkline and change against the previous period (invertTrend for figures where down is good, such as bounce rate), visitors per day as a two-series area el-chart on a time axis with an el-segmented-button for 7, 30 or 90 days (range, two-way bindable), and visitors by source as labelled horizontal bars. Cards stack on a narrow block. loading shows placeholders in the figures. Pass stats, traffic, ranges and sources; the defaults are sample data.",
+    keywords: ["analytics", "overview", "dashboard", "traffic", "visitors", "kpi", "metrics", "time range", "chart", "block", "page"],
+    selectors: ["el-analytics-overview-block"],
+    classNames: ["ElAnalyticsOverviewBlock"],
+    usage: '<el-analytics-overview-block [stats]="stats()" [traffic]="traffic()" [sources]="sources()" [(range)]="range" />',
+    registryDependencies: ["charts/chart", "charts/sparkline", "segmented-button", "stat"],
+    npmDependencies: [],
+    docsPath: "/blocks/analytics-overview",
+    category: "blocks"
+  },
+  {
+    name: "block/report-chart-card",
+    kind: "block",
+    title: "Report chart card",
+    description: "A chart card for a report or dashboard: a title and description, an el-select of periods that each carry their own rows (period, two-way bindable), el-chart-toolbar to download the chart as PNG or SVG and copy its data, an el-chart (bar by default, any type), and the total of every series for the chosen period. Header controls wrap under the title on a narrow card. Pass periods, series, xKey and valueFormat; the defaults are sample data.",
+    keywords: ["report", "chart card", "card", "period", "export", "download", "png", "svg", "chart", "dashboard", "block"],
+    selectors: ["el-report-chart-card-block"],
+    classNames: ["ElReportChartCardBlock"],
+    usage: '<el-report-chart-card-block heading="Orders per week" [periods]="periods()" [series]="series" xKey="week" />',
+    registryDependencies: ["charts/chart", "charts/core", "select"],
+    npmDependencies: [],
+    docsPath: "/blocks/report-chart-card",
     category: "blocks"
   },
   {
@@ -3184,6 +4015,20 @@ private readonly loop = elRafLoop((dt) => this.step(dt), { host: this.host });`,
     registryDependencies: ["alert", "avatar", "button", "empty-state", "field", "input", "select", "skeleton"],
     npmDependencies: ["@angular/forms"],
     docsPath: "/blocks/team-members",
+    category: "blocks"
+  },
+  {
+    name: "block/agent-chat",
+    kind: "block",
+    title: "Agent chat page",
+    description: "An agent chat page: the list of conversations with New chat, and the thread in el-chat-list with el-chat-marker breaks, markdown replies with [^1] citations and el-sources, el-reasoning, el-trace steps and an el-tool-call that waits for approval, over el-chat-input with suggestions, slash commands, an el-chat-model-picker and a context meter. It shows the turns it is given (user, agent, marker) and emits send, stop, approve, deny and newChat, so your app runs the agent and updates turns as the reply streams. Lays out by its own width with container queries: the history is a row above the thread below 48rem.",
+    keywords: ["agent", "chat", "assistant", "ai", "llm", "copilot", "tool call", "approval", "reasoning", "citations", "block", "page"],
+    selectors: ["el-agent-chat-block"],
+    classNames: ["ElAgentChatBlock"],
+    usage: '<el-agent-chat-block [turns]="turns()" [busy]="busy()" [conversations]="chats" [(conversation)]="chatId" [models]="models" [(model)]="model" (send)="ask($event)" (approve)="run($event)" (deny)="cancel($event)" />',
+    registryDependencies: ["avatar", "button", "chat", "citation", "code-block", "icon", "markdown", "reasoning", "sources", "tool-call", "trace"],
+    npmDependencies: [],
+    docsPath: "/blocks/agent-chat",
     category: "blocks"
   },
   {
@@ -3279,8 +4124,8 @@ function levenshteinDistance(a, b) {
   return dp[a.length][b.length];
 }
 function listCatalog(query = {}) {
-  return COMPONENT_CATALOG.filter((entry) => !query.kind || entry.kind === query.kind).map(
-    (entry) => entry
+  return COMPONENT_CATALOG.filter(
+    (entry) => (!query.kind || entry.kind === query.kind) && (!query.category || entry.category === query.category)
   );
 }
 function searchCatalog(query, options = {}) {
@@ -3906,7 +4751,7 @@ function printThemeNextSteps(componentsDir, log) {
   log("");
   log("Next steps:");
   log(`  1. Edit the BRAND block in ${componentsDir}/theme/tokens.scss`);
-  log("  2. Optional dark mode: provideElTheme({ mode: 'light' }) in app.config.ts");
+  log("  2. Optional dark mode: provideElTheme({ mode: 'dark' }) in app.config.ts");
   log("  3. Add components: npx @ng-elemental/cli add button");
 }
 
@@ -4139,8 +4984,8 @@ function compactCatalog(entry) {
 function searchComponents(query, kind) {
   return searchCatalog(query, { kind });
 }
-function listComponents(kind) {
-  return listCatalog({ kind });
+function listComponents(kind, category) {
+  return listCatalog({ kind, category });
 }
 function formatWireIn(entry, importPath) {
   const classList = entry.classNames.join(", ");
@@ -4339,6 +5184,7 @@ async function initProject(options) {
 
 // packages/mcp/src/lib/server.ts
 var KIND = z.enum(["component", "directive", "pipe", "service", "theme", "block"]).optional();
+var CATEGORY = z.enum(["components", "layout", "charts", "motion", "theming", "blocks"]).optional();
 function createNgElementalServer() {
   const server = new McpServer(
     { name: "ng-elemental", version: mcpPackageVersion() },
@@ -4384,14 +5230,15 @@ function createNgElementalServer() {
     "list_components",
     {
       title: "List components",
-      description: "List NgElemental copy-paste components. Optionally filter by kind.",
+      description: "List NgElemental copy-paste components. Optionally filter by kind or by category (charts lists the charts module).",
       inputSchema: z.object({
-        kind: KIND.describe("Optional kind filter")
+        kind: KIND.describe("Optional kind filter"),
+        category: CATEGORY.describe("Optional category filter, such as charts or blocks")
       })
     },
-    async ({ kind }) => {
+    async ({ kind, category }) => {
       const status = await catalogStatus();
-      const entries = listComponents(kind);
+      const entries = listComponents(kind, category);
       return textResult(
         JSON.stringify(entries.map((entry) => markPublished(compactCatalog(entry), status)), null, 2),
         formatCatalogStatus(status, entries.map((entry) => entry.name))

@@ -49,7 +49,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          registry-url: https://registry.npmjs.org/
+          # No registry-url: with it, setup-node writes an .npmrc with a
+          # placeholder NODE_AUTH_TOKEN, and npm sends that token instead of
+          # using trusted publishing (E401). npm's default registry is npmjs.
 
       # npm stage publish needs npm 11.15.0 or later; trusted publishing needs 11.5.1.
       - name: Pin npm
@@ -125,10 +127,10 @@ jobs:
 
           [ "$CLI_NAME" = "@ng-elemental/cli" ]
           [ "$CLI_VER" = "$VERSION" ]
-          [ "$CLI_BIN" = "./bin.cjs" ]
+          [ "$CLI_BIN" = "bin.cjs" ]
           [ "$MCP_NAME" = "@ng-elemental/mcp" ]
           [ "$MCP_VER" = "$VERSION" ]
-          [ "$MCP_BIN" = "./bin.cjs" ]
+          [ "$MCP_BIN" = "bin.cjs" ]
           [ "$MCP_CLI_DEP" = "$VERSION" ]
 
           node dist/packages/cli/bin.cjs --help | grep -q "@ng-elemental/cli"
@@ -138,6 +140,20 @@ jobs:
 
       # No NODE_AUTH_TOKEN: npm exchanges the job's OIDC token for a
       # short-lived publish token. --provenance links the package to this run.
+      # On failure, npm_oidc_log prints what npm's debug log says about the
+      # OIDC exchange (a rejected exchange means the trusted publisher
+      # settings on npmjs.com do not match this workflow).
+      - name: Write npm_oidc_log helper
+        run: |
+          cat > "$RUNNER_TEMP/npm-oidc-log.sh" <<'SH'
+          npm_oidc_log() {
+            echo "::group::npm debug log (OIDC and auth lines)"
+            grep -hiE 'oidc|trusted|id-token|auth|E40[134]' "$HOME"/.npm/_logs/*-debug-0.log | tail -40 || true
+            echo "::endgroup::"
+          }
+          SH
+          echo "BASH_ENV=$RUNNER_TEMP/npm-oidc-log.sh" >> "$GITHUB_ENV"
+
       - name: Stage @ng-elemental/cli
         working-directory: dist/packages/cli
         run: |
@@ -147,7 +163,7 @@ jobs:
             echo "@ng-elemental/cli@$VERSION is already on npm. Nothing to stage."
             exit 0
           fi
-          npm stage publish --access public --provenance
+          npm stage publish --access public --provenance || { npm_oidc_log; exit 1; }
 
       - name: Stage @ng-elemental/mcp
         working-directory: dist/packages/mcp
@@ -158,7 +174,7 @@ jobs:
             echo "@ng-elemental/mcp@$VERSION is already on npm. Nothing to stage."
             exit 0
           fi
-          npm stage publish --access public --provenance
+          npm stage publish --access public --provenance || { npm_oidc_log; exit 1; }
 
       - name: Update release tag
         env:
@@ -185,7 +201,7 @@ jobs:
 
           NOTES="$(awk -v ver="$VERSION" '
             $0 ~ "^## \\[" ver "\\]" { capture = 1; next }
-            /^## \\[/ && capture { exit }
+            /^## \[/ && capture { exit }
             capture { print }
           ' CHANGELOG.md)"
           NOTES="$(printf '%s\n' "$NOTES" | sed '/./,$!d')"

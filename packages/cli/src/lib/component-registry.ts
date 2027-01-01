@@ -324,6 +324,9 @@ export const COMPONENT_REGISTRY = [
     name: 'charts/chart',
     assetGlobs: [
       'chart.{ts,html,scss}',
+      'chart-types.ts',
+      'chart-layout.ts',
+      'chart-tween.ts',
       'chart-motion.scss',
       'chart-legend-layout.scss',
       'chart-selection.scss',
@@ -331,7 +334,14 @@ export const COMPONENT_REGISTRY = [
       'chart-brush.{ts,html,scss}',
       'chart-drill.{ts,html,scss}',
     ],
-    requiredBasenames: ['chart', 'chart-brush', 'chart-drill'],
+    requiredBasenames: [
+      'chart',
+      'chart-types',
+      'chart-layout',
+      'chart-tween',
+      'chart-brush',
+      'chart-drill',
+    ],
     mainFile: 'chart',
   },
   {

@@ -455,6 +455,21 @@
             "output": "registry/charts/chart"
           },
           {
+            "glob": "chart-types.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-layout.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-tween.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
             "glob": "chart-motion.scss",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
