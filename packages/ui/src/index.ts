@@ -100,6 +100,17 @@ export {
   type ElTextareaError,
 } from './lib/textarea/textarea';
 export {
+  ElMentions,
+  filterMentionOptions,
+  findMentionQuery,
+  insertMention,
+  type ElMentionFormat,
+  type ElMentionOption,
+  type ElMentionPick,
+  type ElMentionQuery,
+  type ElMentionSearch,
+} from './lib/mentions/mentions';
+export {
   ElTagInput,
   splitTags,
   type ElTagInputError,

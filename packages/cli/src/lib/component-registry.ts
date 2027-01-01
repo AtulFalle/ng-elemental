@@ -98,6 +98,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['textarea'],
   },
   {
+    name: 'mentions',
+    assetGlobs: ['mentions.{ts,html,scss}', 'mentions-utils.ts'],
+    requiredBasenames: ['mentions', 'mentions-utils'],
+  },
+  {
     name: 'tag-input',
     assetGlobs: ['tag-input.{ts,html,scss}'],
     requiredBasenames: ['tag-input'],
