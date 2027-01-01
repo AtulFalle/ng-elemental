@@ -1,0 +1,137 @@
+<div
+  class="el-color-area__area"
+  role="slider"
+  [attr.tabindex]="disabled() ? -1 : 0"
+  [attr.aria-label]="label() + ', saturation and brightness'"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="saturation()"
+  [attr.aria-valuetext]="areaText()"
+  [attr.aria-disabled]="disabled() || null"
+  [style.background]="areaBackground()"
+  (pointerdown)="onAreaPointer($event)"
+  (pointermove)="onAreaPointer($event)"
+  (keydown)="onAreaKeydown($event)"
+>
+  <span
+    class="el-color-area__handle"
+    [style.left.%]="saturation()"
+    [style.top.%]="100 - brightness()"
+    [style.background-color]="solid()"
+  ></span>
+</div>
+
+<div
+  class="el-color-area__slider"
+  role="slider"
+  [attr.tabindex]="disabled() ? -1 : 0"
+  [attr.aria-label]="label() + ', hue'"
+  aria-valuemin="0"
+  aria-valuemax="360"
+  [attr.aria-valuenow]="hue()"
+  [attr.aria-valuetext]="hue() + ' degrees'"
+  [attr.aria-disabled]="disabled() || null"
+  [style.background]="hueGradient"
+  (pointerdown)="onSliderPointer($event, 'h')"
+  (pointermove)="onSliderPointer($event, 'h')"
+  (keydown)="onSliderKeydown($event, 'h')"
+>
+  <span
+    class="el-color-area__handle el-color-area__handle--slider"
+    [style.left.%]="(hue() / 360) * 100"
+    [style.background-color]="hueColor()"
+  ></span>
+</div>
+
+@if (alpha()) {
+  <div
+    class="el-color-area__slider el-color-area__slider--alpha"
+    role="slider"
+    [attr.tabindex]="disabled() ? -1 : 0"
+    [attr.aria-label]="label() + ', opacity'"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-valuenow]="opacity()"
+    [attr.aria-valuetext]="opacity() + '%'"
+    [attr.aria-disabled]="disabled() || null"
+    (pointerdown)="onSliderPointer($event, 'a')"
+    (pointermove)="onSliderPointer($event, 'a')"
+    (keydown)="onSliderKeydown($event, 'a')"
+  >
+    <span class="el-color-area__alpha-fill" [style.background]="alphaGradient()"></span>
+    <span
+      class="el-color-area__handle el-color-area__handle--slider"
+      [style.left.%]="opacity()"
+      [style.background-color]="solid()"
+    ></span>
+  </div>
+}
+
+<div class="el-color-area__fields">
+  <label class="el-color-area__field el-color-area__field--hex">
+    <span class="el-color-area__field-label">Hex</span>
+    <input
+      class="el-color-area__input"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      maxlength="7"
+      [value]="hexText()"
+      [disabled]="disabled()"
+      [attr.aria-invalid]="hexInvalid() || null"
+      [attr.aria-describedby]="hexInvalid() ? id + '-hex-error' : null"
+      (input)="onHexInput($event)"
+      (blur)="commitHex()"
+      (keydown.enter)="commitHex()"
+    />
+  </label>
+  @for (channel of ['r', 'g', 'b']; track channel) {
+    <label class="el-color-area__field">
+      <span class="el-color-area__field-label">{{ channel.toUpperCase() }}</span>
+      <input
+        class="el-color-area__input"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        maxlength="3"
+        [attr.aria-label]="channel === 'r' ? 'Red' : channel === 'g' ? 'Green' : 'Blue'"
+        [value]="channel === 'r' ? rgb().r : channel === 'g' ? rgb().g : rgb().b"
+        [disabled]="disabled()"
+        (input)="onChannel($event, $any(channel))"
+        (blur)="onChannelBlur($event, $any(channel))"
+      />
+    </label>
+  }
+</div>
+@if (hexInvalid()) {
+  <p class="el-color-area__error" [id]="id + '-hex-error'">
+    Enter a hex colour like #2563eb.
+  </p>
+}
+
+@if (swatchList().length || (eyeDropper() && canPickFromScreen())) {
+  <div class="el-color-area__swatches" role="group" [attr.aria-label]="label() + ', swatches'">
+    @for (swatch of swatchList(); track swatch.text) {
+      <button
+        type="button"
+        class="el-color-area__swatch"
+        [style.background-color]="swatch.text"
+        [attr.aria-label]="swatch.text"
+        [attr.aria-pressed]="isCurrent(swatch)"
+        [disabled]="disabled()"
+        (click)="pickSwatch(swatch.text)"
+      ></button>
+    }
+    @if (eyeDropper() && canPickFromScreen()) {
+      <button
+        type="button"
+        class="el-color-area__dropper"
+        aria-label="Pick a colour from the screen"
+        [disabled]="disabled()"
+        (click)="pickFromScreen()"
+      >
+        <el-icon [icon]="pointerIcon" size="sm" />
+      </button>
+    }
+  </div>
+}
