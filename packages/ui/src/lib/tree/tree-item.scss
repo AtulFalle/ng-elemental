@@ -58,6 +58,10 @@
     background: var(--el-color-secondary-container);
   }
 
+  &--selected > &__row {
+    color: var(--el-color-primary);
+  }
+
   &:not(.el-tree-item--disabled) > &__row:hover {
     background: var(--el-color-hover);
   }
@@ -134,6 +138,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  // The picked node of a tree that holds a value, such as el-tree-select.
+  &--selected > &__row > &__label {
+    font-weight: 600;
   }
 
   &__meta {

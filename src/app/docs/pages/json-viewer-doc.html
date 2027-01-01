@@ -1,0 +1,216 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>JSON Viewer</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A folding tree of a JSON value, for API responses, tool output and
+      settings. Each row copies its value or its path.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-json-viewer
+      class="docs-json-viewer-demo"
+      [value]="forecast"
+      rootLabel="forecast"
+      [expandDepth]="2"
+    />
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project, with <code>icon</code>.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass the parsed value, not the JSON text: <code>JSON.parse</code> it
+      first. Strings, numbers, booleans and <code>null</code> each get a
+      colour from the theme's colour roles, so they follow light and dark
+      mode.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="depth">Opening depth</h2>
+    <p class="docs-page__section-lead">
+      <code>expandDepth</code> sets how far the tree opens at first. With
+      <code>0</code> only the root shows, with its number of keys.
+    </p>
+    <app-docs-example [code]="depthCode">
+      <el-json-viewer class="docs-json-viewer-demo" [value]="forecast" [expandDepth]="0" />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="pages">Large arrays</h2>
+    <p class="docs-page__section-lead">
+      These 1,250 events show as pages of 100. Only an open page renders its
+      rows, so a long array costs what you open, not what it holds.
+    </p>
+    <app-docs-example [code]="pagesCode">
+      <el-json-viewer class="docs-json-viewer-demo" [value]="events" rootLabel="events" />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="strings">Long strings</h2>
+    <p class="docs-page__section-lead">
+      Strings over <code>maxStringLength</code> characters are cut. The button,
+      or Enter on the row, shows the rest. Copying always copies the whole
+      string.
+    </p>
+    <app-docs-example [code]="stringsCode">
+      <el-json-viewer
+        class="docs-json-viewer-demo"
+        [value]="toolOutput"
+        rootLabel="result"
+        [maxStringLength]="80"
+      />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="copy">Copy value and path</h2>
+    <p class="docs-page__section-lead">
+      Point at a row, or focus it and press C or P. Paths are JavaScript
+      accessors from <code>$</code>, the root:
+      <code>$.days[1].summary</code>, <code>$["first name"]</code>. Strings
+      are copied as they are, objects and arrays as indented JSON.
+    </p>
+    <app-docs-example [code]="copyCode">
+      <div class="docs-json-viewer-demo">
+        <el-json-viewer
+          [value]="forecast"
+          rootLabel="forecast"
+          (copied)="lastCopy.set($event)"
+        />
+        <p class="docs-json-viewer-demo__status">
+          @if (lastCopy(); as copy) {
+            Copied the {{ copy.kind }}: <code>{{ copy.text.length > 60 ? copy.text.slice(0, 60) + '…' : copy.text }}</code>
+          } @else {
+            Nothing copied yet.
+          }
+        </p>
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: editing values, searching keys, and taking JSON text
+      instead of a parsed value.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="keyboard">Keyboard</h2>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Does</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of keys; track row[0]) {
+        <tr>
+          <td><kbd>{{ row[0] }}</kbd></td>
+          <td>{{ row[1] }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-json-viewer inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+    <h3>Functions</h3>
+    <p>
+      <code>formatJsonPath(['days', 1])</code> returns
+      <code>$.days[1]</code>; <code>jsonCopyText(value)</code> returns the
+      text the copy button copies; <code>flattenJson(value, options)</code>
+      returns the visible rows.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Follows the ARIA tree pattern: the tree is one tab stop, rows are
+        <code>treeitem</code>s with <code>aria-level</code>,
+        <code>aria-setsize</code>, <code>aria-posinset</code> and, when they
+        can open, <code>aria-expanded</code>.
+      </li>
+      <li>
+        Each row is read as its key, type and value, such as "high: 16" or
+        "days: array, 3 items". A cut string says how many characters are
+        left out.
+      </li>
+      <li>
+        The copy buttons are for the pointer and are hidden from screen
+        readers. Rows describe the C and P keys instead and list them in
+        <code>aria-keyshortcuts</code>; a live region says what was copied.
+      </li>
+      <li>
+        Types differ by text as well as colour (quotes around strings, italic
+        <code>null</code>). The tree is always left to right, also on right to
+        left pages, and long values wrap inside it at 320 px.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Box: <code>--el-color-surface-container-low</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-radius-md</code>
+      </li>
+      <li>
+        Text: <code>--el-font-mono</code> for values, <code>--el-font-sans</code>
+        for counts, <code>--el-color-on-surface</code>,
+        <code>--el-color-on-surface-variant</code>
+      </li>
+      <li>
+        Types: <code>--el-color-success</code> (strings),
+        <code>--el-color-warning</code> (numbers), <code>--el-color-info</code>
+        (keys, booleans with <code>--el-color-error</code>)
+      </li>
+      <li>Focus: <code>--el-color-primary</code></li>
+    </ul>
+  </section>
+</article>

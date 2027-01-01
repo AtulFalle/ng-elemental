@@ -140,6 +140,16 @@
             "output": "registry/textarea"
           },
           {
+            "glob": "mentions.{ts,html,scss}",
+            "input": "packages/ui/src/lib/mentions",
+            "output": "registry/mentions"
+          },
+          {
+            "glob": "mentions-utils.ts",
+            "input": "packages/ui/src/lib/mentions",
+            "output": "registry/mentions"
+          },
+          {
             "glob": "tag-input.{ts,html,scss}",
             "input": "packages/ui/src/lib/tag-input",
             "output": "registry/tag-input"
@@ -203,6 +213,11 @@
             "glob": "select.token.ts",
             "input": "packages/ui/src/lib/select",
             "output": "registry/select"
+          },
+          {
+            "glob": "native-select.{ts,html,scss}",
+            "input": "packages/ui/src/lib/native-select",
+            "output": "registry/native-select"
           },
           {
             "glob": "autocomplete.{ts,html,scss}",
@@ -320,6 +335,16 @@
             "output": "registry/code-block"
           },
           {
+            "glob": "diff.{ts,html,scss}",
+            "input": "packages/ui/src/lib/diff",
+            "output": "registry/diff"
+          },
+          {
+            "glob": "diff-utils.ts",
+            "input": "packages/ui/src/lib/diff",
+            "output": "registry/diff"
+          },
+          {
             "glob": "citation.{ts,html,scss}",
             "input": "packages/ui/src/lib/citation",
             "output": "registry/citation"
@@ -338,6 +363,16 @@
             "glob": "markdown-parse.ts",
             "input": "packages/ui/src/lib/markdown",
             "output": "registry/markdown"
+          },
+          {
+            "glob": "json-viewer.{ts,html,scss}",
+            "input": "packages/ui/src/lib/json-viewer",
+            "output": "registry/json-viewer"
+          },
+          {
+            "glob": "json-viewer-utils.ts",
+            "input": "packages/ui/src/lib/json-viewer",
+            "output": "registry/json-viewer"
           },
           {
             "glob": "rich-text.{ts,html,scss}",
@@ -510,6 +545,16 @@
             "output": "registry/image"
           },
           {
+            "glob": "qr-code.{ts,html,scss}",
+            "input": "packages/ui/src/lib/qr-code",
+            "output": "registry/qr-code"
+          },
+          {
+            "glob": "qr-encode.ts",
+            "input": "packages/ui/src/lib/qr-code",
+            "output": "registry/qr-code"
+          },
+          {
             "glob": "image-compare.{ts,html,scss}",
             "input": "packages/ui/src/lib/image-compare",
             "output": "registry/image-compare"
@@ -613,6 +658,26 @@
             "glob": "tree-virtual.ts",
             "input": "packages/ui/src/lib/tree",
             "output": "registry/tree"
+          },
+          {
+            "glob": "tree-select.{ts,html,scss}",
+            "input": "packages/ui/src/lib/tree-select",
+            "output": "registry/tree-select"
+          },
+          {
+            "glob": "tree-select-utils.ts",
+            "input": "packages/ui/src/lib/tree-select",
+            "output": "registry/tree-select"
+          },
+          {
+            "glob": "cascader.{ts,html,scss}",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-utils.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
           },
           {
             "glob": "sortable-list.{ts,html,scss}",
@@ -1115,6 +1180,11 @@
             "output": "registry/empty-state"
           },
           {
+            "glob": "watermark.{ts,scss}",
+            "input": "packages/ui/src/lib/watermark",
+            "output": "registry/watermark"
+          },
+          {
             "glob": "snackbar.{ts,html,scss}",
             "input": "packages/ui/src/lib/snackbar",
             "output": "registry/snackbar"
@@ -1368,6 +1438,21 @@
             "glob": "date-range-picker.{ts,html,scss}",
             "input": "packages/ui/src/lib/datepicker",
             "output": "registry/datepicker"
+          },
+          {
+            "glob": "color.ts",
+            "input": "packages/ui/src/lib/color-picker",
+            "output": "registry/color-picker"
+          },
+          {
+            "glob": "color-area.{ts,html,scss}",
+            "input": "packages/ui/src/lib/color-picker",
+            "output": "registry/color-picker"
+          },
+          {
+            "glob": "color-picker.{ts,html,scss}",
+            "input": "packages/ui/src/lib/color-picker",
+            "output": "registry/color-picker"
           },
           {
             "glob": "time.ts",

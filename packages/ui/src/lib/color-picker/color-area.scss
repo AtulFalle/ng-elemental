@@ -1,0 +1,173 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-3);
+  inline-size: 100%;
+  max-inline-size: 20rem;
+  font-family: var(--el-font-sans);
+
+  // The spectrum reads left to right in every language.
+  direction: ltr;
+}
+
+:host(.el-color-area--disabled) {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.el-color-area {
+  &__area {
+    position: relative;
+    block-size: 10rem;
+    border-radius: var(--el-radius-xs);
+    cursor: crosshair;
+    touch-action: none;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  // Two rings, one in each text colour, so the handle shows on light and dark colours alike.
+  &__handle {
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 2px var(--el-color-surface),
+      0 0 0 3px var(--el-color-on-surface);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  &__handle--slider {
+    inset-block-start: 50%;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+
+  &__slider {
+    position: relative;
+    block-size: 0.75rem;
+    margin-inline: 0.5rem;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: none;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 4px;
+    }
+  }
+
+  // A checkerboard behind the alpha gradient, in the surface colours.
+  &__slider--alpha {
+    background: repeating-conic-gradient(
+        var(--el-color-surface-container-highest) 0 25%,
+        var(--el-color-surface) 0 50%
+      )
+      0 0 / 0.75rem 0.75rem;
+  }
+
+  &__alpha-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: var(--el-space-2);
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--el-space-1);
+    min-inline-size: 0;
+  }
+
+  &__field-label {
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  &__input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 2rem;
+    padding: 0 var(--el-space-2);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    font-family: var(--el-font-mono);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+
+    &:focus-visible {
+      border-color: var(--el-color-outline);
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 1px;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--el-color-error);
+    }
+  }
+
+  &__error {
+    margin: calc(var(--el-space-2) * -1) 0 0;
+    color: var(--el-color-error);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  &__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--el-space-2);
+  }
+
+  &__dropper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__swatch,
+  &__dropper {
+    box-sizing: border-box;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    margin: 0;
+    padding: 0;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__dropper:hover {
+    background: var(--el-color-hover);
+  }
+
+  &__swatch[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 2px var(--el-color-surface),
+      0 0 0 4px var(--el-color-on-surface);
+  }
+}

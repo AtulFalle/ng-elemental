@@ -1,0 +1,68 @@
+:host {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  line-height: 0;
+
+  // Light role values in dark mode too: readers expect dark modules on light.
+  color-scheme: light;
+}
+
+:host(.el-qr-code--theme) {
+  color-scheme: inherit;
+}
+
+.el-qr-code {
+  &__svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  &__tile {
+    fill: var(--el-color-surface);
+  }
+
+  &__modules {
+    fill: var(--el-color-on-surface);
+
+    :host(.el-qr-code--primary) & {
+      fill: var(--el-color-primary);
+    }
+
+    :host(.el-qr-code--info) & {
+      fill: var(--el-color-info);
+    }
+
+    :host(.el-qr-code--success) & {
+      fill: var(--el-color-success);
+    }
+
+    :host(.el-qr-code--error) & {
+      fill: var(--el-color-error);
+    }
+  }
+
+  &__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: var(--el-space-3);
+    border: var(--el-border-width) dashed var(--el-color-outline-variant);
+    border-radius: var(--el-radius-sm);
+    background: var(--el-color-surface-container-low);
+    color: var(--el-color-on-surface-variant);
+    font-family: var(--el-font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-align: center;
+    aspect-ratio: 1;
+
+    &--error {
+      border-color: var(--el-color-error);
+      color: var(--el-color-error);
+    }
+  }
+}
