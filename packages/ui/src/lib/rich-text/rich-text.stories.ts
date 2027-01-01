@@ -7,16 +7,24 @@ import { form, FormField, required } from '@angular/forms/signals';
 import '../../styles/tokens.scss';
 import { ElRichText } from './rich-text';
 import {
-  docToHtml,
-  docToMarkdown,
-  htmlToDoc,
+  type ElRichTextSelection,
+} from './rich-text-model';
+import {
   insertFragment,
-  markdownToDoc,
   splitBlock,
   toggleBlockType,
   toggleMark,
-  type ElRichTextSelection,
-} from './rich-text-model';
+} from './rich-text-edit';
+import {
+  docToHtml,
+  docToMarkdown,
+} from './rich-text-output';
+import {
+  markdownToDoc,
+} from './rich-text-input';
+import {
+  htmlToDoc,
+} from './rich-text-html';
 
 /** Sample text: release notes of a fictional app. */
 const NOTES =
