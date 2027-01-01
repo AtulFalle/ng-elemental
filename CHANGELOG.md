@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2027-01-01
+
 ### Added
 
 - `block/analytics-overview`: figures with sparklines, visitors per day with a 7, 30 or 90 day range, and visitors by source (CH11, #621).
@@ -513,7 +515,8 @@ This release has breaking changes, so it is a major version. Components you alre
 
 - `ElLabel` form-oriented label component (`ng-elemental add label`)
 
-[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.4.0
 [2.3.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.3.0
 [2.2.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.2.0
 [2.1.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.1.0
