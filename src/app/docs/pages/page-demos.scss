@@ -20,6 +20,41 @@
   align-self: flex-start;
 }
 
+.docs-diff-demo {
+  width: 100%;
+  min-width: 0;
+}
+
+.docs-mentions-demo {
+  width: 100%;
+  max-width: 36rem;
+
+  // Room below the field for the open suggestion list.
+  min-height: 18rem;
+  align-self: flex-start;
+}
+
+.docs-tree-select-demo {
+  width: 100%;
+
+  // Room for the open list, which is 20rem at most, so it does not get cut off.
+  min-height: 25rem;
+  align-self: flex-start;
+}
+
+.docs-cascader-demo {
+  width: 100%;
+  max-width: 36rem;
+
+  // Room for the open list, which is 20rem at most, so it does not get cut off.
+  min-height: 25rem;
+  align-self: flex-start;
+}
+
+.docs-cascader-demo--narrow {
+  max-width: 18rem;
+}
+
 .docs-transfer-demo {
   width: 100%;
   min-width: 0;
@@ -230,6 +265,81 @@
     background: var(--el-color-surface);
     color: var(--el-color-on-surface);
     font: inherit;
+  }
+}
+
+.docs-watermark-demo {
+  width: 100%;
+
+  &__card {
+    display: grid;
+    gap: var(--el-space-3);
+    min-height: 14rem;
+    padding: var(--el-space-6);
+    font-size: 0.875rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  &__text {
+    margin: 0;
+    max-width: 36rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-3);
+    color: var(--el-color-on-surface-variant);
+  }
+}
+
+.docs-qr-code-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--el-space-6);
+  width: 100%;
+
+  &--live {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--el-space-4);
+  }
+
+  &__field {
+    width: min(100%, 22rem);
+  }
+
+  &__item {
+    display: grid;
+    justify-items: center;
+    gap: var(--el-space-2);
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__status {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--el-color-on-surface-variant);
+    text-align: center;
+  }
+}
+
+.docs-json-viewer-demo {
+  width: 100%;
+  min-width: 0;
+
+  &__status {
+    margin: var(--el-space-2) 0 0;
+    font-size: 0.8125rem;
   }
 }
 

@@ -103,6 +103,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['textarea'],
   },
   {
+    name: 'mentions',
+    assetGlobs: ['mentions.{ts,html,scss}', 'mentions-utils.ts'],
+    requiredBasenames: ['mentions', 'mentions-utils'],
+  },
+  {
     name: 'tag-input',
     assetGlobs: ['tag-input.{ts,html,scss}'],
     requiredBasenames: ['tag-input'],
@@ -152,6 +157,11 @@ export const COMPONENT_REGISTRY = [
       'select-value',
       'select.token',
     ],
+  },
+  {
+    name: 'native-select',
+    assetGlobs: ['native-select.{ts,html,scss}'],
+    requiredBasenames: ['native-select'],
   },
   {
     name: 'autocomplete',
@@ -240,6 +250,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['code-block'],
   },
   {
+    name: 'diff',
+    assetGlobs: ['diff.{ts,html,scss}', 'diff-utils.ts'],
+    requiredBasenames: ['diff', 'diff-utils'],
+  },
+  {
     name: 'citation',
     assetGlobs: ['citation.{ts,html,scss}'],
     requiredBasenames: ['citation'],
@@ -253,6 +268,11 @@ export const COMPONENT_REGISTRY = [
     name: 'markdown',
     assetGlobs: ['markdown.{ts,html,scss}', 'markdown-parse.ts'],
     requiredBasenames: ['markdown', 'markdown-parse'],
+  },
+  {
+    name: 'json-viewer',
+    assetGlobs: ['json-viewer.{ts,html,scss}', 'json-viewer-utils.ts'],
+    requiredBasenames: ['json-viewer', 'json-viewer-utils'],
   },
   {
     name: 'rich-text',
@@ -382,6 +402,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['image'],
   },
   {
+    name: 'qr-code',
+    assetGlobs: ['qr-code.{ts,html,scss}', 'qr-encode.ts'],
+    requiredBasenames: ['qr-code', 'qr-encode'],
+  },
+  {
     name: 'image-compare',
     assetGlobs: ['image-compare.{ts,html,scss}'],
     requiredBasenames: ['image-compare'],
@@ -446,6 +471,16 @@ export const COMPONENT_REGISTRY = [
       'tree-utils',
       'tree-virtual',
     ],
+  },
+  {
+    name: 'tree-select',
+    assetGlobs: ['tree-select.{ts,html,scss}', 'tree-select-utils.ts'],
+    requiredBasenames: ['tree-select', 'tree-select-utils'],
+  },
+  {
+    name: 'cascader',
+    assetGlobs: ['cascader.{ts,html,scss}', 'cascader-utils.ts'],
+    requiredBasenames: ['cascader', 'cascader-utils'],
   },
   {
     name: 'sortable-list',
@@ -768,6 +803,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['empty-state'],
   },
   {
+    name: 'watermark',
+    assetGlobs: ['watermark.{ts,scss}'],
+    requiredBasenames: ['watermark'],
+  },
+  {
     name: 'snackbar',
     assetGlobs: [
       'snackbar.{ts,html,scss}',
@@ -929,6 +969,11 @@ export const COMPONENT_REGISTRY = [
       'date-picker',
       'date-range-picker',
     ],
+  },
+  {
+    name: 'color-picker',
+    assetGlobs: ['color.ts', 'color-area.{ts,html,scss}', 'color-picker.{ts,html,scss}'],
+    requiredBasenames: ['color', 'color-area', 'color-picker'],
   },
   {
     name: 'time-picker',

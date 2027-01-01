@@ -109,6 +109,17 @@ export {
   type ElTextareaError,
 } from './lib/textarea/textarea';
 export {
+  ElMentions,
+  filterMentionOptions,
+  findMentionQuery,
+  insertMention,
+  type ElMentionFormat,
+  type ElMentionOption,
+  type ElMentionPick,
+  type ElMentionQuery,
+  type ElMentionSearch,
+} from './lib/mentions/mentions';
+export {
   ElTagInput,
   splitTags,
   type ElTagInputError,
@@ -195,6 +206,13 @@ export {
   type ElSelectError,
 } from './lib/select/select';
 export {
+  ElNativeSelect,
+  groupNativeOptions,
+  type ElNativeSelectError,
+  type ElNativeSelectOption,
+  type ElNativeSelectSize,
+} from './lib/native-select/native-select';
+export {
   ElCalendar,
   ElCalendarDay,
   type ElCalendarDayContext,
@@ -215,6 +233,22 @@ export {
   ElDateRangePicker,
   type ElDateRange,
 } from './lib/datepicker/date-range-picker';
+export {
+  ElColorPicker,
+  ElColorArea,
+  EL_COLOR_SWATCHES,
+  formatColor,
+  hsvToRgb,
+  oklchToRgb,
+  parseColor,
+  rgbToHex,
+  rgbToHsv,
+  rgbToOklch,
+  type ElColorFormat,
+  type ElColorPickerError,
+  type ElHsv,
+  type ElRgb,
+} from './lib/color-picker/color-picker';
 export {
   ElItem,
   ElItemGroup,
@@ -318,6 +352,20 @@ export {
   type ElCodeToken,
 } from './lib/code-block/code-block';
 export {
+  ElDiff,
+  diffLines,
+  diffSequences,
+  parseUnifiedDiff,
+  wordRanges,
+  type ElDiffEdit,
+  type ElDiffEntry,
+  type ElDiffGap,
+  type ElDiffLine,
+  type ElDiffRange,
+  type ElDiffView,
+  type ElParsedPatch,
+} from './lib/diff/diff';
+export {
   ElMarkdown,
   parseInline,
   parseMarkdown,
@@ -330,6 +378,21 @@ export {
   type ElMarkdownListItem,
   type ElMarkdownParseOptions,
 } from './lib/markdown/markdown';
+export {
+  ElJsonViewer,
+  EL_JSON_VIEWER_COPIED_MS,
+  flattenJson,
+  formatJsonPath,
+  jsonCopyText,
+  jsonKind,
+  jsonSize,
+  type ElJsonCopyEvent,
+  type ElJsonCopyKind,
+  type ElJsonFlattenOptions,
+  type ElJsonKind,
+  type ElJsonPathSegment,
+  type ElJsonRow,
+} from './lib/json-viewer/json-viewer';
 export {
   ElRichText,
   docToHtml,
@@ -513,6 +576,26 @@ export {
   type ElImageStatus,
 } from './lib/image/image';
 export {
+  ElQrCode,
+  EL_QR_IMAGE_SIZE_RANGE,
+  alignmentCentres,
+  byteCapacity,
+  encodeQr,
+  formatBits,
+  maskPenalty,
+  qrImageBox,
+  qrModulesPath,
+  qrVersionFor,
+  reedSolomon,
+  versionBits,
+  type ElQrCodeColor,
+  type ElQrCodeTone,
+  type ElQrEncodeOptions,
+  type ElQrErrorLevel,
+  type ElQrImageBox,
+  type ElQrMatrix,
+} from './lib/qr-code/qr-code';
+export {
   ElImageCompare,
   clampComparePosition,
   type ElImageCompareOrientation,
@@ -552,6 +635,29 @@ export {
   type ElTreeSize,
   type ElTreeVisibleRow,
 } from './lib/tree/tree';
+export {
+  ElTreeSelect,
+  filterTreeNodes,
+  withLoadedChildren,
+  type ElTreeSelectError,
+  type ElTreeSelectFilterResult,
+  type ElTreeSelectLoader,
+  type ElTreeSelectSize,
+  type ElTreeSelectValue,
+} from './lib/tree-select/tree-select';
+export {
+  ElCascader,
+  cascaderPathLabel,
+  findCascaderPath,
+  searchCascaderPaths,
+  withLoadedOptions,
+  type ElCascaderError,
+  type ElCascaderLoader,
+  type ElCascaderOption,
+  type ElCascaderPath,
+  type ElCascaderSize,
+  type ElCascaderValue,
+} from './lib/cascader/cascader';
 export { ElTimeline } from './lib/timeline/timeline';
 export {
   ElTimelineItem,
@@ -802,6 +908,14 @@ export {
   ElEmptyState,
   type ElEmptyStateSize,
 } from './lib/empty-state/empty-state';
+export {
+  ElWatermark,
+  EL_WATERMARK_LINE_HEIGHT,
+  watermarkGap,
+  watermarkTile,
+  type ElWatermarkColor,
+  type ElWatermarkTile,
+} from './lib/watermark/watermark';
 export {
   ElSnackbar,
   type ElSnackbarColor,

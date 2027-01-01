@@ -1,0 +1,177 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Watermark</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Repeats text or an image over the content it wraps, for confidential
+      screens and drafts. The content under it keeps working: clicks, typing and
+      screen readers go straight through.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <el-watermark text="Confidential" class="docs-watermark-demo">
+      <ng-container [ngTemplateOutlet]="review" />
+    </el-watermark>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Wrap the region to mark. The watermark is a layer over it with
+      <code>pointer-events: none</code>, drawn in the browser after the first
+      render, so server-rendered HTML shows the content alone.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="viewer">Mark who is looking</h2>
+    <p class="docs-page__section-lead">
+      Put the viewer's name and email in the mark, so a screenshot or photo of
+      the screen says whose it was. Each array item is a line.
+    </p>
+    <app-docs-example [code]="linesCode">
+      <el-watermark
+        [text]="viewer"
+        [fontSize]="13"
+        [angle]="-30"
+        class="docs-watermark-demo"
+      >
+        <ng-container [ngTemplateOutlet]="review" />
+      </el-watermark>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="image">An image stamp</h2>
+    <p class="docs-page__section-lead">
+      <code>image</code> repeats a picture in its own colours, rotated by
+      <code>angle</code> like text.
+    </p>
+    <app-docs-example [code]="imageCode">
+      <el-watermark
+        [image]="stamp"
+        [imageWidth]="96"
+        [gap]="[64, 56]"
+        [opacity]="0.2"
+        class="docs-watermark-demo"
+      >
+        <ng-container [ngTemplateOutlet]="review" />
+      </el-watermark>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="color">Colour and dark mode</h2>
+    <p class="docs-page__section-lead">
+      Text is filled with a colour role, so it switches with dark mode without
+      being drawn again. Switch the site theme to see it.
+    </p>
+    <app-docs-example [code]="colorCode">
+      <el-watermark
+        text="Do not share"
+        color="error"
+        [opacity]="0.16"
+        class="docs-watermark-demo"
+      >
+        <ng-container [ngTemplateOutlet]="review" />
+      </el-watermark>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a watermark over the whole page outside a wrapper, and
+      stopping someone who removes it with devtools for good. The layer is put
+      back when it is removed or changed, which deters casual removal, not a
+      determined one.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-watermark inputs</h3>
+    <app-props-table [props]="props" />
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The layer is <code>aria-hidden="true"</code> and has no text in the DOM:
+        screen readers read the content only.
+      </li>
+      <li>
+        The layer has <code>pointer-events: none</code> and
+        <code>user-select: none</code>, so buttons, links, inputs and text
+        selection work as without it. The watermark adds no tab stops.
+      </li>
+      <li>
+        It sets <code>print-color-adjust: exact</code>, so browsers print it
+        even with background graphics turned off.
+      </li>
+      <li>
+        If the layer is removed, or its class, attributes or style are changed,
+        it is put back on the next mutation.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Text: <code>--el-font-sans</code>, and
+        <code>--el-color-on-surface</code>, or <code>--el-color-primary</code>,
+        <code>--el-color-info</code>, <code>--el-color-error</code> with
+        <code>color</code>
+      </li>
+    </ul>
+  </section>
+</article>
+
+<ng-template #review>
+  <div class="docs-watermark-demo__card">
+    <h3 class="docs-watermark-demo__title">Q4 pricing review</h3>
+    <p class="docs-watermark-demo__text">
+      Team plan moves from 12 to 14 per seat on 1 February. Existing annual
+      contracts keep their price until renewal.
+    </p>
+    <div class="docs-watermark-demo__actions">
+      <el-button (click)="approvals.set(approvals() + 1)">Approve</el-button>
+      <span>Approved {{ approvals() }} times</span>
+    </div>
+  </div>
+</ng-template>

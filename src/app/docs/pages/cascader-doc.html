@@ -1,0 +1,309 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Cascader</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Picks a path through nested options, such as country, region and city. Each pick opens the
+      next column, and the field shows the whole path. To pick parents as well as leaves, use
+      <a routerLink="/docs/components/tree-select">Tree Select</a>; for a flat list, use
+      <a routerLink="/docs/components/select">Select</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-cascader-demo">
+      <el-label id="area-label-preview">Delivery area</el-label>
+      <el-cascader
+        [options]="areas"
+        [(value)]="area"
+        ariaLabelledby="area-label-preview"
+        ariaLabel="Delivery area"
+        searchPlaceholder="Search areas"
+      />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>Needs <code>chip</code> for the picks and <code>icon</code>. The CLI adds them.</p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the components it builds on.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <app-docs-snippet [code]="usageCode" />
+    <p>
+      Only options without children can be picked, so the value is always the id at the end of a
+      path. Picking a parent opens its column and leaves the value alone.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="pick-several-options">Pick several options</h2>
+    <p class="docs-page__section-lead">
+      With <code>multiple</code>, every pick toggles and the list stays open. Picks show as chips,
+      and a parent shows how many picks sit under it. Removing a chip removes the pick.
+    </p>
+    <app-docs-example [code]="multipleCode">
+      <div class="docs-stack docs-cascader-demo">
+        <el-label id="coverage-label-preview">Coverage</el-label>
+        <el-cascader
+          [options]="areas"
+          [(value)]="coverage"
+          multiple
+          ariaLabelledby="coverage-label-preview"
+          ariaLabel="Coverage"
+          placeholder="Choose areas"
+          searchPlaceholder="Search areas"
+        />
+        <p class="docs-page__section-lead">Value: {{ coverageText() }}</p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="search">Search</h2>
+    <p class="docs-page__section-lead">
+      Typing in the search field replaces the columns with one list of full paths: every option
+      without children whose own label, or the label of any option above it, contains the text, in
+      any case. Type <kbd>göta</kbd> in either example above: the three cities of Västra Götaland
+      show as "Sweden / Västra Götaland / …". Search only finds options that are already loaded. Set
+      <code>searchable</code> to <code>false</code> for short lists.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="load-children-on-demand">Load children on demand</h2>
+    <p class="docs-page__section-lead">
+      Give an option <code>hasChildren: true</code> and no <code>children</code>, and pass a
+      <code>loader</code>. The first time the option opens, the cascader calls it, shows a busy
+      column, and fills it with the returned options. This example waits 600 ms before it answers.
+    </p>
+    <app-docs-example [code]="lazyCode">
+      <div class="docs-stack docs-cascader-demo">
+        <el-label id="category-label-preview">Category</el-label>
+        <el-cascader
+          [options]="categories"
+          [loader]="loadCategories"
+          [(value)]="category"
+          [searchable]="false"
+          ariaLabelledby="category-label-preview"
+          ariaLabel="Category"
+          placeholder="Choose a category"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="narrow-containers">Narrow containers</h2>
+    <p class="docs-page__section-lead">
+      When the cascader is narrower than <code>compactWidth</code> (480 px by default), the list
+      shows one column at a time, as wide as the field. Opening a parent shows its children with a
+      Back button and the parent's name above them; <kbd>←</kbd> goes back too. The cascader
+      measures its own width, so it switches inside a sidebar or a dialog, not only on small
+      screens.
+    </p>
+    <app-docs-example [code]="narrowCode">
+      <div class="docs-stack docs-cascader-demo docs-cascader-demo--narrow">
+        <el-label id="narrow-label-preview">Delivery area</el-label>
+        <el-cascader
+          [options]="areas"
+          [(value)]="narrowArea"
+          [searchable]="false"
+          ariaLabelledby="narrow-label-preview"
+          ariaLabel="Delivery area"
+          placeholder="Choose an area"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-cascader</code> is a signal forms <code>FormValueControl</code>, so
+      <code>[formField]</code>, <code>formControlName</code>, <code>[formControl]</code> and
+      <code>ngModel</code> bind to its <code>value</code> without a value accessor. It counts as
+      touched when its list closes or focus leaves it. Press Save with nothing picked: focus moves to
+      the field.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-field-demo docs-cascader-demo" novalidate (submit)="saveShip($event)">
+        <div class="docs-stack">
+          <el-label id="ship-label-preview" required>Deliver to</el-label>
+          <el-cascader
+            [formField]="ship.area"
+            [options]="areas"
+            ariaLabelledby="ship-label-preview"
+            ariaLabel="Deliver to"
+            placeholder="Choose an area"
+            searchPlaceholder="Search areas"
+            [ariaDescribedby]="areaError() ? 'ship-error-preview' : ''"
+          />
+          @if (areaError(); as message) {
+            <el-form-error id="ship-error-preview">{{ message }}</el-form-error>
+          }
+        </div>
+        <div>
+          <el-button type="submit" size="sm">Save</el-button>
+        </div>
+        @if (saved()) {
+          <p class="docs-page__section-lead" role="status">{{ saved() }}</p>
+        }
+      </form>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> is the change half of <code>[(value)]</code>. <code>touch</code> fires
+      when the list closes, or when focus leaves the closed field.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the trigger. Signal forms call it from
+      <code>focusBoundControl()</code>.
+    </p>
+    <h3>Helpers</h3>
+    <p>
+      <code>searchCascaderPaths(options, query)</code> returns the matching paths the search field
+      lists, and <code>findCascaderPath(options, id)</code> the options from the first column down
+      to an id. <code>cascaderPathLabel(path, separator)</code> joins their labels.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The trigger is a <code>&lt;button role="combobox"&gt;</code> with
+        <code>aria-haspopup="listbox"</code>, <code>aria-expanded</code> and
+        <code>aria-controls</code>. It reads the whole path, or the number of picks with
+        <code>multiple</code>. Name it with <code>ariaLabelledby</code> or <code>ariaLabel</code>.
+      </li>
+      <li>
+        Each column is a <code>role="listbox"</code> named after the option that opened it; the
+        first takes <code>ariaLabel</code>. Options are <code>role="option"</code>. A parent says
+        "has more options", and the opened parent in each column has
+        <code>aria-selected="true"</code> in single mode. A loading column has
+        <code>aria-busy="true"</code>.
+      </li>
+      <li>
+        A live region announces the chosen path ("Selected Sweden / Västra Götaland / Göteborg"), or
+        "Added …" and "Removed …" with <code>multiple</code>, and the number of matches while
+        searching.
+      </li>
+      <li>
+        Opening moves focus to the search field, or, without search, to the picked option or the
+        first option. After a pick in single mode, or <kbd>Escape</kbd>, focus returns to the
+        trigger.
+      </li>
+      <li>In right-to-left layouts → and ← swap, and the chevrons point the other way.</li>
+      <li>
+        The list fades in over 150 ms. <code>prefers-reduced-motion: reduce</code> keeps the fade and
+        drops the movement.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>↓</kbd>, <kbd>↑</kbd></td>
+          <td>On the trigger: opens the list.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd></td>
+          <td>In the search field: moves into the deepest column, or into the matches.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd> / <kbd>↑</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>Next, previous, first or last option in the column.</td>
+        </tr>
+        <tr>
+          <td><kbd>→</kbd></td>
+          <td>On a parent: opens its column and moves to its first option.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd></td>
+          <td>Back to the opened parent in the column before. In a narrow list, goes back a level.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>
+            On a parent: opens its column. Otherwise picks the option and closes the list; with
+            <code>multiple</code>, toggles it and the list stays open.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the list without changing the value.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Field size: <code>--el-cascader-min-height</code>, <code>--el-cascader-padding</code>,
+        <code>--el-cascader-font-size</code> (set per <code>size</code>), and
+        <code>--el-cascader-column-width</code> (11rem)
+      </li>
+      <li>
+        Field and list: <code>--el-color-surface</code>, <code>--el-color-on-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-color-primary</code>,
+        <code>--el-color-surface-container</code>, <code>--el-color-surface-container-high</code>,
+        <code>--el-radius-xs</code>, <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Pick counts: <code>--el-color-primary</code>,
+        <code>--el-color-on-primary</code>
+      </li>
+      <li>Error and disabled: <code>--el-color-error</code>, <code>--el-color-disabled</code></li>
+    </ul>
+    <p>The full list is on <a routerLink="/docs/theming">Theming</a>.</p>
+  </section>
+</article>
