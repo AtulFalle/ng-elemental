@@ -21,7 +21,7 @@
   "type": "module",
   "main": "./index.cjs",
   "bin": {
-    "ng-elemental": "./bin.cjs"
+    "ng-elemental": "bin.cjs"
   },
   "files": [
     "index.cjs",
