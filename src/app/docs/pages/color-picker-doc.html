@@ -1,0 +1,257 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Color Picker</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Pick a colour from swatches or an area, with hue and opacity, or type it
+      in hex or RGB. The value is text in hex, <code>rgb()</code> or
+      <code>oklch()</code>, ready for a CSS custom property.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-color-demo">
+      <el-field label="Brand colour">
+        <el-color-picker [swatches]="swatches" [(value)]="brand" />
+      </el-field>
+      <p class="docs-color-demo__preview">
+        <span class="docs-color-demo__chip" [style.background-color]="brand()"></span>
+        <code>--brand: {{ brand() }};</code>
+      </p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>Adds <code>field</code> and <code>icon</code> too, which it imports.</p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, next to the
+                <code>field</code> and <code>icon</code> folders.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Bind a <code>string | null</code> signal to <code>value</code>. The
+      button opens a panel with the area, the hue slider, hex and RGB fields
+      and any <code>swatches</code>; Escape or a click outside closes it.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="formats">Formats</h2>
+    <p class="docs-page__section-lead">
+      <code>format</code> decides how the value is written. Any of the three
+      can be read, so a stored <code>oklch()</code> colour opens as it is and
+      the hex field still shows its nearest sRGB value. Colours outside sRGB
+      are clipped to it.
+    </p>
+    <app-docs-example [code]="formatsCode">
+      <div class="docs-color-demo">
+        <el-color-picker ariaLabel="Hex" [(value)]="hex" />
+        <el-color-picker ariaLabel="RGB" format="rgb" [(value)]="rgb" />
+        <el-color-picker ariaLabel="OKLCH" format="oklch" [(value)]="oklch" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="opacity">Opacity</h2>
+    <p class="docs-page__section-lead">
+      <code>alpha</code> adds an opacity slider over a checkerboard. Below 100%
+      the value gets <code>/ 0.6</code> in <code>rgb()</code> and
+      <code>oklch()</code>, or two more digits in hex.
+    </p>
+    <app-docs-example [code]="alphaCode">
+      <div class="docs-color-demo">
+        <el-field label="Overlay">
+          <el-color-picker alpha format="rgb" [(value)]="overlay" />
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="on-the-page">On the page</h2>
+    <p class="docs-page__section-lead">
+      <code>el-color-area</code> is the same set of controls without the
+      button, for an editor or a settings page.
+    </p>
+    <app-docs-example [code]="areaCode">
+      <div class="docs-color-demo docs-color-demo--short">
+        <el-color-area label="Accent" [swatches]="swatches" [(value)]="accent" />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="swatch-only">Swatch only</h2>
+    <p class="docs-page__section-lead">
+      In a dense row, <code>swatchOnly</code> leaves just the colour in the
+      button. Screen readers still hear the value.
+    </p>
+    <app-docs-example [code]="swatchOnlyCode">
+      <div class="docs-color-demo">
+        <div><el-color-picker swatchOnly ariaLabel="Tag colour" [(value)]="tag" /></div>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      The picker is a signal forms control: <code>required</code> catches a
+      <code>null</code> value. Press Save without picking a colour.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-color-demo" novalidate (submit)="save($event)">
+        <el-field label="Label colour">
+          <el-color-picker [swatches]="swatches" [formField]="labelForm.color" />
+        </el-field>
+        <div><el-button type="submit">Save</el-button></div>
+        <p class="docs-page__section-lead" role="status">{{ saved() }}</p>
+      </form>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: the site's theme generator (the palette button in
+      the header) still uses the browser's own colour input; moving it onto
+      this picker is the next step. Named colours such as <code>blue</code> and <code>hsl()</code> are
+      not read.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-color-picker inputs</h3>
+    <app-props-table [props]="pickerProps" />
+    <h3>el-color-area inputs</h3>
+    <app-props-table [props]="areaProps" />
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> with each change. <code>el-color-picker</code>
+      also emits <code>touch</code> when its panel closes or focus leaves it.
+    </p>
+    <h3>Functions</h3>
+    <p>
+      <code>parseColor(text)</code> reads a colour into red, green, blue and
+      alpha; <code>formatColor(rgb, format)</code> writes it.
+      <code>rgbToHsv</code>, <code>hsvToRgb</code>, <code>rgbToOklch</code>,
+      <code>oklchToRgb</code> and <code>rgbToHex</code> convert between them.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The area is one <code>slider</code> for two values. Its
+        <code>aria-valuetext</code> reads both, such as "Saturation 84%,
+        brightness 92%".
+      </li>
+      <li>
+        The hue and opacity sliders are named "Accent, hue" and "Accent,
+        opacity" from <code>label</code> (or the button's name), and read in
+        degrees and percent.
+      </li>
+      <li>
+        The hex field marks text that is not a hex colour with
+        <code>aria-invalid</code> and describes the format; the value stays.
+      </li>
+      <li>
+        The handle has two rings, one in each text colour, so it shows on
+        light and dark colours in both modes.
+      </li>
+      <li>
+        Swatches are buttons named by their value, with
+        <code>aria-pressed</code> on the current one.
+      </li>
+      <li>The spectrum reads left to right in right-to-left pages too.</li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>←</kbd> / <kbd>→</kbd></td>
+          <td>Area: saturation 1% down or up. Sliders: one step (1° or 1%).</td>
+        </tr>
+        <tr>
+          <td><kbd>↑</kbd> / <kbd>↓</kbd></td>
+          <td>Area: brightness 1% up or down. Sliders: one step.</td>
+        </tr>
+        <tr>
+          <td><kbd>Shift</kbd> + arrow</td>
+          <td>Ten times the step: 10% or 10°.</td>
+        </tr>
+        <tr>
+          <td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td>
+          <td>Area: brightness 10%. Sliders: ten steps.</td>
+        </tr>
+        <tr>
+          <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>Area: no or full saturation. Sliders: the ends.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the panel and returns focus to the button.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Button and panel: <code>--el-color-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-radius-xs</code>,
+        <code>--el-radius-sm</code>, <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Handle rings: <code>--el-color-surface</code> and
+        <code>--el-color-on-surface</code>; checkerboard:
+        <code>--el-color-surface-container-highest</code>
+      </li>
+      <li>Focus and error: <code>--el-color-primary</code>, <code>--el-color-error</code></li>
+      <li>
+        Text: <code>--el-font-mono</code> for values and fields,
+        <code>--el-font-sans</code> for labels
+      </li>
+    </ul>
+  </section>
+</article>

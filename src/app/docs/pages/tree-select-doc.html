@@ -1,0 +1,275 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Tree Select</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Picks one node, or several, from options that nest: regions and countries, folders,
+      departments and teams. The list is an <a routerLink="/docs/components/tree">el-tree</a> with a
+      search field above it. For a flat list, use
+      <a routerLink="/docs/components/select">Select</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack docs-page__narrow docs-tree-select-demo">
+      <el-label id="territory-label-preview">Sales territory</el-label>
+      <el-tree-select
+        [nodes]="regions"
+        [(value)]="territory"
+        ariaLabelledby="territory-label-preview"
+        ariaLabel="Sales territory"
+        searchPlaceholder="Search regions"
+      />
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Needs <code>tree</code> for the list, <code>chip</code> for the picks and
+            <code>icon</code>. The CLI adds them.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the components it builds on.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <app-docs-snippet [code]="usageCode" />
+  </section>
+
+  <section>
+    <h2 id="pick-several-nodes">Pick several nodes</h2>
+    <p class="docs-page__section-lead">
+      With <code>multiple</code>, every row gets a checkbox. Checking a parent checks all its
+      children, and a parent with only some children checked shows a partial box. When every child
+      of a parent is checked, the value holds the parent's id instead of the children's. Picks show
+      as chips; removing a chip unchecks it.
+    </p>
+    <app-docs-example [code]="multipleCode">
+      <div class="docs-stack docs-page__narrow docs-tree-select-demo">
+        <el-label id="coverage-label-preview">Coverage</el-label>
+        <el-tree-select
+          [nodes]="regions"
+          [(value)]="coverage"
+          [(expanded)]="coverageOpen"
+          multiple
+          ariaLabelledby="coverage-label-preview"
+          ariaLabel="Coverage"
+          placeholder="Choose regions"
+          searchPlaceholder="Search regions"
+        />
+        <p class="docs-page__section-lead">Value: {{ coverageText() }}</p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="search">Search</h2>
+    <p class="docs-page__section-lead">
+      Typing in the search field keeps the nodes whose label contains the text, in any case, with the
+      parents that lead to them, and opens those parents. Type <kbd>nor</kbd> in either example above:
+      Norway and Nordics stay, and Europe opens. Checking a node while filtered works on the whole
+      tree, so siblings the search hides keep their state. Set <code>searchable</code> to
+      <code>false</code> for short trees.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="load-children-on-demand">Load children on demand</h2>
+    <p class="docs-page__section-lead">
+      Give a node <code>hasChildren: true</code> and no <code>children</code>, and pass a
+      <code>loader</code>. The first time the node opens, the tree select calls it, shows a spinner in
+      the row, and puts the returned nodes under it. This example waits 600 ms before it answers.
+      Search only finds nodes that are already loaded.
+    </p>
+    <app-docs-example [code]="lazyCode">
+      <div class="docs-stack docs-page__narrow docs-tree-select-demo">
+        <el-label id="folder-label-preview">Save to folder</el-label>
+        <el-tree-select
+          [nodes]="drives"
+          [loader]="loadFolders"
+          [(value)]="folder"
+          ariaLabelledby="folder-label-preview"
+          ariaLabel="Save to folder"
+          placeholder="Choose a folder"
+          searchPlaceholder="Search folders"
+        />
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      <code>el-tree-select</code> is a signal forms <code>FormValueControl</code>, so
+      <code>[formField]</code>, <code>formControlName</code>, <code>[formControl]</code> and
+      <code>ngModel</code> bind to its <code>value</code> without a value accessor. It counts as
+      touched when its list closes or focus leaves it. Press Save with nothing picked: focus moves to
+      the field.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-field-demo docs-page__narrow docs-tree-select-demo" novalidate (submit)="saveAssign($event)">
+        <div class="docs-stack">
+          <el-label id="assign-label-preview" required>Territory</el-label>
+          <el-tree-select
+            [formField]="assign.territory"
+            [nodes]="regions"
+            ariaLabelledby="assign-label-preview"
+            ariaLabel="Territory"
+            placeholder="Choose a territory"
+            searchPlaceholder="Search regions"
+            [ariaDescribedby]="territoryError() ? 'assign-error-preview' : ''"
+          />
+          @if (territoryError(); as message) {
+            <el-form-error id="assign-error-preview">{{ message }}</el-form-error>
+          }
+        </div>
+        <div>
+          <el-button type="submit" size="sm">Save</el-button>
+        </div>
+        @if (saved()) {
+          <p class="docs-page__section-lead" role="status">{{ saved() }}</p>
+        }
+      </form>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>Inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> and <code>expandedChange</code> are the change halves of
+      <code>[(value)]</code> and <code>[(expanded)]</code>. <code>touch</code> fires when the list
+      closes, or when focus leaves the closed field.
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the trigger. Signal forms call it from
+      <code>focusBoundControl()</code>.
+    </p>
+    <h3>Helpers</h3>
+    <p>
+      <code>filterTreeNodes(nodes, query)</code> returns the filtered nodes, the parents to open and
+      the number of matches, the same filter the search field uses.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The trigger is a <code>&lt;button role="combobox"&gt;</code> with
+        <code>aria-haspopup="tree"</code>, <code>aria-expanded</code> and <code>aria-controls</code>.
+        Name it with <code>ariaLabelledby</code> or <code>ariaLabel</code>. With
+        <code>multiple</code> it reads the number of picks, and the chips sit before it in a list,
+        each with a "Remove …" button.
+      </li>
+      <li>
+        The list is <code>role="tree"</code>, named by <code>ariaLabel</code>, and follows the ARIA
+        tree pattern. In single mode the picked node has <code>aria-selected="true"</code>; with
+        <code>multiple</code>, rows have <code>aria-checked</code>, <code>"mixed"</code> for a
+        partial parent.
+      </li>
+      <li>
+        Opening moves focus to the search field, or, without search, to the picked node or the first
+        node. A live region announces the number of matches while searching.
+      </li>
+      <li>After a pick in single mode, or <kbd>Escape</kbd>, focus returns to the trigger.</li>
+      <li>
+        The list fades in over 150 ms. <code>prefers-reduced-motion: reduce</code> keeps the fade and
+        drops the movement.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>↓</kbd>, <kbd>↑</kbd></td>
+          <td>On the trigger: opens the list.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd></td>
+          <td>In the search field: moves into the tree.</td>
+        </tr>
+        <tr>
+          <td><kbd>↓</kbd> / <kbd>↑</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>Next, previous, first or last visible node.</td>
+        </tr>
+        <tr>
+          <td><kbd>→</kbd> / <kbd>←</kbd></td>
+          <td>Opens or closes a parent, or moves to its first child or its parent.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
+          <td>
+            Picks the node and closes the list. With <code>multiple</code>, toggles its checkbox and
+            the list stays open.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the list without changing the value.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Field size: <code>--el-tree-select-min-height</code>, <code>--el-tree-select-padding</code>,
+        <code>--el-tree-select-font-size</code> (set per <code>size</code>)
+      </li>
+      <li>
+        Field and list: <code>--el-color-surface</code>, <code>--el-color-on-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-color-primary</code>,
+        <code>--el-radius-xs</code>, <code>--el-shadow-3</code>
+      </li>
+      <li>Error and disabled: <code>--el-color-error</code>, <code>--el-color-disabled</code></li>
+    </ul>
+    <p>
+      Rows use the <a routerLink="/docs/components/tree">Tree</a> tokens. The full list is on
+      <a routerLink="/docs/theming">Theming</a>.
+    </p>
+  </section>
+</article>

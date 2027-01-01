@@ -34,7 +34,8 @@ const NESTED_CONTROL =
     '[style.--el-tree-level]': 'resolvedLevel()',
     '[attr.aria-expanded]': 'canExpand() ? expanded() : null',
     '[attr.aria-level]': 'resolvedLevel() + 1',
-    '[attr.aria-selected]': 'showCheckbox() ? null : active()',
+    '[class.el-tree-item-host--selected]': 'selected()',
+    '[attr.aria-selected]': 'showCheckbox() ? null : (tree.isSelected(value()) ?? active())',
     '[attr.aria-setsize]': 'setSize() || null',
     '[attr.aria-posinset]': 'posInSet() || null',
     '[attr.aria-checked]': 'ariaChecked()',
@@ -46,7 +47,7 @@ const NESTED_CONTROL =
   },
 })
 export class ElTreeItem {
-  private readonly tree = inject(EL_TREE);
+  protected readonly tree = inject(EL_TREE);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly parentItem = inject(EL_TREE_ITEM, {
     optional: true,
@@ -144,6 +145,10 @@ export class ElTreeItem {
     this.active() && !this.tree.disabled() ? 0 : -1,
   );
 
+  protected readonly selected = computed(
+    () => this.tree.isSelected(this.value()) === true,
+  );
+
   protected readonly ariaChecked = computed(() => {
     if (!this.showCheckbox()) {
       return null;
@@ -173,6 +178,7 @@ export class ElTreeItem {
     'el-tree-item': true,
     [`el-tree-item--${this.tree.size()}`]: true,
     'el-tree-item--active': this.active(),
+    'el-tree-item--selected': this.selected(),
     'el-tree-item--disabled': this.isDisabled(),
     'el-tree-item--expanded': this.expanded(),
     'el-tree-item--loading': this.loading(),

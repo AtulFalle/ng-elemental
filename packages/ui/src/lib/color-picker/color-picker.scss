@@ -1,0 +1,123 @@
+:host {
+  position: relative;
+  display: inline-flex;
+  inline-size: 100%;
+  vertical-align: top;
+}
+
+:host(.el-color-picker--swatch-only) {
+  inline-size: auto;
+}
+
+.el-color-picker {
+  &__trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    font-family: var(--el-font-mono);
+    font-size: 0.875rem;
+    line-height: 1.25;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--el-color-outline);
+    }
+  }
+
+  &__swatch {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: var(--el-radius-xs);
+    box-shadow: inset 0 0 0 var(--el-border-width) var(--el-color-outline-variant);
+  }
+
+  // No colour yet: a diagonal line on the surface.
+  &__swatch--empty {
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--el-color-outline) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+  }
+
+  &__value {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__value--placeholder {
+    color: var(--el-color-on-surface-variant);
+    font-family: var(--el-font-sans);
+  }
+
+  &__chevron {
+    flex: none;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__panel {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: calc(100% + var(--el-space-1));
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: min(18rem, calc(100vw - 2rem));
+    padding: var(--el-space-3);
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-sm);
+    background: var(--el-color-surface);
+    box-shadow: var(--el-shadow-3);
+    transition:
+      opacity var(--el-duration-fast) var(--el-ease-standard),
+      translate var(--el-duration-fast) var(--el-ease-standard);
+
+    // 150 ms, short enough for reduced motion too; --el-motion-scale takes out the movement.
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(-0.25rem * var(--el-motion-scale, 1));
+    }
+  }
+}
+
+:host(.el-color-picker--swatch-only) .el-color-picker__trigger {
+  inline-size: auto;
+  min-block-size: 2rem;
+  padding: 0.1875rem;
+}
+
+:host(.el-color-picker--swatch-only) .el-color-picker__value {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:host(.el-color-picker--error) .el-color-picker__trigger {
+  border-color: var(--el-color-error);
+}
