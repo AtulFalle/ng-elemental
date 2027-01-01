@@ -311,6 +311,64 @@
   </section>
 
   <section>
+    <h2 id="linked">A chart linked to a table, a sparkline and a list</h2>
+    <p class="docs-page__section-lead">
+      The same <code>syncId</code> links more than charts. Hover or focus a
+      table row and the chart points at that month; point at the chart and the
+      row is marked. <code>el-sparkline</code> joins with
+      <code>syncId</code> and <code>keys</code>, and the
+      <code>elChartHighlight</code> directive links any element, here the
+      month buttons. The figures are sample data.
+    </p>
+    <app-docs-example [code]="linkedCode">
+      <div class="docs-page__full docs-page__stack">
+        <el-chart
+          label="Invoices paid, January to June"
+          [data]="firstHalf"
+          [series]="paid"
+          xKey="month"
+          [valueFormat]="euro"
+          [height]="180"
+          syncId="docs-linked"
+        />
+        <el-sparkline
+          label="Invoices overdue, January to June"
+          [data]="firstHalfOverdue"
+          [keys]="firstHalfMonths"
+          [height]="40"
+          syncId="docs-linked"
+        />
+        <div class="docs-page__row" role="group" aria-label="Months">
+          @for (row of firstHalf; track row['month']) {
+          <span
+            [elChartHighlight]="'docs-linked'"
+            [elChartHighlightKey]="row['month']"
+            #month="elChartHighlight"
+          >
+            <el-button [variant]="month.active() ? 'secondary' : 'outline'" size="sm">
+              {{ row['month'] }}
+            </el-button>
+          </span>
+          }
+        </div>
+        <el-table
+          ariaLabel="Invoices per month"
+          [data]="linkedRows"
+          track="month"
+          size="sm"
+          highlightRows
+          [highlightedRow]="linkedKey()"
+          (highlightedRowChange)="sync.highlight('docs-linked', $event)"
+        >
+          <el-table-column name="month" label="Month" />
+          <el-table-column name="paid" label="Paid" align="end" />
+          <el-table-column name="overdue" label="Overdue" align="end" />
+        </el-table>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="legend">A legend with live values, beside the plot</h2>
     <p class="docs-page__section-lead">
       <code>legendPosition="right"</code> lists the series beside the plot,
@@ -1003,6 +1061,12 @@
         Charts linked by <code>syncId</code> move their crosshairs together,
         but only the chart with keyboard focus announces its values; the others
         update silently.
+      </li>
+      <li>
+        A table row, sparkline or element with <code>elChartHighlight</code>
+        that points a chart at a month announces nothing: the row or button
+        keeps its own name and role, and the chart stays silent until it has
+        keyboard focus.
       </li>
       <li>
         Note pins are buttons named "Note 1: Reminder emails, Mar" with

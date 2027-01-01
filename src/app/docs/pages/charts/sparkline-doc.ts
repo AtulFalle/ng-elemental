@@ -125,5 +125,19 @@ ui/charts/sparkline/sparkline.scss`;
       description:
         'Formats the numbers in the accessible name. Defaults to the app locale.',
     },
+    {
+      name: 'syncId',
+      type: 'string',
+      default: "''",
+      description:
+        'Joins the el-chart group with the same syncId. Needs keys. The value under the group\'s crosshair gets a dot (a marked bar on type="bar"), and pointing at the sparkline moves the group\'s crosshair. It announces nothing.',
+    },
+    {
+      name: 'keys',
+      type: 'readonly unknown[]',
+      default: '[]',
+      description:
+        'The x value of each entry of data, in the same order: the categories of the synced charts, or on a time axis each date as a Date or its time in milliseconds.',
+    },
   ];
 }

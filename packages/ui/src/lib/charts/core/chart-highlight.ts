@@ -21,12 +21,14 @@ export function chartSyncKey(value: unknown): string | null {
  * at the row whose x value is `elChartHighlightKey`; when a chart's crosshair
  * is on that row, the element gets the `el-chart-highlight--active` class
  * and a `data-highlighted` attribute to style. It announces nothing: the
- * element keeps its own semantics.
+ * element keeps its own semantics. Export it as `elChartHighlight` to read
+ * `active()` in a template.
  *
  * On a date axis, pass the row's `Date` or its time in milliseconds.
  */
 @Directive({
   selector: '[elChartHighlight]',
+  exportAs: 'elChartHighlight',
   host: {
     class: 'el-chart-highlight',
     '[class.el-chart-highlight--active]': 'active()',
