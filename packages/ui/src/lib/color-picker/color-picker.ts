@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -12,11 +13,13 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { EL_FIELD } from '../field/field.token';
 import { ElIcon } from '../icon/icon';
 import { elIconChevronDown } from '../icon/icons';
+import { popoverPanelPosition } from '../popover/popover-position';
 import { ElColorArea } from './color-area';
 import { parseColor, type ElColorFormat } from './color';
 
@@ -108,11 +111,18 @@ export class ElColorPicker {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly triggerRef = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
 
   private readonly baseId = `el-color-picker-${nextColorPickerId++}`;
   protected readonly panelId = `${this.baseId}-panel`;
   protected readonly valueId = `${this.baseId}-value`;
   protected readonly open = signal(false);
+  /** Viewport coordinates of the open panel: it is `position: fixed`, so scroll areas do not clip it. */
+  protected readonly panelLeft = signal(0);
+  protected readonly panelTop = signal(0);
+  private readonly onReposition = () => this.place();
+  /** The panel grows after its first render (fields, the eyedropper), so size changes re-place it. */
+  private resizeObserver: ResizeObserver | null = null;
 
   protected readonly swatchColor = computed(() =>
     parseColor(this.value()) ? this.value() : null,
@@ -133,10 +143,27 @@ export class ElColorPicker {
   );
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     const unregister = this.field?.register(this);
     if (unregister) {
-      inject(DestroyRef).onDestroy(unregister);
+      destroyRef.onDestroy(unregister);
     }
+    destroyRef.onDestroy(() => this.unlisten());
+
+    afterRenderEffect(() => {
+      const open = this.open() && !!this.panelRef();
+      untracked(() => {
+        this.unlisten();
+        const panel = this.panelRef()?.nativeElement;
+        if (open && panel) {
+          this.place();
+          this.resizeObserver = new ResizeObserver(this.onReposition);
+          this.resizeObserver.observe(panel);
+          window.addEventListener('scroll', this.onReposition, true);
+          window.addEventListener('resize', this.onReposition);
+        }
+      });
+    });
   }
 
   focus(options?: FocusOptions): void {
@@ -189,6 +216,38 @@ export class ElColorPicker {
       this.close();
     } else {
       this.touch.emit();
+    }
+  }
+
+  /** Below the button and lined up with its start edge; above it when there is no room below. */
+  private place(): void {
+    const panel = this.panelRef()?.nativeElement;
+    const trigger = this.triggerRef().nativeElement;
+    const view = trigger.ownerDocument.defaultView;
+    if (!panel || !view) {
+      return;
+    }
+    const size = panel.getBoundingClientRect();
+    const placed = popoverPanelPosition({
+      trigger: trigger.getBoundingClientRect(),
+      panelWidth: size.width,
+      panelHeight: size.height,
+      placement: 'bottom',
+      align: 'start',
+      rtl: view.getComputedStyle(trigger).direction === 'rtl',
+      viewWidth: view.innerWidth,
+      viewHeight: view.innerHeight,
+    });
+    this.panelLeft.set(placed.left);
+    this.panelTop.set(placed.top);
+  }
+
+  private unlisten(): void {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('scroll', this.onReposition, true);
+      window.removeEventListener('resize', this.onReposition);
     }
   }
 

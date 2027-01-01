@@ -199,3 +199,44 @@ export const Disabled: Story = {
     await expect(canvas.getByRole('button', { name: /^Brand colour/ })).toBeDisabled();
   },
 };
+
+export const InsideScrollArea: Story = {
+  name: 'Inside a scroll area',
+  render: () => ({
+    moduleMetadata: { imports: [ElColorPicker] },
+    template: `<div data-testid="list" style="block-size: 10rem; overflow: auto; border: 1px solid var(--el-color-outline-variant); padding: 0.5rem;">
+      <p style="block-size: 7rem; margin: 0;">Surface, Outline and Text sit above this row.</p>
+      <el-color-picker swatchOnly ariaLabel="Primary" value="#2563eb" />
+      <p style="block-size: 7rem; margin: 0;">More rows below.</p>
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const list = canvas.getByTestId('list');
+    const trigger = canvas.getByRole('button', { name: 'Primary, #2563eb' });
+    await userEvent.click(trigger);
+    const panel = canvasElement.querySelector('.el-color-picker__panel') as HTMLElement;
+
+    await step('The panel is not clipped by the scroll area and starts at the button', async () => {
+      const box = panel.getBoundingClientRect();
+      await expect(box.bottom).toBeGreaterThan(list.getBoundingClientRect().bottom);
+      await expect(box.left).toBe(trigger.getBoundingClientRect().left);
+      const hit = document.elementFromPoint(box.left + 20, box.bottom - 20);
+      await expect(panel.contains(hit)).toBe(true);
+    });
+
+    await step('Once its content has rendered, the panel does not cover the button', async () => {
+      await waitFor(() => {
+        const box = panel.getBoundingClientRect();
+        const button = trigger.getBoundingClientRect();
+        expect(box.top >= button.bottom || box.bottom <= button.top).toBe(true);
+      });
+    });
+
+    await step('It follows the button when the list scrolls', async () => {
+      const before = panel.getBoundingClientRect().top;
+      list.scrollTop = 24;
+      list.dispatchEvent(new Event('scroll'));
+      await waitFor(() => expect(panel.getBoundingClientRect().top).toBeCloseTo(before - 24, 0));
+    });
+  },
+};

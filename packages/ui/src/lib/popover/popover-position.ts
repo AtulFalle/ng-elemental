@@ -33,9 +33,17 @@ export function popoverPanelPosition(options: {
   rtl: boolean;
   viewWidth: number;
   viewHeight: number;
+  /** For `top` and `bottom`: centre on the trigger, or line up with its start edge. */
+  align?: 'center' | 'start';
 }): ElPopoverCoords {
   const { trigger, panelWidth, panelHeight, rtl, viewWidth, viewHeight } =
     options;
+  const alongLeft =
+    options.align === 'start'
+      ? rtl
+        ? trigger.right - panelWidth
+        : trigger.left
+      : trigger.left + trigger.width / 2 - panelWidth / 2;
 
   const sideOf = (placement: ElPopoverPlacement): ElPopoverPlacement => {
     if (placement === 'start' || placement === 'end') {
@@ -50,16 +58,10 @@ export function popoverPanelPosition(options: {
   ): { left: number; top: number } => {
     const side = sideOf(placement);
     if (side === 'top') {
-      return {
-        left: trigger.left + trigger.width / 2 - panelWidth / 2,
-        top: trigger.top - panelHeight - GAP,
-      };
+      return { left: alongLeft, top: trigger.top - panelHeight - GAP };
     }
     if (side === 'bottom') {
-      return {
-        left: trigger.left + trigger.width / 2 - panelWidth / 2,
-        top: trigger.bottom + GAP,
-      };
+      return { left: alongLeft, top: trigger.bottom + GAP };
     }
     if (side === 'start') {
       return {

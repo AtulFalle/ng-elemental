@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElChip } from '@ng-elemental/ui/chip/chip';
+import { ElColorPicker } from '@ng-elemental/ui/color-picker/color-picker';
 import { ElInput } from '@ng-elemental/ui/input/input';
 import {
   ElSegmentedButton,
@@ -59,6 +60,7 @@ const FONT_PRESETS: readonly FontPreset[] = [
   imports: [
     ElButton,
     ElChip,
+    ElColorPicker,
     ElInput,
     ElSegmentedButton,
     ElSegmentedButtonItem,
@@ -125,7 +127,10 @@ export class ThemePanel {
     return `docs-theme-hex-${token.name.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   }
 
-  protected onPicker(token: BrandToken, value: string): void {
+  protected onPicker(token: BrandToken, value: string | null): void {
+    if (!value || !HEX.test(value)) {
+      return;
+    }
     this.clearDraft(token);
     this.commitColor(token, value);
   }
