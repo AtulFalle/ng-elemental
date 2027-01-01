@@ -495,6 +495,8 @@ export {
   type ElDonutCentreContext,
   type ElDonutFormat,
   type ElDonutLabels,
+  type ElDonutLegendItem,
+  type ElDonutLegendItemContext,
   type ElDonutSlice,
 } from './lib/charts/donut/donut-chart';
 export { ElGauge, type ElGaugeFormat } from './lib/charts/gauge/gauge';

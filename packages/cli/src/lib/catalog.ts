@@ -838,7 +838,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Donut Chart',
     description:
-      'Shares of a total as slices of a ring or a pie (hole 0), with the total in the middle, optional outside labels with leader lines, small slices folded into Other, and every label, value and percentage written out in its legend. The slices sweep in clockwise the first time the chart is seen and move to their new size when the data changes (animate, off under reduced motion). Arrow keys pull out one slice at a time.',
+      'Shares of a total as slices of a ring or a pie (hole 0), with the total in the middle, optional outside labels with leader lines, small slices folded into Other, and every label, value and percentage written out in its legend, which goes right of the ring (wrapping under it), top, bottom or out of sight (legendPosition), can list only the first rows with the rest behind a + N more popover (legendMax), and takes a row template (legendTemplate). The slices sweep in clockwise the first time the chart is seen and move to their new size when the data changes (animate, off under reduced motion). Arrow keys pull out one slice at a time.',
     keywords: ['donut chart', 'pie chart', 'share', 'proportion', 'ring', 'chart'],
     selectors: ['el-donut-chart'],
     classNames: ['ElDonutChart'],
