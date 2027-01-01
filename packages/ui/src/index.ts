@@ -908,6 +908,17 @@ export {
   type ElWatermarkTile,
 } from './lib/watermark/watermark';
 export {
+  ElMeterGroup,
+  meterGroupParts,
+  type ElMeterGroupColor,
+  type ElMeterGroupFormat,
+  type ElMeterGroupItem,
+  type ElMeterGroupLegend,
+  type ElMeterGroupOrientation,
+  type ElMeterGroupPart,
+  type ElMeterGroupSize,
+} from './lib/meter-group/meter-group';
+export {
   ElSnackbar,
   type ElSnackbarColor,
   type ElSnackbarPosition,

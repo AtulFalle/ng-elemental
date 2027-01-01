@@ -1180,6 +1180,11 @@
             "output": "registry/watermark"
           },
           {
+            "glob": "meter-group.{ts,html,scss}",
+            "input": "packages/ui/src/lib/meter-group",
+            "output": "registry/meter-group"
+          },
+          {
             "glob": "snackbar.{ts,html,scss}",
             "input": "packages/ui/src/lib/snackbar",
             "output": "registry/snackbar"

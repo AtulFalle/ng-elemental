@@ -803,6 +803,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['watermark'],
   },
   {
+    name: 'meter-group',
+    assetGlobs: ['meter-group.{ts,html,scss}'],
+    requiredBasenames: ['meter-group'],
+  },
+  {
     name: 'snackbar',
     assetGlobs: [
       'snackbar.{ts,html,scss}',

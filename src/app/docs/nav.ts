@@ -153,6 +153,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
 
   { label: 'Alert', path: '/docs/components/alert', group: 'Feedback' },
   { label: 'Empty State', path: '/docs/components/empty-state', group: 'Feedback' },
+  { label: 'Meter Group', path: '/docs/components/meter-group', group: 'Feedback' },
   { label: 'Progress', path: '/docs/components/progress', group: 'Feedback' },
   { label: 'Skeleton', path: '/docs/components/skeleton', group: 'Feedback' },
   { label: 'Snackbar', path: '/docs/components/snackbar', group: 'Feedback' },

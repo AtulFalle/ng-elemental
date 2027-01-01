@@ -1,0 +1,140 @@
+:host(.el-meter-group) {
+  --el-meter-group-thickness: 0.625rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-3);
+  min-inline-size: 0;
+  color: var(--el-color-on-surface);
+  font-family: var(--el-font-sans);
+}
+
+:host(.el-meter-group--sm) {
+  --el-meter-group-thickness: 0.375rem;
+}
+
+:host(.el-meter-group--lg) {
+  --el-meter-group-thickness: 1rem;
+}
+
+:host(.el-meter-group--beside) {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--el-space-3) var(--el-space-6);
+}
+
+:host(.el-meter-group--vertical) {
+  flex-flow: row wrap;
+  align-items: flex-end;
+}
+
+.el-meter-group {
+  &__bar {
+    display: flex;
+    overflow: hidden;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--el-meter-group-thickness);
+    border-radius: var(--el-radius-full);
+    background: var(--el-color-surface-container-highest);
+    forced-color-adjust: none;
+
+    // Vertical: the first part sits at the bottom.
+    :host(.el-meter-group--vertical) & {
+      flex-direction: column-reverse;
+      inline-size: var(--el-meter-group-thickness);
+    }
+
+    // Beside the legend, a horizontal bar takes the room that is left.
+    :host(.el-meter-group--beside:not(.el-meter-group--vertical)) & {
+      flex: 1 1 12rem;
+    }
+  }
+
+  &__part {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    inline-size: var(--el-meter-group-share);
+    transition:
+      inline-size calc(var(--el-duration-normal) * var(--el-motion-scale))
+        var(--el-ease-standard),
+      block-size calc(var(--el-duration-normal) * var(--el-motion-scale))
+        var(--el-ease-standard);
+
+    // A line in the surface colour between parts, inside each share.
+    & + & {
+      border-inline-start: 2px solid var(--el-color-surface);
+    }
+
+    :host(.el-meter-group--vertical) & {
+      inline-size: auto;
+      block-size: var(--el-meter-group-share);
+    }
+
+    :host(.el-meter-group--vertical) & + & {
+      border-inline-start: 0;
+      border-block-end: 2px solid var(--el-color-surface);
+    }
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--el-space-2) var(--el-space-5);
+    margin: 0;
+    padding: 0;
+    color: var(--el-color-on-surface-variant);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    list-style: none;
+
+    :host(.el-meter-group--beside) & {
+      flex-direction: column;
+    }
+
+    // Vertical: listed bottom up, in the order of the parts on the bar.
+    :host(.el-meter-group--vertical) & {
+      flex-direction: column-reverse;
+    }
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--el-space-2);
+    min-inline-size: 0;
+  }
+
+  &__swatch {
+    flex: 0 0 auto;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: 2px;
+    forced-color-adjust: none;
+
+    &--rest {
+      box-sizing: border-box;
+      border: 1px solid var(--el-color-outline);
+      background: var(--el-color-surface-container-highest);
+    }
+  }
+
+  &__label {
+    overflow-wrap: anywhere;
+  }
+
+  &__value {
+    // "45 GB" keeps its own order in a right-to-left page.
+    unicode-bidi: plaintext;
+    color: var(--el-color-on-surface);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (forced-colors: active) {
+  .el-meter-group__bar {
+    outline: 1px solid CanvasText;
+  }
+}
