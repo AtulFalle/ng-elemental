@@ -838,7 +838,7 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Donut Chart',
     description:
-      'Shares of a total as slices of a ring or a pie (hole 0), with the total in the middle, optional outside labels with leader lines, small slices folded into Other, and every label, value and percentage written out in its legend. The slices sweep in clockwise the first time the chart is seen and move to their new size when the data changes (animate, off under reduced motion). Arrow keys pull out one slice at a time.',
+      'Shares of a total as slices of a ring or a pie (hole 0), with the total in the middle, optional outside labels with leader lines, small slices folded into Other, and every label, value and percentage written out in its legend, which goes right of the ring (wrapping under it), top, bottom or out of sight (legendPosition), can list only the first rows with the rest behind a + N more popover (legendMax), and takes a row template (legendTemplate). The slices sweep in clockwise the first time the chart is seen and move to their new size when the data changes (animate, off under reduced motion). Arrow keys pull out one slice at a time.',
     keywords: ['donut chart', 'pie chart', 'share', 'proportion', 'ring', 'chart'],
     selectors: ['el-donut-chart'],
     classNames: ['ElDonutChart'],
@@ -1059,6 +1059,27 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     registryDependencies: [],
     npmDependencies: [],
     docsPath: '/components/qr-code',
+    category: 'components',
+  },
+  {
+    name: 'gallery',
+    kind: 'component',
+    title: 'Gallery',
+    description:
+      'A grid of thumbnails that opens each picture in a full-screen lightbox with previous and next buttons, zoom, a caption and a strip of thumbnails. The lightbox is a modal dialog: focus stays inside, arrow keys (flipped in right to left), Home and End move, a touch swipe turns the picture, + and - zoom, and Escape closes it and puts focus back on the thumbnail. Loop, zoom scale and the thumbnail ratio are inputs; open and index are two-way models. Under reduced motion pictures change without a slide.',
+    keywords: ['gallery', 'lightbox', 'image gallery', 'photo gallery', 'thumbnails', 'zoom', 'slideshow'],
+    selectors: ['el-gallery'],
+    classNames: ['ElGallery'],
+    usage: `<el-gallery
+  label="Photos of the flat"
+  [items]="[
+    { src: '/photos/kitchen.jpg', thumb: '/photos/kitchen-small.jpg', alt: 'Kitchen with a window over the sink', caption: 'Kitchen' },
+    { src: '/photos/bedroom.jpg', thumb: '/photos/bedroom-small.jpg', alt: 'Bedroom with a double bed' }
+  ]"
+/>`,
+    registryDependencies: ['image', 'icon', 'button', 'motion', 'overlay'],
+    npmDependencies: [],
+    docsPath: '/components/gallery',
     category: 'components',
   },
   {

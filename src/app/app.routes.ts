@@ -614,6 +614,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/image-doc').then((m) => m.ImageDocPage),
       },
       {
+        path: 'components/gallery',
+        loadComponent: () =>
+          import('./docs/pages/gallery-doc').then((m) => m.GalleryDocPage),
+      },
+      {
         path: 'components/image-compare',
         loadComponent: () =>
           import('./docs/pages/image-compare-doc').then(

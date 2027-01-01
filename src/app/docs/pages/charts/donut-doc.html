@@ -158,6 +158,35 @@
   </section>
 
   <section>
+    <h2 id="legend-layout">Legend position and long lists</h2>
+    <p class="docs-page__section-lead">
+      <code>legendPosition</code> puts the legend <code>right</code> of the
+      ring (the default, which wraps under the ring when there is no room),
+      <code>top</code>, <code>bottom</code> or <code>none</code>.
+      <code>legendMax</code> lists that many rows and puts the rest behind a
+      "+ N more" button that opens them in a popover.
+    </p>
+    <app-docs-example [code]="layoutCode">
+      <el-donut-chart
+        style="inline-size: 100%; max-inline-size: 26rem; padding-block-end: 14rem"
+        label="Visits by source (sample data)"
+        totalLabel="visits"
+        [data]="sources"
+        legendPosition="bottom"
+        [legendMax]="4"
+      />
+    </app-docs-example>
+    <p class="docs-page__section-lead">
+      <code>legendTemplate</code> replaces how each row looks. Its context is
+      the row (label, color, value, valueText, percentText, hidden, active)
+      and its index. The row stays a list item, or a toggle button with
+      <code>legendToggle</code>, so the list is read the same way.
+      <code>none</code> hides the legend from sight like
+      <code>[legend]="false"</code>; screen readers still read it.
+    </p>
+  </section>
+
+  <section>
     <h2 id="centre">Your own centre</h2>
     <p class="docs-page__section-lead">
       <code>centreTemplate</code> replaces the total. Its context has the
