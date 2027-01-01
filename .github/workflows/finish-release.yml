@@ -1,9 +1,11 @@
 name: Finish Release
 
-# Run by hand after a maintainer has approved the staged versions on npm
-# (see Publish Release). Checks that @ng-elemental/cli and @ng-elemental/mcp
-# are live at the version, publishes the draft GitHub Release and lists the
-# version in the MCP Registry.
+# Recovery only: Publish Release normally does all of this in one run. Use it
+# when the versions are already on npm but the GitHub Release or the MCP
+# Registry listing did not happen (for example a version published before
+# this workflow existed). Checks that @ng-elemental/cli and @ng-elemental/mcp
+# are live at the version, creates or publishes the GitHub Release and lists
+# the version in the MCP Registry.
 
 on:
   workflow_dispatch:
@@ -30,7 +32,7 @@ jobs:
           set -euo pipefail
           for PKG in @ng-elemental/cli @ng-elemental/mcp; do
             if ! npm view "$PKG@$VERSION" version >/dev/null 2>&1; then
-              echo "$PKG@$VERSION is not on npm yet. Approve the staged version on npmjs.com first."
+              echo "$PKG@$VERSION is not on npm yet. Run Publish Release first."
               exit 1
             fi
             echo "$PKG@$VERSION is live"

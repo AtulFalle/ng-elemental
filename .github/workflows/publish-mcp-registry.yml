@@ -2,9 +2,8 @@ name: Publish MCP Registry
 
 # Lists @ng-elemental/mcp in the official MCP Registry
 # (https://registry.modelcontextprotocol.io) from packages/mcp/server.json.
-# Runs after every npm release (called by finish-release.yml, once the staged
-# versions are approved) and can be run by hand for a version that is already
-# on npm.
+# Runs after every npm release (called by publish-release.yml) and can be run
+# by hand for a version that is already on npm.
 
 on:
   workflow_call:

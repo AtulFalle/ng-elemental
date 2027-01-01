@@ -168,8 +168,7 @@ Contributors merge work through PRs. CI runs lint, build, and test on every pull
 | Pull request | CI — lint, build, test; Story tests and Chromatic visual review only if UI/Storybook files changed |
 | Push to `master` | CI — lint, build, test; Story tests and Chromatic Baseline only if UI/Storybook files changed |
 | Push tag `vX.Y.Z` | Opens a release PR (version bump + changelog) |
-| Merge release PR | Stages both packages on npm, pushes the tag, creates a draft GitHub Release |
-| Run **Finish Release** (after npm approval) | Publishes the GitHub Release, lists the version in the MCP Registry |
+| Merge release PR | Publishes both packages to npm, tags the release, publishes the GitHub Release, lists the version in the MCP Registry |
 
 Feature PRs do not publish and don't touch `CHANGELOG.md`.
 
@@ -181,32 +180,34 @@ Prepare Release writes the `## [X.Y.Z]` section of `CHANGELOG.md` from the commi
 
 1. Run **Prepare Release** from the Actions tab with the version (or push a `vX.Y.Z` tag on `master`, which does the same; the tag is moved to the release commit later).
 2. Review the release PR that opens (the changelog section is in it) and merge it.
-3. Approve the staged versions on npmjs.com and run **Finish Release** (see below).
-4. Confirm:
+3. Confirm:
 
    ```sh
    npm view @ng-elemental/cli version
    ```
 
-### Publishing to npm: staged, approved with 2FA
+### Publishing to npm
 
-npm no longer lets a token publish directly from CI. **Publish Release** uses trusted publishing (GitHub OIDC, no npm token in the repository) and runs `npm stage publish`, so nothing goes live until a maintainer approves it:
+Merging the release PR runs **Publish Release**, which does the whole release in one run:
 
-1. Merging the release PR runs **Publish Release**. It builds and tests both packages, stages `@ng-elemental/cli` and `@ng-elemental/mcp` on npm, pushes the `vX.Y.Z` tag and creates a **draft** GitHub Release.
-2. Approve both staged versions on npmjs.com (**Staged Packages** tab, one 2FA challenge for both), or with `npm stage list` and `npm stage approve <stage-id>`.
-3. Run **Finish Release** from the Actions tab with the version. It checks that both versions are live, publishes the draft GitHub Release and lists the version in the MCP Registry.
+1. Builds and tests both packages.
+2. Publishes `@ng-elemental/cli` and `@ng-elemental/mcp` with `npm publish` through trusted publishing (GitHub OIDC, no npm token in the repository, provenance attached).
+3. Moves the `vX.Y.Z` tag to the release commit and publishes the GitHub Release with the notes from `CHANGELOG.md`.
+4. Lists the version in the MCP Registry.
+
+To approve each release before it goes out, add required reviewers to the `npm-publish` environment in the repository settings. The run then waits for an approval in the Actions tab.
 
 One-time setup on npmjs.com, for each of the two packages (**Settings → Trusted publisher → GitHub Actions**):
 
 - Organization or user `AtulFalle`, repository `ng-elemental`, workflow filename `publish-release.yml`, environment `npm-publish`.
-- Allow `npm stage publish` only, not `npm publish`.
-- Under **Publishing access**, choose "Require two-factor authentication and disallow tokens".
+- Allow `npm publish`.
+- Under **Publishing access**, choose "Require two-factor authentication and disallow tokens". This blocks tokens; trusted publishing still works.
 
-The `npm-publish` environment appears in the repository settings after the first run. Add required reviewers there for an approval before anything is staged. The `NPM_ACCESS_TOKEN` secret is no longer used and can be deleted.
+**Finish Release** is for recovery only: when the versions are on npm but the GitHub Release or the MCP Registry listing did not happen.
 
 ### Manual retry
 
-If automation fails after merge, re-run **Publish Release** from the Actions tab with the release version. Versions already on npm are skipped.
+If automation fails after merge, re-run **Publish Release** from the Actions tab with the release version. Versions already on npm are skipped, so a re-run only does what is left.
 
 If a tag was pushed but no PR opened, re-run **Prepare Release** with the same version.
 
