@@ -274,6 +274,13 @@ describe('toTime', () => {
     expect(toTime('')).toBeNaN();
     expect(toTime(null)).toBeNaN();
   });
+
+  it('reads a date-only string as local midnight in any time zone', () => {
+    expect(toTime('2026-03-01')).toBe(new Date(2026, 2, 1).getTime());
+    expect(new Date(toTime('2026-03-01')).getDate()).toBe(1);
+    expect(toTime('2026-02-30')).toBeNaN();
+    expect(toTime('2026-13-01')).toBeNaN();
+  });
 });
 
 describe('timeTicks', () => {

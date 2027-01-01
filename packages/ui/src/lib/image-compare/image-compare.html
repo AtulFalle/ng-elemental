@@ -1,0 +1,51 @@
+<div
+  #frame
+  class="el-image-compare__frame"
+  [style.aspect-ratio]="ratio() || null"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerUp($event)"
+>
+  <img
+    class="el-image-compare__image el-image-compare__image--after"
+    [src]="after()"
+    [alt]="afterAlt()"
+    draggable="false"
+  />
+  <img
+    class="el-image-compare__image el-image-compare__image--before"
+    [src]="before()"
+    [alt]="beforeAlt()"
+    draggable="false"
+  />
+  @if (beforeLabel()) {
+  <span
+    class="el-image-compare__label el-image-compare__label--before"
+    aria-hidden="true"
+    >{{ beforeLabel() }}</span
+  >
+  } @if (afterLabel()) {
+  <span
+    class="el-image-compare__label el-image-compare__label--after"
+    aria-hidden="true"
+    >{{ afterLabel() }}</span
+  >
+  }
+  <div class="el-image-compare__divider">
+    <span
+      class="el-image-compare__handle"
+      role="slider"
+      tabindex="0"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="position()"
+      [attr.aria-valuetext]="valueText()"
+      [attr.aria-label]="ariaLabel()"
+      [attr.aria-orientation]="orientation()"
+      (keydown)="onKeydown($event)"
+    >
+      <span class="el-image-compare__grip" aria-hidden="true"></span>
+    </span>
+  </div>
+</div>

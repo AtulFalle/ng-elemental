@@ -71,6 +71,12 @@
     fill-opacity: 0.85;
     stroke: var(--el-color-surface);
     stroke-width: 1;
+    transition: opacity calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
+
+    &--dim {
+      opacity: 0.25;
+    }
   }
 
   &__points--bubbles &__point {

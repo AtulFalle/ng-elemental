@@ -1,0 +1,138 @@
+:host(.el-image-compare) {
+  --el-image-compare-position: 50%;
+  display: block;
+  min-width: 0;
+}
+
+.el-image-compare {
+  &__frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--el-radius-md);
+    background: var(--el-color-surface-container);
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+
+    :host(.el-image-compare--vertical) & {
+      cursor: ns-resize;
+      touch-action: pan-x;
+    }
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+
+    &--before {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 calc(100% - var(--el-image-compare-position)) 0 0);
+
+      &:dir(rtl) {
+        clip-path: inset(0 0 0 calc(100% - var(--el-image-compare-position)));
+      }
+
+      :host(.el-image-compare--vertical) & {
+        clip-path: inset(0 0 calc(100% - var(--el-image-compare-position)) 0);
+      }
+    }
+  }
+
+  &__label {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--el-radius-xs);
+    background: color-mix(
+      in srgb,
+      var(--el-color-inverse-surface) 80%,
+      transparent
+    );
+    color: var(--el-color-inverse-on-surface);
+    font-family: var(--el-font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+    pointer-events: none;
+
+    &--before {
+      inset-inline-start: 0.75rem;
+    }
+
+    &--after {
+      inset-inline-end: 0.75rem;
+    }
+
+    :host(.el-image-compare--vertical) &--after {
+      inset-block: auto 0.75rem;
+      inset-inline: 0.75rem auto;
+    }
+  }
+
+  &__divider {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--el-image-compare-position);
+    width: 2px;
+    margin-inline-start: -1px;
+    background: var(--el-color-surface);
+    box-shadow: 0 0 0 1px
+      color-mix(in srgb, var(--el-color-on-surface) 25%, transparent);
+
+    :host(.el-image-compare--vertical) & {
+      inset-block: var(--el-image-compare-position) auto;
+      inset-inline: 0;
+      width: auto;
+      height: 2px;
+      margin: -1px 0 0;
+    }
+  }
+
+  &__handle {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-full);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    box-shadow: var(--el-shadow-1);
+    transform: translate(-50%, -50%);
+
+    &:dir(rtl) {
+      transform: translate(50%, -50%);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+
+    :host(.el-image-compare--dragging) & {
+      border-color: var(--el-color-primary);
+    }
+  }
+
+  &__grip {
+    width: 0.625rem;
+    height: 0.875rem;
+    border-inline: 2px solid currentcolor;
+
+    :host(.el-image-compare--vertical) & {
+      width: 0.875rem;
+      height: 0.625rem;
+      border-block: 2px solid currentcolor;
+      border-inline: 0;
+    }
+  }
+}

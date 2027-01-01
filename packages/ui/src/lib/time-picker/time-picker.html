@@ -1,0 +1,59 @@
+<div class="el-time-picker__field">
+  <input
+    #input
+    class="el-time-picker__control"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    spellcheck="false"
+    aria-autocomplete="none"
+    aria-haspopup="listbox"
+    [attr.id]="controlId()"
+    [attr.name]="name() || null"
+    [attr.placeholder]="shownPlaceholder()"
+    [disabled]="disabled()"
+    [readOnly]="readonly()"
+    [required]="required()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? listId : null"
+    [attr.aria-activedescendant]="activeDescendant()"
+    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null"
+    [attr.aria-labelledby]="ariaLabelledby() || null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-errormessage]="showError() ? errorMessageId() : null"
+    [attr.aria-invalid]="showError() ? true : null"
+    (focus)="onFocus()"
+    (input)="onInput()"
+    (blur)="onBlur()"
+    (keydown)="onKeydown($event)"
+  />
+  <button
+    class="el-time-picker__button"
+    type="button"
+    tabindex="-1"
+    [attr.aria-label]="listButtonLabel()"
+    [attr.aria-controls]="open() ? listId : null"
+    [attr.aria-expanded]="open()"
+    [disabled]="disabled() || readonly()"
+    (pointerdown)="$event.preventDefault()"
+    (click)="toggleList()"
+  >
+    <el-icon [icon]="clockIcon" size="sm" />
+  </button>
+</div>
+
+@if (open()) {
+  <el-time-list
+    class="el-time-picker__panel"
+    [listId]="listId"
+    [options]="options()"
+    [selected]="selectedSeconds()"
+    [(active)]="activeIndex"
+    [ariaLabel]="ariaLabel() || 'Times'"
+    (picked)="onPicked($event)"
+  />
+}
+
+@if (showOwnMessage()) {
+  <p class="el-time-picker__message" [id]="messageId">{{ ownMessage() }}</p>
+}

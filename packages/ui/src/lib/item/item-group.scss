@@ -1,0 +1,15 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space-2);
+}
+
+:host(.el-item-group--separators) {
+  gap: 0;
+}
+
+/* Items are separate components: the line between them pierces encapsulation. */
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+:host(.el-item-group--separators) ::ng-deep .el-item + .el-item {
+  border-block-start: var(--el-border-width) solid var(--el-color-outline-variant);
+}

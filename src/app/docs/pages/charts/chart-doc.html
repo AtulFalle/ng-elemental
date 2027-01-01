@@ -45,8 +45,10 @@
         <ng-template elTabContent>
           <app-docs-snippet [code]="addCode" />
           <p>
-            Copies <code>charts/chart</code> and the shared
-            <code>charts/core</code> it needs. Reads the chart colours from
+            Copies <code>charts/chart</code> and what it needs: the shared
+            <code>charts/core</code>, <code>motion</code>, and
+            <code>breadcrumb</code> with <code>icon</code> for
+            <code>el-chart-drill</code>. Reads the chart colours from
             <code>theme</code>. If your
             <code>tokens.scss</code> is older than this component, run
             <code>npx &#64;ng-elemental/cli add theme</code> again or copy the
@@ -58,7 +60,7 @@
         <ng-template elTabContent>
           <ol class="docs-page__steps">
             <li>
-              <p>Add the theme, for the chart colours.</p>
+              <p>Add the theme, for the chart colours, and the motion foundation and breadcrumb.</p>
               <app-docs-snippet [code]="manualDepsCode" />
             </li>
             <li>
@@ -213,6 +215,97 @@
           </el-button>
           } @else { Nothing selected. }
         </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="drill-down">Open a region, then go back</h2>
+    <p class="docs-page__section-lead">
+      With <code>drillable</code>, a click or <kbd>Enter</kbd> on a bar emits
+      <code>drillDown</code>, and the app swaps in that region's cities.
+      <code>el-chart-drill</code> keeps the path as a breadcrumb, moves focus to
+      the new level and, on the way back, to the region it came from. Under
+      reduced motion the level swaps at once. The figures are sample data.
+    </p>
+    <app-docs-example [code]="drillCode">
+      <div class="docs-page__full">
+        <el-chart-drill rootLabel="All regions" [(path)]="drillPath">
+          <el-chart
+            [label]="drillLabel()"
+            [data]="drillData()"
+            [series]="revenue"
+            xKey="region"
+            [valueFormat]="euroShort"
+            [drillable]="drillPath().length === 0"
+          />
+        </el-chart-drill>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="annotations">Notes on the chart, and month labels you can press</h2>
+    <p class="docs-page__section-lead">
+      <code>annotations</code> pins numbered notes to points. A pin opens its
+      note; with <code>annotationsEditable</code> the note has Edit and Delete,
+      which emit and leave the change to you. Here Delete removes the note.
+      <code>axisLabelButtons</code> turns the month labels into buttons that
+      emit <code>axisLabelClick</code>. The figures and notes are sample data.
+    </p>
+    <app-docs-example [code]="notesCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Paid and overdue invoices, January to June"
+          [data]="firstHalf"
+          [series]="paidAndOverdue"
+          xKey="month"
+          xLabel="Month"
+          [valueFormat]="euro"
+          [annotations]="invoiceNotes()"
+          annotationsEditable
+          (annotationEdit)="notesStatus.set('Edit asked for &quot;' + $event.annotation.title + '&quot;.')"
+          (annotationDelete)="deleteNote($event.index)"
+          axisLabelButtons
+          (axisLabelClick)="notesStatus.set('Filter by ' + $event.x + '.')"
+        />
+        <p class="docs-page__section-lead">
+          @if (notesStatus()) { {{ notesStatus() }} } @else { Press a pin or a
+          month. }
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="synced">Two charts, one crosshair</h2>
+    <p class="docs-page__section-lead">
+      Charts with the same <code>syncId</code> move together: point at a month
+      on one, or move with the arrow keys, and the other shows the same month.
+      Zooming one zooms the other. Only the chart with keyboard focus announces
+      its values. The figures are sample data.
+    </p>
+    <app-docs-example [code]="syncCode">
+      <div class="docs-page__full docs-page__stack">
+        <el-chart
+          label="Invoices paid, January to June"
+          [data]="firstHalf"
+          [series]="paid"
+          xKey="month"
+          [valueFormat]="euro"
+          [height]="180"
+          syncId="docs-invoices"
+        />
+        <el-chart
+          type="line"
+          label="Invoices overdue, January to June"
+          [data]="firstHalf"
+          [series]="overdueOnly"
+          xKey="month"
+          [valueFormat]="euro"
+          [height]="180"
+          syncId="docs-invoices"
+        />
       </div>
     </app-docs-example>
   </section>
@@ -832,6 +925,8 @@
     <app-props-table [props]="methods" />
     <h3>el-chart-brush inputs</h3>
     <app-props-table [props]="brushProps" />
+    <h3>el-chart-drill inputs</h3>
+    <app-props-table [props]="drillProps" />
     <h3>Outputs</h3>
     <ul>
       <li>
@@ -839,6 +934,26 @@
         point or bar was clicked or tapped, or chosen with <kbd>Enter</kbd> or
         <kbd>Space</kbd>. <code>x</code> is the row's value under
         <code>xKey</code>; <code>value</code> is null when the row has none.
+      </li>
+      <li>
+        <code>drillDown</code> (<code>&#123; key, index, x, value &#125;</code>):
+        a category of a <code>drillable</code> chart was clicked or opened with
+        <kbd>Enter</kbd>. It has the same fields as <code>pointClick</code>,
+        which is emitted too.
+      </li>
+      <li>
+        <code>annotationEdit</code> and <code>annotationDelete</code>
+        (<code>&#123; index, annotation &#125;</code>): Edit or Delete was
+        pressed on an open note. <code>index</code> is the note's place in
+        <code>annotations</code>.
+      </li>
+      <li>
+        <code>axisLabelClick</code> (<code>&#123; index, x &#125;</code>): a
+        category label was pressed, with <code>axisLabelButtons</code>.
+      </li>
+      <li>
+        <code>pathChange</code> on <code>el-chart-drill</code>: the new path,
+        for <code>[(path)]</code>.
       </li>
       <li>
         <code>legendClick</code> (<code>&#123; key, hidden &#125;</code>): a legend
@@ -883,6 +998,32 @@
         The plot is one tab stop, a <code>group</code> named by
         <code>label</code>, with a hint about the keys in
         <code>aria-describedby</code>.
+      </li>
+      <li>
+        Charts linked by <code>syncId</code> move their crosshairs together,
+        but only the chart with keyboard focus announces its values; the others
+        update silently.
+      </li>
+      <li>
+        Note pins are buttons named "Note 1: Reminder emails, Mar" with
+        <code>aria-expanded</code>; an open note is a group named by its title,
+        and <kbd>Esc</kbd> closes it and returns to the pin. The notes are also
+        in the plot's description ("Notes: 1. Reminder emails at Mar: …") and in
+        a third table in the table view.
+      </li>
+      <li>
+        With <code>axisLabelButtons</code>, the labels are a group of buttons
+        named by <code>xLabel</code>, one tab stop after the plot. Labels left
+        out for lack of room are not in the group's keys but stay in the data
+        table.
+      </li>
+      <li>
+        In <code>el-chart-drill</code>, the breadcrumb is a
+        <code>nav</code> named by <code>label</code>; earlier levels are
+        buttons and the current one has <code>aria-current="location"</code>.
+        After a drill, focus moves to the new chart and "Nordics opened, 3
+        rows." is announced; a crumb returns focus to the category it came
+        from: "Back to All regions. Nordics focused."
       </li>
       <li>
         Focus opens the tooltip on the first category. Moving announces the
@@ -1029,7 +1170,11 @@
         </tr>
         <tr>
           <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
-          <td>Emits <code>pointClick</code> for the point, or the first series with a value in that row.</td>
+          <td>
+            Emits <code>pointClick</code> for the point, or the first series
+            with a value in that row. With <code>drillable</code>,
+            <kbd>Enter</kbd> also emits <code>drillDown</code>.
+          </td>
         </tr>
         <tr>
           <td><kbd>Home</kbd> / <kbd>End</kbd></td>
@@ -1049,6 +1194,14 @@
             Moves that end of the range a row, a tenth of the rows, or as far
             as it goes. The thumbs stay a row apart.
           </td>
+        </tr>
+        <tr>
+          <td>Note pin: <kbd>Enter</kbd> / <kbd>Space</kbd>, <kbd>Esc</kbd></td>
+          <td>Opens or closes the note; <kbd>Esc</kbd> inside an open note closes it and returns to its pin.</td>
+        </tr>
+        <tr>
+          <td>Axis labels: <kbd>←</kbd> <kbd>→</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>With <code>axisLabelButtons</code>: the next, previous, first or last label. <kbd>Enter</kbd> presses it.</td>
         </tr>
         <tr>
           <td><kbd>Esc</kbd></td>

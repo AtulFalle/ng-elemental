@@ -1,0 +1,90 @@
+<!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- keys reach the toolbar from its focused buttons -->
+<div
+  class="el-rich-text__toolbar"
+  role="toolbar"
+  [attr.aria-label]="toolbarLabel()"
+  [attr.aria-controls]="editorId"
+  (keydown)="onToolbarKeydown($event)"
+>
+  @for (tool of tools; track tool.id; let index = $index) {
+    @if (tool.group) {
+      <span class="el-rich-text__divider" aria-hidden="true"></span>
+    }
+    <button
+      type="button"
+      class="el-rich-text__tool"
+      [class.el-rich-text__tool--on]="isPressed(tool.id)"
+      [attr.aria-label]="tool.label"
+      [attr.title]="toolTitle(tool)"
+      [attr.aria-keyshortcuts]="tool.keys"
+      [attr.aria-pressed]="tool.toggle ? isPressed(tool.id) : null"
+      [attr.aria-disabled]="isToolDisabled(tool.id) || null"
+      [attr.tabindex]="index === focusedTool() ? 0 : -1"
+      (mousedown)="$event.preventDefault()"
+      (focus)="focusedTool.set(index)"
+      (click)="onToolClick(tool, index)"
+    >
+      <el-icon [icon]="tool.icon" size="sm" />
+    </button>
+  }
+</div>
+
+@if (linkOpen()) {
+  <div class="el-rich-text__link">
+    <label class="el-rich-text__link-label" [for]="linkInputId">Link URL</label>
+    <input
+      #linkInput
+      class="el-rich-text__link-input"
+      type="url"
+      autocomplete="off"
+      placeholder="https://"
+      [id]="linkInputId"
+      [value]="linkUrl()"
+      [attr.aria-invalid]="linkError() ? true : null"
+      [attr.aria-describedby]="linkError() ? linkErrorId : null"
+      (input)="onLinkInput($event)"
+      (keydown)="onLinkKeydown($event)"
+    />
+    <button type="button" class="el-rich-text__link-button el-rich-text__link-button--primary" (click)="applyLink()">
+      Apply
+    </button>
+    @if (linkHasValue()) {
+      <button type="button" class="el-rich-text__link-button" (click)="removeLink()">Remove link</button>
+    }
+    <button type="button" class="el-rich-text__link-button" (click)="closeLink()">Cancel</button>
+    @if (linkError()) {
+      <p class="el-rich-text__link-error" [id]="linkErrorId">{{ linkError() }}</p>
+    }
+  </div>
+}
+
+<div class="el-rich-text__body">
+  @if (empty() && placeholder()) {
+    <span class="el-rich-text__placeholder" aria-hidden="true">{{ placeholder() }}</span>
+  }
+  <div
+    #editor
+    class="el-rich-text__editor"
+    role="textbox"
+    aria-multiline="true"
+    spellcheck="true"
+    [id]="editorId"
+    [attr.contenteditable]="editable() ? 'true' : 'false'"
+    [attr.tabindex]="disabled() ? null : 0"
+    [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null"
+    [attr.aria-labelledby]="ariaLabelledby() || null"
+    [attr.aria-describedby]="ariaDescribedby() || null"
+    [attr.aria-placeholder]="placeholder() || null"
+    [attr.aria-readonly]="readonly() || null"
+    [attr.aria-disabled]="disabled() || null"
+    [attr.aria-invalid]="showError() ? true : null"
+    [attr.aria-required]="required() || null"
+    (beforeinput)="onBeforeInput($event)"
+    (input)="onInput()"
+    (keydown)="onEditorKeydown($event)"
+    (paste)="onPaste($event)"
+    (drop)="$event.preventDefault()"
+    (compositionstart)="onCompositionStart()"
+    (compositionend)="onCompositionEnd()"
+  ></div>
+</div>

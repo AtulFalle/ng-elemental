@@ -114,6 +114,25 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'components/item',
+        loadComponent: () =>
+          import('./docs/pages/item-doc').then((m) => m.ItemDocPage),
+      },
+      {
+        path: 'components/navigation-menu',
+        loadComponent: () =>
+          import('./docs/pages/navigation-menu-doc').then(
+            (m) => m.NavigationMenuDocPage,
+            ),
+      },
+      {
+        path: 'components/time-picker',
+        loadComponent: () =>
+          import('./docs/pages/time-picker-doc').then(
+            (m) => m.TimePickerDocPage,
+          ),
+      },
+      {
         path: 'components/otp-input',
         loadComponent: () =>
           import('./docs/pages/otp-input-doc').then((m) => m.OtpInputDocPage),
@@ -169,6 +188,11 @@ export const appRoutes: Route[] = [
         path: 'components/mentions',
         loadComponent: () =>
           import('./docs/pages/mentions-doc').then((m) => m.MentionsDocPage),
+      },
+      {
+        path: 'components/transfer',
+        loadComponent: () =>
+          import('./docs/pages/transfer-doc').then((m) => m.TransferDocPage),
       },
       {
         path: 'components/autocomplete',
@@ -233,6 +257,11 @@ export const appRoutes: Route[] = [
         path: 'components/code-block',
         loadComponent: () =>
           import('./docs/pages/code-block-doc').then((m) => m.CodeBlockDocPage),
+      },
+      {
+        path: 'components/rich-text',
+        loadComponent: () =>
+          import('./docs/pages/rich-text-doc').then((m) => m.RichTextDocPage),
       },
       {
         path: 'components/markdown',
@@ -393,6 +422,20 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'blocks/analytics-overview',
+        loadComponent: () =>
+          import('./docs/pages/blocks/analytics-overview-doc').then(
+            (m) => m.AnalyticsOverviewBlockDocPage,
+          ),
+      },
+      {
+        path: 'blocks/report-chart-card',
+        loadComponent: () =>
+          import('./docs/pages/blocks/report-chart-card-doc').then(
+            (m) => m.ReportChartCardBlockDocPage,
+          ),
+      },
+      {
         path: 'blocks/sidebar-shell',
         loadComponent: () =>
           import('./docs/pages/blocks/sidebar-shell-doc').then(
@@ -530,6 +573,13 @@ export const appRoutes: Route[] = [
           import('./docs/pages/image-doc').then((m) => m.ImageDocPage),
       },
       {
+        path: 'components/image-compare',
+        loadComponent: () =>
+          import('./docs/pages/image-compare-doc').then(
+            (m) => m.ImageCompareDocPage,
+          ),
+      },
+      {
         path: 'components/scroll-area',
         loadComponent: () =>
           import('./docs/pages/scroll-area-doc').then((m) => m.ScrollAreaDocPage),
@@ -649,6 +699,11 @@ export const appRoutes: Route[] = [
         path: 'components/breadcrumb',
         loadComponent: () =>
           import('./docs/pages/breadcrumb-doc').then((m) => m.BreadcrumbDocPage),
+      },
+      {
+        path: 'components/anchor',
+        loadComponent: () =>
+          import('./docs/pages/anchor-doc').then((m) => m.AnchorDocPage),
       },
       {
         path: 'components/navigation',
