@@ -1,79 +1,94 @@
 name: Finish Release
 
-# Run by hand after a maintainer has approved the staged versions on npm
-# (see Publish Release). Checks that @ng-elemental/cli and @ng-elemental/mcp
-# are live at the version, publishes the draft GitHub Release and lists the
-# version in the MCP Registry.
+# Publish Release stages @ng-elemental/cli and @ng-elemental/mcp on npm, tags
+# the release and creates a draft GitHub Release. A maintainer then approves
+# the staged versions on npmjs.com with 2FA. This workflow finishes the
+# release once both versions are live: it publishes the GitHub Release and
+# lists the version in the MCP Registry.
+#
+# It runs on its own every 15 minutes and does nothing until there is
+# something to finish: the version in packages/cli/package.json on master has
+# a tag, both packages are live on npm at that version, and its GitHub
+# Release is still a draft or missing. It can also be run by hand.
 
 on:
+  schedule:
+    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version without v prefix (example: 2.4.0)'
-        required: true
+        description: 'Release version without v prefix (example: 2.4.0). Defaults to the version on master.'
+        required: false
         type: string
 
 permissions:
   contents: write
   id-token: write
 
+concurrency:
+  group: finish-release
+  cancel-in-progress: false
+
 jobs:
   check:
-    name: Check npm and publish the GitHub Release
+    name: Finish the GitHub Release once npm has the version
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      finished: ${{ steps.finish.outputs.finished }}
     steps:
-      - name: Check both packages are live
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          set -euo pipefail
-          for PKG in @ng-elemental/cli @ng-elemental/mcp; do
-            if ! npm view "$PKG@$VERSION" version >/dev/null 2>&1; then
-              echo "$PKG@$VERSION is not on npm yet. Approve the staged version on npmjs.com first."
-              exit 1
-            fi
-            echo "$PKG@$VERSION is live"
-          done
-
       - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: master
 
-      - name: Publish the GitHub Release
+      - name: Check and finish
+        id: finish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          TAG: v${{ inputs.version }}
-          VERSION: ${{ inputs.version }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
-            echo "No tag $TAG. Re-run Publish Release with this version first."
-            exit 1
+          echo "finished=false" >> "$GITHUB_OUTPUT"
+          VERSION="${INPUT_VERSION:-$(node -p "require('./packages/cli/package.json').version")}"
+          TAG="v$VERSION"
+
+          if gh release view "$TAG" >/dev/null 2>&1 \
+            && [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "false" ]; then
+            echo "$TAG is already released. Nothing to do."
+            exit 0
           fi
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            # Publish Release normally creates the draft; create it here if that step did not run.
+
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "No tag $TAG yet: Publish Release has not staged $VERSION. Nothing to do."
+            exit 0
+          fi
+
+          for PKG in @ng-elemental/cli @ng-elemental/mcp; do
+            if ! npm view "$PKG@$VERSION" version >/dev/null 2>&1; then
+              echo "$PKG@$VERSION is not live yet: waiting for the staged version to be approved on npmjs.com."
+              exit 0
+            fi
+          done
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --draft=false --latest
+          else
             NOTES="$(awk -v ver="$VERSION" '
               $0 ~ "^## \\[" ver "\\]" { capture = 1; next }
               /^## \[/ && capture { exit }
               capture { print }
             ' CHANGELOG.md | sed '/./,$!d')"
             gh release create "$TAG" --title "$TAG" --notes "${NOTES:-Release $TAG}" --verify-tag --latest
-            echo "Created and published GitHub Release $TAG"
-            exit 0
           fi
-          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "true" ]; then
-            gh release edit "$TAG" --draft=false --latest
-            echo "Published GitHub Release $TAG"
-          else
-            echo "GitHub Release $TAG is already published"
-          fi
+          echo "Published GitHub Release $TAG"
+          echo "finished=true" >> "$GITHUB_OUTPUT"
 
   mcp-registry:
     name: MCP Registry
     needs: check
+    if: needs.check.outputs.finished == 'true'
     uses: ./.github/workflows/publish-mcp-registry.yml
     permissions:
       contents: read

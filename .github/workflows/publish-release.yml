@@ -4,8 +4,8 @@ name: Publish Release
 # (release/vX.Y.Z) is merged. Publishing uses npm trusted publishing (GitHub
 # OIDC): no npm token is stored in the repository. The versions are staged
 # with `npm stage publish`, not published: a maintainer approves them on
-# npmjs.com with 2FA, then runs Finish Release to publish the GitHub Release
-# and list the new version in the MCP Registry.
+# npmjs.com with 2FA; Finish Release, which checks every 15 minutes, then
+# publishes the GitHub Release and lists the new version in the MCP Registry.
 
 on:
   pull_request:
@@ -225,5 +225,5 @@ jobs:
             echo "## $VERSION is staged on npm"
             echo
             echo "1. Approve @ng-elemental/cli@$VERSION and @ng-elemental/mcp@$VERSION on npmjs.com (Staged Packages tab, 2FA), or run \`npm stage list\` and \`npm stage approve <stage-id>\`."
-            echo "2. Run **Finish Release** from the Actions tab with version \`$VERSION\`. It checks both versions are live, publishes the draft GitHub Release and lists the version in the MCP Registry."
+            echo "2. Nothing else to run: **Finish Release** checks every 15 minutes and, once both versions are live, publishes the draft GitHub Release and lists the version in the MCP Registry."
           } >> "$GITHUB_STEP_SUMMARY"

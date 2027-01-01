@@ -169,7 +169,7 @@ Contributors merge work through PRs. CI runs lint, build, and test on every pull
 | Push to `master` | CI — lint, build, test; Story tests and Chromatic Baseline only if UI/Storybook files changed |
 | Push tag `vX.Y.Z` | Opens a release PR (version bump + changelog) |
 | Merge release PR | Stages both packages on npm, pushes the tag, creates a draft GitHub Release |
-| Run **Finish Release** (after npm approval) | Publishes the GitHub Release, lists the version in the MCP Registry |
+| You approve the staged versions on npmjs.com | **Finish Release** (every 15 minutes) publishes the GitHub Release and lists the version in the MCP Registry |
 
 Feature PRs do not publish and don't touch `CHANGELOG.md`.
 
@@ -181,7 +181,7 @@ Prepare Release writes the `## [X.Y.Z]` section of `CHANGELOG.md` from the commi
 
 1. Run **Prepare Release** from the Actions tab with the version (or push a `vX.Y.Z` tag on `master`, which does the same; the tag is moved to the release commit later).
 2. Review the release PR that opens (the changelog section is in it) and merge it.
-3. Approve the staged versions on npmjs.com and run **Finish Release** (see below).
+3. Approve the staged versions on npmjs.com. The rest happens on its own (see below).
 4. Confirm:
 
    ```sh
@@ -194,7 +194,7 @@ npm no longer lets a token publish directly from CI. **Publish Release** uses tr
 
 1. Merging the release PR runs **Publish Release**. It builds and tests both packages, stages `@ng-elemental/cli` and `@ng-elemental/mcp` on npm, pushes the `vX.Y.Z` tag and creates a **draft** GitHub Release.
 2. Approve both staged versions on npmjs.com (**Staged Packages** tab, one 2FA challenge for both), or with `npm stage list` and `npm stage approve <stage-id>`.
-3. Run **Finish Release** from the Actions tab with the version. It checks that both versions are live, publishes the draft GitHub Release and lists the version in the MCP Registry.
+3. **Finish Release** runs every 15 minutes. Once both versions are live on npm, it publishes the draft GitHub Release and lists the version in the MCP Registry. You can also run it by hand from the Actions tab.
 
 One-time setup on npmjs.com, for each of the two packages (**Settings → Trusted publisher → GitHub Actions**):
 
