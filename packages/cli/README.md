@@ -162,10 +162,20 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `autocomplete` | `el-autocomplete`, `el-autocomplete-item` | `ElAutocomplete`, `ElAutocompleteItem` |
 | `calendar` | `el-calendar` | `ElCalendar`, `ElCalendarDay` |
 | `datepicker` | `el-date-picker`, `el-date-range-picker` | `ElDatePicker`, `ElDateRangePicker` |
+| `time-picker` | `el-time-picker`, `el-date-time-picker`, `el-time-list` | `ElTimePicker`, `ElDateTimePicker`, `ElTimeList` |
+| `color-picker` | `el-color-picker`, `el-color-area` | `ElColorPicker`, `ElColorArea` |
+| `native-select` | `el-native-select` | `ElNativeSelect` |
+| `tree-select` | `el-tree-select` | `ElTreeSelect` |
+| `cascader` | `el-cascader` | `ElCascader` |
+| `mentions` | `el-mentions` | `ElMentions` |
+| `transfer` | `el-transfer` | `ElTransfer` |
+| `inline-edit` | `el-inline-edit` | `ElInlineEdit`, `ElInlineEditDisplay`, `ElInlineEditEditor` |
+| `rich-text` | `el-rich-text` | `ElRichText` |
 | `chip` | `el-chip` | `ElChip` |
 | `filter-bar` | `el-filter-bar` | `ElFilterBar` |
 | `badge` | `el-badge` | `ElBadge` |
 | `progress` | `el-progress`, `el-progress-circle` | `ElProgress`, `ElProgressCircle` |
+| `meter-group` | `el-meter-group` | `ElMeterGroup` |
 | `loader` | `el-loader` | `ElLoader` |
 | `slider` | `el-slider` | `ElSlider` |
 | `carousel` | `el-carousel`, `el-carousel-slide` | `ElCarousel`, `ElCarouselSlide` |
@@ -174,13 +184,16 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `user-profile` | `el-user-profile` | `ElUserProfile` |
 | `key-value` | `el-key-value`, `el-key-value-item` | `ElKeyValue`, `ElKeyValueItem` |
 | `code-block` | `el-code-block` | `ElCodeBlock` |
+| `diff` | `el-diff` | `ElDiff` |
+| `json-viewer` | `el-json-viewer` | `ElJsonViewer` |
+| `qr-code` | `el-qr-code` | `ElQrCode` |
 | `markdown` | `el-markdown` | `ElMarkdown` |
 | `citation` | `el-citation`, `ng-template[elSourceIcon]` | `ElCitation`, `ElSourceIcon` |
 | `sources` | `el-sources` | `ElSources` |
 | `card` | `el-card` | `ElCard` |
 | `stat` | `el-stat` | `ElStat` |
-| `charts/core` | `el-chart-legend`, `el-chart-tooltip`, `el-chart-table`, `el-chart-toolbar` | `ElChartLegend`, `ElChartTooltip`, `ElChartTable`, `ElChartToolbar` |
-| `charts/chart` | `el-chart`, `el-chart-brush` | `ElChart`, `ElChartBrush` |
+| `charts/core` | `el-chart-legend`, `el-chart-tooltip`, `el-chart-table`, `el-chart-toolbar`, `[elChartHighlight]` | `ElChartLegend`, `ElChartTooltip`, `ElChartTable`, `ElChartToolbar`, `ElChartSync`, `ElChartHighlight` |
+| `charts/chart` | `el-chart`, `el-chart-brush`, `el-chart-drill` | `ElChart`, `ElChartBrush`, `ElChartDrill` |
 | `charts/sparkline` | `el-sparkline` | `ElSparkline` |
 | `charts/donut` | `el-donut-chart` | `ElDonutChart` |
 | `charts/gauge` | `el-gauge` | `ElGauge` |
@@ -196,6 +209,7 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `scroll-area` | `el-scroll-area` | `ElScrollArea` |
 | `separator` | `el-separator` | `ElSeparator` |
 | `resizable` | `el-resizable`, `el-resizable-panel`, `el-resizable-handle` | `ElResizable`, `ElResizablePanel`, `ElResizableHandle` |
+| `item` | `el-item`, `el-item-group`, `[elItemMedia]`, `[elItemTitle]`, `[elItemDescription]`, `[elItemActions]` | `ElItem`, `ElItemGroup`, `ElItemMedia`, `ElItemTitle`, `ElItemDescription`, `ElItemActions` |
 | `list` | `el-list`, `el-list-item` | `ElList`, `ElListItem`, `ElListItemDef` |
 | `tree` | `el-tree`, `el-tree-item` | `ElTree`, `ElTreeItem`, `ElTreeNodeDef` |
 | `sortable-list` | `el-sortable-list`, `[elSortableGroup]` | `ElSortableList`, `ElSortableItem`, `ElSortableGroup` |
@@ -204,6 +218,7 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `infinite-scroll` | `[elInfiniteScroll]` | `ElInfiniteScroll` |
 | `attachment` | `el-attachment` (+ parts) | `ElAttachment`, … |
 | `image` | `el-image` | `ElImage` |
+| `image-compare` | `el-image-compare` | `ElImageCompare` |
 | `file-upload` | `el-file-upload` | `ElFileUpload` |
 | `chat` | `el-chat-list`, `el-chat-message`, `[elChatMessageAvatar]`, `[elChatMessageActions]`, `el-chat-input`, `[elChatInputAttachments]`, `[elChatInputActions]`, `[elChatInputModel]`, `el-chat-model-picker`, `el-chat-marker` | `ElChatList`, `ElChatMessage`, `ElChatMessageAvatar`, `ElChatMessageActions`, `ElChatInput`, `ElChatInputAttachments`, `ElChatInputActions`, `ElChatInputModel`, `ElChatModelPicker`, `ElChatMarker` |
 | `trace` | `el-trace`, `el-trace-step`, `ng-template[elTraceStepDetail]` | `ElTrace`, `ElTraceStep`, `ElTraceStepDetail` |
@@ -244,6 +259,9 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `menu` | `el-menu`, `el-menu-panel`, `el-menu-item` | `ElMenu`, `ElMenuPanel`, `ElMenuItem`, `ElMenuTrigger` |
 | `sidebar` | `el-sidebar-layout`, `el-sidebar`, `el-sidebar-group`, `el-sidebar-section`, `[elSidebarItem]`, `el-sidebar-trigger` | `ElSidebarLayout`, `ElSidebar`, `ElSidebarGroup`, `ElSidebarSection`, `ElSidebarItem`, `ElSidebarTrigger` |
 | `menubar` | `el-menubar` | `ElMenubar` |
+| `navigation-menu` | `el-navigation-menu`, `el-navigation-menu-item`, `el-navigation-menu-group`, `[elNavigationMenuLink]`, `[elNavigationMenuDescription]` | `ElNavigationMenu`, `ElNavigationMenuItem`, `ElNavigationMenuGroup`, `ElNavigationMenuLink`, `ElNavigationMenuDescription` |
+| `anchor` | `el-anchor` | `ElAnchor` |
+| `fab` | `el-fab`, `el-fab-action`, `el-back-to-top` | `ElFab`, `ElFabAction`, `ElBackToTop` |
 | `command` | `el-command`, `el-command-group`, `el-command-item` | `ElCommand`, `ElCommandGroup`, `ElCommandItem` |
 | `popover` | `el-popover`, `el-popover-panel` | `ElPopover`, `ElPopoverPanel`, `ElPopoverTrigger` |
 | `hover-card` | `[elHoverCard]` | `ElHoverCard` |
@@ -256,6 +274,7 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `toast` | `el-toast`, `el-toaster` | `ElToast`, `ElToaster`, `ElToastService` |
 | `snackbar` | `el-snackbar` | `ElSnackbar`, `ElSnackbarService` |
 | `empty-state` | `el-empty-state` | `ElEmptyState` |
+| `watermark` | `el-watermark` | `ElWatermark` |
 | `segmented-button` | `el-segmented-button`, `el-segmented-button-item` | `ElSegmentedButton`, `ElSegmentedButtonItem` |
 
 ### Blocks
@@ -272,6 +291,8 @@ Whole page parts, added with `add block/<name>` and copied to `<componentsDir>/b
 | `block/sidebar-shell` | `el-sidebar-shell-block` | `ElSidebarShellBlock` |
 | `block/top-nav-shell` | `el-top-nav-shell-block` | `ElTopNavShellBlock` |
 | `block/dashboard` | `el-dashboard-block` | `ElDashboardBlock` |
+| `block/analytics-overview` | `el-analytics-overview-block` | `ElAnalyticsOverviewBlock` |
+| `block/report-chart-card` | `el-report-chart-card-block` | `ElReportChartCardBlock` |
 | `block/settings` | `el-settings-block` | `ElSettingsBlock` |
 | `block/billing` | `el-billing-block` | `ElBillingBlock` |
 | `block/team-members` | `el-team-members-block` | `ElTeamMembersBlock` |

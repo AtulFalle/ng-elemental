@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `block/analytics-overview`: figures with sparklines, visitors per day with a 7, 30 or 90 day range, and visitors by source (CH11, #621).
+- `block/report-chart-card`: a chart card with a period select, download as PNG or SVG, copy as CSV and the period total (CH11, #621).
+- `el-radar-chart` and `el-scatter-chart`: legend toggles with `hiddenSeries`, isolate, hover dimming, `legendMax` and `legendClick`. `el-donut-chart`: `legendToggle` and `hiddenSlices` switch slices off, and the total and shares follow. `charts/core`: `toggleHiddenKey`, `isolateHiddenKey` and `ElChartLegendChange` (CH12, #622).
+- `el-radar-chart` and `el-scatter-chart`: `legendPosition` (`top`, `right`, `bottom`, `none`) and `legendTemplate`; `legendValues` on `el-radar-chart` shows each series' value on the chosen axis (CH12, #691).
+- `el-chart`: `drillable`, `drillDown` and `focusRow()`, and `el-chart-drill`, a breadcrumb drill path that moves focus between levels and zooms between them (at once under reduced motion). `el-breadcrumb-item` takes `button` and `currentType` (CH13, #623).
+- `el-chart`: `annotations`, numbered note pins listed in the table view and the description, with `annotationsEditable`, `annotationEdit` and `annotationDelete`; `axisLabelButtons` and `axisLabelClick` for category labels as buttons. `el-chart-table` takes `notes` (CH14, #624).
+- `el-chart`: `labelButtons` makes value and point labels buttons (one tab stop per set, arrow keys, 24 px hit area) that emit `labelClick` (`ElChartLabelEvent`: key, index, x, value, text, total) (CH14, #692).
+- `el-chart`: `syncId` shares the crosshair, tooltip and zoomed range between charts; `ElChartSync` in `charts/core` (CH15, #625).
+- `elChartHighlight` directive in `charts/core`: links any element to a `syncId` group (hover or focus moves the charts' crosshair; `el-chart-highlight--active` while a chart points at it). `el-table` gains `highlightRows` and `[(highlightedRow)]`; `el-sparkline` gains `syncId` and `keys` (CH15, #688).
+- `el-time-picker` and `el-date-time-picker` (`add time-picker`): a time on its own as `HH:mm` with typing, arrow keys per segment and a listbox of times every `step` minutes, `hourCycle` 12/24 from the locale, `min`/`max`; and a date and a time together in one panel, as a `Date`. Both work with signal, reactive and template-driven forms (IN1, #626).
+- `el-navigation-menu` (`add navigation-menu`): top-bar navigation with flyout panels of grouped links on the disclosure navigation pattern; hover intent with open and close delays, one panel at a time with a background that animates between panel sizes (none under reduced motion), and a stacked layout when the items do not fit or below `collapseAt` (IN2, #627).
+- `el-item` and `el-item-group` (`add item`): one row with media, title, description and actions in plain, outline and muted variants and sm/md sizes; a title on an `<a>` or `<button>` makes the whole row clickable while inner actions stay separate; groups are lists with optional separators (IN3, #628).
+- `el-color-picker` and `el-color-area` (`add color-picker`): saturation and brightness area (a 2D slider with arrow keys), hue and optional alpha sliders, hex and RGB fields, swatches and an eyedropper where supported; `value` is a `model()` in hex, `rgb()` or `oklch()` (IN4, #629).
+- `el-tree-select` (`add tree-select`): a select whose options are a tree, with search that opens the path to each match, single or multiple choice with cascading checkboxes and chips, children loaded on demand through a `loader`, and signal forms support. `el-tree` gains `checkNodes`, `selected` and `focusNode()` (IN5, #630).
+- `el-mentions` (`add mentions`): wraps a textarea, `el-textarea` or `el-chat-input` so typing `@` (or any trigger) opens a suggestion list from `options` or a `search` function, inserts the pick as plain text in a configurable `format`, and keeps the mentioned ids in `[(mentions)]` (IN6, #632).
+- `el-native-select` (`add native-select`): a real `<select>` styled like the other inputs, with our chevron, sizes, error and disabled states, option groups and disabled options, `el-field` integration and signal forms support (IN7, #633).
+- `el-cascader` (`add cascader`): pick a path through nested options in columns that open as you pick, with search that lists full paths, single or multiple picks, children loaded on demand and one list with a Back button below a container width (IN8, #674, shipped through #630).
+- `el-transfer` (`add transfer`): two lists with checkboxes, move buttons named by count ("Move 3 to Selected"), search per list and optional keyboard and pointer reorder of the target through `el-sortable-list`; `value` is the target ids, in order, and works with Angular forms (IN9, #634).
+- `el-rich-text` (`add rich-text`): a small rich text editor with its own document model: paragraphs, bold, italic, bulleted and numbered lists and links, a toolbar with arrow keys and shortcuts, undo and redo, and paste that keeps only that formatting; `value` is sanitised HTML or markdown (CM1, #675).
+- `el-diff` (`add diff`): line diff of two texts or a unified diff, with word-level highlights, unified or split view, folded unchanged runs that are not rendered, + / − signs with screen reader labels, and the `el-code-block` highlighter (CM2, #676).
+- `el-json-viewer` (`add json-viewer`): a folding tree of a JSON value with types in colour, `expandDepth`, pages of 100 for long arrays and objects, cut long strings, and copy value or path on each row (button or C / P), on the ARIA tree pattern (CM3, #677).
+- `el-image-compare` (`add image-compare`): before and after images with a draggable divider that is a labelled slider (arrow keys, Page Up / Down, Home / End), horizontal or vertical, two-way `position` (CM4, #678).
+- `el-qr-code` (`add qr-code`): QR codes in SVG from text, with its own encoder (byte mode, versions 1 to 40, error correction L to H), colour roles, a light tile in dark mode by default, and an optional centre image (CM5, #679).
+- `el-watermark` (`add watermark`): repeats text (one or more lines) or an image over its content with angle, gap, opacity and a colour role; ignores the pointer, is `aria-hidden`, prints, and is put back if removed (CM6, #680).
+- `el-inline-edit` (`add inline-edit`): text that turns into an input on click; Enter or Save keeps the change, Escape or Cancel drops it, focus returns to the "Edit <label>" button, and a `validate` message keeps the editor open and is announced (CM7, #681).
+- `el-anchor` (`add anchor`): a table of contents that follows the scroll, from items or the headings of a container, with `aria-current="location"`, smooth scrolling (instant under reduced motion) and an offset for sticky headers (CM8, #682).
+- `el-fab` and `el-fab-action` (`add fab`): a floating action button that is a menu button when it has actions, opening as a list with labels or a fan of icons, clear of safe-area insets, with no movement under reduced motion; `el-back-to-top` appears after a scroll distance, scrolls up and moves focus (CM9, #683).
+- `el-meter-group` (`add meter-group`): one bar split into labelled parts against a max, read as one meter that names every part; horizontal or vertical, legend below, beside or none, colour roles, sizes, and a row for what is left (CM10, #693).
+
+### Changed
+
+- Radar and scatter charts with two or more series: the legend items are buttons and come before the plot in the tab order. Set `[legendToggle]="false"` for the old plain list (CH12, #622).
+- `charts/chart` installs `breadcrumb` (and `icon`) for `el-chart-drill` (CH13, #623).
+
+### Fixed
+
+- The download menu of `el-chart-toolbar` has its shadow again (it used a token that does not exist) (CH11, #621).
+- Charts with `xType="time"` read date-only strings such as `2026-03-01` as local midnight, so a day no longer lands on the day before in time zones west of UTC, and impossible dates such as `2026-02-30` are NaN instead of rolling over (#686).
+
 ## [2.3.0] - 2026-12-30
 
 ### Added
