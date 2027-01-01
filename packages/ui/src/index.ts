@@ -66,6 +66,15 @@ export {
   type ElInputGroupControl,
 } from './lib/input/input';
 export {
+  ElInlineEdit,
+  ElInlineEditDisplay,
+  ElInlineEditEditor,
+  type ElInlineEditBlur,
+  type ElInlineEditDisplayContext,
+  type ElInlineEditEditorContext,
+  type ElInlineEditValidator,
+} from './lib/inline-edit/inline-edit';
+export {
   ElInputGroup,
   ElInputGroupAddon,
 } from './lib/input-group/input-group';

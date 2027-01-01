@@ -115,6 +115,11 @@
             "output": "registry/input"
           },
           {
+            "glob": "inline-edit.{ts,html,scss}",
+            "input": "packages/ui/src/lib/inline-edit",
+            "output": "registry/inline-edit"
+          },
+          {
             "glob": "input-group.{ts,html,scss}",
             "input": "packages/ui/src/lib/input-group",
             "output": "registry/input-group"
