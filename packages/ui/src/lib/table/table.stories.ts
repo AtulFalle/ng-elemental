@@ -989,3 +989,42 @@ export const ColumnLayoutRtl: Story = {
     });
   },
 };
+
+/** `highlightRows` with `[(highlightedRow)]`: hovering or focusing a row marks it, and code can mark one. */
+export const HighlightedRow: Story = {
+  name: 'Highlighted row',
+  render: () => ({
+    props: { users: USERS, row: null as string | null },
+    moduleMetadata: { imports: TABLE_IMPORTS },
+    template: `<el-table ariaLabel="Team" [data]="users" highlightRows [(highlightedRow)]="row">
+        <el-table-column name="name" label="Name" />
+        <el-table-column name="role" label="Role" />
+      </el-table>
+      <p data-testid="row">{{ row ?? 'none' }}</p>
+      <button type="button" (click)="row = '3'">Mark Alan Turing</button>`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const row = (name: string) =>
+      [...canvasElement.querySelectorAll<HTMLElement>('tbody .el-table__row')].find((tr) =>
+        tr.textContent?.includes(name),
+      ) as HTMLElement;
+
+    await step('Hovering a row sets highlightedRow and marks the row', async () => {
+      row('Grace Hopper').dispatchEvent(new PointerEvent('pointerenter'));
+      await waitFor(() => expect(canvas.getByTestId('row')).toHaveTextContent('2'));
+      await expect(row('Grace Hopper')).toHaveClass('el-table__row--highlighted');
+    });
+
+    await step('Leaving the row clears it', async () => {
+      row('Grace Hopper').dispatchEvent(new PointerEvent('pointerleave'));
+      await waitFor(() => expect(canvas.getByTestId('row')).toHaveTextContent('none'));
+      await expect(row('Grace Hopper')).not.toHaveClass('el-table__row--highlighted');
+    });
+
+    await step('Setting highlightedRow from outside marks that row', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Mark Alan Turing' }));
+      await waitFor(() => expect(row('Alan Turing')).toHaveClass('el-table__row--highlighted'));
+      await expect(row('Ada Lovelace')).not.toHaveClass('el-table__row--highlighted');
+    });
+  },
+};

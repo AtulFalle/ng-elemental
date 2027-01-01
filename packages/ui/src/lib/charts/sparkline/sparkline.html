@@ -7,9 +7,19 @@
 >
   @if (type() === 'bar') {
   <path class="el-sparkline__bar" [attr.d]="bars()" />
-  } @else { @if (type() === 'area') {
+  @if (activeBar()) {
+  <path class="el-sparkline__bar el-sparkline__bar--active" [attr.d]="activeBar()" />
+  } } @else { @if (type() === 'area') {
   <path class="el-sparkline__area" [attr.d]="area()" />
   }
   <path class="el-sparkline__line" [attr.d]="line()" />
   }
 </svg>
+@if (activePoint(); as point) { @if (type() !== 'bar') {
+<span
+  class="el-sparkline__dot"
+  aria-hidden="true"
+  [style.inset-inline-start.%]="point.left"
+  [style.inset-block-start.px]="point.top"
+></span>
+} }

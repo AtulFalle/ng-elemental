@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { ElChartTooltipIndicator } from '@ng-elemental/ui/charts/core/chart-tooltip';
 import {
@@ -12,12 +12,17 @@ import {
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElChartBrush } from '@ng-elemental/ui/charts/chart/chart-brush';
 import { ElChartDrill, type ElChartDrillLevel } from '@ng-elemental/ui/charts/chart/chart-drill';
+import { ElChartHighlight } from '@ng-elemental/ui/charts/core/chart-highlight';
+import { ElChartSync } from '@ng-elemental/ui/charts/core/chart-sync';
 import { ElChartToolbar } from '@ng-elemental/ui/charts/core/chart-toolbar';
+import { ElSparkline } from '@ng-elemental/ui/charts/sparkline/sparkline';
 import type { ElChartRange } from '@ng-elemental/ui/charts/core/scale';
 import {
   ElSegmentedButton,
   ElSegmentedButtonItem,
 } from '@ng-elemental/ui/segmented-button/segmented-button';
+import { ElTable } from '@ng-elemental/ui/table/table';
+import { ElTableColumn } from '@ng-elemental/ui/table/table-column';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../../nav';
 import { CodeBlock } from '../../ui/code-block';
@@ -52,6 +57,10 @@ const euroShortFormat = new Intl.NumberFormat('en-GB', {
     ElChartBrush,
     ElChartDrill,
     ElChartToolbar,
+    ElChartHighlight,
+    ElSparkline,
+    ElTable,
+    ElTableColumn,
     ElButton,
     ElSegmentedButton,
     ElSegmentedButtonItem,
@@ -324,6 +333,58 @@ notes = signal<ElChartAnnotation[]>([
   ];
 
   protected readonly firstHalf = this.invoices.slice(0, 6);
+
+  protected readonly sync = inject(ElChartSync);
+  protected readonly linkedKey = computed(() => this.sync.group('docs-linked')().key);
+  protected readonly firstHalfMonths = this.firstHalf.map((row) => row['month']);
+  protected readonly firstHalfOverdue = this.firstHalf.map((row) => row['overdue'] as number);
+  protected readonly linkedRows = this.firstHalf.map((row) => ({
+    month: row['month'],
+    paid: euroFormat.format(row['paid'] as number),
+    overdue: euroFormat.format(row['overdue'] as number),
+  }));
+
+  protected readonly linkedCode = `<el-chart
+  label="Invoices paid, January to June"
+  [data]="invoices"
+  [series]="[{ key: 'paid', label: 'Paid' }]"
+  xKey="month"
+  syncId="invoices"
+/>
+<el-sparkline
+  label="Invoices overdue, January to June"
+  [data]="overdue"
+  [keys]="months"
+  syncId="invoices"
+/>
+@for (row of invoices; track row.month) {
+  <span
+    [elChartHighlight]="'invoices'"
+    [elChartHighlightKey]="row.month"
+    #month="elChartHighlight"
+  >
+    <el-button [variant]="month.active() ? 'secondary' : 'outline'" size="sm">
+      {{ row.month }}
+    </el-button>
+  </span>
+}
+<el-table
+  ariaLabel="Invoices per month"
+  [data]="invoices"
+  track="month"
+  highlightRows
+  [highlightedRow]="key()"
+  (highlightedRowChange)="sync.highlight('invoices', $event)"
+>
+  <el-table-column name="month" label="Month" />
+  <el-table-column name="paid" label="Paid" align="end" />
+  <el-table-column name="overdue" label="Overdue" align="end" />
+</el-table>
+
+// sync = inject(ElChartSync);
+// key = computed(() => this.sync.group('invoices')().key);
+// months = invoices.map((row) => row.month);
+// overdue = invoices.map((row) => row.overdue);`;
 
   /** Sample data: signups per month. */
   protected readonly signupMonths: ElChartDatum[] = [
@@ -975,6 +1036,7 @@ ui/charts/core/chart-table.html
 ui/charts/core/chart-table.scss
 ui/charts/core/chart-export.ts
 ui/charts/core/chart-sync.ts
+ui/charts/core/chart-highlight.ts
 ui/charts/core/chart-toolbar.ts
 ui/charts/core/chart-toolbar.html
 ui/charts/core/chart-toolbar.scss
@@ -1200,7 +1262,7 @@ ui/charts/chart/chart-drill.scss`;
       type: 'string',
       default: "''",
       description:
-        'Links the chart to the others with the same id: moving the crosshair with the pointer or the arrow keys, or zooming, moves them too, matched by their xKey value. Only the chart with keyboard focus announces its values. ElChartSync (in charts/core) holds the groups; inject it to point a group at a row from code with highlight(id, key).',
+        'Links the chart to the others with the same id: moving the crosshair with the pointer or the arrow keys, or zooming, moves them too, matched by their xKey value. Only the chart with keyboard focus announces its values. ElChartSync (in charts/core) holds the groups; inject it to point a group at a row from code with highlight(id, key). el-sparkline (syncId and keys), el-table (highlightRows and highlightedRow) and any element with the elChartHighlight directive can join a group.',
     },
     {
       name: 'annotations',

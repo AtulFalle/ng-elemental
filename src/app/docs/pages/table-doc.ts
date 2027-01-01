@@ -586,6 +586,20 @@ rows = computed(() =>
       description: 'Every row in selectionTotal is selected, including other pages. Two-way.',
     },
     {
+      name: 'highlightRows',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Hovering a row, or moving focus into it, sets highlightedRow to its id; leaving clears it.',
+    },
+    {
+      name: 'highlightedRow',
+      type: 'string | null',
+      default: 'null',
+      description:
+        'Id of the row drawn as highlighted, from the track field. Two-way with [(highlightedRow)]. Set it from outside to mark a row, such as the month under a synced chart\'s crosshair (see Charts: linked table).',
+    },
+    {
       name: 'rowLabel',
       type: '((row: object) => string) | null',
       default: 'null',

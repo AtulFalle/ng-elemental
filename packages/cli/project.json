@@ -445,6 +445,11 @@
             "output": "registry/charts/core"
           },
           {
+            "glob": "chart-highlight.ts",
+            "input": "packages/ui/src/lib/charts/core",
+            "output": "registry/charts/core"
+          },
+          {
             "glob": "chart.{ts,html,scss}",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"

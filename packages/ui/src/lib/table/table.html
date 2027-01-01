@@ -281,6 +281,11 @@
               [class.el-table__row--expanded]="canExpand() && isExpanded(item.id)"
               [class.el-table__row--odd]="item.index % 2 === 1"
               [class.el-table__row--selected]="selectable() && isSelected(item.id)"
+              [class.el-table__row--highlighted]="highlightedRow() === item.id"
+              (pointerenter)="onRowEnter(item.id)"
+              (pointerleave)="onRowLeave(item.id)"
+              (focusin)="onRowEnter(item.id)"
+              (focusout)="onRowFocusOut($event, item.id)"
             >
               @if (selectable()) {
                 <td

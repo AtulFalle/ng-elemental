@@ -122,6 +122,17 @@
   </section>
 
   <section>
+    <h2 id="synced">With a synced chart</h2>
+    <p class="docs-page__section-lead">
+      Give the sparkline the chart's <code>syncId</code> and a
+      <code>keys</code> list of the same months. The month under the chart's
+      crosshair gets a dot, and pointing at the sparkline moves the chart. See
+      <a routerLink="/docs/charts/chart" fragment="linked">a chart linked to a
+      table, a sparkline and a list</a>.
+    </p>
+  </section>
+
+  <section>
     <h2 id="api">API</h2>
     <h3>el-sparkline inputs</h3>
     <app-props-table [props]="props" />
@@ -139,6 +150,10 @@
       <li>The drawing is <code>aria-hidden</code> and not a tab stop.</li>
       <li>With no values the name ends in "no data".</li>
       <li>Right to left, the first value is on the right.</li>
+      <li>
+        In a synced group the dot is <code>aria-hidden</code>, and the
+        sparkline announces nothing when the crosshair moves.
+      </li>
     </ul>
   </section>
 

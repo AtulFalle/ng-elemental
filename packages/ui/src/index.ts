@@ -482,6 +482,7 @@ export {
 } from './lib/charts/core/chart-export';
 export { ElChartToolbar, type ElChartExportable } from './lib/charts/core/chart-toolbar';
 export { ElChartSync, type ElChartSyncState } from './lib/charts/core/chart-sync';
+export { chartSyncKey, ElChartHighlight } from './lib/charts/core/chart-highlight';
 export {
   ElSparkline,
   type ElSparklineFormat,

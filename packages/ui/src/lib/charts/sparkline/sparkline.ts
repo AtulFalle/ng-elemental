@@ -8,13 +8,21 @@ import {
   LOCALE_ID,
   numberAttribute,
 } from '@angular/core';
+import { chartSyncKey } from '../core/chart-highlight';
+import { ElChartSync } from '../core/chart-sync';
 import {
   copyChartCsv,
   exportChartPng,
   exportChartSvg,
   type ElChartExportOptions,
 } from '../core/chart-export';
-import { areaPath, barPath, chartColor, linearScale, linePath } from '../core/scale';
+import {
+  areaPath,
+  barPath,
+  chartColor,
+  linearScale,
+  linePath,
+} from '../core/scale';
 
 export type ElSparklineType = 'line' | 'area' | 'bar';
 
@@ -29,7 +37,9 @@ const BAR_GAP = 0.25;
 /**
  * A small chart with no axes, for a trend beside a number, such as the
  * `elStatChart` slot of `el-stat`. Screen readers get one sentence with the
- * first, last, lowest and highest value.
+ * first, last, lowest and highest value. With `syncId` and `keys` it joins a
+ * group of synced charts: pointing at it moves their crosshair, and their
+ * crosshair shows as a dot (or a marked bar) on the sparkline.
  */
 @Component({
   selector: 'el-sparkline',
@@ -42,6 +52,9 @@ const BAR_GAP = 0.25;
     '[attr.aria-label]': 'description()',
     '[style.height.px]': 'height()',
     '[style.color]': 'color() || defaultColor',
+    '[class.el-sparkline--synced]': 'activeIndex() !== null',
+    '(pointermove)': 'onPointerMove($event)',
+    '(pointerleave)': 'onPointerLeave()',
   },
 })
 export class ElSparkline {
@@ -57,6 +70,20 @@ export class ElSparkline {
   readonly color = input('');
   /** Formats the numbers in the accessible name. Defaults to the app locale. */
   readonly valueFormat = input<ElSparklineFormat | null>(null);
+  /**
+   * Joins the charts with the same `syncId`. Needs `keys`: the sparkline
+   * marks the value whose key is under their crosshair, and pointing at the
+   * sparkline moves their crosshair to it.
+   */
+  readonly syncId = input('');
+  /**
+   * The x value of each entry of `data`, in the same order: the categories of
+   * the charts it is synced with, or for charts with `xType="time"` each date
+   * as a `Date` or its time in milliseconds.
+   */
+  readonly keys = input<readonly unknown[]>([]);
+
+  private readonly sync = inject(ElChartSync);
 
   protected readonly defaultColor = chartColor(0);
   private readonly locale = inject(LOCALE_ID);
@@ -104,6 +131,82 @@ export class ElSparkline {
           },
     );
   });
+
+  /** Each entry's key as sync text, matched against the group's crosshair. */
+  private readonly syncKeys = computed(() =>
+    this.keys().map((key, i) => chartSyncKey(key) ?? String(i)),
+  );
+
+  /** Index of the value under the group's crosshair, or null. */
+  protected readonly activeIndex = computed(() => {
+    const id = this.syncId();
+    if (!id || this.keys().length === 0) {
+      return null;
+    }
+    const key = this.sync.group(id)().key;
+    if (key === null) {
+      return null;
+    }
+    const i = this.syncKeys().indexOf(key);
+    return i < 0 || i >= this.values().length || this.values()[i] === null
+      ? null
+      : i;
+  });
+
+  /** Where the dot for the active value sits, as a share of the width and pixels down. */
+  protected readonly activePoint = computed(() => {
+    const i = this.activeIndex();
+    const point = i === null ? null : this.points()[i];
+    return point ? { left: point.x, top: point.y } : null;
+  });
+
+  protected readonly activeBar = computed(() => {
+    const i = this.activeIndex();
+    const v = i === null ? null : this.values()[i];
+    if (i === null || v === null || this.type() !== 'bar') {
+      return '';
+    }
+    const y = this.y();
+    const slot = this.width / Math.max(1, this.values().length);
+    const barWidth = slot * (1 - BAR_GAP);
+    return barPath(i * slot + (slot - barWidth) / 2, barWidth, y(0), y(v), 0);
+  });
+
+  /** The key sent to the group last, so leaving only clears what this sparkline set. */
+  private sentKey: string | null = null;
+
+  protected onPointerMove(event: PointerEvent): void {
+    const id = this.syncId();
+    const count = this.values().length;
+    if (!id || this.keys().length === 0 || count === 0) {
+      return;
+    }
+    const box = this.exportHost.nativeElement.getBoundingClientRect();
+    if (box.width <= 0) {
+      return;
+    }
+    let share = (event.clientX - box.left) / box.width;
+    if (getComputedStyle(this.exportHost.nativeElement).direction === 'rtl') {
+      share = 1 - share;
+    }
+    const i =
+      this.type() === 'bar'
+        ? Math.floor(share * count)
+        : Math.round(share * (count - 1));
+    const key = this.syncKeys()[Math.min(count - 1, Math.max(0, i))] ?? null;
+    if (key !== null && key !== this.sentKey) {
+      this.sentKey = key;
+      this.sync.highlight(id, key);
+    }
+  }
+
+  protected onPointerLeave(): void {
+    const id = this.syncId();
+    if (id && this.sentKey !== null && this.sync.group(id)().key === this.sentKey) {
+      this.sync.highlight(id, null);
+    }
+    this.sentKey = null;
+  }
 
   protected readonly line = computed(() => linePath(this.points()));
 
