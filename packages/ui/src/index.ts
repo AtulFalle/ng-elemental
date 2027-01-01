@@ -598,6 +598,11 @@ export {
   type ElQrMatrix,
 } from './lib/qr-code/qr-code';
 export {
+  ElGallery,
+  elGalleryStep,
+  type ElGalleryItem,
+} from './lib/gallery/gallery';
+export {
   ElImageCompare,
   clampComparePosition,
   type ElImageCompareOrientation,

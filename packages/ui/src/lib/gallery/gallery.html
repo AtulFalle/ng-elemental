@@ -1,0 +1,120 @@
+<ul class="el-gallery__grid" [attr.aria-label]="label()">
+  @for (item of items(); track $index) {
+    <li class="el-gallery__cell">
+      <button
+        #thumb
+        type="button"
+        class="el-gallery__thumb"
+        aria-haspopup="dialog"
+        (click)="openAt($index)"
+      >
+        <el-image
+          class="el-gallery__thumb-image"
+          [src]="item.thumb || item.src"
+          [alt]="item.alt"
+          [ratio]="ratio()"
+        />
+      </button>
+    </li>
+  }
+</ul>
+
+@if (open()) {
+  <dialog
+    #panel
+    class="el-gallery__lightbox"
+    tabindex="-1"
+    [attr.aria-label]="label()"
+    (keydown)="onKeydown($event)"
+    (close)="onNativeClose()"
+  >
+    <div class="el-gallery__bar">
+      <p class="el-gallery__count">{{ position() }} of {{ count() }}</p>
+      <div class="el-gallery__tools">
+        @if (zoomable()) {
+          <el-button
+            variant="icon"
+            size="sm"
+            [iconStart]="zoomed() ? icons.zoomOut : icons.zoomIn"
+            ariaLabel="Zoom"
+            [ariaPressed]="zoomed()"
+            (click)="toggleZoom()"
+          />
+        }
+        <el-button
+          variant="icon"
+          size="sm"
+          [iconStart]="icons.close"
+          ariaLabel="Close"
+          autofocus
+          (click)="close()"
+        />
+      </div>
+    </div>
+
+    <div class="el-gallery__body">
+      <el-button
+        class="el-gallery__nav el-gallery__nav--previous"
+        variant="icon"
+        [iconStart]="icons.previous"
+        ariaLabel="Previous picture"
+        [disabled]="atStart() || count() < 2"
+        (click)="go(-1)"
+      />
+      <div
+        #stage
+        class="el-gallery__stage"
+        [class.el-gallery__stage--zoomed]="zoomed()"
+        (pointerdown)="onPointerDown($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerUp($event)"
+      >
+        @for (entry of shown(); track entry.key) {
+          <figure
+            class="el-gallery__figure"
+            [class.el-gallery__figure--back]="direction() < 0"
+          >
+            <img
+              class="el-gallery__image"
+              [class.el-gallery__image--zoomable]="zoomable()"
+              [src]="entry.item.src"
+              [alt]="entry.item.alt"
+              decoding="async"
+            />
+            @if (entry.item.caption) {
+              <figcaption class="el-gallery__caption">{{ entry.item.caption }}</figcaption>
+            }
+          </figure>
+        }
+      </div>
+      <el-button
+        class="el-gallery__nav el-gallery__nav--next"
+        variant="icon"
+        [iconStart]="icons.next"
+        ariaLabel="Next picture"
+        [disabled]="atEnd() || count() < 2"
+        (click)="go(1)"
+      />
+    </div>
+
+    @if (count() > 1) {
+      <ul class="el-gallery__strip" aria-label="Pictures">
+        @for (item of items(); track $index) {
+          <li class="el-gallery__strip-cell">
+            <button
+              #stripThumb
+              type="button"
+              class="el-gallery__strip-thumb"
+              [attr.aria-current]="$index === index() ? 'true' : null"
+              (click)="show($index)"
+            >
+              <img class="el-gallery__strip-image" [src]="item.thumb || item.src" [alt]="item.alt" />
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    <p class="el-gallery__sr-only" aria-live="polite">{{ announcement() }}</p>
+  </dialog>
+}
