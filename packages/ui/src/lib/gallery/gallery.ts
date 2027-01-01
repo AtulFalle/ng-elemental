@@ -316,6 +316,8 @@ export class ElGallery {
     if (!panel.open) {
       panel.showModal();
     }
+    // Focus starts on Close, not on the first button (Zoom).
+    panel.querySelector<HTMLElement>('.el-gallery__close button')?.focus();
   }
 
   private endSession(restoreFocus: boolean): void {

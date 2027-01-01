@@ -56,7 +56,7 @@ export const Default: Story = {
     await expect(box).toHaveAttribute('open');
     await expect(counter(box)).toBe('2 of 6');
     await expect(within(box).getByText('Sample picture 2: desert at sunset')).toBeVisible();
-    await expect(box.contains(document.activeElement)).toBe(true);
+    await expect(within(box).getByRole('button', { name: 'Close' })).toHaveFocus();
     await expect(within(box).getByRole('list', { name: 'Pictures' })).toBeVisible();
     const current = box.querySelector('.el-gallery__strip-thumb[aria-current="true"]');
     await expect(current?.querySelector('img')).toHaveAttribute('alt', 'Red rocks under an orange sky');

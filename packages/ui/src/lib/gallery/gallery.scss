@@ -88,6 +88,8 @@
     color: var(--el-color-on-surface-variant);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
+    // "1 of 6" keeps its order on right to left pages.
+    unicode-bidi: plaintext;
   }
 
   &__tools {
