@@ -1,11 +1,11 @@
 name: Publish Release
 
-# Stages @ng-elemental/cli and @ng-elemental/mcp on npm when a release PR
-# (release/vX.Y.Z) is merged. Publishing uses npm trusted publishing (GitHub
-# OIDC): no npm token is stored in the repository. The versions are staged
-# with `npm stage publish`, not published: a maintainer approves them on
-# npmjs.com with 2FA, then runs Finish Release to publish the GitHub Release
-# and list the new version in the MCP Registry.
+# Publishes @ng-elemental/cli and @ng-elemental/mcp to npm when a release PR
+# (release/vX.Y.Z) is merged, or when run by hand with a version. Publishing
+# uses npm trusted publishing (GitHub OIDC): no npm token is stored in the
+# repository. The same run then tags the release commit, publishes the GitHub
+# Release with the notes from CHANGELOG.md and lists the version in the MCP
+# Registry. Nothing else needs to be run.
 
 on:
   pull_request:
@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   publish:
-    name: Stage on npm
+    name: Publish to npm
     if: >
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.merged == true &&
@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 25
     # Must match the environment name in the trusted publisher settings of
     # both packages on npmjs.com. Add required reviewers to this environment
-    # in the repository settings for an approval before anything is staged.
+    # in the repository settings to approve each release in Actions first.
     environment: npm-publish
     steps:
       - name: Checkout
@@ -53,7 +53,7 @@ jobs:
           # placeholder NODE_AUTH_TOKEN, and npm sends that token instead of
           # using trusted publishing (E401). npm's default registry is npmjs.
 
-      # npm stage publish needs npm 11.15.0 or later; trusted publishing needs 11.5.1.
+      # Trusted publishing needs npm 11.5.1 or later.
       - name: Pin npm
         run: npm install -g npm@11.17.0
 
@@ -142,7 +142,8 @@ jobs:
       # short-lived publish token. --provenance links the package to this run.
       # On failure, npm_oidc_log prints what npm's debug log says about the
       # OIDC exchange (a rejected exchange means the trusted publisher
-      # settings on npmjs.com do not match this workflow).
+      # settings on npmjs.com do not match this workflow or do not allow
+      # `npm publish`).
       - name: Write npm_oidc_log helper
         run: |
           cat > "$RUNNER_TEMP/npm-oidc-log.sh" <<'SH'
@@ -154,27 +155,27 @@ jobs:
           SH
           echo "BASH_ENV=$RUNNER_TEMP/npm-oidc-log.sh" >> "$GITHUB_ENV"
 
-      - name: Stage @ng-elemental/cli
+      - name: Publish @ng-elemental/cli
         working-directory: dist/packages/cli
         run: |
           set -euo pipefail
           VERSION="${{ steps.meta.outputs.version }}"
           if npm view "@ng-elemental/cli@$VERSION" version >/dev/null 2>&1; then
-            echo "@ng-elemental/cli@$VERSION is already on npm. Nothing to stage."
+            echo "@ng-elemental/cli@$VERSION is already on npm. Skipping."
             exit 0
           fi
-          npm stage publish --access public --provenance || { npm_oidc_log; exit 1; }
+          npm publish --access public --provenance || { npm_oidc_log; exit 1; }
 
-      - name: Stage @ng-elemental/mcp
+      - name: Publish @ng-elemental/mcp
         working-directory: dist/packages/mcp
         run: |
           set -euo pipefail
           VERSION="${{ steps.meta.outputs.version }}"
           if npm view "@ng-elemental/mcp@$VERSION" version >/dev/null 2>&1; then
-            echo "@ng-elemental/mcp@$VERSION is already on npm. Nothing to stage."
+            echo "@ng-elemental/mcp@$VERSION is already on npm. Skipping."
             exit 0
           fi
-          npm stage publish --access public --provenance || { npm_oidc_log; exit 1; }
+          npm publish --access public --provenance || { npm_oidc_log; exit 1; }
 
       - name: Update release tag
         env:
@@ -195,7 +196,12 @@ jobs:
           set -euo pipefail
 
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "GitHub Release $TAG already exists."
+            if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "true" ]; then
+              gh release edit "$TAG" --draft=false --latest
+              echo "Published the draft GitHub Release $TAG."
+            else
+              echo "GitHub Release $TAG already exists."
+            fi
             exit 0
           fi
 
@@ -210,20 +216,16 @@ jobs:
             NOTES="Release ${TAG}"
           fi
 
-          # A draft until the staged versions are approved: Finish Release publishes it.
           gh release create "$TAG" \
             --title "$TAG" \
             --notes "$NOTES" \
             --verify-tag \
-            --draft
+            --latest
 
-      - name: Next steps
-        env:
-          VERSION: ${{ steps.meta.outputs.version }}
-        run: |
-          {
-            echo "## $VERSION is staged on npm"
-            echo
-            echo "1. Approve @ng-elemental/cli@$VERSION and @ng-elemental/mcp@$VERSION on npmjs.com (Staged Packages tab, 2FA), or run \`npm stage list\` and \`npm stage approve <stage-id>\`."
-            echo "2. Run **Finish Release** from the Actions tab with version \`$VERSION\`. It checks both versions are live, publishes the draft GitHub Release and lists the version in the MCP Registry."
-          } >> "$GITHUB_STEP_SUMMARY"
+  mcp-registry:
+    name: MCP Registry
+    needs: publish
+    uses: ./.github/workflows/publish-mcp-registry.yml
+    permissions:
+      contents: read
+      id-token: write
