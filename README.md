@@ -41,6 +41,7 @@ The CLI writes each component's TypeScript, HTML and SCSS into your project. The
 - [Component reference](#components)
 - [Packages](#packages)
 - [Contributing](#contributing)
+- [Releasing (maintainers)](#releasing-maintainers)
 
 ---
 
@@ -399,6 +400,22 @@ Contributions are welcome — bug reports, documentation improvements, new compo
 - [ROADMAP.md](ROADMAP.md) — what the project is working toward
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [GitHub Discussions](https://github.com/AtulFalle/ng-elemental/discussions) — questions, ideas, show & tell
+
+## Releasing (maintainers)
+
+Releases run through GitHub Actions. npm packages are staged by CI and go live only after a maintainer approves them on npmjs.com with two-factor authentication. No npm token is stored in the repository: CI uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+
+1. **Prepare Release**: run it from the Actions tab with the new version, such as `2.5.0`. It opens a `release/vX.Y.Z` pull request that bumps `@ng-elemental/cli` and `@ng-elemental/mcp` and writes the `## [X.Y.Z]` section of `CHANGELOG.md` from the commit titles since the last release (`feat` under Added, `fix` under Fixed).
+2. **Review and merge the release PR.** Merging runs **Publish Release**, which builds and tests both packages, stages them on npm with `npm stage publish`, tags the release commit and creates a draft GitHub Release.
+3. **Approve on npmjs.com**: in the **Staged Packages** tab, approve `@ng-elemental/cli` and `@ng-elemental/mcp` at the new version (one 2FA prompt), or run `npm stage list` and `npm stage approve <stage-id>`.
+4. **Finish Release**: run it from the Actions tab with the same version. It checks that both versions are live on npm, publishes the GitHub Release and lists the version in the MCP Registry.
+5. Check with `npm view @ng-elemental/cli version`.
+
+If a step fails, re-run it: Publish Release skips versions already on npm, and Finish Release can be run again.
+
+**One-time npm setup**, for each of the two packages on npmjs.com, under **Settings → Trusted publisher → GitHub Actions**: repository `AtulFalle/ng-elemental`, workflow file `publish-release.yml`, environment `npm-publish`, with `npm stage publish` allowed and `npm publish` not allowed. Under **Publishing access**, choose "Require two-factor authentication and disallow tokens".
+
+More detail, including how changelog entries are written, is in [CONTRIBUTING.md](CONTRIBUTING.md#releases-maintainers-only).
 
 ## Support NgElemental
 
