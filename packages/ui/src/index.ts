@@ -437,6 +437,7 @@ export {
   type ElChartAnnotation,
   type ElChartAnnotationEvent,
   type ElChartAxisLabelEvent,
+  type ElChartLabelEvent,
   type ElChartDrillEvent,
   type ElChartSelectable,
   type ElChartSelectionEvent,

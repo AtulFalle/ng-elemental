@@ -26,3 +26,32 @@
 :host(.el-chart--drillable) .el-chart__plot {
   cursor: pointer;
 }
+
+// Data labels as buttons (labelButtons): the text stays as it was drawn, the
+// button takes clicks and focus, and a hit area of at least 24 × 24 px.
+.el-chart__labels--buttons .el-chart__label-button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--el-radius-sm);
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+
+  // Grows the hit area to 24 px each way, centred on the text.
+  &::before {
+    position: absolute;
+    inset: min(0px, calc((100% - 24px) / 2));
+    content: '';
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+}

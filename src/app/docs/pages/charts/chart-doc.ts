@@ -237,6 +237,7 @@ export class ChartDocPage {
 
   /** What the last Edit or month label press asked for, for the line under the example. */
   protected readonly notesStatus = signal('');
+  protected readonly labelStatus = signal('');
 
   protected deleteNote(index: number): void {
     const note = this.invoiceNotes()[index];
@@ -343,6 +344,20 @@ notes = signal<ElChartAnnotation[]>([
     paid: euroFormat.format(row['paid'] as number),
     overdue: euroFormat.format(row['overdue'] as number),
   }));
+
+  protected readonly labelButtonsCode = `<el-chart
+  label="Invoices paid, January to June"
+  [data]="invoices"
+  [series]="[{ key: 'paid', label: 'Paid' }]"
+  xKey="month"
+  [valueFormat]="euro"
+  valueLabels="outside"
+  [valueLabelFormat]="euroShort"
+  labelButtons
+  (labelClick)="openInvoices($event.x)"
+/>
+
+// euroShort: compact euros, such as €5.1k, so the labels fit on a phone.`;
 
   protected readonly linkedCode = `<el-chart
   label="Invoices paid, January to June"
@@ -1284,6 +1299,13 @@ ui/charts/chart/chart-drill.scss`;
       default: 'false',
       description:
         'Makes the category labels of the x axis buttons that emit axisLabelClick, for filtering or sorting by a category. They are a group named by xLabel (or "Categories"), one tab stop after the plot, with ←, →, Home and End between them; each has a hit area at least 24 px tall. Labels left out for room are skipped. Vertical charts over categories only.',
+    },
+    {
+      name: 'labelButtons',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Makes the value labels of bars (valueLabels) and the point labels of lines and areas (pointLabels) buttons that emit labelClick. Each set is a group, one tab stop after the plot, with the arrow keys, Home and End between its labels; each label has a hit area of at least 24 × 24 px. Labels left out for room are not buttons.',
     },
     {
       name: 'drillable',
