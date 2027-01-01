@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import type { ElChartTooltipIndicator } from '@ng-elemental/ui/charts/core/chart-tooltip';
 import {
   ElChart,
+  type ElChartAnnotation,
   type ElChartDatum,
   type ElChartPointEvent,
   type ElChartReference,
@@ -10,6 +11,7 @@ import {
 } from '@ng-elemental/ui/charts/chart/chart';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElChartBrush } from '@ng-elemental/ui/charts/chart/chart-brush';
+import { ElChartDrill, type ElChartDrillLevel } from '@ng-elemental/ui/charts/chart/chart-drill';
 import { ElChartToolbar } from '@ng-elemental/ui/charts/core/chart-toolbar';
 import type { ElChartRange } from '@ng-elemental/ui/charts/core/scale';
 import {
@@ -48,6 +50,7 @@ const euroShortFormat = new Intl.NumberFormat('en-GB', {
     RouterLink,
     ElChart,
     ElChartBrush,
+    ElChartDrill,
     ElChartToolbar,
     ElButton,
     ElSegmentedButton,
@@ -146,6 +149,131 @@ export class ChartDocPage {
 />
 
 <!-- selected() is a list of keys, "paid:2" for March's paid bar -->`;
+
+  /** Sample revenue per city, by region, for the drill-down example. */
+  protected readonly regionCities: Readonly<Record<string, ElChartDatum[]>> = {
+    Nordics: [
+      { region: 'Stockholm', revenue: 17500 },
+      { region: 'Copenhagen', revenue: 13000 },
+      { region: 'Oslo', revenue: 11500 },
+    ],
+    DACH: [
+      { region: 'Berlin', revenue: 15000 },
+      { region: 'Vienna', revenue: 11000 },
+      { region: 'Zurich', revenue: 9000 },
+    ],
+    Benelux: [
+      { region: 'Amsterdam', revenue: 16000 },
+      { region: 'Brussels', revenue: 12000 },
+    ],
+    'United Kingdom and Ireland': [
+      { region: 'London', revenue: 14500 },
+      { region: 'Dublin', revenue: 7500 },
+    ],
+    'Southern Europe': [
+      { region: 'Madrid', revenue: 6000 },
+      { region: 'Milan', revenue: 5000 },
+      { region: 'Lisbon', revenue: 3000 },
+    ],
+  };
+
+  protected readonly drillPath = signal<readonly ElChartDrillLevel[]>([]);
+
+  /** The rows of the level on screen: regions at the top, a region's cities after a drill. */
+  protected readonly drillData = computed(() => {
+    const level = this.drillPath()[0];
+    return level ? (this.regionCities[level.label] ?? []) : this.regions;
+  });
+
+  protected readonly drillLabel = computed(() => {
+    const level = this.drillPath()[0];
+    return level ? `Revenue in ${level.label} by city, 2026` : 'Revenue per region, 2026';
+  });
+
+  protected readonly drillCode = `<el-chart-drill rootLabel="All regions" [(path)]="path">
+  <el-chart
+    [label]="path().length ? 'Revenue in ' + path()[0].label + ' by city' : 'Revenue per region'"
+    [data]="path().length ? cities[path()[0].label] : regions"
+    [series]="[{ key: 'revenue', label: 'Revenue' }]"
+    xKey="region"
+    [valueFormat]="euroShort"
+    [drillable]="path().length === 0"
+  />
+</el-chart-drill>
+
+<!-- path() is [] at the top and [{ label: 'DACH', index: 1 }] after a click on DACH -->`;
+
+  protected readonly drillProps: PropDefinition[] = [
+    { name: 'rootLabel', type: 'string', default: "'All'", description: 'Name of the top level, the first crumb.' },
+    { name: 'label', type: 'string', default: "'Chart level'", description: 'Names the breadcrumb for screen readers.' },
+    {
+      name: 'path',
+      type: 'readonly ElChartDrillLevel[] (model)',
+      default: '[]',
+      description:
+        'The opened categories, top first: { label, index }, where index is the row in the level above. A drillDown from the chart inside adds one; a crumb goes back. Works with [(path)]; set it to open a level from code.',
+    },
+  ];
+
+  /** Sample notes for the annotations example; Delete takes one out. */
+  protected readonly invoiceNotes = signal<readonly ElChartAnnotation[]>([
+    {
+      at: 'Mar',
+      series: 'paid',
+      title: 'Reminder emails',
+      text: 'Automatic payment reminders started on 3 March.',
+    },
+    { at: 'May', series: 'paid', title: 'Price change', text: 'Plans went up 10%.' },
+  ]);
+
+  /** What the last Edit or month label press asked for, for the line under the example. */
+  protected readonly notesStatus = signal('');
+
+  protected deleteNote(index: number): void {
+    const note = this.invoiceNotes()[index];
+    this.invoiceNotes.update((notes) => notes.filter((_, i) => i !== index));
+    this.notesStatus.set(note ? `Deleted "${note.title}".` : '');
+  }
+
+  protected readonly notesCode = `<el-chart
+  label="Paid and overdue invoices, January to June"
+  [data]="invoices"
+  [series]="paidAndOverdue"
+  xKey="month"
+  xLabel="Month"
+  [valueFormat]="euro"
+  [annotations]="notes()"
+  annotationsEditable
+  (annotationEdit)="openEditor($event.annotation)"
+  (annotationDelete)="deleteNote($event.index)"
+  axisLabelButtons
+  (axisLabelClick)="filterBy($event.x)"
+/>
+
+notes = signal<ElChartAnnotation[]>([
+  { at: 'Mar', series: 'paid', title: 'Reminder emails', text: 'Automatic payment reminders started on 3 March.' },
+  { at: 'May', series: 'paid', title: 'Price change', text: 'Plans went up 10%.' },
+]);`;
+
+  protected readonly overdueOnly: ElChartSeries[] = [{ key: 'overdue', label: 'Overdue' }];
+
+  protected readonly syncCode = `<el-chart
+  label="Invoices paid, January to June"
+  [data]="invoices"
+  [series]="[{ key: 'paid', label: 'Paid' }]"
+  xKey="month"
+  [valueFormat]="euro"
+  syncId="invoices"
+/>
+<el-chart
+  type="line"
+  label="Invoices overdue, January to June"
+  [data]="invoices"
+  [series]="[{ key: 'overdue', label: 'Overdue' }]"
+  xKey="month"
+  [valueFormat]="euro"
+  syncId="invoices"
+/>`;
 
   protected readonly legendCode = `<el-chart
   type="line"
@@ -303,6 +431,13 @@ export class ChartDocPage {
 <button type="button" (click)="chart.copyData()">Copy CSV</button>`;
 
   protected readonly methods: PropDefinition[] = [
+    {
+      name: 'focusRow(index?, announce?)',
+      type: 'void',
+      default: '',
+      description:
+        'Moves keyboard focus to the plot, on row index of data (0 by default), and announces that row unless announce is false. el-chart-drill calls it after a drill and on the way back.',
+    },
     {
       name: 'exportPng(options?)',
       type: 'Promise<Blob | null>',
@@ -825,7 +960,7 @@ export class ChartDocPage {
 
   protected readonly addCode = `npx @ng-elemental/cli add charts/chart`;
 
-  protected readonly manualDepsCode = `npx @ng-elemental/cli add theme`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add theme motion breadcrumb`;
 
   protected readonly manualFilesCode = `ui/charts/core/core.ts
 ui/charts/core/scale.ts
@@ -839,6 +974,7 @@ ui/charts/core/chart-table.ts
 ui/charts/core/chart-table.html
 ui/charts/core/chart-table.scss
 ui/charts/core/chart-export.ts
+ui/charts/core/chart-sync.ts
 ui/charts/core/chart-toolbar.ts
 ui/charts/core/chart-toolbar.html
 ui/charts/core/chart-toolbar.scss
@@ -851,7 +987,10 @@ ui/charts/chart/chart-selection.scss
 ui/charts/chart/chart-handles.scss
 ui/charts/chart/chart-brush.ts
 ui/charts/chart/chart-brush.html
-ui/charts/chart/chart-brush.scss`;
+ui/charts/chart/chart-brush.scss
+ui/charts/chart/chart-drill.ts
+ui/charts/chart/chart-drill.html
+ui/charts/chart/chart-drill.scss`;
 
   protected readonly importSnippet = `import { ElChart, type ElChartDatum } from './ui/charts/chart/chart';`;
 
@@ -1055,6 +1194,41 @@ ui/charts/chart/chart-brush.scss`;
       default: '[]',
       description:
         'Keys of the selected points: the series key and the row\'s index in data, joined by a colon, e.g. "paid:2". Works with [(selected)]; set it to select from code.',
+    },
+    {
+      name: 'syncId',
+      type: 'string',
+      default: "''",
+      description:
+        'Links the chart to the others with the same id: moving the crosshair with the pointer or the arrow keys, or zooming, moves them too, matched by their xKey value. Only the chart with keyboard focus announces its values. ElChartSync (in charts/core) holds the groups; inject it to point a group at a row from code with highlight(id, key).',
+    },
+    {
+      name: 'annotations',
+      type: 'ElChartAnnotation[]',
+      default: '[]',
+      description:
+        'Notes pinned to points: { at, series?, title, text? }. at is the category, or the date on a time axis; the pin sits on that row\'s value of series (or the first shown series with a value), else at the top of the plot. Each note is a numbered 24 px pin, a button named "Note 1: title, at" that opens the note; Escape closes it. The notes are also a table in the table view and a sentence in the description. Vertical charts only.',
+    },
+    {
+      name: 'annotationsEditable',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Shows Edit and Delete on an open note. The chart only emits annotationEdit and annotationDelete; change annotations to apply them.',
+    },
+    {
+      name: 'axisLabelButtons',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Makes the category labels of the x axis buttons that emit axisLabelClick, for filtering or sorting by a category. They are a group named by xLabel (or "Categories"), one tab stop after the plot, with ←, →, Home and End between them; each has a hit area at least 24 px tall. Labels left out for room are skipped. Vertical charts over categories only.',
+    },
+    {
+      name: 'drillable',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'A click or Enter on a category emits drillDown with the row, and the cursor turns into a pointer. With selectable on, Ctrl, ⌘ or Shift with a click still selects; a plain click opens. Put the chart in el-chart-drill for the breadcrumb and the focus moves, or handle drillDown yourself.',
     },
     {
       name: 'legendPosition',

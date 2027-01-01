@@ -1,0 +1,57 @@
+<button
+  #trigger
+  type="button"
+  class="el-date-time-picker__trigger"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="open() ? panelId : null"
+  [attr.id]="controlId()"
+  [attr.aria-label]="ariaLabel() ? ariaLabel() + ', ' + label() : null"
+  [attr.aria-labelledby]="labelledBy()"
+  [attr.aria-describedby]="describedBy()"
+  [attr.aria-errormessage]="showError() ? errorMessageId() : null"
+  [attr.aria-invalid]="showError() ? true : null"
+  [disabled]="disabled()"
+  (click)="toggle()"
+  (keydown)="onTriggerKeydown($event)"
+>
+  <span
+    [id]="valueId"
+    class="el-date-time-picker__value"
+    [class.el-date-time-picker__value--placeholder]="!value()"
+  >
+    {{ label() }}
+  </span>
+  <el-icon class="el-date-time-picker__icon" [icon]="calendarIcon" size="sm" />
+</button>
+
+@if (open()) {
+  <div
+    class="el-date-time-picker__panel"
+    role="dialog"
+    [id]="panelId"
+    [attr.aria-label]="ariaLabel() || (field?.labelId() ? null : placeholder())"
+    [attr.aria-labelledby]="ariaLabel() ? null : (field?.labelId() ?? null)"
+    (keydown)="onPanelKeydown($event)"
+  >
+    <el-calendar
+      class="el-date-time-picker__calendar"
+      [selected]="day() ?? value() ?? null"
+      [(month)]="viewMonth"
+      [min]="minDay()"
+      [max]="maxDay()"
+      [locale]="activeLocale()"
+      (daySelected)="onDaySelected($event)"
+    />
+    <el-time-list
+      class="el-date-time-picker__times"
+      focusable
+      [listId]="listId"
+      [options]="options()"
+      [selected]="selectedSeconds()"
+      [(active)]="activeIndex"
+      ariaLabel="Times"
+      (picked)="onTimePicked($event)"
+    />
+  </div>
+}

@@ -21,3 +21,8 @@
     stroke: Highlight;
   }
 }
+
+// A drillable chart: every category opens on click.
+:host(.el-chart--drillable) .el-chart__plot {
+  cursor: pointer;
+}

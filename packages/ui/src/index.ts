@@ -207,6 +207,44 @@ export {
   type ElDateRange,
 } from './lib/datepicker/date-range-picker';
 export {
+  ElItem,
+  ElItemGroup,
+  ElItemMedia,
+  ElItemTitle,
+  ElItemDescription,
+  ElItemActions,
+  EL_ITEM_GROUP,
+  type ElItemVariant,
+  type ElItemSize,
+  type ElItemMediaKind,
+} from './lib/item/item';
+export {
+  ElNavigationMenu,
+  ElNavigationMenuItem,
+  ElNavigationMenuGroup,
+  ElNavigationMenuLink,
+  ElNavigationMenuDescription,
+  EL_NAVIGATION_MENU,
+  EL_NAVIGATION_MENU_DELAYS,
+  type ElNavigationMenuContext,
+} from './lib/navigation-menu/navigation-menu';
+export {
+  ElTimePicker,
+  ElTimeList,
+  buildTimeOptions,
+  formatTimeText,
+  localeHourCycle,
+  parseTimeValue,
+  readTypedTime,
+  toTimeValue,
+  type ElTimeHourCycle,
+  type ElTimeOption,
+  type ElTimeSegment,
+  type ElTimePickerSize,
+  type ElTimePickerError,
+} from './lib/time-picker/time-picker';
+export { ElDateTimePicker } from './lib/time-picker/date-time-picker';
+export {
   ElSegmentedButton,
   ElSegmentedButtonItem,
   type ElSegmentedButtonSize,
@@ -283,6 +321,20 @@ export {
   type ElMarkdownListItem,
   type ElMarkdownParseOptions,
 } from './lib/markdown/markdown';
+export {
+  ElRichText,
+  docToHtml,
+  docToMarkdown,
+  htmlToDoc,
+  markdownToDoc,
+  type ElRichTextBlock,
+  type ElRichTextBlockType,
+  type ElRichTextCommand,
+  type ElRichTextDoc,
+  type ElRichTextError,
+  type ElRichTextFormat,
+  type ElRichTextRun,
+} from './lib/rich-text/rich-text';
 export { ElReasoning, elReasoningDoneLabel } from './lib/reasoning/reasoning';
 export {
   ElCitation,
@@ -319,6 +371,10 @@ export {
   type ElChartReferenceMarker,
   type ElChartSeries,
   type ElChartLegendPosition,
+  type ElChartAnnotation,
+  type ElChartAnnotationEvent,
+  type ElChartAxisLabelEvent,
+  type ElChartDrillEvent,
   type ElChartSelectable,
   type ElChartSelectionEvent,
   type ElChartStacked,
@@ -328,6 +384,7 @@ export {
   type ElChartYScale,
 } from './lib/charts/chart/chart';
 export { ElChartBrush } from './lib/charts/chart/chart-brush';
+export { ElChartDrill, type ElChartDrillLevel } from './lib/charts/chart/chart-drill';
 export {
   ElChartLegend,
   type ElChartLegendItem,
@@ -352,6 +409,7 @@ export {
   type ElChartExportOptions,
 } from './lib/charts/core/chart-export';
 export { ElChartToolbar, type ElChartExportable } from './lib/charts/core/chart-toolbar';
+export { ElChartSync, type ElChartSyncState } from './lib/charts/core/chart-sync';
 export {
   ElSparkline,
   type ElSparklineFormat,
@@ -445,6 +503,11 @@ export {
   type ElImageRadius,
   type ElImageStatus,
 } from './lib/image/image';
+export {
+  ElImageCompare,
+  clampComparePosition,
+  type ElImageCompareOrientation,
+} from './lib/image-compare/image-compare';
 export {
   ElScrollArea,
   type ElScrollAreaOrientation,
@@ -545,6 +608,12 @@ export {
   type ElSortableTransfer,
 } from './lib/sortable-list/sortable-list';
 export {
+  ElTransfer,
+  filterTransferItems,
+  type ElTransferItem,
+  type ElTransferSide,
+} from './lib/transfer/transfer';
+export {
   ElKanban,
   ElKanbanCard,
   type ElKanbanCardContext,
@@ -636,6 +705,13 @@ export {
   type ElSkeletonVariant,
 } from './lib/skeleton/skeleton';
 export { ElBreadcrumb, ElBreadcrumbItem } from './lib/breadcrumb/breadcrumb';
+export {
+  ElAnchor,
+  anchorCurrent,
+  anchorItemsFromHeadings,
+  anchorSlug,
+  type ElAnchorItem,
+} from './lib/anchor/anchor';
 export {
   ElNav,
   ElNavItem,
@@ -929,6 +1005,15 @@ export {
   type ElDashboardInvoiceStatus,
   type ElDashboardStat,
 } from './lib/block/dashboard/dashboard';
+export {
+  ElAnalyticsOverviewBlock,
+  type ElAnalyticsOverviewRange,
+  type ElAnalyticsOverviewStat,
+} from './lib/block/analytics-overview/analytics-overview';
+export {
+  ElReportChartCardBlock,
+  type ElReportChartPeriod,
+} from './lib/block/report-chart-card/report-chart-card';
 export {
   ElSidebarShellBlock,
   type ElShellLink,
