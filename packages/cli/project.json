@@ -540,6 +540,16 @@
             "output": "registry/image"
           },
           {
+            "glob": "qr-code.{ts,html,scss}",
+            "input": "packages/ui/src/lib/qr-code",
+            "output": "registry/qr-code"
+          },
+          {
+            "glob": "qr-encode.ts",
+            "input": "packages/ui/src/lib/qr-code",
+            "output": "registry/qr-code"
+          },
+          {
             "glob": "image-compare.{ts,html,scss}",
             "input": "packages/ui/src/lib/image-compare",
             "output": "registry/image-compare"

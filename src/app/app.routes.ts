@@ -761,6 +761,11 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./docs/pages/kbd-doc').then((m) => m.KbdDocPage),
       },
       {
+        path: 'components/qr-code',
+        loadComponent: () =>
+          import('./docs/pages/qr-code-doc').then((m) => m.QrCodeDocPage),
+      },
+      {
         path: 'components/menu',
         loadComponent: () =>
           import('./docs/pages/menu-doc').then((m) => m.MenuDocPage),

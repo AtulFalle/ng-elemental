@@ -118,6 +118,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Key-Value', path: '/docs/components/key-value', group: 'Data display' },
   { label: 'List', path: '/docs/components/list', group: 'Data display' },
   { label: 'Markdown', path: '/docs/components/markdown', group: 'Data display' },
+  { label: 'QR Code', path: '/docs/components/qr-code', group: 'Data display' },
   { label: 'Reasoning', path: '/docs/components/reasoning', group: 'Data display' },
   { label: 'Sources', path: '/docs/components/sources', group: 'Data display' },
   { label: 'Sortable List', path: '/docs/components/sortable-list', group: 'Data display' },

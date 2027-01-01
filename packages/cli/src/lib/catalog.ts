@@ -1030,6 +1030,22 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'qr-code',
+    kind: 'component',
+    title: 'QR Code',
+    description:
+      'A QR code drawn as one SVG path from a string, with an optional image in the middle. The encoder is included and has no dependencies: byte mode (UTF-8), versions 1 to 40 chosen by length, error correction L, M, Q or H (H by default when there is an image), Reed-Solomon and mask scoring. Dark modules use a colour role on a light tile, also in dark mode unless tone is theme. The SVG has role="img" and is named after the encoded text or a label.',
+    keywords: ['qr', 'qr code', 'barcode', '2d code', 'scan', 'share link', 'wifi', 'ticket', 'svg'],
+    selectors: ['el-qr-code'],
+    classNames: ['ElQrCode'],
+    usage: `<el-qr-code value="https://example.com/tickets/2049" />
+<el-qr-code [value]="shareUrl()" [size]="200" image="/logo.svg" label="Scan to open this page on your phone" />`,
+    registryDependencies: [],
+    npmDependencies: [],
+    docsPath: '/components/qr-code',
+    category: 'components',
+  },
+  {
     name: 'image-compare',
     kind: 'component',
     title: 'Image Compare',

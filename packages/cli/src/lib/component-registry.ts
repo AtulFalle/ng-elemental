@@ -397,6 +397,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['image'],
   },
   {
+    name: 'qr-code',
+    assetGlobs: ['qr-code.{ts,html,scss}', 'qr-encode.ts'],
+    requiredBasenames: ['qr-code', 'qr-encode'],
+  },
+  {
     name: 'image-compare',
     assetGlobs: ['image-compare.{ts,html,scss}'],
     requiredBasenames: ['image-compare'],
