@@ -276,8 +276,24 @@ export const COMPONENT_REGISTRY = [
   },
   {
     name: 'rich-text',
-    assetGlobs: ['rich-text.{ts,html,scss}', 'rich-text-model.ts'],
-    requiredBasenames: ['rich-text', 'rich-text-model'],
+    assetGlobs: [
+      'rich-text.{ts,html,scss}',
+      'rich-text-model.ts',
+      'rich-text-edit.ts',
+      'rich-text-output.ts',
+      'rich-text-input.ts',
+      'rich-text-html.ts',
+      'rich-text-dom.ts',
+    ],
+    requiredBasenames: [
+      'rich-text',
+      'rich-text-model',
+      'rich-text-edit',
+      'rich-text-output',
+      'rich-text-input',
+      'rich-text-html',
+      'rich-text-dom',
+    ],
   },
   {
     name: 'reasoning',

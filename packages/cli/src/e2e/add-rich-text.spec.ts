@@ -15,11 +15,15 @@ describe('add rich-text e2e', () => {
       expect(ts).toContain('export class ElRichText');
       expect(ts).toContain("from '../markdown/markdown-parse'");
 
-      const model = await readFile(
-        componentUiPath(tmp, 'rich-text', 'rich-text-model.ts'),
+      const output = await readFile(
+        componentUiPath(tmp, 'rich-text', 'rich-text-output.ts'),
         'utf8',
       );
-      expect(model).toContain('export function docToHtml');
+      expect(output).toContain('export function docToHtml');
+      for (const piece of ['model', 'edit', 'input', 'html', 'dom']) {
+        expect(existsSync(componentUiPath(tmp, 'rich-text', `rich-text-${piece}.ts`))).toBe(true);
+        expect(ts).toContain(`from './rich-text-${piece}'`);
+      }
 
       const html = await readFile(
         componentUiPath(tmp, 'rich-text', 'rich-text.html'),

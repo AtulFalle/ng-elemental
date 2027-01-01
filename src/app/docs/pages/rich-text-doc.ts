@@ -92,7 +92,12 @@ notes = signal('<p>Version 4.2 is out.</p><ul><li>…</li></ul>');`;
   protected readonly manualFilesCode = `ui/rich-text/rich-text.ts
 ui/rich-text/rich-text.html
 ui/rich-text/rich-text.scss
-ui/rich-text/rich-text-model.ts`;
+ui/rich-text/rich-text-model.ts
+ui/rich-text/rich-text-edit.ts
+ui/rich-text/rich-text-output.ts
+ui/rich-text/rich-text-input.ts
+ui/rich-text/rich-text-html.ts
+ui/rich-text/rich-text-dom.ts`;
   protected readonly importSnippet = `import { ElRichText } from './ui/rich-text/rich-text';`;
 
   protected readonly usageCode = `<el-rich-text [(value)]="html" ariaLabel="Description" />`;

@@ -29,33 +29,30 @@ import {
 } from '../icon/icons';
 import { safeMarkdownUrl } from '../markdown/markdown-parse';
 import {
-  activeBlockType,
-  activeMarks,
   caret,
-  clearMarks,
-  docToHtml,
-  docToMarkdown,
-  domToDoc,
-  domToPosition,
   emptyDoc,
-  htmlToDoc,
-  insertFragment,
-  insertText,
   isCollapsed,
   isDocEmpty,
-  linkExtent,
-  markdownToDoc,
-  positionToDom,
-  renderDoc,
-  setLink,
-  splitBlock,
-  textToDoc,
-  toggleBlockType,
-  toggleMark,
   type ElRichTextDoc,
   type ElRichTextMarks,
   type ElRichTextSelection,
 } from './rich-text-model';
+import {
+  activeBlockType,
+  activeMarks,
+  clearMarks,
+  insertFragment,
+  insertText,
+  linkExtent,
+  setLink,
+  splitBlock,
+  toggleBlockType,
+  toggleMark,
+} from './rich-text-edit';
+import { docToHtml, docToMarkdown } from './rich-text-output';
+import { domToDoc, markdownToDoc } from './rich-text-input';
+import { htmlToDoc, textToDoc } from './rich-text-html';
+import { domToPosition, positionToDom, renderDoc } from './rich-text-dom';
 
 export type ElRichTextFormat = 'html' | 'markdown';
 
@@ -69,15 +66,14 @@ export type ElRichTextCommand =
   'bold' | 'italic' | 'bullet' | 'ordered' | 'link' | 'clear' | 'undo' | 'redo';
 
 export {
-  docToHtml,
-  docToMarkdown,
-  htmlToDoc,
-  markdownToDoc,
   type ElRichTextBlock,
   type ElRichTextBlockType,
   type ElRichTextDoc,
   type ElRichTextRun,
 } from './rich-text-model';
+export { docToHtml, docToMarkdown } from './rich-text-output';
+export { markdownToDoc } from './rich-text-input';
+export { htmlToDoc } from './rich-text-html';
 
 interface ElRichTextTool {
   readonly id: ElRichTextCommand;

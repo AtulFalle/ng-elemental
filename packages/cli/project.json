@@ -390,6 +390,31 @@
             "output": "registry/rich-text"
           },
           {
+            "glob": "rich-text-edit.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-output.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-input.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-html.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-dom.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
             "glob": "reasoning.{ts,html,scss}",
             "input": "packages/ui/src/lib/reasoning",
             "output": "registry/reasoning"
