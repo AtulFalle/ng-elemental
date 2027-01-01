@@ -80,20 +80,71 @@
   </div>
   }
 </div>
-@if (legendToggle() && legend() && legendRows().length) {
+@if (listedRows().length) {
 <ul
   class="el-donut-chart__legend"
-  [class.el-donut-chart__legend--hidden]="!legend()"
+  [class.el-donut-chart__legend--hidden]="legendHidden()"
   [attr.aria-label]="label()"
 >
-  @for (row of legendRows(); track row.label) {
+  @for (row of firstRows(); track row.label; let i = $index) {
+  <ng-container [ngTemplateOutlet]="rowTpl" [ngTemplateOutletContext]="{ $implicit: row, index: i }" />
+  } @if (moreRows().length) {
+  <li class="el-donut-chart__item el-donut-chart__item--more">
+    <div
+      class="el-donut-chart__more-group"
+      role="group"
+      [attr.aria-label]="label() + ', more'"
+      (keydown)="onMoreKeydown($event)"
+      (focusout)="onMoreFocusOut($event)"
+    >
+    <button
+      #moreButton
+      type="button"
+      class="el-donut-chart__more"
+      [attr.aria-expanded]="moreOpen()"
+      [attr.aria-controls]="moreId"
+      (click)="toggleMore()"
+    >
+      + {{ moreRows().length }} more
+      @if (moreOff()) {
+      <span class="el-donut-chart__more-off">({{ moreOff() }} off)</span>
+      }
+    </button>
+    <ul
+      class="el-donut-chart__panel"
+      [id]="moreId"
+      [class.el-donut-chart__panel--open]="moreOpen() && !legendHidden()"
+      [attr.hidden]="!moreOpen() && toggleable() ? '' : null"
+    >
+      @for (row of moreRows(); track row.label; let i = $index) {
+      <ng-container
+        [ngTemplateOutlet]="rowTpl"
+        [ngTemplateOutletContext]="{ $implicit: row, index: firstRows().length + i }"
+      />
+      }
+    </ul>
+    </div>
+  </li>
+  } @if (toggleable() && anyHidden()) {
+  <li class="el-donut-chart__item el-donut-chart__item--action">
+    <button type="button" class="el-donut-chart__show-all" (click)="showAllSlices($event)">
+      Show all
+    </button>
+  </li>
+  }
+</ul>
+}
+
+<ng-template #rowTpl let-row let-i="index">
   <li
     class="el-donut-chart__item"
     [class.el-donut-chart__item--active]="row.drawn >= 0 && row.drawn === activeIndex()"
     [class.el-donut-chart__item--hidden]="row.hidden"
+    [class.el-donut-chart__item--custom]="!!legendTemplate()"
     (pointerenter)="onRowEnter(row)"
     (pointerleave)="onLeave()"
   >
+    @if (toggleable()) {
     <button
       type="button"
       class="el-donut-chart__toggle"
@@ -104,51 +155,33 @@
       (focus)="onRowEnter(row)"
       (blur)="onLeave()"
     >
-      <span
-        class="el-donut-chart__marker"
-        [class.el-donut-chart__marker--off]="row.hidden"
-        [style.background]="row.hidden ? null : row.color"
-        [style.border-color]="row.color"
-        aria-hidden="true"
-      ></span>
-      <span class="el-donut-chart__name">{{ row.label }}</span>
-      <span class="el-donut-chart__value">{{ row.valueText }}</span>
-      <span class="el-donut-chart__percent">{{ row.hidden ? 'Off' : row.percentText }}</span>
+      <ng-container [ngTemplateOutlet]="contentTpl" [ngTemplateOutletContext]="{ $implicit: row, index: i }" />
     </button>
+    } @else {
+    <ng-container [ngTemplateOutlet]="contentTpl" [ngTemplateOutletContext]="{ $implicit: row, index: i }" />
+    }
   </li>
-  } @if (anyHidden()) {
-  <li class="el-donut-chart__item el-donut-chart__item--action">
-    <button type="button" class="el-donut-chart__show-all" (click)="showAllSlices($event)">
-      Show all
-    </button>
-  </li>
+</ng-template>
+
+<ng-template #contentTpl let-row let-i="index">
+  @if (legendTemplate(); as custom) {
+  <span class="el-donut-chart__custom">
+    <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="itemContext(row, i)" />
+  </span>
+  } @else {
+  <span
+    class="el-donut-chart__marker"
+    [class.el-donut-chart__marker--off]="row.hidden"
+    [style.background]="row.hidden ? null : row.color"
+    [style.border-color]="row.color"
+    aria-hidden="true"
+  ></span>
+  <span class="el-donut-chart__name">{{ row.label }}</span>
+  <span class="el-donut-chart__value">{{ row.valueText }}</span>
+  <span class="el-donut-chart__percent">{{ row.hidden ? 'Off' : row.percentText }}</span>
   }
-</ul>
-} @else if (slices().length) {
-<ul
-  class="el-donut-chart__legend"
-  [class.el-donut-chart__legend--hidden]="!legend()"
-  [attr.aria-label]="label()"
->
-  @for (slice of slices(); track slice.label; let i = $index) {
-  <li
-    class="el-donut-chart__item"
-    [class.el-donut-chart__item--active]="i === activeIndex()"
-    (pointerenter)="onSliceEnter(i)"
-    (pointerleave)="onLeave()"
-  >
-    <span
-      class="el-donut-chart__marker"
-      [style.background]="slice.color"
-      aria-hidden="true"
-    ></span>
-    <span class="el-donut-chart__name">{{ slice.label }}</span>
-    <span class="el-donut-chart__value">{{ slice.valueText }}</span>
-    <span class="el-donut-chart__percent">{{ slice.percentText }}</span>
-  </li>
-  }
-</ul>
-} @if (slices().length) {
+</ng-template>
+@if (slices().length) {
 <span class="el-donut-chart__sr-only" [id]="hintId"
   >Arrow keys move between slices.</span
 >
