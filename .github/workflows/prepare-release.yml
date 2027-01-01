@@ -71,17 +71,6 @@ jobs:
             fi
           done
 
-          UNRELEASED="$(awk '
-            /^## \[Unreleased\]/ { capture = 1; next }
-            /^## \[/ && capture { exit }
-            capture { print }
-          ' CHANGELOG.md | sed '/^[[:space:]]*$/d')"
-
-          if [ -z "$UNRELEASED" ]; then
-            echo "[Unreleased] is empty in CHANGELOG.md"
-            exit 1
-          fi
-
           if gh pr list --state open --head "release/v$VERSION" --json number --jq '.[0].number' | grep -q .; then
             echo "Release PR for v$VERSION already exists"
             exit 1

@@ -22,6 +22,6 @@ Path-based `area:*` labels are applied automatically.
 
 ## Checklist
 
-- [ ] User-visible changes are noted in `CHANGELOG.md` under `[Unreleased]` (no version bump needed in contributor PRs)
+- [ ] The PR title is a conventional commit (`feat(scope): …`, `fix(scope): …`): the changelog is built from it. No `CHANGELOG.md` edit or version bump
 - [ ] Component API changes are reflected in `README.md` when applicable
 - [ ] I have read the [Contributing Guide](../CONTRIBUTING.md)
