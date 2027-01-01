@@ -1111,6 +1111,45 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'tree-select',
+    kind: 'component',
+    title: 'Tree Select',
+    description: 'Select whose options are a tree: search that opens the path to each match, single or multiple choice with cascading checkboxes and chips, and children loaded on demand.',
+    keywords: ['tree select', 'tree', 'select', 'hierarchy', 'cascading', 'nested options', 'multi-select', 'form'],
+    selectors: ['el-tree-select'],
+    classNames: ['ElTreeSelect'],
+    usage: `<el-tree-select
+  [nodes]="regions"
+  [(value)]="picked"
+  multiple
+  ariaLabel="Regions"
+  placeholder="Choose regions"
+/>`,
+    registryDependencies: ['tree', 'chip', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/tree-select',
+    category: 'components',
+  },
+  {
+    name: 'cascader',
+    kind: 'component',
+    title: 'Cascader',
+    description: 'Pick a path through nested options, such as country, region and city: columns that open as you pick, search that lists full paths, single or multiple picks, children loaded on demand, and one list with a Back button when narrow.',
+    keywords: ['cascader', 'cascade', 'nested select', 'path', 'columns', 'hierarchy', 'multi-select', 'form'],
+    selectors: ['el-cascader'],
+    classNames: ['ElCascader'],
+    usage: `<el-cascader
+  [options]="areas"
+  [(value)]="area"
+  ariaLabel="Delivery area"
+  placeholder="Choose an area"
+/>`,
+    registryDependencies: ['chip', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/cascader',
+    category: 'components',
+  },
+  {
     name: 'sortable-list',
     kind: 'component',
     title: 'Sortable List',
@@ -1960,6 +1999,21 @@ this.drawer.open(WorkspaceDrawer, { title: 'Navigation', side: 'left' });`,
     registryDependencies: ['calendar', 'icon', 'input', 'segmented-button'],
     npmDependencies: ['@angular/forms'],
     docsPath: '/components/datepicker',
+    category: 'components',
+  },
+  {
+    name: 'color-picker',
+    kind: 'component',
+    title: 'Color Picker',
+    description:
+      'Pick a colour from swatches or a saturation and brightness area, with a hue slider, an optional alpha slider, hex and RGB fields and an eyedropper where the browser has one. el-color-picker opens the controls from a button that shows the swatch and value; el-color-area puts them on the page. value is a model() in hex, rgb() or oklch() (format). The area is a 2D slider: arrow keys move 1%, Shift+arrow 10%, and it announces "Saturation 84%, brightness 92%". Works with signal, reactive and template-driven forms.',
+    keywords: ['color picker', 'colour picker', 'color', 'colour', 'hex', 'rgb', 'oklch', 'swatch', 'eyedropper', 'hue', 'palette'],
+    selectors: ['el-color-picker', 'el-color-area'],
+    classNames: ['ElColorPicker', 'ElColorArea'],
+    usage: '<el-color-picker ariaLabel="Brand colour" [swatches]="swatches" [(value)]="brand" />',
+    registryDependencies: ['field', 'icon'],
+    npmDependencies: [],
+    docsPath: '/components/color-picker',
     category: 'components',
   },
   {
