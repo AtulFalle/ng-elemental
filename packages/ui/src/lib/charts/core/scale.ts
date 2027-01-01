@@ -553,7 +553,12 @@ export function nearestIndex(sorted: readonly number[], position: number): numbe
     : lo;
 }
 
-/** A date, a timestamp in milliseconds or a date string, as a timestamp. NaN if it is none of these. */
+/**
+ * A date, a timestamp in milliseconds or a date string, as a timestamp. NaN
+ * if it is none of these. A date-only string (`YYYY-MM-DD`) is read as local
+ * midnight, so it lands on that calendar day in every time zone; strings
+ * with a time keep their usual `Date.parse` meaning.
+ */
 export function toTime(value: unknown): number {
   if (value instanceof Date) {
     return value.getTime();
@@ -562,6 +567,18 @@ export function toTime(value: unknown): number {
     return value;
   }
   if (typeof value === 'string' && value !== '') {
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (dateOnly) {
+      const year = Number(dateOnly[1]);
+      const month = Number(dateOnly[2]);
+      const day = Number(dateOnly[3]);
+      const date = new Date(year, month - 1, day);
+      const valid =
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day;
+      return valid ? date.getTime() : NaN;
+    }
     return Date.parse(value);
   }
   return NaN;

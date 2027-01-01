@@ -1,0 +1,330 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Time Picker</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      A time on its own, or a date and a time together. Type it, step the hour
+      or minute with the arrow keys, or pick it from a list. The value is
+      <code>HH:mm</code> text, the format of <code>&lt;input type="time"&gt;</code>,
+      or <code>null</code>. For a day without a time, use
+      <a routerLink="/docs/components/datepicker">Date Picker</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-page__narrow docs-stack docs-time-picker-demo">
+      <el-field
+        label="Pickup time"
+        description="Every 30 minutes, 08:00 to 18:00."
+      >
+        <el-time-picker
+          hourCycle="24"
+          min="08:00"
+          max="18:00"
+          [(value)]="pickup"
+        />
+      </el-field>
+      <p class="docs-page__section-lead" aria-live="polite">
+        Value: <code>{{ pickup() ?? 'null' }}</code>
+      </p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            Adds <code>calendar</code>, <code>field</code> and
+            <code>icon</code> too, which it imports.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>
+                Copy these files into your project, next to the
+                <code>calendar</code>, <code>field</code> and
+                <code>icon</code> folders.
+              </p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the imports at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Bind a <code>string | null</code> signal to <code>value</code>. Give it a
+      name with <code>el-field</code> or <code>ariaLabel</code>. The field
+      reads <code>14:30</code>, <code>14.30</code>, <code>1430</code>,
+      <code>930</code>, <code>2:30 pm</code> and <code>2pm</code>, and shows
+      the time in one format when it loses focus.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="12-or-24-hour">12 or 24 hours</h2>
+    <p class="docs-page__section-lead">
+      <code>hourCycle</code> is <code>12</code> or <code>24</code>. Leave it
+      out and the locale decides: <code>en-US</code> shows 02:30 PM,
+      <code>de-DE</code> and <code>en-GB</code> show 14:30. The value is
+      <code>14:30</code> in both. On a 12-hour clock, the arrow keys on AM or
+      PM move the time by 12 hours.
+    </p>
+    <app-docs-example [code]="cycleCode">
+      <div class="docs-page__narrow docs-stack">
+        <el-field label="Start">
+          <el-time-picker hourCycle="12" [(value)]="start" />
+        </el-field>
+        <el-field label="Beginn">
+          <el-time-picker locale="de-DE" [(value)]="start" />
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="min-max-and-step">Min, max and step</h2>
+    <p class="docs-page__section-lead">
+      <code>step</code> sets the minutes between the times in the list.
+      Times outside <code>min</code> and <code>max</code> stay in the list but
+      are disabled. Type 19:00 and press Enter: the field shows the error and
+      the value keeps the last time that fitted.
+    </p>
+    <app-docs-example [code]="rangeCode">
+      <div class="docs-page__narrow docs-time-picker-demo">
+        <el-field label="End" description="Shop hours are 08:00 to 18:00.">
+          <el-time-picker
+            hourCycle="24"
+            [step]="15"
+            min="08:00"
+            max="18:00"
+            [(value)]="end"
+          />
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="seconds">Seconds</h2>
+    <p class="docs-page__section-lead">
+      With <code>seconds</code> the field shows <code>HH:mm:ss</code> and the
+      value keeps the seconds.
+    </p>
+    <app-docs-example [code]="secondsCode">
+      <div class="docs-page__narrow">
+        <el-field label="Lap time">
+          <el-time-picker hourCycle="24" seconds [step]="1" [(value)]="lap" />
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="date-and-time">Date and time</h2>
+    <p class="docs-page__section-lead">
+      <code>el-date-time-picker</code> puts the
+      <a routerLink="/docs/components/calendar">Calendar</a> and the list of
+      times in one panel. Pick a day, then a time; the value is a
+      <code>Date</code> in local time. <code>min</code> and <code>max</code>
+      disable the days outside, and the times outside on their own day.
+    </p>
+    <app-docs-example [code]="dateTimeCode">
+      <div class="docs-page__narrow docs-time-picker-demo docs-time-picker-demo--tall">
+        <el-field label="Delivery">
+          <el-date-time-picker
+            hourCycle="24"
+            locale="en-GB"
+            [min]="deliveryMin"
+            [max]="deliveryMax"
+            [(value)]="delivery"
+          />
+        </el-field>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="use-it-in-a-form">Use it in a form</h2>
+    <p class="docs-page__section-lead">
+      Both pickers are signal forms controls. Text that is not a time, such
+      as 25:00, reaches the form as a <code>parse</code> error and leaves the
+      model as it was. Press Save with the field empty.
+    </p>
+    <app-docs-example [code]="formCode">
+      <form class="docs-stack docs-page__narrow" novalidate (submit)="save($event)">
+        <el-field label="Opening time">
+          <el-time-picker hourCycle="24" [formField]="shift.opens" />
+        </el-field>
+        <div>
+          <el-button type="submit">Save</el-button>
+        </div>
+        <p class="docs-page__section-lead" role="status">{{ saved() }}</p>
+      </form>
+    </app-docs-example>
+    <p>The same pickers in reactive and template-driven forms:</p>
+    <app-code-block [code]="otherFormsCode" language="html" />
+  </section>
+
+  <section>
+    <h2 id="sizes">Sizes</h2>
+    <p class="docs-page__section-lead">
+      Three heights match <code>el-input</code>.
+    </p>
+    <app-docs-example [code]="sizesCode">
+      <div class="docs-stack docs-page__narrow">
+        <el-time-picker size="sm" ariaLabel="Small" hourCycle="24" value="09:00" />
+        <el-time-picker ariaLabel="Medium" hourCycle="24" value="12:30" />
+        <el-time-picker size="lg" ariaLabel="Large" hourCycle="24" value="17:45" />
+      </div>
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a typed field in <code>el-date-time-picker</code>
+      (the button opens the panel); AM and PM words other than English; and
+      <code>min</code> and <code>max</code> on an
+      <code>el-time-picker</code> bound with <code>[formField]</code>, since
+      signal forms keep those two inputs for their own number and date limits.
+      With reactive and template-driven forms they work.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-time-picker inputs</h3>
+    <app-props-table [props]="props" />
+    <h3>el-date-time-picker inputs</h3>
+    <app-props-table [props]="dateTimeProps" />
+    <h3>Outputs</h3>
+    <p>
+      <code>valueChange</code> with each change, and <code>touch</code> when
+      focus leaves the picker (or the date and time panel closes).
+    </p>
+    <h3>Methods</h3>
+    <p>
+      <code>focus()</code> focuses the field or the button.
+      <code>openList()</code> and <code>closeList()</code> open and close the
+      list of <code>el-time-picker</code>.
+    </p>
+    <h3>Functions</h3>
+    <p>
+      <code>readTypedTime(text)</code> reads typed text into seconds since
+      midnight. <code>parseTimeValue</code>, <code>toTimeValue</code>,
+      <code>formatTimeText</code> and <code>buildTimeOptions</code> convert
+      and list times; none of them touch the DOM.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        The field is an <code>input</code> with <code>role="combobox"</code>
+        and <code>aria-expanded</code>. The list is a
+        <code>listbox</code> of <code>option</code>s; focus stays in the field
+        and <code>aria-activedescendant</code> points at the active time.
+      </li>
+      <li>
+        Opening the list selects the value, or the nearest time that can be
+        picked, and scrolls it to the middle. Disabled times have
+        <code>aria-disabled</code> and the keys skip them.
+      </li>
+      <li>
+        The clock button is for the mouse and touch: it is not a tab stop
+        (<kbd>Alt</kbd>+<kbd>↓</kbd> does the same) and keeps focus in the
+        field.
+      </li>
+      <li>
+        It takes its label, hint and error from <code>el-field</code>, and sets
+        <code>aria-invalid</code> and <code>aria-errormessage</code>. Without
+        a field it shows its own message under the input.
+      </li>
+      <li>
+        In <code>el-date-time-picker</code> the button opens a dialog with the
+        calendar grid and a focusable listbox. Picking a day moves focus to
+        the times; picking a time closes the panel and returns focus to the
+        button.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>↑</kbd> / <kbd>↓</kbd></td>
+          <td>
+            With the list closed: one more or one less in the hour, minute,
+            second or AM/PM under the caret. That part stays selected.
+            With the list open: the next or previous time.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Alt</kbd>+<kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↑</kbd></td>
+          <td>Opens or closes the list.</td>
+        </tr>
+        <tr>
+          <td><kbd>Page Up</kbd> / <kbd>Page Down</kbd></td>
+          <td>Five times up or down in the open list.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd></td>
+          <td>
+            Picks the active time in the open list. With the list closed, reads
+            what was typed and submits the form.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Closes the list or the panel without picking.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Frame and panel: <code>--el-color-surface</code>,
+        <code>--el-color-outline-variant</code>, <code>--el-radius-xs</code>,
+        <code>--el-shadow-3</code>
+      </li>
+      <li>
+        Times: <code>--el-color-hover</code>,
+        <code>--el-color-primary-container</code> for the picked time,
+        <code>--el-color-disabled</code>
+      </li>
+      <li>
+        Focus and error: <code>--el-color-primary</code>,
+        <code>--el-border-width-thick</code>, <code>--el-color-error</code>
+      </li>
+      <li>Text: <code>--el-font-sans</code>, with tabular figures</li>
+    </ul>
+  </section>
+</article>

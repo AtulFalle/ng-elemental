@@ -2,11 +2,13 @@ import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-
 import { expect, fn, waitFor } from 'storybook/test';
 import {
   ElChart,
+  type ElChartAnnotation,
   type ElChartDatum,
   type ElChartReference,
   type ElChartSeries,
 } from './chart';
 import { ElChartBrush } from './chart-brush';
+import { ElChartDrill, type ElChartDrillLevel } from './chart-drill';
 import { ElChartLegend } from '../core/chart-legend';
 import { ElChartTooltip } from '../core/chart-tooltip';
 import { chartColor, type ElChartRange } from '../core/scale';
@@ -2718,5 +2720,370 @@ export const DraggableHorizontal: Story = {
     await expect(slider).toHaveAttribute('aria-valuenow', '31000');
     await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
     await expect(slider).toHaveAttribute('aria-valuenow', '29000');
+  },
+};
+
+// Drill-down: sample revenue per region, then per city in that region.
+const drillRegions: ElChartDatum[] = [
+  { name: 'North', revenue: 42000 },
+  { name: 'South', revenue: 36500 },
+  { name: 'East', revenue: 28900 },
+  { name: 'West', revenue: 31200 },
+];
+const drillCities: Record<string, ElChartDatum[]> = {
+  North: [
+    { name: 'Leeds', revenue: 16400 },
+    { name: 'York', revenue: 9800 },
+    { name: 'Hull', revenue: 15800 },
+  ],
+  South: [
+    { name: 'Brighton', revenue: 14100 },
+    { name: 'Dover', revenue: 22400 },
+  ],
+  East: [
+    { name: 'Norwich', revenue: 12000 },
+    { name: 'Ipswich', revenue: 10200 },
+    { name: 'Colchester', revenue: 6700 },
+  ],
+  West: [
+    { name: 'Bristol', revenue: 19900 },
+    { name: 'Bath', revenue: 11300 },
+  ],
+};
+const onDrill = fn();
+
+const drillRender = (dir = 'ltr') => () => ({
+  props: {
+    regions: drillRegions,
+    cities: drillCities,
+    series: revenue,
+    euroShort,
+    path: [] as ElChartDrillLevel[],
+    onDrill,
+    dir,
+  },
+  moduleMetadata: { imports: [ElChart, ElChartDrill] },
+  template: `<div [attr.dir]="dir" style="max-width: 40rem">
+    <el-chart-drill rootLabel="All regions" [(path)]="path">
+      <el-chart
+        [label]="path.length ? 'Revenue in ' + path[0].label + ' by city' : 'Revenue by region'"
+        [data]="path.length ? cities[path[0].label] : regions"
+        [series]="series" xKey="name" [valueFormat]="euroShort" [animate]="false"
+        [drillable]="path.length === 0" (drillDown)="onDrill($event)" />
+    </el-chart-drill>
+    <p data-testid="path">{{ path.length ? path[0].label + ':' + path[0].index : 'top' }}</p>
+  </div>`,
+});
+
+/** The polite live region of the drill wrapper, not the chart's own. */
+function drillLive(canvasElement: HTMLElement): string {
+  return canvasElement.querySelector('.el-chart-drill__sr-only')?.textContent?.trim() ?? '';
+}
+
+export const DrillDown: Story = {
+  name: 'Drill down: click a region, back with the breadcrumb',
+  render: drillRender(),
+  play: async ({ canvas, canvasElement, step }) => {
+    onDrill.mockClear();
+    const path = () => canvas.getByTestId('path').textContent?.trim();
+    await step('At the top, the breadcrumb is one crumb and the hint says Enter opens', async () => {
+      await expect(canvas.getByRole('navigation', { name: 'Chart level' })).toBeInTheDocument();
+      await expect(canvas.queryAllByRole('button', { name: 'All regions' })).toHaveLength(0);
+      await expect(canvas.getByText('All regions')).toHaveAttribute('aria-current', 'location');
+      const hint = canvasElement.querySelector('[id^="el-chart-hint"]');
+      await expect(hint).toHaveTextContent("Enter opens the point's breakdown.");
+    });
+    await step('A click on a bar opens the region and focus lands on the new chart', async () => {
+      clickBar(plotOf(canvasElement), 2, 4);
+      await waitFor(() => expect(path()).toBe('East:2'));
+      await expect(onDrill).toHaveBeenLastCalledWith(expect.objectContaining({ index: 2, x: 'East', key: 'revenue' }));
+      await waitFor(() => expect(plotOf(canvasElement)).toHaveFocus());
+      await expect(plotOf(canvasElement)).toHaveAttribute('aria-label', 'Revenue in East by city');
+      await expect(drillLive(canvasElement)).toBe('East opened, 3 rows.');
+      await expect(canvas.getByText('East')).toHaveAttribute('aria-current', 'location');
+    });
+    await step('The city level cannot drill further', async () => {
+      clickBar(plotOf(canvasElement), 0, 3);
+      await expect(onDrill).toHaveBeenCalledTimes(1);
+      await expect(path()).toBe('East:2');
+    });
+    await step('The first crumb goes back up and focus returns to East', async () => {
+      canvas.getByRole('button', { name: 'All regions' }).click();
+      await waitFor(() => expect(path()).toBe('top'));
+      await waitFor(() => expect(plotOf(canvasElement)).toHaveFocus());
+      await expect(drillLive(canvasElement)).toBe('Back to All regions. East focused.');
+    });
+  },
+};
+
+export const DrillDownKeyboard: Story = {
+  name: 'Drill down: Enter opens, the breadcrumb works from the keyboard',
+  render: drillRender(),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const path = () => canvas.getByTestId('path').textContent?.trim();
+    await tabToPlot(canvasElement, userEvent);
+    await step('Enter on the second region opens it', async () => {
+      await userEvent.keyboard('{ArrowRight}{Enter}');
+      await waitFor(() => expect(path()).toBe('South:1'));
+      await waitFor(() => expect(plotOf(canvasElement)).toHaveFocus());
+      await expect(drillLive(canvasElement)).toBe('South opened, 2 rows.');
+    });
+    await step('The arrow keys read the cities', async () => {
+      await userEvent.keyboard('{ArrowRight}');
+      await expect(liveTextOfChart(canvasElement)).toMatch(/^Dover: Revenue .*2 of 2$/);
+    });
+    await step('The crumb takes Enter, and focus goes back to South', async () => {
+      const crumb = canvas.getByRole('button', { name: 'All regions' });
+      crumb.focus();
+      await userEvent.keyboard('{Enter}');
+      await waitFor(() => expect(path()).toBe('top'));
+      await waitFor(() => expect(plotOf(canvasElement)).toHaveFocus());
+      await expect(drillLive(canvasElement)).toBe('Back to All regions. South focused.');
+      await userEvent.keyboard('{ArrowRight}');
+      await expect(liveTextOfChart(canvasElement)).toMatch(/^East: Revenue .*3 of 4$/);
+    });
+  },
+};
+
+/** The chart's own live region, inside el-chart. */
+function liveTextOfChart(canvasElement: HTMLElement): string {
+  return canvasElement.querySelector('.el-chart [aria-live="polite"]')?.textContent?.trim() ?? '';
+}
+
+export const DrillDownMotion: Story = {
+  name: 'Drill down: the level zooms in from the bar',
+  render: drillRender(),
+  play: async ({ canvasElement }) => {
+    const drill = canvasElement.querySelector('.el-chart-drill') as HTMLElement;
+    clickBar(plotOf(canvasElement), 3, 4);
+    await waitFor(() => expect(drill.classList.contains('el-chart-drill--in')).toBe(true));
+    await expect(drill.style.getPropertyValue('--el-chart-drill-origin')).toBe('87.5%');
+    const stage = canvasElement.querySelector('.el-chart-drill__stage') as HTMLElement;
+    await expect(getComputedStyle(stage).animationName).toContain('el-chart-drill-in');
+    await waitFor(() => expect(drill.classList.contains('el-chart-drill--in')).toBe(false), { timeout: 3000 });
+  },
+};
+
+export const DrillDownReducedMotion: Story = {
+  name: 'Drill down: reduced motion swaps at once',
+  decorators: [
+    applicationConfig({ providers: [provideElMotion({ reducedMotion: 'always' })] }),
+  ],
+  render: drillRender(),
+  play: async ({ canvas, canvasElement }) => {
+    const drill = canvasElement.querySelector('.el-chart-drill') as HTMLElement;
+    clickBar(plotOf(canvasElement), 0, 4);
+    await waitFor(() => expect(canvas.getByTestId('path').textContent?.trim()).toBe('North:0'));
+    await waitFor(() => expect(plotOf(canvasElement)).toHaveFocus());
+    await expect(drill.classList.contains('el-chart-drill--in')).toBe(false);
+    await expect(getComputedStyle(canvasElement.querySelector('.el-chart-drill__stage') as HTMLElement).animationName).toBe('none');
+  },
+};
+
+export const DrillDownRightToLeft: Story = {
+  name: 'Drill down: right to left',
+  render: drillRender('rtl'),
+  play: async ({ canvas, canvasElement }) => {
+    clickBar(plotOf(canvasElement), 1, 4);
+    await waitFor(() => expect(canvas.getByTestId('path').textContent?.trim()).toBe('South:1'));
+    await expect(canvas.getByRole('button', { name: 'All regions' })).toBeInTheDocument();
+  },
+};
+
+// Notes pinned to points, and category labels as buttons.
+const invoiceNotes: ElChartAnnotation[] = [
+  { at: 'Mar', series: 'paid', title: 'Reminder emails', text: 'Automatic reminders started on 3 March.' },
+  { at: 'May', title: 'Price change', text: 'Plans went up 10%.' },
+];
+const onNoteEdit = fn();
+const onNoteDelete = fn();
+const onAxisLabel = fn();
+
+const notesRender = (dir = 'ltr', editable = true) => () => ({
+  props: {
+    data: invoices.slice(0, 6),
+    series: paidAndOverdue,
+    euro,
+    notes: invoiceNotes,
+    editable,
+    onNoteEdit,
+    onNoteDelete,
+    onAxisLabel,
+    dir,
+  },
+  moduleMetadata: { imports: [ElChart] },
+  template: `<div [attr.dir]="dir" style="max-width: 40rem">
+    <el-chart label="Paid and overdue invoices, January to June" [data]="data" [series]="series"
+      xKey="month" xLabel="Month" [valueFormat]="euro" [animate]="false" [showTable]="true"
+      [annotations]="notes" [annotationsEditable]="editable" axisLabelButtons
+      (annotationEdit)="onNoteEdit($event)" (annotationDelete)="onNoteDelete($event)"
+      (axisLabelClick)="onAxisLabel($event)" />
+  </div>`,
+});
+
+export const Annotations: Story = {
+  name: 'Annotations: numbered pins that open a note',
+  render: notesRender(),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    onNoteEdit.mockClear();
+    onNoteDelete.mockClear();
+    const pin = () => canvas.getByRole('button', { name: 'Note 1: Reminder emails, Mar' });
+    await step('Each note is a 24 px pin named by its title and where it is', async () => {
+      await expect(pin()).toHaveAttribute('aria-expanded', 'false');
+      await expect(canvas.getByRole('button', { name: 'Note 2: Price change, May' })).toBeInTheDocument();
+      const box = pin().getBoundingClientRect();
+      await expect(box.width).toBeGreaterThanOrEqual(24);
+      await expect(box.height).toBeGreaterThanOrEqual(24);
+    });
+    await step('The notes are in the description and the data table', async () => {
+      const plot = plotOf(canvasElement);
+      const ids = (plot.getAttribute('aria-describedby') ?? '').split(' ');
+      const notes = ids.map((id) => canvasElement.ownerDocument.getElementById(id)?.textContent ?? '').join(' ');
+      await expect(notes).toContain(
+        'Notes: 1. Reminder emails at Mar: Automatic reminders started on 3 March.; 2. Price change at May: Plans went up 10%..',
+      );
+      const table = canvas.getByRole('table', { name: /notes$/ });
+      await expect(table).toHaveTextContent('1. Reminder emails');
+      await expect(table).toHaveTextContent('Plans went up 10%.');
+    });
+    await step('A click opens the note', async () => {
+      await userEvent.click(pin());
+      await expect(pin()).toHaveAttribute('aria-expanded', 'true');
+      await expect(canvas.getByRole('group', { name: 'Reminder emails' })).toHaveTextContent(
+        'Automatic reminders started on 3 March.',
+      );
+    });
+    await step('Edit emits the note; Escape closes it and returns to the pin', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Edit' }));
+      await expect(onNoteEdit).toHaveBeenLastCalledWith({ index: 0, annotation: invoiceNotes[0] });
+      await userEvent.keyboard('{Escape}');
+      await expect(pin()).toHaveAttribute('aria-expanded', 'false');
+      await expect(pin()).toHaveFocus();
+    });
+    await step('Delete emits the note and moves focus to the plot', async () => {
+      await userEvent.keyboard('{Enter}');
+      await userEvent.click(canvas.getByRole('button', { name: 'Delete' }));
+      await expect(onNoteDelete).toHaveBeenLastCalledWith({ index: 0, annotation: invoiceNotes[0] });
+      await expect(plotOf(canvasElement)).toHaveFocus();
+    });
+  },
+};
+
+export const AnnotationsReadOnly: Story = {
+  name: 'Annotations: read only, right to left',
+  render: notesRender('rtl', false),
+  play: async ({ canvas, userEvent }) => {
+    const pin = canvas.getByRole('button', { name: 'Note 2: Price change, May' });
+    await userEvent.click(pin);
+    await expect(canvas.getByRole('group', { name: 'Price change' })).toHaveTextContent('Plans went up 10%.');
+    await expect(canvas.queryByRole('button', { name: 'Edit' })).toBeNull();
+  },
+};
+
+export const AxisLabelButtons: Story = {
+  name: 'Axis labels as buttons: one tab stop, arrow keys between them',
+  render: notesRender(),
+  play: async ({ canvas, userEvent, step }) => {
+    onAxisLabel.mockClear();
+    const group = canvas.getByRole('group', { name: 'Month' });
+    const buttons = () => Array.from(group.querySelectorAll('button')) as HTMLElement[];
+    await step('Only the first label is in the tab order', async () => {
+      await expect(buttons()).toHaveLength(6);
+      await expect(buttons().filter((b) => b.tabIndex === 0)).toHaveLength(1);
+      await expect(buttons()[0]).toHaveAttribute('tabindex', '0');
+    });
+    await step('Arrow keys move along the axis, Enter presses the label', async () => {
+      buttons()[0].focus();
+      await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+      await expect(canvas.getByRole('button', { name: 'Mar' })).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+      await expect(onAxisLabel).toHaveBeenLastCalledWith({ index: 2, x: 'Mar' });
+      await userEvent.keyboard('{End}');
+      await expect(canvas.getByRole('button', { name: 'Jun' })).toHaveFocus();
+      await expect(canvas.getByRole('button', { name: 'Jun' })).toHaveAttribute('tabindex', '0');
+    });
+    await step('The arrow keys start from the label that has focus', async () => {
+      canvas.getByRole('button', { name: 'Mar' }).focus();
+      await userEvent.keyboard('{ArrowRight}');
+      await expect(canvas.getByRole('button', { name: 'Apr' })).toHaveFocus();
+    });
+    await step('A click works too, and the hit area is at least 24 px tall', async () => {
+      const feb = canvas.getByRole('button', { name: 'Feb' });
+      await userEvent.click(feb);
+      await expect(onAxisLabel).toHaveBeenLastCalledWith({ index: 1, x: 'Feb' });
+      const before = getComputedStyle(feb, '::before');
+      const height = feb.getBoundingClientRect().height + 2 * Math.abs(parseFloat(before.top));
+      await expect(height).toBeGreaterThanOrEqual(24);
+    });
+  },
+};
+
+// Synced charts: two charts with one syncId, and one without.
+const syncRender = () => () => ({
+  props: { data: invoices.slice(0, 6), paid, overdue: [{ key: 'overdue', label: 'Overdue' }], euro },
+  moduleMetadata: { imports: [ElChart] },
+  template: `<div style="max-width: 40rem; display: grid; gap: 1rem">
+    <el-chart data-testid="paid" label="Invoices paid" [data]="data" [series]="paid" xKey="month"
+      [valueFormat]="euro" [animate]="false" syncId="invoices" [height]="160" />
+    <el-chart data-testid="overdue" type="line" label="Invoices overdue" [data]="data" [series]="overdue" xKey="month"
+      [valueFormat]="euro" [animate]="false" syncId="invoices" [height]="160" />
+    <el-chart data-testid="other" label="Invoices paid, not synced" [data]="data" [series]="paid" xKey="month"
+      [valueFormat]="euro" [animate]="false" [height]="160" />
+  </div>`,
+});
+
+function chartPart(canvasElement: HTMLElement, id: string, selector: string): HTMLElement | null {
+  return canvasElement.querySelector(`[data-testid="${id}"] ${selector}`);
+}
+
+export const SyncedCrosshair: Story = {
+  name: 'Synced charts: one crosshair, one announcement',
+  render: syncRender(),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const plot = (id: string) => chartPart(canvasElement, id, '.el-chart__plot') as HTMLElement;
+    const tooltip = (id: string) => chartPart(canvasElement, id, 'el-chart-tooltip');
+    const live = (id: string) => chartPart(canvasElement, id, '[aria-live="polite"]')?.textContent?.trim() ?? '';
+    await step('The pointer on one chart shows the same month on the other', async () => {
+      pointAt(plot('paid'), 2, 6);
+      await waitFor(() => expect(tooltip('overdue')).not.toBeNull());
+      await expect(tooltip('overdue')).toHaveTextContent('Mar');
+      await expect(tooltip('paid')).toHaveTextContent('Mar');
+      await expect(tooltip('other')).toBeNull();
+    });
+    await step('Leaving the chart clears both', async () => {
+      plot('paid').dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      await waitFor(() => expect(tooltip('overdue')).toBeNull());
+    });
+    await step('Arrow keys move the shared crosshair; only the focused chart announces', async () => {
+      await tabToPlot(canvasElement, userEvent);
+      await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+      await waitFor(() => expect(tooltip('overdue')).toHaveTextContent('Apr'));
+      await expect(live('paid')).toMatch(/^Apr: Paid .*4 of 6$/);
+      await expect(live('overdue')).toBe('');
+      await expect(tooltip('other')).toBeNull();
+    });
+  },
+};
+
+export const SyncedZoom: Story = {
+  name: 'Synced charts: the zoomed range is shared',
+  render: () => ({
+    props: { data: daily, series: [{ key: 'users', label: 'Active users' }] },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div style="max-width: 40rem; display: grid; gap: 1rem">
+      <el-chart data-testid="a" type="line" label="Active users" [data]="data" [series]="series" xKey="day" xType="time"
+        [animate]="false" zoom syncId="days" [height]="160" />
+      <el-chart data-testid="b" type="area" label="Active users, area" [data]="data" [series]="series" xKey="day" xType="time"
+        [animate]="false" syncId="days" [height]="160" />
+    </div>`,
+  }),
+  play: async ({ canvasElement, userEvent }) => {
+    const dots = (id: string) => chartPart(canvasElement, id, '.el-chart__table tbody')?.querySelectorAll('tr').length ?? 0;
+    const before = dots('b');
+    const plot = chartPart(canvasElement, 'a', '.el-chart__plot') as HTMLElement;
+    plot.focus();
+    await userEvent.keyboard('+');
+    await waitFor(() => expect(dots('b')).toBeLessThan(before));
+    await expect(dots('b')).toBe(dots('a'));
   },
 };

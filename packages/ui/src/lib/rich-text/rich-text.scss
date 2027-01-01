@@ -1,0 +1,241 @@
+:host {
+  --el-rich-text-min-height: 8rem;
+  --el-rich-text-max-height: 24rem;
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-xs);
+  background: var(--el-color-surface);
+  font-family: var(--el-font-sans);
+  color: var(--el-color-on-surface);
+
+  &:hover {
+    border-color: var(--el-color-outline);
+  }
+
+  &:focus-within {
+    border-color: var(--el-color-primary);
+    outline: var(--el-border-width) solid var(--el-color-primary);
+  }
+}
+
+.el-rich-text {
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    padding: var(--el-space-1);
+    border-block-end: var(--el-border-width) solid
+      var(--el-color-outline-variant);
+  }
+
+  &__divider {
+    align-self: stretch;
+    width: var(--el-border-width);
+    margin-block: 0.25rem;
+    margin-inline: 0.125rem;
+    background: var(--el-color-outline-variant);
+  }
+
+  &__tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 2rem;
+    min-height: 2rem;
+    padding: 0.375rem;
+    border: 0;
+    border-radius: var(--el-radius-xs);
+    background: transparent;
+    color: var(--el-color-on-surface-variant);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-surface-container);
+      color: var(--el-color-on-surface);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: -2px;
+    }
+
+    &--on {
+      background: var(--el-color-surface-container-high);
+      color: var(--el-color-on-surface);
+    }
+
+    &[aria-disabled='true'] {
+      color: var(--el-color-disabled);
+      cursor: not-allowed;
+
+      &:hover {
+        background: transparent;
+      }
+    }
+  }
+
+  &__link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-2);
+    padding: var(--el-space-2);
+    border-block-end: var(--el-border-width) solid
+      var(--el-color-outline-variant);
+    background: var(--el-color-surface-container-low);
+    font-size: 0.875rem;
+  }
+
+  &__link-label {
+    font-weight: 500;
+  }
+
+  &__link-input {
+    flex: 1 1 12rem;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 2rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.625rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    font-family: var(--el-font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25;
+    color: var(--el-color-on-surface);
+
+    &:focus-visible {
+      border-color: var(--el-color-primary);
+      outline: var(--el-border-width) solid var(--el-color-primary);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--el-color-error);
+    }
+  }
+
+  &__link-button {
+    min-height: 2rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.75rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    font-family: var(--el-font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25;
+    color: var(--el-color-on-surface);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-surface-container);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+
+    &--primary {
+      border-color: var(--el-color-primary);
+      background: var(--el-color-primary);
+      color: var(--el-color-on-primary);
+
+      &:hover {
+        background: var(--el-color-primary);
+        opacity: 0.9;
+      }
+    }
+  }
+
+  &__link-error {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--el-color-error);
+  }
+
+  &__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__placeholder {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline: 0.875rem;
+    overflow: hidden;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--el-color-on-surface-variant);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  &__editor {
+    box-sizing: border-box;
+    min-height: var(--el-rich-text-min-height);
+    max-height: var(--el-rich-text-max-height);
+    overflow: auto;
+    padding-block: 0.75rem;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    outline: none;
+  }
+}
+
+/* The editor's blocks are built from the document model outside the template, so they carry
+   no encapsulation attribute: reach them from the editor. */
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+.el-rich-text__editor ::ng-deep {
+  p {
+    margin-block: 0 0.5rem;
+  }
+
+  ul,
+  ol {
+    margin-block: 0 0.5rem;
+    padding-inline-start: 1.5rem;
+  }
+
+  a {
+    color: var(--el-color-primary);
+    text-decoration: underline;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+/* stylelint-disable no-descending-specificity -- state hosts come after the base rules on purpose */
+:host(.el-rich-text--error) {
+  border-color: var(--el-color-error);
+}
+
+:host(.el-rich-text--disabled) {
+  opacity: 0.6;
+
+  &:hover {
+    border-color: var(--el-color-outline-variant);
+  }
+
+  .el-rich-text__editor {
+    cursor: not-allowed;
+  }
+}
+
+:host(.el-rich-text--readonly) {
+  background: var(--el-color-surface-container-low);
+}
+/* stylelint-enable no-descending-specificity */
