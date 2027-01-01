@@ -417,6 +417,21 @@
   }
 }
 
+.docs-gallery-demo {
+  width: 100%;
+  max-width: 40rem;
+  min-width: 0;
+
+  &__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-3);
+    margin: var(--el-space-3) 0 0;
+    font-size: 0.8125rem;
+  }
+}
+
 .docs-fab-demo {
   position: relative;
   width: 100%;
