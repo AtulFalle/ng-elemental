@@ -125,7 +125,9 @@
   gap: var(--el-space-1);
   box-sizing: border-box;
   inline-size: max-content;
-  max-inline-size: min(16rem, 70vw);
+
+  // On horizontal bars the note may not reach past the plot: --el-chart-note-room is the room it has.
+  max-inline-size: min(16rem, 70vw, var(--el-chart-note-room, 70vw));
   padding: var(--el-space-2) var(--el-space-3);
   border: var(--el-border-width) solid var(--el-color-outline-variant);
   border-radius: var(--el-radius-md);
@@ -207,6 +209,44 @@
     outline: var(--el-border-width-thick) solid var(--el-color-primary);
     outline-offset: 2px;
   }
+}
+
+// Category names beside horizontal bars as buttons: at least 24 px tall, the name wraps onto two lines at most.
+.el-chart__y-label--button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  min-block-size: 24px;
+  max-inline-size: 100%;
+  inset-inline-start: 0;
+  padding: 0 var(--el-space-1);
+  border: 0;
+  border-radius: var(--el-radius-xs);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: end;
+  white-space: normal;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--el-color-on-surface);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 0;
+  }
+}
+
+.el-chart__y-label-text {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 @media (forced-colors: active) {

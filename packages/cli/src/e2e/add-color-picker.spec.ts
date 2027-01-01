@@ -14,6 +14,7 @@ describe('add color-picker e2e', () => {
       expect(pickerTs).toContain("selector: 'el-color-picker'");
       expect(pickerTs).toContain('export class ElColorPicker');
       expect(pickerTs).toContain("from '../field/field.token'");
+      expect(pickerTs).toContain("from '../popover/popover-position'");
 
       const areaHtml = await readFile(
         componentUiPath(tmp, 'color-picker', 'color-area.html'),
@@ -27,6 +28,7 @@ describe('add color-picker e2e', () => {
       for (const [name, file] of [
         ['field', 'field.token.ts'],
         ['icon', 'icon.ts'],
+        ['popover', 'popover-position.ts'],
       ]) {
         expect(existsSync(componentUiPath(tmp, name, file))).toBe(true);
       }
