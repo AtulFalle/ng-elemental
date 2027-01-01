@@ -201,7 +201,7 @@ jobs:
 
           NOTES="$(awk -v ver="$VERSION" '
             $0 ~ "^## \\[" ver "\\]" { capture = 1; next }
-            /^## \\[/ && capture { exit }
+            /^## \[/ && capture { exit }
             capture { print }
           ' CHANGELOG.md)"
           NOTES="$(printf '%s\n' "$NOTES" | sed '/./,$!d')"
