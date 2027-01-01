@@ -470,6 +470,76 @@
             "output": "registry/charts/chart"
           },
           {
+            "glob": "chart-keys.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-label-buttons.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-notes.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-points.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-reference-handles.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-reference-labels.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-references.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-selection.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-series-legend.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-sync-link.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-tooltip-place.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-update.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-value-labels.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-zoom.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
             "glob": "chart-motion.scss",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"

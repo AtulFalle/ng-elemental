@@ -7,7 +7,7 @@
     class="el-chart__zoom-button"
     aria-label="Zoom out"
     [disabled]="!zoomed()"
-    (click)="zoomBy(2)"
+    (click)="zoomer.zoomBy(2)"
   >
     <span aria-hidden="true">−</span>
   </button>
@@ -15,8 +15,8 @@
     type="button"
     class="el-chart__zoom-button"
     aria-label="Zoom in"
-    [disabled]="!canZoomIn()"
-    (click)="zoomBy(0.5)"
+    [disabled]="!zoomer.canZoomIn()"
+    (click)="zoomer.zoomBy(0.5)"
   >
     <span aria-hidden="true">+</span>
   </button>
@@ -72,15 +72,15 @@
     [attr.aria-describedby]="describedBy()"
     (pointerdown)="onPointerDown($event)"
     (pointermove)="onPointerMove($event)"
-    (pointerup)="onPointerUp($event)"
-    (pointercancel)="onPointerUp($event)"
+    (pointerup)="zoomer.onPointerUp($event)"
+    (pointercancel)="zoomer.onPointerUp($event)"
     (pointerleave)="onPointerLeave($event)"
-    (wheel)="onWheel($event)"
-    (dblclick)="onDoubleClick()"
+    (wheel)="zoomer.onWheel($event)"
+    (dblclick)="zoomer.onDoubleClick()"
     (click)="onClick($event)"
     (focus)="onFocus()"
     (blur)="onBlur()"
-    (keydown)="onKeydown($event)"
+    (keydown)="keys.onKeydown($event)"
   >
     <svg
       class="el-chart__svg"
@@ -121,7 +121,7 @@
         [attr.y1]="tick.y"
         [attr.y2]="tick.y"
       />
-      } } } @for (ref of referenceBands(); track ref.id) { @if (ref.direction
+      } } } @for (ref of reference.bands(); track ref.id) { @if (ref.direction
       === 'across') {
       <rect
         class="el-chart__reference-band"
@@ -188,7 +188,7 @@
       <g
         class="el-chart__series"
         [class.el-chart__series--dim]="emphasised() !== null && emphasised() !== mark.key"
-        [class.el-chart__series--unselected]="selectedSet() !== null && mark.type !== 'bar'"
+        [class.el-chart__series--unselected]="selection.set() !== null && mark.type !== 'bar'"
         [style.--el-chart-base.px]="mark.base"
         [attr.data-series]="mark.key"
         (pointerenter)="onSeriesHover(mark.key)"
@@ -231,7 +231,7 @@
       />
       }
       </g>
-      } @for (ref of referenceLines(); track ref.id) { @if (ref.direction ===
+      } @for (ref of reference.lines(); track ref.id) { @if (ref.direction ===
       'across') {
       <line
         class="el-chart__reference-line"
@@ -254,7 +254,7 @@
         [attr.x1]="ref.at"
         [attr.x2]="ref.at"
       />
-      } } @for (dot of staticDots(); track dot.id) {
+      } } @for (dot of points.fixed(); track dot.id) {
       <circle
         class="el-chart__dot"
         [attr.r]="dotSize()"
@@ -262,7 +262,7 @@
         [attr.cy]="dot.y"
         [attr.fill]="dot.color"
       />
-      } @for (dot of activeDots(); track dot.id) {
+      } @for (dot of points.active(); track dot.id) {
       <circle
         class="el-chart__dot"
         [attr.r]="dotSize()"
@@ -270,7 +270,7 @@
         [attr.cy]="dot.y"
         [attr.fill]="dot.color"
       />
-      } @for (dot of selectedDots(); track dot.id) {
+      } @for (dot of selection.dots(); track dot.id) {
       <circle
         class="el-chart__dot el-chart__dot--selected"
         [attr.r]="dotSize() + 1.5"
@@ -280,9 +280,9 @@
       />
       }
     </svg>
-    @if (referenceLabels().length > 0) {
+    @if (referenceLabels.labels().length > 0) {
     <div class="el-chart__labels" aria-hidden="true">
-      @for (box of referenceLabels(); track box.id) {
+      @for (box of referenceLabels.labels(); track box.id) {
       <span
         class="el-chart__reference-label"
         [class]="'el-chart__reference--' + box.color"
@@ -294,9 +294,9 @@
       }
     </div>
     }
-    @if (referenceHandles().length > 0) {
+    @if (handles.list().length > 0) {
     <div class="el-chart__handles" data-el-chart-export="skip">
-      @for (h of referenceHandles(); track h.id) {
+      @for (h of handles.list(); track h.id) {
       <div
         class="el-chart__handle"
         [class.el-chart__handle--down]="h.direction === 'down'"
@@ -310,12 +310,12 @@
         [attr.aria-valuetext]="h.text"
         [style.top.%]="h.direction === 'across' ? h.percent : null"
         [style.inset-inline-start.%]="h.direction === 'down' ? h.percent : null"
-        (pointerdown)="onHandlePointerDown($event, h.id)"
-        (pointermove)="onHandlePointerMove($event)"
-        (pointerup)="onHandlePointerUp($event)"
-        (pointercancel)="onHandlePointerUp($event)"
+        (pointerdown)="handles.onPointerDown($event, h.id)"
+        (pointermove)="handles.onPointerMove($event)"
+        (pointerup)="handles.onPointerUp($event)"
+        (pointercancel)="handles.onPointerUp($event)"
         (click)="$event.stopPropagation()"
-        (keydown)="onHandleKeydown($event, h.id)"
+        (keydown)="handles.onKeydown($event, h.id)"
       >
         <span class="el-chart__handle-grip" aria-hidden="true"></span>
         <span class="el-chart__handle-label">{{ h.label }}</span>
@@ -324,9 +324,9 @@
       }
     </div>
     }
-    @if (annotationPins().length > 0) {
+    @if (notes.pins().length > 0) {
     <div class="el-chart__notes" data-el-chart-export="skip">
-      @for (pin of annotationPins(); track pin.id) {
+      @for (pin of notes.pins(); track pin.id) {
       <!-- Keeps the plot's pointer and key handling away from the pin and its note; the pin and the note's buttons take the keys. -->
       <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
       <div
@@ -335,7 +335,7 @@
         [class.el-chart__note--flip]="pin.flip"
         [style.inset-inline-start.%]="pin.percent"
         [style.top.px]="pin.top"
-        (keydown)="onNoteKeydown($event, pin.id)"
+        (keydown)="notes.onNoteKeydown($event, pin.id)"
         (pointerdown)="$event.stopPropagation()"
         (pointermove)="$event.stopPropagation()"
         (click)="$event.stopPropagation()"
@@ -345,13 +345,13 @@
           class="el-chart__pin"
           [attr.data-el-chart-pin]="pin.id"
           [attr.aria-label]="pin.label"
-          [attr.aria-expanded]="openNote() === pin.id"
+          [attr.aria-expanded]="notes.open() === pin.id"
           [attr.aria-controls]="hintId + '-note-' + pin.id"
-          (click)="onPinClick($event, pin.id)"
+          (click)="notes.onPinClick($event, pin.id)"
         >
           {{ pin.number }}
         </button>
-        @if (openNote() === pin.id) {
+        @if (notes.open() === pin.id) {
         <div
           class="el-chart__note-card"
           role="group"
@@ -367,14 +367,14 @@
             <button
               type="button"
               class="el-chart__note-action"
-              (click)="onNoteAction($event, pin.id, 'edit')"
+              (click)="notes.onNoteAction($event, pin.id, 'edit')"
             >
               Edit
             </button>
             <button
               type="button"
               class="el-chart__note-action"
-              (click)="onNoteAction($event, pin.id, 'delete')"
+              (click)="notes.onNoteAction($event, pin.id, 'delete')"
             >
               Delete
             </button>
@@ -386,26 +386,26 @@
       }
     </div>
     }
-    @if (pointLabelBoxes().length > 0) { @if (labelButtons()) {
+    @if (points.labels().length > 0) { @if (labelButtons()) {
     <!-- Keeps the plot's pointer and key handling away from the labels; the buttons take the keys. -->
     <div
       class="el-chart__labels el-chart__labels--buttons"
       role="group"
       [attr.aria-label]="label() + ', point labels'"
       data-el-chart-export="skip"
-      (keydown)="onLabelKeydown($event, 'point')"
+      (keydown)="buttons.onLabelKeydown($event, 'point')"
       (pointerdown)="$event.stopPropagation()"
       (click)="$event.stopPropagation()"
     >
-      @for (box of pointLabelBoxes(); track $index) {
+      @for (box of points.labels(); track $index) {
       <button
         type="button"
         class="el-chart__point-label el-chart__label-button"
         [style.inset-inline-start.%]="box.percent"
         [style.top.px]="box.top"
-        [attr.aria-label]="labelName(box)"
-        [attr.tabindex]="$index === labelTabStop('point', pointLabelBoxes().length) ? 0 : -1"
-        (click)="onLabelClick('point', $index, box)"
+        [attr.aria-label]="buttons.labelName(box)"
+        [attr.tabindex]="$index === buttons.labelTabStop('point', points.labels().length) ? 0 : -1"
+        (click)="buttons.onLabelClick('point', $index, box)"
       >
         {{ box.text }}
       </button>
@@ -413,7 +413,7 @@
     </div>
     } @else {
     <div class="el-chart__labels" aria-hidden="true">
-      @for (box of pointLabelBoxes(); track $index) {
+      @for (box of points.labels(); track $index) {
       <span
         class="el-chart__point-label"
         [style.inset-inline-start.%]="box.percent"
@@ -423,17 +423,17 @@
       }
     </div>
     } }
-    @if (valueLabelBoxes().length > 0) { @if (labelButtons()) {
+    @if (barLabels.boxes().length > 0) { @if (labelButtons()) {
     <div
       class="el-chart__labels el-chart__labels--buttons"
       role="group"
       [attr.aria-label]="label() + ', value labels'"
       data-el-chart-export="skip"
-      (keydown)="onLabelKeydown($event, 'value')"
+      (keydown)="buttons.onLabelKeydown($event, 'value')"
       (pointerdown)="$event.stopPropagation()"
       (click)="$event.stopPropagation()"
     >
-      @for (box of valueLabelBoxes(); track $index) {
+      @for (box of barLabels.boxes(); track $index) {
       <button
         type="button"
         class="el-chart__value-label el-chart__label-button"
@@ -445,9 +445,9 @@
         [class.el-chart__value-label--dim]="box.dim"
         [style.inset-inline-start.%]="box.percent"
         [style.top.px]="box.top"
-        [attr.aria-label]="labelName(box)"
-        [attr.tabindex]="$index === labelTabStop('value', valueLabelBoxes().length) ? 0 : -1"
-        (click)="onLabelClick('value', $index, box)"
+        [attr.aria-label]="buttons.labelName(box)"
+        [attr.tabindex]="$index === buttons.labelTabStop('value', barLabels.boxes().length) ? 0 : -1"
+        (click)="buttons.onLabelClick('value', $index, box)"
       >
         {{ box.text }}
       </button>
@@ -455,7 +455,7 @@
     </div>
     } @else {
     <div class="el-chart__labels" aria-hidden="true">
-      @for (box of valueLabelBoxes(); track $index) {
+      @for (box of barLabels.boxes(); track $index) {
       <span
         class="el-chart__value-label"
         [class.el-chart__value-label--above]="box.place === 'above'"
@@ -519,13 +519,13 @@
   } @if (y2Title() && dual()) {
   <span class="el-chart__axis-title el-chart__axis-title--y2">{{ y2Title() }}</span>
   }
-  @if (axisButtons()) {
+  @if (buttons.axisButtons()) {
   <div
     #xAxis
     class="el-chart__x-axis el-chart__x-axis--buttons"
     role="group"
-    [attr.aria-label]="axisGroupLabel()"
-    (keydown)="onAxisKeydown($event)"
+    [attr.aria-label]="buttons.axisGroupLabel()"
+    (keydown)="buttons.onAxisKeydown($event)"
   >
     @for (tick of xLabels(); track $index) {
     <button
@@ -533,10 +533,10 @@
       class="el-chart__x-label el-chart__x-label--button"
       [class.el-chart__x-label--hidden]="tick.hidden"
       [attr.data-el-chart-axis]="$index"
-      [attr.tabindex]="$index === axisTabStop() ? 0 : -1"
+      [attr.tabindex]="$index === buttons.axisTabStop() ? 0 : -1"
       [style.inset-inline-start.%]="tick.percent"
-      (focus)="axisFocus.set($index)"
-      (click)="onAxisLabelClick($index)"
+      (focus)="buttons.axisFocus.set($index)"
+      (click)="buttons.onAxisLabelClick($index)"
     >
       {{ tick.label }}
     </button>
@@ -585,14 +585,14 @@
   view past the edge.}</span
 >
 }
-@if (referenceDescription()) {
+@if (reference.description()) {
 <span class="el-chart__sr-only" [id]="hintId + '-references'">{{
-  referenceDescription()
+  reference.description()
 }}</span>
 }
-@if (annotationDescription()) {
+@if (notes.description()) {
 <span class="el-chart__sr-only" [id]="hintId + '-notes'">{{
-  annotationDescription()
+  notes.description()
 }}</span>
 }
 <div class="el-chart__sr-only" aria-live="polite">{{ announcement() }}</div>
@@ -603,8 +603,8 @@
   [columns]="tableColumns()"
   [rows]="tableRows()"
   [visible]="tableVisible()"
-  [references]="referenceRows()"
-  [notes]="annotationRows()"
+  [references]="reference.rows()"
+  [notes]="notes.rows()"
 />
 
 <ng-template #legendTpl>
@@ -612,17 +612,17 @@
     class="el-chart__legend"
     [class.el-chart__legend--right]="legendPosition() === 'right'"
     [class.el-chart__legend--bottom]="legendPosition() === 'bottom'"
-    [items]="legendItems()"
+    [items]="seriesLegend.items()"
     [marker]="type() === 'line' ? 'line' : 'square'"
     [toggleable]="legendToggle()"
     [isolatable]="legendToggle()"
     [orientation]="legendPosition() === 'right' ? 'column' : 'row'"
-    [total]="legendTotalRow()"
+    [total]="seriesLegend.totalRow()"
     [max]="legendMax()"
     [template]="legendTemplate()"
-    (itemToggle)="onLegendToggle($event)"
-    (itemIsolate)="onLegendIsolate($event)"
-    (showAll)="showAllSeries()"
-    (itemHover)="onLegendHover($event)"
+    (itemToggle)="seriesLegend.onToggle($event)"
+    (itemIsolate)="seriesLegend.onIsolate($event)"
+    (showAll)="seriesLegend.showAll()"
+    (itemHover)="seriesLegend.onHover($event)"
   />
 </ng-template>

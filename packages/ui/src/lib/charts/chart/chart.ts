@@ -10,7 +10,6 @@ import {
   ElementRef,
   inject,
   input,
-  linkedSignal,
   LOCALE_ID,
   model,
   numberAttribute,
@@ -20,23 +19,18 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { ElChartSync } from '../core/chart-sync';
 import {
   copyChartCsv,
   exportChartPng,
   exportChartSvg,
   type ElChartExportOptions,
 } from '../core/chart-export';
-import { elInViewport } from '../../motion/in-viewport';
-import { elRafLoop } from '../../motion/raf-loop';
 import { ElMotion } from '../../motion/reduced-motion';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ElChartLegend,
-  type ElChartLegendItem,
   type ElChartLegendItemContext,
   type ElChartLegendPosition,
-  type ElChartLegendTotal,
 } from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
 import {
@@ -52,7 +46,6 @@ import {
   barPath,
   barPathH,
   chartColor,
-  indexRange,
   linearScale,
   linePath,
   logDomain,
@@ -60,22 +53,18 @@ import {
   logTicks,
   nearestIndex,
   niceDomain,
-  placeLabels,
   niceTicks,
-  panIndexes,
   rangeIndexes,
   stackValues,
   tickCountFor,
   tickLabelStep,
   timeTicks,
   toTime,
-  zoomIndexes,
   type ElChartBand,
   type ElChartRange,
   type ElChartCurve,
   type ElChartStackSpan,
   type ElChartGaps,
-  type ElChartLabelCandidate,
   type ElChartTimeUnit,
 } from '../core/scale';
 
@@ -107,32 +96,34 @@ import {
   type ElChartAxisLabelEvent,
   type ElChartLabelEvent,
   type ElChartReference,
-  type PlacedReference,
-  type ReferenceHandle,
-  type ReferenceLabel,
   type ResolvedSeries,
   type Mark,
-  type ValueLabelItem,
-  type ValueLabelPlace,
-  type Dot,
 } from './chart-types';
 import {
   BAR_GAP,
   DEFAULT_WIDTH,
   EDGE_ROOM,
-  LABEL_CHAR,
-  LABEL_GAP,
-  LABEL_LINE,
   MAX_BAR,
-  REFERENCE_LINE,
   TIME_TICK_ROOM,
-  TOOLTIP_ROOM,
   VALUE_TICK_ROOM,
   optionalNumber,
-  sameRange,
   stackedAttribute,
 } from './chart-layout';
-import { easeOut, parseDuration, sameRows, tweenDomain, tweenRows, type ChartTween } from './chart-tween';
+import { ChartKeys } from './chart-keys';
+import { ChartLabelButtons } from './chart-label-buttons';
+import { ChartNotes } from './chart-notes';
+import { ChartPoints } from './chart-points';
+import { ChartReferenceHandles } from './chart-reference-handles';
+import { ChartReferenceLabels } from './chart-reference-labels';
+import { ChartReferences } from './chart-references';
+import { ChartSelection } from './chart-selection';
+import { ChartSeriesLegend } from './chart-series-legend';
+import { ChartSyncLink } from './chart-sync-link';
+import { ChartValueLabels } from './chart-value-labels';
+import { ChartZoom } from './chart-zoom';
+import { tweenDomain, tweenRows } from './chart-tween';
+import { tooltipPlacement } from './chart-tooltip-place';
+import { ChartUpdate } from './chart-update';
 
 export type {
   ElChartDatum,
@@ -195,11 +186,11 @@ let nextChartId = 0;
     '[class.el-chart--area]': 'type() === "area"',
     '[class.el-chart--horizontal]': 'horizontal()',
     '[class.el-chart--zoom]': 'zoom() && !horizontal()',
-    '[class.el-chart--selecting]': 'selectedSet() !== null',
+    '[class.el-chart--selecting]': 'selection.set() !== null',
     '[class.el-chart--drillable]': 'drillable()',
-    '[class.el-chart--pending]': 'enter() === "pending"',
-    '[class.el-chart--entering]': 'enter() === "entering"',
-    '(animationend)': 'onAnimationEnd($event)',
+    '[class.el-chart--pending]': 'update.enter() === "pending"',
+    '[class.el-chart--entering]': 'update.enter() === "entering"',
+    '(animationend)': 'update.onAnimationEnd($event)',
     '[style.--el-chart-height.px]': 'height()',
   },
 })
@@ -454,116 +445,18 @@ export class ElChart {
 
   protected readonly hintId = `el-chart-hint-${nextChartId++}`;
 
-  private readonly motion = inject(ElMotion);
-  /** True once a fifth of the chart has been on screen. */
-  private readonly seen = elInViewport(this.host, { once: true, threshold: 0.2 });
-  /** Set when the enter animation has run or was skipped, so it never runs again. */
-  private readonly entered = signal(false);
-
-  /**
-   * The enter animation: `pending` hides the marks until the chart is seen,
-   * `entering` runs it, `done` draws the final state. Reduced motion, the
-   * server and `animate=false` go straight to `done`.
-   */
-  protected readonly enter = computed<'pending' | 'entering' | 'done'>(() => {
-    if (this.entered() || !this.animate() || this.motion.reduced()) {
-      return 'done';
-    }
-    return this.seen() ? 'entering' : 'pending';
-  });
-
-  /** The host animation that marks the end of the enter animation. */
-  protected onAnimationEnd(event: AnimationEvent): void {
-    // Encapsulated styles prefix keyframe names, so match the end of the name.
-    if (event.target === this.host.nativeElement && event.animationName.endsWith('el-chart-entered')) {
-      this.entered.set(true);
-    }
-  }
-
-  /** The update in progress, if any. */
-  private readonly tween = signal<ChartTween | null>(null);
-  /** How far the update has gone, eased, from 0 to 1. */
-  private readonly progress = signal(0);
-  private tweenElapsed = 0;
-  private tweenDuration = 0;
-  /** The data drawn before the latest change. */
-  private lastData: readonly ElChartDatum[] | null = null;
-  /** True while any part of the chart is on screen. */
-  private readonly onScreen = elInViewport(this.host);
-  private readonly tweenLoop = elRafLoop((dt) => this.stepTween(dt), {
+  /** The enter animation, and the update that moves the marks to new data. */
+  protected readonly update = new ChartUpdate({
     host: this.host,
-    autoStart: false,
+    animate: this.animate,
+    xKey: this.xKey,
+    log: () => this.log(),
+    inView: (data) => this.inView(data),
+    stacksOf: (rows) => this.stacksOf(rows),
+    domainOf: (rows, stacks) => this.domainOf(rows, stacks),
+    domain2Of: (rows, stacks) => this.domain2Of(rows, stacks),
   });
-
-  /**
-   * After the enter animation, new data moves the marks from where they are
-   * to their new values over `--el-duration-slower`. A change during an update
-   * starts from the shapes on screen. Rows that differ in number or x values,
-   * reduced motion, `animate=false` and a chart off screen draw at once.
-   */
-  private onData(data: readonly ElChartDatum[]): void {
-    const before = this.lastData;
-    this.lastData = data;
-    const running = this.tween();
-    const duration =
-      before && this.entered() && this.animate() && !this.motion.reduced() && this.onScreen()
-        ? this.updateDuration()
-        : 0;
-    if (
-      !before ||
-      !duration ||
-      this.host.nativeElement.ownerDocument.visibilityState === 'hidden' ||
-      !sameRows(before, data, this.xKey())
-    ) {
-      this.endTween();
-      return;
-    }
-    const t = this.progress();
-    // Where the marks and axes are now: mid-update, or the old data at rest.
-    const from = running ? tweenRows(running.from, running.to, t, this.xKey()) : before;
-    const rows = this.inView(before);
-    const stacks = this.stacksOf(rows);
-    const domain = running
-      ? tweenDomain(running.domain, this.domainOf(rows, stacks), t, this.log())
-      : this.domainOf(rows, stacks);
-    const domain2 = running
-      ? tweenDomain(running.domain2, this.domain2Of(rows, stacks), t, false)
-      : this.domain2Of(rows, stacks);
-    this.tweenElapsed = 0;
-    this.tweenDuration = duration;
-    this.progress.set(0);
-    this.tween.set({ from, to: data, domain, domain2 });
-    this.tweenLoop.start();
-  }
-
-  /** `--el-duration-slower` times `--el-motion-scale`, in milliseconds. */
-  private updateDuration(): number {
-    const style = getComputedStyle(this.host.nativeElement);
-    const base = parseDuration(style.getPropertyValue('--el-duration-slower')) ?? 700;
-    const scale = parseFloat(style.getPropertyValue('--el-motion-scale'));
-    return Math.max(0, base * (Number.isFinite(scale) ? scale : 1));
-  }
-
-  private stepTween(dt: number): void {
-    if (!this.tween()) {
-      this.tweenLoop.stop();
-      return;
-    }
-    this.tweenElapsed += dt;
-    const t = Math.min(1, this.tweenElapsed / this.tweenDuration);
-    if (t >= 1) {
-      this.endTween();
-      return;
-    }
-    this.progress.set(easeOut(t));
-  }
-
-  /** Draws the new data as it is, ending any update. */
-  private endTween(): void {
-    this.tweenLoop.stop();
-    this.tween.set(null);
-    this.progress.set(0);
-  }
+  private readonly motion = inject(ElMotion);
 
   /** Measured plot width in pixels. */
   protected readonly width = signal(DEFAULT_WIDTH);
@@ -654,100 +547,23 @@ export class ElChart {
       !this.empty(),
   );
 
-  /** Row of the values in the legend: the one under the crosshair, else the last on screen. */
-  private readonly legendRow = computed(() => {
-    const rows = this.targetRows().length;
-    if (!rows) {
-      return null;
-    }
-    const active = this.active();
-    return active !== null && active < rows ? active : rows - 1;
+  /** Legend items, values and total, and the series it hides and highlights. */
+  protected readonly seriesLegend = new ChartSeriesLegend({
+    legendValues: this.legendValues,
+    legendTotal: this.legendTotal,
+    hiddenSeries: this.hiddenSeries,
+    allSeries: () => this.allSeries(),
+    series: () => this.resolvedSeries(),
+    targetRows: () => this.targetRows(),
+    active: () => this.active(),
+    activeSeries: this.activeSeries,
+    hoveredSeries: this.hoveredSeries,
+    rowValues: (i) => this.rowValues(i, true),
+    nameOf: (s) => this.nameOf(s),
+    value: (row, key) => this.value(row, key),
+    formatValue: () => this.formatValue(),
+    emit: (event) => this.legendClick.emit(event),
   });
-
-  /** Each drawn series' formatted value in the legend's row, by key. */
-  private readonly legendValueMap = computed(() => {
-    const map = new Map<string, string>();
-    const i = this.legendRow();
-    if (!this.legendValues() || i === null) {
-      return map;
-    }
-    const values = this.rowValues(i, true);
-    this.resolvedSeries().forEach((s, si) => map.set(s.key, values[si]));
-    return map;
-  });
-
-  protected readonly legendItems = computed<ElChartLegendItem[]>(() => {
-    const hidden = this.hiddenSeries();
-    const values = this.legendValueMap();
-    const live = this.legendValues();
-    return this.allSeries().map((s) => {
-      const item: ElChartLegendItem = {
-        label: this.nameOf(s),
-        color: s.color,
-        marker: s.type === 'line' ? 'line' : 'square',
-        hidden: hidden.includes(s.key),
-      };
-      return live && values.has(s.key) ? { ...item, value: values.get(s.key) } : item;
-    });
-  });
-
-  /** The total row under the legend: the shown left-axis series added up in the legend's row. */
-  protected readonly legendTotalRow = computed<ElChartLegendTotal | null>(() => {
-    const label = this.legendTotal();
-    const i = this.legendRow();
-    if (!label || !this.legendValues() || i === null) {
-      return null;
-    }
-    const row = this.targetRows()[i];
-    let sum = 0;
-    let any = false;
-    for (const s of this.resolvedSeries()) {
-      const v = s.axis === 'left' ? this.value(row, s.key) : null;
-      if (v !== null) {
-        sum += v;
-        any = true;
-      }
-    }
-    return { label, value: any ? this.formatValue()(sum) : 'No value' };
-  });
-
-  protected onLegendToggle(index: number): void {
-    const s = this.allSeries()[index];
-    if (!s) {
-      return;
-    }
-    const hidden = this.hiddenSeries();
-    const now = !hidden.includes(s.key);
-    this.hiddenSeries.set(now ? [...hidden, s.key] : hidden.filter((k) => k !== s.key));
-    this.activeSeries.set(null);
-    this.legendClick.emit({ key: s.key, hidden: now });
-  }
-
-  /** Shows only the series at `index`, or every series when it is already the only one shown. */
-  protected onLegendIsolate(index: number): void {
-    const s = this.allSeries()[index];
-    if (!s) {
-      return;
-    }
-    const others = this.allSeries()
-      .map((each) => each.key)
-      .filter((key) => key !== s.key);
-    const hidden = this.hiddenSeries();
-    const alone = others.every((key) => hidden.includes(key)) && !hidden.includes(s.key);
-    this.hiddenSeries.set(alone ? [] : others);
-    this.activeSeries.set(null);
-  }
-
-  /** Switches every series back on. */
-  protected showAllSeries(): void {
-    this.hiddenSeries.set([]);
-    this.activeSeries.set(null);
-  }
-
-  protected onLegendHover(index: number | null): void {
-    const s = index === null ? null : this.allSeries()[index];
-    this.hoveredSeries.set(s && !this.hiddenSeries().includes(s.key) ? s.key : null);
-  }
 
   protected readonly isTime = computed(() => this.xType() === 'time');
 
@@ -781,9 +597,9 @@ export class ElChart {
 
   /** The rows on screen as drawn: during an update, between the old and the new values. */
   private readonly rows = computed(() => {
-    const tween = this.tween();
+    const tween = this.update.tween();
     return tween
-      ? this.inView(tweenRows(tween.from, tween.to, this.progress(), this.xKey()))
+      ? this.inView(tweenRows(tween.from, tween.to, this.update.progress(), this.xKey()))
       : this.targetRows();
   });
 
@@ -889,7 +705,7 @@ export class ElChart {
 
   /** Stack spans of the rows with their new values. */
   private readonly targetStacks = computed(() =>
-    this.tween() ? this.stacksOf(this.targetRows()) : this.stacks(),
+    this.update.tween() ? this.stacksOf(this.targetRows()) : this.stacks(),
   );
 
   private stacksOf(rows: readonly ElChartDatum[]): (ElChartStackSpan | null)[][] | null {
@@ -952,26 +768,13 @@ export class ElChart {
         }
       });
     });
-    for (const v of this.referenceValues(axis === 'left' ? 'y' : 'y2')) {
+    for (const v of this.reference.valuesOn(axis === 'left' ? 'y' : 'y2')) {
       if (!positiveOnly || v > 0) {
         min = Math.min(min, v);
         max = Math.max(max, v);
       }
     }
     return min === Infinity ? null : [min, max];
-  }
-
-  /** Numbers of the references on a value axis, so the axis widens to show them. */
-  private referenceValues(axis: 'y' | 'y2'): number[] {
-    return this.refs().flatMap((ref) => {
-      if (ref.kind === 'marker' || (ref.axis ?? 'y') !== axis) {
-        return [];
-      }
-      const values = ref.kind === 'line' ? [ref.value] : [ref.from, ref.to];
-      return values.filter(
-        (v): v is number => typeof v === 'number' && Number.isFinite(v),
-      );
-    });
   }
 
   /** Range of the left y axis for these rows. */
@@ -1023,15 +826,15 @@ export class ElChart {
    * range to the new one with the values, so nothing jumps.
    */
   private readonly domain = computed(() => {
-    const tween = this.tween();
+    const tween = this.update.tween();
     return tween
-      ? tweenDomain(tween.domain, this.targetDomain(), this.progress(), this.log())
+      ? tweenDomain(tween.domain, this.targetDomain(), this.update.progress(), this.log())
       : this.targetDomain();
   });
   private readonly domain2 = computed(() => {
-    const tween = this.tween();
+    const tween = this.update.tween();
     return tween
-      ? tweenDomain(tween.domain2, this.targetDomain2(), this.progress(), false)
+      ? tweenDomain(tween.domain2, this.targetDomain2(), this.update.progress(), false)
       : this.targetDomain2();
   });
 
@@ -1040,7 +843,7 @@ export class ElChart {
    * position for horizontal bars. Outside value labels get room at the ends.
    */
   private readonly y = computed(() => {
-    const [low, high] = this.labelRoom();
+    const [low, high] = this.barLabels.room();
     const scale = this.log() ? logScale : linearScale;
     return this.horizontal()
       ? scale(this.domain(), [low, this.width() - high])
@@ -1049,7 +852,7 @@ export class ElChart {
 
   /** The value scale of the right axis. */
   private readonly y2 = computed(() => {
-    const [low, high] = this.labelRoom();
+    const [low, high] = this.barLabels.room();
     return linearScale(this.domain2(), [this.height() - low, high]);
   });
 
@@ -1315,7 +1118,7 @@ export class ElChart {
     const gaps = this.gaps();
     const radius = Math.max(0, this.barRadius());
     const focus = this.activeIndex();
-    const chosen = this.selectedSet();
+    const chosen = this.selection.set();
     const offset = this.view()[0];
     // One path per series. With `activeIndex` the other rows, and with a
     // selection the bars not selected, go in a second, dimmed path.
@@ -1461,196 +1264,29 @@ export class ElChart {
     return { start: band.centre - groupWidth / 2 + slot * (size + BAR_GAP), size };
   }
 
-  /** Value labels of bars, before they are placed. */
-  private readonly valueLabelItems = computed<ValueLabelItem[]>(() => {
-    const mode = this.valueLabels();
-    const series = this.resolvedSeries();
-    if (mode === 'none' || !this.hasBars() || this.empty()) {
-      return [];
-    }
-    const inside = mode === 'inside';
-    const stacks = this.stacks();
-    const custom = this.valueLabelFormat();
-    const items: ValueLabelItem[] = [];
-    const targets = this.targetRows();
-    this.rows().forEach((row, i) => {
-      // Stacks of bars get their total past the end, per axis.
-      const totals = new Map<ElChartAxis, { si: number; total: number; up: number; down: number }>();
-      series.forEach((s, si) => {
-        if (s.type !== 'bar') {
-          return;
-        }
-        const drawn = this.value(row, s.key);
-        // The text is the new value at once; the label moves with its bar.
-        const v = targets[i] ? this.value(targets[i], s.key) : drawn;
-        if (v === null || drawn === null) {
-          return;
-        }
-        const span = s.stacked ? stacks?.[i][si] : null;
-        if (s.stacked && !span) {
-          return;
-        }
-        if (span && !inside) {
-          const sum = totals.get(s.axis) ?? { si, total: 0, up: 0, down: 0 };
-          sum.total += v;
-          sum.up = Math.max(sum.up, span[1]);
-          sum.down = Math.min(sum.down, span[1]);
-          totals.set(s.axis, sum);
-          return;
-        }
-        const format = custom ?? this.formatFor(si);
-        const share = span ? Math.abs(span[1] - span[0]) : 0;
-        const text = this.isExpanded(si)
-          ? custom
-            ? custom(share)
-            : this.shareText(i, si)
-          : format(v);
-        items.push({
-          i,
-          si,
-          text,
-          value: v,
-          total: false,
-          from: span ? span[0] : null,
-          to: span ? span[1] : drawn,
-          inside,
-        });
-      });
-      for (const [axis, sum] of totals) {
-        // A 100 % stack always totals 100 %, so it gets no total.
-        if (this.expandedAxis(axis)) {
-          continue;
-        }
-        const format = custom ?? this.formatFor(sum.si);
-        items.push({
-          i,
-          si: sum.si,
-          text: format(sum.total),
-          value: sum.total,
-          total: true,
-          from: 0,
-          to: sum.total < 0 ? sum.down : sum.up,
-          inside,
-        });
-      }
-    });
-    return items;
-  });
-
-  /** Pixels kept free at the low and high end of the value axis for outside labels. */
-  private readonly labelRoom = computed<[number, number]>(() => {
-    const outside = this.valueLabelItems().filter((item) => !item.inside);
-    if (!outside.length) {
-      return [0, 0];
-    }
-    const negative = (item: ValueLabelItem) => item.to < (item.from ?? 0);
-    if (!this.horizontal()) {
-      const room = LABEL_LINE + LABEL_GAP;
-      return [
-        outside.some(negative) ? room : 0,
-        outside.some((item) => !negative(item)) ? room : 0,
-      ];
-    }
-    const widest = (list: ValueLabelItem[]) =>
-      list.reduce(
-        (max, item) => Math.max(max, item.text.length * LABEL_CHAR + LABEL_GAP * 2),
-        0,
-      );
-    const cap = this.width() * 0.3;
-    return [
-      Math.min(cap, widest(outside.filter(negative))),
-      Math.min(cap, widest(outside.filter((item) => !negative(item)))),
-    ];
-  });
-
-  /** Value labels placed by their bars. Labels that do not fit or would overlap another are left out. */
-  protected readonly valueLabelBoxes = computed(() => {
-    const items = this.valueLabelItems();
-    if (!items.length) {
-      return [];
-    }
-    const horizontal = this.horizontal();
-    const bands = this.bands();
-    const width = this.width();
-    const height = this.height();
-    const focus = this.activeIndex();
-    const placed: {
-      i: number;
-      si: number;
-      value: number;
-      total: boolean;
-      text: string;
-      percent: number;
-      top: number;
-      place: ValueLabelPlace;
-      dim: boolean;
-      box: [number, number, number, number];
-    }[] = [];
-    for (const item of items) {
-      const band = bands[item.i];
-      if (!band) {
-        continue;
-      }
-      const slot = this.barSlot(band, item.si);
-      const y = this.scaleOf(item.si);
-      const across = slot.start + slot.size / 2;
-      const from = item.from === null ? this.baseOf(item.si) : y(item.from);
-      const to = y(item.to);
-      const length = Math.abs(to - from);
-      const textWidth = item.text.length * LABEL_CHAR + 4;
-      // The end of the bar is towards higher values: up on screen, or right.
-      const forward = horizontal ? to > from : to < from;
-      let x: number;
-      let top: number;
-      let place: ValueLabelPlace;
-      if (item.inside) {
-        const fits = horizontal
-          ? length >= textWidth + LABEL_GAP * 2 && slot.size >= LABEL_LINE - 2
-          : length >= LABEL_LINE + LABEL_GAP && slot.size >= textWidth;
-        if (!fits) {
-          continue;
-        }
-        place = 'centre';
-        x = horizontal ? (from + to) / 2 : across;
-        top = horizontal ? across : (from + to) / 2;
-      } else if (horizontal) {
-        place = forward ? 'after' : 'before';
-        x = to + (forward ? LABEL_GAP : -LABEL_GAP);
-        top = across;
-      } else {
-        place = forward ? 'above' : 'below';
-        x = across;
-        top = to + (forward ? -LABEL_GAP : LABEL_GAP);
-      }
-      const left =
-        place === 'after' ? x : place === 'before' ? x - textWidth : x - textWidth / 2;
-      const upper =
-        place === 'above' ? top - LABEL_LINE : place === 'below' ? top : top - LABEL_LINE / 2;
-      if (left < -LABEL_GAP || left + textWidth > width + LABEL_GAP || upper < -LABEL_LINE || upper + LABEL_LINE > height + LABEL_LINE) {
-        continue;
-      }
-      const box: [number, number, number, number] = [left, upper, left + textWidth, upper + LABEL_LINE];
-      const clash = placed.some(
-        (other) =>
-          box[0] < other.box[2] && box[2] > other.box[0] && box[1] < other.box[3] && box[3] > other.box[1],
-      );
-      if (clash) {
-        continue;
-      }
-      placed.push({
-        i: item.i,
-        si: item.si,
-        value: item.value,
-        total: item.total,
-        text: item.text,
-        percent: (x / width) * 100,
-        top,
-        place,
-        dim: focus !== undefined && focus !== item.i,
-        box,
-      });
-    }
-    return placed;
+  /** Value labels of the bars. */
+  protected readonly barLabels = new ChartValueLabels({
+    valueLabels: this.valueLabels,
+    valueLabelFormat: this.valueLabelFormat,
+    activeIndex: this.activeIndex,
+    series: () => this.resolvedSeries(),
+    hasBars: () => this.hasBars(),
+    empty: () => this.empty(),
+    horizontal: () => this.horizontal(),
+    width: () => this.width(),
+    height: () => this.height(),
+    rows: () => this.rows(),
+    targetRows: () => this.targetRows(),
+    stacks: () => this.stacks(),
+    bands: () => this.bands(),
+    value: (row, key) => this.value(row, key),
+    formatFor: (si) => this.formatFor(si),
+    isExpanded: (si) => this.isExpanded(si),
+    expandedAxis: (axis) => this.expandedAxis(axis),
+    shareText: (i, si) => this.shareText(i, si),
+    scaleOf: (si) => this.scaleOf(si),
+    baseOf: (si) => this.baseOf(si),
+    barSlot: (band, si) => this.barSlot(band, si),
   });
 
   /** Distance between neighbouring rows on the category axis, in pixels. */
@@ -1695,389 +1331,49 @@ export class ElChart {
     return band.centre;
   }
 
-  /** Values of draggable lines moved since `references` last changed, by index. */
-  private readonly draggedValues = linkedSignal<readonly ElChartReference[], ReadonlyMap<number, number>>({
-    source: this.references,
-    computation: () => new Map(),
+  /** Reference lines, bands and markers: where they sit, dragged values, table rows. */
+  protected readonly reference = new ChartReferences({
+    references: this.references,
+    empty: () => this.empty(),
+    horizontal: () => this.horizontal(),
+    log: () => this.log(),
+    dual: () => this.dual(),
+    y: () => this.y(),
+    y2: () => this.y2(),
+    domain: () => this.domain(),
+    domain2: () => this.domain2(),
+    categoryPosition: (value, edge) => this.categoryPosition(value, edge),
+    valueText: (value, axis) => this.referenceValueText(value, axis),
   });
 
-  /** `references` with the values of lines being dragged. */
-  private readonly refs = computed<readonly ElChartReference[]>(() => {
-    const dragged = this.draggedValues();
-    return dragged.size
-      ? this.references().map((ref, i) =>
-          ref.kind === 'line' && dragged.has(i) ? { ...ref, value: dragged.get(i) as number } : ref,
-        )
-      : this.references();
+  /** Handles of the draggable reference lines. */
+  protected readonly handles = new ChartReferenceHandles({
+    references: this.reference,
+    width: () => this.width(),
+    height: () => this.height(),
+    log: () => this.log(),
+    rtl: () => this.rtl(),
+    plot: () => this.plotRef()?.nativeElement,
+    valueText: (value, axis) => this.referenceValueText(value, axis),
+    emit: (event) => this.referenceValueChange.emit(event),
   });
 
-  /** Handles of the draggable lines that are on the plot: sliders over the drawing. */
-  protected readonly referenceHandles = computed<ReferenceHandle[]>(() => {
-    const placed = new Map(this.placedReferences().map((p) => [p.id, p]));
-    const width = this.width();
-    const height = this.height();
-    return this.refs().flatMap((ref, id) => {
-      const at = placed.get(id);
-      if (ref.kind !== 'line' || !ref.draggable || ref.axis === 'x' || !at || this.log()) {
-        return [];
-      }
-      const axis = ref.axis === 'y2' ? 'y2' : 'y';
-      const domain = this.referenceScale(axis)?.domain;
-      if (!domain || typeof ref.value !== 'number') {
-        return [];
-      }
-      const min = ref.min ?? domain[0];
-      const max = ref.max ?? domain[1];
-      return [
-        {
-          id,
-          label: ref.label,
-          direction: at.direction,
-          percent: (at.at / (at.direction === 'across' ? height : width)) * 100,
-          value: ref.value,
-          min: Math.min(min, max),
-          max: Math.max(min, max),
-          text: this.referenceValueText(ref.value, axis),
-        },
-      ];
-    });
-  });
-
-  /** Sets a draggable line to `value`, kept between its min and max and on its step, and emits it. */
-  private moveReference(id: number, value: number): void {
-    const ref = this.refs()[id];
-    const handle = this.referenceHandles().find((h) => h.id === id);
-    if (!ref || ref.kind !== 'line' || !handle) {
-      return;
-    }
-    const step = ref.step && ref.step > 0 ? ref.step : 1;
-    const decimals = (String(step).split('.')[1] ?? '').length;
-    const snapped = Number((Math.round((value - handle.min) / step) * step + handle.min).toFixed(decimals));
-    const next = Math.min(handle.max, Math.max(handle.min, snapped));
-    if (next === ref.value) {
-      return;
-    }
-    this.draggedValues.update((map) => new Map(map).set(id, next));
-    this.referenceValueChange.emit({ index: id, reference: { ...ref, value: next }, value: next });
-  }
-
-  protected onHandleKeydown(event: KeyboardEvent, id: number): void {
-    const handle = this.referenceHandles().find((h) => h.id === id);
-    const ref = this.refs()[id];
-    if (!handle || !ref || ref.kind !== 'line') {
-      return;
-    }
-    const step = ref.step && ref.step > 0 ? ref.step : 1;
-    const big = step * 10;
-    const rtl = this.rtl();
-    let next: number | null = null;
-    switch (event.key) {
-      case 'ArrowUp':
-        next = handle.value + (event.shiftKey ? big : step);
-        break;
-      case 'ArrowDown':
-        next = handle.value - (event.shiftKey ? big : step);
-        break;
-      case 'ArrowRight':
-      case 'ArrowLeft': {
-        const up = (event.key === 'ArrowRight') !== rtl;
-        next = handle.value + (up ? 1 : -1) * (event.shiftKey ? big : step);
-        break;
-      }
-      case 'PageUp':
-        next = handle.value + big;
-        break;
-      case 'PageDown':
-        next = handle.value - big;
-        break;
-      case 'Home':
-        next = handle.min;
-        break;
-      case 'End':
-        next = handle.max;
-        break;
-      default:
-        // Keys the slider does not use still go nowhere else: the plot's own keys stay with the plot.
-        event.stopPropagation();
-        return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    this.moveReference(id, next);
-  }
-
-  private handleDrag: { id: number; pointer: number } | null = null;
-
-  protected onHandlePointerDown(event: PointerEvent, id: number): void {
-    event.preventDefault();
-    event.stopPropagation();
-    const target = event.currentTarget as HTMLElement;
-    target.focus();
-    try {
-      target.setPointerCapture?.(event.pointerId);
-    } catch {
-      // A pointer the browser does not track (a synthetic event) cannot be captured.
-    }
-    this.handleDrag = { id, pointer: event.pointerId };
-  }
-
-  protected onHandlePointerMove(event: PointerEvent): void {
-    event.stopPropagation();
-    const drag = this.handleDrag;
-    const plot = this.plotRef()?.nativeElement;
-    const handle = drag && this.referenceHandles().find((h) => h.id === drag.id);
-    const ref = drag && this.refs()[drag.id];
-    if (!drag || drag.pointer !== event.pointerId || !plot || !handle || !ref || ref.kind !== 'line') {
-      return;
-    }
-    const scale = this.referenceScale(ref.axis === 'y2' ? 'y2' : 'y');
-    if (!scale) {
-      return;
-    }
-    const rect = plot.getBoundingClientRect();
-    const across = handle.direction === 'across';
-    const pixel = across
-      ? ((event.clientY - rect.top) / rect.height) * this.height()
-      : ((this.rtl() ? rect.right - event.clientX : event.clientX - rect.left) / rect.width) * this.width();
-    const [lo, hi] = scale.domain;
-    const a = scale.scale(lo);
-    const b = scale.scale(hi);
-    if (a === b) {
-      return;
-    }
-    this.moveReference(drag.id, lo + ((pixel - a) / (b - a)) * (hi - lo));
-  }
-
-  protected onHandlePointerUp(event: PointerEvent): void {
-    event.stopPropagation();
-    if (this.handleDrag?.pointer === event.pointerId) {
-      this.handleDrag = null;
-    }
-  }
-
-  /** The value axis a reference uses, or null when that axis is not drawn. */
-  private referenceScale(axis: 'y' | 'y2') {
-    if (axis === 'y2') {
-      return this.dual() && !this.horizontal()
-        ? { scale: this.y2(), domain: this.domain2() }
-        : null;
-    }
-    return { scale: this.y(), domain: this.domain() };
-  }
-
-  /** References in plot pixels. Ones whose values are not on the plot are left out. */
-  protected readonly placedReferences = computed<PlacedReference[]>(() => {
-    if (this.empty()) {
-      return [];
-    }
-    const horizontal = this.horizontal();
-    const log = this.log();
-    const placed: PlacedReference[] = [];
-    this.refs().forEach((ref, id) => {
-      const color = ref.color ?? 'neutral';
-      const onCategories = ref.kind === 'marker' || ref.axis === 'x';
-      // Category references run down a vertical chart; value references across it.
-      const direction = onCategories !== horizontal ? 'down' : 'across';
-      const base = { id, kind: ref.kind, color, direction } as const;
-      if (onCategories) {
-        if (ref.kind === 'band') {
-          const a = this.categoryPosition(ref.from, 'start');
-          const b = this.categoryPosition(ref.to, 'end');
-          if (a !== null && b !== null) {
-            placed.push({ ...base, dashed: false, at: Math.min(a, b), end: Math.max(a, b) });
-          }
-          return;
-        }
-        const at = this.categoryPosition(ref.kind === 'marker' ? ref.at : ref.value);
-        if (at !== null) {
-          const dashed = ref.kind === 'line' && ref.style !== 'solid';
-          placed.push({ ...base, dashed, at, end: at });
-        }
-        return;
-      }
-      const axis = ref.axis === 'y2' ? 'y2' : 'y';
-      const value = this.referenceScale(axis);
-      if (!value) {
-        return;
-      }
-      const [lo, hi] = value.domain;
-      const usable = (v: unknown): v is number =>
-        typeof v === 'number' && Number.isFinite(v) && !(log && axis === 'y' && v <= 0);
-      if (ref.kind === 'line') {
-        if (usable(ref.value) && ref.value >= lo && ref.value <= hi) {
-          const at = value.scale(ref.value);
-          placed.push({ ...base, dashed: ref.style !== 'solid', at, end: at });
-        }
-        return;
-      }
-      if (ref.kind === 'band' && usable(ref.from) && usable(ref.to)) {
-        const from = Math.max(lo, Math.min(ref.from, ref.to));
-        const to = Math.min(hi, Math.max(ref.from, ref.to));
-        if (from < to) {
-          const a = value.scale(from);
-          const b = value.scale(to);
-          placed.push({ ...base, dashed: false, at: Math.min(a, b), end: Math.max(a, b) });
-        }
-      }
-    });
-    return placed;
-  });
-
-  /**
-   * Boxes the drawn data covers, in plot pixels: bars, and points along each
-   * line or area top. Reference labels avoid them so they never hide data.
-   */
-  private readonly dataBoxes = computed<[number, number, number, number][]>(() => {
-    if (!this.refs().length || this.empty()) {
-      return [];
-    }
-    const horizontal = this.horizontal();
-    const bands = this.bands();
-    const count = this.rows().length;
-    const boxes: [number, number, number, number][] = [];
-    const dot = (x: number, y: number) => boxes.push([x - 3, y - 3, x + 3, y + 3]);
-    this.resolvedSeries().forEach((s, si) => {
-      const y = this.scaleOf(si);
-      const base = this.baseOf(si);
-      let previous: { x: number; y: number } | null = null;
-      for (let i = 0; i < count; i++) {
-        const v = this.topValue(i, si);
-        if (v === null) {
-          previous = null;
-          continue;
-        }
-        if (s.type === 'bar') {
-          const { start, size } = this.barSlot(bands[i], si);
-          const span = s.stacked ? this.stacks()?.[i]?.[si] : null;
-          const a = span ? y(span[0]) : base;
-          const b = y(v);
-          const lo = Math.min(a, b);
-          const hi = Math.max(a, b);
-          boxes.push(horizontal ? [lo, start, hi, start + size] : [start, lo, start + size, hi]);
-          continue;
-        }
-        const point = { x: bands[i].centre, y: y(v) };
-        if (previous) {
-          // Points along the segment, so a label never sits across the line.
-          const steps = Math.max(1, Math.ceil(Math.abs(point.x - previous.x) / 8));
-          for (let k = 1; k < steps; k++) {
-            const t = k / steps;
-            dot(previous.x + (point.x - previous.x) * t, previous.y + (point.y - previous.y) * t);
-          }
-        }
-        dot(point.x, point.y);
-        previous = point;
-      }
-    });
-    return boxes;
-  });
-
-  /** Measured width of each reference label in pixels, by reference index. */
-  private readonly referenceWidths = signal<Readonly<Record<number, number>>>({});
-
-  /** Bands, drawn behind the series. */
-  protected readonly referenceBands = computed(() =>
-    this.placedReferences().filter((ref) => ref.kind === 'band'),
-  );
-
-  /** Lines and markers, drawn in front of the series. */
-  protected readonly referenceLines = computed(() =>
-    this.placedReferences().filter((ref) => ref.kind !== 'band'),
-  );
-
-  /**
-   * Labels of the references, kept inside the plot: at the end of a line
-   * across, at the top beside a line down, on a tag for an event. A label
-   * that would cover another moves to the other side of its line, or down.
-   */
-  protected readonly referenceLabels = computed<ReferenceLabel[]>(() => {
-    const width = this.width();
-    const height = this.height();
-    const refs = this.refs();
-    const measured = this.referenceWidths();
-    const labels: ReferenceLabel[] = [];
-    const boxes: [number, number, number, number][] = [];
-    const overlaps = (box: [number, number, number, number], others: [number, number, number, number][]) =>
-      others.some((o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1]);
-    const data = this.dataBoxes();
-    const clashes = (box: [number, number, number, number]) => overlaps(box, boxes);
-    const coversData = (box: [number, number, number, number]) => overlaps(box, data);
-    const clampTop = (top: number) => Math.min(Math.max(0, top), height - REFERENCE_LINE);
-    // Event tags are placed first, then lines, then bands, which have the most room.
-    const rank = { marker: 0, line: 1, band: 2 } as const;
-    const order = [...this.placedReferences()].sort((a, b) => rank[a.kind] - rank[b.kind]);
-    // A draggable line carries its label on its handle.
-    const handled = new Set(this.referenceHandles().map((h) => h.id));
-    for (const ref of order) {
-      const text = refs[ref.id]?.label ?? '';
-      if (!text || handled.has(ref.id)) {
-        continue;
-      }
-      const tag = ref.kind === 'marker';
-      // The rendered width once measured; an estimate generous for any font before that.
-      const textWidth = measured[ref.id] ?? text.length * LABEL_CHAR + (tag ? 16 : 8);
-      const fit = (left: number) => Math.min(Math.max(0, left), Math.max(0, width - textWidth));
-      const tries: { left: number; top: number }[] = [];
-      if (ref.direction === 'across') {
-        // At the end of the line first, then at its start.
-        for (const left of [fit(width - textWidth - LABEL_GAP), fit(LABEL_GAP)]) {
-          if (ref.kind === 'band' && ref.end - ref.at >= REFERENCE_LINE) {
-            tries.push({ left, top: (ref.at + ref.end - REFERENCE_LINE) / 2 });
-          }
-          if (tag) {
-            tries.push({ left, top: clampTop(ref.at - REFERENCE_LINE / 2) });
-          }
-          tries.push(
-            { left, top: ref.at - REFERENCE_LINE - 2 },
-            { left, top: ref.end + 2 },
-          );
-        }
-      } else {
-        const tops: number[] = [];
-        for (let top = 0; top + REFERENCE_LINE <= height; top += REFERENCE_LINE + 4) {
-          tops.push(top);
-        }
-        let lefts: number[];
-        if (tag) {
-          lefts = [fit(ref.at - textWidth / 2)];
-        } else if (ref.kind === 'band' && ref.end - ref.at >= textWidth) {
-          lefts = [fit((ref.at + ref.end - textWidth) / 2)];
-        } else {
-          const after = ref.end + LABEL_GAP;
-          const before = ref.at - LABEL_GAP - textWidth;
-          lefts = after + textWidth <= width ? [after, fit(before)] : [fit(before), fit(after)];
-        }
-        for (const top of tops) {
-          for (const left of lefts) {
-            tries.push({ left, top });
-          }
-        }
-      }
-      const inside = tries.filter((t) => t.top >= 0 && t.top + REFERENCE_LINE <= height);
-      const boxOf = (t: { left: number; top: number }): [number, number, number, number] => [
-        t.left,
-        t.top,
-        t.left + textWidth,
-        t.top + REFERENCE_LINE,
-      ];
-      // Clear of other labels and of the data; else clear of labels; else the first place.
-      const chosen =
-        inside.find((t) => !clashes(boxOf(t)) && !coversData(boxOf(t))) ??
-        inside.find((t) => !clashes(boxOf(t))) ??
-        inside[0] ??
-        { left: tries[0].left, top: clampTop(tries[0].top) };
-      boxes.push([chosen.left, chosen.top, chosen.left + textWidth, chosen.top + REFERENCE_LINE]);
-      labels.push({
-        id: ref.id,
-        text,
-        color: ref.color,
-        tag,
-        left: (chosen.left / width) * 100,
-        top: chosen.top,
-      });
-    }
-    // In reference order, so the labels read in the same order as the table.
-    return labels.sort((a, b) => a.id - b.id);
+  /** Labels of the references, placed clear of each other and of the data. */
+  protected readonly referenceLabels = new ChartReferenceLabels({
+    references: this.reference,
+    handles: this.handles,
+    width: () => this.width(),
+    height: () => this.height(),
+    empty: () => this.empty(),
+    horizontal: () => this.horizontal(),
+    bands: () => this.bands(),
+    rowCount: () => this.rows().length,
+    series: () => this.resolvedSeries(),
+    stacks: () => this.stacks(),
+    scaleOf: (si) => this.scaleOf(si),
+    baseOf: (si) => this.baseOf(si),
+    topValue: (i, si) => this.topValue(i, si),
+    barSlot: (band, si) => this.barSlot(band, si),
   });
 
   /** A reference value in words: a formatted number, a category or a date. */
@@ -2101,37 +1397,6 @@ export class ElChart {
       : this.formatValue()(value);
   }
 
-  /** Each reference as table cells: its label, what it is and where. */
-  protected readonly referenceRows = computed(() =>
-    this.refs().map((ref) => {
-      if (ref.kind === 'marker') {
-        return [ref.label, 'Event', this.referenceValueText(ref.at, 'x')];
-      }
-      const axis = ref.axis ?? 'y';
-      const side = axis === 'y2' && this.dual() ? ' (right axis)' : '';
-      if (ref.kind === 'band') {
-        const from = this.referenceValueText(ref.from, axis);
-        const to = this.referenceValueText(ref.to, axis);
-        return [ref.label, 'Band', `${from} to ${to}${side}`];
-      }
-      return [ref.label, 'Line', `${this.referenceValueText(ref.value, axis)}${side}`];
-    }),
-  );
-
-  /** The references in one sentence each, read with the chart's description. */
-  protected readonly referenceDescription = computed(() => {
-    const rows = this.referenceRows();
-    if (!rows.length) {
-      return '';
-    }
-    const items = rows.map(([label, kind, where]) =>
-      kind === 'Band'
-        ? `${label}, band from ${where}`
-        : `${label}, ${kind === 'Event' ? 'event' : 'line'} at ${where}`,
-    );
-    return `References: ${items.join('; ')}.`;
-  });
-
   protected readonly activeBand = computed(() => {
     const i = this.active();
     return i === null ? null : (this.bands()[i] ?? null);
@@ -2152,98 +1417,25 @@ export class ElChart {
     return v !== null && this.log() && s.axis === 'left' && v <= 0 ? null : v;
   }
 
-  protected readonly activeDots = computed<Dot[]>(() => {
-    const i = this.active();
-    const band = this.activeBand();
-    if (i === null || !band || this.dots() === 'none') {
-      return [];
-    }
-    return this.resolvedSeries().flatMap((s, si) => {
-      const v = s.type === 'bar' ? null : this.topValue(i, si);
-      return v === null
-        ? []
-        : [{ key: s.key, id: `${s.key}-active`, color: s.color, x: band.centre, y: this.scaleOf(si)(v) }];
-    });
+  /** Dots of the lines and areas, and point labels. */
+  protected readonly points = new ChartPoints({
+    dots: this.dots,
+    pointLabels: this.pointLabels,
+    empty: () => this.empty(),
+    width: () => this.width(),
+    active: () => this.active(),
+    activeBand: () => this.activeBand(),
+    bands: () => this.bands(),
+    rowCount: () => this.rows().length,
+    targetRows: () => this.targetRows(),
+    series: () => this.resolvedSeries(),
+    value: (row, key) => this.value(row, key),
+    topValue: (i, si) => this.topValue(i, si),
+    scaleOf: (si) => this.scaleOf(si),
+    isExpanded: (si) => this.isExpanded(si),
+    shareText: (i, si) => this.shareText(i, si),
+    formatFor: (si) => this.formatFor(si),
   });
-
-  /** Dots that stay on screen with `dots="all"` or `"last"`. */
-  protected readonly staticDots = computed<Dot[]>(() => {
-    const mode = this.dots();
-    if (mode !== 'all' && mode !== 'last') {
-      return [];
-    }
-    const bands = this.bands();
-    const count = this.rows().length;
-    return this.resolvedSeries().flatMap((s, si) => {
-      const dots: Dot[] = [];
-      if (s.type === 'bar') {
-        return dots;
-      }
-      const y = this.scaleOf(si);
-      for (let i = count - 1; i >= 0; i--) {
-        const v = this.topValue(i, si);
-        if (v === null) {
-          continue;
-        }
-        dots.push({ key: s.key, id: `${s.key}-${i}`, color: s.color, x: bands[i].centre, y: y(v) });
-        if (mode === 'last') {
-          break;
-        }
-      }
-      return dots;
-    });
-  });
-
-  /** Values written at the points with `pointLabels`, without overlaps. */
-  protected readonly pointLabelBoxes = computed(() => {
-    if (!this.pointLabels() || this.empty()) {
-      return [];
-    }
-    const bands = this.bands();
-    const width = this.width();
-    const count = this.rows().length;
-    const candidates: (ElChartLabelCandidate & { i: number; si: number })[] = [];
-    this.resolvedSeries().forEach((s, si) => {
-      if (s.type === 'bar') {
-        return;
-      }
-      const y = this.scaleOf(si);
-      const values = Array.from({ length: count }, (_, i) => this.topValue(i, si));
-      const present = values.flatMap((v, i) => (v === null ? [] : [i]));
-      const first = present[0];
-      const last = present[present.length - 1];
-      for (const i of present) {
-        const v = values[i] as number;
-        const before = values[i - 1];
-        const after = values[i + 1];
-        const extreme =
-          before !== null && before !== undefined && after !== null && after !== undefined &&
-          ((v > before && v > after) || (v < before && v < after));
-        candidates.push({
-          i,
-          si,
-          x: bands[i].centre,
-          y: y(v),
-          text: this.pointText(i, si),
-          priority: i === last ? 3 : i === first ? 2 : extreme ? 1 : 0,
-        });
-      }
-    });
-    return placeLabels(candidates, width).map((label) => ({
-      ...label,
-      percent: (label.x / width) * 100,
-    }));
-  });
-
-  /** A point's label: the value, or its share with `stacked="expand"`. */
-  private pointText(i: number, si: number): string {
-    const row = this.targetRows()[i];
-    const v = this.value(row, this.resolvedSeries()[si].key);
-    if (v === null) {
-      return '';
-    }
-    return this.isExpanded(si) ? this.shareText(i, si) : this.formatFor(si)(v);
-  }
 
   /** Share of row `i` that series `si` has, as a percentage, from its stack span. */
   private shareText(i: number, si: number): string {
@@ -2268,40 +1460,10 @@ export class ElChart {
     }));
   });
 
-  /**
-   * Tooltip beside the active category, on the side with more room. When that
-   * side is narrower than a tooltip, as on a phone, it goes to the far edge
-   * and may cover the band, so the text never wraps inside a word.
-   */
+  /** Where the tooltip goes, beside the active category. */
   protected readonly tooltipPlacement = computed(() => {
     const band = this.activeBand();
-    if (!band) {
-      return null;
-    }
-    const width = this.width();
-    if (this.horizontal()) {
-      // At the end of the plot, below the row in the top half and above it in
-      // the bottom half. It may reach over the category names on a narrow
-      // screen rather than wrap inside a word.
-      const below = band.centre <= this.height() / 2;
-      return {
-        start: null,
-        end: 0,
-        room: null,
-        top: below ? band.start + band.width + 4 : null,
-        bottom: below ? null : this.height() - band.start + 4,
-      };
-    }
-    const after = band.centre <= width / 2;
-    const room = after ? width - band.start - band.width : band.start;
-    if (room < TOOLTIP_ROOM) {
-      return after
-        ? { start: null, end: 0, room: null, top: null, bottom: null }
-        : { start: 0, end: null, room: null, top: null, bottom: null };
-    }
-    return after
-      ? { start: ((band.start + band.width) / width) * 100, end: null, room, top: null, bottom: null }
-      : { start: null, end: 100 - (band.start / width) * 100, room, top: null, bottom: null };
+    return band ? tooltipPlacement(band, this.width(), this.height(), this.horizontal()) : null;
   });
 
   protected readonly tableColumns = computed(() => [
@@ -2331,12 +1493,12 @@ export class ElChart {
   constructor() {
     effect(() => {
       const data = this.data();
-      untracked(() => this.onData(data));
+      untracked(() => this.update.onData(data));
     });
     // Reduced motion, animate=false or leaving the screen mid-update: show the end state.
     effect(() => {
-      if (this.motion.reduced() || !this.animate() || !this.onScreen()) {
-        untracked(() => this.endTween());
+      if (this.motion.reduced() || !this.animate() || !this.update.onScreen()) {
+        untracked(() => this.update.end());
       }
     });
     afterNextRender(() => {
@@ -2367,8 +1529,8 @@ export class ElChart {
     });
     // Place reference labels again with their real widths, which depend on the font.
     afterRenderEffect(() => {
-      const labels = this.referenceLabels();
-      this.measureReferenceLabels(labels);
+      const labels = this.referenceLabels.labels();
+      this.referenceLabels.measure(this.plotRef()?.nativeElement, labels);
     });
   }
 
@@ -2400,196 +1562,38 @@ export class ElChart {
     }
   }
 
-  private measureReferenceLabels(labels: readonly ReferenceLabel[]): void {
-    const plot = this.plotRef()?.nativeElement;
-    if (!plot || !labels.length) {
-      return;
-    }
-    const elements = plot.querySelectorAll<HTMLElement>('.el-chart__reference-label');
-    const known = untracked(this.referenceWidths);
-    const next: Record<number, number> = { ...known };
-    let changed = false;
-    labels.forEach((label, i) => {
-      const width = elements[i]?.offsetWidth ?? 0;
-      if (width > 0 && Math.abs((known[label.id] ?? 0) - width) > 1) {
-        next[label.id] = width;
-        changed = true;
-      }
-    });
-    if (changed) {
-      this.referenceWidths.set(next);
-    }
-  }
-
   private isRtl(element: HTMLElement): boolean {
     return getComputedStyle(element).direction === 'rtl';
   }
 
-  /** Shows rows `start` to `end`, writing them back to `range`. */
-  private setView([start, end]: readonly [number, number]): void {
-    const [a, b] = this.view();
-    if (start === a && end === b) {
-      return;
-    }
-    const count = this.data().length;
-    this.range.set(indexRange(start, end, count, this.allTimes()));
-    const active = this.active();
-    if (active !== null) {
-      // Keep the same row active when it is still on screen.
-      const row = a + active;
-      this.active.set(Math.min(end - start, Math.max(0, row - start)));
-    }
-    this.announceView();
-  }
-
-  /** Zooms by `factor` (below 1 zooms in) around a point `anchor` of the way across the plot. */
-  protected zoomBy(factor: number, anchor?: number): void {
-    const count = this.data().length;
-    if (count < 3) {
-      return;
-    }
-    const [a, b] = this.view();
-    const active = this.active();
-    const at =
-      anchor ?? (active === null || b === a ? 0.5 : active / (b - a));
-    this.setView(zoomIndexes([a, b], count, factor, at));
-  }
+  /** Zoom and pan. */
+  protected readonly zoomer = new ChartZoom({
+    zoom: this.zoom,
+    horizontal: () => this.horizontal(),
+    dataLength: () => this.data().length,
+    view: () => this.view(),
+    zoomed: () => this.zoomed(),
+    range: this.range,
+    allTimes: () => this.allTimes(),
+    active: this.active,
+    categories: () => this.categories(),
+    isRtl: (element) => this.isRtl(element),
+    announce: (text) => this.announcement.set(text),
+  });
 
   /** Shows every row again. */
   resetZoom(): void {
-    if (this.zoomed()) {
-      this.range.set(null);
-      this.announceView();
-    }
-  }
-
-  /** True when the view can get narrower. */
-  protected readonly canZoomIn = computed(() => {
-    const [a, b] = this.view();
-    return b - a > 1;
-  });
-
-  private announceView(): void {
-    const [a, b] = this.view();
-    const count = this.data().length;
-    const names = this.categories();
-    this.announcement.set(
-      this.zoomed()
-        ? `Showing ${names[0]} to ${names[names.length - 1]}, ${b - a + 1} of ${count}`
-        : `Showing all ${count}`,
-    );
-  }
-
-  /** Pointers down on the plot, for dragging to pan and pinching to zoom. */
-  private readonly pointers = new Map<number, { x: number; y: number }>();
-  private drag: {
-    x: number;
-    view: [number, number];
-    moved: boolean;
-    distance: number;
-    anchor: number;
-  } | null = null;
-  /** Set after a drag, so the click that ends it does not pick a point. */
-  private dragged = false;
-
-  /** Position of the pointer across the plot, from 0 at the start to 1 at the end. */
-  private fraction(event: { clientX: number }, plot: HTMLElement): number {
-    const rect = plot.getBoundingClientRect();
-    const across = (event.clientX - rect.left) / (rect.width || 1);
-    const at = this.isRtl(plot) ? 1 - across : across;
-    return Math.min(1, Math.max(0, at));
+    this.zoomer.reset();
   }
 
   protected onPointerDown(event: PointerEvent): void {
-    this.dragged = false;
-    if (this.zoom() && !this.horizontal() && (event.pointerType !== 'mouse' || event.button === 0)) {
-      const plot = event.currentTarget as HTMLElement;
-      this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      this.capture(plot, event.pointerId);
-      this.startDrag(plot);
-    }
+    this.zoomer.onPointerDown(event);
     this.onPointer(event);
-  }
-
-  /** Keeps a drag's moves coming after the pointer leaves the plot. */
-  private capture(plot: HTMLElement, pointerId: number): void {
-    try {
-      plot.setPointerCapture?.(pointerId);
-    } catch {
-      // The pointer is already gone; moves over the plot still arrive.
-    }
-  }
-
-  private startDrag(plot: HTMLElement): void {
-    const points = [...this.pointers.values()];
-    const x = points.reduce((sum, p) => sum + p.x, 0) / (points.length || 1);
-    this.drag = {
-      x,
-      view: this.view(),
-      moved: false,
-      distance: points.length > 1 ? Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) : 0,
-      anchor: this.fraction({ clientX: x }, plot),
-    };
   }
 
   protected onPointerMove(event: PointerEvent): void {
-    const drag = this.drag;
-    if (drag && this.pointers.has(event.pointerId)) {
-      const plot = event.currentTarget as HTMLElement;
-      this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      const points = [...this.pointers.values()];
-      const count = this.data().length;
-      if (points.length > 1 && drag.distance > 0) {
-        // Pinch: the window shrinks as the fingers move apart.
-        const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
-        drag.moved = true;
-        this.setView(zoomIndexes(drag.view, count, drag.distance / Math.max(1, distance), drag.anchor));
-        return;
-      }
-      const dx = event.clientX - drag.x;
-      if (drag.moved || Math.abs(dx) > 4) {
-        drag.moved = true;
-        const [a, b] = drag.view;
-        const step = plot.getBoundingClientRect().width / Math.max(1, b - a + 1);
-        const rows = (this.isRtl(plot) ? dx : -dx) / step;
-        this.setView(panIndexes(drag.view, count, rows));
-        return;
-      }
-    }
-    this.onPointer(event);
-  }
-
-  protected onPointerUp(event: PointerEvent): void {
-    if (!this.pointers.delete(event.pointerId)) {
-      return;
-    }
-    if (this.drag?.moved) {
-      this.dragged = true;
-    }
-    if (this.pointers.size) {
-      // One finger of a pinch lifted: the other carries on as a drag.
-      this.startDrag(event.currentTarget as HTMLElement);
-      if (this.drag) {
-        this.drag.moved = true;
-      }
-    } else {
-      this.drag = null;
-    }
-  }
-
-  protected onWheel(event: WheelEvent): void {
-    // A plain wheel scrolls the page; with Ctrl or ⌘, or a trackpad pinch, it zooms.
-    if (!this.zoom() || this.horizontal() || !(event.ctrlKey || event.metaKey) || !event.deltaY) {
-      return;
-    }
-    event.preventDefault();
-    const plot = event.currentTarget as HTMLElement;
-    this.zoomBy(event.deltaY < 0 ? 0.8 : 1.25, this.fraction(event, plot));
-  }
-
-  protected onDoubleClick(): void {
-    if (this.zoom()) {
-      this.resetZoom();
+    if (!this.zoomer.onPointerMove(event)) {
+      this.onPointer(event);
     }
   }
 
@@ -2641,105 +1645,6 @@ export class ElChart {
     this.announcement.set('');
   }
 
-  protected onKeydown(event: KeyboardEvent): void {
-    const count = this.rows().length;
-    if (!count) {
-      return;
-    }
-    const current = this.active() ?? 0;
-    const forward = this.isRtl(event.currentTarget as HTMLElement) ? -1 : 1;
-    const horizontal = this.horizontal();
-    let next = current;
-    let seriesStep = 0;
-    switch (event.key) {
-      case 'ArrowRight':
-      case 'ArrowLeft': {
-        const step = event.key === 'ArrowRight' ? forward : -forward;
-        if (horizontal) {
-          seriesStep = event.key === 'ArrowRight' ? 1 : -1;
-        } else {
-          next = current + step;
-        }
-        break;
-      }
-      case 'ArrowDown':
-      case 'ArrowUp': {
-        const step = event.key === 'ArrowDown' ? 1 : -1;
-        if (horizontal) {
-          next = current + step;
-        } else {
-          seriesStep = step;
-        }
-        break;
-      }
-      case '+':
-      case '=':
-      case '-':
-      case '_':
-        if (!this.zoom() || horizontal) {
-          return;
-        }
-        event.preventDefault();
-        this.zoomBy(event.key === '+' || event.key === '=' ? 0.5 : 2);
-        return;
-      case 'Home':
-        next = 0;
-        break;
-      case 'End':
-        next = count - 1;
-        break;
-      case ' ':
-        if (this.selectable() !== 'none') {
-          event.preventDefault();
-          this.active.set(current);
-          this.selectPoint(
-            current,
-            this.activeSeries() ?? this.firstSeriesAt(current),
-            event.shiftKey ? 'range' : this.selectable() === 'multiple' ? 'toggle' : 'replace',
-          );
-          return;
-        }
-        event.preventDefault();
-        this.emitPoint(current, this.activeSeries() ?? this.firstSeriesAt(current));
-        return;
-      case 'Enter':
-        event.preventDefault();
-        this.emitPoint(current, this.activeSeries() ?? this.firstSeriesAt(current), true);
-        return;
-      case 'Escape':
-        if (this.active() === null && this.activeSeries() === null) {
-          return;
-        }
-        event.preventDefault();
-        this.active.set(null);
-        this.activeSeries.set(null);
-        this.announcement.set('');
-        return;
-      default:
-        return;
-    }
-    event.preventDefault();
-    if (seriesStep) {
-      const total = this.resolvedSeries().length;
-      if (!total) {
-        return;
-      }
-      const at = this.activeSeries();
-      const target =
-        at === null ? (seriesStep > 0 ? 0 : total - 1) : at + seriesStep;
-      this.activeSeries.set(Math.min(total - 1, Math.max(0, target)));
-    }
-    if (this.zoom() && !horizontal && (next < 0 || next > count - 1)) {
-      // Past the edge of a zoomed view: pan one row and stay at the edge.
-      const before = this.view();
-      this.setView(panIndexes(before, this.data().length, next < 0 ? -1 : 1));
-      next = next < 0 ? 0 : count - 1;
-    }
-    next = Math.min(count - 1, Math.max(0, next));
-    this.active.set(next);
-    this.announce(next);
-  }
-
   /** First drawn series with a value in row `i`, or 0. */
   private firstSeriesAt(i: number): number {
     const row = this.rows()[i];
@@ -2768,92 +1673,14 @@ export class ElChart {
     }
   }
 
-  private readonly sync = inject(ElChartSync);
-
-  /** The row last set from the sync group, so it is not sent back to the group. */
-  private syncedIndex: number | null | undefined;
-
-  /** The x value of row `i` on screen as sync text: the category, or a date's time in milliseconds. */
-  private syncKey(i: number): string | null {
-    const row = this.rows()[i];
-    if (!row) {
-      return null;
-    }
-    const value = row[this.xKey()];
-    return this.isTime() ? String(toTime(value)) : String(value ?? '');
-  }
-
-  /** Index on screen of the row with sync text `key`, or -1. */
-  private syncIndex(key: string): number {
-    for (let i = 0; i < this.rows().length; i++) {
-      if (this.syncKey(i) === key) {
-        return i;
-      }
-    }
-    return -1;
-  }
-
-  /** Sends this chart's crosshair to its sync group when it moves here. */
-  private readonly syncOut = effect(() => {
-    const id = this.syncId();
-    const i = this.active();
-    if (!id) {
-      return;
-    }
-    untracked(() => {
-      if (i === this.syncedIndex) {
-        return;
-      }
-      this.syncedIndex = undefined;
-      this.sync.highlight(id, i === null ? null : this.syncKey(i));
-    });
-  });
-
-  /** Moves this chart's crosshair to the group's row, without announcing it. */
-  private readonly syncIn = effect(() => {
-    const id = this.syncId();
-    if (!id) {
-      return;
-    }
-    const { key } = this.sync.group(id)();
-    untracked(() => {
-      const found = key === null ? -1 : this.syncIndex(key);
-      const next = found < 0 ? null : found;
-      if (this.active() !== next) {
-        this.syncedIndex = next;
-        this.active.set(next);
-      }
-    });
-  });
-
-  /** Sends this chart's zoomed range to its group. */
-  private readonly syncRangeOut = effect(() => {
-    const id = this.syncId();
-    const range = this.range();
-    if (!id) {
-      return;
-    }
-    untracked(() => {
-      const state = this.sync.group(id);
-      if (sameRange(state().range, range)) {
-        return;
-      }
-      state.update((current) => ({ ...current, range }));
-    });
-  });
-
-  /** Takes the group's zoomed range. */
-  private readonly syncRangeIn = effect(() => {
-    const id = this.syncId();
-    if (!id) {
-      return;
-    }
-    const { range } = this.sync.group(id)();
-    untracked(() => {
-      if (range !== undefined && !sameRange(range, this.range())) {
-        this.range.set(range);
-      }
-    });
+  /** Crosshair and zoomed range shared with the charts of `syncId`. */
+  private readonly syncLink = new ChartSyncLink({
+    syncId: this.syncId,
+    rows: () => this.rows(),
+    xKey: this.xKey,
+    isTime: () => this.isTime(),
+    active: this.active,
+    range: this.range,
   });
 
   /** Index on screen of the row whose x value is `at`, or -1. */
@@ -2867,254 +1694,54 @@ export class ElChart {
     return this.rows().findIndex((row) => String(row[key] ?? '') === text);
   }
 
-  /** The note that is open, by index in `annotations`. */
-  protected readonly openNote = signal<number | null>(null);
-
-  /** Numbered pins of the notes on screen, at their point or at the top of the plot. */
-  protected readonly annotationPins = computed(() => {
-    const notes = this.annotations();
-    if (!notes.length || this.horizontal()) {
-      return [];
-    }
-    const width = this.width();
-    const height = this.height();
-    const series = this.resolvedSeries();
-    return notes.flatMap((note, id) => {
-      let x = this.categoryPosition(note.at);
-      if (x === null) {
-        return [];
-      }
-      const i = this.rowIndexAt(note.at);
-      let y = 0;
-      if (i >= 0) {
-        let si = note.series ? series.findIndex((s) => s.key === note.series) : -1;
-        if (si < 0) {
-          si = series.findIndex((_, k) => this.topValue(i, k) !== null);
-        }
-        const v = si >= 0 ? this.topValue(i, si) : null;
-        if (v !== null) {
-          y = this.scaleOf(si)(v);
-          const band = this.bands()[i];
-          if (series[si]?.type === 'bar' && band) {
-            // On grouped bars the pin sits on its own bar, not between them.
-            const slot = this.barSlot(band, si);
-            x = slot.start + slot.size / 2;
-          }
-        }
-      }
-      const top = Math.min(Math.max(0, y), height);
-      const at = this.referenceValueText(note.at, 'x');
-      return [
-        {
-          id,
-          number: id + 1,
-          title: note.title,
-          text: note.text ?? '',
-          at,
-          label: `Note ${id + 1}: ${note.title}, ${at}`,
-          percent: (x / width) * 100,
-          top,
-          // Near the top the note opens below its pin; past the middle it opens towards the start.
-          below: top < height / 2,
-          flip: x > width / 2,
-        },
-      ];
-    });
-  });
-
-  /** Each note as table cells: its number and title, where, and its text. */
-  protected readonly annotationRows = computed(() =>
-    this.annotations().map((note, id) => [
-      `${id + 1}. ${note.title}`,
-      this.referenceValueText(note.at, 'x'),
-      note.text ?? '',
-    ]),
-  );
-
-  /** The notes in one sentence each, read with the chart's description. */
-  protected readonly annotationDescription = computed(() => {
-    const rows = this.annotationRows();
-    if (!rows.length) {
-      return '';
-    }
-    const items = rows.map(([title, at, text]) => `${title} at ${at}${text ? `: ${text}` : ''}`);
-    return `Notes: ${items.join('; ')}.`;
+  /** Notes pinned to points. */
+  protected readonly notes = new ChartNotes({
+    annotations: this.annotations,
+    horizontal: () => this.horizontal(),
+    width: () => this.width(),
+    height: () => this.height(),
+    series: () => this.resolvedSeries(),
+    bands: () => this.bands(),
+    categoryPosition: (value) => this.categoryPosition(value),
+    rowIndexAt: (at) => this.rowIndexAt(at),
+    topValue: (i, si) => this.topValue(i, si),
+    scaleOf: (si) => this.scaleOf(si),
+    barSlot: (band, si) => this.barSlot(band, si),
+    valueText: (value, axis) => this.referenceValueText(value, axis),
+    host: () => this.host.nativeElement,
+    plot: () => this.plotRef()?.nativeElement,
+    emit: (action, event) => (action === 'edit' ? this.annotationEdit : this.annotationDelete).emit(event),
   });
 
   /** Ids the plot is described by: the key hint, then the references and notes when there are any. */
   protected readonly describedBy = computed(() =>
     [
       this.hintId,
-      this.referenceDescription() ? `${this.hintId}-references` : '',
-      this.annotationDescription() ? `${this.hintId}-notes` : '',
+      this.reference.description() ? `${this.hintId}-references` : '',
+      this.notes.description() ? `${this.hintId}-notes` : '',
     ]
       .filter(Boolean)
       .join(' '),
   );
 
-  protected onPinClick(event: MouseEvent, id: number): void {
-    event.stopPropagation();
-    this.openNote.update((open) => (open === id ? null : id));
-  }
-
-  protected onNoteKeydown(event: KeyboardEvent, id: number): void {
-    // The plot's keys stay with the plot; Escape closes the note and returns to its pin.
-    event.stopPropagation();
-    if (event.key === 'Escape' && this.openNote() === id) {
-      event.preventDefault();
-      this.openNote.set(null);
-      this.host.nativeElement
-        .querySelector<HTMLElement>(`[data-el-chart-pin="${id}"]`)
-        ?.focus();
-    }
-  }
-
-  protected onNoteAction(event: MouseEvent, id: number, action: 'edit' | 'delete'): void {
-    event.stopPropagation();
-    const annotation = this.annotations()[id];
-    if (!annotation) {
-      return;
-    }
-    (action === 'edit' ? this.annotationEdit : this.annotationDelete).emit({ index: id, annotation });
-    if (action === 'delete') {
-      this.openNote.set(null);
-      this.plotRef()?.nativeElement.focus();
-    }
-  }
-
-  /** Whether the x axis labels are buttons: on, vertical, over categories. */
-  protected readonly axisButtons = computed(
-    () => this.axisLabelButtons() && !this.horizontal() && !this.isTime(),
-  );
-
-  /** Label of the axis button group: the x label, or "Categories". */
-  protected readonly axisGroupLabel = computed(() => this.xLabel() || 'Categories');
-
-  /** The axis button that takes Tab, by index on screen. */
-  protected readonly axisFocus = signal(0);
-
-  /** `axisFocus`, or the first label when that one is gone or hidden. */
-  protected readonly axisTabStop = computed(() => {
-    const i = this.axisFocus();
-    const tick = this.xLabels()[i];
-    return tick && !tick.hidden ? i : 0;
+  /** Axis, value and point labels as buttons. */
+  protected readonly buttons = new ChartLabelButtons({
+    axisLabelButtons: this.axisLabelButtons,
+    horizontal: () => this.horizontal(),
+    isTime: () => this.isTime(),
+    xLabel: this.xLabel,
+    xKey: this.xKey,
+    xLabels: () => this.xLabels(),
+    rows: () => this.rows(),
+    targetRows: () => this.targetRows(),
+    offset: () => this.view()[0],
+    series: () => this.resolvedSeries(),
+    categories: () => this.categories(),
+    value: (row, key) => this.value(row, key),
+    isRtl: (element) => this.isRtl(element),
+    emitAxis: (event) => this.axisLabelClick.emit(event),
+    emitLabel: (event) => this.labelClick.emit(event),
   });
-
-  protected onAxisLabelClick(i: number): void {
-    const row = this.rows()[i];
-    if (!row) {
-      return;
-    }
-    this.axisFocus.set(i);
-    this.axisLabelClick.emit({
-      index: i + this.view()[0],
-      x: row[this.xKey()] as ElChartAxisLabelEvent['x'],
-    });
-  }
-
-  /** The label of each set that takes Tab, by its place in the set. */
-  protected readonly labelFocus = signal<{ readonly point: number; readonly value: number }>({
-    point: 0,
-    value: 0,
-  });
-
-  /** The index in a set of `count` labels that takes Tab: the last one used, or the first. */
-  protected labelTabStop(set: 'point' | 'value', count: number): number {
-    const i = this.labelFocus()[set];
-    return i < count ? i : 0;
-  }
-
-  /** A label's accessible name: series (or Total), category and text. */
-  protected labelName(label: { i: number; si: number; text: string; total?: boolean }): string {
-    const series = label.total ? 'Total' : (this.resolvedSeries()[label.si]?.label ?? '');
-    return `${series}, ${this.categories()[label.i] ?? ''}: ${label.text}`;
-  }
-
-  protected onLabelClick(
-    set: 'point' | 'value',
-    index: number,
-    label: { i: number; si: number; text: string; total?: boolean; value?: number },
-  ): void {
-    const row = this.targetRows()[label.i];
-    const s = this.resolvedSeries()[label.si];
-    if (!row || !s) {
-      return;
-    }
-    this.labelFocus.update((focus) => ({ ...focus, [set]: index }));
-    this.labelClick.emit({
-      key: s.key,
-      index: label.i + this.view()[0],
-      x: row[this.xKey()] as ElChartPointEvent['x'],
-      value: label.total ? (label.value ?? null) : this.value(row, s.key),
-      text: label.text,
-      total: !!label.total,
-    });
-  }
-
-  /** Arrow keys, Home and End move between the labels of a set; the plot's keys stay with the plot. */
-  protected onLabelKeydown(event: KeyboardEvent, set: 'point' | 'value'): void {
-    const group = event.currentTarget as HTMLElement;
-    const buttons = Array.from(group.querySelectorAll<HTMLElement>('button'));
-    const at = buttons.indexOf(event.target as HTMLElement);
-    if (at < 0) {
-      return;
-    }
-    const rtl = this.isRtl(group);
-    const forward = ['ArrowDown', rtl ? 'ArrowLeft' : 'ArrowRight'];
-    const back = ['ArrowUp', rtl ? 'ArrowRight' : 'ArrowLeft'];
-    let next = at;
-    if (forward.includes(event.key)) {
-      next = Math.min(buttons.length - 1, at + 1);
-    } else if (back.includes(event.key)) {
-      next = Math.max(0, at - 1);
-    } else if (event.key === 'Home') {
-      next = 0;
-    } else if (event.key === 'End') {
-      next = buttons.length - 1;
-    } else {
-      if (event.key !== 'Tab') {
-        event.stopPropagation();
-      }
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    this.labelFocus.update((focus) => ({ ...focus, [set]: next }));
-    buttons[next]?.focus();
-  }
-
-  protected onAxisKeydown(event: KeyboardEvent): void {
-    const labels = this.xLabels();
-    const shown = labels.map((tick, i) => (tick.hidden ? -1 : i)).filter((i) => i >= 0);
-    if (!shown.length) {
-      return;
-    }
-    const at = Math.max(0, shown.indexOf(this.axisTabStop()));
-    const forward = this.isRtl(event.currentTarget as HTMLElement) ? -1 : 1;
-    let next: number;
-    switch (event.key) {
-      case 'ArrowRight':
-        next = at + forward;
-        break;
-      case 'ArrowLeft':
-        next = at - forward;
-        break;
-      case 'Home':
-        next = 0;
-        break;
-      case 'End':
-        next = shown.length - 1;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    const target = shown[Math.min(shown.length - 1, Math.max(0, next))];
-    this.axisFocus.set(target);
-    (event.currentTarget as HTMLElement)
-      .querySelector<HTMLElement>(`[data-el-chart-axis="${target}"]`)
-      ?.focus();
-  }
 
   /**
    * Moves keyboard focus to the plot, on row `index` of `data` (the first
@@ -3140,98 +1767,47 @@ export class ElChart {
     }
   }
 
-  /** The selected keys as a set while anything is selected and selection is on, else null. */
-  protected readonly selectedSet = computed(() => {
-    const keys = this.selected();
-    return this.selectable() !== 'none' && keys.length ? new Set(keys) : null;
+  /** Selected points. */
+  protected readonly selection = new ChartSelection({
+    selectable: this.selectable,
+    selected: this.selected,
+    data: this.data,
+    targetRows: () => this.targetRows(),
+    rowCount: () => this.rows().length,
+    offset: () => this.view()[0],
+    xKey: this.xKey,
+    series: () => this.resolvedSeries(),
+    bands: () => this.bands(),
+    categories: () => this.categories(),
+    seriesName: (si) => this.seriesName(si),
+    value: (row, key) => this.value(row, key),
+    scaleOf: (si) => this.scaleOf(si),
+    topValue: (i, si) => this.topValue(i, si),
+    emit: (event) => this.selectionChange.emit(event),
+    announce: (text) => this.announcement.set(text),
   });
 
-  /** Selected points of drawn lines and areas, as dots with a ring. */
-  protected readonly selectedDots = computed<Dot[]>(() => {
-    const chosen = this.selectedSet();
-    if (!chosen) {
-      return [];
-    }
-    const bands = this.bands();
-    const offset = this.view()[0];
-    const count = this.rows().length;
-    return this.resolvedSeries().flatMap((s, si) => {
-      if (s.type === 'bar') {
-        return [];
-      }
-      const y = this.scaleOf(si);
-      const dots: Dot[] = [];
-      for (let i = 0; i < count; i++) {
-        const v = chosen.has(`${s.key}:${i + offset}`) ? this.topValue(i, si) : null;
-        if (v !== null && bands[i]) {
-          dots.push({ key: s.key, id: `${s.key}-selected-${i}`, color: s.color, x: bands[i].centre, y: y(v) });
-        }
-      }
-      return dots;
-    });
+  /** The plot's keys. */
+  protected readonly keys = new ChartKeys({
+    rowCount: () => this.rows().length,
+    seriesCount: () => this.resolvedSeries().length,
+    horizontal: () => this.horizontal(),
+    zoom: this.zoom,
+    selectable: this.selectable,
+    active: this.active,
+    activeSeries: this.activeSeries,
+    zoomer: this.zoomer,
+    selection: this.selection,
+    isRtl: (element) => this.isRtl(element),
+    firstSeriesAt: (i) => this.firstSeriesAt(i),
+    emitPoint: (i, si, drill) => this.emitPoint(i, si, drill),
+    announce: (i) => this.announce(i),
+    say: (text) => this.announcement.set(text),
   });
-
-  /** Index in `data` and series key of the last point selected on its own, for Shift ranges. */
-  private selectionAnchor: { key: string; index: number } | null = null;
-
-  /**
-   * Selects point `i` (on screen) of series `si`: on its own, added or taken
-   * away, or as a range from the anchor in the same series.
-   */
-  private selectPoint(i: number, si: number, how: 'replace' | 'toggle' | 'range'): void {
-    const mode = this.selectable();
-    const s = this.resolvedSeries()[si];
-    if (mode === 'none' || !s || !this.targetRows()[i]) {
-      return;
-    }
-    const index = i + this.view()[0];
-    const key = `${s.key}:${index}`;
-    const before = this.selected();
-    const multiple = mode === 'multiple';
-    let next: string[];
-    if (multiple && how === 'range' && this.selectionAnchor?.key === s.key) {
-      const from = Math.min(this.selectionAnchor.index, index);
-      const to = Math.max(this.selectionAnchor.index, index);
-      next = [];
-      for (let at = from; at <= to; at++) {
-        const row = this.data()[at];
-        if (row && this.value(row, s.key) !== null) {
-          next.push(`${s.key}:${at}`);
-        }
-      }
-    } else if (multiple && how === 'toggle') {
-      next = before.includes(key) ? before.filter((k) => k !== key) : [...before, key];
-      this.selectionAnchor = { key: s.key, index };
-    } else {
-      next = before.length === 1 && before[0] === key ? [] : [key];
-      this.selectionAnchor = { key: s.key, index };
-    }
-    this.selected.set(next);
-    this.selectionChange.emit({ keys: next, points: next.map((k) => this.pointOf(k)) });
-    const state = next.includes(key) ? 'selected' : 'not selected';
-    this.announcement.set(
-      `${this.categories()[i]}, ${this.seriesName(si)}: ${state}. ${next.length} selected`,
-    );
-  }
-
-  /** The point behind a selection key, `series:index`. */
-  private pointOf(key: string): ElChartPointEvent {
-    const cut = key.lastIndexOf(':');
-    const series = key.slice(0, cut);
-    const index = Number(key.slice(cut + 1));
-    const row = this.data()[index];
-    return {
-      key: series,
-      index,
-      x: row?.[this.xKey()] as ElChartPointEvent['x'],
-      value: row ? this.value(row, series) : null,
-    };
-  }
 
   /** A click or tap: the point of the series under the pointer, or the closest one in that row. */
   protected onClick(event: MouseEvent): void {
-    if (this.dragged) {
-      this.dragged = false;
+    if (this.zoomer.takeDragged()) {
       return;
     }
     const i = this.active();
@@ -3263,7 +1839,7 @@ export class ElChart {
     // On a drillable chart a plain click opens the category; a click with a modifier still selects.
     const drill = this.drillable() && !modified;
     if (this.selectable() !== 'none' && !drill) {
-      this.selectPoint(
+      this.selection.select(
         i,
         chosen,
         event.shiftKey ? 'range' : event.ctrlKey || event.metaKey ? 'toggle' : 'replace',
