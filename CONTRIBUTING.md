@@ -23,7 +23,7 @@ Issues labelled [`good first issue`](https://github.com/AtulFalle/ng-elemental/l
    npx nx build ng-elemental   # docs site changes
    npx nx run-many -t lint
    ```
-4. Add a line under `[Unreleased]` in `CHANGELOG.md` if users will notice the change.
+4. Title the PR as a [conventional commit](https://www.conventionalcommits.org/) (`feat(button): …`, `fix(table): …`). The squash commit keeps that title, and the changelog is built from it at release time.
 5. Open the PR with `Closes #<issue>` in the description. If `master` moves while it's open, rebase rather than merging `master` in.
 
 Questions about an issue are welcome on the issue itself.
@@ -154,7 +154,7 @@ Contributors merge work through PRs. CI runs lint, build, and test on every pull
 1. Fork the repository and create a feature branch from `master`.
 2. Keep changes focused and include tests when behavior changes.
 3. Run `npx nx run-many -t lint stylelint build test` before opening a PR.
-4. For user-visible changes, add a note under `[Unreleased]` in `CHANGELOG.md`. Do **not** bump `packages/cli/package.json` version in contributor PRs — the maintainer does that at release time.
+4. Don't edit `CHANGELOG.md`: give the PR a conventional commit title that says what users get, and the release builds the changelog from it. Do **not** bump `packages/cli/package.json` version in contributor PRs — the maintainer does that at release time.
 5. Describe what changed and how you tested it in the PR description.
 6. **Story tests** run every Storybook play test in headless Chromium, split over three runners, when the PR changes `packages/ui`, `.storybook`, the Vitest config or `package-lock.json`. To run them locally: `npx vitest run --project=storybook packages/ui/src/lib/<name>` for one component, or `npx vitest run --project=storybook --shard=1/3` to reproduce one CI runner.
 7. Chromatic runs only when the PR changes `packages/ui`, `.storybook`, or `chromatic.config.json` (not docs or the website). If it reports visual diffs, review and accept them in Chromatic before merging. Re-run the **Chromatic** check after you accept so GitHub sees a passing status. PRs with no visual diffs, and docs/site-only PRs, pass automatically. Do not re-review on `master` — merge updates the baseline.
@@ -168,34 +168,47 @@ Contributors merge work through PRs. CI runs lint, build, and test on every pull
 | Pull request | CI — lint, build, test; Story tests and Chromatic visual review only if UI/Storybook files changed |
 | Push to `master` | CI — lint, build, test; Story tests and Chromatic Baseline only if UI/Storybook files changed |
 | Push tag `vX.Y.Z` | Opens a release PR (version bump + changelog) |
-| Merge release PR | Publishes to npm, updates tag, creates GitHub Release |
+| Merge release PR | Stages both packages on npm, pushes the tag, creates a draft GitHub Release |
+| Run **Finish Release** (after npm approval) | Publishes the GitHub Release, lists the version in the MCP Registry |
 
-Feature PRs do not publish. Contributors only update `[Unreleased]` in `CHANGELOG.md`.
+Feature PRs do not publish and don't touch `CHANGELOG.md`.
+
+### Changelog
+
+Prepare Release writes the `## [X.Y.Z]` section of `CHANGELOG.md` from the commits on `master` since the previous `v*` tag: `feat` commits under **Added**, `fix` under **Fixed**, `perf` and breaking changes (`feat!:`, `fix!:`) under **Changed**. `docs`, `test`, `ci`, `build`, `chore`, `refactor` and `style` commits are left out. The line is the commit title without its type, such as `charts: labelButtons makes value and point labels buttons (#692)`, so a PR title should read as a changelog line. To write the notes by hand for a release instead, put them under `[Unreleased]` before running Prepare Release; hand-written entries are used as they are. You can also edit the section in the release PR before merging it.
 
 ### How to release
 
-1. Ensure `[Unreleased]` in `CHANGELOG.md` has the changes you are shipping.
-2. Tag the current `master` commit:
-
-   ```sh
-   git tag vX.Y.Z
-   git push origin vX.Y.Z
-   ```
-
-3. Review and merge the release PR that opens automatically.
+1. Run **Prepare Release** from the Actions tab with the version (or push a `vX.Y.Z` tag on `master`, which does the same; the tag is moved to the release commit later).
+2. Review the release PR that opens (the changelog section is in it) and merge it.
+3. Approve the staged versions on npmjs.com and run **Finish Release** (see below).
 4. Confirm:
 
    ```sh
    npm view @ng-elemental/cli version
    ```
 
+### Publishing to npm: staged, approved with 2FA
+
+npm no longer lets a token publish directly from CI. **Publish Release** uses trusted publishing (GitHub OIDC, no npm token in the repository) and runs `npm stage publish`, so nothing goes live until a maintainer approves it:
+
+1. Merging the release PR runs **Publish Release**. It builds and tests both packages, stages `@ng-elemental/cli` and `@ng-elemental/mcp` on npm, pushes the `vX.Y.Z` tag and creates a **draft** GitHub Release.
+2. Approve both staged versions on npmjs.com (**Staged Packages** tab, one 2FA challenge for both), or with `npm stage list` and `npm stage approve <stage-id>`.
+3. Run **Finish Release** from the Actions tab with the version. It checks that both versions are live, publishes the draft GitHub Release and lists the version in the MCP Registry.
+
+One-time setup on npmjs.com, for each of the two packages (**Settings → Trusted publisher → GitHub Actions**):
+
+- Organization or user `AtulFalle`, repository `ng-elemental`, workflow filename `publish-release.yml`, environment `npm-publish`.
+- Allow `npm stage publish` only, not `npm publish`.
+- Under **Publishing access**, choose "Require two-factor authentication and disallow tokens".
+
+The `npm-publish` environment appears in the repository settings after the first run. Add required reviewers there for an approval before anything is staged. The `NPM_ACCESS_TOKEN` secret is no longer used and can be deleted.
+
 ### Manual retry
 
-If automation fails after merge, re-run **Publish Release** from the Actions tab with the release version.
+If automation fails after merge, re-run **Publish Release** from the Actions tab with the release version. Versions already on npm are skipped.
 
 If a tag was pushed but no PR opened, re-run **Prepare Release** with the same version.
-
-Set `NPM_ACCESS_TOKEN` as a repository secret for the publish workflow.
 
 Set `CHROMATIC_PROJECT_TOKEN` as a repository secret so the Chromatic workflow can publish Storybook. Require the **Chromatic** check (the PR visual review job) on `master` branch protection. Chromatic publishes only when `packages/ui`, `.storybook`, or `chromatic.config.json` change; docs and website PRs get a passing skip. Unapproved UI diffs fail that check until you accept them in Chromatic and re-run the workflow. Merging a UI PR then runs **Chromatic Baseline**, which auto-accepts a full snapshot set so later PRs compare against `master`.
 

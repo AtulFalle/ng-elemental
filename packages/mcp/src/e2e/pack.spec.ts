@@ -62,7 +62,7 @@ describe('MCP packed package', () => {
         dependencies?: Record<string, string>;
       };
       expect(mcpPkg.name).toBe('@ng-elemental/mcp');
-      expect(mcpPkg.bin?.['ng-elemental-mcp']).toBe('./bin.cjs');
+      expect(mcpPkg.bin?.['ng-elemental-mcp']).toBe('bin.cjs');
       expect(mcpPkg.dependencies?.['@ng-elemental/cli']).toBe(mcpPkg.version);
       expect(readFileSync(join(installedCli, 'package.json'), 'utf8')).toContain('"name": "@ng-elemental/cli"');
       expect(readFileSync(join(installedMcp, 'guidelines.md'), 'utf8')).toContain('## Framework');

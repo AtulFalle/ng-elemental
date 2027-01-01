@@ -1,0 +1,80 @@
+name: Finish Release
+
+# Run by hand after a maintainer has approved the staged versions on npm
+# (see Publish Release). Checks that @ng-elemental/cli and @ng-elemental/mcp
+# are live at the version, publishes the draft GitHub Release and lists the
+# version in the MCP Registry.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version without v prefix (example: 2.4.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  check:
+    name: Check npm and publish the GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check both packages are live
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          for PKG in @ng-elemental/cli @ng-elemental/mcp; do
+            if ! npm view "$PKG@$VERSION" version >/dev/null 2>&1; then
+              echo "$PKG@$VERSION is not on npm yet. Approve the staged version on npmjs.com first."
+              exit 1
+            fi
+            echo "$PKG@$VERSION is live"
+          done
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: master
+
+      - name: Publish the GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ inputs.version }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "No tag $TAG. Re-run Publish Release with this version first."
+            exit 1
+          fi
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            # Publish Release normally creates the draft; create it here if that step did not run.
+            NOTES="$(awk -v ver="$VERSION" '
+              $0 ~ "^## \\[" ver "\\]" { capture = 1; next }
+              /^## \[/ && capture { exit }
+              capture { print }
+            ' CHANGELOG.md | sed '/./,$!d')"
+            gh release create "$TAG" --title "$TAG" --notes "${NOTES:-Release $TAG}" --verify-tag --latest
+            echo "Created and published GitHub Release $TAG"
+            exit 0
+          fi
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "true" ]; then
+            gh release edit "$TAG" --draft=false --latest
+            echo "Published GitHub Release $TAG"
+          else
+            echo "GitHub Release $TAG is already published"
+          fi
+
+  mcp-registry:
+    name: MCP Registry
+    needs: check
+    uses: ./.github/workflows/publish-mcp-registry.yml
+    permissions:
+      contents: read
+      id-token: write
