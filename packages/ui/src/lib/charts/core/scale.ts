@@ -721,17 +721,17 @@ export interface ElChartPlacedLabel extends ElChartLabelCandidate {
  * puts each one above its point, or below it near the top of the plot. Widths
  * are estimated from the text length and `charWidth`, so pass a size that is
  * generous for your font; labels that would touch are left out, never moved
- * away from their point.
+ * away from their point. Extra fields on the candidates are kept.
  */
-export function placeLabels(
-  candidates: readonly ElChartLabelCandidate[],
+export function placeLabels<T extends ElChartLabelCandidate = ElChartLabelCandidate>(
+  candidates: readonly T[],
   width: number,
   options: { charWidth?: number; lineHeight?: number; gap?: number } = {},
-): ElChartPlacedLabel[] {
+): (T & Pick<ElChartPlacedLabel, 'top' | 'width'>)[] {
   const charWidth = options.charWidth ?? 7.5;
   const lineHeight = options.lineHeight ?? 16;
   const gap = options.gap ?? 6;
-  const placed: ElChartPlacedLabel[] = [];
+  const placed: (T & Pick<ElChartPlacedLabel, 'top' | 'width'>)[] = [];
   const order = candidates
     .map((candidate, index) => ({ candidate, index }))
     .sort((a, b) => b.candidate.priority - a.candidate.priority || a.index - b.index);

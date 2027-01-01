@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { expect, fn, waitFor } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import {
   ElChart,
   type ElChartAnnotation,
@@ -3186,6 +3186,89 @@ export const LinkedTable: Story = {
       await waitFor(() => expect(tooltip()).toHaveTextContent('Jun'));
       spark.dispatchEvent(new PointerEvent('pointerleave'));
       await waitFor(() => expect(tooltip()).toBeNull());
+    });
+  },
+};
+
+const onLabelClick = fn();
+
+/** `labelButtons`: value labels of bars and point labels of lines are buttons that emit `labelClick`. */
+export const LabelButtons: Story = {
+  name: 'Data labels as buttons',
+  render: () => ({
+    props: {
+      data: invoices.slice(0, 6),
+      paid,
+      overdue: [{ key: 'overdue', label: 'Overdue' }],
+      euro,
+      onLabelClick,
+    },
+    moduleMetadata: { imports: [ElChart] },
+    template: `<div style="max-width: 40rem; display: grid; gap: 1rem">
+      <el-chart data-testid="bars" label="Invoices paid (sample data)" [data]="data" [series]="paid"
+        xKey="month" [valueFormat]="euro" valueLabels="outside" labelButtons [animate]="false"
+        (labelClick)="onLabelClick($event)" />
+      <el-chart data-testid="line" label="Invoices overdue (sample data)" [data]="data" [series]="overdue"
+        type="line" xKey="month" [valueFormat]="euro" pointLabels labelButtons [animate]="false" [height]="160"
+        (labelClick)="onLabelClick($event)" />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    onLabelClick.mockClear();
+    const bars = canvasElement.querySelector('[data-testid="bars"]') as HTMLElement;
+
+    await step('Each value label is a button named by series, month and value', async () => {
+      const group = canvas.getByRole('group', { name: 'Invoices paid (sample data), value labels' });
+      const buttons = within(group).getAllByRole('button');
+      await expect(buttons).toHaveLength(6);
+      await expect(buttons[2]).toHaveAccessibleName('Paid, Mar: €5,100');
+      await expect(buttons.filter((b) => b.tabIndex === 0)).toHaveLength(1);
+    });
+
+    await step('The hit area is at least 24 × 24 px', async () => {
+      const button = canvas.getByRole('button', { name: 'Paid, Jan: €4,200' });
+      const before = getComputedStyle(button, '::before');
+      await expect(parseFloat(before.width)).toBeGreaterThanOrEqual(24);
+      await expect(parseFloat(before.height)).toBeGreaterThanOrEqual(24);
+    });
+
+    await step('Tab from the plot reaches the labels; arrow keys move between them', async () => {
+      (bars.querySelector('.el-chart__plot') as HTMLElement).focus();
+      await userEvent.tab();
+      await expect(canvas.getByRole('button', { name: 'Paid, Jan: €4,200' })).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+      await expect(canvas.getByRole('button', { name: 'Paid, Mar: €5,100' })).toHaveFocus();
+      await userEvent.keyboard('{End}');
+      await expect(canvas.getByRole('button', { name: 'Paid, Jun: €6,100' })).toHaveFocus();
+    });
+
+    await step('Enter emits labelClick with the point and the text, and keeps the tab stop', async () => {
+      await userEvent.keyboard('{Enter}');
+      await expect(onLabelClick).toHaveBeenLastCalledWith({
+        key: 'paid',
+        index: 5,
+        x: 'Jun',
+        value: 6100,
+        text: '€6,100',
+        total: false,
+      });
+      await expect(canvas.getByRole('button', { name: 'Paid, Jun: €6,100' })).toHaveAttribute('tabindex', '0');
+    });
+
+    await step('A click on a point label emits it too, and the plot does not take the click', async () => {
+      const group = canvas.getByRole('group', { name: 'Invoices overdue (sample data), point labels' });
+      const last = within(group).getAllByRole('button').at(-1) as HTMLElement;
+      await expect(last).toHaveAccessibleName('Overdue, Jun: €510');
+      await userEvent.click(last);
+      await expect(onLabelClick).toHaveBeenLastCalledWith(
+        expect.objectContaining({ key: 'overdue', x: 'Jun', value: 510, text: '€510' }),
+      );
+    });
+
+    await step('With labelButtons no label set is hidden from screen readers', async () => {
+      await expect(
+        canvasElement.querySelectorAll('.el-chart__labels[aria-hidden="true"]'),
+      ).toHaveLength(0);
     });
   },
 };

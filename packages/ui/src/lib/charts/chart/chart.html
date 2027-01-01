@@ -386,7 +386,32 @@
       }
     </div>
     }
-    @if (pointLabelBoxes().length > 0) {
+    @if (pointLabelBoxes().length > 0) { @if (labelButtons()) {
+    <!-- Keeps the plot's pointer and key handling away from the labels; the buttons take the keys. -->
+    <div
+      class="el-chart__labels el-chart__labels--buttons"
+      role="group"
+      [attr.aria-label]="label() + ', point labels'"
+      data-el-chart-export="skip"
+      (keydown)="onLabelKeydown($event, 'point')"
+      (pointerdown)="$event.stopPropagation()"
+      (click)="$event.stopPropagation()"
+    >
+      @for (box of pointLabelBoxes(); track $index) {
+      <button
+        type="button"
+        class="el-chart__point-label el-chart__label-button"
+        [style.inset-inline-start.%]="box.percent"
+        [style.top.px]="box.top"
+        [attr.aria-label]="labelName(box)"
+        [attr.tabindex]="$index === labelTabStop('point', pointLabelBoxes().length) ? 0 : -1"
+        (click)="onLabelClick('point', $index, box)"
+      >
+        {{ box.text }}
+      </button>
+      }
+    </div>
+    } @else {
     <div class="el-chart__labels" aria-hidden="true">
       @for (box of pointLabelBoxes(); track $index) {
       <span
@@ -397,8 +422,38 @@
       >
       }
     </div>
-    }
-    @if (valueLabelBoxes().length > 0) {
+    } }
+    @if (valueLabelBoxes().length > 0) { @if (labelButtons()) {
+    <div
+      class="el-chart__labels el-chart__labels--buttons"
+      role="group"
+      [attr.aria-label]="label() + ', value labels'"
+      data-el-chart-export="skip"
+      (keydown)="onLabelKeydown($event, 'value')"
+      (pointerdown)="$event.stopPropagation()"
+      (click)="$event.stopPropagation()"
+    >
+      @for (box of valueLabelBoxes(); track $index) {
+      <button
+        type="button"
+        class="el-chart__value-label el-chart__label-button"
+        [class.el-chart__value-label--above]="box.place === 'above'"
+        [class.el-chart__value-label--below]="box.place === 'below'"
+        [class.el-chart__value-label--after]="box.place === 'after'"
+        [class.el-chart__value-label--before]="box.place === 'before'"
+        [class.el-chart__value-label--inside]="box.place === 'centre'"
+        [class.el-chart__value-label--dim]="box.dim"
+        [style.inset-inline-start.%]="box.percent"
+        [style.top.px]="box.top"
+        [attr.aria-label]="labelName(box)"
+        [attr.tabindex]="$index === labelTabStop('value', valueLabelBoxes().length) ? 0 : -1"
+        (click)="onLabelClick('value', $index, box)"
+      >
+        {{ box.text }}
+      </button>
+      }
+    </div>
+    } @else {
     <div class="el-chart__labels" aria-hidden="true">
       @for (box of valueLabelBoxes(); track $index) {
       <span
@@ -415,7 +470,7 @@
       >
       }
     </div>
-    }
+    } }
     @if (tooltipPlacement(); as place) {
     <el-chart-tooltip
       class="el-chart__tooltip"

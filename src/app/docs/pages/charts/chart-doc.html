@@ -278,6 +278,36 @@
   </section>
 
   <section>
+    <h2 id="label-buttons">Labels you can press</h2>
+    <p class="docs-page__section-lead">
+      <code>labelButtons</code> turns the value labels of bars and the point
+      labels of lines into buttons that emit <code>labelClick</code> with the
+      point and the text, for example to open that month's invoices. Tab from
+      the plot reaches them; the arrow keys move between them. The figures are
+      sample data.
+    </p>
+    <app-docs-example [code]="labelButtonsCode">
+      <div class="docs-page__full">
+        <el-chart
+          label="Invoices paid, January to June"
+          [data]="firstHalf"
+          [series]="paid"
+          xKey="month"
+          [valueFormat]="euro"
+          [height]="200"
+          valueLabels="outside"
+          [valueLabelFormat]="euroShort"
+          labelButtons
+          (labelClick)="labelStatus.set('Open the invoices of ' + $event.x + ' (' + $event.text + ').')"
+        />
+        <p class="docs-page__section-lead">
+          @if (labelStatus()) { {{ labelStatus() }} } @else { Press a value. }
+        </p>
+      </div>
+    </app-docs-example>
+  </section>
+
+  <section>
     <h2 id="synced">Two charts, one crosshair</h2>
     <p class="docs-page__section-lead">
       Charts with the same <code>syncId</code> move together: point at a month
@@ -1010,6 +1040,13 @@
         category label was pressed, with <code>axisLabelButtons</code>.
       </li>
       <li>
+        <code>labelClick</code> (<code>&#123; key, index, x, value, text,
+        total &#125;</code>): a value or point label was pressed, with
+        <code>labelButtons</code>. For a stack's total, <code>total</code> is
+        true, <code>key</code> is the stack's first series and
+        <code>value</code> the total.
+      </li>
+      <li>
         <code>pathChange</code> on <code>el-chart-drill</code>: the new path,
         for <code>[(path)]</code>.
       </li>
@@ -1080,6 +1117,14 @@
         named by <code>xLabel</code>, one tab stop after the plot. Labels left
         out for lack of room are not in the group's keys but stay in the data
         table.
+      </li>
+      <li>
+        With <code>labelButtons</code>, the value labels and the point labels
+        are each a group of buttons ("Invoices paid, January to June, value
+        labels"), one tab stop after the plot. Each button is named by series,
+        category and label text ("Paid, Mar: €5.1k"), and has a hit area of at
+        least 24 × 24 px. Labels left out for lack of room are not buttons but
+        stay in the data table.
       </li>
       <li>
         In <code>el-chart-drill</code>, the breadcrumb is a
@@ -1266,6 +1311,10 @@
         <tr>
           <td>Axis labels: <kbd>←</kbd> <kbd>→</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td>
           <td>With <code>axisLabelButtons</code>: the next, previous, first or last label. <kbd>Enter</kbd> presses it.</td>
+        </tr>
+        <tr>
+          <td>Data labels: <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd> / <kbd>End</kbd></td>
+          <td>With <code>labelButtons</code>: the next, previous, first or last label of the set. <kbd>Enter</kbd> or <kbd>Space</kbd> presses it.</td>
         </tr>
         <tr>
           <td><kbd>Esc</kbd></td>

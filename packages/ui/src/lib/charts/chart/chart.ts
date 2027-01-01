@@ -265,6 +265,14 @@ export interface ElChartAxisLabelEvent {
   readonly x: string | number | Date | null | undefined;
 }
 
+/** A data label pressed with `labelButtons`: the point it belongs to, and its text. */
+export interface ElChartLabelEvent extends ElChartPointEvent {
+  /** The label as written, such as "€5,100". */
+  readonly text: string;
+  /** True for the total past the end of a stack of bars; `key` is then the stack's first series and `value` the total. */
+  readonly total: boolean;
+}
+
 /** A reference line, band or event marker. */
 export type ElChartReference =
   | ElChartReferenceLine
@@ -340,6 +348,10 @@ interface ValueLabelItem {
   /** Series index; for a stack's total, its first series. */
   readonly si: number;
   readonly text: string;
+  /** The value written, or a stack's total. */
+  readonly value: number;
+  /** A stack's total past its end. */
+  readonly total: boolean;
   /** Start of the bar or segment, or null for a bar that starts at the baseline. */
   readonly from: number | null;
   readonly to: number;
@@ -677,6 +689,15 @@ export class ElChart {
   readonly axisLabelButtons = input(false, { transform: booleanAttribute });
   /** A category label was pressed (with `axisLabelButtons`). */
   readonly axisLabelClick = output<ElChartAxisLabelEvent>();
+  /**
+   * Makes the value labels of bars (`valueLabels`) and the point labels of
+   * lines and areas (`pointLabels`) buttons that emit `labelClick`. Each set
+   * is one tab stop after the plot; the arrow keys move between its labels.
+   * Every label has a hit area of at least 24 × 24 px.
+   */
+  readonly labelButtons = input(false, { transform: booleanAttribute });
+  /** A data label was pressed (with `labelButtons`). */
+  readonly labelClick = output<ElChartLabelEvent>();
   /**
    * Lets people select points. `single`: a click or Space selects the point,
    * and again clears it. `multiple`: Ctrl or ⌘ with a click, or Space, adds or
@@ -1801,6 +1822,8 @@ export class ElChart {
           i,
           si,
           text,
+          value: v,
+          total: false,
           from: span ? span[0] : null,
           to: span ? span[1] : drawn,
           inside,
@@ -1816,6 +1839,8 @@ export class ElChart {
           i,
           si: sum.si,
           text: format(sum.total),
+          value: sum.total,
+          total: true,
           from: 0,
           to: sum.total < 0 ? sum.down : sum.up,
           inside,
@@ -1863,6 +1888,10 @@ export class ElChart {
     const height = this.height();
     const focus = this.activeIndex();
     const placed: {
+      i: number;
+      si: number;
+      value: number;
+      total: boolean;
       text: string;
       percent: number;
       top: number;
@@ -1922,6 +1951,10 @@ export class ElChart {
         continue;
       }
       placed.push({
+        i: item.i,
+        si: item.si,
+        value: item.value,
+        total: item.total,
         text: item.text,
         percent: (x / width) * 100,
         top,
@@ -2482,7 +2515,7 @@ export class ElChart {
     const bands = this.bands();
     const width = this.width();
     const count = this.rows().length;
-    const candidates: ElChartLabelCandidate[] = [];
+    const candidates: (ElChartLabelCandidate & { i: number; si: number })[] = [];
     this.resolvedSeries().forEach((s, si) => {
       if (s.type === 'bar') {
         return;
@@ -2500,6 +2533,8 @@ export class ElChart {
           before !== null && before !== undefined && after !== null && after !== undefined &&
           ((v > before && v > after) || (v < before && v < after));
         candidates.push({
+          i,
+          si,
           x: bands[i].centre,
           y: y(v),
           text: this.pointText(i, si),
@@ -3288,6 +3323,77 @@ export class ElChart {
       index: i + this.view()[0],
       x: row[this.xKey()] as ElChartAxisLabelEvent['x'],
     });
+  }
+
+  /** The label of each set that takes Tab, by its place in the set. */
+  protected readonly labelFocus = signal<{ readonly point: number; readonly value: number }>({
+    point: 0,
+    value: 0,
+  });
+
+  /** The index in a set of `count` labels that takes Tab: the last one used, or the first. */
+  protected labelTabStop(set: 'point' | 'value', count: number): number {
+    const i = this.labelFocus()[set];
+    return i < count ? i : 0;
+  }
+
+  /** A label's accessible name: series (or Total), category and text. */
+  protected labelName(label: { i: number; si: number; text: string; total?: boolean }): string {
+    const series = label.total ? 'Total' : (this.resolvedSeries()[label.si]?.label ?? '');
+    return `${series}, ${this.categories()[label.i] ?? ''}: ${label.text}`;
+  }
+
+  protected onLabelClick(
+    set: 'point' | 'value',
+    index: number,
+    label: { i: number; si: number; text: string; total?: boolean; value?: number },
+  ): void {
+    const row = this.targetRows()[label.i];
+    const s = this.resolvedSeries()[label.si];
+    if (!row || !s) {
+      return;
+    }
+    this.labelFocus.update((focus) => ({ ...focus, [set]: index }));
+    this.labelClick.emit({
+      key: s.key,
+      index: label.i + this.view()[0],
+      x: row[this.xKey()] as ElChartPointEvent['x'],
+      value: label.total ? (label.value ?? null) : this.value(row, s.key),
+      text: label.text,
+      total: !!label.total,
+    });
+  }
+
+  /** Arrow keys, Home and End move between the labels of a set; the plot's keys stay with the plot. */
+  protected onLabelKeydown(event: KeyboardEvent, set: 'point' | 'value'): void {
+    const group = event.currentTarget as HTMLElement;
+    const buttons = Array.from(group.querySelectorAll<HTMLElement>('button'));
+    const at = buttons.indexOf(event.target as HTMLElement);
+    if (at < 0) {
+      return;
+    }
+    const rtl = this.isRtl(group);
+    const forward = ['ArrowDown', rtl ? 'ArrowLeft' : 'ArrowRight'];
+    const back = ['ArrowUp', rtl ? 'ArrowRight' : 'ArrowLeft'];
+    let next = at;
+    if (forward.includes(event.key)) {
+      next = Math.min(buttons.length - 1, at + 1);
+    } else if (back.includes(event.key)) {
+      next = Math.max(0, at - 1);
+    } else if (event.key === 'Home') {
+      next = 0;
+    } else if (event.key === 'End') {
+      next = buttons.length - 1;
+    } else {
+      if (event.key !== 'Tab') {
+        event.stopPropagation();
+      }
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.labelFocus.update((focus) => ({ ...focus, [set]: next }));
+    buttons[next]?.focus();
   }
 
   protected onAxisKeydown(event: KeyboardEvent): void {
