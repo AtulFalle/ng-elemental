@@ -700,6 +700,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['menubar'],
   },
   {
+    name: 'fab',
+    assetGlobs: ['fab.{ts,html,scss}', 'fab-action.scss', 'back-to-top.{ts,scss}'],
+    requiredBasenames: ['fab', 'back-to-top'],
+  },
+  {
     name: 'navigation-menu',
     assetGlobs: [
       'navigation-menu.{ts,html,scss}',

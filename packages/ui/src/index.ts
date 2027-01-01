@@ -855,6 +855,15 @@ export {
 } from './lib/menu/menu';
 export { ElMenubar, type ElMenubarSize } from './lib/menubar/menubar';
 export {
+  ElFab,
+  ElFabAction,
+  EL_FAB_FAN_RADIUS,
+  fabFanOffsets,
+  type ElFabLayout,
+  type ElFabPosition,
+} from './lib/fab/fab';
+export { ElBackToTop } from './lib/fab/back-to-top';
+export {
   ElCommand,
   ElCommandEmpty,
   ElCommandGroup,

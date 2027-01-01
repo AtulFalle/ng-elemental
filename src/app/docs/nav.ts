@@ -133,6 +133,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
 
   { label: 'Anchor', path: '/docs/components/anchor', group: 'Navigation' },
   { label: 'Breadcrumb', path: '/docs/components/breadcrumb', group: 'Navigation' },
+  { label: 'Floating Action Button', path: '/docs/components/fab', group: 'Navigation' },
   { label: 'Menubar', path: '/docs/components/menubar', group: 'Navigation' },
   { label: 'Navigation', path: '/docs/components/navigation', group: 'Navigation' },
   { label: 'Navigation Menu', path: '/docs/components/navigation-menu', group: 'Navigation' },
