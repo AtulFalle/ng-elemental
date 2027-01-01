@@ -83,6 +83,14 @@ export class ScatterDocPage {
 
 // hidden = signal<readonly string[]>([]);`;
 
+  protected readonly legendPositionCode = `<el-scatter-chart
+  label="Price against rating"
+  xLabel="Price (EUR)"
+  yLabel="Rating"
+  [series]="products"
+  legendPosition="right"
+/>`;
+
   protected readonly addCode = `npx @ng-elemental/cli add charts/scatter`;
 
   protected readonly manualDepsCode = `npx @ng-elemental/cli add theme charts/core`;
@@ -226,6 +234,20 @@ ui/charts/scatter/scatter-chart.scss`;
       default: 'undefined',
       description:
         'Most series listed in the legend. The rest go behind a "+ N more" button that opens their toggles in a popover.',
+    },
+    {
+      name: 'legendPosition',
+      type: "'top' | 'right' | 'bottom' | 'none'",
+      default: "'top'",
+      description:
+        'Where the legend goes. right is at the inline end (the left, right to left) and moves under the plot below 480 px of width. none leaves the legend out; the data table still names every series.',
+    },
+    {
+      name: 'legendTemplate',
+      type: 'TemplateRef<ElChartLegendItemContext> | null',
+      default: 'null',
+      description:
+        'Custom content for each legend item in place of the marker and name. The context has the item (label, color, hidden) as $implicit and its index. The toggle button stays around it, so its text becomes the button name.',
     },
   ];
 }

@@ -11,7 +11,9 @@ import {
   LOCALE_ID,
   numberAttribute,
   signal,
+  TemplateRef,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   copyChartCsv,
   exportChartPng,
@@ -24,6 +26,8 @@ import {
   toggleHiddenKey,
   type ElChartLegendChange,
   type ElChartLegendItem,
+  type ElChartLegendItemContext,
+  type ElChartLegendPosition,
 } from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
 import { ElChartTooltip, type ElChartTooltipRow } from '../core/chart-tooltip';
@@ -61,7 +65,7 @@ interface Vertex {
  */
 @Component({
   selector: 'el-radar-chart',
-  imports: [ElChartLegend, ElChartTable, ElChartTooltip],
+  imports: [NgTemplateOutlet, ElChartLegend, ElChartTable, ElChartTooltip],
   templateUrl: './radar-chart.html',
   styleUrl: './radar-chart.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -107,6 +111,24 @@ export class ElRadarChart {
     transform: (v: unknown) =>
       v === undefined || v === null || v === '' ? undefined : numberAttribute(v),
   });
+  /**
+   * `top`, `right` or `bottom` of the chart, or `none`. A legend on the right
+   * sits at the inline end (the left, right to left) and moves under the
+   * chart when it is narrower than 480 px.
+   */
+  readonly legendPosition = input<ElChartLegendPosition>('top');
+  /**
+   * Shows each series' value on the axis under the pointer or the keyboard
+   * after its name. At rest no axis is chosen, so no value shows. The legend
+   * does not announce it; the focused axis does.
+   */
+  readonly legendValues = input(false, { transform: booleanAttribute });
+  /**
+   * Custom content for each legend item, in place of the marker, name and
+   * value. The context has the item (`label`, `color`, `hidden`, `value`) as
+   * `$implicit` and its `index` in `series`. The toggle button stays around it.
+   */
+  readonly legendTemplate = input<TemplateRef<ElChartLegendItemContext> | null>(null);
   /** A legend item was pressed: the series' label as `key`, and whether it is now hidden. */
   readonly legendClick = output<ElChartLegendChange>();
 
@@ -227,13 +249,24 @@ export class ElRadarChart {
     });
   });
 
+  /** The legend shows for two or more series, unless `legendPosition` is `none`. */
+  protected readonly legendShown = computed(
+    () => this.series().length > 1 && this.legendPosition() !== 'none',
+  );
+
   protected readonly legendItems = computed<ElChartLegendItem[]>(() => {
     const hidden = this.hiddenSeries();
-    return this.all().map((s) => ({
-      label: s.label,
-      color: s.color,
-      hidden: hidden.includes(s.label),
-    }));
+    const axis = this.legendValues() ? this.active() : null;
+    const format = this.format();
+    return this.all().map((s) => {
+      const off = hidden.includes(s.label);
+      return {
+        label: s.label,
+        color: s.color,
+        hidden: off,
+        ...(axis !== null && !off ? { value: format(s.values[axis]) } : {}),
+      };
+    });
   });
 
   protected onLegendToggle(index: number): void {

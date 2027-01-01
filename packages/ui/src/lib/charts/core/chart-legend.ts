@@ -29,6 +29,9 @@ export interface ElChartLegendItem {
 /** `square` for bars and slices, `line` for lines. */
 export type ElChartLegendMarker = 'square' | 'line';
 
+/** Where a chart puts its legend: above the plot, beside it at the inline end, below it, or nowhere. */
+export type ElChartLegendPosition = 'top' | 'right' | 'bottom' | 'none';
+
 /** `row` wraps the items in a line, for a legend above or below a chart. `column` stacks them, for one beside it. */
 export type ElChartLegendOrientation = 'row' | 'column';
 

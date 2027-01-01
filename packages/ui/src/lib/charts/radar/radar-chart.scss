@@ -15,6 +15,35 @@
     align-self: center;
   }
 
+  // Without a legend beside it, the frame adds no box of its own.
+  &__frame,
+  &__frame-inner {
+    display: contents;
+  }
+
+  // The legend beside the chart, at the inline end. Under 480 px of width it
+  // goes under the chart instead.
+  &__frame--side {
+    display: block;
+    align-self: stretch;
+    min-inline-size: 0;
+    container-type: inline-size;
+  }
+
+  &__frame--side &__frame-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--el-space-5);
+  }
+
+  // Beats the legend's own min-width: 0.
+  &__frame--side &__legend--right {
+    flex: 0 0 auto;
+    min-inline-size: 8rem;
+    max-inline-size: 14rem;
+  }
+
   &__box {
     position: relative;
 
@@ -156,5 +185,16 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@container (max-width: 480px) {
+  .el-radar-chart__frame--side .el-radar-chart__frame-inner {
+    flex-direction: column;
+    gap: var(--el-space-3);
+  }
+
+  .el-radar-chart__frame--side .el-radar-chart__legend--right {
+    max-inline-size: none;
   }
 }

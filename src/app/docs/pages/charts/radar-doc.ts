@@ -77,6 +77,15 @@ export class RadarDocPage {
 
 // hidden = signal<readonly string[]>([]);`;
 
+  protected readonly legendPositionCode = `<el-radar-chart
+  label="Skills by team"
+  [axes]="axes"
+  [series]="teams"
+  [max]="5"
+  legendPosition="right"
+  legendValues
+/>`;
+
   protected readonly addCode = `npx @ng-elemental/cli add charts/radar`;
 
   protected readonly manualDepsCode = `npx @ng-elemental/cli add theme charts/core`;
@@ -194,6 +203,27 @@ teams: ElRadarSeries[] = [{ label: 'Team A', values: [4, 5, 3, 4, 2] }];
       default: 'undefined',
       description:
         'Most series listed in the legend. The rest go behind a "+ N more" button that opens their toggles in a popover.',
+    },
+    {
+      name: 'legendPosition',
+      type: "'top' | 'right' | 'bottom' | 'none'",
+      default: "'top'",
+      description:
+        'Where the legend goes. right is at the inline end (the left, right to left) and moves under the chart below 480 px of width. none leaves the legend out; the data table still names every series.',
+    },
+    {
+      name: 'legendValues',
+      type: 'boolean',
+      default: 'false',
+      description:
+        "Shows each shown series' value on the axis under the pointer or the keyboard after its name. At rest no axis is chosen, so no value shows. The legend does not announce it; the focused axis does.",
+    },
+    {
+      name: 'legendTemplate',
+      type: 'TemplateRef<ElChartLegendItemContext> | null',
+      default: 'null',
+      description:
+        'Custom content for each legend item in place of the marker, name and value. The context has the item (label, color, hidden, value) as $implicit and its index. The toggle button stays around it, so its text becomes the button name.',
     },
   ];
 }

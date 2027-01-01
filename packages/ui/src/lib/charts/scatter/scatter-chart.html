@@ -1,17 +1,13 @@
-@if (series().length > 1) {
-<el-chart-legend
-  class="el-scatter-chart__legend"
-  [items]="legendItems()"
-  [ariaLabel]="label() + ', series'"
-  [toggleable]="legendToggle()"
-  [isolatable]="legendToggle()"
-  [max]="legendMax()"
-  (itemToggle)="onLegendToggle($event)"
-  (itemIsolate)="onLegendIsolate($event)"
-  (showAll)="showAllSeries()"
-  (itemHover)="onLegendHover($event)"
-/>
-} @if (yLabel()) {
+@if (legendShown() && legendPosition() === 'top') {
+<ng-container [ngTemplateOutlet]="legendTpl" />
+}
+<div
+  class="el-scatter-chart__frame"
+  [class.el-scatter-chart__frame--side]="legendShown() && legendPosition() === 'right'"
+>
+  <div class="el-scatter-chart__frame-inner">
+  <div class="el-scatter-chart__body">
+@if (yLabel()) {
 <span class="el-scatter-chart__y-title" aria-hidden="true">{{ yLabel() }}</span>
 }
 <div
@@ -109,6 +105,15 @@
 @if (xLabel()) {
 <span class="el-scatter-chart__x-title" aria-hidden="true">{{ xLabel() }}</span>
 }
+  </div>
+  @if (legendShown() && legendPosition() === 'right') {
+  <ng-container [ngTemplateOutlet]="legendTpl" />
+  }
+  </div>
+</div>
+@if (legendShown() && legendPosition() === 'bottom') {
+<ng-container [ngTemplateOutlet]="legendTpl" />
+}
 <span class="el-scatter-chart__sr-only" [id]="hintId">{{ summary() }}</span>
 <span class="el-scatter-chart__sr-only" aria-live="polite">{{
   announcement()
@@ -120,3 +125,20 @@
   [rows]="tableRows()"
   [visible]="tableVisible()"
 />
+<ng-template #legendTpl>
+  <el-chart-legend
+    class="el-scatter-chart__legend"
+    [class.el-scatter-chart__legend--right]="legendPosition() === 'right'"
+    [items]="legendItems()"
+    [ariaLabel]="label() + ', series'"
+    [toggleable]="legendToggle()"
+    [isolatable]="legendToggle()"
+    [orientation]="legendPosition() === 'right' ? 'column' : 'row'"
+    [max]="legendMax()"
+    [template]="legendTemplate()"
+    (itemToggle)="onLegendToggle($event)"
+    (itemIsolate)="onLegendIsolate($event)"
+    (showAll)="showAllSeries()"
+    (itemHover)="onLegendHover($event)"
+  />
+</ng-template>

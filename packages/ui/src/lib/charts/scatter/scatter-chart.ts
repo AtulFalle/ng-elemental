@@ -14,7 +14,9 @@ import {
   output,
   signal,
   viewChild,
+  TemplateRef,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   copyChartCsv,
   exportChartPng,
@@ -27,6 +29,8 @@ import {
   toggleHiddenKey,
   type ElChartLegendChange,
   type ElChartLegendItem,
+  type ElChartLegendItemContext,
+  type ElChartLegendPosition,
 } from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
 import { ElChartTooltip, type ElChartTooltipRow } from '../core/chart-tooltip';
@@ -90,7 +94,7 @@ interface Tick {
  */
 @Component({
   selector: 'el-scatter-chart',
-  imports: [ElChartLegend, ElChartTable, ElChartTooltip],
+  imports: [NgTemplateOutlet, ElChartLegend, ElChartTable, ElChartTooltip],
   templateUrl: './scatter-chart.html',
   styleUrl: './scatter-chart.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -139,6 +143,18 @@ export class ElScatterChart {
     transform: (v: unknown) =>
       v === undefined || v === null || v === '' ? undefined : numberAttribute(v),
   });
+  /**
+   * `top`, `right` or `bottom` of the plot, or `none`. A legend on the right
+   * sits at the inline end (the left, right to left) and moves under the plot
+   * when the chart is narrower than 480 px.
+   */
+  readonly legendPosition = input<ElChartLegendPosition>('top');
+  /**
+   * Custom content for each legend item, in place of the marker and name.
+   * The context has the item (`label`, `color`, `hidden`) as `$implicit` and
+   * its `index` in `series`. The toggle button stays around it.
+   */
+  readonly legendTemplate = input<TemplateRef<ElChartLegendItemContext> | null>(null);
   /** A legend item was pressed: the series' label as `key`, and whether it is now hidden. */
   readonly legendClick = output<ElChartLegendChange>();
 
@@ -335,6 +351,11 @@ export class ElScatterChart {
     const index = this.active();
     return index === null ? null : (this.order()[index] ?? null);
   });
+
+  /** The legend shows for two or more series, unless `legendPosition` is `none`. */
+  protected readonly legendShown = computed(
+    () => this.series().length > 1 && this.legendPosition() !== 'none',
+  );
 
   protected readonly legendItems = computed<ElChartLegendItem[]>(() => {
     const hidden = this.hiddenSeries();
