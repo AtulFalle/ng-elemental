@@ -280,6 +280,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/avatar-doc').then((m) => m.AvatarDocPage),
       },
       {
+        path: 'components/diff',
+        loadComponent: () =>
+          import('./docs/pages/diff-doc').then((m) => m.DiffDocPage),
+      },
+      {
         path: 'components/code-block',
         loadComponent: () =>
           import('./docs/pages/code-block-doc').then((m) => m.CodeBlockDocPage),

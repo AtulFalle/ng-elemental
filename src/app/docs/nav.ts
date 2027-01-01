@@ -107,6 +107,7 @@ export const COMPONENT_PAGES: readonly ComponentPage[] = [
   { label: 'Carousel', path: '/docs/components/carousel', group: 'Data display' },
   { label: 'Code Block', path: '/docs/components/code-block', group: 'Data display' },
   { label: 'Column Selector', path: '/docs/components/column-selector', group: 'Data display' },
+  { label: 'Diff', path: '/docs/components/diff', group: 'Data display' },
   { label: 'Filter Bar', path: '/docs/components/filter-bar', group: 'Data display' },
   { label: 'Image', path: '/docs/components/image', group: 'Data display' },
   { label: 'Item', path: '/docs/components/item', group: 'Data display' },

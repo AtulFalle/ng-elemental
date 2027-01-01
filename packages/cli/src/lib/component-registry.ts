@@ -245,6 +245,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['code-block'],
   },
   {
+    name: 'diff',
+    assetGlobs: ['diff.{ts,html,scss}', 'diff-utils.ts'],
+    requiredBasenames: ['diff', 'diff-utils'],
+  },
+  {
     name: 'citation',
     assetGlobs: ['citation.{ts,html,scss}'],
     requiredBasenames: ['citation'],

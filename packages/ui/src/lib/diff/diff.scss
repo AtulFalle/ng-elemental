@@ -1,0 +1,307 @@
+// Token colours follow el-code-block: set --el-code-block-<kind> once and both components match.
+// Added and removed lines are told apart by the + and − signs and by screen reader labels as well as
+// by colour.
+:host {
+  --el-diff-added-bg: color-mix(
+    in oklab,
+    var(--el-color-success) 12%,
+    transparent
+  );
+  --el-diff-added-strong: color-mix(
+    in oklab,
+    var(--el-color-success) 32%,
+    transparent
+  );
+  --el-diff-removed-bg: color-mix(
+    in oklab,
+    var(--el-color-error) 12%,
+    transparent
+  );
+  --el-diff-removed-strong: color-mix(
+    in oklab,
+    var(--el-color-error) 32%,
+    transparent
+  );
+
+  display: block;
+  min-width: 0;
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-sm);
+  background: var(--el-code-block-bg, var(--el-color-surface-container-low));
+  color: var(--el-code-block-fg, var(--el-color-on-surface));
+  font-family: var(--el-font-sans);
+}
+
+.el-diff {
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--el-space-3);
+    min-height: 2.75rem;
+    padding: var(--el-space-2) var(--el-space-4);
+    border-block-end: var(--el-border-width) solid
+      var(--el-color-outline-variant);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__filename {
+    overflow: hidden;
+    min-width: 0;
+    font-family: var(--el-font-mono);
+    color: var(--el-color-on-surface);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__stats {
+    display: inline-flex;
+    gap: var(--el-space-2);
+    margin-inline-start: auto;
+    font-family: var(--el-font-mono);
+    font-weight: 600;
+  }
+
+  &__stat {
+    &--added {
+      color: color-mix(
+        in oklab,
+        var(--el-color-success) 85%,
+        var(--el-color-on-surface)
+      );
+    }
+
+    &--removed {
+      color: color-mix(
+        in oklab,
+        var(--el-color-error) 85%,
+        var(--el-color-on-surface)
+      );
+    }
+  }
+
+  &__message {
+    margin: 0;
+    padding: var(--el-space-4);
+    font-size: 0.875rem;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__scroll {
+    overflow: auto;
+    max-height: var(--el-diff-max-height, none);
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: -2px;
+    }
+  }
+
+  &__table {
+    min-width: 100%;
+    border-collapse: collapse;
+    font-family: var(--el-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    direction: ltr;
+  }
+
+  &__number {
+    box-sizing: border-box;
+    min-width: 3ch;
+    padding-block: 0;
+    padding-inline: 0.75rem 0.5rem;
+    color: var(--el-color-on-surface-variant);
+    text-align: end;
+    vertical-align: top;
+    white-space: nowrap;
+    user-select: none;
+
+    &--insert {
+      background: var(--el-diff-added-bg);
+    }
+
+    &--delete {
+      background: var(--el-diff-removed-bg);
+    }
+
+    &--split {
+      border-inline-start: var(--el-border-width) solid
+        var(--el-color-outline-variant);
+    }
+
+    &--empty {
+      background: var(--el-color-surface-container);
+    }
+  }
+
+  &__sign {
+    width: 1.5ch;
+    padding-inline: 0.25rem;
+    font-weight: 700;
+    vertical-align: top;
+    user-select: none;
+
+    &--insert {
+      background: var(--el-diff-added-bg);
+      color: color-mix(
+        in oklab,
+        var(--el-color-success) 85%,
+        var(--el-color-on-surface)
+      );
+    }
+
+    &--delete {
+      background: var(--el-diff-removed-bg);
+      color: color-mix(
+        in oklab,
+        var(--el-color-error) 85%,
+        var(--el-color-on-surface)
+      );
+    }
+
+    &--empty {
+      background: var(--el-color-surface-container);
+    }
+  }
+
+  &__code {
+    width: 100%;
+    padding-inline: 0.25rem 1rem;
+    white-space: pre;
+    vertical-align: top;
+
+    &--insert {
+      background: var(--el-diff-added-bg);
+    }
+
+    &--delete {
+      background: var(--el-diff-removed-bg);
+    }
+
+    &--empty {
+      background: var(--el-color-surface-container);
+    }
+  }
+
+  &__piece {
+    &--changed {
+      border-radius: 2px;
+    }
+
+    &--comment,
+    &--punct {
+      color: var(--el-code-block-comment, var(--el-color-on-surface-variant));
+    }
+
+    &--keyword {
+      color: var(
+        --el-code-block-keyword,
+        color-mix(in oklab, var(--el-color-info) 50%, var(--el-color-error))
+      );
+    }
+
+    &--string {
+      color: var(
+        --el-code-block-string,
+        color-mix(
+          in oklab,
+          var(--el-color-success) 85%,
+          var(--el-color-on-surface)
+        )
+      );
+    }
+
+    &--number,
+    &--attr {
+      color: var(
+        --el-code-block-number,
+        color-mix(
+          in oklab,
+          var(--el-color-warning) 85%,
+          var(--el-color-on-surface)
+        )
+      );
+    }
+
+    &--tag {
+      color: var(
+        --el-code-block-tag,
+        color-mix(
+          in oklab,
+          var(--el-color-info) 85%,
+          var(--el-color-on-surface)
+        )
+      );
+    }
+
+    &--name {
+      color: var(
+        --el-code-block-name,
+        color-mix(in oklab, var(--el-color-info) 50%, var(--el-color-success))
+      );
+    }
+  }
+
+  &__fold-cell {
+    padding: 0;
+    background: var(--el-color-surface-container);
+  }
+
+  &__fold {
+    display: block;
+    width: 100%;
+    min-height: 2rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.75rem;
+    border: 0;
+    background: transparent;
+    font-family: var(--el-font-sans);
+    font-size: 0.8125rem;
+    color: var(--el-color-primary);
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-color-surface-container-high);
+    }
+
+    &:focus-visible {
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: -2px;
+    }
+  }
+
+  &__gap {
+    display: block;
+    padding-block: 0.25rem;
+    padding-inline: 0.75rem;
+    font-family: var(--el-font-sans);
+    font-size: 0.8125rem;
+    color: var(--el-color-on-surface-variant);
+  }
+
+  &__sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* stylelint-disable no-descending-specificity -- changed words take the stronger colour of their line */
+.el-diff__code--insert .el-diff__piece--changed {
+  background: var(--el-diff-added-strong);
+}
+
+.el-diff__code--delete .el-diff__piece--changed {
+  background: var(--el-diff-removed-strong);
+}
+/* stylelint-enable no-descending-specificity */

@@ -615,6 +615,21 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     category: 'components',
   },
   {
+    name: 'diff',
+    kind: 'component',
+    title: 'Diff',
+    description:
+      'Shows what changed between two texts, or a unified diff from git: a line diff written from scratch (Myers) with word-level highlights inside changed lines, unified or split view, long unchanged runs folded and not rendered, + and − signs with screen reader labels, and the el-code-block highlighter for colours.',
+    keywords: ['diff', 'compare', 'changes', 'patch', 'unified diff', 'side by side', 'code review', 'git'],
+    selectors: ['el-diff'],
+    classNames: ['ElDiff'],
+    usage: '<el-diff [before]="oldConfig" [after]="newConfig" view="split" filename="settings.ts" />',
+    registryDependencies: ['code-block'],
+    npmDependencies: [],
+    docsPath: '/components/diff',
+    category: 'components',
+  },
+  {
     name: 'markdown',
     kind: 'component',
     title: 'Markdown',
