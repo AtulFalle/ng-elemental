@@ -80,10 +80,9 @@
   }
 
   &__panel {
-    position: absolute;
-    z-index: 10;
-    inset-block-start: calc(100% + var(--el-space-1));
-    inset-inline-start: 0;
+    // Fixed, placed in viewport pixels by the component, so a scrolling parent does not clip it.
+    position: fixed;
+    z-index: 1000;
     box-sizing: border-box;
     inline-size: min(18rem, calc(100vw - 2rem));
     padding: var(--el-space-3);
