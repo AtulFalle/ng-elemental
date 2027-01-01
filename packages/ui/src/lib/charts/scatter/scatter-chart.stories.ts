@@ -314,3 +314,62 @@ export const LegendHover: Story = {
     await expect(canvasElement.querySelectorAll('.el-scatter-chart__point--dim')).toHaveLength(0);
   },
 };
+
+/** `legendPosition="right"` beside the plot, `bottom` under it, `none` without it, and a template for the items. */
+export const LegendPositions: Story = {
+  name: 'Legend positions and template',
+  render: () => ({
+    props: { series: products },
+    moduleMetadata: { imports: [ElScatterChart] },
+    template: `<div style="max-width: 40rem; display: grid; gap: 1rem">
+      <ng-template #item let-item>
+        <span class="story-item" [style.color]="item.color">●</span> {{ item.label }}
+      </ng-template>
+      <el-scatter-chart data-testid="right" label="Right" xLabel="Price (EUR)" yLabel="Rating"
+        [series]="series" legendPosition="right" [legendTemplate]="item" />
+      <el-scatter-chart data-testid="bottom" label="Bottom" [series]="series" legendPosition="bottom" [height]="160" />
+      <el-scatter-chart data-testid="none" label="None" [series]="series" legendPosition="none" [height]="160" />
+      <div style="width: 320px">
+        <el-scatter-chart data-testid="narrow" label="Narrow" [series]="series" legendPosition="right" [height]="160" />
+      </div>
+    </div>`,
+  }),
+  play: async ({ canvasElement, step }) => {
+    const chart = (id: string) => canvasElement.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+    const part = (id: string, selector: string) =>
+      chart(id).querySelector(selector) as HTMLElement;
+    const rect = (el: HTMLElement) => el.getBoundingClientRect();
+
+    await step('Right: a column at the inline end, beside the plot, with the template', async () => {
+      const legend = part('right', 'el-chart-legend');
+      await expect(legend).toHaveClass('el-chart-legend--column');
+      await expect(rect(legend).left).toBeGreaterThanOrEqual(
+        rect(part('right', '.el-scatter-chart__plot')).right - 1,
+      );
+      await expect(chart('right').querySelectorAll('.story-item').length).toBe(products.length);
+      // The plot measures the room the legend leaves it.
+      await waitFor(() =>
+        expect(
+          Number(part('right', '.el-scatter-chart__svg').getAttribute('width')),
+        ).toBeLessThan(rect(chart('right')).width - 100),
+      );
+    });
+
+    await step('Bottom: under the plot', async () => {
+      await expect(rect(part('bottom', 'el-chart-legend')).top).toBeGreaterThanOrEqual(
+        rect(part('bottom', '.el-scatter-chart__plot')).bottom,
+      );
+    });
+
+    await step('None: no legend; the table still names the series', async () => {
+      await expect(part('none', 'el-chart-legend')).toBeNull();
+      await expect(part('none', 'table')).toHaveTextContent(products[1].label);
+    });
+
+    await step('Narrow: the right legend moves under the plot', async () => {
+      await expect(rect(part('narrow', 'el-chart-legend')).top).toBeGreaterThanOrEqual(
+        rect(part('narrow', '.el-scatter-chart__plot')).bottom - 1,
+      );
+    });
+  },
+};

@@ -35,6 +35,7 @@ import {
   ElChartLegend,
   type ElChartLegendItem,
   type ElChartLegendItemContext,
+  type ElChartLegendPosition,
   type ElChartLegendTotal,
 } from '../core/chart-legend';
 import { ElChartTable } from '../core/chart-table';
@@ -174,8 +175,8 @@ export interface ElChartSelectionEvent {
   readonly points: readonly ElChartPointEvent[];
 }
 
-/** Where the legend goes: above the plot, beside it at the end, below it, or nowhere. */
-export type ElChartLegendPosition = 'top' | 'right' | 'bottom' | 'none';
+/** Where the legend goes. Defined with the legend in charts/core; exported here as before. */
+export type { ElChartLegendPosition } from '../core/chart-legend';
 
 /** Colour role of a reference: the text and outline colours of the theme. */
 export type ElChartReferenceColor = 'neutral' | 'success' | 'error' | 'warning' | 'info';

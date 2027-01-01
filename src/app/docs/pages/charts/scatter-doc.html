@@ -117,6 +117,27 @@
     </p>
   </section>
 
+  <section>
+    <h2 id="legend-position">A legend beside the plot</h2>
+    <p class="docs-page__section-lead">
+      <code>legendPosition="right"</code> lists the series beside the plot,
+      and under it when the chart is narrower than 480 px; the plot takes the
+      width that is left. <code>bottom</code> and <code>none</code> work too,
+      and <code>legendTemplate</code> replaces the content of each item. The
+      figures are sample data.
+    </p>
+    <app-docs-example [code]="legendPositionCode">
+      <el-scatter-chart
+        style="inline-size: 100%"
+        label="Price against rating, sample data"
+        xLabel="Price (EUR)"
+        yLabel="Rating"
+        [series]="products"
+        legendPosition="right"
+      />
+    </app-docs-example>
+  </section>
+
   <p class="docs-page__not-supported">
     Not supported yet: zoom, clicking a point, a log scale, and mirroring the
     axes right to left (the x axis grows to the right in every direction).

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ElRadarChart, type ElRadarSeries } from './radar-chart';
 
 const axes = ['Design', 'Frontend', 'Backend', 'Testing', 'Ops'];
@@ -250,5 +250,112 @@ export const LegendMore: Story = {
     await userEvent.click(more);
     await userEvent.click(await canvas.findByRole('button', { name: 'Team E' }));
     await expect(canvasElement.querySelectorAll('.el-radar-chart__area')).toHaveLength(4);
+  },
+};
+
+/** `legendPosition="right"` with `legendValues`: the legend sits beside the chart and shows the values on the chosen axis. */
+export const LegendRightWithValues: Story = {
+  name: 'Legend on the right, with values',
+  render: () => ({
+    props: { axes, series: teams },
+    moduleMetadata: { imports: [ElRadarChart] },
+    template: `<div style="max-width: 40rem">
+      <el-radar-chart label="Skills by team, sample data" [axes]="axes" [series]="series" [max]="5"
+        legendPosition="right" legendValues />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement, step }) => {
+    const frame = canvasElement.querySelector('.el-radar-chart__frame') as HTMLElement;
+    const legend = canvasElement.querySelector('el-chart-legend') as HTMLElement;
+    const box = canvasElement.querySelector('.el-radar-chart__box') as HTMLElement;
+    const values = () =>
+      Array.from(canvasElement.querySelectorAll('.el-chart-legend__value')).map((v) =>
+        v.textContent?.trim(),
+      );
+
+    await step('The legend is a column beside the chart, at the inline end', async () => {
+      await expect(frame).toHaveClass('el-radar-chart__frame--side');
+      await expect(frame.contains(legend)).toBe(true);
+      await expect(legend).toHaveClass('el-chart-legend--column');
+      await expect(legend.getBoundingClientRect().left).toBeGreaterThan(
+        box.getBoundingClientRect().left + box.getBoundingClientRect().width / 2,
+      );
+    });
+
+    await step('At rest no axis is chosen, so no values show', async () => {
+      await expect(values()).toEqual([]);
+    });
+
+    await step('The arrow keys choose an axis and the legend shows its values', async () => {
+      const group = canvas.getByRole('group', { name: 'Skills by team, sample data' });
+      group.focus();
+      await waitFor(() => expect(values()).toEqual(['4', '2']));
+      await userEvent.keyboard('{ArrowRight}');
+      await waitFor(() => expect(values()).toEqual(['5', '3']));
+    });
+
+    await step('A series switched off shows no value', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: /Team B/ }));
+      canvas.getByRole('group', { name: 'Skills by team, sample data' }).focus();
+      await waitFor(() => expect(values()).toEqual(['4']));
+    });
+  },
+};
+
+/** `bottom` puts the legend under the chart, `none` leaves it out; a narrow right legend moves under the chart. */
+export const LegendPositions: Story = {
+  name: 'Legend below, none and narrow',
+  render: () => ({
+    props: { axes, series: teams },
+    moduleMetadata: { imports: [ElRadarChart] },
+    template: `<div style="max-width: 28rem; display: grid; gap: 1rem">
+      <el-radar-chart data-testid="bottom" label="Bottom" [axes]="axes" [series]="series" [max]="5" legendPosition="bottom" />
+      <el-radar-chart data-testid="none" label="None" [axes]="axes" [series]="series" [max]="5" legendPosition="none" />
+      <div style="width: 320px">
+        <el-radar-chart data-testid="narrow" label="Narrow" [axes]="axes" [series]="series" [max]="5" legendPosition="right" />
+      </div>
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const chart = (id: string) => canvasElement.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+    const bottom = chart('bottom');
+    const legend = bottom.querySelector('el-chart-legend') as HTMLElement;
+    const box = bottom.querySelector('.el-radar-chart__box') as HTMLElement;
+    await expect(legend.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      box.getBoundingClientRect().bottom,
+    );
+    await expect(chart('none').querySelector('el-chart-legend')).toBeNull();
+    // The data table still names every series.
+    await expect(chart('none').querySelector('table')).toHaveTextContent('Team B');
+    const narrow = chart('narrow');
+    const narrowLegend = narrow.querySelector('el-chart-legend') as HTMLElement;
+    const narrowBox = narrow.querySelector('.el-radar-chart__box') as HTMLElement;
+    await expect(narrowLegend.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      narrowBox.getBoundingClientRect().bottom - 1,
+    );
+  },
+};
+
+/** `legendTemplate` replaces each item's content; the toggle button stays around it. */
+export const LegendTemplate: Story = {
+  name: 'Legend template',
+  render: () => ({
+    props: { axes, series: teams },
+    moduleMetadata: { imports: [ElRadarChart] },
+    template: `<div style="max-width: 28rem">
+      <ng-template #item let-item let-i="index">
+        <span class="story-item" [style.color]="item.color">#{{ i + 1 }}</span> {{ item.label }}
+      </ng-template>
+      <el-radar-chart label="Skills by team, sample data" [axes]="axes" [series]="series" [max]="5"
+        [legendTemplate]="item" />
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelectorAll('.story-item')).toHaveLength(2);
+    const button = canvas.getByRole('button', { name: '#2 Team B' });
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+    await expect(canvasElement.querySelectorAll('.el-radar-chart__area')).toHaveLength(1);
   },
 };

@@ -113,6 +113,28 @@
     </p>
   </section>
 
+  <section>
+    <h2 id="legend-position">A legend beside the chart, with values</h2>
+    <p class="docs-page__section-lead">
+      <code>legendPosition="right"</code> lists the series beside the chart,
+      and under it when the chart is narrower than 480 px.
+      <code>legendValues</code> shows each series' value on the axis under the
+      pointer or the keyboard; at rest no axis is chosen, so no value shows.
+      <code>bottom</code> and <code>none</code> work too. The figures are
+      sample data.
+    </p>
+    <app-docs-example [code]="legendPositionCode">
+      <el-radar-chart
+        label="Skills by team, sample data"
+        [axes]="skillAxes"
+        [series]="teams"
+        [max]="5"
+        legendPosition="right"
+        legendValues
+      />
+    </app-docs-example>
+  </section>
+
   <p class="docs-page__not-supported">
     Not supported yet: a different scale per axis, round grid rings, and
     mirroring right to left (axes run clockwise in every direction).
