@@ -3,6 +3,13 @@
   class="el-radar-chart__legend"
   [items]="legendItems()"
   [ariaLabel]="label() + ', series'"
+  [toggleable]="legendToggle()"
+  [isolatable]="legendToggle()"
+  [max]="legendMax()"
+  (itemToggle)="onLegendToggle($event)"
+  (itemIsolate)="onLegendIsolate($event)"
+  (showAll)="showAllSeries()"
+  (itemHover)="onLegendHover($event)"
 />
 }
 <div
@@ -36,7 +43,11 @@
       [attr.y2]="spoke.y"
     />
     } @for (shape of shapes(); track $index) {
-    <g class="el-radar-chart__shape" [style.color]="shape.color">
+    <g
+      class="el-radar-chart__shape"
+      [class.el-radar-chart__shape--dim]="hoveredSeries() !== null && hoveredSeries() !== shape.label"
+      [style.color]="shape.color"
+    >
       <polygon
         class="el-radar-chart__area"
         [class.el-radar-chart__area--filled]="fill()"
@@ -83,7 +94,7 @@
     [rows]="tooltipRows()"
   />
   } @if (empty()) {
-  <p class="el-radar-chart__empty">No data</p>
+  <p class="el-radar-chart__empty">{{ emptyText() }}</p>
   }
 </div>
 <span class="el-radar-chart__sr-only" [id]="hintId">{{ summary() }}</span>

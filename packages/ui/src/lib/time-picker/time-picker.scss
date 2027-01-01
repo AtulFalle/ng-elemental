@@ -1,0 +1,152 @@
+:host(.el-time-picker) {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  inline-size: 100%;
+  vertical-align: top;
+}
+
+.el-time-picker {
+  &__field {
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 2.5rem;
+    overflow: hidden;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    color: var(--el-color-on-surface);
+    font-family: var(--el-font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25;
+
+    &:hover {
+      border-color: var(--el-color-outline);
+    }
+
+    &:has(.el-time-picker__control:focus-visible) {
+      border-color: var(--el-color-outline);
+      outline: var(--el-border-width-thick) solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__control {
+    flex: 1;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0 0.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+
+    &::placeholder {
+      color: var(--el-color-on-surface-variant);
+    }
+
+    &::selection {
+      background: var(--el-color-primary-container);
+      color: var(--el-color-on-primary-container);
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:disabled {
+      color: var(--el-color-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  &__button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--el-color-on-surface-variant);
+    cursor: pointer;
+
+    &:disabled {
+      color: var(--el-color-disabled);
+      cursor: not-allowed;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--el-color-surface-container);
+      color: var(--el-color-on-surface);
+    }
+  }
+
+  &__panel {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: calc(100% + var(--el-space-1));
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 9rem;
+    border: var(--el-border-width) solid var(--el-color-outline-variant);
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-surface);
+    box-shadow: var(--el-shadow-3);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--el-duration-fast) var(--el-ease-standard),
+      translate var(--el-duration-fast) var(--el-ease-standard);
+
+    // 150 ms, short enough for reduced motion too; --el-motion-scale takes out the movement.
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(-0.25rem * var(--el-motion-scale, 1));
+    }
+  }
+
+  &__message {
+    margin: var(--el-space-1) 0 0;
+    color: var(--el-color-error);
+    font-family: var(--el-font-sans);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+}
+
+:host(.el-time-picker--sm) .el-time-picker__field {
+  block-size: 2rem;
+  font-size: 0.75rem;
+}
+
+:host(.el-time-picker--sm) .el-time-picker__control {
+  padding-inline: 0.625rem;
+}
+
+:host(.el-time-picker--sm) .el-time-picker__button {
+  inline-size: 2rem;
+}
+
+:host(.el-time-picker--lg) .el-time-picker__field {
+  block-size: 3rem;
+  font-size: 1rem;
+}
+
+:host(.el-time-picker--lg) .el-time-picker__control {
+  padding-inline: 1rem;
+}
+
+:host(.el-time-picker--error) .el-time-picker__field {
+  border-color: var(--el-color-error);
+}
+
+:host(.el-time-picker--disabled) .el-time-picker__field {
+  opacity: 0.6;
+}

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect } from 'storybook/test';
 import { ElContainer } from './container';
 
 const meta: Meta<ElContainer> = {
@@ -31,7 +32,14 @@ const meta: Meta<ElContainer> = {
 export default meta;
 type Story = StoryObj<ElContainer>;
 
-export const Large: Story = {};
+export const Large: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('el-container')).toHaveClass(
+      'el-container--lg',
+      'el-container--padded',
+    );
+  },
+};
 
 export const Small: Story = {
   args: { size: 'sm' },
