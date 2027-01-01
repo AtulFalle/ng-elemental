@@ -19,6 +19,33 @@ describe('add chart e2e', () => {
       expect(ts).toContain('export class ElChart');
       expect(ts).toContain("from '../core/scale'");
       expect(ts).toContain("from '../core/chart-legend'");
+      expect(ts).toContain("from './chart-types'");
+      expect(ts).toContain("from './chart-layout'");
+      expect(ts).toContain("from './chart-tween'");
+
+      const types = await readFile(
+        componentUiPath(tmp, 'charts/chart', 'chart-types.ts'),
+        'utf8',
+      );
+      expect(types).toContain('export interface ElChartSeries');
+      const layout = await readFile(
+        componentUiPath(tmp, 'charts/chart', 'chart-layout.ts'),
+        'utf8',
+      );
+      expect(layout).toContain('export function sameRange');
+      const tween = await readFile(
+        componentUiPath(tmp, 'charts/chart', 'chart-tween.ts'),
+        'utf8',
+      );
+      expect(tween).toContain('export function tweenRows');
+      for (const helper of ['chart-layout', 'chart-tween']) {
+        expect(
+          existsSync(componentUiPath(tmp, 'charts/chart', `${helper}.spec.ts`)),
+        ).toBe(false);
+      }
+      expect(
+        existsSync(componentUiPath(tmp, 'charts/chart', 'chart.story-shared.ts')),
+      ).toBe(false);
 
       const html = await readFile(
         componentUiPath(tmp, 'charts/chart', 'chart.html'),
