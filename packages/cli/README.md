@@ -179,7 +179,15 @@ See the [@ng-elemental/mcp README](https://github.com/AtulFalle/ng-elemental/blo
 | `sources` | `el-sources` | `ElSources` |
 | `card` | `el-card` | `ElCard` |
 | `stat` | `el-stat` | `ElStat` |
-| `chart` | `el-chart`, `el-chart-legend`, `el-chart-tooltip`, `el-chart-table`, `el-sparkline`, `el-donut-chart`, `el-gauge` | `ElChart`, `ElChartLegend`, `ElChartTooltip`, `ElChartTable`, `ElSparkline`, `ElDonutChart`, `ElGauge` |
+| `charts/core` | `el-chart-legend`, `el-chart-tooltip`, `el-chart-table`, `el-chart-toolbar` | `ElChartLegend`, `ElChartTooltip`, `ElChartTable`, `ElChartToolbar` |
+| `charts/chart` | `el-chart`, `el-chart-brush` | `ElChart`, `ElChartBrush` |
+| `charts/sparkline` | `el-sparkline` | `ElSparkline` |
+| `charts/donut` | `el-donut-chart` | `ElDonutChart` |
+| `charts/gauge` | `el-gauge` | `ElGauge` |
+| `charts/radial-bar` | `el-radial-bar-chart` | `ElRadialBarChart` |
+| `charts/scatter` | `el-scatter-chart` | `ElScatterChart` |
+| `charts/radar` | `el-radar-chart` | `ElRadarChart` |
+| `charts/heatmap` | `el-heatmap` | `ElHeatmap` |
 | `container` | `el-container` | `ElContainer` |
 | `stack` | `el-stack` | `ElStack` |
 | `grid` | `el-grid` | `ElGrid` |

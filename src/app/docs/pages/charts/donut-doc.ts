@@ -61,6 +61,19 @@ export class DonutDocPage {
 
   protected readonly april = signal(false);
 
+  /** Labels of the slices switched off in the legend example. */
+  protected readonly hiddenSlices = signal<readonly string[]>([]);
+
+  protected readonly legendCode = `<el-donut-chart
+  label="Payments by method, March"
+  totalLabel="payments"
+  [data]="payments"
+  legendToggle
+  [(hiddenSlices)]="hidden"
+/>
+
+// hidden = signal<readonly string[]>([]);`;
+
   protected readonly costs: ElDonutSlice[] = [
     { label: 'Hosting', value: 1850, color: 'var(--el-color-chart-1)' },
     { label: 'Payroll tools', value: 620, color: 'var(--el-color-chart-3)' },
@@ -266,6 +279,20 @@ ui/charts/donut/donut-chart.scss`;
       default: 'null',
       description:
         'Formats the total and the values in the legend. Defaults to the app locale.',
+    },
+    {
+      name: 'legendToggle',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Makes each legend row a button that switches its slice on and off. Alt+click, a double-click or Alt+Enter shows one alone; Show all brings the rest back. Needs the legend on screen.',
+    },
+    {
+      name: 'hiddenSlices',
+      type: 'string[]',
+      default: '[]',
+      description:
+        'Two-way. Labels of the slices that are switched off (otherLabel for the folded slice). The total and the shares follow the slices that are shown.',
     },
   ];
 }

@@ -255,6 +255,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['json-viewer', 'json-viewer-utils'],
   },
   {
+    name: 'rich-text',
+    assetGlobs: ['rich-text.{ts,html,scss}', 'rich-text-model.ts'],
+    requiredBasenames: ['rich-text', 'rich-text-model'],
+  },
+  {
     name: 'reasoning',
     assetGlobs: ['reasoning.{ts,html,scss}'],
     requiredBasenames: ['reasoning'],
@@ -280,6 +285,7 @@ export const COMPONENT_REGISTRY = [
       'chart-table.{ts,html,scss}',
       'chart-export.ts',
       'chart-toolbar.{ts,html,scss}',
+      'chart-sync.ts',
     ],
     requiredBasenames: [
       'core',
@@ -289,6 +295,7 @@ export const COMPONENT_REGISTRY = [
       'chart-table',
       'chart-export',
       'chart-toolbar',
+      'chart-sync',
     ],
   },
   {
@@ -300,8 +307,9 @@ export const COMPONENT_REGISTRY = [
       'chart-selection.scss',
       'chart-handles.scss',
       'chart-brush.{ts,html,scss}',
+      'chart-drill.{ts,html,scss}',
     ],
-    requiredBasenames: ['chart', 'chart-brush'],
+    requiredBasenames: ['chart', 'chart-brush', 'chart-drill'],
     mainFile: 'chart',
   },
   {
@@ -374,6 +382,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['image'],
   },
   {
+    name: 'image-compare',
+    assetGlobs: ['image-compare.{ts,html,scss}'],
+    requiredBasenames: ['image-compare'],
+  },
+  {
     name: 'scroll-area',
     assetGlobs: ['scroll-area.{ts,html,scss}'],
     requiredBasenames: ['scroll-area'],
@@ -411,6 +424,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['list', 'list-item', 'list-item-def', 'list-virtual'],
   },
   {
+    name: 'item',
+    assetGlobs: ['item.{ts,html,scss}', 'item-group.{ts,scss}', 'item.token.ts'],
+    requiredBasenames: ['item', 'item-group', 'item.token'],
+  },
+  {
     name: 'tree',
     assetGlobs: [
       'tree.{ts,html,scss}',
@@ -443,6 +461,11 @@ export const COMPONENT_REGISTRY = [
       'sortable-list-utils',
       'sortable-group',
     ],
+  },
+  {
+    name: 'transfer',
+    assetGlobs: ['transfer.{ts,html,scss}'],
+    requiredBasenames: ['transfer'],
   },
   {
     name: 'kanban',
@@ -593,6 +616,11 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['breadcrumb', 'breadcrumb-item'],
   },
   {
+    name: 'anchor',
+    assetGlobs: ['anchor.{ts,html,scss}'],
+    requiredBasenames: ['anchor'],
+  },
+  {
     name: 'tooltip',
     assetGlobs: ['tooltip.ts', 'tooltip-bubble.{ts,html,scss}'],
     requiredBasenames: ['tooltip', 'tooltip-bubble'],
@@ -635,6 +663,23 @@ export const COMPONENT_REGISTRY = [
     sourceDir: 'packages/ui/src/lib/menubar',
     assetGlobs: ['menubar.{ts,html,scss}'],
     requiredBasenames: ['menubar'],
+  },
+  {
+    name: 'navigation-menu',
+    assetGlobs: [
+      'navigation-menu.{ts,html,scss}',
+      'navigation-menu-item.{ts,html,scss}',
+      'navigation-menu-group.{ts,html,scss}',
+      'navigation-menu-link.ts',
+      'navigation-menu.token.ts',
+    ],
+    requiredBasenames: [
+      'navigation-menu',
+      'navigation-menu-item',
+      'navigation-menu-group',
+      'navigation-menu-link',
+      'navigation-menu.token',
+    ],
   },
   {
     name: 'command',
@@ -886,6 +931,16 @@ export const COMPONENT_REGISTRY = [
     ],
   },
   {
+    name: 'time-picker',
+    assetGlobs: [
+      'time.ts',
+      'time-list.{ts,html,scss}',
+      'time-picker.{ts,html,scss}',
+      'date-time-picker.{ts,html,scss}',
+    ],
+    requiredBasenames: ['time', 'time-list', 'time-picker', 'date-time-picker'],
+  },
+  {
     name: 'spotlight',
     assetGlobs: ['spotlight.ts', 'spotlight-layer.{ts,scss}'],
     requiredBasenames: ['spotlight', 'spotlight-layer'],
@@ -1037,6 +1092,16 @@ export const COMPONENT_REGISTRY = [
     name: 'block/dashboard',
     assetGlobs: ['dashboard.{ts,html,scss}'],
     requiredBasenames: ['dashboard'],
+  },
+  {
+    name: 'block/analytics-overview',
+    assetGlobs: ['analytics-overview.{ts,html,scss}'],
+    requiredBasenames: ['analytics-overview'],
+  },
+  {
+    name: 'block/report-chart-card',
+    assetGlobs: ['report-chart-card.{ts,html,scss}'],
+    requiredBasenames: ['report-chart-card'],
   },
   {
     name: 'block/sidebar-shell',

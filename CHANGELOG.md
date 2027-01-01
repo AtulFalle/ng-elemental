@@ -7,10 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-30
+
+### Added
+
+- `el-chart` `range` (model) and `zoom`: zoom buttons, + and - keys, Ctrl or ⌘ with the wheel, pinch, drag to pan and double-click to reset; `el-chart-brush`, an overview with a two-thumb window that shares `range` with the chart. `charts/core` gains `ElChartRange`, `rangeIndexes`, `indexRange`, `zoomIndexes` and `panIndexes` (CH6, #606).
+- `el-chart` enter animation: bars grow, lines draw and areas fill in once when the chart first scrolls into view (`animate`, off under reduced motion). `tooltipIndicator` (`square`, `dot`, `line`, `dashed`), `tooltipHideLabel`, `tooltipHideIndicator` and `tooltipTemplate`; `el-chart-tooltip` gains `indicator`, `hideLabel`, `hideIndicator` and `template` (CH7, #607).
+- `el-donut-chart`: `hole` for a pie, `labels="outside"` with leader lines, an active slice that pulls out on hover or with the arrow keys (`activeIndex`), `groupBelow` / `otherLabel` to fold small slices into Other, `legend` and `centreTemplate` (CH8, #608).
+- `el-radial-bar-chart` (`charts/radial-bar`): a few values against one maximum as concentric bars, with a centre value, legend and keyboard steps (CH8, #608).
+- `el-scatter-chart` (`charts/scatter`): points on two value axes in one or more series, bubbles from a size per point, a tooltip on the nearest point, arrow-key steps with announcements, and a data table (CH9, #609).
+- `el-radar-chart` (`charts/radar`): several measures on axes around a centre, one closed shape per series, with a tooltip per axis, arrow-key steps with announcements, and a data table (CH9, #610).
+- Chart export: `exportPng()` (2× by default), `exportSvg()` (text as text, theme colours and fonts written in) and `copyData()` (CSV) on every chart, and `el-chart-toolbar` with a download menu, copy data, the table view and zoom reset (`charts/core`). `el-chart`, `el-scatter-chart` and `el-radar-chart` gain `toggleTable()` and `tableVisible()`; `el-chart`'s `zoomed` and `resetZoom()` are public (CH10, #611).
+- `el-heatmap` (`charts/heatmap`): values on a grid of rows and columns as colour steps, or a contribution calendar from `days`, with a Less to More key, values in the cells, a tooltip, arrow-key steps with announcements and a data table (CH9, #612).
+- `el-donut-chart` slices sweep in clockwise the first time the chart is seen (`animate`, off under reduced motion) (CH7, #613).
+- `el-radial-bar-chart`: `animate` input. The bars sweep in clockwise the first time the chart is seen (CH7, #614).
+- Docs: a chart gallery on /docs/charts with 26 set-ups in 8 families, each with copyable markup and a link to its API (CH11, #615).
+- `el-chart` legend: `legendPosition` (top, right, bottom, none), live values under the crosshair with `legendValues` and a `legendTotal` row, Alt+click, double-click or Alt+Enter to show one series with a Show all button, `legendMax` with a "+ N more" popover, and `legendTemplate` for custom items (CH12, #617).
+- `el-chart`: `selectable` (single or multiple), `[(selected)]` and `selectionChange` to select points by click, Ctrl/⌘+click, Shift range or Space, with outlined selected marks and the rest dimmed (CH13, #618).
+- `el-chart`: reference lines with `draggable: true` get a slider handle (drag or arrow keys, `min`, `max`, `step`) and emit `referenceValueChange` (CH14, #619).
+
+### Changed
+
+- `charts/chart` depends on `motion` (installed with it) and copies `chart-motion.scss` (CH7, #607).
+- `charts/donut` depends on `motion` (installed with it) (CH7, #613).
+- `el-chart`, `el-donut-chart` and `el-radial-bar-chart`: after the enter animation, new data moves the marks (and the y axis of `el-chart`) from the old values to the new ones over `--el-duration-slower`. A change mid-way starts from where the marks are. Off under reduced motion and with `[animate]="false"`. `charts/radial-bar` now installs `motion` (CH7, #614).
+
+### Fixed
+
+- `el-chart`: switching a series off while the pointer rests on its legend item no longer dims every other series (CH12, #617).
+
 ## [2.2.0] - 2026-12-29
 
 ### Added
 
+- Charts module (shipped in 2.2.0, listed here afterwards): charts are their own module. `charts/core` holds what every chart shares (scales, legend, tooltip, data table), and each chart is its own entry: `charts/chart`, `charts/sparkline`, `charts/donut`, `charts/gauge`, copied to `<componentsDir>/charts/<name>/`. `add chart` still works and installs `charts/chart`; `update` explains how to move an old `ui/chart` folder. New `list --category charts`, and a `category` filter on the MCP `list_components` tool. Docs moved to `/docs/charts`; `/docs/components/chart` redirects (CH0, #599).
+- `el-chart` lines and areas: `curve` (`linear`, `monotone` without overshoot, `step`, `step-before`, `step-after`), `dots` (`hover`, `all`, `last`, `none`) and `dotSize`, `pointLabels` that leave out labels that would overlap, `fill` (`solid`, `gradient`, `none`), `gaps="connect"`, and `stacked="expand"` for 100 % stacks with a percent axis (also for bars). `charts/core` exports `placeLabels` and takes the curve and gap options in `linePath` and `areaPath` (CH1, #600).
+- `el-chart` bar variants: `orientation="horizontal"` with category names down the side that wrap when long (Up and Down arrows move between bars), a stronger zero line when values go below zero, `barRadius` for the rounded outer end (only the outer end of a stack), `valueLabels` inside or outside the bars with `valueLabelFormat` (stack totals outside), and `activeIndex` to emphasise one row and dim the rest (CH2, #601).
+- `el-chart` composition: a series can set its own `type` (bars with a line or an area) and `axis: 'right'` for a second y axis with `y2Min`, `y2Max` and `y2Format`. The grid follows the left axis, and the legend, tooltip, table and announcements name each series' axis. New `xTitle`, `yTitle` and `y2Title` axis titles, `yTicks` for the number of steps and `yScale="log"`. `el-chart-legend` items take an optional `marker`. `scale.ts` adds `logScale`, `logDomain` and `logTicks` (CH3, #603).
+- `el-chart` interaction: legend items are buttons with `aria-pressed` that switch series on and off (`hiddenSeries` as a model, `legendClick`, `legendToggle` to opt out), and the axes rescale. Hovering a series or legend item, or picking one with Up and Down, dims the others. `pointClick` fires on click, tap, Enter or Space with `{ key, index, x, value }`. On touch screens the tooltip stays after a tap until a tap elsewhere. `el-chart-legend` gets `toggleable`, `itemToggle`, `itemHover` and `hidden` items. With two or more series, the legend buttons are tab stops before the plot (CH4, #604).
+- `el-chart` `references`: target lines, bands between two values and event markers at a category or date, in colour roles, dashed or solid; listed in the data table and the chart's description. `el-chart-table` gains `references` (CH5, #605).
 - `ElCitation` (`el-citation`, `add citation`) and `ElSources` (`el-sources`, `add sources`): numbered citations in an answer and the list of sources under it. A citation is a link (a button without a URL) named "Source 2: How long card refunds take", and opens a hover card with the site, title and snippet on hover or keyboard focus. Escape closes it. The list folds under "Used 3 sources". `el-markdown` gets a `sources` input that turns `[^1]`-style references into citations, so `add markdown` now brings `citation` (AI6).
 - `el-chat-input` for agent apps: an `elChatInputModel` slot with a ready `el-chat-model-picker` (an `el-select` of models with a description and badge), `suggestions` as chips that fill the field or send at once (`suggestionMode`), slash `commands` that open a filtered list following the combobox pattern when the text starts with `/`, and a context meter (`contextUsed` / `contextLimit`) as a ring with a tooltip. `add chat` now brings `badge`, `command`, `select` and `tooltip` (AI5).
 - `ElChatMarker` (`el-chat-marker`, part of `add chat`): separators and status lines between messages. A `date` marker is a rule with the day in a `<time datetime>` (Today, Yesterday or "Thursday 3 December"), optionally sticky. A `status` marker is a centred line for events such as "Agent joined the conversation", and an `activity` marker shows work in progress with a small loader. Status and activity markers that arrive are read out once through the list's live region, and again only when their label changes. `add chat` now brings `loader` (AI7).
@@ -437,7 +472,8 @@ This release has breaking changes, so it is a major version. Components you alre
 
 - `ElLabel` form-oriented label component (`ng-elemental add label`)
 
-[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/AtulFalle/ng-elemental/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.3.0
 [2.2.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.2.0
 [2.1.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.1.0
 [2.0.0]: https://github.com/AtulFalle/ng-elemental/releases/tag/v2.0.0

@@ -1,0 +1,70 @@
+<section class="el-analytics-overview-block" [attr.aria-labelledby]="id + '-heading'">
+  <header class="el-analytics-overview-block__header">
+    <h1 class="el-analytics-overview-block__heading" [id]="id + '-heading'">{{ heading() }}</h1>
+    <p class="el-analytics-overview-block__period">{{ period() }}</p>
+  </header>
+
+  <ul class="el-analytics-overview-block__stats" aria-label="Key figures">
+    @for (stat of stats(); track stat.label) {
+      <li class="el-analytics-overview-block__stat">
+        <el-stat
+          appearance="outlined"
+          [label]="stat.label"
+          [value]="stat.value"
+          [delta]="stat.delta"
+          deltaLabel="vs. previous period"
+          [invertTrend]="!!stat.invertTrend"
+          [loading]="loading()"
+        >
+          <el-sparkline elStatChart [data]="stat.trend" [label]="stat.label + ' over the period'" />
+        </el-stat>
+      </li>
+    }
+  </ul>
+
+  <div class="el-analytics-overview-block__panels">
+    <section class="el-analytics-overview-block__panel" [attr.aria-labelledby]="id + '-traffic'">
+      <div class="el-analytics-overview-block__panel-header">
+        <div>
+          <h2 class="el-analytics-overview-block__title" [id]="id + '-traffic'">Visitors per day</h2>
+          <p class="el-analytics-overview-block__note el-analytics-overview-block__note--flush">Desktop and mobile, last {{ rangeLabel() }}.</p>
+        </div>
+        <el-segmented-button size="sm" ariaLabel="Time range" [(value)]="range">
+          @for (option of ranges(); track option.value) {
+            <el-segmented-button-item [value]="option.value">{{ option.label }}</el-segmented-button-item>
+          }
+        </el-segmented-button>
+      </div>
+      <el-chart
+        type="area"
+        curve="monotone"
+        fill="gradient"
+        label="Visitors per day"
+        [data]="visibleTraffic()"
+        [series]="trafficSeries()"
+        xKey="day"
+        xType="time"
+        xLabel="Day"
+        [height]="240"
+        [valueFormat]="count"
+      />
+    </section>
+
+    <section class="el-analytics-overview-block__panel" [attr.aria-labelledby]="id + '-sources'">
+      <h2 class="el-analytics-overview-block__title" [id]="id + '-sources'">Visitors by source</h2>
+      <p class="el-analytics-overview-block__note">Where visits started, over the same period as the figures.</p>
+      <el-chart
+        orientation="horizontal"
+        valueLabels="outside"
+        label="Visitors by source"
+        [data]="sources()"
+        [series]="sourceSeries"
+        xKey="source"
+        xLabel="Source"
+        [legend]="false"
+        [height]="240"
+        [valueFormat]="count"
+      />
+    </section>
+  </div>
+</section>

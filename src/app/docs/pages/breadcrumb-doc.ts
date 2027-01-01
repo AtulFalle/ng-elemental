@@ -101,7 +101,21 @@ ui/breadcrumb/breadcrumb-item.scss`;
       type: 'boolean',
       default: 'false',
       description:
-        'Marks the page you are on: bold, no link, aria-current="page". Set it on the last item.',
+        'Marks the page you are on: bold, no link, aria-current="page" (or the value of currentType). Set it on the last item.',
+    },
+    {
+      name: 'button',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Renders a button instead of a link, for a trail that moves within the page, such as the drill path of el-chart-drill. Handle (click) on the item. The current item stays text.',
+    },
+    {
+      name: 'currentType',
+      type: "'page' | 'location' | 'step'",
+      default: "'page'",
+      description:
+        'What aria-current says on the current item. Use location for a trail inside the page.',
     },
   ];
 }
