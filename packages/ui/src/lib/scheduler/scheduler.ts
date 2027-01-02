@@ -262,9 +262,11 @@ export class ElScheduler {
       const grid = this.daysRef()?.nativeElement;
       const hours = this.endHour() - this.startHour();
       if (scroller && grid && hours > 0) {
-        scroller.scrollTop =
+        // Half a line higher, so the hour's label is not under the day names.
+        const top =
           (grid.offsetHeight * (this.scrollToHour() - this.startHour())) /
           hours;
+        scroller.scrollTop = Math.max(0, top - 8);
       }
       const timer = setInterval(() => this.now.set(new Date()), 60000);
       destroyRef.onDestroy(() => clearInterval(timer));

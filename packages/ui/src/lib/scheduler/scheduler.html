@@ -51,12 +51,13 @@
   <div class="el-scheduler__head" aria-hidden="true">
     <span class="el-scheduler__corner"></span>
     @for (column of columns(); track column.iso) {
-    <span
-      class="el-scheduler__day-head"
-      [class.el-scheduler__day-head--today]="column.today"
-    >
+    <span class="el-scheduler__day-head">
       <span class="el-scheduler__weekday">{{ column.weekday }}</span>
-      <span class="el-scheduler__date">{{ column.number }}</span>
+      <span
+        class="el-scheduler__date"
+        [class.el-scheduler__date--today]="column.today"
+        >{{ column.number }}</span
+      >
     </span>
     }
   </div>

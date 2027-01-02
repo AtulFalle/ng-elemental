@@ -117,6 +117,15 @@ const clock = (date: Date) =>
 })
 export class SchedulerDocPage {
   protected readonly installTab = signal('cli');
+  /** Wednesday of this week, the demo's busiest day, for the day views. */
+  protected readonly busyDay = (() => {
+    const today = new Date();
+    return new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - ((today.getDay() + 6) % 7) + 2,
+    );
+  })();
   protected readonly events = signal<readonly ElSchedulerEvent[]>(studioWeek());
   protected readonly status = signal(
     'Drag an event, its bottom edge, or empty space.',
@@ -187,16 +196,17 @@ move({ event, start, end }: ElSchedulerEventChange) {
   protected readonly dayCode = `<el-scheduler
   view="day"
   [startHour]="8"
+  [scrollToHour]="12"
   [endHour]="18"
   [step]="30"
   [events]="events()"
   (eventChange)="move($event)"
 />`;
 
-  protected readonly templateCode = `<el-scheduler [events]="events()" [creatable]="false">
+  protected readonly templateCode = `<el-scheduler view="day" [scrollToHour]="12" [events]="events()" [creatable]="false">
   <ng-template elSchedulerEvent let-event let-time="time">
     <strong>{{ event.title }}</strong>
-    <span>{{ time }}</span>
+    <span>{{ time }} · Studio {{ event.color === 'secondary' ? 'B' : 'A' }}</span>
   </ng-template>
 </el-scheduler>`;
 

@@ -90,6 +90,8 @@
         ngSkipHydration
         locale="en-GB"
         view="day"
+        [date]="busyDay"
+        [scrollToHour]="12"
         [startHour]="8"
         [endHour]="18"
         [step]="30"
@@ -104,14 +106,17 @@
   <section>
     <h2 id="event-content">Event content</h2>
     <p class="docs-page__section-lead">
-      An <code>elSchedulerEvent</code> template replaces what each event shows.
-      It gets the event and its times; the accessible name stays the title,
-      times and day.
+      An <code>elSchedulerEvent</code> template replaces what each event shows,
+      here with the studio it is booked in. It gets the event and its times;
+      the accessible name stays the title, times and day.
     </p>
     <app-docs-example [code]="templateCode">
       <el-scheduler
         ngSkipHydration
         locale="en-GB"
+        view="day"
+        [date]="busyDay"
+        [scrollToHour]="12"
         [creatable]="false"
         [events]="events()"
         style="--el-scheduler-height: 24rem"
@@ -119,7 +124,7 @@
       >
         <ng-template elSchedulerEvent let-event let-time="time">
           <strong>{{ event.title }}</strong>
-          <span>{{ time }}</span>
+          <span>{{ time }} · Studio {{ event.color === 'secondary' ? 'B' : 'A' }}</span>
         </ng-template>
       </el-scheduler>
     </app-docs-example>

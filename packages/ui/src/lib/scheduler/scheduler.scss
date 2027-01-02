@@ -2,7 +2,7 @@
   --el-scheduler-hour-height: 3rem;
   --el-scheduler-height: 36rem;
   --el-scheduler-time-width: 4.5rem;
-  --el-scheduler-day-min: 5.5rem;
+  --el-scheduler-day-min: 4.5rem;
 
   display: flex;
   flex-direction: column;
@@ -88,6 +88,9 @@
   // Scrolls both ways: the day names stay on top and the hours stay at the start.
   &__scroller {
     position: relative;
+
+    // The grid's width never widens the page: it scrolls inside the frame instead.
+    contain: inline-size;
     max-block-size: var(--el-scheduler-height);
     overflow: auto;
     border: var(--el-border-width) solid var(--el-color-outline-variant);
@@ -133,10 +136,6 @@
     gap: 0.125rem;
     padding: var(--el-space-2) var(--el-space-1);
     line-height: 1.2;
-
-    &--today {
-      color: var(--el-color-primary);
-    }
   }
 
   &__weekday {
@@ -145,9 +144,22 @@
   }
 
   &__date {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 2rem;
+    min-block-size: 2rem;
+    padding-inline: var(--el-space-1);
+    border-radius: var(--el-radius-full);
     font-size: 1.125rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+
+    &--today {
+      background: var(--el-color-primary);
+      color: var(--el-color-on-primary);
+    }
   }
 
   &__body {
