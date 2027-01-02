@@ -1063,6 +1063,16 @@ export const COMPONENT_REGISTRY = [
     requiredBasenames: ['date', 'calendar'],
   },
   {
+    name: 'scheduler',
+    assetGlobs: [
+      'scheduler-layout.ts',
+      'scheduler-drag.ts',
+      'scheduler-keys.ts',
+      'scheduler.{ts,html,scss}',
+    ],
+    requiredBasenames: ['scheduler-layout', 'scheduler-drag', 'scheduler-keys', 'scheduler'],
+  },
+  {
     name: 'datepicker',
     assetGlobs: [
       'clock.{ts,html,scss}',

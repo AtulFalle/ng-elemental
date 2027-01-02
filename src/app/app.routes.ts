@@ -238,6 +238,11 @@ export const appRoutes: Route[] = [
           import('./docs/pages/calendar-doc').then((m) => m.CalendarDocPage),
       },
       {
+        path: 'components/scheduler',
+        loadComponent: () =>
+          import('./docs/pages/scheduler-doc').then((m) => m.SchedulerDocPage),
+      },
+      {
         path: 'components/datepicker',
         loadComponent: () =>
           import('./docs/pages/datepicker-doc').then((m) => m.DatepickerDocPage),

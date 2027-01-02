@@ -1635,6 +1635,26 @@
             "output": "registry/calendar"
           },
           {
+            "glob": "scheduler-layout.ts",
+            "input": "packages/ui/src/lib/scheduler",
+            "output": "registry/scheduler"
+          },
+          {
+            "glob": "scheduler-drag.ts",
+            "input": "packages/ui/src/lib/scheduler",
+            "output": "registry/scheduler"
+          },
+          {
+            "glob": "scheduler-keys.ts",
+            "input": "packages/ui/src/lib/scheduler",
+            "output": "registry/scheduler"
+          },
+          {
+            "glob": "scheduler.{ts,html,scss}",
+            "input": "packages/ui/src/lib/scheduler",
+            "output": "registry/scheduler"
+          },
+          {
             "glob": "clock.{ts,html,scss}",
             "input": "packages/ui/src/lib/datepicker",
             "output": "registry/datepicker"

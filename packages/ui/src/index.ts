@@ -218,6 +218,16 @@ export {
   type ElCalendarDayContext,
 } from './lib/calendar/calendar';
 export {
+  ElScheduler,
+  ElSchedulerEventDef,
+  type ElSchedulerColor,
+  type ElSchedulerEvent,
+  type ElSchedulerEventChange,
+  type ElSchedulerEventContext,
+  type ElSchedulerEventCreate,
+  type ElSchedulerView,
+} from './lib/scheduler/scheduler';
+export {
   ElDatePicker,
   ElClock,
   ElDateFields,
