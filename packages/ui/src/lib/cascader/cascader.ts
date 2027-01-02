@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -24,51 +23,37 @@ import {
   elIconChevronRight,
   elIconSearch,
 } from '../icon/icons';
+import { cascaderColumns } from './cascader-columns';
+import { cascaderPanel } from './cascader-panel';
+import { cascaderRoving } from './cascader-roving';
+import { cascaderSelection } from './cascader-selection';
 import {
-  cascaderPathLabel,
-  findCascaderPath,
   isCascaderParent,
-  searchCascaderPaths,
-  withLoadedOptions,
+  type ElCascaderError,
+  type ElCascaderLoader,
   type ElCascaderOption,
+  type ElCascaderSize,
+  type ElCascaderValue,
 } from './cascader-utils';
-
-export type ElCascaderSize = 'sm' | 'md' | 'lg';
-export type ElCascaderValue = string | string[];
-
-/** Loads the children of an option the first time it opens. */
-export type ElCascaderLoader = (
-  option: ElCascaderOption,
-) => Promise<readonly ElCascaderOption[]>;
-
-/** A validation error as Angular signal forms pass it to a control. */
-export interface ElCascaderError {
-  readonly kind: string;
-  readonly message?: string;
-}
 
 export {
   cascaderPathLabel,
   findCascaderPath,
   searchCascaderPaths,
   withLoadedOptions,
+  type ElCascaderError,
+  type ElCascaderLoader,
   type ElCascaderOption,
   type ElCascaderPath,
+  type ElCascaderSize,
+  type ElCascaderValue,
 } from './cascader-utils';
-
-/** One column of the open list: the root options, or the children of an opened option. */
-interface ElCascaderColumn {
-  readonly parent: ElCascaderOption | null;
-  readonly options: readonly ElCascaderOption[];
-  readonly label: string;
-  readonly loading: boolean;
-}
 
 @Component({
   selector: 'el-cascader',
   imports: [ElChip, ElIcon],
   templateUrl: './cascader.html',
-  styleUrl: './cascader.scss',
+  styleUrls: ['./cascader.scss', './cascader-panel.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'el-cascader',
@@ -146,18 +131,10 @@ export class ElCascader {
     viewChild<ElementRef<HTMLInputElement>>('search');
   private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
 
-  protected readonly open = signal(false);
   protected readonly compact = signal(false);
   protected readonly query = signal('');
   /** Ids of the opened options, one per column after the first. */
   protected readonly activePath = signal<string[]>([]);
-  /** The option of each column that holds the tab stop. */
-  private readonly cursor = signal<readonly (string | undefined)[]>([]);
-  private readonly resultCursor = signal<string | undefined>(undefined);
-  private readonly loaded = signal<
-    ReadonlyMap<string, readonly ElCascaderOption[]>
-  >(new Map());
-  protected readonly loadingIds = signal<string[]>([]);
   protected readonly announcement = signal('');
 
   private readonly uid = ElCascader.nextId++;
@@ -169,114 +146,63 @@ export class ElCascader {
     () => this.error() || (this.invalid() && this.touched()),
   );
 
-  /** `options` with the children the loader returned. */
-  protected readonly allOptions = computed(() =>
-    withLoadedOptions(this.options(), this.loaded()),
+  private readonly columnSet = cascaderColumns(
+    this,
+    this.activePath,
+    this.compact,
+    this.query,
   );
+  protected readonly columns = this.columnSet.columns;
+  protected readonly visibleColumns = this.columnSet.visible;
+  protected readonly backLabel = this.columnSet.backLabel;
+  protected readonly searching = this.columnSet.searching;
+  protected readonly results = this.columnSet.results;
+  protected readonly searchStatus = this.columnSet.searchStatus;
 
-  protected readonly columns = computed((): ElCascaderColumn[] => {
-    const rootLabel = this.ariaLabel() || 'Options';
-    const columns: ElCascaderColumn[] = [
-      {
-        parent: null,
-        options: this.allOptions(),
-        label: rootLabel,
-        loading: false,
-      },
-    ];
-    for (const id of this.activePath()) {
-      const parent = columns[columns.length - 1].options.find(
-        (option) => option.id === id,
-      );
-      if (!parent || !isCascaderParent(parent)) {
-        break;
-      }
-      columns.push({
-        parent,
-        options: parent.children ?? [],
-        label: parent.label,
-        loading: this.loadingIds().includes(parent.id),
-      });
-    }
-    return columns;
-  });
+  private readonly selection = cascaderSelection(this, this.columnSet.all);
+  protected readonly selectedItems = this.selection.items;
+  protected readonly triggerText = this.selection.triggerText;
+  protected readonly isPlaceholder = this.selection.isPlaceholder;
+  protected readonly isSelected = this.selection.has;
+  protected readonly pathLabel = this.selection.pathLabel;
+  protected readonly pickedUnder = this.selection.pickedUnder;
 
-  /** In compact mode only the deepest column shows. */
-  protected readonly visibleColumns = computed(() => {
-    const columns = this.columns().map((column, index) => ({ column, index }));
-    return this.compact() ? columns.slice(-1) : columns;
-  });
-
-  protected readonly backLabel = computed(() => {
-    const columns = this.columns();
-    const previous = columns[columns.length - 2];
-    return previous ? `Back to ${previous.label}` : '';
-  });
-
-  protected readonly searching = computed(() => this.query().trim().length > 0);
-
-  protected readonly results = computed(() =>
-    searchCascaderPaths(this.allOptions(), this.query()),
+  private readonly roving = cascaderRoving(
+    () => this.panelRef()?.nativeElement,
+    this.injector,
+    this.columns,
+    this.activePath,
+    this.isSelected,
+    this.results,
+    this.searching,
   );
+  protected readonly onSearchKeydown = this.roving.fromSearch;
+  protected readonly tabIndex = this.roving.tabIndex;
+  protected readonly resultTabIndex = this.roving.resultTabIndex;
+  protected readonly onOptionFocus = this.roving.setCursor;
 
-  protected readonly selectedIds = computed((): string[] => {
-    const value = this.value() as ElCascaderValue | null | undefined;
-    if (Array.isArray(value)) {
-      return value;
-    }
-    return value === '' || value == null ? [] : [value];
-  });
-
-  private readonly selectedSet = computed(() => new Set(this.selectedIds()));
-
-  protected readonly selectedItems = computed(() =>
-    this.selectedIds().map((id) => {
-      const path = findCascaderPath(this.allOptions(), id);
-      return {
-        id,
-        label: path[path.length - 1]?.label ?? id,
-        path: path.length ? this.pathLabel(path) : id,
-      };
-    }),
+  private readonly panel = cascaderPanel(
+    this,
+    this.host.nativeElement,
+    this.injector,
+    this.destroyRef,
+    {
+      compact: this.compact,
+      query: this.query,
+      activePath: this.activePath,
+    },
+    { columns: this.columnSet, selection: this.selection, roving: this.roving },
+    () => this.searchRef()?.nativeElement,
   );
-
-  protected readonly triggerText = computed(() => {
-    if (this.multiple()) {
-      const count = this.selectedIds().length;
-      return count === 0 ? this.placeholder() : `${count} selected`;
-    }
-    return this.selectedItems()[0]?.path ?? this.placeholder();
-  });
-
-  protected readonly isPlaceholder = computed(
-    () => this.selectedIds().length === 0,
-  );
-
-  protected readonly searchStatus = computed(() => {
-    if (!this.searching()) {
-      return '';
-    }
-    const count = this.results().length;
-    if (count === 0) {
-      return this.emptyText();
-    }
-    return count === 1 ? '1 match' : `${count} matches`;
-  });
+  protected readonly open = this.panel.open;
+  protected readonly toggleOpen = this.panel.toggle;
+  protected readonly onFieldPointerDown = this.panel.onFieldPointerDown;
+  protected readonly onTriggerKeydown = this.panel.onTriggerKeydown;
+  readonly onDocumentClick = this.panel.onDocumentClick;
+  protected readonly onEscape = this.panel.onEscape;
+  protected readonly onFocusOut = this.panel.onFocusOut;
 
   protected readonly iconSize = computed((): ElIconSize => this.size());
-
-  constructor() {
-    afterNextRender(() => {
-      if (typeof ResizeObserver === 'undefined') {
-        return;
-      }
-      const element = this.host.nativeElement;
-      const observer = new ResizeObserver(() => this.measure());
-      observer.observe(element);
-      this.measure();
-      this.destroyRef.onDestroy(() => observer.disconnect());
-    });
-  }
 
   /** Focuses the trigger. Signal forms call this to focus the first invalid control. */
   focus(options?: FocusOptions): void {
@@ -287,115 +213,21 @@ export class ElCascader {
     return isCascaderParent(option);
   }
 
-  protected isSelected(id: string): boolean {
-    return this.selectedSet().has(id);
-  }
-
   protected isOnPath(columnIndex: number, id: string): boolean {
     return this.activePath()[columnIndex] === id;
-  }
-
-  /** Number of picks under a parent, shown beside it with `multiple`. */
-  protected pickedUnder(option: ElCascaderOption): number {
-    if (!this.multiple()) {
-      return 0;
-    }
-    let count = 0;
-    for (const id of this.selectedIds()) {
-      const path = findCascaderPath(this.allOptions(), id);
-      if (path.slice(0, -1).some((step) => step.id === option.id)) {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  protected tabIndex(columnIndex: number, id: string): number {
-    return this.tabStop(columnIndex) === id ? 0 : -1;
-  }
-
-  protected resultTabIndex(id: string): number {
-    const results = this.results();
-    const stop =
-      results.find((result) => result.id === this.resultCursor())?.id ??
-      results[0]?.id;
-    return stop === id ? 0 : -1;
-  }
-
-  protected pathLabel(options: readonly ElCascaderOption[]): string {
-    return cascaderPathLabel(options, this.separator());
   }
 
   protected removeLabel(label: string): string {
     return `Remove ${label}`;
   }
 
-  protected toggleOpen(event: Event): void {
-    event.stopPropagation();
-    if (this.disabled()) {
-      return;
-    }
-    if (this.open()) {
-      this.close(true);
-      return;
-    }
-    this.openPanel();
-  }
-
-  /** A press on the empty part of the field (beside the chips) acts like the trigger. */
-  protected onFieldPointerDown(event: PointerEvent): void {
-    const target = event.target;
-    if (target instanceof Element && target.closest('el-chip, button')) {
-      return;
-    }
-    event.preventDefault();
-    this.toggleOpen(event);
-  }
-
-  protected onTriggerKeydown(event: KeyboardEvent): void {
-    if (this.disabled()) {
-      return;
-    }
-    if (
-      event.key === 'ArrowDown' ||
-      event.key === 'ArrowUp' ||
-      (!this.open() && (event.key === 'Enter' || event.key === ' '))
-    ) {
-      event.preventDefault();
-      this.openPanel();
-    }
-  }
-
   protected onSearchInput(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
-    this.resultCursor.set(undefined);
-  }
-
-  protected onSearchKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'ArrowDown') {
-      return;
-    }
-    event.preventDefault();
-    if (this.searching()) {
-      const first = this.results()[0];
-      if (first) {
-        this.focusResult(first.id);
-      }
-      return;
-    }
-    this.focusColumn(this.columns().length - 1);
-  }
-
-  protected onOptionFocus(columnIndex: number, id: string): void {
-    this.cursor.update((cursor) => {
-      const next = [...cursor];
-      next[columnIndex] = id;
-      return next;
-    });
+    this.roving.resultCursor.set(undefined);
   }
 
   protected onResultFocus(id: string): void {
-    this.resultCursor.set(id);
+    this.roving.resultCursor.set(id);
   }
 
   protected onOptionClick(columnIndex: number, option: ElCascaderOption): void {
@@ -407,40 +239,16 @@ export class ElCascader {
     columnIndex: number,
     option: ElCascaderOption,
   ): void {
-    const column = this.columns()[columnIndex];
-    if (!column) {
+    if (
+      !this.columns()[columnIndex] ||
+      this.roving.moveInColumn(event, columnIndex, option.id)
+    ) {
       return;
     }
-    const index = column.options.findIndex((item) => item.id === option.id);
     const rtl = this.isRtl();
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
     switch (event.key) {
-      case 'ArrowDown':
-        event.preventDefault();
-        this.focusOption(
-          columnIndex,
-          column.options[Math.min(index + 1, column.options.length - 1)]?.id,
-        );
-        break;
-      case 'ArrowUp':
-        event.preventDefault();
-        this.focusOption(
-          columnIndex,
-          column.options[Math.max(index - 1, 0)]?.id,
-        );
-        break;
-      case 'Home':
-        event.preventDefault();
-        this.focusOption(columnIndex, column.options[0]?.id);
-        break;
-      case 'End':
-        event.preventDefault();
-        this.focusOption(
-          columnIndex,
-          column.options[column.options.length - 1]?.id,
-        );
-        break;
       case forward:
         if (this.isParent(option)) {
           event.preventDefault();
@@ -462,39 +270,17 @@ export class ElCascader {
   }
 
   protected onResultKeydown(event: KeyboardEvent, id: string): void {
-    const results = this.results();
-    const index = results.findIndex((result) => result.id === id);
-    let next: string | undefined;
-    switch (event.key) {
-      case 'ArrowDown':
-        next = results[Math.min(index + 1, results.length - 1)]?.id;
-        break;
-      case 'ArrowUp':
-        if (index === 0) {
-          event.preventDefault();
-          this.searchRef()?.nativeElement.focus();
-          return;
-        }
-        next = results[index - 1]?.id;
-        break;
-      case 'Home':
-        next = results[0]?.id;
-        break;
-      case 'End':
-        next = results[results.length - 1]?.id;
-        break;
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        this.pickResult(id);
-        return;
-      default:
-        return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.pickResult(id);
+      return;
     }
-    event.preventDefault();
-    if (next) {
-      this.focusResult(next);
+    if (event.key === 'ArrowUp' && this.results()[0]?.id === id) {
+      event.preventDefault();
+      this.searchRef()?.nativeElement.focus();
+      return;
     }
+    this.roving.moveInResults(event, id);
   }
 
   protected pickResult(id: string): void {
@@ -517,48 +303,8 @@ export class ElCascader {
     if (this.disabled()) {
       return;
     }
-    if (this.multiple()) {
-      this.value.set(this.selectedIds().filter((value) => value !== id));
-    } else {
-      this.value.set('');
-    }
+    this.value.set(this.multiple() ? this.selection.without(id) : '');
     this.focus();
-  }
-
-  onDocumentClick(event: Event): void {
-    if (!this.open()) {
-      return;
-    }
-    const target = event.target as Node | null;
-    if (target && this.host.nativeElement.contains(target)) {
-      return;
-    }
-    this.close(false);
-  }
-
-  protected onEscape(event: Event): void {
-    if (!this.open()) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    this.close(true);
-  }
-
-  protected onFocusOut(event: FocusEvent): void {
-    const next = event.relatedTarget as Node | null;
-    if (next && this.host.nativeElement.contains(next)) {
-      return;
-    }
-    if (this.open()) {
-      // Without a next target the click landed on something that cannot take focus, or an
-      // option re-rendered under the pointer. Outside clicks close via the document.
-      if (next) {
-        this.close(false);
-      }
-      return;
-    }
-    this.touch.emit();
   }
 
   /** Opens a parent's column, or picks an option without children. */
@@ -581,32 +327,30 @@ export class ElCascader {
       ...this.activePath().slice(0, columnIndex),
       option.id,
     ]);
-    this.cursor.update((cursor) => cursor.slice(0, columnIndex + 1));
+    this.roving.cursor.update((cursor) => cursor.slice(0, columnIndex + 1));
     const needsLoad = !option.children && !!option.hasChildren;
     if (needsLoad) {
       void this.loadChildren(option, columnIndex + 1, moveFocus);
       return;
     }
     if (moveFocus || this.compact()) {
-      this.focusColumn(columnIndex + 1);
+      this.roving.focusColumn(columnIndex + 1);
     }
   }
 
   private pick(id: string, path: readonly ElCascaderOption[]): void {
     const label = this.pathLabel(path);
     if (this.multiple()) {
-      const picked = this.selectedSet().has(id);
+      const picked = this.isSelected(id);
       this.value.set(
-        picked
-          ? this.selectedIds().filter((value) => value !== id)
-          : [...this.selectedIds(), id],
+        picked ? this.selection.without(id) : [...this.selection.ids(), id],
       );
       this.announcement.set(`${picked ? 'Removed' : 'Added'} ${label}`);
       return;
     }
     this.value.set(id);
     this.announcement.set(`Selected ${label}`);
-    this.close(true);
+    this.panel.close(true);
   }
 
   /** Moves focus from a column back to the opened option in the column before it. */
@@ -618,7 +362,7 @@ export class ElCascader {
     if (this.compact()) {
       this.activePath.set(this.activePath().slice(0, columnIndex - 1));
     }
-    this.focusOption(columnIndex - 1, parentId);
+    this.roving.focusOption(columnIndex - 1, parentId);
   }
 
   private async loadChildren(
@@ -626,149 +370,20 @@ export class ElCascader {
     columnIndex: number,
     moveFocus: boolean,
   ): Promise<void> {
-    const loader = this.loader();
-    if (!loader || this.loadingIds().includes(option.id)) {
-      return;
-    }
-    this.loadingIds.update((ids) => [...ids, option.id]);
-    try {
-      const children = await loader(option);
-      this.loaded.update((map) => new Map(map).set(option.id, children));
-      if (
-        this.open() &&
-        this.activePath()[columnIndex - 1] === option.id &&
-        (moveFocus || this.compact())
-      ) {
-        this.focusColumn(columnIndex);
+    const result = await this.columnSet.load(option);
+    const stillOpened = this.activePath()[columnIndex - 1] === option.id;
+    if (result === 'loaded') {
+      if (this.open() && stillOpened && (moveFocus || this.compact())) {
+        this.roving.focusColumn(columnIndex);
       }
-    } catch {
+    } else if (result === 'failed' && stillOpened) {
       // Close the column again so opening the option retries the loader.
-      if (this.activePath()[columnIndex - 1] === option.id) {
-        this.activePath.set(this.activePath().slice(0, columnIndex - 1));
-        this.focusOption(columnIndex - 1, option.id);
-      }
-    } finally {
-      this.loadingIds.update((ids) => ids.filter((id) => id !== option.id));
+      this.activePath.set(this.activePath().slice(0, columnIndex - 1));
+      this.roving.focusOption(columnIndex - 1, option.id);
     }
-  }
-
-  private openPanel(): void {
-    if (this.open()) {
-      return;
-    }
-    this.measure();
-    if (!this.multiple()) {
-      const id = this.selectedIds()[0];
-      const path = id ? findCascaderPath(this.allOptions(), id) : [];
-      if (path.length) {
-        this.activePath.set(path.slice(0, -1).map((step) => step.id));
-      }
-    }
-    this.cursor.set([]);
-    this.open.set(true);
-    afterNextRender(
-      () => {
-        if (this.searchable()) {
-          this.searchRef()?.nativeElement.focus();
-          return;
-        }
-        this.focusColumnNow(this.columns().length - 1);
-      },
-      { injector: this.injector },
-    );
-  }
-
-  private close(returnFocus: boolean): void {
-    if (!this.open()) {
-      return;
-    }
-    this.open.set(false);
-    this.query.set('');
-    this.touch.emit();
-    if (returnFocus) {
-      this.focus();
-    }
-  }
-
-  /** The option of a column that takes focus: the last focused, the opened, a pick, or the first. */
-  private tabStop(columnIndex: number): string | undefined {
-    const column = this.columns()[columnIndex];
-    if (!column) {
-      return undefined;
-    }
-    const has = (id: string | undefined) =>
-      !!id && column.options.some((option) => option.id === id);
-    const cursor = this.cursor()[columnIndex];
-    if (has(cursor)) {
-      return cursor;
-    }
-    const opened = this.activePath()[columnIndex];
-    if (has(opened)) {
-      return opened;
-    }
-    const picked = column.options.find((option) => this.isSelected(option.id));
-    return picked?.id ?? column.options[0]?.id;
-  }
-
-  private focusColumn(columnIndex: number): void {
-    const id = this.tabStop(columnIndex);
-    const element = id ? this.optionElement(columnIndex, id) : null;
-    if (element) {
-      element.focus();
-      return;
-    }
-    // The column renders first, as after opening a parent.
-    afterNextRender(() => this.focusColumnNow(columnIndex), {
-      injector: this.injector,
-    });
-  }
-
-  private focusColumnNow(columnIndex: number): void {
-    const id = this.tabStop(columnIndex);
-    if (id) {
-      this.optionElement(columnIndex, id)?.focus();
-    }
-  }
-
-  private focusOption(columnIndex: number, id: string | undefined): void {
-    if (!id) {
-      return;
-    }
-    this.onOptionFocus(columnIndex, id);
-    const element = this.optionElement(columnIndex, id);
-    if (element) {
-      element.focus();
-      return;
-    }
-    // The column re-renders first, as after the compact Back button.
-    afterNextRender(() => this.optionElement(columnIndex, id)?.focus(), {
-      injector: this.injector,
-    });
-  }
-
-  private focusResult(id: string): void {
-    this.resultCursor.set(id);
-    const panel = this.panelRef()?.nativeElement;
-    panel
-      ?.querySelector<HTMLElement>(`[data-result-id="${CSS.escape(id)}"]`)
-      ?.focus();
-  }
-
-  private optionElement(columnIndex: number, id: string): HTMLElement | null {
-    const panel = this.panelRef()?.nativeElement;
-    return (
-      panel?.querySelector<HTMLElement>(
-        `[data-column="${columnIndex}"] [data-option-id="${CSS.escape(id)}"]`,
-      ) ?? null
-    );
   }
 
   private isRtl(): boolean {
     return getComputedStyle(this.host.nativeElement).direction === 'rtl';
-  }
-
-  private measure(): void {
-    const width = this.host.nativeElement.getBoundingClientRect?.().width ?? 0;
-    this.compact.set(width > 0 && width < this.compactWidth());
   }
 }

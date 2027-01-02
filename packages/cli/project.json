@@ -825,6 +825,26 @@
             "output": "registry/cascader"
           },
           {
+            "glob": "cascader-columns.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-selection.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-roving.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-panel.{ts,scss}",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
             "glob": "sortable-list.{ts,html,scss}",
             "input": "packages/ui/src/lib/sortable-list",
             "output": "registry/sortable-list"

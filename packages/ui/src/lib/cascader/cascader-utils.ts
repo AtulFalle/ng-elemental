@@ -102,3 +102,37 @@ export function cascaderPathLabel(
 ): string {
   return options.map((option) => option.label).join(separator);
 }
+
+export type ElCascaderSize = 'sm' | 'md' | 'lg';
+export type ElCascaderValue = string | string[];
+
+/** Loads the children of an option the first time it opens. */
+export type ElCascaderLoader = (
+  option: ElCascaderOption,
+) => Promise<readonly ElCascaderOption[]>;
+
+/** A validation error as Angular signal forms pass it to a control. */
+export interface ElCascaderError {
+  readonly kind: string;
+  readonly message?: string;
+}
+
+/** The index the arrow, Home and End keys move to in a list of `length` items, or -1 for other keys. */
+export function cascaderListStep(
+  key: string,
+  index: number,
+  length: number,
+): number {
+  switch (key) {
+    case 'ArrowDown':
+      return Math.min(index + 1, length - 1);
+    case 'ArrowUp':
+      return Math.max(index - 1, 0);
+    case 'Home':
+      return 0;
+    case 'End':
+      return length - 1;
+    default:
+      return -1;
+  }
+}

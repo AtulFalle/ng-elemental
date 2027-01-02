@@ -550,8 +550,22 @@ export const COMPONENT_REGISTRY = [
   },
   {
     name: 'cascader',
-    assetGlobs: ['cascader.{ts,html,scss}', 'cascader-utils.ts'],
-    requiredBasenames: ['cascader', 'cascader-utils'],
+    assetGlobs: [
+      'cascader.{ts,html,scss}',
+      'cascader-utils.ts',
+      'cascader-columns.ts',
+      'cascader-selection.ts',
+      'cascader-roving.ts',
+      'cascader-panel.{ts,scss}',
+    ],
+    requiredBasenames: [
+      'cascader',
+      'cascader-utils',
+      'cascader-columns',
+      'cascader-selection',
+      'cascader-roving',
+      'cascader-panel',
+    ],
   },
   {
     name: 'sortable-list',
