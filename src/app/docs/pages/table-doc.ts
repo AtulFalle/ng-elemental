@@ -29,6 +29,7 @@ import { DocsPager } from '../ui/docs-pager';
 import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
 import { ScrollFocus } from '../ui/scroll-focus';
+import { groupingCode, TableGroupingExample } from './table-grouping-example';
 
 const LAYOUT_KEY = 'ng-elemental-docs-payments-layout';
 
@@ -157,6 +158,7 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
     DocsPager,
     DocsSnippet,
     PropsTable,
+    TableGroupingExample,
   ],
   templateUrl: './table-doc.html',
   styleUrls: ['./page.scss', './page-demos.scss'],
@@ -299,6 +301,8 @@ export class TableDocPage {
   </el-table-column>
 </el-table>`;
 
+  protected readonly groupingCode = groupingCode;
+
   protected readonly addCode = `npx @ng-elemental/cli add table`;
 
   protected readonly manualDepsCode = `npx @ng-elemental/cli add icon progress empty-state checkbox button menu`;
@@ -310,6 +314,9 @@ ui/table/table-select.scss
 ui/table/table-pinned.scss
 ui/table/table-layout.scss
 ui/table/table-layout.ts
+ui/table/table-group.scss
+ui/table/table-group.ts
+ui/table/table-grouping.ts
 ui/table/table-column.ts
 ui/table/table-header.ts
 ui/table/table-cell-def.ts
@@ -696,6 +703,18 @@ rows = computed(() =>
       description: 'Headers can be dragged to move their column, and each gets a menu with the same moves.',
     },
     {
+      name: 'groupBy',
+      type: 'string | readonly string[]',
+      default: '[]',
+      description: 'Field names to group rows by, one level each. Groups come in the order their first row comes in data.',
+    },
+    {
+      name: 'collapsedGroups',
+      type: 'readonly string[]',
+      default: '[]',
+      description: 'Keys of the folded groups, from tableGroupKey([...values]). Two-way with [(collapsedGroups)].',
+    },
+    {
       name: 'layout',
       type: 'ElTableLayout',
       default: '{}',
@@ -715,6 +734,12 @@ rows = computed(() =>
       type: 'number',
       default: '64',
       description: 'Narrowest width in pixels when the table is resizable.',
+    },
+    {
+      name: 'aggregate',
+      type: "'sum' | 'avg' | 'min' | 'max' | 'count' | ElTableAggregateFn | null",
+      default: 'null',
+      description: 'Total shown under this column in group rows. The built-in ones read the field as a number and skip empty values; a function gets the group rows and the column name.',
     },
     {
       name: 'resizable',

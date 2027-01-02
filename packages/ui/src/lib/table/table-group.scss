@@ -1,0 +1,79 @@
+// Group rows from `groupBy`: a fold button with the grouped value and its row count, and totals
+// under the columns that have an `aggregate`. Rows under a group indent by their level.
+
+.el-table__row--group .el-table__cell,
+.el-table__row--group .el-table__select-cell,
+.el-table__row--group .el-table__expand-cell {
+  background: var(--el-color-surface-container-low);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.el-table__cell--group {
+  font-variant-numeric: tabular-nums;
+}
+
+.el-table__group-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--el-space-2);
+  min-height: 1.5rem;
+  margin: 0;
+  margin-inline-start: calc(
+    (var(--el-table-group-level, 1) - 1) * var(--el-space-5)
+  );
+  padding: 0 var(--el-space-1);
+  border: 0;
+  border-radius: var(--el-radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--el-color-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 1px;
+  }
+}
+
+.el-table__group-icon {
+  flex: none;
+  transition: transform
+    calc(var(--el-duration-fast) * var(--el-motion-scale, 1))
+    var(--el-ease-standard);
+
+  [aria-expanded='false'] > & {
+    transform: rotate(-90deg);
+  }
+
+  [aria-expanded='false'] > &:dir(rtl) {
+    transform: rotate(90deg);
+  }
+}
+
+.el-table__group-field {
+  color: var(--el-color-on-surface-variant);
+  font-weight: 400;
+}
+
+.el-table__group-count {
+  padding: 0 var(--el-space-2);
+  border: var(--el-border-width) solid var(--el-color-outline-variant);
+  border-radius: var(--el-radius-full);
+  color: var(--el-color-on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+// The first column of a row under a group lines up with its group's label.
+.el-table__cell--indent {
+  padding-inline-start: calc(
+    var(--el-space-4) + (var(--el-table-group-level) - 1) * var(--el-space-5) +
+      var(--el-space-3)
+  );
+}

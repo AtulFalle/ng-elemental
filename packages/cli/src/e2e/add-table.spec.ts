@@ -44,6 +44,13 @@ describe('add table e2e', () => {
       const layoutTs = await readFile(componentUiPath(tmp, 'table', 'table-layout.ts'), 'utf8');
       expect(layoutTs).toContain('export interface ElTableLayout');
       expect(existsSync(componentUiPath(tmp, 'table', 'table-layout.scss'))).toBe(true);
+      const groupTs = await readFile(componentUiPath(tmp, 'table', 'table-group.ts'), 'utf8');
+      expect(groupTs).toContain('export function tableGroupRows');
+      expect(groupTs).toContain('export function tableAggregate');
+      expect(existsSync(componentUiPath(tmp, 'table', 'table-grouping.ts'))).toBe(true);
+      expect(existsSync(componentUiPath(tmp, 'table', 'table-group.scss'))).toBe(true);
+      expect(tableTs).toContain('readonly groupBy');
+      expect(tableTs).toContain('readonly collapsedGroups');
       expect(tableTs).toContain('readonly layout');
       expect(tableTs).toContain('readonly resizable');
       expect(tableTs).toContain('readonly reorderable');

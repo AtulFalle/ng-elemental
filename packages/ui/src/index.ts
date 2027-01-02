@@ -788,6 +788,11 @@ export {
   type ElTableSize,
   type ElTableSort,
   type ElTableSortDirection,
+  type ElTableAggregate,
+  type ElTableAggregateFn,
+  type ElTableGroup,
+  tableAggregate,
+  tableGroupKey,
 } from './lib/table/table';
 export {
   ElColumnSelector,

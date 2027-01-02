@@ -30,7 +30,8 @@
       class="el-table__table"
       [attr.aria-label]="ariaLabel() || null"
       [attr.aria-busy]="loading() ? true : null"
-      [attr.aria-rowcount]="virtual() ? data().length + 1 : null"
+      [attr.role]="grouping() ? 'treegrid' : null"
+      [attr.aria-rowcount]="virtual() ? bodyItems().length + 1 : null"
       [style.width]="tableWidth()"
     >
       @if (caption()) {
@@ -275,9 +276,67 @@
             </tr>
           }
           @for (item of visibleRows(); track item.id) {
+            @if (item.kind === 'group') {
+              @let group = item.group;
+              @let checked = groupChecked(group);
+              <tr
+                class="el-table__row el-table__row--group"
+                [attr.aria-rowindex]="virtual() ? virtualWindow().start + $index + 2 : null"
+                [attr.aria-level]="group.level"
+                [attr.aria-posinset]="group.posinset"
+                [attr.aria-setsize]="group.setsize"
+                [attr.aria-expanded]="!isGroupCollapsed(group.key)"
+              >
+                @if (selectable()) {
+                  <td class="el-table__select-cell" [class.el-table__pinned]="pinLeading()" [style.inset-inline-start.px]="pinOffset('select', pinLeading() ? 'start' : null)">
+                    <el-checkbox
+                      [ariaLabel]="'Select ' + groupLabel(group)"
+                      [checked]="checked === 'all'"
+                      [indeterminate]="checked === 'some'"
+                      (checkedChange)="toggleGroupSelection(group, $event)"
+                    />
+                  </td>
+                }
+                @if (canExpand()) {
+                  <td class="el-table__expand-cell" [class.el-table__pinned]="pinLeading()" [style.inset-inline-start.px]="pinOffset('expand', pinLeading() ? 'start' : null)"></td>
+                }
+                @for (column of columns(); track column.name(); let first = $first) {
+                  <td
+                    class="el-table__cell el-table__cell--group"
+                    [class.el-table__pinned]="!!column.pinned()"
+                    [class.el-table__pinned--edge]="pinEdges().has(column.name())"
+                    [class.el-table__pinned--end]="column.pinned() === 'end'"
+                    [style.inset-inline-start.px]="column.pinned() === 'start' ? pinOffset(column.name(), 'start') : null"
+                    [style.inset-inline-end.px]="column.pinned() === 'end' ? pinOffset(column.name(), 'end') : null"
+                    [style.text-align]="first ? null : column.align()"
+                  >
+                    @if (first) {
+                      <button
+                        type="button"
+                        class="el-table__group-toggle"
+                        [style.--el-table-group-level]="group.level"
+                        [attr.aria-expanded]="!isGroupCollapsed(group.key)"
+                        [attr.aria-label]="groupLabel(group)"
+                        (click)="toggleGroup(group.key)"
+                        (keydown)="onGroupKeydown($event, group.key)"
+                      >
+                        <el-icon class="el-table__group-icon" [icon]="chevronDownIcon" size="sm" />
+                        <span class="el-table__group-field">{{ groupFieldLabel(group.field) }}</span>
+                        <span class="el-table__group-value">{{ group.value || 'No value' }}</span>
+                        <span class="el-table__group-count">{{ formatCount(group.ids.length) }}</span>
+                      </button>
+                    } @else {
+                      {{ group.totals[column.name()] }}
+                    }
+                  </td>
+                }
+              </tr>
+            } @else {
             <tr
               class="el-table__row"
-              [attr.aria-rowindex]="virtual() ? item.index + 2 : null"
+              [style.--el-table-group-level]="item.level || null"
+              [attr.aria-level]="item.level || null"
+              [attr.aria-rowindex]="virtual() ? virtualWindow().start + $index + 2 : null"
               [class.el-table__row--expanded]="canExpand() && isExpanded(item.id)"
               [class.el-table__row--odd]="item.index % 2 === 1"
               [class.el-table__row--selected]="selectable() && isSelected(item.id)"
@@ -336,6 +395,7 @@
                   [style.inset-inline-start.px]="column.pinned() === 'start' ? pinOffset(column.name(), 'start') : null"
                   [style.inset-inline-end.px]="column.pinned() === 'end' ? pinOffset(column.name(), 'end') : null"
                   [attr.id]="first && canExpand() ? rowCellId(item.id) : null"
+                  [class.el-table__cell--indent]="first && item.level > 0"
                   [style.width]="column.width() || null"
                   [style.text-align]="column.align()"
                 >
@@ -364,6 +424,7 @@
                   }
                 </td>
               </tr>
+            }
             }
           }
           @if (virtual() && virtualWindow().padEnd > 0) {

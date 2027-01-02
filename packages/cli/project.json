@@ -1040,6 +1040,21 @@
             "output": "registry/table"
           },
           {
+            "glob": "table-group.ts",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
+            "glob": "table-grouping.ts",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
+            "glob": "table-group.scss",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
             "glob": "column-selector.{ts,html,scss}",
             "input": "packages/ui/src/lib/column-selector",
             "output": "registry/column-selector"
