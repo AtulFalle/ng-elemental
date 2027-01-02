@@ -47,9 +47,16 @@ import {
   tableSameList,
   type ElTableLayout,
 } from './table-layout';
-import { tableGroupChecked, tableToggleIds, type ElTableGroup } from './table-group';
+import {
+  tableGroupChecked,
+  tableToggleIds,
+  type ElTableBodyItem,
+  type ElTableGroup,
+} from './table-group';
 import { tableGrouping } from './table-grouping';
 import { tableEditing } from './table-edit';
+import { tableTree } from './table-tree';
+import type { ElTableChildrenLoader, ElTableTreeInfo } from './table-tree-data';
 import type { ElTableCellEdit } from './table-edit-value';
 import { ElTableCellEditor } from './table-cell-editor';
 import { tableCsv, tableCsvFileName, tableSaveCsv, type ElTableCsvOptions } from './table-csv';
@@ -124,6 +131,8 @@ export { ElTableEditor } from './table-cell-def';
 export type { ElTableEditorContext } from './table-cell-def';
 export type { ElTableCellEdit, ElTableEditorType, ElTableValidator } from './table-edit-value';
 export { tableParseEdit } from './table-edit-value';
+export type { ElTableChildrenLoader, ElTableTreeInfo } from './table-tree-data';
+export { tableApplyTreeQuery } from './table-tree-data';
 export { ElTableExpand } from './table-expand';
 
 @Component({
@@ -151,6 +160,7 @@ export { ElTableExpand } from './table-expand';
     './table-layout.scss',
     './table-group.scss',
     './table-edit.scss',
+    './table-tree.scss',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: EL_TABLE, useExisting: ElTable }],
@@ -225,6 +235,17 @@ export class ElTable implements ElTableContext {
   readonly groupBy = input<string | readonly string[]>([]);
   /** Keys (`tableGroupKey`) of the folded groups. Two-way with `[(collapsedGroups)]`. */
   readonly collapsedGroups = model<readonly string[]>([]);
+  /**
+   * Field holding each row's child rows, such as `children`: the table becomes a tree with a
+   * toggle before the first cell. Not used together with `groupBy`.
+   */
+  readonly childrenKey = input('');
+  /** Which rows can open, for rows whose children `loadChildren` fetches. Defaults to rows with children. */
+  readonly hasChildren = input<((row: object) => boolean) | null>(null);
+  /** Loads the children of a row when it first opens. They are kept until the table is destroyed. */
+  readonly loadChildren = input<ElTableChildrenLoader | null>(null);
+  /** Ids (from the `track` field) of the open tree rows. Two-way with `[(expandedRows)]`. */
+  readonly expandedRows = model<readonly string[]>([]);
   /** Sort and filters together, each time either changes from the header. */
   readonly queryChange = output<ElTableQuery>();
   /** A cell of an `editable` column was saved with a new value. Update `data` with it. */
@@ -419,6 +440,10 @@ export class ElTable implements ElTableContext {
     if (grouping) {
       return grouping.leaves.map((leaf) => leaf.id);
     }
+    const treeRows = this.treeRows();
+    if (treeRows) {
+      return treeRows.map((entry) => entry.id);
+    }
     const track = this.track();
     return this.data().map((row, index) => tableRowId(row, index, track));
   });
@@ -501,7 +526,23 @@ export class ElTable implements ElTableContext {
   private readonly groups = tableGrouping(this, this.columnsQuery);
   /** The group tree, or null without `groupBy`. */
   protected readonly grouping = this.groups.grouping;
-  protected readonly bodyItems = this.groups.bodyItems;
+  protected readonly tree = tableTree({
+    data: this.data,
+    track: this.track,
+    childrenKey: this.childrenKey,
+    hasChildren: this.hasChildren,
+    loadChildren: this.loadChildren,
+    expandedRows: this.expandedRows,
+    rowName: (row) => this.rowName(row),
+  });
+  /** The visible tree rows, or null without `childrenKey` or with `groupBy`. */
+  protected readonly treeRows = computed(() => (this.grouping() ? null : this.tree.rows()));
+  protected readonly bodyItems = computed<readonly ElTableBodyItem[]>(() => {
+    const rows = this.treeRows();
+    return rows
+      ? rows.map((entry, index) => ({ kind: 'row' as const, index, ...entry }))
+      : this.groups.bodyItems();
+  });
 
   protected readonly visibleRows = computed(() => {
     if (this.showStatus()) {
@@ -875,7 +916,10 @@ export class ElTable implements ElTableContext {
    */
   exportCsv(options: ElTableCsvOptions = {}): string {
     const ids = this.pageIds();
-    const rows = this.grouping()?.leaves.map((leaf) => leaf.row) ?? this.data();
+    const rows =
+      this.grouping()?.leaves.map((leaf) => leaf.row) ??
+      this.treeRows()?.map((entry) => entry.row) ??
+      this.data();
     const picked =
       options.rows === 'selected' && !this.allSelected()
         ? rows.filter((_, index) => this.selectedIds().has(ids[index]))
@@ -1051,13 +1095,54 @@ export class ElTable implements ElTableContext {
   }
 
   protected selectLabel(row: object): string {
+    const name = this.rowName(row);
+    return name ? `Select ${name}` : 'Select row';
+  }
+
+  /** `rowLabel`, or the text of the first column. */
+  protected rowName(row: object): string {
     const custom = this.rowLabel();
-    if (custom) {
-      return `Select ${custom(row)}`;
-    }
     const first = this.columns()[0];
-    const text = first ? tableCellText(row, first.name()) : '';
-    return text ? `Select ${text}` : 'Select row';
+    return custom ? custom(row) : first ? tableCellText(row, first.name()) : '';
+  }
+
+  /** Opens or closes a tree row (id from `track`); `open` forces a side. */
+  toggleTreeRow(id: string, open?: boolean): void {
+    this.tree.toggle(id, open);
+  }
+
+  /** Opens every tree row whose children are in `data` or already loaded. */
+  expandAllRows(): void {
+    this.tree.expandAll();
+  }
+
+  collapseAllRows(): void {
+    this.expandedRows.set([]);
+  }
+
+  protected retryTreeRow(id: string): void {
+    this.tree.retry(id);
+  }
+
+  /** Right opens, Left closes or moves to the parent's toggle; mirrored right to left. */
+  protected onTreeKeydown(event: KeyboardEvent, id: string, tree: ElTableTreeInfo): void {
+    const rtl = this.readRtl(event.currentTarget);
+    if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
+      this.toggleTreeRow(id, true);
+    } else if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
+      if (tree.expanded) {
+        this.toggleTreeRow(id, false);
+      } else if (tree.parentId !== null) {
+        this.viewportRef()
+          ?.nativeElement.querySelector<HTMLElement>(
+            `[data-el-tree-id="${CSS.escape(tree.parentId)}"]`,
+          )
+          ?.focus();
+      }
+    } else {
+      return;
+    }
+    event.preventDefault();
   }
 
   protected formatCount(count: number): string {

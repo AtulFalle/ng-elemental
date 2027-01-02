@@ -65,6 +65,13 @@ describe('add table e2e', () => {
       expect(existsSync(componentUiPath(tmp, 'table', 'table-edit.scss'))).toBe(true);
       expect(tableTs).toContain('readonly cellEdit');
       expect(tableTs).toContain('export { ElTableEditor }');
+      const treeTs = await readFile(componentUiPath(tmp, 'table', 'table-tree.ts'), 'utf8');
+      expect(treeTs).toContain('export function tableTree');
+      const treeDataTs = await readFile(componentUiPath(tmp, 'table', 'table-tree-data.ts'), 'utf8');
+      expect(treeDataTs).toContain('export function tableApplyTreeQuery');
+      expect(existsSync(componentUiPath(tmp, 'table', 'table-tree.scss'))).toBe(true);
+      expect(tableTs).toContain('readonly childrenKey');
+      expect(tableTs).toContain('readonly loadChildren');
       expect(tableTs).toContain('readonly layout');
       expect(tableTs).toContain('readonly resizable');
       expect(tableTs).toContain('readonly reorderable');

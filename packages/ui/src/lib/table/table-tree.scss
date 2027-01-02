@@ -1,0 +1,68 @@
+// Tree rows from `childrenKey`: a toggle before the first cell's content, indented by level, and
+// a line under a row while its children load or after loading failed.
+
+.el-table__tree,
+.el-table__tree-status-body {
+  display: flex;
+  align-items: center;
+  gap: var(--el-space-2);
+  min-width: 0;
+  padding-inline-start: calc((var(--el-table-tree-level, 1) - 1) * var(--el-space-5));
+}
+
+.el-table__tree-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.el-table__tree-toggle,
+.el-table__tree-spacer {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.el-table__tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--el-radius-xs);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  // A 32 px hit area around the 24 px button.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -0.25rem;
+  }
+
+  &:hover {
+    background: var(--el-color-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: 1px;
+  }
+}
+
+.el-table__tree-status {
+  color: var(--el-color-on-surface-variant);
+}
+
+// Lines up with the text of the rows it stands for: past the toggle of their parent.
+.el-table__tree-status-body {
+  padding-inline-start: calc(
+    (var(--el-table-tree-level, 1) - 1) * var(--el-space-5) + 1.5rem + var(--el-space-2)
+  );
+}
+
+.el-table__tree-progress {
+  flex: 0 1 8rem;
+}

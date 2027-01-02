@@ -803,6 +803,9 @@ export {
   type ElTableEditorType,
   type ElTableValidator,
   tableParseEdit,
+  type ElTableChildrenLoader,
+  type ElTableTreeInfo,
+  tableApplyTreeQuery,
 } from './lib/table/table';
 export {
   ElColumnSelector,

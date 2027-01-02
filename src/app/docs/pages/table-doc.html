@@ -441,6 +441,30 @@
   </section>
 
   <section>
+    <h2 id="show-rows-inside-rows">Show rows inside rows</h2>
+    <p class="docs-page__section-lead">
+      <code>childrenKey</code> names the field that holds each row's children. A toggle before the
+      first cell opens and closes a row, and children indent under it. For children that come from
+      a server, <code>hasChildren</code> says which rows can open and <code>loadChildren</code>
+      returns a promise of their rows when one first opens. Loaded rows are kept, so closing and
+      opening again does not load twice.
+    </p>
+    <app-docs-example [code]="treeCode">
+      <app-table-tree-example />
+    </app-docs-example>
+    <p>
+      While rows load, a line under the parent says "Loading"; if the promise fails it says so and
+      offers Retry. <code>[(expandedRows)]</code> holds the ids of the open rows, to save them or
+      open rows from outside, and <code>expandAllRows()</code> opens every row whose children are
+      known. The table does not sort or filter: <code>tableApplyTreeQuery(rows, query, types)</code>
+      does both level by level and keeps a parent when one of its children matches. Give every row
+      a <code>track</code> value; rows without one get their parent's id and their position.
+      <code>groupBy</code> and <code>childrenKey</code> do not combine: with both set, the rows are
+      grouped.
+    </p>
+  </section>
+
+  <section>
     <h2 id="scroll-thousands-of-rows">Scroll thousands of rows</h2>
     <p class="docs-page__section-lead">
       <code>virtual</code> renders only the rows in view plus <code>overscan</code> on each side.
@@ -511,6 +535,10 @@
         <code>column</code>, <code>value</code> and <code>previous</code>.
       </li>
       <li>
+        <code>expandedRowsChange</code> (<code>readonly string[]</code>): a tree row opened or
+        closed. The change half of <code>[(expandedRows)]</code>.
+      </li>
+      <li>
         <code>layoutChange</code> (<code>ElTableLayout</code>): a column was resized, moved, hidden
         or reset. The change half of <code>[(layout)]</code>. A drag reports once, when it ends.
       </li>
@@ -551,7 +579,7 @@
     <p>
       <code>toggleSort(name)</code> and <code>toggleExpand(rowId)</code> do what a header or toggle
       click does. <code>moveColumn(name, 'back' | 'forward' | 'first' | 'last')</code>,
-      <code>resizeColumn(name, deltaPx)</code> and <code>resetLayout()</code> change the layout. <code>toggleGroup(key)</code>, <code>expandAllGroups()</code> and <code>collapseAllGroups()</code> fold and unfold groups. <code>exportCsv(options)</code> saves a CSV file and returns its text. Its options are <code>rows</code> ("all" or "selected"), <code>filename</code>, <code>separator</code>, <code>bom</code> and <code>download</code>; set <code>download</code> to false to get the text only. <code>setFilter(name, value)</code> and <code>clearFilters()</code> change the
+      <code>resizeColumn(name, deltaPx)</code> and <code>resetLayout()</code> change the layout. <code>toggleGroup(key)</code>, <code>expandAllGroups()</code> and <code>collapseAllGroups()</code> fold and unfold groups. <code>toggleTreeRow(id)</code>, <code>expandAllRows()</code> and <code>collapseAllRows()</code> open and close tree rows. <code>exportCsv(options)</code> saves a CSV file and returns its text. Its options are <code>rows</code> ("all" or "selected"), <code>filename</code>, <code>separator</code>, <code>bom</code> and <code>download</code>; set <code>download</code> to false to get the text only. <code>setFilter(name, value)</code> and <code>clearFilters()</code> change the
       filters and fire <code>queryChange</code>. <code>clearSelection()</code> empties the selection, for example after a bulk
       action finishes. Reach them with a template reference.
     </p>
@@ -620,6 +648,14 @@
         message from <code>validate</code>.
       </li>
       <li>
+        With <code>childrenKey</code> the table is a <code>treegrid</code>. Each row has
+        <code>aria-level</code>, <code>aria-posinset</code> and <code>aria-setsize</code>, and rows
+        that can open have <code>aria-expanded</code>. The toggle is a button named "Expand
+        Engineering" or "Collapse Engineering" after the row's first cell (or
+        <code>rowLabel</code>). A status message reads out "Loading rows under Sales", "2 rows under
+        Sales" or "Could not load the rows under Sales".
+      </li>
+      <li>
         <code>el-table-csv-button</code> is a button named "Export CSV". With rows selected it is a
         menu button whose items read "All rows (4)" and "Selected rows (2)".
       </li>
@@ -659,6 +695,10 @@
         <tr>
           <td><kbd>Home</kbd></td>
           <td>On a resize handle: the column's <code>minWidth</code>.</td>
+        </tr>
+        <tr>
+          <td><kbd>Arrow Right</kbd>, <kbd>Arrow Left</kbd></td>
+          <td>On a tree row's toggle: opens or closes the row; on a closed row, Left moves to the parent's toggle. In right-to-left pages the arrows swap.</td>
         </tr>
         <tr>
           <td>Arrow keys, <kbd>Home</kbd>, <kbd>End</kbd></td>

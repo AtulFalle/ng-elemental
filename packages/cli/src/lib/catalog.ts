@@ -1472,8 +1472,8 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Table',
     description:
-      'Data table with columns, sort, filters, pinned columns, resizable and reorderable columns with a saved layout, sticky header, expand rows, row selection with bulk actions, row groups with totals, CSV export, cells edited in place (text, number, select, date or your own editor) with validation, and optional virtualization.',
-    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions', 'resize columns', 'reorder columns', 'column layout', 'group rows', 'aggregate', 'totals', 'csv', 'export', 'cell editing', 'editable', 'inline edit', 'spreadsheet'],
+      'Data table with columns, sort, filters, pinned columns, resizable and reorderable columns with a saved layout, sticky header, expand rows, row selection with bulk actions, row groups with totals, CSV export, cells edited in place (text, number, select, date or your own editor) with validation, tree rows from a children field or a lazy loader, and optional virtualization.',
+    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions', 'resize columns', 'reorder columns', 'column layout', 'group rows', 'aggregate', 'totals', 'csv', 'export', 'cell editing', 'editable', 'inline edit', 'spreadsheet', 'tree table', 'treegrid', 'nested rows', 'lazy loading'],
     selectors: ['el-table', 'el-table-column', 'el-table-csv-button'],
     classNames: ['ElTable', 'ElTableColumn', 'ElTableHeader', 'ElTableCell', 'ElTableExpand', 'ElTableFilter', 'ElTableCsvButton', 'ElTableEditor'],
     usage: `<el-table [data]="users">

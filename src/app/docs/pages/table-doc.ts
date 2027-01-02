@@ -32,6 +32,7 @@ import { ScrollFocus } from '../ui/scroll-focus';
 import { groupingCode, TableGroupingExample } from './table-grouping-example';
 import { csvCode, TableCsvExample } from './table-csv-example';
 import { editingCode, TableEditingExample } from './table-editing-example';
+import { treeCode, TableTreeExample } from './table-tree-example';
 
 const LAYOUT_KEY = 'ng-elemental-docs-payments-layout';
 
@@ -163,6 +164,7 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
     TableGroupingExample,
     TableCsvExample,
     TableEditingExample,
+    TableTreeExample,
   ],
   templateUrl: './table-doc.html',
   styleUrls: ['./page.scss', './page-demos.scss'],
@@ -308,6 +310,7 @@ export class TableDocPage {
   protected readonly groupingCode = groupingCode;
   protected readonly csvCode = csvCode;
   protected readonly editingCode = editingCode;
+  protected readonly treeCode = treeCode;
 
   protected readonly addCode = `npx @ng-elemental/cli add table`;
 
@@ -329,6 +332,9 @@ ui/table/table-edit.ts
 ui/table/table-edit-value.ts
 ui/table/table-edit.scss
 ui/table/table-cell-editor.ts
+ui/table/table-tree.ts
+ui/table/table-tree-data.ts
+ui/table/table-tree.scss
 ui/table/table-column.ts
 ui/table/table-header.ts
 ui/table/table-cell-def.ts
@@ -725,6 +731,30 @@ rows = computed(() =>
       type: 'readonly string[]',
       default: '[]',
       description: 'Keys of the folded groups, from tableGroupKey([...values]). Two-way with [(collapsedGroups)].',
+    },
+    {
+      name: 'childrenKey',
+      type: 'string',
+      default: "''",
+      description: 'Field with each row\'s child rows, such as children. Makes the table a tree with a toggle before the first cell. Ignored while groupBy is set.',
+    },
+    {
+      name: 'hasChildren',
+      type: '((row) => boolean) | null',
+      default: 'null',
+      description: 'Which rows can open. Without it, rows whose childrenKey field is a non-empty array. Needed for rows whose children loadChildren fetches.',
+    },
+    {
+      name: 'loadChildren',
+      type: '((row) => Promise<readonly object[]>) | null',
+      default: 'null',
+      description: 'Loads the children of a row the first time it opens. The rows are kept; after a failure the row offers Retry.',
+    },
+    {
+      name: 'expandedRows',
+      type: 'readonly string[]',
+      default: '[]',
+      description: 'Ids (from track) of the open tree rows. Two-way with [(expandedRows)]. Not the same as expanded, which opens detail rows.',
     },
     {
       name: 'layout',
