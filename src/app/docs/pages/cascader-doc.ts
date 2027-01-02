@@ -183,7 +183,12 @@ area = signal<ElCascaderValue>('goteborg');`;
   protected readonly manualFilesCode = `ui/cascader/cascader.ts
 ui/cascader/cascader.html
 ui/cascader/cascader.scss
-ui/cascader/cascader-utils.ts`;
+ui/cascader/cascader-utils.ts
+ui/cascader/cascader-columns.ts
+ui/cascader/cascader-selection.ts
+ui/cascader/cascader-roving.ts
+ui/cascader/cascader-panel.ts
+ui/cascader/cascader-panel.scss`;
   protected readonly importSnippet = `import { ElCascader } from './ui/cascader/cascader';`;
 
   protected readonly usageCode = `<el-cascader [options]="options" [(value)]="value" ariaLabel="Delivery area" />`;
