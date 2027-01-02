@@ -60,6 +60,22 @@ export function tableSetFilter(
   return next;
 }
 
+function isEmptyCell(cell: unknown): boolean {
+  return (
+    cell == null ||
+    cell === '' ||
+    (typeof cell === 'number' && Number.isNaN(cell)) ||
+    (cell instanceof Date && Number.isNaN(cell.getTime()))
+  );
+}
+
+function localIsoDay(date: Date): string {
+  const year = String(date.getFullYear()).padStart(4, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function matches(
   cell: unknown,
   filter: ElTableFilterValue,
@@ -73,6 +89,9 @@ function matches(
   if (type === 'choice') {
     return String(cell ?? '') === filter;
   }
+  if (isEmptyCell(cell)) {
+    return false;
+  }
   if (type === 'range') {
     const range = filter as ElTableRangeFilter;
     const value = typeof cell === 'number' ? cell : Number(cell);
@@ -85,7 +104,8 @@ function matches(
     );
   }
   const range = filter as ElTableDateRangeFilter;
-  const day = String(cell ?? '').slice(0, 10);
+  const day =
+    cell instanceof Date ? localIsoDay(cell) : String(cell).slice(0, 10);
   return (!range.from || day >= range.from) && (!range.to || day <= range.to);
 }
 
@@ -115,10 +135,19 @@ export function tableApplyQuery<T extends object>(
   return filtered.sort((a, b) => {
     const left = (a as Record<string, unknown>)[sort.name];
     const right = (b as Record<string, unknown>)[sort.name];
+    const leftEmpty = isEmptyCell(left);
+    const rightEmpty = isEmptyCell(right);
+    if (leftEmpty || rightEmpty) {
+      // Empty cells always sort last, independently of the sort direction.
+      return Number(leftEmpty) - Number(rightEmpty);
+    }
+    if (left instanceof Date && right instanceof Date) {
+      return (left.getTime() - right.getTime()) * dir;
+    }
     const cmp =
       typeof left === 'number' && typeof right === 'number'
         ? left - right
-        : String(left ?? '').localeCompare(String(right ?? ''));
+        : String(left).localeCompare(String(right));
     return cmp * dir;
   });
 }
