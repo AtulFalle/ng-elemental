@@ -49,6 +49,9 @@ import {
 } from './table-layout';
 import { tableGroupChecked, tableToggleIds, type ElTableGroup } from './table-group';
 import { tableGrouping } from './table-grouping';
+import { tableEditing } from './table-edit';
+import type { ElTableCellEdit } from './table-edit-value';
+import { ElTableCellEditor } from './table-cell-editor';
 import { tableCsv, tableCsvFileName, tableSaveCsv, type ElTableCsvOptions } from './table-csv';
 import {
   tableDescribeFilter,
@@ -116,7 +119,10 @@ export { tableLayoutOrder, tableMoveColumn } from './table-layout';
 export { EL_TABLE } from './table.token';
 export { ElTableColumn } from './table-column';
 export { ElTableHeader } from './table-header';
-export { ElTableCell } from './table-cell-def';
+export { ElTableCell, ElTableEditor } from './table-cell-def';
+export type { ElTableEditorContext } from './table-cell-def';
+export type { ElTableCellEdit, ElTableEditorType, ElTableValidator } from './table-edit-value';
+export { tableParseEdit } from './table-edit-value';
 export { ElTableExpand } from './table-expand';
 
 @Component({
@@ -129,6 +135,7 @@ export { ElTableExpand } from './table-expand';
     ElEmptyState,
     ElProgress,
     ElTableFilter,
+    ElTableCellEditor,
     ElMenu,
     ElMenuItem,
     ElMenuPanel,
@@ -142,6 +149,7 @@ export { ElTableExpand } from './table-expand';
     './table-pinned.scss',
     './table-layout.scss',
     './table-group.scss',
+    './table-edit.scss',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: EL_TABLE, useExisting: ElTable }],
@@ -218,6 +226,8 @@ export class ElTable implements ElTableContext {
   readonly collapsedGroups = model<readonly string[]>([]);
   /** Sort and filters together, each time either changes from the header. */
   readonly queryChange = output<ElTableQuery>();
+  /** A cell of an `editable` column was saved with a new value. Update `data` with it. */
+  readonly cellEdit = output<ElTableCellEdit>();
 
   /** Sort and filters as one object, to send to a server or pass to `tableApplyQuery`. */
   readonly query = computed<ElTableQuery>(() => ({
@@ -502,6 +512,15 @@ export class ElTable implements ElTableContext {
     }
     const win = this.virtualWindow();
     return items.slice(win.start, win.end);
+  });
+
+  /** Cell editing for `editable` columns. */
+  protected readonly edit = tableEditing({
+    columns: this.columns,
+    bodyItems: this.bodyItems,
+    viewport: this.viewportRef,
+    cellEdit: this.cellEdit,
+    idPrefix: `el-table-${this.uid}`,
   });
 
   protected readonly rootClass = computed(() => ({

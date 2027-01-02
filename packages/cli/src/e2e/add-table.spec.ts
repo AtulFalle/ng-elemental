@@ -56,6 +56,14 @@ describe('add table e2e', () => {
       const csvButtonTs = await readFile(componentUiPath(tmp, 'table', 'table-csv-button.ts'), 'utf8');
       expect(csvButtonTs).toContain("selector: 'el-table-csv-button'");
       expect(tableTs).toContain('exportCsv(');
+      const editTs = await readFile(componentUiPath(tmp, 'table', 'table-edit.ts'), 'utf8');
+      expect(editTs).toContain('export function tableEditing');
+      const editValueTs = await readFile(componentUiPath(tmp, 'table', 'table-edit-value.ts'), 'utf8');
+      expect(editValueTs).toContain('export function tableParseEdit');
+      const editorTs = await readFile(componentUiPath(tmp, 'table', 'table-cell-editor.ts'), 'utf8');
+      expect(editorTs).toContain("selector: 'el-table-cell-editor'");
+      expect(existsSync(componentUiPath(tmp, 'table', 'table-edit.scss'))).toBe(true);
+      expect(tableTs).toContain('readonly cellEdit');
       expect(tableTs).toContain('readonly layout');
       expect(tableTs).toContain('readonly resizable');
       expect(tableTs).toContain('readonly reorderable');

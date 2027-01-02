@@ -30,7 +30,7 @@
       class="el-table__table"
       [attr.aria-label]="ariaLabel() || null"
       [attr.aria-busy]="loading() ? true : null"
-      [attr.role]="grouping() ? 'treegrid' : null"
+      [attr.role]="grouping() ? 'treegrid' : edit.enabled() ? 'grid' : null"
       [attr.aria-rowcount]="virtual() ? bodyItems().length + 1 : null"
       [style.width]="tableWidth()"
     >
@@ -398,8 +398,33 @@
                   [class.el-table__cell--indent]="first && item.level > 0"
                   [style.width]="column.width() || null"
                   [style.text-align]="column.align()"
+                  [class.el-table__cell--editable]="column.editable()"
+                  [class.el-table__cell--editing]="edit.isEditing(item.id, column.name())"
+                  [attr.tabindex]="column.editable() ? (edit.isTabStop(item.id, column.name()) ? 0 : -1) : null"
+                  [attr.data-el-edit-cell]="column.editable() ? edit.key(item.id, column.name()) : null"
+                  (keydown)="edit.onKeydown($event, item.id, column)"
+                  (dblclick)="edit.onDblclick(item.id, column)"
+                  (focusin)="edit.onFocusin(item.id, column)"
+                  (focusout)="edit.onFocusout($event, item.id, column)"
                 >
-                  @if (column.cellTemplate(); as template) {
+                  @if (edit.isEditing(item.id, column.name())) {
+                    @if (column.editorTemplate(); as template) {
+                      <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="edit.context()" />
+                    } @else {
+                      <el-table-cell-editor
+                        [type]="column.editor()"
+                        [value]="edit.value()"
+                        [options]="column.editOptions()"
+                        [label]="column.headerText()"
+                        [error]="edit.error()"
+                        [errorId]="edit.errorId"
+                        (valueChange)="edit.update($event)"
+                      />
+                    }
+                    @if (edit.error()) {
+                      <span class="el-table__edit-error" [id]="edit.errorId">{{ edit.error() }}</span>
+                    }
+                  } @else if (column.cellTemplate(); as template) {
                     <ng-container
                       [ngTemplateOutlet]="template"
                       [ngTemplateOutletContext]="{ $implicit: item.row }"
@@ -445,6 +470,9 @@
   }
   @if (hasFilters()) {
     <div class="el-table__sr-only" role="status">{{ filterMessage() }}</div>
+  }
+  @if (edit.enabled()) {
+    <div class="el-table__sr-only" role="status">{{ edit.message() }}</div>
   }
   @if (reorderable() || resizable()) {
     <div class="el-table__sr-only" role="status">{{ layoutMessage() }}</div>

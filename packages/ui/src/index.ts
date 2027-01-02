@@ -797,6 +797,12 @@ export {
   type ElTableCsvColumn,
   type ElTableCsvOptions,
   tableCsv,
+  ElTableEditor,
+  type ElTableEditorContext,
+  type ElTableCellEdit,
+  type ElTableEditorType,
+  type ElTableValidator,
+  tableParseEdit,
 } from './lib/table/table';
 export {
   ElColumnSelector,

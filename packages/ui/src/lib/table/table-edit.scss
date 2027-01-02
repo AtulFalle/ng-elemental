@@ -1,0 +1,29 @@
+// Cells of `editable` columns: one tab stop for the grid, a ring on the focused cell, and the
+// editor sized to the cell so the row keeps its height.
+
+.el-table__cell--editable {
+  cursor: text;
+
+  &:focus-visible {
+    outline: var(--el-border-width-thick) solid var(--el-color-primary);
+    outline-offset: calc(var(--el-border-width-thick) * -1);
+  }
+}
+
+.el-table__cell--editable:not(.el-table__cell--editing):hover {
+  box-shadow: inset 0 0 0 var(--el-border-width) var(--el-color-outline);
+}
+
+.el-table__cell--editing {
+  padding-block: var(--el-space-1);
+  padding-inline: var(--el-space-2);
+}
+
+.el-table__edit-error {
+  display: block;
+  margin-block-start: var(--el-space-1);
+  color: var(--el-color-error);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  white-space: normal;
+}

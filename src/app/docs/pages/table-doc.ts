@@ -31,6 +31,7 @@ import { PropsTable } from '../ui/props-table';
 import { ScrollFocus } from '../ui/scroll-focus';
 import { groupingCode, TableGroupingExample } from './table-grouping-example';
 import { csvCode, TableCsvExample } from './table-csv-example';
+import { editingCode, TableEditingExample } from './table-editing-example';
 
 const LAYOUT_KEY = 'ng-elemental-docs-payments-layout';
 
@@ -161,6 +162,7 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
     PropsTable,
     TableGroupingExample,
     TableCsvExample,
+    TableEditingExample,
   ],
   templateUrl: './table-doc.html',
   styleUrls: ['./page.scss', './page-demos.scss'],
@@ -305,6 +307,7 @@ export class TableDocPage {
 
   protected readonly groupingCode = groupingCode;
   protected readonly csvCode = csvCode;
+  protected readonly editingCode = editingCode;
 
   protected readonly addCode = `npx @ng-elemental/cli add table`;
 
@@ -322,6 +325,10 @@ ui/table/table-group.ts
 ui/table/table-grouping.ts
 ui/table/table-csv.ts
 ui/table/table-csv-button.ts
+ui/table/table-edit.ts
+ui/table/table-edit-value.ts
+ui/table/table-edit.scss
+ui/table/table-cell-editor.ts
 ui/table/table-column.ts
 ui/table/table-header.ts
 ui/table/table-cell-def.ts
@@ -751,6 +758,30 @@ rows = computed(() =>
       type: '((row) => unknown) | null',
       default: 'null',
       description: 'The value exportCsv() writes for a row, such as an amount in euros instead of cents. Without it the file gets row[name]; dates are written as ISO 8601.',
+    },
+    {
+      name: 'editable',
+      type: 'boolean',
+      default: 'false',
+      description: 'Lets people edit this column. Enter, F2, typing or a double-click opens the editor; Enter or clicking elsewhere saves, Escape cancels, Tab saves and edits the next editable cell.',
+    },
+    {
+      name: 'editor',
+      type: "'text' | 'number' | 'select' | 'date'",
+      default: "'text'",
+      description: 'The built-in editor. number saves a number, or null when empty. date edits YYYY-MM-DD strings and Date objects and saves the same kind. Put an ng-template elTableEditor in the column for any other control.',
+    },
+    {
+      name: 'editOptions',
+      type: 'readonly { value: string; label: string }[]',
+      default: '[]',
+      description: 'The choices for editor="select". The status message reads out the label of the saved choice.',
+    },
+    {
+      name: 'validate',
+      type: '((value, row) => string | null | undefined) | null',
+      default: 'null',
+      description: 'Checks the new value. Return a message to keep the editor open and show it under the control; return nothing to save.',
     },
     {
       name: 'resizable',

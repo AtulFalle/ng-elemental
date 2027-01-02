@@ -1130,6 +1130,26 @@
             "output": "registry/table"
           },
           {
+            "glob": "table-edit.ts",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
+            "glob": "table-edit-value.ts",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
+            "glob": "table-cell-editor.ts",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
+            "glob": "table-edit.scss",
+            "input": "packages/ui/src/lib/table",
+            "output": "registry/table"
+          },
+          {
             "glob": "column-selector.{ts,html,scss}",
             "input": "packages/ui/src/lib/column-selector",
             "output": "registry/column-selector"

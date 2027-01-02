@@ -704,6 +704,10 @@ export const COMPONENT_REGISTRY = [
       'table-group.scss',
       'table-csv.ts',
       'table-csv-button.ts',
+      'table-edit.ts',
+      'table-edit-value.ts',
+      'table-cell-editor.ts',
+      'table-edit.scss',
     ],
     requiredBasenames: [
       'table',
@@ -720,8 +724,11 @@ export const COMPONENT_REGISTRY = [
       'table-grouping',
       'table-csv',
       'table-csv-button',
+      'table-edit',
+      'table-edit-value',
+      'table-cell-editor',
     ],
-    requiredFiles: ['table-select.scss', 'table-pinned.scss', 'table-layout.scss', 'table-group.scss'],
+    requiredFiles: ['table-select.scss', 'table-pinned.scss', 'table-layout.scss', 'table-group.scss', 'table-edit.scss'],
   },
   {
     name: 'column-selector',
