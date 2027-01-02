@@ -691,7 +691,49 @@ function timeTicksAt(
     }
     return { ticks, unit };
   }
-  // Seconds, minutes and hours: round to the local clock.
+  if (unit === 'hour') {
+    const startDate = new Date(lo);
+    const firstHour = Math.floor(startDate.getHours() / step) * step;
+    // An aligned domain start may be the second occurrence of a repeated
+    // hour. Keep it if the earlier occurrence is outside the domain.
+    if (
+      startDate.getHours() === firstHour &&
+      startDate.getMinutes() === 0 &&
+      startDate.getSeconds() === 0 &&
+      startDate.getMilliseconds() === 0
+    ) {
+      ticks.push(lo);
+    }
+    for (let hour = firstHour; ; hour += step) {
+      // Set each intended local hour independently. Advancing the previous
+      // Date could carry a spring clock adjustment into every later tick.
+      const date = new Date(lo);
+      date.setHours(hour, 0, 0, 0);
+      const time = date.getTime();
+      if (!Number.isFinite(time)) {
+        break;
+      }
+      // A nonexistent local hour is moved forward by setHours. Skip it
+      // instead of drawing the adjusted time, which may not be a round hour.
+      if (
+        date.getHours() !== hour % 24 ||
+        date.getMinutes() !== 0 ||
+        date.getSeconds() !== 0
+      ) {
+        continue;
+      }
+      if (time > hi) {
+        break;
+      }
+      // setHours chooses the earlier of two repeated local hours. Keep only
+      // strictly increasing ticks (including across a skipped calendar day).
+      if (time >= lo && time > (ticks[ticks.length - 1] ?? -Infinity)) {
+        ticks.push(time);
+      }
+    }
+    return { ticks, unit };
+  }
+  // Seconds and minutes: round to the local clock.
   const zone = new Date(lo).getTimezoneOffset() * MINUTE;
   const first = Math.ceil((lo - zone) / interval.ms) * interval.ms + zone;
   for (let t = first; t <= hi; t += interval.ms) {
