@@ -216,6 +216,14 @@
   strong {
     font-weight: 700;
   }
+
+  .el-rich-text__mention {
+    padding-inline: 0.2em;
+    border-radius: var(--el-radius-xs);
+    background: var(--el-color-primary-container);
+    color: var(--el-color-on-primary-container);
+    box-decoration-break: clone;
+  }
 }
 
 /* stylelint-disable no-descending-specificity -- state hosts come after the base rules on purpose */

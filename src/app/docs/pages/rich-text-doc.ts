@@ -9,6 +9,7 @@ import { form, FormField, required } from '@angular/forms/signals';
 import { ElButton } from '@ng-elemental/ui/button/button';
 import { ElFormError } from '@ng-elemental/ui/form-error/form-error';
 import { ElLabel } from '@ng-elemental/ui/label/label';
+import type { ElMentionOption } from '@ng-elemental/ui/mentions/mentions';
 import { ElRichText } from '@ng-elemental/ui/rich-text/rich-text';
 import { ElTab, ElTabContent, ElTabs } from '@ng-elemental/ui/tabs/tabs';
 import type { PropDefinition } from '../nav';
@@ -52,6 +53,18 @@ export class RichTextDocPage {
     'Ship on **Friday**, then:\n\n- update the _docs_\n- tell [support](https://example.com/support)',
   );
 
+  /** Sample people: a fictional team. */
+  protected readonly team: ElMentionOption[] = [
+    { id: 'ada', label: 'Ada Lovelace', description: 'Design' },
+    { id: 'alan', label: 'Alan Turing', description: 'Platform' },
+    { id: 'grace', label: 'Grace Hopper', description: 'Release manager' },
+    { id: 'katherine', label: 'Katherine Johnson', description: 'QA' },
+  ];
+  protected readonly review = signal(
+    '<p>Looks good. <span data-mention="grace">@Grace Hopper</span> can you schedule it?</p>',
+  );
+  protected readonly mentioned = signal<string[]>([]);
+
   private readonly postModel = signal({ body: '' });
   protected readonly post = form(this.postModel, (path) => {
     required(path.body, { message: 'Write the announcement before posting.' });
@@ -88,7 +101,7 @@ export class RichTextDocPage {
 notes = signal('<p>Version 4.2 is out.</p><ul><li>…</li></ul>');`;
 
   protected readonly addCode = `npx @ng-elemental/cli add rich-text`;
-  protected readonly manualDepsCode = `npx @ng-elemental/cli add markdown icon`;
+  protected readonly manualDepsCode = `npx @ng-elemental/cli add markdown icon mentions`;
   protected readonly manualFilesCode = `ui/rich-text/rich-text.ts
 ui/rich-text/rich-text.html
 ui/rich-text/rich-text.scss
@@ -103,7 +116,9 @@ ui/rich-text/rich-text-history.ts
 ui/rich-text/rich-text-view.ts
 ui/rich-text/rich-text-link.ts
 ui/rich-text/rich-text-state.ts
-ui/rich-text/rich-text-commands.ts`;
+ui/rich-text/rich-text-commands.ts
+ui/rich-text/rich-text-mention.ts
+ui/rich-text/rich-text-mentions.ts`;
   protected readonly importSnippet = `import { ElRichText } from './ui/rich-text/rich-text';`;
 
   protected readonly usageCode = `<el-rich-text [(value)]="html" ariaLabel="Description" />`;
@@ -112,6 +127,27 @@ ui/rich-text/rich-text-commands.ts`;
 
 // component
 comment = signal('Ship on **Friday**, then:\\n\\n- update the _docs_\\n- tell [support](https://example.com/support)');`;
+
+  protected readonly mentionsCode = `<el-rich-text
+  [(value)]="review"
+  [(mentions)]="mentioned"
+  [mentionOptions]="team"
+  ariaLabel="Review comment"
+/>
+
+// component
+team: ElMentionOption[] = [
+  { id: 'ada', label: 'Ada Lovelace', description: 'Design' },
+  { id: 'grace', label: 'Grace Hopper', description: 'Release manager' },
+];
+review = signal('');
+mentioned = signal<string[]>([]); // ids of the people mentioned, in order`;
+
+  protected readonly searchCode = `<el-rich-text [(value)]="review" [mentionSearch]="findPeople" ariaLabel="Review comment" />
+
+// component: called with the text after the trigger, may return a promise
+findPeople = (query: string) =>
+  fetch(\`/api/people?q=\${encodeURIComponent(query)}\`).then((response) => response.json());`;
 
   protected readonly formCode = `<form novalidate (submit)="submit($event)">
   <el-label id="post-label" required>Announcement</el-label>
@@ -208,6 +244,57 @@ post = form(this.model, (path) => {
       type: 'string',
       default: "''",
       description: 'Id of help or error text for the editor.',
+    },
+    {
+      name: 'mentionOptions',
+      type: 'ElMentionOption[]',
+      default: '[]',
+      description:
+        'People, tags or anything else to mention. Typing a trigger at the start of a word lists the options whose label contains the typed text. Setting it (or mentionSearch) turns mentions on.',
+    },
+    {
+      name: 'mentionSearch',
+      type: '(query, trigger) => ElMentionOption[] | Promise<ElMentionOption[]>',
+      default: 'null',
+      description:
+        'Called with the text after the trigger instead of filtering mentionOptions. An answer to an older query is dropped.',
+    },
+    {
+      name: 'mentionTriggers',
+      type: 'string[]',
+      default: "['@']",
+      description: 'Characters that open the list. An option with a trigger is only offered after that one.',
+    },
+    {
+      name: 'mentionFormat',
+      type: '(option, trigger) => string',
+      default: 'trigger + label',
+      description: 'The text of a picked mention, such as @Ada Lovelace.',
+    },
+    {
+      name: 'mentionLimit',
+      type: 'number',
+      default: '8',
+      description: 'Most suggestions shown at once.',
+    },
+    {
+      name: 'mentionListLabel',
+      type: 'string',
+      default: "'Suggestions'",
+      description: 'Accessible name of the list.',
+    },
+    {
+      name: 'mentionEmptyText',
+      type: 'string',
+      default: "'No matches'",
+      description: 'Shown when nothing matches. Empty hides the list instead.',
+    },
+    {
+      name: 'mentions',
+      type: 'string[]',
+      default: '[]',
+      description:
+        'Ids of the mentions in the document, in order, each once. It follows the document (picks, deletes, undo, paste); bind it with [(mentions)]. Writing it changes nothing.',
     },
   ];
 }

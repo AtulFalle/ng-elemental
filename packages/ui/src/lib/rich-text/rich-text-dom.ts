@@ -30,6 +30,15 @@ export function renderDoc(
           strong.appendChild(node);
           node = strong;
         }
+        if (item.mention !== undefined) {
+          // One token: the caret steps over it and typing cannot split it.
+          const token = target.createElement('span');
+          token.className = 'el-rich-text__mention';
+          token.setAttribute('data-mention', item.mention);
+          token.setAttribute('contenteditable', 'false');
+          token.appendChild(node);
+          node = token;
+        }
         if (item.link) {
           const anchor = target.createElement('a');
           anchor.setAttribute('href', item.link);

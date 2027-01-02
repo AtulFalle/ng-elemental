@@ -16,6 +16,9 @@ import {
   run,
 } from './rich-text-model';
 
+/** How `docToMarkdown` writes a mention's id: `[@Ada](#mention:id)`, a link any viewer shows as its text. */
+const MENTION_HREF = '#mention:';
+
 function inlineToRuns(
   nodes: readonly ElMarkdownInline[],
   marks: ElRichTextMarks = PLAIN,
@@ -43,7 +46,12 @@ function inlineToRuns(
         out.push(...inlineToRuns(node.children, marks));
         break;
       case 'link':
-        out.push(...inlineToRuns(node.children, { ...marks, link: node.href }));
+        if (node.href.startsWith(MENTION_HREF)) {
+          const id = decodeURIComponent(node.href.slice(MENTION_HREF.length));
+          out.push(...inlineToRuns(node.children, marks).map((item) => ({ ...item, mention: id })));
+        } else {
+          out.push(...inlineToRuns(node.children, { ...marks, link: node.href }));
+        }
         break;
     }
   }
@@ -217,6 +225,7 @@ export function domToDoc(
     node: ElRichTextSourceNode,
     marks: ElRichTextMarks,
     listType: ElRichTextBlockType | null,
+    mention?: string,
   ): void => {
     if (node.nodeType === 3) {
       // The editor's own text is kept as typed; pasted HTML collapses whitespace like a browser.
@@ -229,7 +238,8 @@ export function domToDoc(
         }
         open('paragraph');
       }
-      current?.runs.push(run(text, marks));
+      const item = run(text, marks);
+      current?.runs.push(mention === undefined ? item : { ...item, mention });
       return;
     }
     if (node.nodeType !== 1) {
@@ -267,7 +277,9 @@ export function domToDoc(
       return;
     }
     const inner = elementMarks(element, marks);
-    element.childNodes.forEach((child) => walk(child, inner, listType));
+    // A mention token, from the editor or from HTML it wrote: `<span data-mention="id">`.
+    const id = tag === 'SPAN' ? element.getAttribute?.('data-mention') : null;
+    element.childNodes.forEach((child) => walk(child, inner, listType, id || mention));
   };
 
   root.childNodes.forEach((child) => walk(child, PLAIN, null));
