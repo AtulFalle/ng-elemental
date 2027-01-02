@@ -10,6 +10,11 @@
  * The pieces: this file (types, positions, selections), `rich-text-edit.ts` (commands),
  * `rich-text-output.ts` (HTML and markdown out), `rich-text-input.ts` (markdown and DOM
  * nodes in), `rich-text-html.ts` (HTML in) and `rich-text-dom.ts` (the editor DOM).
+ *
+ * The component has its own pieces: `rich-text-state.ts` (document, selection, undo and
+ * `value`), `rich-text-commands.ts` (toolbar commands and editing events),
+ * `rich-text-view.ts` (the editable element), `rich-text-link.ts` (the link form),
+ * `rich-text-history.ts` (undo steps) and `rich-text-tools.ts` (buttons and shortcuts).
  */
 
 export type ElRichTextBlockType = 'paragraph' | 'bullet' | 'ordered';
