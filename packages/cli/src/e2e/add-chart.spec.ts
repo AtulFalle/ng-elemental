@@ -26,8 +26,11 @@ describe('add chart e2e', () => {
         'chart-keys',
         'chart-label-buttons',
         'chart-marks',
+        'chart-measure',
         'chart-notes',
+        'chart-pointer',
         'chart-points',
+        'chart-readout',
         'chart-reference-handles',
         'chart-reference-labels',
         'chart-references',
@@ -36,7 +39,6 @@ describe('add chart e2e', () => {
         'chart-series',
         'chart-series-legend',
         'chart-sync-link',
-        'chart-tooltip-place',
         'chart-update',
         'chart-value-labels',
         'chart-values',
@@ -61,6 +63,12 @@ describe('add chart e2e', () => {
         'utf8',
       );
       expect(tween).toContain('export function tweenRows');
+      const readout = await readFile(
+        componentUiPath(tmp, 'charts/chart', 'chart-readout.ts'),
+        'utf8',
+      );
+      expect(readout).toContain("from './chart-tooltip-place'");
+      expect(existsSync(componentUiPath(tmp, 'charts/chart', 'chart-tooltip-place.ts'))).toBe(true);
       for (const helper of ['chart-layout', 'chart-tween', 'chart-tooltip-place']) {
         expect(
           existsSync(componentUiPath(tmp, 'charts/chart', `${helper}.spec.ts`)),

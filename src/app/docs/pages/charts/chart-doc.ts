@@ -1069,10 +1069,13 @@ ui/charts/chart/chart-axes.ts
 ui/charts/chart/chart-keys.ts
 ui/charts/chart/chart-label-buttons.ts
 ui/charts/chart/chart-marks.ts
+ui/charts/chart/chart-measure.ts
 ui/charts/chart/chart-notes.ts
+ui/charts/chart/chart-pointer.ts
 ui/charts/chart/chart-points.ts
 ui/charts/chart/chart-reference-handles.ts
 ui/charts/chart/chart-reference-labels.ts
+ui/charts/chart/chart-readout.ts
 ui/charts/chart/chart-references.ts
 ui/charts/chart/chart-rows.ts
 ui/charts/chart/chart-selection.ts
