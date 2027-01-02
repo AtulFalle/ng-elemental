@@ -540,7 +540,17 @@
             "output": "registry/charts/chart"
           },
           {
+            "glob": "chart-rows.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
             "glob": "chart-selection.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-series.ts",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
           },
@@ -566,6 +576,11 @@
           },
           {
             "glob": "chart-value-labels.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-values.ts",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
           },
