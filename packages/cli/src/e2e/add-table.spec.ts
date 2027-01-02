@@ -51,6 +51,11 @@ describe('add table e2e', () => {
       expect(existsSync(componentUiPath(tmp, 'table', 'table-group.scss'))).toBe(true);
       expect(tableTs).toContain('readonly groupBy');
       expect(tableTs).toContain('readonly collapsedGroups');
+      const csvTs = await readFile(componentUiPath(tmp, 'table', 'table-csv.ts'), 'utf8');
+      expect(csvTs).toContain('export function tableCsv');
+      const csvButtonTs = await readFile(componentUiPath(tmp, 'table', 'table-csv-button.ts'), 'utf8');
+      expect(csvButtonTs).toContain("selector: 'el-table-csv-button'");
+      expect(tableTs).toContain('exportCsv(');
       expect(tableTs).toContain('readonly layout');
       expect(tableTs).toContain('readonly resizable');
       expect(tableTs).toContain('readonly reorderable');

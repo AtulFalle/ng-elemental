@@ -395,6 +395,28 @@
   </section>
 
   <section>
+    <h2 id="export-to-csv">Export to CSV</h2>
+    <p class="docs-page__section-lead">
+      <code>el-table-csv-button</code> saves the visible columns, in the order shown, with their
+      labels as the header. Once rows are selected it opens a menu: all rows or only the selected
+      ones. A column's <code>exportValue</code> decides what goes in the file, since cell templates
+      are for the screen. <code>bom</code> starts the file with a byte order mark so Excel opens
+      non-Latin text correctly.
+    </p>
+    <app-docs-example [code]="csvCode">
+      <app-table-csv-example />
+    </app-docs-example>
+    <p>
+      The file follows RFC 4180: cells with a comma, a quote or a line break are quoted, and lines
+      end with CRLF. Text that starts with <code>=</code>, <code>+</code>, <code>&#64;</code> or a
+      <code>-</code> that does not start a number gets a leading apostrophe, so a spreadsheet does
+      not run it as a formula. Grouped tables write their rows in grouped order, without the group
+      rows. <code>exportCsv()</code> can only write the rows in <code>data</code>: when the table
+      shows one page of a server list, export the full list on the server.
+    </p>
+  </section>
+
+  <section>
     <h2 id="scroll-thousands-of-rows">Scroll thousands of rows</h2>
     <p class="docs-page__section-lead">
       <code>virtual</code> renders only the rows in view plus <code>overscan</code> on each side.
@@ -464,6 +486,13 @@
         or reset. The change half of <code>[(layout)]</code>. A drag reports once, when it ends.
       </li>
     </ul>
+    <h3>el-table-csv-button</h3>
+    <p>
+      <code>table</code> (required, a template reference to the table), <code>label</code>
+      ("Export CSV"), <code>filename</code>, <code>bom</code> (false), <code>separator</code>
+      (","), <code>variant</code> ("outline") and <code>size</code> ("sm"). <code>exported</code>
+      fires after each save with <code>rows</code> ("all" or "selected"), their <code>count</code> and the CSV <code>text</code>.
+    </p>
     <h3>Content</h3>
     <ul>
       <li><code>el-table-column</code>: one per column, in display order.</li>
@@ -489,7 +518,7 @@
     <p>
       <code>toggleSort(name)</code> and <code>toggleExpand(rowId)</code> do what a header or toggle
       click does. <code>moveColumn(name, 'back' | 'forward' | 'first' | 'last')</code>,
-      <code>resizeColumn(name, deltaPx)</code> and <code>resetLayout()</code> change the layout. <code>toggleGroup(key)</code>, <code>expandAllGroups()</code> and <code>collapseAllGroups()</code> fold and unfold groups. <code>setFilter(name, value)</code> and <code>clearFilters()</code> change the
+      <code>resizeColumn(name, deltaPx)</code> and <code>resetLayout()</code> change the layout. <code>toggleGroup(key)</code>, <code>expandAllGroups()</code> and <code>collapseAllGroups()</code> fold and unfold groups. <code>exportCsv(options)</code> saves a CSV file and returns its text. Its options are <code>rows</code> ("all" or "selected"), <code>filename</code>, <code>separator</code>, <code>bom</code> and <code>download</code>; set <code>download</code> to false to get the text only. <code>setFilter(name, value)</code> and <code>clearFilters()</code> change the
       filters and fire <code>queryChange</code>. <code>clearSelection()</code> empties the selection, for example after a bulk
       action finishes. Reach them with a template reference.
     </p>
@@ -548,6 +577,10 @@
         named like "Region: Europe, 4 rows" and has <code>aria-expanded</code>; the group checkbox is
         "Select Region: Europe, 4 rows" and shows the mixed state when only some of its rows are
         selected.
+      </li>
+      <li>
+        <code>el-table-csv-button</code> is a button named "Export CSV". With rows selected it is a
+        menu button whose items read "All rows (4)" and "Selected rows (2)".
       </li>
       <li>
         When the rows scroll, the scroll area takes focus so the keyboard can scroll it. It is a

@@ -30,6 +30,7 @@ import { DocsSnippet } from '../ui/docs-snippet';
 import { PropsTable } from '../ui/props-table';
 import { ScrollFocus } from '../ui/scroll-focus';
 import { groupingCode, TableGroupingExample } from './table-grouping-example';
+import { csvCode, TableCsvExample } from './table-csv-example';
 
 const LAYOUT_KEY = 'ng-elemental-docs-payments-layout';
 
@@ -159,6 +160,7 @@ const STATUS_COLOR: Record<InvoiceStatus, ElBadgeColor> = {
     DocsSnippet,
     PropsTable,
     TableGroupingExample,
+    TableCsvExample,
   ],
   templateUrl: './table-doc.html',
   styleUrls: ['./page.scss', './page-demos.scss'],
@@ -302,6 +304,7 @@ export class TableDocPage {
 </el-table>`;
 
   protected readonly groupingCode = groupingCode;
+  protected readonly csvCode = csvCode;
 
   protected readonly addCode = `npx @ng-elemental/cli add table`;
 
@@ -317,6 +320,8 @@ ui/table/table-layout.ts
 ui/table/table-group.scss
 ui/table/table-group.ts
 ui/table/table-grouping.ts
+ui/table/table-csv.ts
+ui/table/table-csv-button.ts
 ui/table/table-column.ts
 ui/table/table-header.ts
 ui/table/table-cell-def.ts
@@ -740,6 +745,12 @@ rows = computed(() =>
       type: "'sum' | 'avg' | 'min' | 'max' | 'count' | ElTableAggregateFn | null",
       default: 'null',
       description: 'Total shown under this column in group rows. The built-in ones read the field as a number and skip empty values; a function gets the group rows and the column name.',
+    },
+    {
+      name: 'exportValue',
+      type: '((row) => unknown) | null',
+      default: 'null',
+      description: 'The value exportCsv() writes for a row, such as an amount in euros instead of cents. Without it the file gets row[name]; dates are written as ISO 8601.',
     },
     {
       name: 'resizable',

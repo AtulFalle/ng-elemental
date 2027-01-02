@@ -47,6 +47,8 @@ export class ElTableColumn {
   readonly resizable = input(true, { transform: booleanAttribute });
   /** Total shown in group rows when the table has `groupBy`: `sum`, `avg`, `min`, `max`, `count` or a function. */
   readonly aggregate = input<ElTableAggregate | null>(null);
+  /** The value `exportCsv()` writes for a row, such as a formatted amount. Defaults to `row[name]`. */
+  readonly exportValue = input<((row: object) => unknown) | null>(null);
 
   private readonly headerDef = contentChild(ElTableHeader);
   private readonly cellDef = contentChild(ElTableCell);

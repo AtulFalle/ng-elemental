@@ -793,6 +793,10 @@ export {
   type ElTableGroup,
   tableAggregate,
   tableGroupKey,
+  ElTableCsvButton,
+  type ElTableCsvColumn,
+  type ElTableCsvOptions,
+  tableCsv,
 } from './lib/table/table';
 export {
   ElColumnSelector,
