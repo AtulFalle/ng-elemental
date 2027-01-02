@@ -1,0 +1,82 @@
+// Value labels of bars and point labels of lines and areas, placed over the plot.
+
+.el-chart {
+  &__labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  &__point-label {
+    position: absolute;
+    translate: -50% 0;
+    color: var(--el-color-on-surface);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &:dir(rtl) {
+      translate: 50% 0;
+    }
+  }
+
+  &__value-label {
+    position: absolute;
+    color: var(--el-color-on-surface);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: opacity calc(var(--el-duration-fast) * var(--el-motion-scale))
+      var(--el-ease-standard);
+
+    &--above {
+      translate: -50% -100%;
+
+      &:dir(rtl) {
+        translate: 50% -100%;
+      }
+    }
+
+    &--below {
+      translate: -50% 0;
+
+      &:dir(rtl) {
+        translate: 50% 0;
+      }
+    }
+
+    &--after,
+    &--after:dir(rtl) {
+      translate: 0 -50%;
+    }
+
+    &--before {
+      translate: -100% -50%;
+
+      &:dir(rtl) {
+        translate: 100% -50%;
+      }
+    }
+
+    // Inside a bar the label sits on a chip in the surface colour, so it reads
+    // on every chart colour in light and dark.
+    &--inside {
+      padding-inline: 0.25rem;
+      border-radius: var(--el-radius-xs);
+      background: color-mix(in srgb, var(--el-color-surface) 88%, transparent);
+      translate: -50% -50%;
+
+      &:dir(rtl) {
+        translate: 50% -50%;
+      }
+    }
+
+    &--dim {
+      opacity: 0.35;
+    }
+  }
+}

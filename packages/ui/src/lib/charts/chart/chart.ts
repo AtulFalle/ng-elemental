@@ -148,6 +148,9 @@ let nextChartId = 0;
   templateUrl: './chart.html',
   styleUrls: [
     './chart.scss',
+    './chart-labels.scss',
+    './chart-references.scss',
+    './chart-zoom.scss',
     './chart-motion.scss',
     './chart-legend-layout.scss',
     './chart-selection.scss',

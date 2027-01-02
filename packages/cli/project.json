@@ -655,6 +655,21 @@
             "output": "registry/charts/chart"
           },
           {
+            "glob": "chart-labels.scss",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-references.scss",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-zoom.scss",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
             "glob": "chart-brush.{ts,html,scss}",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
