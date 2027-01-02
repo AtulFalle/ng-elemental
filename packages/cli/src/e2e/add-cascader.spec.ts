@@ -22,6 +22,22 @@ describe('add cascader e2e', () => {
       );
       expect(utils).toContain('export function searchCascaderPaths');
 
+      for (const piece of [
+        'cascader-columns',
+        'cascader-selection',
+        'cascader-roving',
+        'cascader-panel',
+      ]) {
+        expect(ts).toContain(`from './${piece}'`);
+        expect(
+          existsSync(componentUiPath(tmp, 'cascader', `${piece}.ts`)),
+        ).toBe(true);
+      }
+      expect(ts).toContain("'./cascader-panel.scss'");
+      expect(
+        existsSync(componentUiPath(tmp, 'cascader', 'cascader-panel.scss')),
+      ).toBe(true);
+
       const html = await readFile(
         componentUiPath(tmp, 'cascader', 'cascader.html'),
         'utf8',
@@ -36,6 +52,11 @@ describe('add cascader e2e', () => {
       expect(existsSync(componentUiPath(tmp, 'icon', 'icon.ts'))).toBe(true);
       expect(
         existsSync(componentUiPath(tmp, 'cascader', 'cascader.stories.ts')),
+      ).toBe(false);
+      expect(
+        existsSync(
+          componentUiPath(tmp, 'cascader', 'cascader.story-shared.ts'),
+        ),
       ).toBe(false);
     });
   });
