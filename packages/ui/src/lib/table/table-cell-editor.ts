@@ -9,7 +9,11 @@ import type { ElTableFilterOption } from './table-query';
 @Component({
   selector: 'el-table-cell-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'el-table-cell-editor' },
+  host: {
+    class: 'el-table-cell-editor',
+    '[class.el-table-cell-editor--text]': "type() === 'text' || type() === 'number'",
+    '[class.el-table-cell-editor--date]': "type() === 'date'",
+  },
   template: `
     @if (type() === 'select') {
       <select
@@ -44,7 +48,17 @@ import type { ElTableFilterOption } from './table-query';
   styles: `
     :host {
       display: block;
-      min-width: 0;
+      min-width: 100%;
+    }
+
+    /* Text and numbers fill the cell without adding to its width, so the column keeps its size. */
+    :host(.el-table-cell-editor--text) {
+      width: 0;
+    }
+
+    /* A date input needs room for the whole date and its calendar button. */
+    :host(.el-table-cell-editor--date) {
+      width: 9.5rem;
     }
 
     .el-table-cell-editor__control {

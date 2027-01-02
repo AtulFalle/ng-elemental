@@ -21,6 +21,8 @@
 
 .el-table__edit-error {
   display: block;
+  width: 0;
+  min-width: 100%;
   margin-block-start: var(--el-space-1);
   color: var(--el-color-error);
   font-size: 0.8125rem;
