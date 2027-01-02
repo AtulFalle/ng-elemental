@@ -49,6 +49,7 @@ import {
 } from './table-layout';
 import { tableGroupChecked, tableToggleIds, type ElTableGroup } from './table-group';
 import { tableGrouping } from './table-grouping';
+import { tableCsv, tableCsvFileName, tableSaveCsv, type ElTableCsvOptions } from './table-csv';
 import {
   tableDescribeFilter,
   tableSetFilter,
@@ -107,6 +108,9 @@ export type {
   ElTableLeaf,
 } from './table-group';
 export { tableAggregate, tableGroupKey, tableGroupRows } from './table-group';
+export type { ElTableCsvColumn, ElTableCsvOptions } from './table-csv';
+export { tableCsv, tableCsvCell } from './table-csv';
+export { ElTableCsvButton } from './table-csv-button';
 export type { ElTableLayout } from './table-layout';
 export { tableLayoutOrder, tableMoveColumn } from './table-layout';
 export { EL_TABLE } from './table.token';
@@ -424,7 +428,8 @@ export class ElTable implements ElTableContext {
     () => this.pageSelected() > 0 && !this.pageAllSelected(),
   );
 
-  protected readonly selectedCount = computed(() =>
+  /** How many rows are selected, counting `selectionTotal` when every page is. */
+  readonly selectedCount = computed(() =>
     this.allSelected()
       ? (this.selectionTotal() ?? this.data().length)
       : this.selection().length,
@@ -842,6 +847,32 @@ export class ElTable implements ElTableContext {
     if (this.headHeight() !== row.offsetHeight) {
       this.headHeight.set(row.offsetHeight);
     }
+  }
+
+  /**
+   * The visible columns and the rows in `data` (in the order shown, or only the selected ones) as
+   * CSV, saved as a file unless `download` is false. Returns the text.
+   */
+  exportCsv(options: ElTableCsvOptions = {}): string {
+    const ids = this.pageIds();
+    const rows = this.grouping()?.leaves.map((leaf) => leaf.row) ?? this.data();
+    const picked =
+      options.rows === 'selected' && !this.allSelected()
+        ? rows.filter((_, index) => this.selectedIds().has(ids[index]))
+        : rows;
+    const text = tableCsv(
+      picked,
+      this.columns().map((column) => ({
+        name: column.name(),
+        header: column.headerText(),
+        value: column.exportValue(),
+      })),
+      options.separator,
+    );
+    if (options.download !== false) {
+      tableSaveCsv(text, options.filename ?? tableCsvFileName(this.regionLabel()), options.bom);
+    }
+    return text;
   }
 
   isGroupCollapsed(key: string): boolean {

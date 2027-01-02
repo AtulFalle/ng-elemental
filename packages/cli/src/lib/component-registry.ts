@@ -702,6 +702,8 @@ export const COMPONENT_REGISTRY = [
       'table-group.ts',
       'table-grouping.ts',
       'table-group.scss',
+      'table-csv.ts',
+      'table-csv-button.ts',
     ],
     requiredBasenames: [
       'table',
@@ -716,6 +718,8 @@ export const COMPONENT_REGISTRY = [
       'table-layout',
       'table-group',
       'table-grouping',
+      'table-csv',
+      'table-csv-button',
     ],
     requiredFiles: ['table-select.scss', 'table-pinned.scss', 'table-layout.scss', 'table-group.scss'],
   },
