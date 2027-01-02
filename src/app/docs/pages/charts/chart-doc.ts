@@ -1091,6 +1091,9 @@ ui/charts/chart/chart-motion.scss
 ui/charts/chart/chart-legend-layout.scss
 ui/charts/chart/chart-selection.scss
 ui/charts/chart/chart-handles.scss
+ui/charts/chart/chart-labels.scss
+ui/charts/chart/chart-references.scss
+ui/charts/chart/chart-zoom.scss
 ui/charts/chart/chart-brush.ts
 ui/charts/chart/chart-brush.html
 ui/charts/chart/chart-brush.scss

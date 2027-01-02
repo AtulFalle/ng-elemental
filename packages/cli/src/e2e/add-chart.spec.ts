@@ -112,6 +112,14 @@ describe('add chart e2e', () => {
       );
       expect(handles).toContain('el-chart__handle');
       expect(handles).toContain('el-chart__pin');
+      for (const [file, selector] of [
+        ['chart-labels.scss', '&__value-label'],
+        ['chart-references.scss', '&__reference-line'],
+        ['chart-zoom.scss', '&__zoom-button'],
+      ]) {
+        const styles = await readFile(componentUiPath(tmp, 'charts/chart', file), 'utf8');
+        expect(styles, file).toContain(selector);
+      }
 
       const brush = await readFile(
         componentUiPath(tmp, 'charts/chart', 'chart-brush.ts'),
