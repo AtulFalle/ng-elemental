@@ -373,6 +373,28 @@
   </section>
 
   <section>
+    <h2 id="group-rows-with-totals">Group rows with totals</h2>
+    <p class="docs-page__section-lead">
+      <code>groupBy</code> takes one field or a list for nested groups. Each group row shows the
+      value, how many rows it holds, and a total under every column with an <code>aggregate</code>.
+      Groups come in the order their first row comes in <code>data</code>: sort the data by
+      Amount and the groups follow, led by the group holding the smallest or the biggest order. Totals and counts are of the rows you
+      pass in, after your filters. A group row names its field with that column's
+      <code>label</code>; declare the column and list it in <code>hiddenColumns</code> to name it
+      without showing it. The checkbox on a group selects every row in it.
+    </p>
+    <app-docs-example [code]="groupingCode">
+      <app-table-grouping-example />
+    </app-docs-example>
+    <p>
+      Groups work with <code>virtual</code>: a group row is one row of <code>itemHeight</code>, and
+      folding a group only changes which rows are in the list. Build a key for
+      <code>collapsedGroups</code> with <code>tableGroupKey(['Europe', 'France'])</code>, and the
+      same totals for a footer or an export with <code>tableAggregate(rows, 'amount', 'sum')</code>.
+    </p>
+  </section>
+
+  <section>
     <h2 id="scroll-thousands-of-rows">Scroll thousands of rows</h2>
     <p class="docs-page__section-lead">
       <code>virtual</code> renders only the rows in view plus <code>overscan</code> on each side.
@@ -467,7 +489,7 @@
     <p>
       <code>toggleSort(name)</code> and <code>toggleExpand(rowId)</code> do what a header or toggle
       click does. <code>moveColumn(name, 'back' | 'forward' | 'first' | 'last')</code>,
-      <code>resizeColumn(name, deltaPx)</code> and <code>resetLayout()</code> change the layout. <code>setFilter(name, value)</code> and <code>clearFilters()</code> change the
+      <code>resizeColumn(name, deltaPx)</code> and <code>resetLayout()</code> change the layout. <code>toggleGroup(key)</code>, <code>expandAllGroups()</code> and <code>collapseAllGroups()</code> fold and unfold groups. <code>setFilter(name, value)</code> and <code>clearFilters()</code> change the
       filters and fire <code>queryChange</code>. <code>clearSelection()</code> empties the selection, for example after a bulk
       action finishes. Reach them with a template reference.
     </p>
@@ -520,6 +542,14 @@
         each move: "Customer moved to position 2 of 5".
       </li>
       <li>
+        With <code>groupBy</code> the table is a <code>treegrid</code>. Group rows have
+        <code>aria-level</code>, <code>aria-posinset</code>, <code>aria-setsize</code> and
+        <code>aria-expanded</code>; the rows under them have the level below. The fold button is
+        named like "Region: Europe, 4 rows" and has <code>aria-expanded</code>; the group checkbox is
+        "Select Region: Europe, 4 rows" and shows the mixed state when only some of its rows are
+        selected.
+      </li>
+      <li>
         When the rows scroll, the scroll area takes focus so the keyboard can scroll it. It is a
         region named like the table.
       </li>
@@ -538,7 +568,7 @@
         </tr>
         <tr>
           <td><kbd>Enter</kbd>, <kbd>Space</kbd></td>
-          <td>On a sort button: next sort direction. On an expand toggle: opens or closes the row. On a checkbox: selects or clears the row.</td>
+          <td>On a sort button: next sort direction. On an expand toggle or a group's fold button: opens or closes it. On a checkbox: selects or clears the row.</td>
         </tr>
         <tr>
           <td><kbd>Shift</kbd> + <kbd>Space</kbd></td>
@@ -547,6 +577,10 @@
         <tr>
           <td><kbd>Arrow Left</kbd>, <kbd>Arrow Right</kbd></td>
           <td>On a resize handle: narrower or wider by 16 pixels, by 64 with <kbd>Shift</kbd>. In right-to-left pages the arrows swap.</td>
+        </tr>
+        <tr>
+          <td><kbd>Arrow Right</kbd>, <kbd>Arrow Left</kbd></td>
+          <td>On a group's fold button: unfolds or folds the group. In right-to-left pages the arrows swap.</td>
         </tr>
         <tr>
           <td><kbd>Home</kbd></td>

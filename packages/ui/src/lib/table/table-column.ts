@@ -10,6 +10,7 @@ import {
 import { ElTableCell } from './table-cell-def';
 import { ElTableHeader } from './table-header';
 import type { ElTableFilterOption, ElTableFilterType } from './table-query';
+import type { ElTableAggregate } from './table-group';
 import type { ElTableAlign, ElTablePin } from './table.token';
 
 export { ElTableCell } from './table-cell-def';
@@ -44,6 +45,8 @@ export class ElTableColumn {
   readonly minWidth = input(64, { transform: numberAttribute });
   /** Set to `false` to keep this column's width when the table is `resizable`. */
   readonly resizable = input(true, { transform: booleanAttribute });
+  /** Total shown in group rows when the table has `groupBy`: `sum`, `avg`, `min`, `max`, `count` or a function. */
+  readonly aggregate = input<ElTableAggregate | null>(null);
 
   private readonly headerDef = contentChild(ElTableHeader);
   private readonly cellDef = contentChild(ElTableCell);

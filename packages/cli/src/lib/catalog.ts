@@ -1472,8 +1472,8 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Table',
     description:
-      'Data table with columns, sort, filters, pinned columns, resizable and reorderable columns with a saved layout, sticky header, expand rows, row selection with bulk actions, and optional virtualization.',
-    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions', 'resize columns', 'reorder columns', 'column layout'],
+      'Data table with columns, sort, filters, pinned columns, resizable and reorderable columns with a saved layout, sticky header, expand rows, row selection with bulk actions, row groups with totals, and optional virtualization.',
+    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions', 'resize columns', 'reorder columns', 'column layout', 'group rows', 'aggregate', 'totals'],
     selectors: ['el-table', 'el-table-column'],
     classNames: ['ElTable', 'ElTableColumn', 'ElTableHeader', 'ElTableCell', 'ElTableExpand', 'ElTableFilter'],
     usage: `<el-table [data]="users">

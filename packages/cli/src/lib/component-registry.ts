@@ -699,6 +699,9 @@ export const COMPONENT_REGISTRY = [
       'table-pinned.scss',
       'table-layout.ts',
       'table-layout.scss',
+      'table-group.ts',
+      'table-grouping.ts',
+      'table-group.scss',
     ],
     requiredBasenames: [
       'table',
@@ -711,8 +714,10 @@ export const COMPONENT_REGISTRY = [
       'table-filter',
       'table-query',
       'table-layout',
+      'table-group',
+      'table-grouping',
     ],
-    requiredFiles: ['table-select.scss', 'table-pinned.scss', 'table-layout.scss'],
+    requiredFiles: ['table-select.scss', 'table-pinned.scss', 'table-layout.scss', 'table-group.scss'],
   },
   {
     name: 'column-selector',

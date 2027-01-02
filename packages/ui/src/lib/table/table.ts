@@ -47,6 +47,8 @@ import {
   tableSameList,
   type ElTableLayout,
 } from './table-layout';
+import { tableGroupChecked, tableToggleIds, type ElTableGroup } from './table-group';
+import { tableGrouping } from './table-grouping';
 import {
   tableDescribeFilter,
   tableSetFilter,
@@ -97,6 +99,14 @@ export {
   tableSetFilter,
 } from './table-query';
 export { ElTableFilter } from './table-filter';
+export type {
+  ElTableAggregate,
+  ElTableAggregateFn,
+  ElTableBodyItem,
+  ElTableGroup,
+  ElTableLeaf,
+} from './table-group';
+export { tableAggregate, tableGroupKey, tableGroupRows } from './table-group';
 export type { ElTableLayout } from './table-layout';
 export { tableLayoutOrder, tableMoveColumn } from './table-layout';
 export { EL_TABLE } from './table.token';
@@ -127,6 +137,7 @@ export { ElTableExpand } from './table-expand';
     './table-select.scss',
     './table-pinned.scss',
     './table-layout.scss',
+    './table-group.scss',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: EL_TABLE, useExisting: ElTable }],
@@ -194,6 +205,13 @@ export class ElTable implements ElTableContext {
   readonly reorderable = input(false, { transform: booleanAttribute });
   /** Column order, widths and hidden columns as one object to save and load. Two-way with `[(layout)]`. */
   readonly layout = model<ElTableLayout>({});
+  /**
+   * Field names to group rows by, one level each: `groupBy="region"` or
+   * `[groupBy]="['region', 'country']"`. Groups follow the order of `data`.
+   */
+  readonly groupBy = input<string | readonly string[]>([]);
+  /** Keys (`tableGroupKey`) of the folded groups. Two-way with `[(collapsedGroups)]`. */
+  readonly collapsedGroups = model<readonly string[]>([]);
   /** Sort and filters together, each time either changes from the header. */
   readonly queryChange = output<ElTableQuery>();
 
@@ -382,6 +400,10 @@ export class ElTable implements ElTableContext {
 
   /** Ids of the rows in `data`, which is the current page when the table is paged. */
   private readonly pageIds = computed(() => {
+    const grouping = this.grouping();
+    if (grouping) {
+      return grouping.leaves.map((leaf) => leaf.id);
+    }
     const track = this.track();
     return this.data().map((row, index) => tableRowId(row, index, track));
   });
@@ -454,30 +476,27 @@ export class ElTable implements ElTableContext {
     tableVirtualWindow({
       scrollTop: this.scrollTop(),
       viewportHeight: this.viewportHeight(),
-      itemCount: this.data().length,
+      itemCount: this.bodyItems().length,
       itemHeight: this.itemHeight(),
       overscan: this.overscan(),
     }),
   );
 
+  private readonly groups = tableGrouping(this, this.columnsQuery);
+  /** The group tree, or null without `groupBy`. */
+  protected readonly grouping = this.groups.grouping;
+  protected readonly bodyItems = this.groups.bodyItems;
+
   protected readonly visibleRows = computed(() => {
-    const rows = this.data();
-    const track = this.track();
     if (this.showStatus()) {
       return [];
     }
-    const toItem = (row: object, index: number) => ({
-      row,
-      index,
-      id: tableRowId(row, index, track),
-    });
+    const items = this.bodyItems();
     if (!this.virtual()) {
-      return rows.map(toItem);
+      return items;
     }
     const win = this.virtualWindow();
-    return rows.slice(win.start, win.end).map((row, offset) =>
-      toItem(row, win.start + offset),
-    );
+    return items.slice(win.start, win.end);
   });
 
   protected readonly rootClass = computed(() => ({
@@ -823,6 +842,57 @@ export class ElTable implements ElTableContext {
     if (this.headHeight() !== row.offsetHeight) {
       this.headHeight.set(row.offsetHeight);
     }
+  }
+
+  isGroupCollapsed(key: string): boolean {
+    return this.groups.isCollapsed(key);
+  }
+
+  /** Folds or unfolds one group (key from `tableGroupKey`); `open` forces a side. */
+  toggleGroup(key: string, open?: boolean): void {
+    this.groups.toggle(key, open);
+  }
+
+  expandAllGroups(): void {
+    this.collapsedGroups.set([]);
+  }
+
+  collapseAllGroups(): void {
+    this.groups.collapseAll();
+  }
+
+  protected onGroupKeydown(event: KeyboardEvent, key: string): void {
+    const rtl = this.readRtl(event.currentTarget);
+    if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
+      this.toggleGroup(key, true);
+    } else if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
+      this.toggleGroup(key, false);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  }
+
+  protected groupChecked(group: ElTableGroup): 'all' | 'some' | 'none' {
+    return this.allSelected() ? 'all' : tableGroupChecked(group.ids, this.selectedIds());
+  }
+
+  protected toggleGroupSelection(group: ElTableGroup, checked: boolean): void {
+    this.selectionTouched.set(true);
+    const selection = this.allSelected() ? this.pageIds() : this.selection();
+    this.allSelected.set(false);
+    this.rangeAnchor = null;
+    this.selection.set(tableToggleIds(selection, group.ids, checked));
+  }
+
+  /** "Region: Europe, 12 rows", for the fold button and the group checkbox. */
+  protected groupLabel(group: ElTableGroup): string {
+    const count = group.ids.length;
+    return `${this.groupFieldLabel(group.field)}: ${group.value || 'No value'}, ${this.formatCount(count)} ${count === 1 ? 'row' : 'rows'}`;
+  }
+
+  protected groupFieldLabel(field: string): string {
+    return this.columnsQuery().find((column) => column.name() === field)?.headerText() ?? field;
   }
 
   isExpanded(rowId: string): boolean {
