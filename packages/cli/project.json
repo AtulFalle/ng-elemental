@@ -570,7 +570,17 @@
             "output": "registry/charts/chart"
           },
           {
+            "glob": "chart-rows.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
             "glob": "chart-selection.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-series.ts",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
           },
@@ -596,6 +606,11 @@
           },
           {
             "glob": "chart-value-labels.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-values.ts",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
           },
@@ -836,6 +851,26 @@
           },
           {
             "glob": "cascader-utils.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-columns.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-selection.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-roving.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-panel.{ts,scss}",
             "input": "packages/ui/src/lib/cascader",
             "output": "registry/cascader"
           },

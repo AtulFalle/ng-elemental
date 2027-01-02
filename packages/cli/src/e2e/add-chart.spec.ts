@@ -21,7 +21,6 @@ describe('add chart e2e', () => {
       expect(ts).toContain("from '../core/chart-legend'");
       expect(ts).toContain("from './chart-types'");
       expect(ts).toContain("from './chart-layout'");
-      expect(ts).toContain("from './chart-tween'");
       for (const piece of [
         'chart-axes',
         'chart-keys',
@@ -32,12 +31,15 @@ describe('add chart e2e', () => {
         'chart-reference-handles',
         'chart-reference-labels',
         'chart-references',
+        'chart-rows',
         'chart-selection',
+        'chart-series',
         'chart-series-legend',
         'chart-sync-link',
         'chart-tooltip-place',
         'chart-update',
         'chart-value-labels',
+        'chart-values',
         'chart-zoom',
       ]) {
         expect(ts).toContain(`from './${piece}'`);
