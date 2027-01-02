@@ -41,22 +41,11 @@ import {
 } from '../core/chart-tooltip';
 import {
   bandIndexAt,
-  bandScale,
-  chartColor,
-  linearScale,
-  logDomain,
-  logScale,
   nearestIndex,
-  niceDomain,
-  rangeIndexes,
-  stackValues,
-  tickCountFor,
   tickLabelStep,
   toTime,
-  type ElChartBand,
   type ElChartRange,
   type ElChartCurve,
-  type ElChartStackSpan,
   type ElChartGaps,
 } from '../core/scale';
 
@@ -66,7 +55,6 @@ import {
   type ElChartDatum,
   type ElChartSeries,
   type ElChartType,
-  type ElChartAxis,
   type ElChartYScale,
   type ElChartDots,
   type ElChartFill,
@@ -88,12 +76,9 @@ import {
   type ElChartAxisLabelEvent,
   type ElChartLabelEvent,
   type ElChartReference,
-  type ResolvedSeries,
 } from './chart-types';
 import {
   DEFAULT_WIDTH,
-  MAX_BAR,
-  VALUE_TICK_ROOM,
   chartValue,
   optionalNumber,
   stackedAttribute,
@@ -112,9 +97,11 @@ import { ChartSeriesLegend } from './chart-series-legend';
 import { ChartSyncLink } from './chart-sync-link';
 import { ChartValueLabels } from './chart-value-labels';
 import { ChartZoom } from './chart-zoom';
-import { tweenDomain, tweenRows } from './chart-tween';
 import { tooltipPlacement } from './chart-tooltip-place';
 import { ChartUpdate } from './chart-update';
+import { chartRows, type ChartRows } from './chart-rows';
+import { chartSeries, type ChartSeriesSet } from './chart-series';
+import { chartValues, type ChartValues } from './chart-values';
 
 export type {
   ElChartDatum,
@@ -437,15 +424,15 @@ export class ElChart {
   protected readonly hintId = `el-chart-hint-${nextChartId++}`;
 
   /** The enter animation, and the update that moves the marks to new data. */
-  protected readonly update = new ChartUpdate({
+  protected readonly update: ChartUpdate = new ChartUpdate({
     host: this.host,
     animate: this.animate,
     xKey: this.xKey,
-    log: () => this.log(),
-    inView: (data) => this.inView(data),
-    stacksOf: (rows) => this.stacksOf(rows),
-    domainOf: (rows, stacks) => this.domainOf(rows, stacks),
-    domain2Of: (rows, stacks) => this.domain2Of(rows, stacks),
+    log: () => this.seriesSet.log(),
+    inView: (data) => this.rowSet.inView(data),
+    stacksOf: (rows) => this.valueAxes.stacksOf(rows),
+    domainOf: (rows, stacks) => this.valueAxes.domainOf(rows, stacks),
+    domain2Of: (rows, stacks) => this.valueAxes.domain2Of(rows, stacks),
   });
   private readonly motion = inject(ElMotion);
 
@@ -461,73 +448,27 @@ export class ElChart {
   /** Whether the chart is laid out right to left, so the axes have changed sides. */
   private readonly rtl = signal(false);
 
-  private readonly log = computed(() => this.yScale() === 'log');
-
-  /** Every series, switched off or not, for the legend. */
-  private readonly allSeries = computed<ResolvedSeries[]>(() => {
-    const stacking = !!this.stacked();
-    const log = this.log();
-    return this.series().map((s, i) => {
-      const type = s.type ?? this.type();
-      const axis: ElChartAxis = s.axis === 'right' ? 'right' : 'left';
-      return {
-        key: s.key,
-        label: s.label,
-        color: s.color || chartColor(i),
-        type,
-        axis,
-        stacked: stacking && type !== 'line' && !(log && axis === 'left'),
-      };
-    });
+  /** The series: drawn or not, emphasised, named and formatted. */
+  private readonly seriesSet: ChartSeriesSet = chartSeries(this, this.rtl, this.locale);
+  /** The category axis: rows on screen, times, categories and bands. */
+  private readonly rowSet: ChartRows = chartRows(this, this.seriesSet, this.update, this.width, this.locale);
+  /** The value axes: stacks, domains, scales and base lines. */
+  private readonly valueAxes: ChartValues = chartValues(this, this.seriesSet, this.rowSet, this.update, this.width, {
+    labelRoom: () => this.barLabels.room(),
+    referenceValues: (axis) => this.reference.valuesOn(axis),
   });
 
-  /** The series that are drawn: every one not in `hiddenSeries`. */
-  protected readonly resolvedSeries = computed<ResolvedSeries[]>(() => {
-    const hidden = this.hiddenSeries();
-    return this.allSeries().filter((s) => !hidden.includes(s.key));
-  });
-
-  /** Key of the series under the pointer or on a hovered or focused legend item. */
-  protected readonly hoveredSeries = signal<string | null>(null);
-  /** Index (among drawn series) of the series chosen with the keyboard, or null for all of them. */
-  protected readonly activeSeries = signal<number | null>(null);
-
-  /** Key of the series to emphasise, if any. */
-  protected readonly emphasised = computed(() => {
-    // A series chosen with the keyboard wins over one under a resting pointer.
-    const keyboard = this.activeSeries();
-    const chosen = keyboard === null ? null : (this.resolvedSeries()[keyboard]?.key ?? null);
-    const hovered = this.hoveredSeries();
-    // A legend item switched off while under the pointer emphasises nothing.
-    const drawn = hovered !== null && this.resolvedSeries().some((s) => s.key === hovered);
-    return chosen ?? (drawn ? hovered : null);
-  });
-
-  /** True when some series use the right y axis. */
-  protected readonly dual = computed(() =>
-    this.resolvedSeries().some((s) => s.axis === 'right'),
-  );
-
-  /** True when some series are bars. */
-  protected readonly hasBars = computed(() =>
-    this.resolvedSeries().some((s) => s.type === 'bar'),
-  );
-
-  /** A series' name, with the side of its axis when there are two axes: "Margin (right axis)". */
-  protected seriesName(si: number): string {
-    return this.nameOf(this.resolvedSeries()[si]);
-  }
-
-  private nameOf(s: ResolvedSeries | undefined): string {
-    if (!s) {
-      return '';
-    }
-    if (!this.dual()) {
-      return s.label;
-    }
-    const side = (s.axis === 'left') !== this.rtl() ? 'left' : 'right';
-    return `${s.label} (${side} axis)`;
-  }
+  protected readonly emphasised = this.seriesSet.emphasised;
+  protected readonly dual = this.seriesSet.dual;
+  protected readonly hasBars = this.seriesSet.hasBars;
+  protected readonly view = this.rowSet.view;
+  /** True when `range` leaves some rows off screen. */
+  readonly zoomed = this.rowSet.zoomed;
+  protected readonly categories = this.rowSet.categories;
+  protected readonly empty = this.rowSet.empty;
+  protected readonly horizontal = this.rowSet.horizontal;
+  protected readonly bands = this.rowSet.bands;
+  protected readonly baseline = this.valueAxes.baseline;
 
   /** True when the legend is drawn: it is on, there are two or more series and there is data. */
   protected readonly showLegend = computed(
@@ -543,522 +484,117 @@ export class ElChart {
     legendValues: this.legendValues,
     legendTotal: this.legendTotal,
     hiddenSeries: this.hiddenSeries,
-    allSeries: () => this.allSeries(),
-    series: () => this.resolvedSeries(),
-    targetRows: () => this.targetRows(),
-    active: () => this.active(),
-    activeSeries: this.activeSeries,
-    hoveredSeries: this.hoveredSeries,
+    allSeries: this.seriesSet.all,
+    series: this.seriesSet.drawn,
+    targetRows: this.rowSet.target,
+    active: this.active,
+    activeSeries: this.seriesSet.active,
+    hoveredSeries: this.seriesSet.hovered,
     rowValues: (i) => this.rowValues(i, true),
-    nameOf: (s) => this.nameOf(s),
+    nameOf: this.seriesSet.nameOf,
     value: chartValue,
-    formatValue: () => this.formatValue(),
+    formatValue: this.seriesSet.formatValue,
     emit: (event) => this.legendClick.emit(event),
   });
-
-  protected readonly isTime = computed(() => this.xType() === 'time');
-
-  /** Timestamps of every row with `xType="time"`, else null. */
-  private readonly allTimes = computed(() =>
-    this.isTime() ? this.data().map((row) => toTime(row[this.xKey()])) : null,
-  );
-
-  /** First and last row on screen, from `range`. */
-  protected readonly view = computed(() =>
-    rangeIndexes(this.range(), this.data().length, this.allTimes()),
-  );
-
-  /** True when `range` leaves some rows off screen. */
-  readonly zoomed = computed(() => {
-    const [a, b] = this.view();
-    return a > 0 || b < this.data().length - 1;
-  });
-
-  /** The rows of `data` that are on screen. */
-  private inView(data: readonly ElChartDatum[]): readonly ElChartDatum[] {
-    if (!this.zoomed()) {
-      return data;
-    }
-    const [a, b] = this.view();
-    return data.slice(a, b + 1);
-  }
-
-  /** The rows on screen with their new values: the table, tooltip and labels read these. */
-  private readonly targetRows = computed(() => this.inView(this.data()));
-
-  /** The rows on screen as drawn: during an update, between the old and the new values. */
-  private readonly rows = computed(() => {
-    const tween = this.update.tween();
-    return tween
-      ? this.inView(tweenRows(tween.from, tween.to, this.update.progress(), this.xKey()))
-      : this.targetRows();
-  });
-
-  /** Bars running along the x axis, with the categories down the side. Every series must be a bar on the left axis. */
-  protected readonly horizontal = computed(
-    () =>
-      this.orientation() === 'horizontal' &&
-      this.resolvedSeries().length > 0 &&
-      this.resolvedSeries().every((s) => s.type === 'bar' && s.axis === 'left'),
-  );
-
-  /** Number of steps on the value axis that fit its length, or `yTicks`. */
-  private readonly tickCount = computed(() => {
-    const wanted = this.yTicks();
-    if (wanted !== undefined && wanted >= 1) {
-      return Math.round(wanted);
-    }
-    return this.horizontal()
-      ? Math.max(2, Math.floor(this.width() / VALUE_TICK_ROOM))
-      : tickCountFor(this.height());
-  });
-
-  /** Timestamps of the rows with `xType="time"`, else empty. */
-  private readonly times = computed(() =>
-    this.isTime() ? this.rows().map((row) => toTime(row[this.xKey()])) : [],
-  );
-
-  private readonly timeDomain = computed<[number, number] | null>(() => {
-    const finite = this.times().filter((t) => Number.isFinite(t));
-    return finite.length
-      ? [Math.min(...finite), Math.max(...finite)]
-      : null;
-  });
-
-  private readonly dateFormat = computed<ElChartDateFormat>(() => {
-    const custom = this.xFormat();
-    if (custom) {
-      return custom;
-    }
-    const withTime = this.times().some(
-      (t) => Number.isFinite(t) && new Date(t).toTimeString().slice(0, 8) !== '00:00:00',
-    );
-    const format = new Intl.DateTimeFormat(
-      this.locale,
-      withTime
-        ? { dateStyle: 'medium', timeStyle: 'short' }
-        : { dateStyle: 'medium' },
-    );
-    return (d) => format.format(d);
-  });
-
-  protected readonly categories = computed(() => {
-    if (this.isTime()) {
-      const format = this.dateFormat();
-      return this.times().map((t) =>
-        Number.isFinite(t) ? format(new Date(t)) : '',
-      );
-    }
-    return this.rows().map((row) => String(row[this.xKey()] ?? ''));
-  });
-
-  protected readonly empty = computed(() => this.rows().length === 0);
-
-  private readonly numberFormat = computed(
-    () => new Intl.NumberFormat(this.locale),
-  );
-
-  private readonly formatValue = computed<ElChartFormat>(
-    () => this.valueFormat() ?? ((v) => this.numberFormat().format(v)),
-  );
-
-  /** Formats a value of series `si`: `y2Format` for the right axis, else `valueFormat`. */
-  private formatFor(si: number): ElChartFormat {
-    if (this.resolvedSeries()[si]?.axis === 'right') {
-      return this.y2Format() ?? ((v) => this.numberFormat().format(v));
-    }
-    return this.formatValue();
-  }
-
-  /** True when series `si` is in a 100 % stack, where values read as shares. */
-  private isExpanded(si: number): boolean {
-    return this.stacked() === 'expand' && !!this.resolvedSeries()[si]?.stacked;
-  }
-
-  /** True for an axis whose stacks reach 100 %, so it reads in percent. */
-  private expandedAxis(axis: ElChartAxis): boolean {
-    return (
-      this.stacked() === 'expand' &&
-      this.resolvedSeries().some((s) => s.stacked && s.axis === axis)
-    );
-  }
-
-  /**
-   * Start and end of each value in its stack, or null for series that do not
-   * stack. Bars and areas stack separately, and so does each axis.
-   */
-  private readonly stacks = computed(() => this.stacksOf(this.rows()));
-
-  /** Stack spans of the rows with their new values. */
-  private readonly targetStacks = computed(() =>
-    this.update.tween() ? this.stacksOf(this.targetRows()) : this.stacks(),
-  );
-
-  private stacksOf(rows: readonly ElChartDatum[]): (ElChartStackSpan | null)[][] | null {
-    const series = this.resolvedSeries();
-    if (!series.some((s) => s.stacked)) {
-      return null;
-    }
-    const matrix: (ElChartStackSpan | null)[][] = rows.map(() =>
-      series.map(() => null),
-    );
-    const groups = new Map<string, number[]>();
-    series.forEach((s, si) => {
-      if (s.stacked) {
-        const group = `${s.axis}-${s.type === 'bar' ? 'bar' : 'area'}`;
-        groups.set(group, [...(groups.get(group) ?? []), si]);
-      }
-    });
-    for (const members of groups.values()) {
-      const spans = stackValues(
-        rows,
-        members.map((si) => series[si].key),
-        this.stacked() === 'expand',
-      );
-      spans.forEach((row, i) =>
-        row.forEach((span, j) => (matrix[i][members[j]] = span)),
-      );
-    }
-    return matrix;
-  }
-
-  private readonly percentFormat = computed(
-    () =>
-      new Intl.NumberFormat(this.locale, {
-        style: 'percent',
-        maximumFractionDigits: 0,
-      }),
-  );
-
-  /** Lowest and highest value drawn against `axis`: stack ends, or the values. */
-  private extentOf(
-    axis: ElChartAxis,
-    rows: readonly ElChartDatum[],
-    stacks: (ElChartStackSpan | null)[][] | null,
-    positiveOnly = false,
-  ): [number, number] | null {
-    let min = Infinity;
-    let max = -Infinity;
-    this.resolvedSeries().forEach((s, si) => {
-      if (s.axis !== axis) {
-        return;
-      }
-      rows.forEach((row, i) => {
-        const span = s.stacked ? stacks?.[i][si] : null;
-        const values = span ? span : [chartValue(row, s.key)];
-        for (const v of values) {
-          if (v !== null && Number.isFinite(v) && (!positiveOnly || v > 0)) {
-            min = Math.min(min, v);
-            max = Math.max(max, v);
-          }
-        }
-      });
-    });
-    for (const v of this.reference.valuesOn(axis === 'left' ? 'y' : 'y2')) {
-      if (!positiveOnly || v > 0) {
-        min = Math.min(min, v);
-        max = Math.max(max, v);
-      }
-    }
-    return min === Infinity ? null : [min, max];
-  }
-
-  /** Range of the left y axis for these rows. */
-  private domainOf(
-    rows: readonly ElChartDatum[],
-    stacks: (ElChartStackSpan | null)[][] | null,
-  ): [number, number] {
-    const yMin = this.yMin();
-    const yMax = this.yMax();
-    if (this.log()) {
-      const extent = this.extentOf('left', rows, stacks, true);
-      const low = yMin !== undefined && yMin > 0 ? yMin : (extent?.[0] ?? 1);
-      const high = yMax !== undefined && yMax > low ? yMax : (extent?.[1] ?? low * 10);
-      const [logLo, logHi] = logDomain(low, high);
-      return [
-        yMin !== undefined && yMin > 0 ? yMin : logLo,
-        yMax !== undefined && yMax > low ? yMax : logHi,
-      ];
-    }
-    const [lo, hi] = this.extentOf('left', rows, stacks) ?? [0, 0];
-    const min = yMin ?? Math.min(0, lo);
-    const max = yMax ?? Math.max(0, hi);
-    const [niceLo, niceHi] = niceDomain(min, max, this.tickCount());
-    return [yMin ?? niceLo, yMax ?? niceHi];
-  }
-
-  /** Range of the right y axis for these rows. */
-  private domain2Of(
-    rows: readonly ElChartDatum[],
-    stacks: (ElChartStackSpan | null)[][] | null,
-  ): [number, number] {
-    const [lo, hi] = this.extentOf('right', rows, stacks) ?? [0, 0];
-    const min = this.y2Min() ?? Math.min(0, lo);
-    const max = this.y2Max() ?? Math.max(0, hi);
-    const [niceLo, niceHi] = niceDomain(min, max, this.tickCount());
-    return [this.y2Min() ?? niceLo, this.y2Max() ?? niceHi];
-  }
-
-  /** Ranges of both y axes once an update ends: ticks and their format come from these. */
-  private readonly targetDomain = computed(() =>
-    this.domainOf(this.targetRows(), this.targetStacks()),
-  );
-  private readonly targetDomain2 = computed(() =>
-    this.domain2Of(this.targetRows(), this.targetStacks()),
-  );
-
-  /**
-   * Ranges of the y axes as drawn. During an update they move from the old
-   * range to the new one with the values, so nothing jumps.
-   */
-  private readonly domain = computed(() => {
-    const tween = this.update.tween();
-    return tween
-      ? tweenDomain(tween.domain, this.targetDomain(), this.update.progress(), this.log())
-      : this.targetDomain();
-  });
-  private readonly domain2 = computed(() => {
-    const tween = this.update.tween();
-    return tween
-      ? tweenDomain(tween.domain2, this.targetDomain2(), this.update.progress(), false)
-      : this.targetDomain2();
-  });
-
-  /**
-   * The value scale of the left axis: data value to y position, or to x
-   * position for horizontal bars. Outside value labels get room at the ends.
-   */
-  private readonly y = computed(() => {
-    const [low, high] = this.barLabels.room();
-    const scale = this.log() ? logScale : linearScale;
-    return this.horizontal()
-      ? scale(this.domain(), [low, this.width() - high])
-      : scale(this.domain(), [this.height() - low, high]);
-  });
-
-  /** The value scale of the right axis. */
-  private readonly y2 = computed(() => {
-    const [low, high] = this.barLabels.room();
-    return linearScale(this.domain2(), [this.height() - low, high]);
-  });
-
-  /** The scale series `si` is drawn against. */
-  private scaleOf(si: number): (value: number) => number {
-    return this.resolvedSeries()[si]?.axis === 'right' ? this.y2() : this.y();
-  }
-
-  /** Where each row sits on the x axis. On a time axis, a band is as wide as the closest two rows allow. */
-  protected readonly bands = computed<ElChartBand[]>(() => {
-    const width = this.width();
-    if (this.horizontal()) {
-      return bandScale(this.rows().length, [0, this.height()], 0.2, 0.1);
-    }
-    if (!this.isTime()) {
-      return bandScale(this.rows().length, [0, width], 0.2, 0.1);
-    }
-    const times = this.times();
-    const layout = this.timeLayout();
-    if (!layout) {
-      return times.map(() => ({ start: 0, width: 0, centre: 0 }));
-    }
-    const { x, slot, pad } = layout;
-    let previous = pad;
-    return times.map((t) => {
-      const centre = Number.isFinite(t) ? x(t) : previous;
-      previous = centre;
-      return { start: centre - slot / 2, width: slot, centre };
-    });
-  });
-
-  /** On a time axis: where a timestamp sits in plot pixels, and how wide a row's band is. */
-  private readonly timeLayout = computed(() => {
-    const domain = this.timeDomain();
-    if (!this.isTime() || !domain) {
-      return null;
-    }
-    const width = this.width();
-    const [t0, t1] = domain;
-    const span = t1 - t0;
-    let gap = span || 1;
-    let last = NaN;
-    for (const t of this.times()) {
-      if (Number.isFinite(t)) {
-        if (Number.isFinite(last) && t > last) {
-          gap = Math.min(gap, t - last);
-        }
-        last = t;
-      }
-    }
-    const share = span ? gap / span : 1;
-    const pad = this.hasBars() ? Math.min(MAX_BAR, (width * share) / 2) : 0;
-    const x = span
-      ? linearScale([t0, t1], [pad, width - pad])
-      : () => width / 2;
-    const slot = Math.max(1, (width - pad * 2) * share * 0.8);
-    return { x, slot, pad, t0, t1 };
-  });
-
-  /** Centre of each row in plot pixels, for finding the point under the pointer. */
-  private readonly centres = computed(() =>
-    this.bands().map((band) => band.centre),
-  );
 
   /** Ticks and labels of the axes. */
   protected readonly axes = new ChartAxes({
     locale: this.locale,
-    horizontal: () => this.horizontal(),
-    isTime: () => this.isTime(),
-    dual: () => this.dual(),
-    log: () => this.log(),
-    width: () => this.width(),
-    height: () => this.height(),
-    domain: () => this.domain(),
-    domain2: () => this.domain2(),
-    targetDomain: () => this.targetDomain(),
-    targetDomain2: () => this.targetDomain2(),
-    y: () => this.y(),
-    y2: () => this.y2(),
-    tickCount: () => this.tickCount(),
+    horizontal: this.horizontal,
+    isTime: this.rowSet.isTime,
+    dual: this.dual,
+    log: this.seriesSet.log,
+    width: this.width,
+    height: this.height,
+    domain: this.valueAxes.domain,
+    domain2: this.valueAxes.domain2,
+    targetDomain: this.valueAxes.targetDomain,
+    targetDomain2: this.valueAxes.targetDomain2,
+    y: this.valueAxes.y,
+    y2: this.valueAxes.y2,
+    tickCount: this.valueAxes.tickCount,
     tickFormat: this.tickFormat,
     y2Format: this.y2Format,
-    expandedAxis: (axis) => this.expandedAxis(axis),
-    numberFormat: () => this.numberFormat(),
-    percentFormat: () => this.percentFormat(),
+    expandedAxis: this.seriesSet.expandedAxis,
+    numberFormat: this.seriesSet.numberFormat,
+    percentFormat: this.seriesSet.percentFormat,
     xLabelStep: this.xLabelStep,
-    timeDomain: () => this.timeDomain(),
-    times: () => this.times(),
-    bands: () => this.bands(),
-    categories: () => this.categories(),
+    timeDomain: this.rowSet.timeDomain,
+    times: this.rowSet.times,
+    bands: this.bands,
+    categories: this.categories,
   });
-
-  /** Base line of the left axis: zero when it is on the axis, else the bottom. */
-  protected readonly baseline = computed(() => {
-    const [lo, hi] = this.domain();
-    return this.y()(Math.min(Math.max(0, lo), hi));
-  });
-
-  /** Base line of the right axis, for its bars and areas. */
-  private readonly baseline2 = computed(() => {
-    const [lo, hi] = this.domain2();
-    return this.y2()(Math.min(Math.max(0, lo), hi));
-  });
-
-  private baseOf(si: number): number {
-    return this.resolvedSeries()[si]?.axis === 'right' ? this.baseline2() : this.baseline();
-  }
 
   /** True when some series are areas filled with a gradient. */
   protected readonly gradients = computed(
-    () => this.fill() === 'gradient' && this.resolvedSeries().some((s) => s.type === 'area'),
+    () => this.fill() === 'gradient' && this.seriesSet.drawn().some((s) => s.type === 'area'),
   );
 
   /** The paths of the series, and where bars sit across a band. */
   protected readonly drawn = new ChartMarks({
-    series: () => this.resolvedSeries(),
-    rows: () => this.rows(),
-    bands: () => this.bands(),
-    stacks: () => this.stacks(),
+    series: this.seriesSet.drawn,
+    rows: this.rowSet.drawn,
+    bands: this.bands,
+    stacks: this.valueAxes.stacks,
     curve: this.curve,
     gaps: this.gaps,
     barRadius: this.barRadius,
     activeIndex: this.activeIndex,
     selected: () => this.selection.set(),
     offset: () => this.view()[0],
-    horizontal: () => this.horizontal(),
-    log: () => this.log(),
-    scaleOf: (si) => this.scaleOf(si),
-    baseOf: (si) => this.baseOf(si),
+    horizontal: this.horizontal,
+    log: this.seriesSet.log,
+    scaleOf: this.valueAxes.scaleOf,
+    baseOf: this.valueAxes.baseOf,
   });
 
   /** Value labels of the bars. */
-  protected readonly barLabels = new ChartValueLabels({
+  protected readonly barLabels: ChartValueLabels = new ChartValueLabels({
     valueLabels: this.valueLabels,
     valueLabelFormat: this.valueLabelFormat,
     activeIndex: this.activeIndex,
-    series: () => this.resolvedSeries(),
-    hasBars: () => this.hasBars(),
-    empty: () => this.empty(),
-    horizontal: () => this.horizontal(),
-    width: () => this.width(),
-    height: () => this.height(),
-    rows: () => this.rows(),
-    targetRows: () => this.targetRows(),
-    stacks: () => this.stacks(),
-    bands: () => this.bands(),
+    series: this.seriesSet.drawn,
+    hasBars: this.hasBars,
+    empty: this.empty,
+    horizontal: this.horizontal,
+    width: this.width,
+    height: this.height,
+    rows: this.rowSet.drawn,
+    targetRows: this.rowSet.target,
+    stacks: this.valueAxes.stacks,
+    bands: this.bands,
     value: chartValue,
-    formatFor: (si) => this.formatFor(si),
-    isExpanded: (si) => this.isExpanded(si),
-    expandedAxis: (axis) => this.expandedAxis(axis),
-    shareText: (i, si) => this.shareText(i, si),
-    scaleOf: (si) => this.scaleOf(si),
-    baseOf: (si) => this.baseOf(si),
+    formatFor: this.seriesSet.formatFor,
+    isExpanded: this.seriesSet.isExpanded,
+    expandedAxis: this.seriesSet.expandedAxis,
+    shareText: this.valueAxes.shareText,
+    scaleOf: this.valueAxes.scaleOf,
+    baseOf: this.valueAxes.baseOf,
     barSlot: (band, si) => this.drawn.barSlot(band, si),
   });
-
-  /** Distance between neighbouring rows on the category axis, in pixels. */
-  private categoryStep(): number {
-    const bands = this.bands();
-    const length = this.horizontal() ? this.height() : this.width();
-    return bands.length > 1 ? bands[1].centre - bands[0].centre : length;
-  }
-
-  /**
-   * Where a value of the category axis sits along it, in pixels, or null when
-   * it is not on the axis. `start` and `end` give the edges of a category's
-   * slot, so a band covers whole categories.
-   */
-  private categoryPosition(
-    value: unknown,
-    edge: 'centre' | 'start' | 'end' = 'centre',
-  ): number | null {
-    const layout = this.timeLayout();
-    if (layout) {
-      const t = toTime(value);
-      return Number.isFinite(t) && t >= layout.t0 && t <= layout.t1 ? layout.x(t) : null;
-    }
-    if (this.isTime()) {
-      return null;
-    }
-    const key = this.xKey();
-    const text = String(value ?? '');
-    const i = this.rows().findIndex((row) => String(row[key] ?? '') === text);
-    const band = this.bands()[i];
-    if (!band) {
-      return null;
-    }
-    const length = this.horizontal() ? this.height() : this.width();
-    const half = this.categoryStep() / 2;
-    if (edge === 'start') {
-      return Math.max(0, band.centre - half);
-    }
-    if (edge === 'end') {
-      return Math.min(length, band.centre + half);
-    }
-    return band.centre;
-  }
 
   /** Reference lines, bands and markers: where they sit, dragged values, table rows. */
   protected readonly reference = new ChartReferences({
     references: this.references,
-    empty: () => this.empty(),
-    horizontal: () => this.horizontal(),
-    log: () => this.log(),
-    dual: () => this.dual(),
-    y: () => this.y(),
-    y2: () => this.y2(),
-    domain: () => this.domain(),
-    domain2: () => this.domain2(),
-    categoryPosition: (value, edge) => this.categoryPosition(value, edge),
+    empty: this.empty,
+    horizontal: this.horizontal,
+    log: this.seriesSet.log,
+    dual: this.dual,
+    y: this.valueAxes.y,
+    y2: this.valueAxes.y2,
+    domain: this.valueAxes.domain,
+    domain2: this.valueAxes.domain2,
+    categoryPosition: this.rowSet.position,
     valueText: (value, axis) => this.referenceValueText(value, axis),
   });
 
   /** Handles of the draggable reference lines. */
   protected readonly handles = new ChartReferenceHandles({
     references: this.reference,
-    width: () => this.width(),
-    height: () => this.height(),
-    log: () => this.log(),
-    rtl: () => this.rtl(),
+    width: this.width,
+    height: this.height,
+    log: this.seriesSet.log,
+    rtl: this.rtl,
     plot: () => this.plotRef()?.nativeElement,
     valueText: (value, axis) => this.referenceValueText(value, axis),
     emit: (event) => this.referenceValueChange.emit(event),
@@ -1068,26 +604,26 @@ export class ElChart {
   protected readonly referenceLabels = new ChartReferenceLabels({
     references: this.reference,
     handles: this.handles,
-    width: () => this.width(),
-    height: () => this.height(),
-    empty: () => this.empty(),
-    horizontal: () => this.horizontal(),
-    bands: () => this.bands(),
-    rowCount: () => this.rows().length,
-    series: () => this.resolvedSeries(),
-    stacks: () => this.stacks(),
-    scaleOf: (si) => this.scaleOf(si),
-    baseOf: (si) => this.baseOf(si),
-    topValue: (i, si) => this.topValue(i, si),
+    width: this.width,
+    height: this.height,
+    empty: this.empty,
+    horizontal: this.horizontal,
+    bands: this.bands,
+    rowCount: () => this.rowSet.drawn().length,
+    series: this.seriesSet.drawn,
+    stacks: this.valueAxes.stacks,
+    scaleOf: this.valueAxes.scaleOf,
+    baseOf: this.valueAxes.baseOf,
+    topValue: this.valueAxes.topValue,
     barSlot: (band, si) => this.drawn.barSlot(band, si),
   });
 
   /** A reference value in words: a formatted number, a category or a date. */
   private referenceValueText(value: unknown, axis: ElChartReferenceAxis): string {
     if (axis === 'x') {
-      if (this.isTime()) {
+      if (this.rowSet.isTime()) {
         const t = toTime(value);
-        return Number.isFinite(t) ? this.dateFormat()(new Date(t)) : String(value ?? '');
+        return Number.isFinite(t) ? this.rowSet.dateFormat()(new Date(t)) : String(value ?? '');
       }
       return String(value ?? '');
     }
@@ -1096,11 +632,11 @@ export class ElChart {
     }
     if (axis === 'y2') {
       const format = this.y2Format();
-      return format ? format(value) : this.numberFormat().format(value);
+      return format ? format(value) : this.seriesSet.numberFormat().format(value);
     }
-    return this.expandedAxis('left')
-      ? this.percentFormat().format(value)
-      : this.formatValue()(value);
+    return this.seriesSet.expandedAxis('left')
+      ? this.seriesSet.percentFormat().format(value)
+      : this.seriesSet.formatValue()(value);
   }
 
   protected readonly activeBand = computed(() => {
@@ -1108,46 +644,25 @@ export class ElChart {
     return i === null ? null : (this.bands()[i] ?? null);
   });
 
-  /** Top of each series at row `i`: the value, or the end of its stack. */
-  private topValue(i: number, si: number): number | null {
-    const s = this.resolvedSeries()[si];
-    if (!s) {
-      return null;
-    }
-    if (s.stacked) {
-      return this.stacks()?.[i]?.[si]?.[1] ?? null;
-    }
-    const row = this.rows()[i];
-    const v = row ? chartValue(row, s.key) : null;
-    // A log axis has no place for zero or less.
-    return v !== null && this.log() && s.axis === 'left' && v <= 0 ? null : v;
-  }
-
   /** Dots of the lines and areas, and point labels. */
   protected readonly points = new ChartPoints({
     dots: this.dots,
     pointLabels: this.pointLabels,
-    empty: () => this.empty(),
-    width: () => this.width(),
-    active: () => this.active(),
-    activeBand: () => this.activeBand(),
-    bands: () => this.bands(),
-    rowCount: () => this.rows().length,
-    targetRows: () => this.targetRows(),
-    series: () => this.resolvedSeries(),
+    empty: this.empty,
+    width: this.width,
+    active: this.active,
+    activeBand: this.activeBand,
+    bands: this.bands,
+    rowCount: () => this.rowSet.drawn().length,
+    targetRows: this.rowSet.target,
+    series: this.seriesSet.drawn,
     value: chartValue,
-    topValue: (i, si) => this.topValue(i, si),
-    scaleOf: (si) => this.scaleOf(si),
-    isExpanded: (si) => this.isExpanded(si),
-    shareText: (i, si) => this.shareText(i, si),
-    formatFor: (si) => this.formatFor(si),
+    topValue: this.valueAxes.topValue,
+    scaleOf: this.valueAxes.scaleOf,
+    isExpanded: this.seriesSet.isExpanded,
+    shareText: this.valueAxes.shareText,
+    formatFor: this.seriesSet.formatFor,
   });
-
-  /** Share of row `i` that series `si` has, as a percentage, from its stack span. */
-  private shareText(i: number, si: number): string {
-    const span = this.targetStacks()?.[i]?.[si];
-    return span ? this.percentFormat().format(Math.abs(span[1] - span[0])) : '';
-  }
 
   /** Id of the gradient a series' area uses with `fill="gradient"`. */
   protected gradientId(si: number): string {
@@ -1156,12 +671,12 @@ export class ElChart {
 
   protected readonly tooltipRows = computed<ElChartTooltipRow[]>(() => {
     const i = this.active();
-    if (i === null || !this.targetRows()[i]) {
+    if (i === null || !this.rowSet.target()[i]) {
       return [];
     }
     return this.rowValues(i, true).map((value, si) => ({
-      label: this.seriesName(si),
-      color: this.resolvedSeries()[si].color,
+      label: this.seriesSet.name(si),
+      color: this.seriesSet.drawn()[si].color,
       value,
     }));
   });
@@ -1174,24 +689,24 @@ export class ElChart {
 
   protected readonly tableColumns = computed(() => [
     this.xLabel() || this.xKey(),
-    ...this.resolvedSeries().map((_, si) => this.seriesName(si)),
+    ...this.seriesSet.drawn().map((_, si) => this.seriesSet.name(si)),
   ]);
 
   protected readonly tableRows = computed(() =>
-    this.targetRows().map((_, i) => [this.categories()[i], ...this.rowValues(i)]),
+    this.rowSet.target().map((_, i) => [this.categories()[i], ...this.rowValues(i)]),
   );
 
   /** Each series' value at row `i`, formatted. With `withShare` and 100 % stacks, the share follows in brackets. */
   private rowValues(i: number, withShare = false): string[] {
-    const row = this.targetRows()[i];
-    return this.resolvedSeries().map((s, si) => {
+    const row = this.rowSet.target()[i];
+    return this.seriesSet.drawn().map((s, si) => {
       const v = chartValue(row, s.key);
       if (v === null) {
         return 'No value';
       }
-      const format = this.formatFor(si);
-      return withShare && this.isExpanded(si)
-        ? `${format(v)} (${this.shareText(i, si)})`
+      const format = this.seriesSet.formatFor(si);
+      return withShare && this.seriesSet.isExpanded(si)
+        ? `${format(v)} (${this.valueAxes.shareText(i, si)})`
         : format(v);
     });
   }
@@ -1214,7 +729,7 @@ export class ElChart {
       const outside = (event: PointerEvent) => {
         if (!this.focused && !this.host.nativeElement.contains(event.target as Node)) {
           this.active.set(null);
-          this.hoveredSeries.set(null);
+          this.seriesSet.hovered.set(null);
         }
       };
       doc.addEventListener('pointerdown', outside);
@@ -1280,7 +795,7 @@ export class ElChart {
     view: () => this.view(),
     zoomed: () => this.zoomed(),
     range: this.range,
-    allTimes: () => this.allTimes(),
+    allTimes: this.rowSet.allTimes,
     active: this.active,
     categories: () => this.categories(),
     isRtl: (element) => this.isRtl(element),
@@ -1307,7 +822,7 @@ export class ElChart {
     const plot = event.currentTarget as HTMLElement;
     const rect = plot.getBoundingClientRect();
     if (this.horizontal()) {
-      const index = bandIndexAt(event.clientY - rect.top, this.rows().length, [0, rect.height]);
+      const index = bandIndexAt(event.clientY - rect.top, this.rowSet.drawn().length, [0, rect.height]);
       this.active.set(index < 0 ? null : index);
       return;
     }
@@ -1315,14 +830,14 @@ export class ElChart {
     if (this.isRtl(plot)) {
       position = rect.width - position;
     }
-    const index = this.isTime()
-      ? nearestIndex(this.centres(), (position / rect.width) * this.width())
-      : bandIndexAt(position, this.rows().length, [0, rect.width]);
+    const index = this.rowSet.isTime()
+      ? nearestIndex(this.rowSet.centres(), (position / rect.width) * this.width())
+      : bandIndexAt(position, this.rowSet.drawn().length, [0, rect.width]);
     this.active.set(index < 0 ? null : index);
   }
 
   protected onPointerLeave(event: PointerEvent): void {
-    this.hoveredSeries.set(null);
+    this.seriesSet.hovered.set(null);
     // After a tap the tooltip stays until a tap elsewhere.
     if (!this.focused && event.pointerType !== 'touch') {
       this.active.set(null);
@@ -1353,8 +868,8 @@ export class ElChart {
 
   /** First drawn series with a value in row `i`, or 0. */
   private firstSeriesAt(i: number): number {
-    const row = this.rows()[i];
-    const found = this.resolvedSeries().findIndex(
+    const row = this.rowSet.drawn()[i];
+    const found = this.seriesSet.drawn().findIndex(
       (s) => row && chartValue(row, s.key) !== null,
     );
     return Math.max(0, found);
@@ -1362,8 +877,8 @@ export class ElChart {
 
   /** Emits `pointClick` for point `i` of series `si`, and `drillDown` too when `drill` is set on a drillable chart. */
   private emitPoint(i: number, si: number, drill = false): void {
-    const row = this.targetRows()[i];
-    const s = this.resolvedSeries()[si];
+    const row = this.rowSet.target()[i];
+    const s = this.seriesSet.drawn()[si];
     if (!row || !s) {
       return;
     }
@@ -1382,23 +897,12 @@ export class ElChart {
   /** Crosshair and zoomed range shared with the charts of `syncId`. */
   private readonly syncLink = new ChartSyncLink({
     syncId: this.syncId,
-    rows: () => this.rows(),
+    rows: this.rowSet.drawn,
     xKey: this.xKey,
-    isTime: () => this.isTime(),
+    isTime: this.rowSet.isTime,
     active: this.active,
     range: this.range,
   });
-
-  /** Index on screen of the row whose x value is `at`, or -1. */
-  private rowIndexAt(at: unknown): number {
-    const key = this.xKey();
-    if (this.isTime()) {
-      const t = toTime(at);
-      return this.rows().findIndex((row) => toTime(row[key]) === t);
-    }
-    const text = String(at ?? '');
-    return this.rows().findIndex((row) => String(row[key] ?? '') === text);
-  }
 
   /** Notes pinned to points. */
   protected readonly notes = new ChartNotes({
@@ -1406,12 +910,12 @@ export class ElChart {
     horizontal: () => this.horizontal(),
     width: () => this.width(),
     height: () => this.height(),
-    series: () => this.resolvedSeries(),
+    series: this.seriesSet.drawn,
     bands: () => this.bands(),
-    categoryPosition: (value) => this.categoryPosition(value),
-    rowIndexAt: (at) => this.rowIndexAt(at),
-    topValue: (i, si) => this.topValue(i, si),
-    scaleOf: (si) => this.scaleOf(si),
+    categoryPosition: this.rowSet.position,
+    rowIndexAt: this.rowSet.indexAt,
+    topValue: this.valueAxes.topValue,
+    scaleOf: this.valueAxes.scaleOf,
     barSlot: (band, si) => this.drawn.barSlot(band, si),
     valueText: (value, axis) => this.referenceValueText(value, axis),
     host: () => this.host.nativeElement,
@@ -1434,14 +938,14 @@ export class ElChart {
   protected readonly buttons = new ChartLabelButtons({
     axisLabelButtons: this.axisLabelButtons,
     horizontal: () => this.horizontal(),
-    isTime: () => this.isTime(),
+    isTime: this.rowSet.isTime,
     xLabel: this.xLabel,
     xKey: this.xKey,
     axisLabels: () => (this.horizontal() ? this.axes.categoryLabels() : this.axes.xLabels()),
-    rows: () => this.rows(),
-    targetRows: () => this.targetRows(),
+    rows: this.rowSet.drawn,
+    targetRows: this.rowSet.target,
     offset: () => this.view()[0],
-    series: () => this.resolvedSeries(),
+    series: this.seriesSet.drawn,
     categories: () => this.categories(),
     value: chartValue,
     isRtl: (element) => this.isRtl(element),
@@ -1460,7 +964,7 @@ export class ElChart {
       return;
     }
     plot.focus();
-    const count = this.rows().length;
+    const count = this.rowSet.drawn().length;
     if (!count) {
       return;
     }
@@ -1478,30 +982,30 @@ export class ElChart {
     selectable: this.selectable,
     selected: this.selected,
     data: this.data,
-    targetRows: () => this.targetRows(),
-    rowCount: () => this.rows().length,
+    targetRows: this.rowSet.target,
+    rowCount: () => this.rowSet.drawn().length,
     offset: () => this.view()[0],
     xKey: this.xKey,
-    series: () => this.resolvedSeries(),
+    series: this.seriesSet.drawn,
     bands: () => this.bands(),
     categories: () => this.categories(),
-    seriesName: (si) => this.seriesName(si),
+    seriesName: this.seriesSet.name,
     value: chartValue,
-    scaleOf: (si) => this.scaleOf(si),
-    topValue: (i, si) => this.topValue(i, si),
+    scaleOf: this.valueAxes.scaleOf,
+    topValue: this.valueAxes.topValue,
     emit: (event) => this.selectionChange.emit(event),
     announce: (text) => this.announcement.set(text),
   });
 
   /** The plot's keys. */
   protected readonly keys = new ChartKeys({
-    rowCount: () => this.rows().length,
-    seriesCount: () => this.resolvedSeries().length,
+    rowCount: () => this.rowSet.drawn().length,
+    seriesCount: () => this.seriesSet.drawn().length,
     horizontal: () => this.horizontal(),
     zoom: this.zoom,
     selectable: this.selectable,
     active: this.active,
-    activeSeries: this.activeSeries,
+    activeSeries: this.seriesSet.active,
     zoomer: this.zoomer,
     selection: this.selection,
     isRtl: (element) => this.isRtl(element),
@@ -1522,18 +1026,18 @@ export class ElChart {
     }
     const target = (event.target as Element | null)?.closest?.('[data-series]');
     const key = target?.getAttribute('data-series');
-    let si = key ? this.resolvedSeries().findIndex((s) => s.key === key) : -1;
+    let si = key ? this.seriesSet.drawn().findIndex((s) => s.key === key) : -1;
     if (si < 0) {
       const plot = event.currentTarget as HTMLElement;
       const rect = plot.getBoundingClientRect();
       const y = ((event.clientY - rect.top) / rect.height) * this.height();
       let best = Infinity;
-      this.resolvedSeries().forEach((_, index) => {
-        const v = this.topValue(i, index);
+      this.seriesSet.drawn().forEach((_, index) => {
+        const v = this.valueAxes.topValue(i, index);
         if (v === null) {
           return;
         }
-        const distance = Math.abs(this.scaleOf(index)(v) - y);
+        const distance = Math.abs(this.valueAxes.scaleOf(index)(v) - y);
         if (distance < best) {
           best = distance;
           si = index;
@@ -1555,13 +1059,13 @@ export class ElChart {
   }
 
   protected onSeriesHover(key: string | null): void {
-    this.hoveredSeries.set(key);
+    this.seriesSet.hovered.set(key);
   }
 
   private announce(i: number): void {
-    const at = this.activeSeries();
+    const at = this.seriesSet.active();
     const values = this.rowValues(i, true)
-      .map((value, si) => `${this.seriesName(si)} ${value}`)
+      .map((value, si) => `${this.seriesSet.name(si)} ${value}`)
       .filter((_, si) => at === null || si === at)
       .join(', ');
     this.announcement.set(

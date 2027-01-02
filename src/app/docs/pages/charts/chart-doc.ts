@@ -1074,12 +1074,15 @@ ui/charts/chart/chart-points.ts
 ui/charts/chart/chart-reference-handles.ts
 ui/charts/chart/chart-reference-labels.ts
 ui/charts/chart/chart-references.ts
+ui/charts/chart/chart-rows.ts
 ui/charts/chart/chart-selection.ts
+ui/charts/chart/chart-series.ts
 ui/charts/chart/chart-series-legend.ts
 ui/charts/chart/chart-sync-link.ts
 ui/charts/chart/chart-tooltip-place.ts
 ui/charts/chart/chart-update.ts
 ui/charts/chart/chart-value-labels.ts
+ui/charts/chart/chart-values.ts
 ui/charts/chart/chart-zoom.ts
 ui/charts/chart/chart-motion.scss
 ui/charts/chart/chart-legend-layout.scss
