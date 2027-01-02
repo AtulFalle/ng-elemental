@@ -415,6 +415,36 @@
             "output": "registry/rich-text"
           },
           {
+            "glob": "rich-text-tools.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-history.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-view.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-link.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-state.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-commands.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
             "glob": "reasoning.{ts,html,scss}",
             "input": "packages/ui/src/lib/reasoning",
             "output": "registry/reasoning"
@@ -540,7 +570,17 @@
             "output": "registry/charts/chart"
           },
           {
+            "glob": "chart-rows.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
             "glob": "chart-selection.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-series.ts",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
           },
@@ -566,6 +606,11 @@
           },
           {
             "glob": "chart-value-labels.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-values.ts",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
           },
@@ -806,6 +851,26 @@
           },
           {
             "glob": "cascader-utils.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-columns.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-selection.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-roving.ts",
+            "input": "packages/ui/src/lib/cascader",
+            "output": "registry/cascader"
+          },
+          {
+            "glob": "cascader-panel.{ts,scss}",
             "input": "packages/ui/src/lib/cascader",
             "output": "registry/cascader"
           },

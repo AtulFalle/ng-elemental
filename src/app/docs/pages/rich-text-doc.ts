@@ -97,7 +97,13 @@ ui/rich-text/rich-text-edit.ts
 ui/rich-text/rich-text-output.ts
 ui/rich-text/rich-text-input.ts
 ui/rich-text/rich-text-html.ts
-ui/rich-text/rich-text-dom.ts`;
+ui/rich-text/rich-text-dom.ts
+ui/rich-text/rich-text-tools.ts
+ui/rich-text/rich-text-history.ts
+ui/rich-text/rich-text-view.ts
+ui/rich-text/rich-text-link.ts
+ui/rich-text/rich-text-state.ts
+ui/rich-text/rich-text-commands.ts`;
   protected readonly importSnippet = `import { ElRichText } from './ui/rich-text/rich-text';`;
 
   protected readonly usageCode = `<el-rich-text [(value)]="html" ariaLabel="Description" />`;

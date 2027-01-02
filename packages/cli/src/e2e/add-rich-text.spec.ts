@@ -13,17 +13,43 @@ describe('add rich-text e2e', () => {
       );
       expect(ts).toContain("selector: 'el-rich-text'");
       expect(ts).toContain('export class ElRichText');
-      expect(ts).toContain("from '../markdown/markdown-parse'");
 
       const output = await readFile(
         componentUiPath(tmp, 'rich-text', 'rich-text-output.ts'),
         'utf8',
       );
       expect(output).toContain('export function docToHtml');
-      for (const piece of ['model', 'edit', 'input', 'html', 'dom']) {
-        expect(existsSync(componentUiPath(tmp, 'rich-text', `rich-text-${piece}.ts`))).toBe(true);
+      const pieces = [
+        'model',
+        'edit',
+        'input',
+        'html',
+        'dom',
+        'tools',
+        'history',
+        'view',
+        'link',
+        'state',
+        'commands',
+      ];
+      const sources = [ts, output];
+      for (const piece of pieces) {
+        const path = componentUiPath(tmp, 'rich-text', `rich-text-${piece}.ts`);
+        expect(existsSync(path)).toBe(true);
+        sources.push(await readFile(path, 'utf8'));
+      }
+      // Every piece is imported by another installed file, so none is left behind.
+      for (const piece of pieces) {
+        expect(
+          sources.some((source) =>
+            source.includes(`from './rich-text-${piece}'`),
+          ),
+        ).toBe(true);
+      }
+      for (const piece of ['state', 'commands', 'view', 'link', 'tools']) {
         expect(ts).toContain(`from './rich-text-${piece}'`);
       }
+      expect(sources.join('\n')).toContain("from '../markdown/markdown-parse'");
 
       const html = await readFile(
         componentUiPath(tmp, 'rich-text', 'rich-text.html'),
@@ -39,6 +65,11 @@ describe('add rich-text e2e', () => {
         existsSync(componentUiPath(tmp, 'markdown', 'markdown-parse.ts')),
       ).toBe(true);
       expect(existsSync(componentUiPath(tmp, 'icon', 'icon.ts'))).toBe(true);
+      expect(
+        existsSync(
+          componentUiPath(tmp, 'rich-text', 'rich-text.story-shared.ts'),
+        ),
+      ).toBe(false);
       expect(
         existsSync(componentUiPath(tmp, 'rich-text', 'rich-text.stories.ts')),
       ).toBe(false);
