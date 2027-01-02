@@ -1,0 +1,154 @@
+<div class="el-scheduler__toolbar">
+  <div class="el-scheduler__nav">
+    <button
+      type="button"
+      class="el-scheduler__button el-scheduler__button--icon"
+      [attr.aria-label]="view() === 'day' ? 'Previous day' : 'Previous week'"
+      (click)="go(-1)"
+    >
+      <el-icon class="el-scheduler__nav-icon" [icon]="previousIcon" size="sm" />
+    </button>
+    <button type="button" class="el-scheduler__button" (click)="go(0)">
+      Today
+    </button>
+    <button
+      type="button"
+      class="el-scheduler__button el-scheduler__button--icon"
+      [attr.aria-label]="view() === 'day' ? 'Next day' : 'Next week'"
+      (click)="go(1)"
+    >
+      <el-icon class="el-scheduler__nav-icon" [icon]="nextIcon" size="sm" />
+    </button>
+  </div>
+  <span class="el-scheduler__title" aria-live="polite">{{ title() }}</span>
+  <div class="el-scheduler__views" role="group" aria-label="View">
+    <button
+      type="button"
+      class="el-scheduler__button"
+      [attr.aria-pressed]="view() === 'day'"
+      (click)="view.set('day')"
+    >
+      Day
+    </button>
+    <button
+      type="button"
+      class="el-scheduler__button"
+      [attr.aria-pressed]="view() === 'week'"
+      (click)="view.set('week')"
+    >
+      Week
+    </button>
+  </div>
+</div>
+<div
+  #scroller
+  class="el-scheduler__scroller"
+  role="group"
+  [attr.aria-label]="ariaLabel() + ', ' + title()"
+  [style.--el-scheduler-days]="columns().length"
+  [style.--el-scheduler-hours]="hours().length"
+>
+  <div class="el-scheduler__head" aria-hidden="true">
+    <span class="el-scheduler__corner"></span>
+    @for (column of columns(); track column.iso) {
+    <span class="el-scheduler__day-head">
+      <span class="el-scheduler__weekday">{{ column.weekday }}</span>
+      <span
+        class="el-scheduler__date"
+        [class.el-scheduler__date--today]="column.today"
+        >{{ column.number }}</span
+      >
+    </span>
+    }
+  </div>
+  <div class="el-scheduler__body">
+    <div class="el-scheduler__times" aria-hidden="true">
+      @for (hour of hours(); track hour.top) {
+      <span class="el-scheduler__time" [style.top.%]="hour.top"
+        >{{ hour.label }}</span
+      >
+      }
+    </div>
+    <div
+      #days
+      class="el-scheduler__days"
+      (pointerdown)="drag.onPointerDown($event)"
+      (pointermove)="drag.onPointerMove($event)"
+      (pointerup)="drag.onPointerUp($event)"
+      (pointercancel)="drag.onPointerCancel()"
+    >
+      @for (column of columns(); track column.iso) {
+      <div
+        class="el-scheduler__day"
+        role="group"
+        [class.el-scheduler__day--today]="column.today"
+        [attr.aria-label]="column.label"
+        [attr.data-el-scheduler-day]="column.index"
+      >
+        @if (column.now !== null && column.now >= 0 && column.now <= 100) {
+        <span
+          class="el-scheduler__now"
+          aria-hidden="true"
+          [style.top.%]="column.now"
+        ></span>
+        } @for (segment of column.segments; track segment.event.id) {
+        <button
+          type="button"
+          class="el-scheduler__event"
+          [class]="'el-scheduler__event--' + (segment.event.color ?? 'primary')"
+          [class.el-scheduler__event--selected]="selected() === segment.event.id"
+          [class.el-scheduler__event--moving]="preview()?.id === segment.event.id"
+          [class.el-scheduler__event--locked]="!editable() || segment.event.editable === false"
+          [style.top.%]="segment.top"
+          [style.height.%]="segment.height"
+          [style.inset-inline-start.%]="segment.left"
+          [style.width.%]="segment.width"
+          [attr.data-el-scheduler-event]="segment.event.id"
+          [attr.aria-label]="describe(segment.event.title, segment.start, segment.end)"
+          [attr.aria-describedby]="editable() && segment.event.editable !== false ? hintId : null"
+          (click)="onEventClick(segment.event)"
+          (keydown)="keys.onKeydown($event, segment.event)"
+          (focusout)="keys.onFocusOut($event, segment.event)"
+        >
+          @if (eventDef(); as def) {
+          <ng-container
+            [ngTemplateOutlet]="def.template"
+            [ngTemplateOutletContext]="{ $implicit: segment.event, time: times(segment.start, segment.end) }"
+          />
+          } @else {
+          <span class="el-scheduler__event-title"
+            >{{ segment.event.title }}</span
+          >
+          <span class="el-scheduler__event-time"
+            >{{ times(segment.start, segment.end) }}</span
+          >
+          } @if (segment.last && editable() && segment.event.editable !== false)
+          {
+          <span
+            class="el-scheduler__resize"
+            data-el-scheduler-resize
+            aria-hidden="true"
+          ></span>
+          }
+        </button>
+        } @if (column.draft; as draft) {
+        <span
+          class="el-scheduler__draft"
+          aria-hidden="true"
+          [style.top.%]="draft.top"
+          [style.height.%]="draft.height"
+          >{{ draft.time }}</span
+        >
+        }
+      </div>
+      }
+    </div>
+  </div>
+</div>
+<span class="el-scheduler__sr-only" [id]="hintId"
+  >Enter picks the event up to move it with the arrow keys. Space opens
+  it.</span
+>
+<span class="el-scheduler__sr-only" aria-live="assertive"
+  >{{ announcement() }}</span
+>

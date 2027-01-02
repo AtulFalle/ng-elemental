@@ -1,0 +1,252 @@
+<article class="docs-page">
+  <header class="docs-page__header">
+    <div class="docs-page__header-row">
+      <h1>Scheduler</h1>
+      <div class="docs-page__header-actions">
+        <app-docs-pager [compact]="true" />
+      </div>
+    </div>
+    <p class="docs-lead">
+      Day and week views of timed events for booking screens, rotas and diaries.
+      Events can be dragged to a new time, resized from their bottom edge, or
+      drawn on empty space, and moved with the keyboard. To pick dates, use
+      <a routerLink="/docs/components/calendar">Calendar</a>.
+    </p>
+  </header>
+
+  <app-docs-example [code]="heroCode">
+    <div class="docs-stack">
+      <!-- The demo week and the time line follow today's date, which differs between the build and the visit. -->
+      <el-scheduler
+        ngSkipHydration
+        locale="en-GB"
+        [events]="events()"
+        style="--el-scheduler-height: 28rem"
+        (eventChange)="move($event)"
+        (eventCreate)="create($event)"
+        (eventClick)="open($event)"
+      />
+      <p class="docs-page__section-lead" aria-live="polite">{{ status() }}</p>
+    </div>
+  </app-docs-example>
+
+  <section>
+    <h2 id="installation">Installation</h2>
+    <el-tabs
+      [value]="installTab()"
+      (valueChange)="installTab.set($event)"
+      ariaLabel="Installation method"
+    >
+      <el-tab value="cli" label="Command">
+        <ng-template elTabContent>
+          <app-docs-snippet [code]="addCode" />
+          <p>
+            It uses the date helpers from <code>calendar</code> and
+            <code>icon</code> for the arrows; the CLI adds both.
+          </p>
+        </ng-template>
+      </el-tab>
+      <el-tab value="manual" label="Manual">
+        <ng-template elTabContent>
+          <ol class="docs-page__steps">
+            <li>
+              <p>Add the components it uses.</p>
+              <app-docs-snippet [code]="manualDepsCode" />
+            </li>
+            <li>
+              <p>Copy these files into your project.</p>
+              <app-code-block [code]="manualFilesCode" language="text" />
+            </li>
+            <li>
+              <p>Point the import at where you put them.</p>
+              <app-docs-snippet [code]="importSnippet" />
+            </li>
+          </ol>
+        </ng-template>
+      </el-tab>
+    </el-tabs>
+  </section>
+
+  <section>
+    <h2 id="usage">Usage</h2>
+    <p class="docs-page__section-lead">
+      Pass <code>events</code> and handle <code>eventChange</code>. The
+      scheduler does not change your list, so a server that refuses a slot
+      leaves the event where it was.
+    </p>
+    <app-docs-snippet [code]="importSnippet" />
+    <app-docs-snippet [code]="usageSnippet" />
+  </section>
+
+  <section>
+    <h2 id="day-view">Day view and working hours</h2>
+    <p class="docs-page__section-lead">
+      <code>view="day"</code> shows one column. <code>startHour</code> and
+      <code>endHour</code> limit the grid, and <code>step</code> sets the snap:
+      here 30 minutes.
+    </p>
+    <app-docs-example [code]="dayCode">
+      <el-scheduler
+        ngSkipHydration
+        locale="en-GB"
+        view="day"
+        [date]="busyDay"
+        [scrollToHour]="12"
+        [startHour]="8"
+        [endHour]="18"
+        [step]="30"
+        [events]="events()"
+        style="--el-scheduler-height: 24rem"
+        (eventChange)="move($event)"
+        (eventCreate)="create($event)"
+      />
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="event-content">Event content</h2>
+    <p class="docs-page__section-lead">
+      An <code>elSchedulerEvent</code> template replaces what each event shows,
+      here with the studio it is booked in. It gets the event and its times;
+      the accessible name stays the title, times and day.
+    </p>
+    <app-docs-example [code]="templateCode">
+      <el-scheduler
+        ngSkipHydration
+        locale="en-GB"
+        view="day"
+        [date]="busyDay"
+        [scrollToHour]="12"
+        [creatable]="false"
+        [events]="events()"
+        style="--el-scheduler-height: 24rem"
+        (eventChange)="move($event)"
+      >
+        <ng-template elSchedulerEvent let-event let-time="time">
+          <strong>{{ event.title }}</strong>
+          <span>{{ time }} · Studio {{ event.color === 'secondary' ? 'B' : 'A' }}</span>
+        </ng-template>
+      </el-scheduler>
+    </app-docs-example>
+  </section>
+
+  <section>
+    <h2 id="locale">Locale and read only</h2>
+    <p class="docs-page__section-lead">
+      <code>locale="en-US"</code> starts the week on Sunday and uses a 12-hour
+      clock. <code>[editable]="false"</code> turns off moving, resizing and
+      drawing.
+    </p>
+    <app-docs-example [code]="localeCode">
+      <el-scheduler
+        ngSkipHydration
+        locale="en-US"
+        [editable]="false"
+        [events]="events()"
+        style="--el-scheduler-height: 24rem"
+      />
+    </app-docs-example>
+    <p class="docs-page__not-supported">
+      Not supported yet: a month view, resource columns, all-day events,
+      drawing a new event with the keyboard or on touch, and recurrence rules
+      (pass each occurrence as its own event).
+    </p>
+  </section>
+
+  <section>
+    <h2 id="api">API</h2>
+    <h3>el-scheduler inputs</h3>
+    <app-props-table [props]="inputs" />
+    <h3>Outputs</h3>
+    <app-props-table [props]="outputs" />
+    <h3>ElSchedulerEvent</h3>
+    <app-props-table [props]="eventFields" />
+    <h3>Event template</h3>
+    <p>
+      <code>let-event</code> is the event and <code>time</code> its times as
+      text. It sits inside the event's button: keep it short and not
+      interactive.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="accessibility">Accessibility</h2>
+    <ul>
+      <li>
+        Each event is a button named by its title, times and day, such as
+        "Design crit, 10:00 to 11:00, Monday 11 January". Events are in time
+        order within each day, and each day is a group named by its date.
+      </li>
+      <li>
+        Moves are announced in a live region: picked up, every step, dropped or
+        cancelled.
+      </li>
+      <li>
+        On touch, a swipe over an event scrolls the grid. Tap an event to
+        select it, then drag it.
+      </li>
+      <li>
+        In right to left pages the days run from the right, and the left and
+        right arrow keys follow the reading direction.
+      </li>
+    </ul>
+    <table class="docs-page__keys">
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Enter</kbd></td>
+          <td>Picks the event up; a second Enter drops it where it is.</td>
+        </tr>
+        <tr>
+          <td><kbd>↑</kbd> / <kbd>↓</kbd></td>
+          <td>While picked up: earlier or later by <code>step</code> minutes.</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd> / <kbd>→</kbd></td>
+          <td>
+            While picked up: the day before or after. Past the edge of the view,
+            the scheduler shows the next day or week.
+          </td>
+        </tr>
+        <tr>
+          <td><kbd>Shift</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd></td>
+          <td>While picked up: shorter or longer by <code>step</code> minutes.</td>
+        </tr>
+        <tr>
+          <td><kbd>Escape</kbd></td>
+          <td>Puts the event back where it was.</td>
+        </tr>
+        <tr>
+          <td><kbd>Space</kbd></td>
+          <td>Opens the event (<code>eventClick</code>).</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 id="tokens">Tokens</h2>
+    <ul>
+      <li>
+        Events: <code>--el-color-&lt;role&gt;-container</code>,
+        <code>--el-color-on-&lt;role&gt;-container</code> and the role colour
+        for the edge
+      </li>
+      <li>
+        Grid: <code>--el-color-surface</code>,
+        <code>--el-color-surface-container-low</code> for today,
+        <code>--el-color-outline-variant</code> for the lines
+      </li>
+      <li>Current time: <code>--el-color-error</code></li>
+      <li>
+        Sizes, set on the element: <code>--el-scheduler-height</code> (36rem),
+        <code>--el-scheduler-hour-height</code> (3rem)
+      </li>
+    </ul>
+  </section>
+</article>
