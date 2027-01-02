@@ -465,6 +465,80 @@ describe('timeTicks', () => {
       });
     });
 
+    it('uses a later repeated hour when the earlier one is outside the domain', () => {
+      inTimeZone('America/New_York', () => {
+        const start = Date.parse('2026-11-01T01:30:00-04:00');
+        const end = Date.parse('2026-11-01T04:00:00-05:00');
+        const result = timeTicks(start, end, 4);
+        expect(result.unit).toBe('hour');
+        expect(result.ticks).toEqual([
+          Date.parse('2026-11-01T01:00:00-05:00'),
+          Date.parse('2026-11-01T02:00:00-05:00'),
+          Date.parse('2026-11-01T03:00:00-05:00'),
+          end,
+        ]);
+      });
+    });
+
+    it('looks back far enough across a two-hour rollback', () => {
+      inTimeZone('Antarctica/Troll', () => {
+        const start = Date.parse('2026-10-25T02:30:00+02:00');
+        const end = Date.parse('2026-10-25T04:00:00+00:00');
+        const result = timeTicks(start, end, 4);
+        expect(result.unit).toBe('hour');
+        expect(result.ticks).toEqual([
+          Date.parse('2026-10-25T01:00:00+00:00'),
+          Date.parse('2026-10-25T02:00:00+00:00'),
+          Date.parse('2026-10-25T03:00:00+00:00'),
+          end,
+        ]);
+      });
+    });
+
+    it('orders earlier and later occurrences by actual time through a rollback', () => {
+      inTimeZone('Antarctica/Troll', () => {
+        const start = Date.parse('2026-10-25T02:00:00+02:00');
+        const end = Date.parse('2026-10-25T04:00:00+00:00');
+        const result = timeTicks(start, end, 4);
+        expect(result.unit).toBe('hour');
+        expect(result.ticks).toEqual([
+          start,
+          Date.parse('2026-10-25T01:00:00+00:00'),
+          Date.parse('2026-10-25T03:00:00+00:00'),
+          end,
+        ]);
+      });
+    });
+
+    it('recovers a later occurrence when the domain starts within the rolled-back interval', () => {
+      inTimeZone('Antarctica/Troll', () => {
+        const start = Date.parse('2026-10-25T01:15:00+00:00');
+        const end = Date.parse('2026-10-25T04:00:00+00:00');
+        const result = timeTicks(start, end, 3);
+        expect(result.unit).toBe('hour');
+        expect(result.ticks).toEqual([
+          Date.parse('2026-10-25T02:00:00+00:00'),
+          Date.parse('2026-10-25T03:00:00+00:00'),
+          end,
+        ]);
+      });
+    });
+
+    it('keeps the in-range occurrence in a fractional-offset timezone', () => {
+      inTimeZone('Pacific/Chatham', () => {
+        const start = Date.parse('2026-04-05T03:30:00+13:45');
+        const end = Date.parse('2026-04-05T06:00:00+12:45');
+        const result = timeTicks(start, end, 4);
+        expect(result.unit).toBe('hour');
+        expect(result.ticks).toEqual([
+          Date.parse('2026-04-05T03:00:00+12:45'),
+          Date.parse('2026-04-05T04:00:00+12:45'),
+          Date.parse('2026-04-05T05:00:00+12:45'),
+          end,
+        ]);
+      });
+    });
+
     it('stays on whole hours through a half-hour clock change', () => {
       inTimeZone('Australia/Lord_Howe', () => {
         const { ticks, unit } = timeTicks(

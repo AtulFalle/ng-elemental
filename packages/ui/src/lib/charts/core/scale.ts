@@ -598,6 +598,30 @@ const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
+/** Backward offset change over the next day, or zero when there is none. */
+function rollbackMinutes(date: Date): number {
+  const next = new Date(date.getTime() + DAY);
+  return Math.max(0, next.getTimezoneOffset() - date.getTimezoneOffset()) || 0;
+}
+
+/** Return the later occurrence only if it represents the same local hour. */
+function laterHourOccurrence(date: Date): number {
+  const time = date.getTime();
+  const rollback = rollbackMinutes(date);
+  if (!rollback) {
+    return time;
+  }
+  const later = new Date(time + rollback * MINUTE);
+  return later.getFullYear() === date.getFullYear() &&
+    later.getMonth() === date.getMonth() &&
+    later.getDate() === date.getDate() &&
+    later.getHours() === date.getHours() &&
+    later.getMinutes() === 0 &&
+    later.getSeconds() === 0
+    ? later.getTime()
+    : time;
+}
+
 const TIME_INTERVALS: readonly TimeInterval[] = [
   ...[1, 5, 15, 30].map((step) => ({ unit: 'second' as const, step, ms: step * SECOND })),
   ...[1, 5, 15, 30].map((step) => ({ unit: 'minute' as const, step, ms: step * MINUTE })),
@@ -693,30 +717,29 @@ function timeTicksAt(
   }
   if (unit === 'hour') {
     const startDate = new Date(lo);
-    const firstHour = Math.floor(startDate.getHours() / step) * step;
-    // An aligned domain start may be the second occurrence of a repeated
-    // hour. Keep it if the earlier occurrence is outside the domain.
-    if (
-      startDate.getHours() === firstHour &&
-      startDate.getMinutes() === 0 &&
-      startDate.getSeconds() === 0 &&
-      startDate.getMilliseconds() === 0
-    ) {
-      ticks.push(lo);
-    }
+    // If the clock will move back, an earlier local hour may still occur
+    // inside the domain. Look back by the size of that offset change.
+    const firstHour =
+      Math.floor(
+        (startDate.getHours() - rollbackMinutes(startDate) / 60) / step,
+      ) * step;
     for (let hour = firstHour; ; hour += step) {
       // Set each intended local hour independently. Advancing the previous
       // Date could carry a spring clock adjustment into every later tick.
       const date = new Date(lo);
       date.setHours(hour, 0, 0, 0);
-      const time = date.getTime();
+      let time = date.getTime();
       if (!Number.isFinite(time)) {
+        // An initial lookback can cross the lower limit of Date.
+        if (hour <= startDate.getHours()) {
+          continue;
+        }
         break;
       }
       // A nonexistent local hour is moved forward by setHours. Skip it
       // instead of drawing the adjusted time, which may not be a round hour.
       if (
-        date.getHours() !== hour % 24 ||
+        date.getHours() !== ((hour % 24) + 24) % 24 ||
         date.getMinutes() !== 0 ||
         date.getSeconds() !== 0
       ) {
@@ -725,13 +748,17 @@ function timeTicksAt(
       if (time > hi) {
         break;
       }
-      // setHours chooses the earlier of two repeated local hours. Keep only
-      // strictly increasing ticks (including across a skipped calendar day).
-      if (time >= lo && time > (ticks[ticks.length - 1] ?? -Infinity)) {
+      // setHours picks the earlier occurrence of a repeated hour. Only
+      // choose the later occurrence when the earlier one is outside the domain.
+      if (time < lo) {
+        time = laterHourOccurrence(date);
+      }
+      if (time >= lo && time <= hi) {
         ticks.push(time);
       }
     }
-    return { ticks, unit };
+    // A multi-hour rollback can reorder local labels in actual time.
+    return { ticks: [...new Set(ticks)].sort((a, b) => a - b), unit };
   }
   // Seconds and minutes: round to the local clock.
   const zone = new Date(lo).getTimezoneOffset() * MINUTE;
