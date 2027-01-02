@@ -105,7 +105,10 @@ mentioned = signal<string[]>([]);`;
   protected readonly manualFilesCode = `ui/mentions/mentions.ts
 ui/mentions/mentions.html
 ui/mentions/mentions.scss
-ui/mentions/mentions-utils.ts`;
+ui/mentions/mentions-utils.ts
+ui/mentions/mention-list.ts
+ui/mentions/mention-list.html
+ui/mentions/mention-list.scss`;
   protected readonly importSnippet = `import { ElMentions } from './ui/mentions/mentions';`;
 
   protected readonly usageCode = `<el-mentions [options]="people">

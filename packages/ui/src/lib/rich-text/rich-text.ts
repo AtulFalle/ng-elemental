@@ -10,13 +10,22 @@ import {
   Injector,
   input,
   model,
+  numberAttribute,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { ElIcon } from '../icon/icon';
+import { ElMentionList } from '../mentions/mention-list';
+import type {
+  ElMentionFormat,
+  ElMentionOption,
+  ElMentionPick,
+  ElMentionSearch,
+} from '../mentions/mentions';
 import { richTextCommands } from './rich-text-commands';
 import { richTextLink } from './rich-text-link';
+import { richTextMentions } from './rich-text-mentions';
 import { richTextState } from './rich-text-state';
 import {
   isToolPressed,
@@ -49,7 +58,7 @@ export { type ElRichTextCommand } from './rich-text-tools';
 
 @Component({
   selector: 'el-rich-text',
-  imports: [ElIcon],
+  imports: [ElIcon, ElMentionList],
   templateUrl: './rich-text.html',
   styleUrl: './rich-text.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -100,6 +109,30 @@ export class ElRichText {
   /** Fires when focus leaves the editor and its toolbar, so forms mark it touched. */
   readonly touch = output<void>();
 
+  /** People, tags or anything else to mention. Typing a trigger lists those whose label matches. */
+  readonly mentionOptions = input<readonly ElMentionOption[]>([]);
+  /** Called with the typed text instead of filtering `mentionOptions`; may return a promise. */
+  readonly mentionSearch = input<ElMentionSearch | null>(null);
+  /** Characters that open the mention list at the start of a word. */
+  readonly mentionTriggers = input<readonly string[]>(['@']);
+  /** The text of a picked mention. Defaults to the trigger and the label, `@Ada Lovelace`. */
+  readonly mentionFormat = input<ElMentionFormat>(
+    (option, trigger) => `${trigger}${option.label}`,
+  );
+  /** Most suggestions shown at once. */
+  readonly mentionLimit = input(8, { transform: numberAttribute });
+  /** Accessible name of the mention list. */
+  readonly mentionListLabel = input('Suggestions');
+  /** Shown when a trigger is typed and nothing matches. Empty hides the list instead. */
+  readonly mentionEmptyText = input('No matches');
+  /**
+   * Ids of the mentions in the document, in order, each once. It follows the document:
+   * read it with `[(mentions)]` or `(mentionsChange)`; writing it changes nothing.
+   */
+  readonly mentions = model<string[]>([]);
+  /** Fires each time a mention is picked from the list. */
+  readonly mentionPicked = output<ElMentionPick>();
+
   private readonly editorRef = viewChild<ElementRef<HTMLElement>>('editor');
   private readonly linkInputRef =
     viewChild<ElementRef<HTMLInputElement>>('linkInput');
@@ -108,6 +141,7 @@ export class ElRichText {
   protected readonly editorId = `el-rich-text-editor-${this.uid}`;
   protected readonly linkInputId = `el-rich-text-link-${this.uid}`;
   protected readonly linkErrorId = `el-rich-text-link-error-${this.uid}`;
+  protected readonly mentionListId = `el-rich-text-mentions-${this.uid}`;
 
   protected readonly tools = RICH_TEXT_TOOLS;
   protected readonly focusedTool = signal(0);
@@ -154,6 +188,19 @@ export class ElRichText {
   protected readonly onCompositionEnd = this.commands.onCompositionEnd;
   protected readonly onPaste = this.commands.onPaste;
   readonly onSelectionChange = this.commands.onSelectionChange;
+
+  protected readonly mention = richTextMentions(
+    this,
+    this.state,
+    this.commands.composing,
+    () => this.editorRef()?.nativeElement,
+  );
+  /** Id of the highlighted suggestion, for `aria-activedescendant`. */
+  protected readonly activeMention = computed(() =>
+    this.mention.open() && this.mention.results().length
+      ? `${this.mentionListId}-${this.mention.active()}`
+      : null,
+  );
 
   constructor() {
     afterNextRender(() => {
@@ -227,6 +274,10 @@ export class ElRichText {
   }
 
   protected onEditorKeydown(event: KeyboardEvent): void {
+    if (this.mention.keydown(event)) {
+      event.preventDefault();
+      return;
+    }
     if (event.altKey && event.key === 'F10') {
       event.preventDefault();
       this.focusTool();

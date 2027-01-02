@@ -155,6 +155,11 @@
             "output": "registry/mentions"
           },
           {
+            "glob": "mention-list.{ts,html,scss}",
+            "input": "packages/ui/src/lib/mentions",
+            "output": "registry/mentions"
+          },
+          {
             "glob": "tag-input.{ts,html,scss}",
             "input": "packages/ui/src/lib/tag-input",
             "output": "registry/tag-input"
@@ -441,6 +446,16 @@
           },
           {
             "glob": "rich-text-commands.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-mention.ts",
+            "input": "packages/ui/src/lib/rich-text",
+            "output": "registry/rich-text"
+          },
+          {
+            "glob": "rich-text-mentions.ts",
             "input": "packages/ui/src/lib/rich-text",
             "output": "registry/rich-text"
           },

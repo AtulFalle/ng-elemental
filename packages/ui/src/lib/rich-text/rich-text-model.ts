@@ -3,18 +3,21 @@
  * a list of text runs with marks. Commands are plain functions that take a document and a
  * selection and return a new document, so undo keeps old documents as they are.
  *
- * HTML goes in and out through an allowlist: paragraphs, list items, bold, italic and
- * links with `http:`, `https:`, `mailto:` or relative URLs. Everything else (scripts,
- * styles, images, attributes) is dropped or kept as plain text.
+ * HTML goes in and out through an allowlist: paragraphs, list items, bold, italic,
+ * links with `http:`, `https:`, `mailto:` or relative URLs, and mention tokens
+ * (`<span data-mention="id">`). Everything else (scripts, styles, images, other
+ * attributes) is dropped or kept as plain text.
  *
  * The pieces: this file (types, positions, selections), `rich-text-edit.ts` (commands),
  * `rich-text-output.ts` (HTML and markdown out), `rich-text-input.ts` (markdown and DOM
- * nodes in), `rich-text-html.ts` (HTML in) and `rich-text-dom.ts` (the editor DOM).
+ * nodes in), `rich-text-html.ts` (HTML in), `rich-text-dom.ts` (the editor DOM) and
+ * `rich-text-mention.ts` (mention tokens).
  *
  * The component has its own pieces: `rich-text-state.ts` (document, selection, undo and
  * `value`), `rich-text-commands.ts` (toolbar commands and editing events),
  * `rich-text-view.ts` (the editable element), `rich-text-link.ts` (the link form),
- * `rich-text-history.ts` (undo steps) and `rich-text-tools.ts` (buttons and shortcuts).
+ * `rich-text-history.ts` (undo steps), `rich-text-tools.ts` (buttons and shortcuts) and
+ * `rich-text-mentions.ts` (the mention list).
  */
 
 export type ElRichTextBlockType = 'paragraph' | 'bullet' | 'ordered';
@@ -26,6 +29,8 @@ export interface ElRichTextRun {
   readonly italic: boolean;
   /** The link URL, or `null`. */
   readonly link: string | null;
+  /** Id of the mentioned option when the run is a mention: one token, typed over as a whole. */
+  readonly mention?: string;
 }
 
 export interface ElRichTextBlock {
@@ -82,7 +87,7 @@ export function normalizeRuns(runs: readonly ElRichTextRun[]): ElRichTextRun[] {
       continue;
     }
     const last = out[out.length - 1];
-    if (last && sameMarks(last, item)) {
+    if (last && sameMarks(last, item) && last.mention === item.mention) {
       out[out.length - 1] = { ...last, text: last.text + item.text };
     } else {
       out.push(item);

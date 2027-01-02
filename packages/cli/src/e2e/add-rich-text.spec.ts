@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { componentUiPath, withCliConsumer } from './helpers';
 
 describe('add rich-text e2e', () => {
-  it('installs @ng-elemental/cli from npm and adds ElRichText with markdown and icon', async () => {
+  it('installs @ng-elemental/cli from npm and adds ElRichText with markdown, icon and mentions', async () => {
     await withCliConsumer(async ({ tmp, runCli }) => {
       runCli('add', 'rich-text');
 
@@ -31,6 +31,8 @@ describe('add rich-text e2e', () => {
         'link',
         'state',
         'commands',
+        'mention',
+        'mentions',
       ];
       const sources = [ts, output];
       for (const piece of pieces) {
@@ -50,6 +52,10 @@ describe('add rich-text e2e', () => {
         expect(ts).toContain(`from './rich-text-${piece}'`);
       }
       expect(sources.join('\n')).toContain("from '../markdown/markdown-parse'");
+      // Mentions reuse the list and helpers of el-mentions, installed with it.
+      expect(ts).toContain("from '../mentions/mention-list'");
+      expect(existsSync(componentUiPath(tmp, 'mentions', 'mention-list.ts'))).toBe(true);
+      expect(existsSync(componentUiPath(tmp, 'mentions', 'mentions-utils.ts'))).toBe(true);
 
       const html = await readFile(
         componentUiPath(tmp, 'rich-text', 'rich-text.html'),

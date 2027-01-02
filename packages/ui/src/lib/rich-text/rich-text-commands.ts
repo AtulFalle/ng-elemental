@@ -1,4 +1,4 @@
-import type { Signal } from '@angular/core';
+import { signal, type Signal } from '@angular/core';
 import {
   clearMarks,
   insertFragment,
@@ -9,6 +9,7 @@ import {
 } from './rich-text-edit';
 import { htmlToDoc, textToDoc } from './rich-text-html';
 import type { RichTextLink } from './rich-text-link';
+import { mentionBeside } from './rich-text-mention';
 import { isCollapsed, isDocEmpty, PLAIN } from './rich-text-model';
 import type { RichTextState } from './rich-text-state';
 import type { ElRichTextCommand } from './rich-text-tools';
@@ -27,7 +28,7 @@ export function richTextCommands(
   link: RichTextLink,
 ) {
   /** True while an IME composes text; the DOM is read once it ends. */
-  let composing = false;
+  const composing = signal(false);
 
   /** Runs a toolbar command on the current selection, as the buttons and shortcuts do. */
   function run(command: ElRichTextCommand): void {
@@ -120,6 +121,24 @@ export function richTextCommands(
         state.checkpoint('typing');
         return;
       }
+      case 'deleteContentBackward':
+      case 'deleteContentForward': {
+        // A mention token goes as a whole, the same in every browser.
+        const token = isCollapsed(selection)
+          ? mentionBeside(
+              state.doc(),
+              selection.focus,
+              event.inputType === 'deleteContentBackward' ? 'backward' : 'forward',
+            )
+          : null;
+        if (token) {
+          event.preventDefault();
+          state.apply(insertFragment(state.doc(), token, []));
+          return;
+        }
+        state.checkpoint('typing');
+        return;
+      }
       default:
         if (event.inputType.startsWith('format')) {
           // Underline, colours and other browser formatting are not in the model.
@@ -161,17 +180,18 @@ export function richTextCommands(
     run,
     onBeforeInput,
     onPaste,
+    composing: composing.asReadonly(),
     onInput(): void {
-      if (!composing) {
+      if (!composing()) {
         sync();
       }
     },
     onCompositionStart(): void {
-      composing = true;
+      composing.set(true);
       state.checkpoint('other');
     },
     onCompositionEnd(): void {
-      composing = false;
+      composing.set(false);
       sync();
     },
     onSelectionChange(): void {

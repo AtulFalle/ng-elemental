@@ -79,6 +79,9 @@
     [attr.aria-disabled]="disabled() || null"
     [attr.aria-invalid]="showError() ? true : null"
     [attr.aria-required]="required() || null"
+    [attr.aria-autocomplete]="mention.enabled() ? 'list' : null"
+    [attr.aria-controls]="mention.enabled() ? mentionListId : null"
+    [attr.aria-activedescendant]="activeMention()"
     (beforeinput)="onBeforeInput($event)"
     (input)="onInput()"
     (keydown)="onEditorKeydown($event)"
@@ -86,5 +89,21 @@
     (drop)="$event.preventDefault()"
     (compositionstart)="onCompositionStart()"
     (compositionend)="onCompositionEnd()"
+    (focus)="mention.focused.set(true)"
+    (blur)="mention.focused.set(false)"
   ></div>
+  @if (mention.enabled()) {
+    <el-mention-list
+      [listId]="mentionListId"
+      [options]="mention.results()"
+      [active]="mention.active()"
+      [open]="mention.open()"
+      [label]="mentionListLabel()"
+      [emptyText]="mentionEmptyText()"
+      [top]="mention.position().top"
+      [left]="mention.position().left"
+      (picked)="mention.pick($event)"
+      (hovered)="mention.active.set($event)"
+    />
+  }
 </div>

@@ -101,6 +101,39 @@
   </section>
 
   <section>
+    <h2 id="mentions">Mentions</h2>
+    <p class="docs-page__section-lead">
+      Give the editor <code>mentionOptions</code> and typing <kbd>@</kbd> at the start of a word lists
+      the people whose name contains what follows. The pick goes in as one token: the caret steps
+      over it, and <kbd>Backspace</kbd> next to it removes it whole. <code>mentions</code> holds the
+      ids in the text, so you know whom to notify. The options and the list are the ones
+      <a routerLink="/docs/components/mentions">Mentions</a> uses for a plain textarea.
+    </p>
+    <app-docs-example [code]="mentionsCode">
+      <div class="docs-stack docs-rich-text-demo">
+        <el-label id="review-label-preview">Review comment</el-label>
+        <el-rich-text
+          [(value)]="review"
+          [(mentions)]="mentioned"
+          [mentionOptions]="team"
+          ariaLabelledby="review-label-preview"
+          placeholder="Type @ to mention someone"
+        />
+        <p class="docs-page__section-lead">Mentioned ids: {{ mentioned().join(', ') || 'none' }}</p>
+        <app-code-block [code]="review()" language="html" />
+      </div>
+    </app-docs-example>
+    <p>
+      In the value a mention is <code>&lt;span data-mention="id"&gt;@Grace Hopper&lt;/span&gt;</code>,
+      and in markdown <code>[@Grace Hopper](#mention:id)</code>, which other markdown viewers show as
+      the name. Both read back into tokens. The ids come from the value, so check them on the server
+      like any other input before you notify anyone. To look people up as the user types, pass
+      <code>mentionSearch</code>:
+    </p>
+    <app-code-block [code]="searchCode" language="typescript" />
+  </section>
+
+  <section>
     <h2 id="paste">Paste</h2>
     <p class="docs-page__section-lead">
       Pasting from a web page, a document or an email keeps paragraphs, lists, bold, italic and safe
@@ -161,7 +194,9 @@
     <h3>Outputs</h3>
     <p>
       <code>valueChange</code> is the change half of <code>[(value)]</code>. <code>touch</code> fires
-      when focus leaves the editor and its toolbar.
+      when focus leaves the editor and its toolbar. <code>mentionsChange</code> is the change half of
+      <code>[(mentions)]</code>, and <code>mentionPicked</code> fires with the option and trigger each
+      time a mention is picked from the list.
     </p>
     <h3>Methods</h3>
     <p>
@@ -201,7 +236,14 @@
         editor.
       </li>
       <li>
-        There is no animation. In right-to-left layouts the arrow keys in the toolbar swap.
+        With mentions on, the editor gets <code>aria-autocomplete="list"</code> and
+        <code>aria-controls</code> for the list, and <code>aria-activedescendant</code> names the
+        highlighted suggestion, so focus stays in the text. The list is a <code>listbox</code>, and a
+        status line reads out how many suggestions there are, or the empty text.
+      </li>
+      <li>
+        The only motion is the mention list fading in, which follows the motion tokens. In
+        right-to-left layouts the arrow keys in the toolbar swap.
       </li>
     </ul>
     <table class="docs-page__keys">
@@ -235,6 +277,10 @@
         <tr>
           <td><kbd>Enter</kbd></td>
           <td>New paragraph or list item. On an empty list item, ends the list.</td>
+        </tr>
+        <tr>
+          <td><kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Enter</kbd> or <kbd>Tab</kbd>, <kbd>Escape</kbd></td>
+          <td>In the mention list: previous or next suggestion, pick it, close the list.</td>
         </tr>
         <tr>
           <td><kbd>Alt</kbd>+<kbd>F10</kbd></td>

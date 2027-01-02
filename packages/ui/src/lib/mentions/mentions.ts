@@ -19,6 +19,7 @@ import {
   type ElMentionOption,
   type ElMentionQuery,
 } from './mentions-utils';
+import { ElMentionList } from './mention-list';
 
 export {
   filterMentionOptions,
@@ -76,6 +77,7 @@ const defaultFormat: ElMentionFormat = (option, trigger) =>
 
 @Component({
   selector: 'el-mentions',
+  imports: [ElMentionList],
   templateUrl: './mentions.html',
   styleUrl: './mentions.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -133,17 +135,6 @@ export class ElMentions {
       (this.results().length > 0 || this.emptyText() !== ''),
   );
 
-  protected readonly status = computed(() => {
-    if (!this.open()) {
-      return '';
-    }
-    const count = this.results().length;
-    if (count === 0) {
-      return this.emptyText();
-    }
-    return count === 1 ? '1 suggestion' : `${count} suggestions`;
-  });
-
   constructor() {
     afterNextRender(() => this.attach());
     this.destroyRef.onDestroy(() => this.detach());
@@ -151,10 +142,6 @@ export class ElMentions {
 
   protected optionId(index: number): string {
     return `${this.listId}-${index}`;
-  }
-
-  protected keepFocus(event: Event): void {
-    event.preventDefault();
   }
 
   protected pick(option: ElMentionOption): void {

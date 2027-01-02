@@ -104,8 +104,8 @@ export const COMPONENT_REGISTRY = [
   },
   {
     name: 'mentions',
-    assetGlobs: ['mentions.{ts,html,scss}', 'mentions-utils.ts'],
-    requiredBasenames: ['mentions', 'mentions-utils'],
+    assetGlobs: ['mentions.{ts,html,scss}', 'mentions-utils.ts', 'mention-list.{ts,html,scss}'],
+    requiredBasenames: ['mentions', 'mentions-utils', 'mention-list'],
   },
   {
     name: 'tag-input',
@@ -290,6 +290,8 @@ export const COMPONENT_REGISTRY = [
       'rich-text-link.ts',
       'rich-text-state.ts',
       'rich-text-commands.ts',
+      'rich-text-mention.ts',
+      'rich-text-mentions.ts',
     ],
     requiredBasenames: [
       'rich-text',
@@ -305,6 +307,8 @@ export const COMPONENT_REGISTRY = [
       'rich-text-link',
       'rich-text-state',
       'rich-text-commands',
+      'rich-text-mention',
+      'rich-text-mentions',
     ],
   },
   {

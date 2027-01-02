@@ -24,6 +24,9 @@ function runsToHtml(runs: readonly ElRichTextRun[]): string {
       if (item.bold) {
         html = `<strong>${html}</strong>`;
       }
+      if (item.mention !== undefined) {
+        html = `<span data-mention="${escapeHtml(item.mention)}">${html}</span>`;
+      }
       if (item.link) {
         html = `<a href="${escapeHtml(item.link)}">${html}</a>`;
       }
@@ -48,7 +51,7 @@ export function groupBlocks(
   return groups;
 }
 
-/** The document as HTML with `<p>`, `<ul>`, `<ol>`, `<li>`, `<strong>`, `<em>` and `<a href>` only. */
+/** The document as HTML with `<p>`, `<ul>`, `<ol>`, `<li>`, `<strong>`, `<em>`, `<a href>` and `<span data-mention>` only. */
 export function docToHtml(doc: ElRichTextDoc): string {
   if (isDocEmpty(doc)) {
     return '';
@@ -91,7 +94,9 @@ function runsToMarkdown(runs: readonly ElRichTextRun[]): string {
         if (item.bold) {
           core = `**${core}**`;
         }
-        if (item.link) {
+        if (item.mention !== undefined) {
+          core = `[${core}](#mention:${encodeURIComponent(item.mention)})`;
+        } else if (item.link) {
           core = `[${core}](${item.link.replace(/[()\s]/g, encodeURIComponent)})`;
         }
       }
@@ -100,7 +105,7 @@ function runsToMarkdown(runs: readonly ElRichTextRun[]): string {
     .join('');
 }
 
-/** The document as markdown: paragraphs, `-` and `1.` lists, `**bold**`, `_italic_` and links. */
+/** The document as markdown: paragraphs, `-` and `1.` lists, `**bold**`, `_italic_`, links and mentions as `[@Ada](#mention:id)`. */
 export function docToMarkdown(doc: ElRichTextDoc): string {
   if (isDocEmpty(doc)) {
     return '';
