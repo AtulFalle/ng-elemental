@@ -72,8 +72,11 @@
 
 // The first column of a row under a group lines up with its group's label.
 .el-table__cell--indent {
+  --el-table-group-indent: calc(
+    (var(--el-table-group-level) - 1) * var(--el-space-5)
+  );
+
   padding-inline-start: calc(
-    var(--el-space-4) + (var(--el-table-group-level) - 1) * var(--el-space-5) +
-      var(--el-space-3)
+    var(--el-space-4) + var(--el-space-3) + var(--el-table-group-indent)
   );
 }
