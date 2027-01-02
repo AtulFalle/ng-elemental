@@ -328,6 +328,236 @@ describe('timeTicks', () => {
     ]);
   });
 
+  describe('local clock changes', () => {
+    function inTimeZone(zone: string, run: () => void): void {
+      const previous = process.env['TZ'];
+      process.env['TZ'] = zone;
+      try {
+        run();
+      } finally {
+        if (previous === undefined) {
+          delete process.env['TZ'];
+        } else {
+          process.env['TZ'] = previous;
+        }
+      }
+    }
+
+    function localHour(tick: number): string {
+      const date = new Date(tick);
+      return `${date.getDate()} ${date.getHours()}:${date.getMinutes()}`;
+    }
+
+    it('keeps six-hour ticks aligned across both New York clock changes', () => {
+      inTimeZone('America/New_York', () => {
+        const spring = timeTicks(
+          new Date(2026, 2, 7, 12).getTime(),
+          new Date(2026, 2, 9, 12).getTime(),
+          8,
+        );
+        expect(spring.unit).toBe('hour');
+        expect(spring.ticks.map(localHour)).toEqual([
+          '7 12:0',
+          '7 18:0',
+          '8 0:0',
+          '8 6:0',
+          '8 12:0',
+          '8 18:0',
+          '9 0:0',
+          '9 6:0',
+          '9 12:0',
+        ]);
+
+        const autumn = timeTicks(
+          new Date(2026, 9, 31, 12).getTime(),
+          new Date(2026, 10, 2, 12).getTime(),
+          9,
+        );
+        expect(autumn.unit).toBe('hour');
+        expect(autumn.ticks.map(localHour)).toEqual([
+          '31 12:0',
+          '31 18:0',
+          '1 0:0',
+          '1 6:0',
+          '1 12:0',
+          '1 18:0',
+          '2 0:0',
+          '2 6:0',
+          '2 12:0',
+        ]);
+      });
+    });
+
+    it('skips nonexistent spring hours and the duplicate autumn hour', () => {
+      inTimeZone('America/New_York', () => {
+        const spring = timeTicks(
+          new Date(2026, 2, 8).getTime(),
+          new Date(2026, 2, 8, 4).getTime(),
+          4,
+        );
+        expect(spring.unit).toBe('hour');
+        expect(spring.ticks.map(localHour)).toEqual([
+          '8 0:0',
+          '8 1:0',
+          '8 3:0',
+          '8 4:0',
+        ]);
+
+        const autumn = timeTicks(
+          new Date(2026, 10, 1).getTime(),
+          new Date(2026, 10, 1, 4).getTime(),
+          5,
+        );
+        expect(autumn.unit).toBe('hour');
+        expect(autumn.ticks.map(localHour)).toEqual([
+          '1 0:0',
+          '1 1:0',
+          '1 2:0',
+          '1 3:0',
+          '1 4:0',
+        ]);
+        expect(autumn.ticks).toEqual(
+          [...new Set(autumn.ticks)].sort((a, b) => a - b),
+        );
+      });
+    });
+
+    it('keeps three-hour ticks aligned from unaligned and reversed bounds', () => {
+      inTimeZone('America/New_York', () => {
+        const ranges = [
+          [new Date(2026, 2, 7, 22, 17), new Date(2026, 2, 8, 18, 50), 7, '8'],
+          [
+            new Date(2026, 9, 31, 22, 17),
+            new Date(2026, 10, 1, 18, 50),
+            8,
+            '1',
+          ],
+        ] as const;
+        for (const [from, to, count, day] of ranges) {
+          const start = from.getTime();
+          const end = to.getTime();
+          const result = timeTicks(start, end, count);
+          expect(result.unit).toBe('hour');
+          expect(result.ticks.map(localHour)).toEqual(
+            [0, 3, 6, 9, 12, 15, 18].map((hour) => `${day} ${hour}:0`),
+          );
+          expect(
+            result.ticks.every((tick) => tick >= start && tick <= end),
+          ).toBe(true);
+          expect(timeTicks(end, start, count)).toEqual(result);
+        }
+      });
+    });
+
+    it('includes the repeated hour when the domain starts at its later occurrence', () => {
+      inTimeZone('America/New_York', () => {
+        const start = Date.parse('2026-11-01T01:00:00-05:00');
+        const end = new Date(2026, 10, 1, 4).getTime();
+        const { ticks, unit } = timeTicks(start, end, 3);
+        expect(unit).toBe('hour');
+        expect(ticks[0]).toBe(start);
+        expect(ticks.map(localHour)).toEqual([
+          '1 1:0',
+          '1 2:0',
+          '1 3:0',
+          '1 4:0',
+        ]);
+      });
+    });
+
+    it('uses a later repeated hour when the earlier one is outside the domain', () => {
+      inTimeZone('America/New_York', () => {
+        const start = Date.parse('2026-11-01T01:30:00-04:00');
+        const end = Date.parse('2026-11-01T04:00:00-05:00');
+        const result = timeTicks(start, end, 4);
+        expect(result.unit).toBe('hour');
+        expect(result.ticks).toEqual([
+          Date.parse('2026-11-01T01:00:00-05:00'),
+          Date.parse('2026-11-01T02:00:00-05:00'),
+          Date.parse('2026-11-01T03:00:00-05:00'),
+          end,
+        ]);
+      });
+    });
+
+    it('looks back far enough across a two-hour rollback', () => {
+      inTimeZone('Antarctica/Troll', () => {
+        const start = Date.parse('2026-10-25T02:30:00+02:00');
+        const end = Date.parse('2026-10-25T04:00:00+00:00');
+        const result = timeTicks(start, end, 4);
+        expect(result.unit).toBe('hour');
+        expect(result.ticks).toEqual([
+          Date.parse('2026-10-25T01:00:00+00:00'),
+          Date.parse('2026-10-25T02:00:00+00:00'),
+          Date.parse('2026-10-25T03:00:00+00:00'),
+          end,
+        ]);
+      });
+    });
+
+    it('orders earlier and later occurrences by actual time through a rollback', () => {
+      inTimeZone('Antarctica/Troll', () => {
+        const start = Date.parse('2026-10-25T02:00:00+02:00');
+        const end = Date.parse('2026-10-25T04:00:00+00:00');
+        const result = timeTicks(start, end, 4);
+        expect(result.unit).toBe('hour');
+        expect(result.ticks).toEqual([
+          start,
+          Date.parse('2026-10-25T01:00:00+00:00'),
+          Date.parse('2026-10-25T03:00:00+00:00'),
+          end,
+        ]);
+      });
+    });
+
+    it('recovers a later occurrence when the domain starts within the rolled-back interval', () => {
+      inTimeZone('Antarctica/Troll', () => {
+        const start = Date.parse('2026-10-25T01:15:00+00:00');
+        const end = Date.parse('2026-10-25T04:00:00+00:00');
+        const result = timeTicks(start, end, 3);
+        expect(result.unit).toBe('hour');
+        expect(result.ticks).toEqual([
+          Date.parse('2026-10-25T02:00:00+00:00'),
+          Date.parse('2026-10-25T03:00:00+00:00'),
+          end,
+        ]);
+      });
+    });
+
+    it('keeps the in-range occurrence in a fractional-offset timezone', () => {
+      inTimeZone('Pacific/Chatham', () => {
+        const start = Date.parse('2026-04-05T03:30:00+13:45');
+        const end = Date.parse('2026-04-05T06:00:00+12:45');
+        const result = timeTicks(start, end, 4);
+        expect(result.unit).toBe('hour');
+        expect(result.ticks).toEqual([
+          Date.parse('2026-04-05T03:00:00+12:45'),
+          Date.parse('2026-04-05T04:00:00+12:45'),
+          Date.parse('2026-04-05T05:00:00+12:45'),
+          end,
+        ]);
+      });
+    });
+
+    it('stays on whole hours through a half-hour clock change', () => {
+      inTimeZone('Australia/Lord_Howe', () => {
+        const { ticks, unit } = timeTicks(
+          new Date(2026, 9, 4).getTime(),
+          new Date(2026, 9, 4, 5).getTime(),
+          5,
+        );
+        expect(unit).toBe('hour');
+        expect(ticks.map(localHour)).toEqual([
+          '4 0:0',
+          '4 1:0',
+          '4 3:0',
+          '4 4:0',
+          '4 5:0',
+        ]);
+      });
+    });
+  });
+
   it('handles one point and bad input', () => {
     expect(timeTicks(5, 5).ticks).toEqual([5]);
     expect(timeTicks(NaN, 5).ticks).toEqual([]);
