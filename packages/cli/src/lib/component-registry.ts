@@ -708,6 +708,9 @@ export const COMPONENT_REGISTRY = [
       'table-edit-value.ts',
       'table-cell-editor.ts',
       'table-edit.scss',
+      'table-tree.ts',
+      'table-tree-data.ts',
+      'table-tree.scss',
     ],
     requiredBasenames: [
       'table',
@@ -727,8 +730,10 @@ export const COMPONENT_REGISTRY = [
       'table-edit',
       'table-edit-value',
       'table-cell-editor',
+      'table-tree',
+      'table-tree-data',
     ],
-    requiredFiles: ['table-select.scss', 'table-pinned.scss', 'table-layout.scss', 'table-group.scss', 'table-edit.scss'],
+    requiredFiles: ['table-select.scss', 'table-pinned.scss', 'table-layout.scss', 'table-group.scss', 'table-edit.scss', 'table-tree.scss'],
   },
   {
     name: 'column-selector',

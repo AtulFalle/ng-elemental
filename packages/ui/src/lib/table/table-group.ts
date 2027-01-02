@@ -1,3 +1,4 @@
+import type { ElTableTreeInfo } from './table-tree-data';
 import { tableCellText, tableRowId } from './table-virtual';
 
 /** Totals a group's rows for one column: the rows of the group and the column name. */
@@ -41,7 +42,7 @@ export interface ElTableGroup {
 
 export type ElTableBodyItem =
   | { kind: 'group'; id: string; group: ElTableGroup }
-  | (ElTableLeaf & { kind: 'row'; level: number });
+  | (ElTableLeaf & { kind: 'row'; level: number; tree?: ElTableTreeInfo });
 
 export interface ElTableGrouping {
   groups: readonly ElTableGroup[];

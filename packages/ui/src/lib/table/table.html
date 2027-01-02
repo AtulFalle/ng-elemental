@@ -30,7 +30,7 @@
       class="el-table__table"
       [attr.aria-label]="ariaLabel() || null"
       [attr.aria-busy]="loading() ? true : null"
-      [attr.role]="grouping() ? 'treegrid' : edit.enabled() ? 'grid' : null"
+      [attr.role]="grouping() || treeRows() ? 'treegrid' : edit.enabled() ? 'grid' : null"
       [attr.aria-rowcount]="virtual() ? bodyItems().length + 1 : null"
       [style.width]="tableWidth()"
     >
@@ -336,6 +336,9 @@
               class="el-table__row"
               [style.--el-table-group-level]="item.level || null"
               [attr.aria-level]="item.level || null"
+              [attr.aria-posinset]="item.tree?.posinset ?? null"
+              [attr.aria-setsize]="item.tree?.setsize ?? null"
+              [attr.aria-expanded]="item.tree?.expandable ? item.tree?.expanded : null"
               [attr.aria-rowindex]="virtual() ? virtualWindow().start + $index + 2 : null"
               [class.el-table__row--expanded]="canExpand() && isExpanded(item.id)"
               [class.el-table__row--odd]="item.index % 2 === 1"
@@ -395,7 +398,7 @@
                   [style.inset-inline-start.px]="column.pinned() === 'start' ? pinOffset(column.name(), 'start') : null"
                   [style.inset-inline-end.px]="column.pinned() === 'end' ? pinOffset(column.name(), 'end') : null"
                   [attr.id]="first && canExpand() ? rowCellId(item.id) : null"
-                  [class.el-table__cell--indent]="first && item.level > 0"
+                  [class.el-table__cell--indent]="first && item.level > 0 && !item.tree"
                   [style.width]="column.width() || null"
                   [style.text-align]="column.align()"
                   [class.el-table__cell--editable]="column.editable()"
@@ -407,34 +410,48 @@
                   (focusin)="edit.onFocusin(item.id, column)"
                   (focusout)="edit.onFocusout($event, item.id, column)"
                 >
-                  @if (edit.isEditing(item.id, column.name())) {
-                    @if (column.editorTemplate(); as template) {
-                      <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="edit.context()" />
-                    } @else {
-                      <el-table-cell-editor
-                        [type]="column.editor()"
-                        [value]="edit.value()"
-                        [options]="column.editOptions()"
-                        [label]="column.headerText()"
-                        [error]="edit.error()"
-                        [errorId]="edit.errorId"
-                        (valueChange)="edit.update($event)"
-                      />
-                    }
-                    @if (edit.error()) {
-                      <span class="el-table__edit-error" [id]="edit.errorId">{{ edit.error() }}</span>
-                    }
-                  } @else if (column.cellTemplate(); as template) {
-                    <ng-container
-                      [ngTemplateOutlet]="template"
-                      [ngTemplateOutletContext]="{ $implicit: item.row }"
-                    />
+                  @if (first && item.tree; as tree) {
+                    <div class="el-table__tree" [style.--el-table-tree-level]="item.level">
+                      @if (tree.expandable) {
+                        <button
+                          type="button"
+                          class="el-table__tree-toggle"
+                          [attr.data-el-tree-id]="item.id"
+                          [attr.aria-expanded]="tree.expanded"
+                          [attr.aria-label]="(tree.expanded ? 'Collapse ' : 'Expand ') + rowName(item.row)"
+                          (click)="toggleTreeRow(item.id)"
+                          (keydown)="onTreeKeydown($event, item.id, tree)"
+                        >
+                          <el-icon class="el-table__group-icon" [icon]="chevronDownIcon" size="sm" />
+                        </button>
+                      } @else {
+                        <span class="el-table__tree-spacer"></span>
+                      }
+                      <div class="el-table__tree-body">
+                        <ng-container [ngTemplateOutlet]="cellContent" [ngTemplateOutletContext]="{ $implicit: item, column }" />
+                      </div>
+                    </div>
                   } @else {
-                    {{ cellText(item.row, column.name()) }}
+                    <ng-container [ngTemplateOutlet]="cellContent" [ngTemplateOutletContext]="{ $implicit: item, column }" />
                   }
                 </td>
               }
             </tr>
+            @if (item.tree?.expanded && item.tree?.state !== 'idle') {
+              <tr class="el-table__row el-table__row--tree-status" [attr.aria-level]="item.level + 1">
+                <td class="el-table__cell el-table__tree-status" [attr.colspan]="colSpan()">
+                  <div class="el-table__tree-status-body" [style.--el-table-tree-level]="item.level + 1">
+                    @if (item.tree?.state === 'loading') {
+                      <span>Loading</span>
+                      <el-progress class="el-table__tree-progress" indeterminate size="sm" aria-label="Loading" />
+                    } @else {
+                      <span>Could not load these rows.</span>
+                      <el-button variant="ghost" size="sm" (click)="retryTreeRow(item.id)">Retry</el-button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
             @if (canExpand() && isExpanded(item.id)) {
               <tr
                 class="el-table__row el-table__row--detail"
@@ -477,6 +494,9 @@
   @if (reorderable() || resizable()) {
     <div class="el-table__sr-only" role="status">{{ layoutMessage() }}</div>
   }
+  @if (treeRows()) {
+    <div class="el-table__sr-only" role="status">{{ tree.message() }}</div>
+  }
   <div class="el-table__footer">
     <ng-content select="el-pagination, [elTableFooter]" />
   </div>
@@ -484,3 +504,30 @@
     <ng-content />
   </div>
 </div>
+<ng-template #cellContent let-item let-column="column">
+  @if (edit.isEditing(item.id, column.name())) {
+    @if (column.editorTemplate(); as template) {
+      <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="edit.context()" />
+    } @else {
+      <el-table-cell-editor
+        [type]="column.editor()"
+        [value]="edit.value()"
+        [options]="column.editOptions()"
+        [label]="column.headerText()"
+        [error]="edit.error()"
+        [errorId]="edit.errorId"
+        (valueChange)="edit.update($event)"
+      />
+    }
+    @if (edit.error()) {
+      <span class="el-table__edit-error" [id]="edit.errorId">{{ edit.error() }}</span>
+    }
+  } @else if (column.cellTemplate(); as template) {
+    <ng-container
+      [ngTemplateOutlet]="template"
+      [ngTemplateOutletContext]="{ $implicit: item.row }"
+    />
+  } @else {
+    {{ cellText(item.row, column.name()) }}
+  }
+</ng-template>
