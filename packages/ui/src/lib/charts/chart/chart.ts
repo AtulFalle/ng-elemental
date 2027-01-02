@@ -37,13 +37,8 @@ import {
   ElChartTooltip,
   type ElChartTooltipContext,
   type ElChartTooltipIndicator,
-  type ElChartTooltipRow,
 } from '../core/chart-tooltip';
 import {
-  bandIndexAt,
-  nearestIndex,
-  tickLabelStep,
-  toTime,
   type ElChartRange,
   type ElChartCurve,
   type ElChartGaps,
@@ -69,7 +64,6 @@ import {
   type ElChartLegendEvent,
   type ElChartSelectable,
   type ElChartSelectionEvent,
-  type ElChartReferenceAxis,
   type ElChartReferenceValueEvent,
   type ElChartAnnotation,
   type ElChartAnnotationEvent,
@@ -97,8 +91,10 @@ import { ChartSeriesLegend } from './chart-series-legend';
 import { ChartSyncLink } from './chart-sync-link';
 import { ChartValueLabels } from './chart-value-labels';
 import { ChartZoom } from './chart-zoom';
-import { tooltipPlacement } from './chart-tooltip-place';
 import { ChartUpdate } from './chart-update';
+import { chartMeasure } from './chart-measure';
+import { chartPointer, type ChartPointer } from './chart-pointer';
+import { chartReadout, type ChartReadout } from './chart-readout';
 import { chartRows, type ChartRows } from './chart-rows';
 import { chartSeries, type ChartSeriesSet } from './chart-series';
 import { chartValues, type ChartValues } from './chart-values';
@@ -443,10 +439,18 @@ export class ElChart {
   /** Index of the category under the pointer or the keyboard. */
   protected readonly active = signal<number | null>(null);
   protected readonly announcement = signal('');
-  private focused = false;
 
   /** Whether the chart is laid out right to left, so the axes have changed sides. */
   private readonly rtl = signal(false);
+  /** Direction, plot width and x label room, read from the page. */
+  private readonly measurer = chartMeasure(
+    this.host.nativeElement,
+    () => this.plotRef()?.nativeElement,
+    () => this.xAxisRef()?.nativeElement,
+    this.width,
+    this.xLabelStep,
+    this.rtl,
+  );
 
   /** The series: drawn or not, emphasised, named and formatted. */
   private readonly seriesSet: ChartSeriesSet = chartSeries(this, this.rtl, this.locale);
@@ -457,6 +461,15 @@ export class ElChart {
     labelRoom: () => this.barLabels.room(),
     referenceValues: (axis) => this.reference.valuesOn(axis),
   });
+  /** The tooltip, the table and the text read out for a row. */
+  private readonly readout: ChartReadout = chartReadout(
+    this,
+    this.seriesSet,
+    this.rowSet,
+    this.valueAxes,
+    this.active,
+    this.width,
+  );
 
   protected readonly emphasised = this.seriesSet.emphasised;
   protected readonly dual = this.seriesSet.dual;
@@ -490,7 +503,7 @@ export class ElChart {
     active: this.active,
     activeSeries: this.seriesSet.active,
     hoveredSeries: this.seriesSet.hovered,
-    rowValues: (i) => this.rowValues(i, true),
+    rowValues: (i) => this.readout.rowValues(i, true),
     nameOf: this.seriesSet.nameOf,
     value: chartValue,
     formatValue: this.seriesSet.formatValue,
@@ -585,7 +598,7 @@ export class ElChart {
     domain: this.valueAxes.domain,
     domain2: this.valueAxes.domain2,
     categoryPosition: this.rowSet.position,
-    valueText: (value, axis) => this.referenceValueText(value, axis),
+    valueText: this.readout.valueText,
   });
 
   /** Handles of the draggable reference lines. */
@@ -596,7 +609,7 @@ export class ElChart {
     log: this.seriesSet.log,
     rtl: this.rtl,
     plot: () => this.plotRef()?.nativeElement,
-    valueText: (value, axis) => this.referenceValueText(value, axis),
+    valueText: this.readout.valueText,
     emit: (event) => this.referenceValueChange.emit(event),
   });
 
@@ -618,31 +631,7 @@ export class ElChart {
     barSlot: (band, si) => this.drawn.barSlot(band, si),
   });
 
-  /** A reference value in words: a formatted number, a category or a date. */
-  private referenceValueText(value: unknown, axis: ElChartReferenceAxis): string {
-    if (axis === 'x') {
-      if (this.rowSet.isTime()) {
-        const t = toTime(value);
-        return Number.isFinite(t) ? this.rowSet.dateFormat()(new Date(t)) : String(value ?? '');
-      }
-      return String(value ?? '');
-    }
-    if (typeof value !== 'number') {
-      return String(value ?? '');
-    }
-    if (axis === 'y2') {
-      const format = this.y2Format();
-      return format ? format(value) : this.seriesSet.numberFormat().format(value);
-    }
-    return this.seriesSet.expandedAxis('left')
-      ? this.seriesSet.percentFormat().format(value)
-      : this.seriesSet.formatValue()(value);
-  }
-
-  protected readonly activeBand = computed(() => {
-    const i = this.active();
-    return i === null ? null : (this.bands()[i] ?? null);
-  });
+  protected readonly activeBand = this.readout.activeBand;
 
   /** Dots of the lines and areas, and point labels. */
   protected readonly points = new ChartPoints({
@@ -669,47 +658,11 @@ export class ElChart {
     return `${this.hintId}-fill-${si}`;
   }
 
-  protected readonly tooltipRows = computed<ElChartTooltipRow[]>(() => {
-    const i = this.active();
-    if (i === null || !this.rowSet.target()[i]) {
-      return [];
-    }
-    return this.rowValues(i, true).map((value, si) => ({
-      label: this.seriesSet.name(si),
-      color: this.seriesSet.drawn()[si].color,
-      value,
-    }));
-  });
-
+  protected readonly tooltipRows = this.readout.tooltipRows;
   /** Where the tooltip goes, beside the active category. */
-  protected readonly tooltipPlacement = computed(() => {
-    const band = this.activeBand();
-    return band ? tooltipPlacement(band, this.width(), this.height(), this.horizontal()) : null;
-  });
-
-  protected readonly tableColumns = computed(() => [
-    this.xLabel() || this.xKey(),
-    ...this.seriesSet.drawn().map((_, si) => this.seriesSet.name(si)),
-  ]);
-
-  protected readonly tableRows = computed(() =>
-    this.rowSet.target().map((_, i) => [this.categories()[i], ...this.rowValues(i)]),
-  );
-
-  /** Each series' value at row `i`, formatted. With `withShare` and 100 % stacks, the share follows in brackets. */
-  private rowValues(i: number, withShare = false): string[] {
-    const row = this.rowSet.target()[i];
-    return this.seriesSet.drawn().map((s, si) => {
-      const v = chartValue(row, s.key);
-      if (v === null) {
-        return 'No value';
-      }
-      const format = this.seriesSet.formatFor(si);
-      return withShare && this.seriesSet.isExpanded(si)
-        ? `${format(v)} (${this.valueAxes.shareText(i, si)})`
-        : format(v);
-    });
-  }
+  protected readonly tooltipPlacement = this.readout.placement;
+  protected readonly tableColumns = this.readout.tableColumns;
+  protected readonly tableRows = this.readout.tableRows;
 
   constructor() {
     effect(() => {
@@ -723,22 +676,17 @@ export class ElChart {
       }
     });
     afterNextRender(() => {
-      this.rtl.set(this.isRtl(this.host.nativeElement));
+      this.measurer.checkDirection();
       // A tap outside the chart hides the tooltip a tap opened.
       const doc = this.host.nativeElement.ownerDocument;
-      const outside = (event: PointerEvent) => {
-        if (!this.focused && !this.host.nativeElement.contains(event.target as Node)) {
-          this.active.set(null);
-          this.seriesSet.hovered.set(null);
-        }
-      };
+      const outside = (event: PointerEvent) => this.pointer.tapOutside(event);
       doc.addEventListener('pointerdown', outside);
       this.destroyRef.onDestroy(() => doc.removeEventListener('pointerdown', outside));
       const plot = this.plotRef()?.nativeElement;
       if (!plot || typeof ResizeObserver === 'undefined') {
         return;
       }
-      const observer = new ResizeObserver(() => this.measure());
+      const observer = new ResizeObserver(() => this.measurer.measure());
       observer.observe(plot);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
@@ -746,45 +694,13 @@ export class ElChart {
     // changed, or a new width gave the time axis other ticks.
     afterRenderEffect(() => {
       this.axes.labelTexts();
-      this.measureLabels();
+      this.measurer.measureLabels();
     });
     // Place reference labels again with their real widths, which depend on the font.
     afterRenderEffect(() => {
       const labels = this.referenceLabels.labels();
       this.referenceLabels.measure(this.plotRef()?.nativeElement, labels);
     });
-  }
-
-  private measure(): void {
-    const plot = this.plotRef()?.nativeElement;
-    if (!plot) {
-      return;
-    }
-    this.checkDirection();
-    const width = plot.clientWidth;
-    if (width > 0 && width !== this.width()) {
-      this.width.set(width);
-    }
-    this.measureLabels();
-  }
-
-  private measureLabels(): void {
-    const axis = this.xAxisRef()?.nativeElement;
-    if (!axis) {
-      return;
-    }
-    let widest = 0;
-    for (const label of Array.from(axis.children) as HTMLElement[]) {
-      widest = Math.max(widest, label.offsetWidth);
-    }
-    const step = tickLabelStep(axis.children.length, axis.clientWidth, widest);
-    if (step !== this.xLabelStep()) {
-      this.xLabelStep.set(step);
-    }
-  }
-
-  private isRtl(element: HTMLElement): boolean {
-    return getComputedStyle(element).direction === 'rtl';
   }
 
   /** Zoom and pan. */
@@ -798,100 +714,13 @@ export class ElChart {
     allTimes: this.rowSet.allTimes,
     active: this.active,
     categories: () => this.categories(),
-    isRtl: (element) => this.isRtl(element),
+    isRtl: this.measurer.isRtl,
     announce: (text) => this.announcement.set(text),
   });
 
   /** Shows every row again. */
   resetZoom(): void {
     this.zoomer.reset();
-  }
-
-  protected onPointerDown(event: PointerEvent): void {
-    this.zoomer.onPointerDown(event);
-    this.onPointer(event);
-  }
-
-  protected onPointerMove(event: PointerEvent): void {
-    if (!this.zoomer.onPointerMove(event)) {
-      this.onPointer(event);
-    }
-  }
-
-  protected onPointer(event: PointerEvent): void {
-    const plot = event.currentTarget as HTMLElement;
-    const rect = plot.getBoundingClientRect();
-    if (this.horizontal()) {
-      const index = bandIndexAt(event.clientY - rect.top, this.rowSet.drawn().length, [0, rect.height]);
-      this.active.set(index < 0 ? null : index);
-      return;
-    }
-    let position = event.clientX - rect.left;
-    if (this.isRtl(plot)) {
-      position = rect.width - position;
-    }
-    const index = this.rowSet.isTime()
-      ? nearestIndex(this.rowSet.centres(), (position / rect.width) * this.width())
-      : bandIndexAt(position, this.rowSet.drawn().length, [0, rect.width]);
-    this.active.set(index < 0 ? null : index);
-  }
-
-  protected onPointerLeave(event: PointerEvent): void {
-    this.seriesSet.hovered.set(null);
-    // After a tap the tooltip stays until a tap elsewhere.
-    if (!this.focused && event.pointerType !== 'touch') {
-      this.active.set(null);
-    }
-  }
-
-  /** Reads the layout direction again, so the axis names follow a change of `dir`. */
-  private checkDirection(): void {
-    const rtl = this.isRtl(this.host.nativeElement);
-    if (rtl !== this.rtl()) {
-      this.rtl.set(rtl);
-    }
-  }
-
-  protected onFocus(): void {
-    this.checkDirection();
-    this.focused = true;
-    if (this.active() === null && !this.empty()) {
-      this.active.set(0);
-    }
-  }
-
-  protected onBlur(): void {
-    this.focused = false;
-    this.active.set(null);
-    this.announcement.set('');
-  }
-
-  /** First drawn series with a value in row `i`, or 0. */
-  private firstSeriesAt(i: number): number {
-    const row = this.rowSet.drawn()[i];
-    const found = this.seriesSet.drawn().findIndex(
-      (s) => row && chartValue(row, s.key) !== null,
-    );
-    return Math.max(0, found);
-  }
-
-  /** Emits `pointClick` for point `i` of series `si`, and `drillDown` too when `drill` is set on a drillable chart. */
-  private emitPoint(i: number, si: number, drill = false): void {
-    const row = this.rowSet.target()[i];
-    const s = this.seriesSet.drawn()[si];
-    if (!row || !s) {
-      return;
-    }
-    const point: ElChartPointEvent = {
-      key: s.key,
-      index: i + this.view()[0],
-      x: row[this.xKey()] as ElChartPointEvent['x'],
-      value: chartValue(row, s.key),
-    };
-    this.pointClick.emit(point);
-    if (drill && this.drillable()) {
-      this.drillDown.emit(point);
-    }
   }
 
   /** Crosshair and zoomed range shared with the charts of `syncId`. */
@@ -917,7 +746,7 @@ export class ElChart {
     topValue: this.valueAxes.topValue,
     scaleOf: this.valueAxes.scaleOf,
     barSlot: (band, si) => this.drawn.barSlot(band, si),
-    valueText: (value, axis) => this.referenceValueText(value, axis),
+    valueText: this.readout.valueText,
     host: () => this.host.nativeElement,
     plot: () => this.plotRef()?.nativeElement,
     emit: (action, event) => (action === 'edit' ? this.annotationEdit : this.annotationDelete).emit(event),
@@ -948,7 +777,7 @@ export class ElChart {
     series: this.seriesSet.drawn,
     categories: () => this.categories(),
     value: chartValue,
-    isRtl: (element) => this.isRtl(element),
+    isRtl: this.measurer.isRtl,
     emitAxis: (event) => this.axisLabelClick.emit(event),
     emitLabel: (event) => this.labelClick.emit(event),
   });
@@ -959,22 +788,7 @@ export class ElChart {
    * `el-chart-drill` calls it after a drill and on the way back.
    */
   focusRow(index = 0, announce = true): void {
-    const plot = this.plotRef()?.nativeElement;
-    if (!plot) {
-      return;
-    }
-    plot.focus();
-    const count = this.rowSet.drawn().length;
-    if (!count) {
-      return;
-    }
-    const i = Math.min(count - 1, Math.max(0, index - this.view()[0]));
-    this.active.set(i);
-    if (announce) {
-      this.announce(i);
-    } else {
-      this.announcement.set('');
-    }
+    this.pointer.focusRow(index, announce);
   }
 
   /** Selected points. */
@@ -1008,78 +822,50 @@ export class ElChart {
     activeSeries: this.seriesSet.active,
     zoomer: this.zoomer,
     selection: this.selection,
-    isRtl: (element) => this.isRtl(element),
-    firstSeriesAt: (i) => this.firstSeriesAt(i),
-    emitPoint: (i, si, drill) => this.emitPoint(i, si, drill),
-    announce: (i) => this.announce(i),
+    isRtl: this.measurer.isRtl,
+    firstSeriesAt: (i) => this.pointer.firstSeriesAt(i),
+    emitPoint: (i, si, drill) => this.pointer.emitPoint(i, si, drill),
+    announce: (i) => this.pointer.announce(i),
     say: (text) => this.announcement.set(text),
   });
 
+  /** Pointer, clicks and focus on the plot. */
+  private readonly pointer: ChartPointer = chartPointer(
+    this,
+    this.seriesSet,
+    this.rowSet,
+    this.valueAxes,
+    this.zoomer,
+    this.selection,
+    {
+      active: this.active,
+      announcement: this.announcement,
+      width: this.width,
+      host: this.host.nativeElement,
+      plot: () => this.plotRef()?.nativeElement,
+      isRtl: this.measurer.isRtl,
+      checkDirection: this.measurer.checkDirection,
+      describeRow: this.readout.describeRow,
+    },
+  );
+  protected readonly onPointerDown = this.pointer.down;
+  protected readonly onPointerMove = this.pointer.move;
+  protected readonly onPointerLeave = this.pointer.leave;
+  protected readonly onFocus = this.pointer.focus;
+  protected readonly onBlur = this.pointer.blur;
   /** A click or tap: the point of the series under the pointer, or the closest one in that row. */
-  protected onClick(event: MouseEvent): void {
-    if (this.zoomer.takeDragged()) {
-      return;
-    }
-    const i = this.active();
-    if (i === null) {
-      return;
-    }
-    const target = (event.target as Element | null)?.closest?.('[data-series]');
-    const key = target?.getAttribute('data-series');
-    let si = key ? this.seriesSet.drawn().findIndex((s) => s.key === key) : -1;
-    if (si < 0) {
-      const plot = event.currentTarget as HTMLElement;
-      const rect = plot.getBoundingClientRect();
-      const y = ((event.clientY - rect.top) / rect.height) * this.height();
-      let best = Infinity;
-      this.seriesSet.drawn().forEach((_, index) => {
-        const v = this.valueAxes.topValue(i, index);
-        if (v === null) {
-          return;
-        }
-        const distance = Math.abs(this.valueAxes.scaleOf(index)(v) - y);
-        if (distance < best) {
-          best = distance;
-          si = index;
-        }
-      });
-    }
-    const chosen = si < 0 ? this.firstSeriesAt(i) : si;
-    const modified = event.shiftKey || event.ctrlKey || event.metaKey;
-    // On a drillable chart a plain click opens the category; a click with a modifier still selects.
-    const drill = this.drillable() && !modified;
-    if (this.selectable() !== 'none' && !drill) {
-      this.selection.select(
-        i,
-        chosen,
-        event.shiftKey ? 'range' : event.ctrlKey || event.metaKey ? 'toggle' : 'replace',
-      );
-    }
-    this.emitPoint(i, chosen, drill);
-  }
+  protected readonly onClick = this.pointer.click;
 
   protected onSeriesHover(key: string | null): void {
     this.seriesSet.hovered.set(key);
   }
 
-  private announce(i: number): void {
-    const at = this.seriesSet.active();
-    const values = this.rowValues(i, true)
-      .map((value, si) => `${this.seriesSet.name(si)} ${value}`)
-      .filter((_, si) => at === null || si === at)
-      .join(', ');
-    this.announcement.set(
-      `${this.categories()[i]}: ${values}. ${i + this.view()[0] + 1} of ${this.data().length}`,
-    );
-  }
-
-  private readonly tableOpen = signal<boolean | null>(null);
   /** True while the data table is shown on screen: `showTable`, or the last `toggleTable()`. */
-  readonly tableVisible = computed(() => this.tableOpen() ?? this.showTable());
+  readonly tableVisible = this.readout.tableVisible;
 
   /** Shows the data table on screen, hides it, or switches it when called with no argument. */
   toggleTable(visible?: boolean): void {
-    this.tableOpen.set(visible ?? !this.tableVisible());
+    this.readout.toggleTable(visible);
   }
 
   /**

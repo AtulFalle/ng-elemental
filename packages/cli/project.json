@@ -535,6 +535,11 @@
             "output": "registry/charts/chart"
           },
           {
+            "glob": "chart-measure.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
             "glob": "chart-keys.ts",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
@@ -550,7 +555,17 @@
             "output": "registry/charts/chart"
           },
           {
+            "glob": "chart-pointer.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
             "glob": "chart-points.ts",
+            "input": "packages/ui/src/lib/charts/chart",
+            "output": "registry/charts/chart"
+          },
+          {
+            "glob": "chart-readout.ts",
             "input": "packages/ui/src/lib/charts/chart",
             "output": "registry/charts/chart"
           },
