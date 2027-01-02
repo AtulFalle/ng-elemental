@@ -1472,10 +1472,10 @@ export const COMPONENT_CATALOG: readonly CatalogEntry[] = [
     kind: 'component',
     title: 'Table',
     description:
-      'Data table with columns, sort, filters, pinned columns, resizable and reorderable columns with a saved layout, sticky header, expand rows, row selection with bulk actions, row groups with totals, CSV export, and optional virtualization.',
-    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions', 'resize columns', 'reorder columns', 'column layout', 'group rows', 'aggregate', 'totals', 'csv', 'export'],
+      'Data table with columns, sort, filters, pinned columns, resizable and reorderable columns with a saved layout, sticky header, expand rows, row selection with bulk actions, row groups with totals, CSV export, cells edited in place (text, number, select, date or your own editor) with validation, and optional virtualization.',
+    keywords: ['table', 'datagrid', 'rows', 'columns', 'sort', 'filter', 'pinned columns', 'selection', 'bulk actions', 'resize columns', 'reorder columns', 'column layout', 'group rows', 'aggregate', 'totals', 'csv', 'export', 'cell editing', 'editable', 'inline edit', 'spreadsheet'],
     selectors: ['el-table', 'el-table-column', 'el-table-csv-button'],
-    classNames: ['ElTable', 'ElTableColumn', 'ElTableHeader', 'ElTableCell', 'ElTableExpand', 'ElTableFilter', 'ElTableCsvButton'],
+    classNames: ['ElTable', 'ElTableColumn', 'ElTableHeader', 'ElTableCell', 'ElTableExpand', 'ElTableFilter', 'ElTableCsvButton', 'ElTableEditor'],
     usage: `<el-table [data]="users">
   <el-table-column name="name" label="Name" sortable />
   <el-table-column name="status" label="Status">

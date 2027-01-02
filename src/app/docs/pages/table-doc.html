@@ -417,6 +417,30 @@
   </section>
 
   <section>
+    <h2 id="edit-cells">Edit cells</h2>
+    <p class="docs-page__section-lead">
+      Give a column <code>editable</code> and pick an <code>editor</code>: text, a number, a select
+      or a date. Double-click a cell or focus it and press Enter, change the value, and press Enter
+      again. The table does not change <code>data</code>: <code>cellEdit</code> reports the row, the
+      column, the new value and the old one, and you update your rows or save to your server.
+    </p>
+    <app-docs-example [code]="editingCode">
+      <app-table-editing-example />
+    </app-docs-example>
+    <p>
+      <code>validate</code> gets the parsed value and the row. A message keeps the editor open and
+      shows under it; a number editor also refuses text that is not a number. <code>cellEdit</code>
+      only fires when the value changed. For another control, such as a date picker or a slider,
+      put <code>ng-template elTableEditor</code> in the column. Its context has the row
+      (<code>let-row</code>), <code>value</code>, <code>error</code>, <code>errorId</code>,
+      <code>update(value)</code>, <code>save(value?)</code> and <code>cancel()</code>; Enter,
+      Escape and Tab work in it as in the built-in editors, and focusing outside the cell saves. A
+      control that opens a panel outside the cell saves as soon as the panel takes focus, so keep its
+      panel inside the cell.
+    </p>
+  </section>
+
+  <section>
     <h2 id="scroll-thousands-of-rows">Scroll thousands of rows</h2>
     <p class="docs-page__section-lead">
       <code>virtual</code> renders only the rows in view plus <code>overscan</code> on each side.
@@ -482,6 +506,11 @@
         <code>[(selection)]</code> and <code>[(allSelected)]</code>.
       </li>
       <li>
+        <code>cellEdit</code> (<code>ElTableCellEdit</code>): a cell of an <code>editable</code>
+        column was saved with a new value. Carries <code>row</code>, <code>rowId</code>,
+        <code>column</code>, <code>value</code> and <code>previous</code>.
+      </li>
+      <li>
         <code>layoutChange</code> (<code>ElTableLayout</code>): a column was resized, moved, hidden
         or reset. The change half of <code>[(layout)]</code>. A drag reports once, when it ends.
       </li>
@@ -501,6 +530,10 @@
         is <code>String(row[name])</code>.
       </li>
       <li><code>ng-template elTableHeader</code> inside a column: replaces the header text.</li>
+      <li>
+        <code>ng-template elTableEditor let-row</code> inside an <code>editable</code> column: a
+        custom editor instead of the built-in one (see Edit cells).
+      </li>
       <li>
         <code>ng-template elTableExpand let-row</code> inside the table: the detail row, and the
         expand toggles.
@@ -579,6 +612,14 @@
         selected.
       </li>
       <li>
+        With an <code>editable</code> column the table is a <code>grid</code> (a
+        <code>treegrid</code> when grouped). Its editable cells are one tab stop, and the arrow keys
+        move between them. The editor is named after the column. An invalid value sets
+        <code>aria-invalid</code> on it and links the message with <code>aria-describedby</code>. A
+        status message reads out each result: "Status changed to Paused", "Edit cancelled", or the
+        message from <code>validate</code>.
+      </li>
+      <li>
         <code>el-table-csv-button</code> is a button named "Export CSV". With rows selected it is a
         menu button whose items read "All rows (4)" and "Selected rows (2)".
       </li>
@@ -618,6 +659,22 @@
         <tr>
           <td><kbd>Home</kbd></td>
           <td>On a resize handle: the column's <code>minWidth</code>.</td>
+        </tr>
+        <tr>
+          <td>Arrow keys, <kbd>Home</kbd>, <kbd>End</kbd></td>
+          <td>On an editable cell: the next editable cell in that direction, or the first or last in the row; with <kbd>Ctrl</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> go to the first or last row. In right-to-left pages the left and right arrows swap.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>F2</kbd></td>
+          <td>On an editable cell: opens the editor with the text selected. Typing a letter or digit in a text or number cell opens it with that character.</td>
+        </tr>
+        <tr>
+          <td><kbd>Enter</kbd>, <kbd>Escape</kbd></td>
+          <td>In an editor: saves, or cancels. Either way focus goes back to the cell.</td>
+        </tr>
+        <tr>
+          <td><kbd>Tab</kbd>, <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+          <td>In an editor: saves and opens the next or previous editable cell, row by row. An invalid value keeps focus in the editor.</td>
         </tr>
       </tbody>
     </table>
