@@ -64,6 +64,7 @@ describe('add table e2e', () => {
       expect(editorTs).toContain("selector: 'el-table-cell-editor'");
       expect(existsSync(componentUiPath(tmp, 'table', 'table-edit.scss'))).toBe(true);
       expect(tableTs).toContain('readonly cellEdit');
+      expect(tableTs).toContain('export { ElTableEditor }');
       expect(tableTs).toContain('readonly layout');
       expect(tableTs).toContain('readonly resizable');
       expect(tableTs).toContain('readonly reorderable');
